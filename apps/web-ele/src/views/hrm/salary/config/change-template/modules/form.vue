@@ -1,6 +1,5 @@
+<!-- 调薪模板新增和编辑表单 -->
 <script lang="ts" setup>
-import { ref } from 'vue';
-
 import { useVbenModal } from '@vben/common-ui';
 
 import { ElMessage } from 'element-plus';
@@ -18,8 +17,9 @@ import { useFormSchema } from '../data';
 
 defineOptions({ name: 'HrmSalaryChangeTemplateForm' });
 
-const emit = defineEmits(['success']);
-const formType = ref<'create' | 'update'>('create');
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { componentProps: { class: 'w-full' }, labelWidth: 96 },
@@ -31,13 +31,15 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const values = await formApi.getValues();
-      await (formType.value === 'create'
-        ? createSalaryChangeTemplate(values as any)
-        : updateSalaryChangeTemplate(values as any));
+      await (values.id
+        ? updateSalaryChangeTemplate(values as any)
+        : createSalaryChangeTemplate(values as any));
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
       await modalApi.close();
       emit('success');
@@ -46,28 +48,26 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
-    const { id, type = 'create' } = modalApi.getData() as {
-      id?: number;
-      type?: 'create' | 'update';
-    };
-    formType.value = type;
-    modalApi.setState({
-      title: $t(
-        type === 'create' ? 'ui.actionTitle.create' : 'ui.actionTitle.edit',
-        ['调薪模板'],
-      ),
-    });
+    if (!isOpen) {
+      return;
+    }
+    const { id } = modalApi.getData() as { id?: number };
+    modalApi.setState({ title: `${id ? '编辑' : '新增'}调薪模板` });
     await formApi.reset();
-    await formApi.setValues(
-      id
-        ? await getSalaryChangeTemplate(id)
-        : {
-            defaultStatus: false,
-            name: '',
-            options: await getSalaryOptionSimpleList(true),
-          },
-    );
+    try {
+      await formApi.setValues(
+        id
+          ? await getSalaryChangeTemplate(id)
+          : {
+              defaultStatus: false,
+              name: '',
+              options: await getSalaryOptionSimpleList(true),
+            },
+      );
+    } catch (error) {
+      await modalApi.close();
+      throw error;
+    }
   },
 });
 </script>

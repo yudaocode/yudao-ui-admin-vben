@@ -2,7 +2,10 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdWorkstationMachineApi } from '#/api/mes/md/workstation/machine';
+import type {
+  MesMdWorkstationMachineRespVO,
+  MesMdWorkstationMachineSaveReqVO,
+} from '#/api/mes/md/workstation/machine';
 
 import { computed, ref, watch } from 'vue';
 
@@ -10,13 +13,13 @@ import { ElButton, ElDialog, ElMessage } from 'element-plus';
 
 import { useVbenForm, z } from '#/adapter/form';
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getMachinerySimpleList } from '#/api/mes/dv/machinery';
 import {
   createWorkstationMachine,
   deleteWorkstationMachine,
   getWorkstationMachineList,
 } from '#/api/mes/md/workstation/machine';
 import { $t } from '#/locales';
+import { DvMachinerySelect } from '#/views/mes/dv/machinery/components';
 
 defineOptions({ name: 'MesMdWorkstationMachineList' });
 
@@ -30,10 +33,10 @@ const props = withDefaults(
   },
 );
 
-const isReadOnly = computed(() => props.formType === 'detail'); // 是否只读
+const isReadOnly = computed(() => props.formType === 'detail');
 const formOpen = ref(false); // 设备资源表单是否打开
-const formLoading = ref(false); // 设备资源表单提交中
-const list = ref<MesMdWorkstationMachineApi.WorkstationMachine[]>([]); // 设备资源列表
+const formLoading = ref(false);
+const list = ref<MesMdWorkstationMachineRespVO[]>([]);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -53,13 +56,9 @@ const [Form, formApi] = useVbenForm({
     {
       fieldName: 'machineryId',
       label: '设备',
-      component: 'ApiSelect',
+      component: DvMachinerySelect,
       componentProps: {
-        api: getMachinerySimpleList,
-        clearable: true,
-        labelField: 'name',
         placeholder: '请选择设备',
-        valueField: 'id',
       },
       rules: 'selectRequired',
     },
@@ -134,11 +133,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesMdWorkstationMachineApi.WorkstationMachine>,
+  } as VxeTableGridOptions<MesMdWorkstationMachineRespVO>,
 });
 
-/** 加载设备资源列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   gridApi.setLoading(true);
   try {
     list.value = await getWorkstationMachineList(props.workstationId);
@@ -148,8 +147,8 @@ async function getList() {
   }
 }
 
-/** 打开设备资源表单 */
-async function openForm() {
+/** 新增设备资源 */
+async function handleForm() {
   formOpen.value = true;
   await formApi.reset();
   await formApi.setValues({
@@ -160,6 +159,7 @@ async function openForm() {
 
 /** 提交设备资源表单 */
 async function submitForm() {
+  // 校验表单
   const { valid } = await formApi.validate();
   if (!valid) {
     return;
@@ -167,11 +167,12 @@ async function submitForm() {
   formLoading.value = true;
   try {
     const data =
-      (await formApi.getValues()) as MesMdWorkstationMachineApi.WorkstationMachine;
+      (await formApi.getValues()) as MesMdWorkstationMachineSaveReqVO;
+    // 提交请求
     await createWorkstationMachine(data);
     formOpen.value = false;
     ElMessage.success($t('ui.actionMessage.operationSuccess'));
-    await getList();
+    await handleRefresh();
   } finally {
     formLoading.value = false;
   }
@@ -179,16 +180,18 @@ async function submitForm() {
 
 /** 删除设备资源 */
 async function handleDelete(id: number) {
+  // 发起删除
   await deleteWorkstationMachine(id);
   ElMessage.success($t('ui.actionMessage.deleteSuccess', ['设备资源']));
-  await getList();
+  // 刷新列表
+  await handleRefresh();
 }
 
 watch(
   () => props.workstationId,
   (value) => {
     if (value) {
-      getList();
+      handleRefresh();
     }
   },
   { immediate: true },
@@ -203,7 +206,7 @@ watch(
           {
             label: '添加设备',
             type: 'primary',
-            onClick: openForm,
+            onClick: handleForm,
           },
         ]"
       />
@@ -218,7 +221,7 @@ watch(
               link: true,
               popConfirm: {
                 title: '确认删除该设备资源吗？',
-                confirm: handleDelete.bind(null, row.id!),
+                confirm: handleDelete.bind(null, row.id),
               },
             },
           ]"

@@ -2,80 +2,123 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace SystemUserApi {
-  /** 用户信息 */
-  export interface User {
-    id?: number;
-    username: string;
-    nickname: string;
-    deptId: number;
-    deptName?: string;
-    postIds: string[];
-    email: string;
-    mobile?: string;
-    sex: number;
-    avatar: string;
-    loginIp: string;
-    loginDate?: Date;
-    status: number;
-    remark: string;
-    createTime?: Date;
-  }
-
-  /** 用户精简信息 */
-  export interface UserSimple extends User {
-    id: number;
-  }
-  /** 用户导入结果 */
-  export interface UserImportRespVO {
-    createUsernames: string[];
-    updateUsernames: string[];
-    failureUsernames: Record<string, string>;
-  }
+/** 用户分页 Request VO */
+export interface UserPageReqVO extends PageParam {
+  username?: string; // 用户账号，模糊匹配
+  nickname?: string; // 用户昵称，模糊匹配
+  mobile?: string; // 手机号码，模糊匹配
+  status?: number; // 展示状态，参见 CommonStatusEnum 枚举
+  createTime?: string[]; // 创建时间
+  deptId?: number; // 部门编号，同时筛选子部门
+  roleId?: number; // 角色编号
 }
 
-/** 查询用户管理列表 */
-export function getUserPage(params: PageParam) {
-  return requestClient.get<PageResult<SystemUserApi.User>>(
-    '/system/user/page',
-    { params },
-  );
+/** 用户创建/修改 Request VO */
+export interface UserSaveReqVO {
+  id?: number; // 用户编号
+  username: string; // 用户账号
+  nickname: string; // 用户昵称
+  remark?: string; // 备注
+  deptId?: number; // 部门编号
+  postIds?: number[]; // 岗位编号数组
+  email?: string; // 用户邮箱
+  mobile?: string; // 手机号码
+  sex?: number; // 用户性别，参见 SexEnum 枚举
+  avatar?: string; // 用户头像
+  password?: string; // 密码，仅创建时需要
 }
 
-/** 查询用户详情 */
+/** 用户信息 Response VO */
+export interface UserRespVO {
+  id: number; // 用户编号
+  username: string; // 用户账号
+  nickname: string; // 用户昵称
+  remark?: string; // 备注
+  deptId?: number; // 部门编号
+  deptName?: string; // 部门名称
+  postIds?: number[]; // 岗位编号数组
+  email?: string; // 用户邮箱
+  mobile?: string; // 手机号码
+  sex?: number; // 用户性别，参见 SexEnum 枚举
+  avatar?: string; // 用户头像
+  status: number; // 状态，参见 CommonStatusEnum 枚举
+  loginIp: string; // 最后登录 IP
+  loginDate: Date; // 最后登录时间
+  createTime: Date; // 创建时间
+}
+
+/** 用户精简信息 Response VO */
+export interface UserSimpleRespVO {
+  id: number; // 用户编号
+  nickname: string; // 用户昵称
+  avatar?: string; // 头像
+  sex?: number; // 用户性别，参见 SexEnum 枚举
+  deptId?: number; // 部门编号
+  deptName?: string; // 部门名称
+}
+
+/** 用户更新密码 Request VO */
+export interface UserUpdatePasswordReqVO {
+  id: number; // 用户编号
+  password: string; // 密码
+}
+
+/** 用户更新状态 Request VO */
+export interface UserUpdateStatusReqVO {
+  id: number; // 用户编号
+  status: number; // 状态，参见 CommonStatusEnum 枚举
+}
+
+/** 用户导入 Response VO */
+export interface UserImportRespVO {
+  createUsernames: string[]; // 创建成功的用户名数组
+  updateUsernames: string[]; // 更新成功的用户名数组
+  failureUsernames: Record<string, string>; // 导入失败的用户集合，key 为用户名，value 为失败原因
+}
+
+/** 查询用户分页 */
+export function getUserPage(params: UserPageReqVO) {
+  return requestClient.get<PageResult<UserRespVO>>('/system/user/page', {
+    params,
+  });
+}
+
+/** 查询用户 */
 export function getUser(id: number) {
-  return requestClient.get<SystemUserApi.User>(`/system/user/get?id=${id}`);
+  return requestClient.get<UserRespVO>(`/system/user/get?id=${id}`);
 }
 
 /** 查询用户列表 */
 export function getUserList(ids: number[]) {
-  return requestClient.get<SystemUserApi.User[]>('/system/user/list', {
+  return requestClient.get<UserRespVO[]>('/system/user/list', {
     params: { ids: ids.join(',') },
   });
 }
 
 /** 新增用户 */
-export function createUser(data: SystemUserApi.User) {
-  return requestClient.post('/system/user/create', data);
+export function createUser(data: UserSaveReqVO) {
+  return requestClient.post<number>('/system/user/create', data);
 }
 
-/** 修改用户 */
-export function updateUser(data: SystemUserApi.User) {
-  return requestClient.put('/system/user/update', data);
+/** 更新用户 */
+export function updateUser(data: UserSaveReqVO) {
+  return requestClient.put<boolean>('/system/user/update', data);
 }
 
 /** 删除用户 */
 export function deleteUser(id: number) {
-  return requestClient.delete(`/system/user/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/system/user/delete?id=${id}`);
 }
 
 /** 批量删除用户 */
 export function deleteUserList(ids: number[]) {
-  return requestClient.delete(`/system/user/delete-list?ids=${ids.join(',')}`);
+  return requestClient.delete<boolean>(
+    `/system/user/delete-list?ids=${ids.join(',')}`,
+  );
 }
 
-/** 导出用户 */
-export function exportUser(params: any) {
+/** 导出用户 Excel */
+export function exportUser(params: UserPageReqVO) {
   return requestClient.download('/system/user/export-excel', { params });
 }
 
@@ -86,43 +129,39 @@ export function importUserTemplate() {
 
 /** 导入用户 */
 export function importUser(file: File, updateSupport: boolean) {
-  return requestClient.upload<SystemUserApi.UserImportRespVO>(
-    '/system/user/import',
-    {
-      file,
-      updateSupport,
-    },
-  );
+  return requestClient.upload<UserImportRespVO>('/system/user/import', {
+    file,
+    updateSupport,
+  });
 }
 
-/** 用户密码重置 */
+/** 重置用户密码 */
 export function resetUserPassword(id: number, password: string) {
-  return requestClient.put('/system/user/update-password', { id, password });
+  const data: UserUpdatePasswordReqVO = { id, password };
+  return requestClient.put<boolean>('/system/user/update-password', data);
 }
 
-/** 用户状态修改 */
+/** 更新用户状态 */
 export function updateUserStatus(id: number, status: number) {
-  return requestClient.put('/system/user/update-status', { id, status });
+  const data: UserUpdateStatusReqVO = { id, status };
+  return requestClient.put<boolean>('/system/user/update-status', data);
 }
 
-/** 获取用户精简信息列表 */
+/** 查询用户精简列表 */
 export function getSimpleUserList() {
-  return requestClient.get<SystemUserApi.User[]>('/system/user/simple-list');
+  return requestClient.get<UserSimpleRespVO[]>('/system/user/simple-list');
 }
 
-/** 按用户编号查询用户精简信息 */
+/** 查询用户精简信息 */
 export function getSimpleUser(id: number | string) {
-  return requestClient.get<SystemUserApi.UserSimple>(
-    '/system/user/get-simple',
-    {
-      params: { id },
-    },
-  );
+  return requestClient.get<UserSimpleRespVO>('/system/user/get-simple', {
+    params: { id },
+  });
 }
 
-/** 按昵称模糊搜索用户 */
+/** 按昵称查询用户精简列表 */
 export function getSimpleUserListByNickname(nickname: string) {
-  return requestClient.get<SystemUserApi.UserSimple[]>(
+  return requestClient.get<UserSimpleRespVO[]>(
     '/system/user/list-by-nickname',
     {
       params: { nickname },

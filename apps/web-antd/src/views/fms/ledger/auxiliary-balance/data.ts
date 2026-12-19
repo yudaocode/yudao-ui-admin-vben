@@ -1,7 +1,7 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsLedgerApi } from '#/api/fms/ledger';
+import type { FmsLedgerAuxiliaryBalanceRespVO } from '#/api/fms/ledger';
 
-import { formatMoney } from '#/views/fms/utils/format';
+import { fmsEntryAmountColumnFormatter } from '#/views/fms/utils';
 
 /** 构建金额列 */
 function buildMoneyColumn(field: string, title: string) {
@@ -10,13 +10,12 @@ function buildMoneyColumn(field: string, title: string) {
     title,
     minWidth: 130,
     align: 'right' as const,
-    formatter: ({ cellValue }: { cellValue?: number }) =>
-      formatMoney(cellValue),
+    formatter: fmsEntryAmountColumnFormatter,
   };
 }
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<FmsLedgerApi.AuxiliaryBalance>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<FmsLedgerAuxiliaryBalanceRespVO>['columns'] {
   return [
     { field: 'code', title: '编码', minWidth: 120, align: 'center' },
     { field: 'name', title: '项目名称', minWidth: 180 },

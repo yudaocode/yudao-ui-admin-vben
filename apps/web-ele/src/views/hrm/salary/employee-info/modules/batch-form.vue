@@ -1,13 +1,20 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'element-plus';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryEmployeeInfoApi } from '#/api/hrm/salary/employee-info';
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { HrmSalaryEmployeeInfoUpdateListReqVO } from '#/api/hrm/salary/employee-info';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 
 import { reactive, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import {
+  DICT_TYPE,
+  HrmSalaryBatchAdjustType,
+  HrmSalaryChangeReason,
+  HrmSalaryOptionCategoryCode,
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import dayjs from 'dayjs';
@@ -35,28 +42,25 @@ import {
   updateSalaryEmployeeInfoList,
 } from '#/api/hrm/salary/employee-info';
 import { getSimpleDeptList } from '#/api/system/dept';
-import HrmEmployeeSelect from '#/views/hrm/employee/components/employee-select.vue';
-import {
-  HrmSalaryBatchAdjustType,
-  HrmSalaryChangeReason,
-  HrmSalaryOptionCategoryCode,
-} from '#/views/hrm/utils/constants';
+import { EmployeeSelect as HrmEmployeeSelect } from '#/views/hrm/employee/components';
 
 import { useBatchSalaryEditGridColumns } from '../data';
 
 defineOptions({ name: 'HrmSalaryEmployeeInfoBatchForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formLoading = ref(false);
 const minEffectDate = ref<string>();
-const deptTree = ref<SystemDeptApi.Dept[]>([]);
+const deptTree = ref<DeptSimpleRespVO[]>([]);
 const deptTreeProps = {
   children: 'children',
   label: 'name',
 };
-const formData = ref<HrmSalaryEmployeeInfoApi.UpdateListReq>(
+const formData = ref<HrmSalaryEmployeeInfoUpdateListReqVO>(
   createDefaultFormData(),
 );
 
@@ -97,7 +101,8 @@ const [OptionGrid, optionGridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
-function createDefaultFormData(): HrmSalaryEmployeeInfoApi.UpdateListReq {
+/** 创建批量调薪默认表单数据 */
+function createDefaultFormData(): HrmSalaryEmployeeInfoUpdateListReqVO {
   return {
     employeeIds: [],
     deptIds: [],
@@ -109,10 +114,12 @@ function createDefaultFormData(): HrmSalaryEmployeeInfoApi.UpdateListReq {
   };
 }
 
+/** 是否为待生效调薪 */
 function isPendingChange() {
   return dayjs(Number(formData.value.effectTime)).isAfter(dayjs(), 'day');
 }
 
+/** 禁用早于最早生效日期的日期 */
 function disabledEffectDate(date: Date) {
   return (
     !!minEffectDate.value &&
@@ -122,10 +129,13 @@ function disabledEffectDate(date: Date) {
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    await formRef.value?.validate();
+    if (!formRef.value) {
+      return;
+    }
+    await formRef.value.validate();
     modalApi.lock();
-    formLoading.value = true;
     try {
+      formLoading.value = true;
       const data = await updateSalaryEmployeeInfoList(formData.value);
       const successCount = data.successEmployeeIds.length;
       const failureCount = Object.keys(data.failureEmployeeReasons).length;
@@ -233,9 +243,8 @@ watch(
               placeholder="请选择调整原因"
             >
               <ElOption
-                v-for="item in getDictOptions(
+                v-for="item in getIntDictOptions(
                   DICT_TYPE.HRM_SALARY_CHANGE_REASON,
-                  'number',
                 )"
                 :key="String(item.value)"
                 :label="item.label"

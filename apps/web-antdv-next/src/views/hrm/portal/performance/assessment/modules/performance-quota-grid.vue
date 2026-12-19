@@ -1,24 +1,25 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceAssessmentApi } from '#/api/hrm/performance/assessment';
+import type { HrmPerformanceAssessmentQuotaRespVO } from '#/api/hrm/performance/assessment';
 
 import { nextTick, watch } from 'vue';
+
+import { HrmPerformanceQuotaScoreType } from '@vben/constants';
 
 import { Input, InputNumber, Select, Tag } from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { HrmPerformanceQuotaScoreType } from '#/views/hrm/utils/constants';
-import { isCompletionRateQuota } from '#/views/hrm/utils/performance';
+import { isCompletionRateQuota } from '#/views/hrm/utils';
 
 import { useQuotaEditGridColumns } from '../data';
 
 const props = defineProps<{
   allowEdit?: boolean; // 维度是否允许编辑；不允许时目标值沿用考核模板
   disabled?: boolean;
-  rows: HrmPerformanceAssessmentApi.AssessmentQuota[];
+  rows: HrmPerformanceAssessmentQuotaRespVO[];
 }>();
 const emit = defineEmits<{
-  remove: [row: HrmPerformanceAssessmentApi.AssessmentQuota];
+  remove: [row: HrmPerformanceAssessmentQuotaRespVO];
 }>();
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -29,7 +30,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmPerformanceAssessmentApi.AssessmentQuota>,
+  } as VxeTableGridOptions<HrmPerformanceAssessmentQuotaRespVO>,
 });
 
 watch(
@@ -46,7 +47,7 @@ watch(
   <Grid class="w-full">
     <template #name="{ row }">
       <div v-if="row.preset" class="flex items-center justify-between gap-2">
-        <span>{{ row.name || '-' }}</span>
+        <span>{{ row.name }}</span>
         <Tag>预置</Tag>
       </div>
       <Input
@@ -58,7 +59,7 @@ watch(
       />
     </template>
     <template #description="{ row }">
-      <span v-if="row.preset">{{ row.description || '-' }}</span>
+      <span v-if="row.preset">{{ row.description }}</span>
       <Input
         v-else
         v-model:value="row.description"
@@ -68,7 +69,7 @@ watch(
       />
     </template>
     <template #standard="{ row }">
-      <span v-if="row.preset">{{ row.standard || '-' }}</span>
+      <span v-if="row.preset">{{ row.standard }}</span>
       <Input
         v-else
         v-model:value="row.standard"
@@ -112,7 +113,7 @@ watch(
       />
     </template>
     <template #targetValue="{ row }">
-      <span v-if="!props.allowEdit">{{ row.targetValue || '-' }}</span>
+      <span v-if="!props.allowEdit">{{ row.targetValue }}</span>
       <Input
         v-else
         v-model:value="row.targetValue"

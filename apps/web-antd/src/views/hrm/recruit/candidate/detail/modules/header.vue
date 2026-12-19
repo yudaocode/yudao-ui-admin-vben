@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmRecruitCandidateApi } from '#/api/hrm/recruit/candidate';
+import type { HrmRecruitCandidateRespVO } from '#/api/hrm/recruit/candidate';
 
 import { computed } from 'vue';
 
@@ -14,7 +14,7 @@ import { useHeaderSchema } from '../data';
 
 const props = withDefaults(
   defineProps<{
-    candidate: HrmRecruitCandidateApi.RecruitCandidate;
+    candidate: HrmRecruitCandidateRespVO;
     loading?: boolean;
   }>(),
   {
@@ -37,9 +37,7 @@ const [Descriptions] = useDescription({
     <div class="flex items-start justify-between gap-4">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2.5">
-          <span class="break-all text-xl font-bold">{{
-            candidate.name || '-'
-          }}</span>
+          <span class="break-all text-xl font-bold">{{ candidate.name }}</span>
           <DictTag
             v-if="candidate.status !== undefined && candidate.status !== null"
             :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS"
@@ -47,7 +45,7 @@ const [Descriptions] = useDescription({
           />
         </div>
         <div class="text-muted-foreground mt-1.5 text-sm">
-          候选人编号：{{ candidate.id || '-' }}
+          候选人编号：{{ candidate.id }}
         </div>
       </div>
       <div>

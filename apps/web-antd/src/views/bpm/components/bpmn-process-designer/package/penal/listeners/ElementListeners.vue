@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
+
 import { inject, nextTick, ref, watch } from 'vue';
 
 import { confirm, useVbenDrawer, useVbenModal } from '@vben/common-ui';
@@ -16,7 +18,7 @@ import {
 } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { ProcessListenerSelectModal } from '#/views/bpm/processListener/components';
+import { ProcessListenerSelectModal } from '#/views/bpm/process-listener/components';
 
 import { createListenerObject, updateElementExtensions } from '../../utils';
 import ListenerFieldModal from './ListenerFieldModal.vue';
@@ -50,12 +52,19 @@ const listenerTypeObject = ref(listenerType);
 const fieldTypeObject = ref(fieldType);
 const otherExtensionList = ref();
 const bpmnElementListeners = ref();
-const listenerFormRef = ref();
-const bpmnInstances = () => (window as any)?.bpmnInstances;
+const listenerFormRef = ref<FormInstance>();
 
-const resetListenersList = () => {
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
+
+/** 加载执行监听器列表 */
+function resetListenersList() {
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
 
   // 直接使用原始BPMN元素，避免Vue响应式代理问题
   const bpmnElement = instances.bpmnElement;
@@ -72,9 +81,10 @@ const resetListenersList = () => {
   elementListenersList.value = bpmnElementListeners.value.map((listener: any) =>
     initListenerType(listener),
   );
-};
-// 打开 监听器详情 侧边栏
-const openListenerForm = (listener: any, index: number) => {
+}
+
+/** 打开 监听器详情 侧边栏 */
+function openListenerForm(listener: any, index: number) {
   if (listener) {
     listenerForm.value = initListenerForm(listener);
     editingListenerIndex.value = index;
@@ -97,16 +107,17 @@ const openListenerForm = (listener: any, index: number) => {
       listenerFormRef.value.clearValidate();
     }
   });
-};
+}
 
-// 打开监听器字段编辑弹窗
-const openListenerFieldForm = (field: any, index: number) => {
+/** 打开监听器字段编辑弹窗 */
+function openListenerFieldForm(field: any, index: number) {
   const data = field ? cloneDeep(field) : {};
   editingListenerFieldIndex.value = field ? index : -1;
   fieldModalApi.setData(data).open();
-};
-// 保存监听器注入字段
-const saveListenerFiled = async (data: any) => {
+}
+
+/** 保存监听器注入字段 */
+async function saveListenerFiled(data: any) {
   if (editingListenerFieldIndex.value === -1) {
     fieldsListOfListener.value.push(data);
     listenerForm.value.fields.push(data);
@@ -114,9 +125,10 @@ const saveListenerFiled = async (data: any) => {
     fieldsListOfListener.value.splice(editingListenerFieldIndex.value, 1, data);
     listenerForm.value.fields.splice(editingListenerFieldIndex.value, 1, data);
   }
-};
-// 移除监听器字段
-const removeListenerField = (index: number) => {
+}
+
+/** 移除监听器字段 */
+function removeListenerField(index: number) {
   confirm({
     title: '提示',
     content: '确认移除该字段吗？',
@@ -124,15 +136,18 @@ const removeListenerField = (index: number) => {
     fieldsListOfListener.value.splice(index, 1);
     listenerForm.value.fields.splice(index, 1);
   });
-};
-// 移除监听器
-const removeListener = (index: number) => {
+}
+
+/** 移除监听器 */
+function removeListener(index: number) {
   confirm({
     title: '提示',
     content: '确认移除该监听器吗？',
   }).then(() => {
     const instances = bpmnInstances();
-    if (!instances || !instances.bpmnElement) return;
+    if (!instances || !instances.bpmnElement) {
+      return;
+    }
     bpmnElementListeners.value.splice(index, 1);
     elementListenersList.value.splice(index, 1);
     updateElementExtensions(instances.bpmnElement, [
@@ -140,9 +155,13 @@ const removeListener = (index: number) => {
       ...bpmnElementListeners.value,
     ]);
   });
-};
-// 保存监听器配置
-const saveListenerConfig = async () => {
+}
+
+/** 保存监听器配置 */
+async function saveListenerConfig() {
+  if (!listenerFormRef.value) {
+    return;
+  }
   try {
     await listenerFormRef.value.validate();
   } catch {
@@ -155,7 +174,9 @@ const saveListenerConfig = async () => {
   );
 
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
 
   const bpmnElement = instances.bpmnElement;
 
@@ -184,7 +205,7 @@ const saveListenerConfig = async () => {
   ]);
   listenerDrawerApi.close();
   listenerForm.value = {};
-};
+}
 
 // 配置主列表 Grid
 const [ListenerGrid, listenerGridApi] = useVbenVxeGrid({
@@ -274,13 +295,17 @@ const [ProcessListenerSelectModalComp, processListenerSelectModalApi] =
     destroyOnClose: true,
   });
 
-// 打开监听器弹窗
-const openProcessListenerDialog = async () => {
+/** 打开监听器弹窗 */
+async function openProcessListenerDialog() {
   processListenerSelectModalApi.setData({ type: 'execution' }).open();
-};
-const selectProcessListener = (listener: any) => {
+}
+
+/** 添加选中的监听器 */
+function selectProcessListener(listener: any) {
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
 
   const bpmnElement = instances.bpmnElement;
   const listenerForm = initListenerForm2(listener);
@@ -297,7 +322,7 @@ const selectProcessListener = (listener: any) => {
     ...otherExtensionList.value,
     ...bpmnElementListeners.value,
   ]);
-};
+}
 
 watch(
   elementListenersList,

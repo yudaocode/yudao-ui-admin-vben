@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PayRefundApi } from '#/api/pay/refund';
+import type { PayRefundDetailsRespVO } from '#/api/pay/refund';
 
 import { ref } from 'vue';
 
@@ -10,7 +10,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<PayRefundApi.Refund>();
+const detailData = ref<PayRefundDetailsRespVO>();
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -21,17 +21,16 @@ const [Descriptions] = useDescription({
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = undefined;
+      detailData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as PayRefundApi.Refund;
-    if (!data || !data.id) {
+    const data = modalApi.getData() as { id?: number };
+    if (!data?.id) {
       return;
     }
     modalApi.lock();
     try {
-      formData.value = await getRefund(data.id);
+      detailData.value = await getRefund(data.id);
     } finally {
       modalApi.unlock();
     }
@@ -46,6 +45,6 @@ const [Modal, modalApi] = useVbenModal({
     :show-cancel-button="false"
     :show-confirm-button="false"
   >
-    <Descriptions :data="formData" />
+    <Descriptions :data="detailData" />
   </Modal>
 </template>

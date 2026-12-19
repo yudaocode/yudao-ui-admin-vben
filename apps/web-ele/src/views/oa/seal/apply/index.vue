@@ -1,6 +1,7 @@
+<!-- 用印申请列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaSealApplyApi } from '#/api/oa/seal/apply';
+import type { OaSealApplyRespVO } from '#/api/oa/seal/apply';
 
 import { useRouter } from 'vue-router';
 
@@ -42,45 +43,26 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建用印申请 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑用印申请 */
-function handleEdit(row: OaSealApplyApi.SealApply) {
-  formModalApi.setData(row).open();
+/** 新增或编辑用印申请 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看用印申请详情 */
-function handleDetail(row: OaSealApplyApi.SealApply) {
+function handleDetail(row: OaSealApplyRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 查看审批进度 */
-function handleProcessDetail(row: OaSealApplyApi.SealApply) {
+function handleProcessDetail(row: OaSealApplyRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
   });
 }
 
-/** 提交用印申请 */
-async function handleSubmit(row: OaSealApplyApi.SealApply) {
-  await submitSealApply(row.id!);
-  ElMessage.success('提交成功');
-  handleRefresh();
-}
-
-/** 撤销用印申请 */
-async function handleCancel(row: OaSealApplyApi.SealApply) {
-  await cancelSealApply(row.id!);
-  ElMessage.success('撤销成功');
-  handleRefresh();
-}
-
 /** 删除用印申请 */
-async function handleDelete(row: OaSealApplyApi.SealApply) {
+async function handleDelete(row: OaSealApplyRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.no]),
   });
@@ -93,6 +75,20 @@ async function handleDelete(row: OaSealApplyApi.SealApply) {
   }
 }
 
+/** 提交用印申请 */
+async function handleSubmit(row: OaSealApplyRespVO) {
+  await submitSealApply(row.id!);
+  ElMessage.success('提交成功');
+  handleRefresh();
+}
+
+/** 撤销用印申请 */
+async function handleCancel(row: OaSealApplyRespVO) {
+  await cancelSealApply(row.id!);
+  ElMessage.success('撤销成功');
+  handleRefresh();
+}
+
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: useGridFormSchema(),
@@ -103,13 +99,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSealApplyPage({
+        query: async ({ page }, formValues) =>
+          getSealApplyPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -120,7 +115,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaSealApplyApi.SealApply>,
+  } as VxeTableGridOptions<OaSealApplyRespVO>,
 });
 </script>
 
@@ -145,7 +140,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:seal-apply:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -187,7 +182,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['oa:seal-apply:update'],
               ifShow: row.status === BpmProcessInstanceStatus.NOT_START,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '提交',

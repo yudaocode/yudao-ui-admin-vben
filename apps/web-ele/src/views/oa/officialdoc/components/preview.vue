@@ -1,16 +1,15 @@
 <script lang="ts" setup>
-import type { OaOfficialDocSendApi } from '#/api/oa/officialdoc/send';
-import type { OaOfficialDocTemplateApi } from '#/api/oa/officialdoc/template';
+import type { OaOfficialDocSendRespVO } from '#/api/oa/officialdoc/send';
+import type { OaOfficialDocTemplateRespVO } from '#/api/oa/officialdoc/template';
 
+import { OaOfficialDocSeparatorType } from '@vben/constants';
 import { formatDate } from '@vben/utils';
-
-import { OaOfficialDocSeparatorType } from '#/views/oa/utils/constants';
 
 defineOptions({ name: 'OaOfficialDocPreview' });
 
 defineProps<{
-  document: Partial<OaOfficialDocSendApi.OfficialDocSend>;
-  template?: OaOfficialDocTemplateApi.OfficialDocTemplate;
+  document: Partial<OaOfficialDocSendRespVO>;
+  template?: OaOfficialDocTemplateRespVO;
 }>();
 </script>
 

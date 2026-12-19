@@ -1,9 +1,10 @@
+<!-- 客户列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdClientApi } from '#/api/mes/md/client';
+import type { MesMdClientRespVO } from '#/api/mes/md/client';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'antdv-next';
 
@@ -25,50 +26,48 @@ const [ImportModal, importModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建客户 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑客户 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
-/** 查看客户 */
-function handleDetail(row: MesMdClientApi.Client) {
+/** 查看客户详情 */
+function handleDetail(row: MesMdClientRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
-/** 编辑客户 */
-function handleEdit(row: MesMdClientApi.Client) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
-}
-
 /** 删除客户 */
-async function handleDelete(row: MesMdClientApi.Client) {
+async function handleDelete(row: MesMdClientRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
-    await deleteClient(row.id!);
+    // 发起删除
+    await deleteClient(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportClient(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '客户.xls', source: data });
-}
-
 /** 导入客户 */
 function handleImport() {
   importModalApi.open();
+}
+
+/** 导出客户 */
+async function handleExport() {
+  // 发起导出
+  const data = await exportClient(await gridApi.formApi.getValues());
+  download.excel(data, '客户.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -81,13 +80,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getClientPage({
+        query: async ({ page }, formValues) =>
+          getClientPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -98,7 +96,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesMdClientApi.Client>,
+  } as VxeTableGridOptions<MesMdClientRespVO>,
 });
 </script>
 
@@ -111,9 +109,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
-    <ImportModal @success="handleRefresh" />
-
     <Grid table-title="客户列表">
       <template #toolbar-tools>
         <TableAction
@@ -123,7 +118,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:md-client:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.import', ['客户']),
@@ -155,7 +150,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['mes:md-client:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -172,5 +167,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <!-- 导入弹窗 -->
+    <ImportModal @success="handleRefresh" />
   </Page>
 </template>

@@ -1,10 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserRespVO, UserSaveReqVO } from '#/api/system/user';
 
 import { useAccess } from '@vben/access';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { $t } from '@vben/locales';
 import { handleTree } from '@vben/utils';
 
@@ -15,7 +15,7 @@ import { getSimpleRoleList } from '#/api/system/role';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<UserSaveReqVO>[] {
   return [
     {
       component: 'Input',
@@ -112,7 +112,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '用户性别',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX),
       },
       rules: z.number().default(1),
     },
@@ -229,30 +229,6 @@ export function useAssignRoleFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 用户导入的表单 */
-export function useImportFormSchema(): VbenFormSchema[] {
-  return [
-    {
-      fieldName: 'file',
-      label: '用户数据',
-      component: 'Upload',
-      rules: 'required',
-      help: '仅允许导入 xls、xlsx 格式文件',
-    },
-    {
-      fieldName: 'updateSupport',
-      label: '是否覆盖',
-      component: 'Switch',
-      componentProps: {
-        activeText: '是',
-        inactiveText: '否',
-      },
-      rules: z.boolean().default(false),
-      help: '是否更新已经存在的用户数据',
-    },
-  ];
-}
-
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
@@ -288,7 +264,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         clearable: true,
         placeholder: '请选择状态',
       },
@@ -300,7 +276,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onStatusChange?: (
     newStatus: number,
-    row: SystemUserApi.User,
+    row: UserRespVO,
   ) => PromiseLike<boolean | undefined>,
 ): VxeTableGridOptions['columns'] {
   const { hasAccessByCodes } = useAccess();

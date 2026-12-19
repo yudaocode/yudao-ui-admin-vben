@@ -1,9 +1,10 @@
+<!-- 供应商列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdVendorApi } from '#/api/mes/md/vendor';
+import type { MesMdVendorRespVO } from '#/api/mes/md/vendor';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -25,49 +26,47 @@ const [ImportModal, importModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建供应商 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑供应商 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
-/** 查看供应商 */
-function handleDetail(row: MesMdVendorApi.Vendor) {
+/** 查看供应商详情 */
+function handleDetail(row: MesMdVendorRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
-/** 编辑供应商 */
-function handleEdit(row: MesMdVendorApi.Vendor) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
-}
-
 /** 删除供应商 */
-async function handleDelete(row: MesMdVendorApi.Vendor) {
+async function handleDelete(row: MesMdVendorRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteVendor(row.id!);
+    // 发起删除
+    await deleteVendor(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportVendor(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '供应商.xls', source: data });
-}
-
 /** 导入供应商 */
 function handleImport() {
   importModalApi.open();
+}
+
+/** 导出供应商 */
+async function handleExport() {
+  // 发起导出
+  const data = await exportVendor(await gridApi.formApi.getValues());
+  download.excel(data, '供应商.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -80,13 +79,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getVendorPage({
+        query: async ({ page }, formValues) =>
+          getVendorPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -97,7 +95,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesMdVendorApi.Vendor>,
+  } as VxeTableGridOptions<MesMdVendorRespVO>,
 });
 </script>
 
@@ -110,9 +108,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
-    <ImportModal @success="handleRefresh" />
-
     <Grid table-title="供应商列表">
       <template #toolbar-tools>
         <TableAction
@@ -122,7 +117,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:md-vendor:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.import', ['供应商']),
@@ -155,7 +150,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['mes:md-vendor:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -172,5 +167,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <!-- 导入弹窗 -->
+    <ImportModal @success="handleRefresh" />
   </Page>
 </template>

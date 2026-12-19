@@ -1,22 +1,24 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemTenantPackageApi } from '#/api/system/tenant-package';
+import type { TenantSaveReqVO } from '#/api/system/tenant';
+import type { TenantPackageSimpleRespVO } from '#/api/system/tenant/package';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getTenantPackageList } from '#/api/system/tenant-package';
+import { getSimpleTenantPackageList } from '#/api/system/tenant/package';
 import { getRangePickerDefaultProps } from '#/utils';
 
-/** 关联数据 */
-let tenantPackageList: SystemTenantPackageApi.TenantPackage[] = [];
+let tenantPackageList: TenantPackageSimpleRespVO[] = []; // 关联数据
+
+/** 加载租户套餐精简列表 */
 export async function loadTenantPackageList() {
-  tenantPackageList = await getTenantPackageList();
+  tenantPackageList = await getSimpleTenantPackageList();
 }
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<TenantSaveReqVO>[] {
   return [
     {
       fieldName: 'id',
@@ -40,7 +42,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '租户套餐',
       component: 'ApiSelect',
       componentProps: {
-        api: getTenantPackageList,
+        api: getSimpleTenantPackageList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择租户套餐',
@@ -124,7 +126,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '租户状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -170,7 +172,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择状态',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
     },
     {
@@ -203,11 +205,10 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'packageId',
       title: '租户套餐',
       minWidth: 180,
-      formatter: ({ cellValue }) => {
-        return cellValue === 0
+      formatter: ({ cellValue }) =>
+        cellValue === 0
           ? '系统租户'
-          : tenantPackageList.find((pkg) => pkg.id === cellValue)?.name || '-';
-      },
+          : (tenantPackageList.find((pkg) => pkg.id === cellValue)?.name ?? ''),
     },
     {
       field: 'contactName',

@@ -1,13 +1,14 @@
+<!-- 代码生成列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { InfraCodegenApi } from '#/api/infra/codegen';
-import type { InfraDataSourceConfigApi } from '#/api/infra/data-source-config';
+import type { CodegenTableRespVO } from '#/api/infra/codegen';
+import type { DataSourceConfigRespVO } from '#/api/infra/data-source-config';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -27,16 +28,6 @@ import ImportTable from './modules/import-table.vue';
 import PreviewCode from './modules/preview-code.vue';
 
 const router = useRouter();
-const dataSourceConfigList = ref<InfraDataSourceConfigApi.DataSourceConfig[]>(
-  [],
-);
-
-/** 获取数据源名称 */
-const getDataSourceConfigName = (dataSourceConfigId: number) => {
-  return dataSourceConfigList.value.find(
-    (item) => item.id === dataSourceConfigId,
-  )?.name;
-};
 
 const [ImportModal, importModalApi] = useVbenModal({
   connectedComponent: ImportTable,
@@ -47,36 +38,37 @@ const [PreviewModal, previewModalApi] = useVbenModal({
   connectedComponent: PreviewCode,
   destroyOnClose: true,
 });
+const checkedIds = ref<number[]>([]);
+const dataSourceConfigList = ref<DataSourceConfigRespVO[]>([]);
 
-/** 刷新表格 */
+/** 按编号查找数据源名称 */
+function getDataSourceConfigName(dataSourceConfigId: number) {
+  return dataSourceConfigList.value.find(
+    (item) => item.id === dataSourceConfigId,
+  )?.name;
+}
+
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 导入表格 */
-function handleImport() {
-  importModalApi.open();
-}
-
-/** 预览代码 */
-function handlePreview(row: InfraCodegenApi.CodegenTable) {
-  previewModalApi.setData(row).open();
-}
-
-/** 编辑表格 */
-function handleEdit(row: InfraCodegenApi.CodegenTable) {
+/** 编辑代码生成配置 */
+function handleEdit(row: CodegenTableRespVO) {
   router.push({ name: 'InfraCodegenEdit', query: { id: row.id } });
 }
 
 /** 删除代码生成配置 */
-async function handleDelete(row: InfraCodegenApi.CodegenTable) {
+async function handleDelete(row: CodegenTableRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.tableName]),
     duration: 0,
   });
   try {
+    // 发起删除
     await deleteCodegenTable(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.tableName]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -91,26 +83,38 @@ async function handleDeleteBatch() {
     duration: 0,
   });
   try {
+    // 发起批量删除
     await deleteCodegenTableList(checkedIds.value);
     checkedIds.value = [];
     message.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-const checkedIds = ref<number[]>([]);
+/** 记录勾选的代码生成表编号 */
 function handleRowCheckboxChange({
   records,
 }: {
-  records: InfraCodegenApi.CodegenTable[];
+  records: CodegenTableRespVO[];
 }) {
-  checkedIds.value = records.map((item) => item.id!);
+  checkedIds.value = records.map((item) => item.id);
 }
 
-/** 同步数据库 */
-async function handleSync(row: InfraCodegenApi.CodegenTable) {
+/** 导入数据库表 */
+function handleImport() {
+  importModalApi.open();
+}
+
+/** 预览生成代码 */
+function handlePreview(row: CodegenTableRespVO) {
+  previewModalApi.setData(row).open();
+}
+
+/** 同步数据库表结构 */
+async function handleSync(row: CodegenTableRespVO) {
   await confirm(
     '确认要强制同步数据库结构到代码生成配置吗？这会覆盖已有字段配置。',
   );
@@ -127,21 +131,15 @@ async function handleSync(row: InfraCodegenApi.CodegenTable) {
   }
 }
 
-/** 生成代码 */
-async function handleGenerate(row: InfraCodegenApi.CodegenTable) {
+/** 下载生成代码 */
+async function handleGenerate(row: CodegenTableRespVO) {
   const hideLoading = message.loading({
     content: '正在生成代码...',
     duration: 0,
   });
   try {
     const res = await downloadCodegen(row.id);
-    const blob = new Blob([res], { type: 'application/zip' });
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `codegen-${row.className}.zip`;
-    link.click();
-    window.URL.revokeObjectURL(url);
+    download.zip(res, `codegen-${row.className}.zip`);
     message.success('代码生成成功');
   } finally {
     hideLoading();
@@ -158,13 +156,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getCodegenTablePage({
+        query: async ({ page }, formValues) =>
+          getCodegenTablePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -175,14 +172,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<InfraCodegenApi.CodegenTable>,
+  } as VxeTableGridOptions<CodegenTableRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,
   },
 });
 
-/** 获取数据源配置列表 */
+/** 加载数据源配置列表 */
 // TODO @芋艿：这种场景的最佳实践；
 async function initDataSourceConfig() {
   try {
@@ -195,6 +192,7 @@ async function initDataSourceConfig() {
 /** 初始化 */
 initDataSourceConfig();
 </script>
+
 <template>
   <Page auto-content-height>
     <template #doc>
@@ -213,8 +211,6 @@ initDataSourceConfig();
       <DocAlert title="单元测试" url="https://doc.iocoder.cn/unit-test/" />
     </template>
 
-    <ImportModal @success="handleRefresh" />
-    <PreviewModal />
     <Grid table-title="代码生成列表">
       <template #toolbar-tools>
         <TableAction
@@ -283,5 +279,10 @@ initDataSourceConfig();
         />
       </template>
     </Grid>
+
+    <!-- 导入弹窗 -->
+    <ImportModal @success="handleRefresh" />
+    <!-- 预览弹窗 -->
+    <PreviewModal />
   </Page>
 </template>

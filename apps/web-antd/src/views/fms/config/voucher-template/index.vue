@@ -1,8 +1,10 @@
+<!-- 凭证模板列表页 -->
 <script lang="ts" setup>
-import type { FmsVoucherTemplateApi } from '#/api/fms/config/voucher-template';
-import type { FmsVoucherTemplateCategoryApi } from '#/api/fms/config/voucher-template-category';
+import type { FmsVoucherTemplateRespVO } from '#/api/fms/config/voucher-template';
+import type { FmsVoucherTemplateCategoryRespVO } from '#/api/fms/config/voucher-template-category';
 
-import { computed, ref, watch } from 'vue';
+import { computed, onActivated, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
@@ -24,7 +26,7 @@ import {
 } from '#/api/fms/config/voucher-template';
 import {
   deleteVoucherTemplateCategory,
-  getVoucherTemplateCategoryList,
+  getSimpleVoucherTemplateCategoryList,
 } from '#/api/fms/config/voucher-template-category';
 import { $t } from '#/locales';
 import { useFmsStore } from '#/views/fms/store/fms';
@@ -34,29 +36,26 @@ import CategoryForm from './modules/category-form.vue';
 defineOptions({ name: 'FmsVoucherTemplate' });
 
 const { hasAccessByCodes } = useAccess();
-const fmsStore = useFmsStore(); // FMS Store
+const router = useRouter();
+const fmsStore = useFmsStore();
 
 const [CategoryFormModal, categoryFormModalApi] = useVbenModal({
   connectedComponent: CategoryForm,
   destroyOnClose: true,
 });
 
-const loading = ref(true); // 列表的加载中
-const templates = ref<FmsVoucherTemplateApi.VoucherTemplate[]>([]); // 凭证模板列表
-const categories = ref<FmsVoucherTemplateCategoryApi.VoucherTemplateCategory[]>(
-  [],
-); // 凭证模板分类列表
-const currentCategory =
-  ref<FmsVoucherTemplateCategoryApi.VoucherTemplateCategory>(); // 当前凭证模板分类
+const loading = ref(true);
+const templates = ref<FmsVoucherTemplateRespVO[]>([]);
+const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]);
+const currentCategory = ref<FmsVoucherTemplateCategoryRespVO>();
 
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
+const accountSetId = computed(() => fmsStore.getAccountSetId);
 const currentTemplates = computed(() =>
   templates.value.filter(
     (item) => item.categoryId === currentCategory.value?.id,
   ),
-); // 当前分类的凭证模板列表
+);
 
-/** 凭证模板表格列 */
 const templateColumns = [
   { title: '模板名称', dataIndex: 'name', ellipsis: true },
   {
@@ -66,10 +65,10 @@ const templateColumns = [
     width: 100,
   },
   { title: '操作', key: 'action', align: 'center' as const, width: 120 },
-];
+]; // 凭证模板表格列
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   if (!accountSetId.value) {
     templates.value = [];
     categories.value = [];
@@ -81,7 +80,7 @@ async function getList() {
   try {
     [templates.value, categories.value] = await Promise.all([
       getVoucherTemplateList(accountSetId.value),
-      getVoucherTemplateCategoryList(accountSetId.value),
+      getSimpleVoucherTemplateCategoryList(accountSetId.value),
     ]);
     currentCategory.value =
       categories.value.find((item) => item.id === currentCategory.value?.id) ||
@@ -97,18 +96,8 @@ function getCategoryTemplateCount(categoryId?: number) {
     .length;
 }
 
-/** 新增模板分类 */
-function handleCreateCategory() {
-  if (!accountSetId.value) {
-    return;
-  }
-  categoryFormModalApi.setData({ accountSetId: accountSetId.value }).open();
-}
-
-/** 编辑模板分类 */
-function handleEditCategory(
-  row: FmsVoucherTemplateCategoryApi.VoucherTemplateCategory,
-) {
+/** 新增或编辑模板分类 */
+function handleCategoryForm(row?: FmsVoucherTemplateCategoryRespVO) {
   if (!accountSetId.value) {
     return;
   }
@@ -118,9 +107,7 @@ function handleEditCategory(
 }
 
 /** 删除模板分类 */
-async function handleDeleteCategory(
-  row: FmsVoucherTemplateCategoryApi.VoucherTemplateCategory,
-) {
+async function handleDeleteCategory(row: FmsVoucherTemplateCategoryRespVO) {
   if (!accountSetId.value) {
     return;
   }
@@ -128,16 +115,22 @@ async function handleDeleteCategory(
     await confirm(`确认删除凭证模板分类“${row.name}”吗？`);
     await deleteVoucherTemplateCategory(accountSetId.value, row.id!);
     message.success($t('ui.actionMessage.deleteSuccess'));
-    await getList();
+    await handleRefresh();
   } catch {
     // 取消删除
   }
 }
 
+/** 编辑凭证模板：复用录凭证页的分录编辑和校验 */
+function handleEditTemplate(row: FmsVoucherTemplateRespVO) {
+  router.push({
+    name: 'FmsVoucherTemplateEdit',
+    query: { templateId: row.id },
+  });
+}
+
 /** 删除凭证模板 */
-async function handleDeleteTemplate(
-  row: FmsVoucherTemplateApi.VoucherTemplate,
-) {
+async function handleDeleteTemplate(row: FmsVoucherTemplateRespVO) {
   if (!accountSetId.value) {
     return;
   }
@@ -145,14 +138,14 @@ async function handleDeleteTemplate(
     await confirm(`确认删除凭证模板“${row.name}”吗？`);
     await deleteVoucherTemplate(accountSetId.value, row.id!);
     message.success($t('ui.actionMessage.deleteSuccess'));
-    await getList();
+    await handleRefresh();
   } catch {
     // 取消删除
   }
 }
 
-/** 初始化并监听账套切换 */
-watch(accountSetId, getList, { immediate: true });
+watch(accountSetId, handleRefresh, { immediate: true });
+onActivated(handleRefresh);
 </script>
 
 <template>
@@ -163,7 +156,7 @@ watch(accountSetId, getList, { immediate: true });
         url="https://doc.iocoder.cn/fms/config/voucher/"
       />
     </template>
-    <CategoryFormModal @success="getList" />
+    <CategoryFormModal @success="handleRefresh" />
 
     <div class="grid grid-cols-[320px_minmax(0,1fr)] gap-4">
       <!-- 凭证模板分类 -->
@@ -177,7 +170,7 @@ watch(accountSetId, getList, { immediate: true });
             "
             ghost
             type="primary"
-            @click="handleCreateCategory"
+            @click="handleCategoryForm()"
           >
             <IconifyIcon class="mr-1" icon="lucide:plus" /> 新增
           </Button>
@@ -213,7 +206,7 @@ watch(accountSetId, getList, { immediate: true });
                 <Button
                   size="small"
                   type="link"
-                  @click.stop="handleEditCategory(item)"
+                  @click.stop="handleCategoryForm(item)"
                 >
                   <IconifyIcon icon="lucide:pencil" />
                 </Button>
@@ -261,14 +254,22 @@ watch(accountSetId, getList, { immediate: true });
               <Button
                 v-if="
                   fmsStore.isAccountSetWritable &&
+                  hasAccessByCodes(['fms:config:voucher-template:update'])
+                "
+                type="link"
+                @click="handleEditTemplate(record as FmsVoucherTemplateRespVO)"
+              >
+                编辑
+              </Button>
+              <Button
+                v-if="
+                  fmsStore.isAccountSetWritable &&
                   hasAccessByCodes(['fms:config:voucher-template:delete'])
                 "
                 danger
                 type="link"
                 @click="
-                  handleDeleteTemplate(
-                    record as FmsVoucherTemplateApi.VoucherTemplate,
-                  )
+                  handleDeleteTemplate(record as FmsVoucherTemplateRespVO)
                 "
               >
                 删除

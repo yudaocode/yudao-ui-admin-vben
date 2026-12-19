@@ -14,12 +14,9 @@ import DelayTimerNodeConfig from '../nodes-config/delay-timer-node-config.vue';
 import NodeHandler from './node-handler.vue';
 
 defineOptions({ name: 'DelayTimerNode' });
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true,
-  },
-});
+const props = defineProps<{
+  flowNode: SimpleFlowNode;
+}>();
 // 定义事件，更新父组件
 const emits = defineEmits<{
   'update:flowNode': [node: SimpleFlowNode | undefined];
@@ -29,22 +26,22 @@ const readonly = inject<boolean>('readonly');
 // 监控节点的变化
 const currentNode = useWatchNode(props);
 // 节点名称编辑
-// @ts-expect-error: composable typing does not preserve this node schema exactly
+// @ts-expect-error inputRef 只由模板 ref="inputRef" 绑定，供 useNodeName2 显示输入框后聚焦；vue-tsc 不把字符串 ref 计为读取
 const { showInput, changeNodeName, clickTitle, inputRef } = useNodeName2(
   currentNode,
   BpmNodeTypeEnum.DELAY_TIMER_NODE,
 );
 
-const nodeSetting = ref();
-// 打开节点配置
+const nodeSetting = ref<InstanceType<typeof DelayTimerNodeConfig>>();
+/** 打开节点配置 */
 function openNodeConfig() {
   if (readonly) {
     return;
   }
-  nodeSetting.value.openDrawer(currentNode.value);
+  nodeSetting.value?.openDrawer(currentNode.value);
 }
 
-// 删除节点。更新当前节点为孩子节点
+/** 删除节点。更新当前节点为孩子节点 */
 function deleteNode() {
   emits('update:flowNode', currentNode.value.childNode);
 }

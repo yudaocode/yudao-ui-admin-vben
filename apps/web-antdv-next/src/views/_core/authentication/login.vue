@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '@vben/common-ui';
 
-import type { AuthApi } from '#/api/core/auth';
+import type { TenantRespVO } from '#/api/system/tenant';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -30,13 +30,13 @@ const accessStore = useAccessStore();
 const tenantEnable = isTenantEnable();
 const captchaEnable = isCaptchaEnable();
 
-const loginRef = ref();
-const verifyRef = ref();
+const loginRef = ref<InstanceType<typeof AuthenticationLogin>>();
+const verifyRef = ref<InstanceType<typeof Verification>>();
 
-const captchaType = 'blockPuzzle'; // 验证码类型：'blockPuzzle' | 'clickWord'
+const captchaType = 'blockPuzzle'; // 验证码类型：'blockPuzzle' | 'clickWord' | 'pictureWord'
 
+const tenantList = ref<TenantRespVO[]>([]); // 租户列表
 /** 获取租户列表，并默认选中 */
-const tenantList = ref<AuthApi.TenantResult[]>([]); // 租户列表
 async function fetchTenantList() {
   if (!tenantEnable) {
     return;
@@ -67,7 +67,9 @@ async function fetchTenantList() {
 
     // 设置选中的租户编号
     accessStore.setTenantId(tenantId);
-    loginRef.value.getFormApi().setFieldValue('tenantId', tenantId?.toString());
+    loginRef.value
+      ?.getFormApi()
+      .setFieldValue('tenantId', tenantId?.toString());
   } catch (error) {
     console.error('获取租户列表失败:', error);
   }
@@ -77,7 +79,7 @@ async function fetchTenantList() {
 async function handleLogin(values: any) {
   // 如果开启验证码，则先验证验证码
   if (captchaEnable) {
-    verifyRef.value.show();
+    verifyRef.value?.show();
     return;
   }
   // 无验证码，直接登录
@@ -86,6 +88,9 @@ async function handleLogin(values: any) {
 
 /** 验证码通过，执行登录 */
 async function handleVerifySuccess({ captchaVerification }: any) {
+  if (!loginRef.value) {
+    return;
+  }
   try {
     await authStore.authLogin('username', {
       ...(await loginRef.value.getFormApi().getValues()),
@@ -96,21 +101,21 @@ async function handleVerifySuccess({ captchaVerification }: any) {
   }
 }
 
-/** 处理第三方登录 */
 const redirect = query?.redirect;
+/** 处理第三方登录 */
 async function handleThirdLogin(type: number) {
   if (type <= 0) {
     return;
   }
   if (tenantEnable && !isPositiveId(accessStore.tenantId)) {
     await loginRef.value
-      .getFormApi()
+      ?.getFormApi()
       .setFieldError('tenantId', '请选择有效租户');
     return;
   }
   try {
     // 计算 redirectUri
-    // tricky: type、redirect 需要先 encode 一次，否则钉钉回调会丢失。配合 social-login.vue#getUrlValue() 使用
+    // tricky: type、redirect 需要先 encode 一次，否则钉钉回调会丢失。配合 social-login.vue#getQueryParam() 使用
     const redirectUri = buildSocialRedirectUri(
       router.resolve('/auth/social-login').href,
       { type, redirect: (redirect as string) || '/' },
@@ -122,11 +127,6 @@ async function handleThirdLogin(type: number) {
     console.error('第三方登录处理失败:', error);
   }
 }
-
-/** 组件挂载时获取租户信息 */
-onMounted(() => {
-  fetchTenantList();
-});
 
 const formSchema = computed((): VbenFormSchema[] => {
   return [
@@ -181,6 +181,9 @@ const formSchema = computed((): VbenFormSchema[] => {
     },
   ];
 });
+
+/** 初始化 */
+onMounted(fetchTenantList);
 </script>
 
 <template>

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProRouteProcessApi } from '#/api/mes/pro/route/process';
-import type { MesProRouteProductBomApi } from '#/api/mes/pro/route/productbom';
+import type { MesProRouteProcessRespVO } from '#/api/mes/pro/route/process';
+import type { MesProRouteProductBomRespVO } from '#/api/mes/pro/route/product-bom';
 
 import { ref, watch } from 'vue';
 
@@ -14,7 +14,7 @@ import { getRouteProcessListByRoute } from '#/api/mes/pro/route/process';
 import {
   deleteRouteProductBom,
   getRouteProductBomList,
-} from '#/api/mes/pro/route/productbom';
+} from '#/api/mes/pro/route/product-bom';
 import { $t } from '#/locales';
 
 import { useRouteProductBomGridColumns } from '../data';
@@ -26,9 +26,9 @@ const props = defineProps<{
   routeId: number;
 }>();
 
-const processList = ref<MesProRouteProcessApi.RouteProcess[]>([]); // 工序列表（用于 Tab）
+const processList = ref<MesProRouteProcessRespVO[]>([]); // 工序列表（用于 Tab）
 const activeProcessId = ref<number>(); // 当前选中的工序 Tab
-const list = ref<MesProRouteProductBomApi.RouteProductBom[]>([]); // 当前工序下的 BOM 列表
+const list = ref<MesProRouteProductBomRespVO[]>([]); // 当前工序下的 BOM 列表
 
 const [BomFormModal, bomFormModalApi] = useVbenModal({
   connectedComponent: BomForm,
@@ -46,7 +46,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     rowConfig: { isHover: true, keyField: 'id' },
     showOverflow: true,
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<MesProRouteProductBomApi.RouteProductBom>,
+  } as VxeTableGridOptions<MesProRouteProductBomRespVO>,
 });
 
 /** 加载路线下的工序列表，用于工序 Tab */
@@ -54,7 +54,7 @@ async function loadProcessList() {
   processList.value = (await getRouteProcessListByRoute(props.routeId)) || [];
   if (processList.value.length > 0) {
     activeProcessId.value = processList.value[0]!.processId;
-    await getList();
+    await handleRefresh();
   } else {
     activeProcessId.value = undefined;
     list.value = [];
@@ -62,8 +62,8 @@ async function loadProcessList() {
   }
 }
 
-/** 加载当前工序下的 BOM 列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   if (!activeProcessId.value) {
     return;
   }
@@ -80,14 +80,15 @@ async function getList() {
   }
 }
 
-/** 新增 BOM */
-function handleCreate() {
+/** 新增或编辑 BOM */
+function handleForm(id?: number) {
   if (!activeProcessId.value) {
     message.warning('请先选择工序');
     return;
   }
   bomFormModalApi
     .setData({
+      id,
       processId: activeProcessId.value,
       productId: props.productId,
       routeId: props.routeId,
@@ -95,23 +96,13 @@ function handleCreate() {
     .open();
 }
 
-/** 编辑 BOM */
-function handleEdit(row: MesProRouteProductBomApi.RouteProductBom) {
-  bomFormModalApi
-    .setData({
-      id: row.id,
-      processId: activeProcessId.value!,
-      productId: props.productId,
-      routeId: props.routeId,
-    })
-    .open();
-}
-
 /** 删除 BOM */
-async function handleDelete(row: MesProRouteProductBomApi.RouteProductBom) {
-  await deleteRouteProductBom(row.id!);
+async function handleDelete(row: MesProRouteProductBomRespVO) {
+  // 发起删除
+  await deleteRouteProductBom(row.id);
   message.success($t('ui.actionMessage.deleteSuccess', ['BOM 物料']));
-  await getList();
+  // 刷新列表
+  await handleRefresh();
 }
 
 watch(
@@ -126,8 +117,8 @@ watch(
 </script>
 
 <template>
-  <BomFormModal @success="getList" />
-  <Tabs v-model:active-key="activeProcessId" @change="getList">
+  <BomFormModal @success="handleRefresh" />
+  <Tabs v-model:active-key="activeProcessId" @change="handleRefresh">
     <TabPane
       v-for="item in processList"
       :key="item.processId"
@@ -141,7 +132,7 @@ watch(
           label: $t('ui.actionTitle.create', ['BOM 物料']),
           type: 'primary',
           disabled: !activeProcessId,
-          onClick: handleCreate,
+          onClick: () => handleForm(),
         },
       ]"
     />
@@ -153,7 +144,7 @@ watch(
           {
             label: $t('common.edit'),
             type: 'link',
-            onClick: handleEdit.bind(null, row),
+            onClick: () => handleForm(row.id),
           },
           {
             label: $t('common.delete'),

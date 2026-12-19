@@ -22,25 +22,28 @@ import {
 
 defineOptions({ name: 'ImageSelect' });
 
-const props = defineProps({
-  value: {
-    type: String,
-    default: '',
+const props = withDefaults(
+  defineProps<{
+    value?: string;
+    // 同一表单里有多个图片位（如轮播图）时为 true：可勾选多张，提交时发出 select-multiple（按勾选顺序的地址列表），
+    // 由表单从当前图片位起依次填入；单图参数为 false，仍只选一张
+    multiple?: boolean;
+  }>(),
+  {
+    value: '',
+    multiple: false,
   },
-  // 同一表单里有多个图片位（如轮播图）时为 true：可勾选多张，提交时发出 select-multiple（按勾选顺序的地址列表），
-  // 由表单从当前图片位起依次填入；单图参数为 false，仍只选一张
-  multiple: {
-    type: Boolean,
-    default: false,
-  },
-});
-const emit = defineEmits(['update:value', 'change', 'selectMultiple']);
+);
+const emit = defineEmits<{
+  'update:value': [url: string];
+  change: [url: string];
+  selectMultiple: [value: any[]];
+}>();
 
-/** 表格列：序号、图片缩略图（id 列不显示） */
 const columns = [
   { title: '序号', key: 'index', width: 80, align: 'center' as const },
   { title: '图片缩略图', key: 'url', align: 'center' as const },
-];
+]; // 表格列：序号、图片缩略图（id 列不显示）
 
 const message = useMessage();
 const imgUrl = ref('');
@@ -65,37 +68,42 @@ watch(
 );
 
 /** 回传选中的地址 */
-const emitValue = (url: string) => {
+function emitValue(url: string) {
   emit('update:value', url);
   emit('change', url);
-};
+}
 
-const openFileDialog = () => {
+/** 打开图片选择弹窗 */
+function openFileDialog() {
   isShow.value = true;
   handleQueryPageList();
-};
+}
 
 /** 每页size改变时 */
-const handleSizeChange = (size: number) => {
-  if (size === queryParams.pageSize) return;
+function handleSizeChange(size: number) {
+  if (size === queryParams.pageSize) {
+    return;
+  }
   queryParams.pageNo = 1;
   queryParams.pageSize = size;
   handleQueryPageList();
-};
+}
 
 /** 页码、页大小改变：change 同时带页大小（页大小变化也只触发这一个事件，不再另听 showSizeChange），页大小变化时交给 handleSizeChange */
-const handleCurrentChange = (pageNo: number, size?: number) => {
+function handleCurrentChange(pageNo: number, size?: number) {
   if (size && size !== queryParams.pageSize) {
     handleSizeChange(size);
     return;
   }
-  if (pageNo === queryParams.pageNo) return;
+  if (pageNo === queryParams.pageNo) {
+    return;
+  }
   queryParams.pageNo = pageNo;
   handleQueryPageList();
-};
+}
 
 /** 列表查询：宿主文件服务的图片分页 */
-const handleQueryPageList = async () => {
+async function handleQueryPageList() {
   let data;
   try {
     data = await FileApi.getFilePage({
@@ -109,7 +117,7 @@ const handleQueryPageList = async () => {
   records.value = data.list;
   total.value = data.total;
   data.list.forEach((row: any) => rowCache.set(row.id, row));
-};
+}
 
 /** Upload 的 customRequest：上传走宿主文件服务，成功后刷新列表 */
 const handleUploadRequest: UploadProps['customRequest'] = async (options) => {
@@ -117,10 +125,7 @@ const handleUploadRequest: UploadProps['customRequest'] = async (options) => {
   let uploaded = false;
   try {
     // 上传后马上刷新文件列表：前端直连上传时要等文件登记完成，否则新图还不在列表里
-    await useUpload(undefined, { waitForFileRecord: true }).httpRequest({
-      file,
-      filename: file.name,
-    } as any);
+    await useUpload(undefined, { waitForFileRecord: true }).httpRequest(file);
     uploaded = true;
     options.onSuccess?.({}, file as any);
   } catch (error: any) {
@@ -133,7 +138,6 @@ const handleUploadRequest: UploadProps['customRequest'] = async (options) => {
   }
 };
 
-/** 多图位才可勾选多张；翻页后保留已勾选的 */
 const rowSelection = computed(() =>
   props.multiple
     ? {
@@ -145,30 +149,33 @@ const rowSelection = computed(() =>
         },
       }
     : undefined,
-);
+); // 多图位才可勾选多张；翻页后保留已勾选的
 
 /** 当前行高亮的类名 */
-const rowClassName = (row: any) =>
-  currentRow.value && currentRow.value.id === row.id
+function rowClassName(row: any) {
+  return currentRow.value && currentRow.value.id === row.id
     ? 'image-select-current-row'
     : '';
+}
 
 /** 行单击选中当前行、双击只选这一张 */
-const customRow = (row: any) => ({
-  onClick: () => {
-    currentRow.value = row;
-  },
-  onDblclick: () => handleSelectionDblclick(row),
-});
+function customRow(row: any) {
+  return {
+    onClick: () => {
+      currentRow.value = row;
+    },
+    onDblclick: () => handleSelectionDblclick(row),
+  };
+}
 
 /** 双击：只选这一张填入当前图片位（多图位时也不带上已勾选的） */
-const handleSelectionDblclick = (row: any) => {
+function handleSelectionDblclick(row: any) {
   currentRow.value = row;
   submitCurrentRow();
-};
+}
 
 /** 提交：多图位且勾选了图片时按勾选顺序整体回传，否则按当前行选一张 */
-const submitSelect = () => {
+function submitSelect() {
   if (props.multiple && checkedKeys.value.length > 0) {
     emit(
       'selectMultiple',
@@ -178,10 +185,10 @@ const submitSelect = () => {
     return;
   }
   submitCurrentRow();
-};
+}
 
 /** 选当前行这一张，填入当前图片位 */
-const submitCurrentRow = () => {
+function submitCurrentRow() {
   if (!currentRow.value) {
     message.warning('请选择图片');
     return;
@@ -189,42 +196,45 @@ const submitCurrentRow = () => {
   imgUrl.value = currentRow.value.url;
   emitValue(currentRow.value.url);
   closeDialog();
-};
+}
 
 /**
  * 输入过程中：去掉首尾空格（同原来的 v-model.trim），只更新表单值，不触发 change（组件在提交时才刷新）；
  * 点清除按钮时（事件类型为 click）按 ele 的 clear 行为立即提交
  */
-const inputUrl = (e: any) => {
+function inputUrl(e: any) {
   imgUrl.value = (e?.target?.value || '').trim();
   emit('update:value', imgUrl.value);
   if (e?.type === 'click') {
     focusValue = imgUrl.value;
     emit('change', imgUrl.value);
   }
-};
+}
 
-const handleFocus = () => {
+/** 聚焦时记下当前地址，失焦时据此判断是否变化 */
+function handleFocus() {
   focusValue = imgUrl.value;
-};
+}
 
 /** 失焦、回车时提交（值有变化才提交） */
-const changeInput = () => {
+function changeInput() {
   imgUrl.value = imgUrl.value.trim();
-  if (imgUrl.value === focusValue) return;
+  if (imgUrl.value === focusValue) {
+    return;
+  }
   focusValue = imgUrl.value;
   emitValue(imgUrl.value);
-};
+}
 
 /** 弹窗关闭之前需要执行的逻辑 */
-const closeDialog = () => {
+function closeDialog() {
   records.value = [];
   total.value = 0;
   isShow.value = false;
   currentRow.value = null;
   checkedKeys.value = [];
   rowCache.clear();
-};
+}
 </script>
 
 <template>

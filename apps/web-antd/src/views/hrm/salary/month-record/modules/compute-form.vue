@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import type { UploadFile } from 'ant-design-vue';
 
-import type { HrmSalaryMonthRecordApi } from '#/api/hrm/salary/month-record';
+import type { HrmSalaryMonthRecordRespVO } from '#/api/hrm/salary/month-record';
 
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message, Spin, Switch, Upload } from 'ant-design-vue';
 
@@ -20,10 +20,12 @@ import {
 
 defineOptions({ name: 'HrmSalaryMonthComputeForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const formLoading = ref(false);
-const currentRecord = ref<HrmSalaryMonthRecordApi.SalaryMonthRecord>();
+const currentRecord = ref<HrmSalaryMonthRecordRespVO>();
 const payrollEmployeeCount = ref(0);
 const syncInsuranceData = ref(true);
 const syncAttendanceData = ref(false);
@@ -37,8 +39,8 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    formLoading.value = true;
     try {
+      formLoading.value = true;
       const formData = new FormData();
       formData.append('id', String(currentRecord.value.id));
       formData.append('syncInsuranceData', String(syncInsuranceData.value));
@@ -70,9 +72,10 @@ const [Modal, modalApi] = useVbenModal({
       additionalDeductionFiles.value = [];
       return;
     }
-    const record =
-      modalApi.getData() as HrmSalaryMonthRecordApi.SalaryMonthRecord;
-    if (!record?.id) return;
+    const record = modalApi.getData() as HrmSalaryMonthRecordRespVO;
+    if (!record?.id) {
+      return;
+    }
     currentRecord.value = record;
     payrollEmployeeCount.value = record.employeeCount || 0;
     syncInsuranceData.value = true;
@@ -85,6 +88,7 @@ const [Modal, modalApi] = useVbenModal({
   title: '核算工资表',
 });
 
+/** 追加上传文件 */
 function appendFile(formData: FormData, field: string, files: UploadFile[]) {
   const raw = files[0]?.originFileObj;
   if (raw) {
@@ -92,36 +96,29 @@ function appendFile(formData: FormData, field: string, files: UploadFile[]) {
   }
 }
 
+/** 加载计薪人数 */
 async function getPayrollEmployeeCount() {
   const readiness = await getSalaryPayrollReadiness(currentRecord.value?.id);
   payrollEmployeeCount.value = readiness.payrollEmployeeCount || 0;
 }
 
+/** 下载导入模板 */
 async function downloadTemplate(
   type: 'additionalDeduction' | 'attendance' | 'cumulativeTax',
 ) {
   const monthRecordId = currentRecord.value?.id;
   if (type === 'attendance') {
     const data = await getSalaryAttendanceImportTemplate(monthRecordId);
-    downloadFileFromBlobPart({
-      fileName: '月度工资考勤导入模板.xls',
-      source: data,
-    });
+    download.excel(data, '月度工资考勤导入模板.xls');
     return;
   }
   if (type === 'cumulativeTax') {
     const data = await getSalaryCumulativeTaxImportTemplate(monthRecordId);
-    downloadFileFromBlobPart({
-      fileName: '月度工资上月个税累计导入模板.xls',
-      source: data,
-    });
+    download.excel(data, '月度工资上月个税累计导入模板.xls');
     return;
   }
   const data = await getSalaryAdditionalDeductionImportTemplate(monthRecordId);
-  downloadFileFromBlobPart({
-    fileName: '月度工资专项附加扣除导入模板.xls',
-    source: data,
-  });
+  download.excel(data, '月度工资专项附加扣除导入模板.xls');
 }
 </script>
 
@@ -133,7 +130,7 @@ async function downloadTemplate(
           class="grid grid-cols-1 items-center gap-x-3 gap-y-2 sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-y-4"
         >
           <span class="text-muted-foreground sm:text-right">工资表</span>
-          <span>{{ currentRecord?.title || '-' }}</span>
+          <span>{{ currentRecord?.title }}</span>
           <span class="text-muted-foreground sm:text-right">计薪人员</span>
           <span>{{ payrollEmployeeCount }} 人</span>
           <span class="text-muted-foreground sm:text-right">社保数据</span>

@@ -1,14 +1,15 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { SmsChannelSaveReqVO } from '#/api/system/sms/channel';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<SmsChannelSaveReqVO>[] {
   return [
     {
       fieldName: 'id',
@@ -32,7 +33,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '渠道编码',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE, 'string'),
+        options: getStringDictOptions(DICT_TYPE.SYSTEM_SMS_CHANNEL_CODE),
         placeholder: '请选择短信渠道',
       },
       rules: 'required',
@@ -42,7 +43,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '启用状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -100,7 +101,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
     },
     {

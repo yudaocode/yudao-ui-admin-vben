@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FmsVoucherTemplateCategoryApi } from '#/api/fms/config/voucher-template-category';
+import type { FmsVoucherTemplateCategoryRespVO } from '#/api/fms/config/voucher-template-category';
 
 import { computed, ref } from 'vue';
 
@@ -12,7 +12,7 @@ defineOptions({ name: 'FmsVoucherTemplateCategorySelect' });
 const props = withDefaults(
   defineProps<{
     accountSetId?: number;
-    categories: FmsVoucherTemplateCategoryApi.VoucherTemplateCategory[];
+    categories: FmsVoucherTemplateCategoryRespVO[];
     disabled?: boolean;
     modelValue?: number;
     placeholder?: string;
@@ -26,7 +26,7 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [categories: FmsVoucherTemplateCategoryApi.VoucherTemplateCategory[]];
+  change: [categories: FmsVoucherTemplateCategoryRespVO[]];
   'update:modelValue': [value: number | undefined];
 }>();
 

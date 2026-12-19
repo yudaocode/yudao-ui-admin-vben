@@ -1,27 +1,24 @@
 <script lang="ts" setup>
-import type { WmsCheckOrderApi } from '#/api/wms/order/check';
-import type { WmsCheckOrderDetailApi } from '#/api/wms/order/check/detail';
+import type { WmsCheckOrderRespVO } from '#/api/wms/order/check';
+import type { WmsCheckOrderDetailRespVO } from '#/api/wms/order/check/detail';
 
 import { computed, nextTick, ref } from 'vue';
 
 import { Barcode, BarcodeFormatEnum } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
-import { formatDate, formatDateTime } from '@vben/utils';
+import { formatDate, formatDateTime, formatYuan } from '@vben/utils';
 
+import { getCheckOrder } from '#/api/wms/order/check';
+import { getCheckOrderDetailListByOrderId } from '#/api/wms/order/check/detail';
 import {
-  getCheckOrder,
-  getCheckOrderDetailListByOrderId,
-} from '#/api/wms/order/check';
-import {
-  formatPrice,
   formatQuantity,
   formatSumPrice,
   formatSumQuantity,
   getLossClass,
   sumPrice,
   sumQuantity,
-} from '#/views/wms/utils/format';
+} from '#/views/wms/utils';
 
 import {
   getDetailActualPrice,
@@ -30,7 +27,7 @@ import {
   getOrderDifferencePrice,
 } from '../data';
 
-interface PrintRow extends WmsCheckOrderDetailApi.CheckOrderDetail {
+interface PrintRow extends WmsCheckOrderDetailRespVO {
   actualPrice?: number;
   differencePrice?: number;
   differenceQuantity?: number;
@@ -38,11 +35,10 @@ interface PrintRow extends WmsCheckOrderDetailApi.CheckOrderDetail {
 
 defineOptions({ name: 'WmsCheckOrderPrint' });
 
-const printData = ref<WmsCheckOrderApi.CheckOrder>({});
+const printData = ref<Partial<WmsCheckOrderRespVO>>({});
 const tableColumnCount = 8;
 const printing = ref(false);
 
-/** 打印明细补齐实际金额和盈亏字段，避免模板重复计算 */
 const printRows = computed<PrintRow[]>(() =>
   (printData.value.details || []).map((detail) => ({
     ...detail,
@@ -50,17 +46,16 @@ const printRows = computed<PrintRow[]>(() =>
     differencePrice: getDetailDifferencePrice(detail),
     differenceQuantity: getDetailDifferenceQuantity(detail),
   })),
-);
+); // 打印明细补齐实际金额和盈亏字段，避免模板重复计算
 
-/** 打印合计盈亏数量 */
 const totalDifferenceQuantity = computed(() =>
   sumQuantity(printRows.value, (detail) => detail.differenceQuantity),
-);
-/** 打印合计盈亏金额 */
+); // 打印合计盈亏数量
 const totalDifferencePrice = computed(() =>
   sumPrice(printRows.value, (detail) => detail.differencePrice),
-);
+); // 打印合计盈亏金额
 
+/** 等待打印区域完成渲染 */
 async function waitForPrintReady() {
   await nextTick();
   await nextTick();
@@ -76,12 +71,12 @@ function removePrintMode() {
   document.body.classList.remove('wms-check-order-printing');
 }
 
-/** 获取打印用字典文案，空值统一显示为横杠 */
+/** 获取打印用字典文案 */
 function getPrintDictLabel(dictType: string, value?: number) {
   if (value === undefined || value === null) {
-    return '-';
+    return '';
   }
-  return getDictLabel(dictType, value) || '-';
+  return getDictLabel(dictType, value);
 }
 
 /** 打印盘库单：加载数据后只展示打印区域，再调用浏览器打印 */
@@ -132,41 +127,39 @@ defineExpose({ print });
         </div>
       </div>
       <div class="mb-3 grid grid-cols-3 gap-x-6 gap-y-2 text-sm leading-[1.5]">
-        <div>盘库单号：{{ printData.no || '-' }}</div>
-        <div>仓库：{{ printData.warehouseName || '-' }}</div>
+        <div>盘库单号：{{ printData.no }}</div>
+        <div>仓库：{{ printData.warehouseName }}</div>
         <div>
           盘库状态：{{
             getPrintDictLabel(DICT_TYPE.WMS_ORDER_STATUS, printData.status)
           }}
         </div>
-        <div>
-          单据日期：{{ formatDate(printData.orderTime, 'YYYY-MM-DD') || '-' }}
-        </div>
+        <div>单据日期：{{ formatDate(printData.orderTime, 'YYYY-MM-DD') }}</div>
         <div>
           盈亏数量：
           <span :class="getLossClass(printData.totalQuantity)">
-            {{ formatQuantity(printData.totalQuantity) || '-' }}
+            {{ formatQuantity(printData.totalQuantity) }}
           </span>
         </div>
-        <div>总金额：{{ formatPrice(printData.totalPrice) || '-' }}</div>
-        <div>实际金额：{{ formatPrice(printData.actualPrice) || '-' }}</div>
+        <div>总金额：{{ formatYuan(printData.totalPrice) }}</div>
+        <div>实际金额：{{ formatYuan(printData.actualPrice) }}</div>
         <div>
           实际盈亏金额：
           <span :class="getLossClass(getOrderDifferencePrice(printData))">
-            {{ formatPrice(getOrderDifferencePrice(printData)) || '-' }}
+            {{ formatYuan(getOrderDifferencePrice(printData)) }}
           </span>
         </div>
         <div class="col-span-3 grid grid-cols-2 gap-x-6">
           <div>
-            创建：{{ formatDateTime(printData.createTime) || '-' }} /
-            {{ printData.creatorName || printData.creator || '-' }}
+            创建：{{ formatDateTime(printData.createTime) }} /
+            {{ printData.creatorName || printData.creator }}
           </div>
           <div>
-            更新：{{ formatDateTime(printData.updateTime) || '-' }} /
-            {{ printData.updaterName || printData.updater || '-' }}
+            更新：{{ formatDateTime(printData.updateTime) }} /
+            {{ printData.updaterName || printData.updater }}
           </div>
         </div>
-        <div class="col-span-3">备注：{{ printData.remark || '-' }}</div>
+        <div class="col-span-3">备注：{{ printData.remark }}</div>
       </div>
       <table class="w-full border-collapse text-[13px] leading-[1.5]">
         <thead>
@@ -216,37 +209,37 @@ defineExpose({ print });
         <tbody>
           <tr v-for="detail in printRows" :key="detail.id || detail.skuId">
             <td class="border border-solid border-[#dcdfe6] p-2">
-              <div>{{ detail.itemName || '-' }}</div>
+              <div>{{ detail.itemName }}</div>
               <div v-if="detail.itemCode" class="text-xs">
                 编号：{{ detail.itemCode }}
               </div>
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2">
-              <div>{{ detail.skuName || '-' }}</div>
+              <div>{{ detail.skuName }}</div>
               <div v-if="detail.skuCode" class="text-xs">
                 编号：{{ detail.skuCode }}
               </div>
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
-              {{ formatQuantity(detail.quantity) || '-' }}
+              {{ formatQuantity(detail.quantity) }}
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
-              {{ formatPrice(detail.price) || '-' }}
+              {{ formatYuan(detail.price) }}
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
-              {{ formatQuantity(detail.checkQuantity) || '-' }}
+              {{ formatQuantity(detail.checkQuantity) }}
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
-              {{ formatPrice(detail.actualPrice) || '-' }}
+              {{ formatYuan(detail.actualPrice) }}
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
               <span :class="getLossClass(detail.differenceQuantity)">
-                {{ formatQuantity(detail.differenceQuantity) || '-' }}
+                {{ formatQuantity(detail.differenceQuantity) }}
               </span>
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
               <span :class="getLossClass(detail.differencePrice)">
-                {{ formatPrice(detail.differencePrice) || '-' }}
+                {{ formatYuan(detail.differencePrice) }}
               </span>
             </td>
           </tr>
@@ -288,7 +281,7 @@ defineExpose({ print });
               class="border border-solid border-[#dcdfe6] bg-[#f5f7fa] p-2 text-right"
             >
               <span :class="getLossClass(totalDifferencePrice)">
-                {{ formatPrice(totalDifferencePrice) }}
+                {{ formatYuan(totalDifferencePrice) }}
               </span>
             </td>
           </tr>

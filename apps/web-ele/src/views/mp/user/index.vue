@@ -1,7 +1,8 @@
+<!-- 公众号粉丝列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MpTagApi } from '#/api/mp/tag';
-import type { MpUserApi } from '#/api/mp/user';
+import type { MpTagSimpleRespVO } from '#/api/mp/tag';
+import type { MpUserRespVO } from '#/api/mp/user';
 
 import { onMounted, ref } from 'vue';
 
@@ -20,23 +21,17 @@ import Form from './modules/form.vue';
 
 defineOptions({ name: 'MpUser' });
 
-const tagList = ref<MpTagApi.SimpleTag[]>([]);
-
-onMounted(async () => {
-  tagList.value = await getSimpleTagList();
-});
-
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
+const tagList = ref<MpTagSimpleRespVO[]>([]);
+const selectedAccountId = ref<number>();
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
-
-const selectedAccountId = ref<number>();
 
 /** 公众号变化时查询数据 */
 async function handleAccountChange(accountId: number) {
@@ -45,12 +40,12 @@ async function handleAccountChange(accountId: number) {
   await gridApi.formApi.submitForm();
 }
 
-/** 编辑用户 */
-function handleEdit(row: MpUserApi.User) {
-  formModalApi.setData({ id: row.id }).open();
+/** 编辑公众号粉丝 */
+function handleForm(id: number) {
+  formModalApi.setData({ id }).open();
 }
 
-/** 同步粉丝 */
+/** 同步公众号粉丝 */
 async function handleSync() {
   const formValues = await gridApi.formApi.getValues();
   const accountId = formValues.accountId;
@@ -89,13 +84,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getUserPage({
+        query: async ({ page }, formValues) =>
+          getUserPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+            accountId: formValues.accountId,
+          }),
       },
       autoLoad: false,
     },
@@ -107,7 +102,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MpUserApi.User>,
+  } as VxeTableGridOptions<MpUserRespVO>,
+});
+
+/** 初始化 */
+onMounted(async () => {
+  tagList.value = await getSimpleTagList();
 });
 </script>
 
@@ -150,7 +150,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['mp:user:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
           ]"
         />

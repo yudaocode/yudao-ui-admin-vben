@@ -9,8 +9,6 @@
 <script lang="ts" setup>
 import type { UploadInstance, UploadRequestOptions } from 'element-plus';
 
-import type { PropType } from 'vue';
-
 import type { HistoryItem } from '@vben/plugins/ajreport/dashboard/designer-shared';
 
 import { ref } from 'vue';
@@ -29,38 +27,26 @@ import HistoryPanel from './history-panel.vue';
 
 defineOptions({ name: 'AjDesignerToolbar' });
 
-const props = defineProps({
-  // 当前缩放档位在 sizeRange 里的下标；0 是最小档、8 是最大档
-  currentSizeRangeIndex: {
-    type: Number,
-    required: true,
+const props = withDefaults(
+  defineProps<{
+    // 当前缩放档位在 sizeRange 里的下标；0 是最小档、8 是最大档
+    currentSizeRangeIndex: number;
+    // 「默认比例」对应的档位下标（index.vue 的 defaultSize.index）
+    defaultSizeIndex: number;
+    // 当前缩放百分比，可能是小数或字符串
+    scaleNum: number | string;
+    // 导入 ZIP：选中文件后调用
+    importRequest: (file: File) => Promise<unknown>;
+    // 吸附对齐是否开启
+    snapEnabled?: boolean;
+    // 操作历史列表（utils/revoke.ts 的 list），打开面板时由设计器刷新
+    historyItems?: HistoryItem[];
+  }>(),
+  {
+    snapEnabled: false,
+    historyItems: () => [],
   },
-  // 「默认比例」对应的档位下标（index.vue 的 defaultSize.index）
-  defaultSizeIndex: {
-    type: Number,
-    required: true,
-  },
-  // 当前缩放百分比，可能是小数或字符串
-  scaleNum: {
-    type: [Number, String],
-    required: true,
-  },
-  // 导入 ZIP：选中文件后调用
-  importRequest: {
-    type: Function as PropType<(file: File) => Promise<unknown>>,
-    required: true,
-  },
-  // 吸附对齐是否开启
-  snapEnabled: {
-    type: Boolean,
-    default: false,
-  },
-  // 操作历史列表（utils/revoke.ts 的 list），打开面板时由设计器刷新
-  historyItems: {
-    type: Array as PropType<HistoryItem[]>,
-    default: () => [],
-  },
-});
+);
 defineEmits([
   'save',
   'preview',
@@ -79,13 +65,14 @@ const { STATIC, DYNAMIC, WITH_DATA_SET } = AJ_DASHBOARD_EXPORT_TYPE; // 导出�
 const canExportWithDataSet = checkPermi(['report:aj:data-set:query']); // 完整包需要数据集查询权限
 
 /** el-upload 的 http-request：把选中的 ZIP 交给设计器导入 */
-const handleImportRequest = (options: UploadRequestOptions) =>
-  props.importRequest(options.file);
+function handleImportRequest(options: UploadRequestOptions) {
+  return props.importRequest(options.file);
+}
 
 /** 导入结束后清空已选文件（:limit="1"，不清空就选不了下一个） */
-const clearImportFiles = () => {
+function clearImportFiles() {
   uploadRef.value?.clearFiles();
-};
+}
 
 defineExpose({ clearImportFiles });
 </script>

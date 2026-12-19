@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { FmsVoucherTemplateApi } from '#/api/fms/config/voucher-template';
-import type { FmsVoucherTemplateCategoryApi } from '#/api/fms/config/voucher-template-category';
+import type { FmsVoucherTemplateRespVO } from '#/api/fms/config/voucher-template';
+import type { FmsVoucherTemplateCategoryRespVO } from '#/api/fms/config/voucher-template-category';
 
 import { computed, ref } from 'vue';
 
@@ -11,40 +11,36 @@ import { Button, message, Modal, Select, Table } from 'antdv-next';
 
 import {
   deleteVoucherTemplate,
-  getVoucherTemplateSimpleList,
+  getSimpleVoucherTemplateList,
 } from '#/api/fms/config/voucher-template';
-import { getVoucherTemplateCategorySimpleList } from '#/api/fms/config/voucher-template-category';
+import { getSimpleVoucherTemplateCategoryList } from '#/api/fms/config/voucher-template-category';
 import { $t } from '#/locales';
 import { useFmsStore } from '#/views/fms/store/fms';
 
 defineOptions({ name: 'FmsVoucherTemplateSelect' });
 
 const emit = defineEmits<{
-  select: [template: FmsVoucherTemplateApi.VoucherTemplate];
+  select: [template: FmsVoucherTemplateRespVO];
 }>();
 
 const { hasAccessByCodes } = useAccess();
-const fmsStore = useFmsStore(); // FMS Store
+const fmsStore = useFmsStore();
 
-const dialogVisible = ref(false); // 弹窗的是否展示
-const loading = ref(false); // 列表的加载中
-const accountSetId = ref<number>(); // 当前账套编号
-const categoryId = ref<number>(); // 模板分类编号
-const categories = ref<FmsVoucherTemplateCategoryApi.VoucherTemplateCategory[]>(
-  [],
-); // 模板分类列表
-/** 模板分类下拉选项 */
+const dialogVisible = ref(false);
+const loading = ref(false);
+const accountSetId = ref<number>();
+const categoryId = ref<number>();
+const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]);
 const categoryOptions = computed(() =>
   categories.value.map((item) => ({ label: item.name, value: item.id! })),
-);
-const list = ref<FmsVoucherTemplateApi.VoucherTemplate[]>([]); // 凭证模板列表
+); // 模板分类下拉选项
+const list = ref<FmsVoucherTemplateRespVO[]>([]);
 const filteredList = computed(() =>
   categoryId.value
     ? list.value.filter((item) => item.categoryId === categoryId.value)
     : list.value,
-); // 按分类过滤后的凭证模板列表
+);
 
-/** 凭证模板表格列 */
 const templateColumns = [
   { title: '分类', dataIndex: 'categoryName', ellipsis: true },
   { title: '模板名称', dataIndex: 'name', ellipsis: true },
@@ -55,24 +51,26 @@ const templateColumns = [
     width: 90,
   },
   { title: '操作', key: 'action', align: 'center' as const, width: 130 },
-];
+]; // 凭证模板表格列
 
 /** 打开弹窗 */
 async function open(id: number) {
   accountSetId.value = id;
   categoryId.value = undefined;
   dialogVisible.value = true;
-  await getList();
+  await handleRefresh();
 }
 
-/** 查询凭证模板和分类 */
-async function getList() {
-  if (!accountSetId.value) return;
+/** 刷新凭证模板和分类列表 */
+async function handleRefresh() {
+  if (!accountSetId.value) {
+    return;
+  }
   loading.value = true;
   try {
     [categories.value, list.value] = await Promise.all([
-      getVoucherTemplateCategorySimpleList(accountSetId.value),
-      getVoucherTemplateSimpleList(accountSetId.value),
+      getSimpleVoucherTemplateCategoryList(accountSetId.value),
+      getSimpleVoucherTemplateList(accountSetId.value),
     ]);
   } finally {
     loading.value = false;
@@ -80,24 +78,27 @@ async function getList() {
 }
 
 /** 套用凭证模板 */
-function selectTemplate(row: FmsVoucherTemplateApi.VoucherTemplate) {
+function selectTemplate(row: FmsVoucherTemplateRespVO) {
   emit('select', row);
   dialogVisible.value = false;
 }
 
 /** 删除凭证模板 */
-async function deleteTemplate(row: FmsVoucherTemplateApi.VoucherTemplate) {
-  if (!accountSetId.value) return;
+async function handleDelete(row: FmsVoucherTemplateRespVO) {
+  if (!accountSetId.value) {
+    return;
+  }
   try {
     await confirm(`确认删除凭证模板“${row.name}”吗？`);
     await deleteVoucherTemplate(accountSetId.value, row.id!);
     message.success($t('ui.actionMessage.deleteSuccess'));
-    await getList();
+    await handleRefresh();
   } catch {
     // 取消删除
   }
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open });
 </script>
 
@@ -123,7 +124,7 @@ defineExpose({ open });
       bordered
       :columns="templateColumns"
       :custom-row="
-        (record: FmsVoucherTemplateApi.VoucherTemplate) => ({
+        (record: FmsVoucherTemplateRespVO) => ({
           onDblclick: () => selectTemplate(record),
         })
       "
@@ -139,9 +140,7 @@ defineExpose({ open });
         <template v-else-if="column.key === 'action'">
           <Button
             type="link"
-            @click="
-              selectTemplate(record as FmsVoucherTemplateApi.VoucherTemplate)
-            "
+            @click="selectTemplate(record as FmsVoucherTemplateRespVO)"
           >
             套用
           </Button>
@@ -152,9 +151,7 @@ defineExpose({ open });
             "
             danger
             type="link"
-            @click="
-              deleteTemplate(record as FmsVoucherTemplateApi.VoucherTemplate)
-            "
+            @click="handleDelete(record as FmsVoucherTemplateRespVO)"
           >
             删除
           </Button>

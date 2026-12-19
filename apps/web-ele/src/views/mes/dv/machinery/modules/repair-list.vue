@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvRepairApi } from '#/api/mes/dv/repair';
+import type { MesDvRepairRespVO } from '#/api/mes/dv/repair';
 
 import { watch } from 'vue';
 
@@ -61,7 +61,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesDvRepairApi.Repair>,
+  } as VxeTableGridOptions<MesDvRepairRespVO>,
 });
 
 watch(

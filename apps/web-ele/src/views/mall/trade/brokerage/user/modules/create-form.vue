@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MallBrokerageUserApi } from '#/api/mall/trade/brokerage/user';
+import type { BrokerageUserRespVO } from '#/api/mall/trade/brokerage/user';
 
 import { ref } from 'vue';
 
@@ -31,7 +31,7 @@ import { useCreateFormSchema } from '../data';
 
 defineOptions({ name: 'BrokerageUserCreateForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const formData = ref<any>({
   userId: undefined,
@@ -54,15 +54,15 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     await formApi.setValues(formData.value);
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     try {
       await createBrokerageUser(formData.value);
-      // 关闭并提示
       await modalApi.close();
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
@@ -86,9 +86,8 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 用户信息 */
-const user = ref<MallBrokerageUserApi.BrokerageUser | undefined>();
-const bindUser = ref<MallBrokerageUserApi.BrokerageUser | undefined>();
+const user = ref<BrokerageUserRespVO | undefined>();
+const bindUser = ref<BrokerageUserRespVO | undefined>();
 
 /** 查询分销员和分销员 */
 async function handleSearchUser(id: number, userType: string) {
@@ -111,9 +110,9 @@ async function handleSearchUser(id: number, userType: string) {
     return;
   }
   if (userType === '分销员') {
-    user.value = userData as MallBrokerageUserApi.BrokerageUser;
+    user.value = userData as BrokerageUserRespVO;
   } else {
-    bindUser.value = userData as MallBrokerageUserApi.BrokerageUser;
+    bindUser.value = userData as BrokerageUserRespVO;
   }
 }
 </script>

@@ -1,27 +1,29 @@
+<!-- 设备详情页 -->
 <script lang="ts" setup>
-import type { IotDeviceApi } from '#/api/iot/device/device';
-import type { IotProductApi } from '#/api/iot/product/product';
-import type { ThingModelApi } from '#/api/iot/thingmodel';
+import type { IotDeviceRespVO } from '#/api/iot/device/device';
+import type { IotProductRespVO } from '#/api/iot/product/product';
+import type { IotThingModelRespVO } from '#/api/iot/thing-model';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { Page } from '@vben/common-ui';
-import { DeviceTypeEnum } from '@vben/constants';
+import { DeviceTypeEnum, ProtocolTypeEnum } from '@vben/constants';
 import { parseId } from '@vben/utils';
 
 import { ElMessage, ElTabPane, ElTabs } from 'element-plus';
 
 import { getDevice } from '#/api/iot/device/device';
-import { getProduct, ProtocolTypeEnum } from '#/api/iot/product/product';
-import { getThingModelListByProductId } from '#/api/iot/thingmodel';
+import { getProduct } from '#/api/iot/product/product';
+import { getThingModelList } from '#/api/iot/thing-model';
 
 import DeviceDetailConfig from './modules/config.vue';
 import DeviceDetailsHeader from './modules/header.vue';
 import DeviceDetailsInfo from './modules/info.vue';
 import DeviceDetailsMessage from './modules/message.vue';
 import DeviceModbusConfig from './modules/modbus-config.vue';
+import DeviceOpcUaConfig from './modules/opcua-config.vue';
 import DeviceDetailsShadow from './modules/shadow.vue';
 import DeviceDetailsSimulator from './modules/simulator.vue';
 import DeviceDetailsSubDevice from './modules/sub-device.vue';
@@ -33,41 +35,40 @@ const { hasAccessByCodes } = useAccess();
 
 const id = parseId(route.params.id) as number;
 const loading = ref(true);
-const product = ref<IotProductApi.Product>({} as IotProductApi.Product);
-const device = ref<IotDeviceApi.Device>({} as IotDeviceApi.Device);
+const product = ref<IotProductRespVO>({} as IotProductRespVO);
+const detailData = ref<IotDeviceRespVO>({} as IotDeviceRespVO);
 const activeTab = ref('info');
-const thingModelList = ref<ThingModelApi.ThingModel[]>([]);
+const thingModelList = ref<IotThingModelRespVO[]>([]);
 
-/** 获取设备详情 */
-async function getDeviceData(deviceId: number) {
+/** 加载设备详情 */
+async function getDetail(deviceId: number) {
   loading.value = true;
   try {
-    device.value = await getDevice(deviceId);
-    await getProductData(device.value.productId);
-    await getThingModelList(device.value.productId);
+    detailData.value = await getDevice(deviceId);
+    await getProductData(detailData.value.productId);
+    await loadThingModelList(detailData.value.productId);
   } catch {
-    ElMessage.error('获取设备详情失败');
+    // 不阻断页签参数的处理
   } finally {
     loading.value = false;
   }
 }
 
-/** 获取产品详情 */
+/** 加载产品详情 */
 async function getProductData(productId: number) {
   try {
     product.value = await getProduct(productId);
   } catch {
-    ElMessage.error('获取产品详情失败');
+    // 产品加载失败不阻断物模型加载
   }
 }
 
-/** 获取物模型列表 */
-async function getThingModelList(productId: number) {
+/** 加载物模型列表 */
+async function loadThingModelList(productId: number) {
   try {
-    const data = await getThingModelListByProductId(productId);
+    const data = await getThingModelList({ productId });
     thingModelList.value = data || [];
   } catch {
-    ElMessage.error('获取物模型列表失败');
     thingModelList.value = [];
   }
 }
@@ -80,7 +81,7 @@ onMounted(async () => {
     return;
   }
 
-  await getDeviceData(id);
+  await getDetail(id);
 
   // 处理 tab 参数
   const { tab } = route.query;
@@ -92,24 +93,24 @@ onMounted(async () => {
 <template>
   <Page>
     <DeviceDetailsHeader
-      :device="device"
+      :device="detailData"
       :loading="loading"
       :product="product"
-      @refresh="() => getDeviceData(id)"
+      @refresh="() => getDetail(id)"
     />
 
     <ElTabs v-model="activeTab" class="mt-4">
       <ElTabPane name="info" label="设备信息">
         <DeviceDetailsInfo
-          v-if="activeTab === 'info' && device.id"
-          :device="device"
+          v-if="activeTab === 'info' && detailData.id"
+          :device="detailData"
           :product="product"
         />
       </ElTabPane>
       <ElTabPane name="model" label="物模型数据">
         <DeviceDetailsThingModel
-          v-if="activeTab === 'model' && device.id"
-          :device-id="device.id"
+          v-if="activeTab === 'model' && detailData.id"
+          :device-id="detailData.id"
           :thing-model-list="thingModelList"
         />
       </ElTabPane>
@@ -119,14 +120,14 @@ onMounted(async () => {
         label="子设备管理"
       >
         <DeviceDetailsSubDevice
-          v-if="activeTab === 'subDevice' && device.id"
-          :device-id="device.id"
+          v-if="activeTab === 'subDevice' && detailData.id"
+          :device-id="detailData.id"
         />
       </ElTabPane>
       <ElTabPane name="log" label="设备消息">
         <DeviceDetailsMessage
-          v-if="activeTab === 'log' && device.id"
-          :device-id="device.id"
+          v-if="activeTab === 'log' && detailData.id"
+          :device-id="detailData.id"
         />
       </ElTabPane>
       <ElTabPane
@@ -135,24 +136,24 @@ onMounted(async () => {
         label="设备影子"
       >
         <DeviceDetailsShadow
-          v-if="activeTab === 'shadow' && device.id"
-          :device-id="device.id"
+          v-if="activeTab === 'shadow' && detailData.id"
+          :device-id="detailData.id"
           :thing-model-list="thingModelList"
         />
       </ElTabPane>
       <ElTabPane name="simulator" label="模拟设备">
         <DeviceDetailsSimulator
-          v-if="activeTab === 'simulator' && device.id"
-          :device="device"
+          v-if="activeTab === 'simulator' && detailData.id"
+          :device="detailData"
           :product="product"
           :thing-model-list="thingModelList"
         />
       </ElTabPane>
       <ElTabPane name="config" label="设备配置">
         <DeviceDetailConfig
-          v-if="activeTab === 'config' && device.id"
-          :device="device"
-          @success="() => getDeviceData(id)"
+          v-if="activeTab === 'config' && detailData.id"
+          :device="detailData"
+          @success="() => getDetail(id)"
         />
       </ElTabPane>
       <ElTabPane
@@ -166,9 +167,20 @@ onMounted(async () => {
         label="Modbus 配置"
       >
         <DeviceModbusConfig
-          v-if="activeTab === 'modbus' && device.id"
-          :device="device"
+          v-if="activeTab === 'modbus' && detailData.id"
+          :device="detailData"
           :product="product"
+          :thing-model-list="thingModelList"
+        />
+      </ElTabPane>
+      <ElTabPane
+        v-if="product.protocolType === ProtocolTypeEnum.OPC_UA_CLIENT"
+        name="opcua"
+        label="OPC UA 配置"
+      >
+        <DeviceOpcUaConfig
+          v-if="activeTab === 'opcua' && detailData.id"
+          :device="detailData"
           :thing-model-list="thingModelList"
         />
       </ElTabPane>

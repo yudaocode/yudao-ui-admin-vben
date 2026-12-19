@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcIndicatorApi } from '#/api/mes/qc/indicator';
+import type { MesQcIndicatorRespVO } from '#/api/mes/qc/indicator';
 
 import { h, markRaw } from 'vue';
 
@@ -9,11 +9,11 @@ import {
   MesAutoCodeRuleCode,
   MesQcResultValueType,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 
 import { QcIndicatorResultSpecificationInput } from './components';
 
@@ -68,7 +68,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_INDICATOR_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_INDICATOR_TYPE),
         placeholder: '请选择检测项类型',
       },
       rules: 'required',
@@ -91,7 +91,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
         // 结果值类型变化时清空结果值属性
         onChange: () =>
           formApi?.setFieldValue('resultSpecification', undefined),
-        options: getDictOptions(DICT_TYPE.MES_QC_RESULT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_RESULT_TYPE),
         placeholder: '请选择结果值类型',
       },
       rules: 'required',
@@ -152,7 +152,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_INDICATOR_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_INDICATOR_TYPE),
         placeholder: '请选择检测项类型',
       },
     },
@@ -162,7 +162,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_RESULT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_RESULT_TYPE),
         placeholder: '请选择结果值类型',
       },
     },
@@ -170,7 +170,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesQcIndicatorApi.Indicator>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesQcIndicatorRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -243,7 +243,7 @@ export function useSelectGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_INDICATOR_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_INDICATOR_TYPE),
         placeholder: '请选择检测项类型',
       },
     },
@@ -253,7 +253,7 @@ export function useSelectGridFormSchema(): VbenFormSchema[] {
 /** 选择弹窗的字段 */
 export function useSelectGridColumns(
   multiple = true,
-): VxeTableGridOptions<MesQcIndicatorApi.Indicator>['columns'] {
+): VxeTableGridOptions<MesQcIndicatorRespVO>['columns'] {
   return [
     {
       type: multiple ? 'checkbox' : 'radio',

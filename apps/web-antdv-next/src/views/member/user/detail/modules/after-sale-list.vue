@@ -1,21 +1,21 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallAfterSaleApi } from '#/api/mall/trade/afterSale';
+import type { AfterSaleRespPageItemVO } from '#/api/mall/trade/after-sale';
 
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getStringDictOptions } from '@vben/hooks';
 
 import { Button, Image, TabPane, Tabs, Tag } from 'antdv-next';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getAfterSalePage } from '#/api/mall/trade/afterSale';
+import { getAfterSalePage } from '#/api/mall/trade/after-sale';
 import {
   useGridColumns,
   useGridFormSchema,
-} from '#/views/mall/trade/afterSale/data';
+} from '#/views/mall/trade/after-sale/data';
 
 const props = defineProps<{
   userId: number;
@@ -31,13 +31,13 @@ const statusTabs = ref([
 ]);
 const statusTab = ref(statusTabs.value[0]!.value);
 
-/** 处理退款 */
-function handleOpenAfterSaleDetail(row: MallAfterSaleApi.AfterSale) {
+/** 查看售后详情 */
+function handleDetail(row: AfterSaleRespPageItemVO) {
   push({ name: 'TradeAfterSaleDetail', params: { id: row.id } });
 }
 
 /** 查看订单详情 */
-function handleOpenOrderDetail(row: MallAfterSaleApi.AfterSale) {
+function handleOrderDetail(row: AfterSaleRespPageItemVO) {
   push({ name: 'TradeOrderDetail', params: { id: row.orderId } });
 }
 
@@ -62,16 +62,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getAfterSalePage({
+        query: async ({ page }, formValues) =>
+          getAfterSalePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             userId: props.userId,
             status:
               statusTab.value === '0' ? undefined : Number(statusTab.value),
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -82,12 +81,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallAfterSaleApi.AfterSale>,
+  } as VxeTableGridOptions<AfterSaleRespPageItemVO>,
 });
 
 /** 初始化 */
 onMounted(() => {
-  for (const dict of getDictOptions(DICT_TYPE.TRADE_AFTER_SALE_STATUS)) {
+  for (const dict of getStringDictOptions(DICT_TYPE.TRADE_AFTER_SALE_STATUS)) {
     statusTabs.value.push({
       label: dict.label,
       value: dict.value.toString(),
@@ -108,7 +107,7 @@ onMounted(() => {
       </Tabs>
     </template>
     <template #orderNo="{ row }">
-      <Button type="link" @click="handleOpenOrderDetail(row)">
+      <Button type="link" @click="handleOrderDetail(row)">
         {{ row.orderNo }}
       </Button>
     </template>
@@ -142,7 +141,7 @@ onMounted(() => {
           {
             label: '处理退款',
             type: 'link',
-            onClick: handleOpenAfterSaleDetail.bind(null, row),
+            onClick: handleDetail.bind(null, row),
           },
         ]"
       />

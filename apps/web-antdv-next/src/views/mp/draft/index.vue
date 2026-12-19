@@ -1,6 +1,7 @@
+<!-- 公众号草稿列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MpDraftApi } from '#/api/mp/draft';
+import type { MpDraftItem } from '#/api/mp/draft';
 
 import { ref } from 'vue';
 
@@ -12,7 +13,7 @@ import { Image, message, Typography } from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { createEmptyNewsItem, deleteDraft, getDraftPage } from '#/api/mp/draft';
-import { submitFreePublish } from '#/api/mp/freePublish';
+import { submitFreePublish } from '#/api/mp/free-publish';
 import { WxAccountSelect } from '#/views/mp/components';
 
 import { useGridColumns, useGridFormSchema } from './data';
@@ -20,7 +21,7 @@ import Form from './modules/form.vue';
 
 defineOptions({ name: 'MpDraft' });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
@@ -51,8 +52,8 @@ async function handleCreate() {
     .open();
 }
 
-/** 修改草稿 */
-async function handleEdit(row: MpDraftApi.DraftArticle) {
+/** 编辑草稿 */
+async function handleEdit(row: MpDraftItem) {
   const formValues = await gridApi.formApi.getValues();
   const accountId = formValues.accountId;
   if (!accountId) {
@@ -70,7 +71,7 @@ async function handleEdit(row: MpDraftApi.DraftArticle) {
 }
 
 /** 删除草稿 */
-async function handleDelete(row: MpDraftApi.DraftArticle) {
+async function handleDelete(row: MpDraftItem) {
   const formValues = await gridApi.formApi.getValues();
   const accountId = formValues.accountId;
   if (!accountId) {
@@ -91,7 +92,7 @@ async function handleDelete(row: MpDraftApi.DraftArticle) {
 }
 
 /** 发布草稿 */
-async function handlePublish(row: MpDraftApi.DraftArticle) {
+async function handlePublish(row: MpDraftItem) {
   const formValues = await gridApi.formApi.getValues();
   const accountId = formValues.accountId;
   if (!accountId) {
@@ -141,6 +142,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
+            accountId: formValues.accountId,
           });
           // 将 thumbUrl 转成 picUrl，保证 wx-news 组件可以预览封面
           drafts.list.forEach((draft: any) => {
@@ -167,7 +169,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MpDraftApi.DraftArticle>,
+  } as VxeTableGridOptions<MpDraftItem>,
 });
 </script>
 
@@ -209,7 +211,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
             :alt="`文章 ${index + 1} 封面图`"
           />
         </div>
-        <span v-else class="text-gray-400">-</span>
       </template>
       <template #title="{ row }">
         <div
@@ -226,7 +227,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
             </Typography.Link>
           </div>
         </div>
-        <span v-else class="text-gray-400">-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

@@ -15,8 +15,7 @@ import {
 import { IconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 
-import { AES } from '@vben-core/shared/utils';
-
+import { aesEncrypt } from './utils/aes';
 import { resetSize } from './utils/util';
 
 /**
@@ -139,7 +138,7 @@ function canvasClick(e: any) {
       // var flag = this.comparePos(this.fontPos, this.checkPosArr);
       // 发送后端请求
       const captchaVerification = secretKey.value
-        ? AES.encrypt(
+        ? aesEncrypt(
             `${backToken.value}---${JSON.stringify(checkPosArr)}`,
             secretKey.value,
           )
@@ -147,7 +146,7 @@ function canvasClick(e: any) {
       const data = {
         captchaType: captchaType.value,
         pointJson: secretKey.value
-          ? AES.encrypt(JSON.stringify(checkPosArr), secretKey.value)
+          ? aesEncrypt(JSON.stringify(checkPosArr), secretKey.value)
           : JSON.stringify(checkPosArr),
         token: backToken.value,
       };
@@ -198,6 +197,7 @@ async function getPictrue() {
     text.value = res?.data?.repMsg;
   }
 }
+
 defineExpose({
   init,
   refresh,

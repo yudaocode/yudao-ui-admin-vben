@@ -1,11 +1,16 @@
+<!-- 盘点方案新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesWmStockTakingPlanApi } from '#/api/mes/wm/stocktaking/plan';
+import type {
+  MesWmStockTakingPlanRespVO,
+  MesWmStockTakingPlanSaveReqVO,
+} from '#/api/mes/wm/stocktaking/plan';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { MesWmStockTakingTypeEnum } from '@vben/constants';
 
 import { Divider, message } from 'ant-design-vue';
 
@@ -20,23 +25,23 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 import ParamList from './param-list.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
-const formData = ref<MesWmStockTakingPlanApi.StockTakingPlan>();
+
+const title = computed(() => {
+  if (formType.value === 'detail') {
+    return '查看盘点方案';
+  }
+  return formType.value === 'update' ? '编辑盘点方案' : '新增盘点方案';
+});
+
+const formData = ref<MesWmStockTakingPlanRespVO>();
 const isDetail = computed(() => formType.value === 'detail');
 const showParam = computed(
   () =>
     (formType.value === 'detail' || formType.value === 'update') &&
     !!formData.value?.id,
 );
-const getTitle = computed(() => {
-  if (formType.value === 'detail') {
-    return $t('ui.actionTitle.view', ['盘点方案']);
-  }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['盘点方案'])
-    : $t('ui.actionTitle.create', ['盘点方案']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -58,27 +63,36 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
+    const values = await formApi.getValues();
+    if (
+      values.type === MesWmStockTakingTypeEnum.DYNAMIC &&
+      Number(values.endTime) <= Number(values.startTime)
+    ) {
+      message.warning('结束时间必须晚于开始时间');
+      return;
+    }
     modalApi.lock();
-    // 提交表单
-    const data =
-      (await formApi.getValues()) as MesWmStockTakingPlanApi.StockTakingPlan;
     try {
+      const data = (await formApi.getValues()) as MesWmStockTakingPlanSaveReqVO;
+      // 提交请求
       if (formData.value?.id) {
         await updateStockTakingPlan({ ...data, id: formData.value.id });
-        // 关闭并提示
         await modalApi.close();
+        // 发送操作成功的事件
         emit('success');
         message.success($t('ui.actionMessage.operationSuccess'));
       } else {
         // 新增成功后切换为编辑态，继续维护盘点参数
         const id = await createStockTakingPlan(data);
-        formData.value = { ...data, id };
+        formData.value = { ...data, id } as MesWmStockTakingPlanRespVO;
         await formApi.setFieldValue('id', id);
         formType.value = 'update';
+        // 发送操作成功的事件
         emit('success');
         message.success($t('ui.actionMessage.operationSuccess'));
       }
@@ -91,7 +105,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(formType.value, formApi) });
@@ -103,8 +116,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getStockTakingPlan(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -113,7 +127,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <Form class="mx-4" />
     <!-- 编辑或详情时展示盘点参数 -->
     <template v-if="showParam">

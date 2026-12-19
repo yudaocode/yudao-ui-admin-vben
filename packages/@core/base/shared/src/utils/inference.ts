@@ -64,7 +64,7 @@ function isEmpty<T = unknown>(value?: T): boolean {
  * @param value 要检查的值。
  * @returns 如果值为空值，返回 true，否则返回 false。
  */
-function isEmptyVal(value?: unknown): value is '' | null | undefined {
+function isBlankValue(value?: unknown): value is '' | null | undefined {
   return value === '' || value === null || value === undefined;
 }
 
@@ -78,9 +78,13 @@ function isHttpUrl(url?: string): boolean {
   if (!url) {
     return false;
   }
-  // 使用正则表达式测试URL是否以http:// 或 https:// 开头
-  const httpRegex = /^https?:\/\/.*$/;
-  return httpRegex.test(url);
+  // 用 URL 解析代替前缀正则：格式非法的地址（如 http://）返回 false，调用方再 new URL 不会抛错
+  try {
+    const { protocol } = new URL(url);
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -165,9 +169,9 @@ function getFirstNonNullOrUndefined<T>(
 
 export {
   getFirstNonNullOrUndefined,
+  isBlankValue,
   isBoolean,
   isEmpty,
-  isEmptyVal,
   isFunction,
   isHttpUrl,
   isMacOs,

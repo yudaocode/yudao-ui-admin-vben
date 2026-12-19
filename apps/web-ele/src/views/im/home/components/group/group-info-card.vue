@@ -5,16 +5,16 @@ import { computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { prompt } from '@vben/common-ui';
+import { ImConversationType, ImGroupAddSource } from '@vben/constants';
 
 import { ElInput, ElMessage } from 'element-plus';
 
 import { applyJoinGroup } from '#/api/im/group/request';
 
-import { ImConversationType, ImGroupAddSource } from '../../../utils/constants';
-import { getGroupDisplayName } from '../../../utils/user';
-import { useConversationStore } from '../../store/conversationStore';
-import { useGroupStore } from '../../store/groupStore';
-import { useImUiStore } from '../../store/uiStore';
+import { getGroupDisplayName } from '../../../utils';
+import { useConversationStore } from '../../store/conversation-store';
+import { useGroupStore } from '../../store/group-store';
+import { useImUiStore } from '../../store/ui-store';
 import GroupInfo from './group-info.vue';
 
 defineOptions({ name: 'ImGroupInfoCard' });
@@ -37,10 +37,6 @@ function handleKeydown(e: KeyboardEvent) {
     handleClose();
   }
 }
-
-onMounted(() => window.addEventListener('keydown', handleKeydown));
-
-onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
 
 /** 进入群聊：取本地最新群信息（含 silent / 群备注），新建或激活会话 + 跳路由 */
 function handleChat(group: GroupLite) {
@@ -99,6 +95,12 @@ async function handleApply(group: GroupLite) {
     console.warn('[IM GroupInfoCard] 申请加群失败', error);
   }
 }
+
+/** 初始化 */
+onMounted(() => window.addEventListener('keydown', handleKeydown));
+
+/** 卸载 */
+onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
 </script>
 
 <template>

@@ -1,6 +1,7 @@
+<!-- 会员用户列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MemberUserApi } from '#/api/member/user';
+import type { MemberUserRespVO } from '#/api/member/user';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -13,16 +14,17 @@ import { getUserPage } from '#/api/member/user';
 import { $t } from '#/locales';
 
 import { CouponSendForm } from '../../mall/promotion/coupon/components';
+import { UserForm } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
 import BalanceForm from './modules/balance-form.vue';
-import Form from './modules/form.vue';
 import LevelForm from './modules/level-form.vue';
 import PointForm from './modules/point-form.vue';
 
 const router = useRouter();
+const checkedIds = ref<number[]>([]);
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: UserForm,
   destroyOnClose: true,
 });
 
@@ -46,35 +48,45 @@ const [CouponSendFormModal, couponSendFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 编辑会员 */
-function handleEdit(row: MemberUserApi.User) {
-  formModalApi.setData(row).open();
+/** 查看会员详情 */
+function handleDetail(row: MemberUserRespVO) {
+  router.push({
+    name: 'MemberUserDetail',
+    query: {
+      id: row.id,
+    },
+  });
+}
+
+/** 编辑会员用户 */
+function handleForm(id: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 修改会员等级 */
-function handleUpdateLevel(row: MemberUserApi.User) {
-  levelFormModalApi.setData(row).open();
+function handleUpdateLevel(row: MemberUserRespVO) {
+  levelFormModalApi.setData({ id: row.id }).open();
 }
 
 /** 修改会员积分 */
-function handleUpdatePoint(row: MemberUserApi.User) {
-  pointFormModalApi.setData(row).open();
+function handleUpdatePoint(row: MemberUserRespVO) {
+  pointFormModalApi.setData({ id: row.id }).open();
 }
 
 /** 修改会员余额 */
-function handleUpdateBalance(row: MemberUserApi.User) {
-  balanceFormModalApi.setData(row).open();
+function handleUpdateBalance(row: MemberUserRespVO) {
+  balanceFormModalApi.setData({ id: row.id }).open();
 }
 
 /** 发送优惠券 */
 async function handleSendCoupon() {
   const userIds = (gridApi.grid?.getCheckboxRecords() ?? []).map(
-    (row: MemberUserApi.User) => row.id!,
+    (row: MemberUserRespVO) => row.id!,
   );
   if (userIds.length === 0) {
     return;
@@ -86,23 +98,9 @@ async function handleSendCoupon() {
     .open();
 }
 
-const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: MemberUserApi.User[];
-}) {
+/** 记录勾选的会员编号 */
+function handleRowCheckboxChange({ records }: { records: MemberUserRespVO[] }) {
   checkedIds.value = records.map((item) => item.id!);
-}
-
-/** 查看会员详情 */
-function handleViewDetail(row: MemberUserApi.User) {
-  router.push({
-    name: 'MemberUserDetail',
-    query: {
-      id: row.id,
-    },
-  });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -133,7 +131,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MemberUserApi.User>,
+  } as VxeTableGridOptions<MemberUserRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,
@@ -179,7 +177,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               icon: ACTION_ICON.VIEW,
-              onClick: handleViewDetail.bind(null, row),
+              onClick: handleDetail.bind(null, row),
             },
           ]"
           :drop-down-actions="[
@@ -188,7 +186,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               auth: ['member:user:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '修改等级',

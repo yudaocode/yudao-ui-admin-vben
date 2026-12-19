@@ -78,11 +78,11 @@ interface HttpResponse<T = any> {
 }
 
 interface PageParam {
-  [key: string]: any;
   pageNo?: number;
   pageSize?: number;
 }
 
+/** 分页结果 */
 interface PageResult<T> {
   list: T[];
   total: number;

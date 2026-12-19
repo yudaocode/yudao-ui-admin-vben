@@ -1,21 +1,21 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesCalTeamApi } from '#/api/mes/cal/team';
+import type { MesCalTeamRespVO } from '#/api/mes/cal/team';
 
 import { h } from 'vue';
 
 import { DICT_TYPE, MesAutoCodeRuleCode } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
 
-/** 新增/修改班组的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(
   formType: FormType,
   formApi?: VbenFormApi,
@@ -71,7 +71,7 @@ export function useFormSchema(
       label: '班组类型',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE),
       },
       rules: 'selectRequired',
     },
@@ -116,7 +116,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE),
         placeholder: '请选择班组类型',
       },
     },
@@ -124,7 +124,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesCalTeamApi.Team>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesCalTeamRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -187,7 +187,7 @@ export function useTeamSelectGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 班组选择弹窗字段 */
-export function useTeamSelectGridColumns(): VxeTableGridOptions<MesCalTeamApi.Team>['columns'] {
+export function useTeamSelectGridColumns(): VxeTableGridOptions<MesCalTeamRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 50 },
     { field: 'code', title: '班组编码', minWidth: 140 },

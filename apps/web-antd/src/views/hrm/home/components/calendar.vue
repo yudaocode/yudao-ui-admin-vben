@@ -1,13 +1,15 @@
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
-import type { HrmHomeApi } from '#/api/hrm/home';
+import type { HrmHomeCalendarItemRespVO } from '#/api/hrm/home';
 
 import { computed, ref, watch } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { confirm, useVbenModal } from '@vben/common-ui';
+import { HrmHomeCalendarItemType } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
+import { formatDateWithPattern } from '@vben/utils';
 
 import {
   Button,
@@ -22,8 +24,7 @@ import dayjs from 'dayjs';
 
 import { deleteEmployeePersonalNote } from '#/api/hrm/employee/personal-note';
 import { $t } from '#/locales';
-import { HrmHomeCalendarItemType } from '#/views/hrm/utils/constants';
-import { getHrmLunarDateInfo } from '#/views/hrm/utils/format';
+import { getHrmLunarDateInfo } from '#/views/hrm/utils/lunar';
 
 import PersonalNoteForm from '../modules/personal-note-form.vue';
 
@@ -35,14 +36,14 @@ const props = defineProps<{
   getCalendarItems: (params: {
     endDate: string;
     startDate: string;
-  }) => Promise<HrmHomeApi.HomeCalendarItem[]>;
-  isItemClickable?: (item: HrmHomeApi.HomeCalendarItem) => boolean;
-  itemFilter?: (item: HrmHomeApi.HomeCalendarItem) => boolean;
-  showItemTime?: (item: HrmHomeApi.HomeCalendarItem) => boolean;
+  }) => Promise<HrmHomeCalendarItemRespVO[]>;
+  isItemClickable?: (item: HrmHomeCalendarItemRespVO) => boolean;
+  itemFilter?: (item: HrmHomeCalendarItemRespVO) => boolean;
+  showItemTime?: (item: HrmHomeCalendarItemRespVO) => boolean;
 }>();
 
 const emit = defineEmits<{
-  itemClick: [item: HrmHomeApi.HomeCalendarItem];
+  itemClick: [item: HrmHomeCalendarItemRespVO];
 }>();
 
 dayjs.locale('zh-cn');
@@ -51,7 +52,7 @@ const { hasAccessByCodes } = useAccess();
 const loading = ref(false);
 const calendarDate = ref<Dayjs>(dayjs());
 const selectedDate = ref(dayjs().format('YYYY-MM-DD'));
-const calendarItems = ref<HrmHomeApi.HomeCalendarItem[]>([]);
+const calendarItems = ref<HrmHomeCalendarItemRespVO[]>([]);
 const showAllEvents = ref(false);
 
 const [PersonalNoteFormModal, personalNoteFormModalApi] = useVbenModal({
@@ -78,22 +79,13 @@ async function refreshCalendar() {
       endDate: month.endOf('month').format('YYYY-MM-DD'),
       startDate: month.startOf('month').format('YYYY-MM-DD'),
     });
-    const normalizedItems = items.map((item) => ({
-      ...item,
-      date: Array.isArray(item.date)
-        ? dayjs(new Date(item.date[0], item.date[1] - 1, item.date[2])).format(
-            'YYYY-MM-DD',
-          )
-        : item.date,
-    }));
     calendarItems.value = props.itemFilter
-      ? normalizedItems.filter((item) => props.itemFilter!(item))
-      : normalizedItems;
+      ? items.filter((item) => props.itemFilter!(item))
+      : items;
   } finally {
     loading.value = false;
   }
 }
-defineExpose({ refresh: refreshCalendar });
 
 /** 选择日期 */
 function selectDate(date: Dayjs) {
@@ -103,19 +95,19 @@ function selectDate(date: Dayjs) {
 }
 
 /** 是否可打开日历事项 */
-function canOpenItem(item: HrmHomeApi.HomeCalendarItem) {
+function canOpenItem(item: HrmHomeCalendarItemRespVO) {
   return props.isItemClickable?.(item) === true;
 }
 
 /** 是否展示事项时间 */
-function shouldShowItemTime(item: HrmHomeApi.HomeCalendarItem) {
+function shouldShowItemTime(item: HrmHomeCalendarItemRespVO) {
   return (
     !!item.eventTime && (props.showItemTime ? props.showItemTime(item) : true)
   );
 }
 
 /** 日历事项点击操作 */
-function handleItemClick(item: HrmHomeApi.HomeCalendarItem) {
+function handleItemClick(item: HrmHomeCalendarItemRespVO) {
   if (canOpenItem(item)) {
     emit('itemClick', item);
   }
@@ -157,11 +149,6 @@ function eventTagColor(type: number) {
   }
 }
 
-/** 格式化事项时间 */
-function formatItemTime(eventTime?: Date | number | string) {
-  return eventTime ? dayjs(eventTime).format('HH:mm') : '';
-}
-
 /** 切换到上月 */
 function handlePrevMonth() {
   calendarDate.value = calendarDate.value.subtract(1, 'month');
@@ -180,7 +167,6 @@ function handleToday() {
   showAllEvents.value = false;
 }
 
-/** 监听月份切换，重新加载当月数据 */
 watch(calendarDate, async (date, oldDate) => {
   selectedDate.value = date.format('YYYY-MM-DD');
   showAllEvents.value = false;
@@ -188,6 +174,8 @@ watch(calendarDate, async (date, oldDate) => {
     await refreshCalendar();
   }
 });
+
+defineExpose({ refresh: refreshCalendar });
 </script>
 
 <template>
@@ -202,7 +190,7 @@ watch(calendarDate, async (date, oldDate) => {
         <template #headerRender>
           <div class="mb-2 flex items-center justify-between px-1">
             <div class="text-sm font-medium">
-              {{ calendarDate.format('YYYY 年 MM 月') }}
+              {{ formatDateWithPattern(calendarDate, 'YYYY 年 MM 月') }}
             </div>
             <div class="flex items-center gap-1">
               <Button size="small" @click="handlePrevMonth">
@@ -229,7 +217,9 @@ watch(calendarDate, async (date, oldDate) => {
             }"
             @click.stop="selectDate(date)"
           >
-            <span class="leading-[18px]">{{ date.format('DD') }}</span>
+            <span class="leading-[18px]">
+              {{ formatDateWithPattern(date, 'DD') }}
+            </span>
             <span
               class="max-w-full truncate text-[10px] leading-[14px]"
               :class="
@@ -250,10 +240,10 @@ watch(calendarDate, async (date, oldDate) => {
 
       <div class="bg-muted mt-4 flex items-center rounded px-3.5 py-2.5">
         <div class="mr-2.5 text-[38px] font-bold leading-none">
-          {{ dayjs(selectedDate).format('DD') }}
+          {{ formatDateWithPattern(selectedDate, 'DD') }}
         </div>
         <div>
-          <div>{{ dayjs(selectedDate).format('dddd') }}</div>
+          <div>{{ formatDateWithPattern(selectedDate, 'dddd') }}</div>
           <div class="text-muted-foreground mt-1 text-xs">
             {{ getHrmLunarDateInfo(selectedDate).monthDayText }}
           </div>
@@ -283,7 +273,11 @@ watch(calendarDate, async (date, oldDate) => {
             v-if="shouldShowItemTime(item)"
             class="text-muted-foreground flex-none text-xs tabular-nums"
           >
-            {{ formatItemTime(item.eventTime) }}
+            {{
+              item.eventTime
+                ? formatDateWithPattern(item.eventTime, 'HH:mm')
+                : ''
+            }}
           </span>
           <button
             class="min-w-0 flex-1 truncate border-0 bg-transparent p-0 text-left font-inherit"

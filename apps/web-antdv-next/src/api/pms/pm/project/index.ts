@@ -2,64 +2,91 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace PmsProjectApi {
-  /** PMS 项目 */
-  export interface Project {
-    id: number; // 项目编号
-    name: string; // 项目名称
-    status: number; // 项目状态
-    type: number; // 项目类型
-    level: number; // 项目优先级
-    description?: string; // 项目描述
-    openStatus: boolean; // 是否公开
-    icon: string; // 项目图标
-    startTime?: number | string; // 开始时间
-    endTime?: number | string; // 截止时间
-    memberUserIds?: number[]; // 初始成员编号列表
-    archiveTime?: number; // 归档时间
-    recycleTime?: number; // 移入回收站时间
-    accessTime?: number; // 最近访问时间
-    createTime: number; // 创建时间
-    creator?: string; // 创建人编号
-    creatorName?: string; // 创建人姓名
-    adminNames: string[]; // 项目管理员姓名列表
-    memberCount: number; // 项目成员数量
-    pendingWorkItemCount: number; // 未开始工作项数量
-    processingWorkItemCount: number; // 进行中工作项数量
-    completedWorkItemCount: number; // 已完成工作项数量
-    ownerStatus: boolean; // 当前用户是否拥有项目所有者权限
-    adminStatus: boolean; // 当前用户是否为项目管理员
-    memberStatus: boolean; // 当前用户是否为项目成员
-    exitStatus: boolean; // 当前用户是否可以主动退出项目
-    writeStatus: boolean; // 当前用户是否可以编辑项目业务数据
-    favoriteStatus: boolean; // 当前用户是否已收藏
-    completedTrends?: Array<{ count: number; date: string }>; // 近十四日完成工作项趋势
-  }
+/** 项目分页 Request VO */
+export interface PmsProjectPageReqVO extends PageParam {
+  name?: string; // 项目名称
+  sceneType?: number; // 列表场景，参见 PmsProjectSceneTypeEnum 枚举
+  groupId?: number; // 个人项目分组编号
+  status?: number; // 项目状态，参见 PmsProjectStatusEnum 枚举
+  sortType?: number; // 排序类型，参见 PmsProjectSortTypeEnum 枚举
+}
 
-  /** PMS 项目概况 */
-  export interface ProjectOverview {
-    totalCount: number; // 工作项总数
-    pendingCount: number; // 未开始工作项数量
-    processingCount: number; // 进行中工作项数量
-    completedCount: number; // 已完成工作项数量
-    typeCountMap: Record<number, number>; // 按工作项类型统计
-    completedTrends: Array<{ count: number; date: string }>; // 近十四日完成趋势
-    /** 分配给当前用户的未完成工作项 */
-    assignedWorkItems: Array<{
-      endTime?: number; // 截止时间
-      id: number; // 工作项编号
-      name: string; // 工作项标题
-      progress: number; // 完成进度
-      serialNumber: number; // 项目内序号
-      status: number; // 语义状态
-      type: number; // 工作项类型
-    }>;
-  }
+/** 项目新增/修改 Request VO */
+export interface PmsProjectSaveReqVO {
+  id?: number; // 项目编号
+  name: string; // 项目名称
+  type: number; // 项目类型，参见 PmsProjectTypeEnum 枚举
+  level: number; // 项目优先级，参见 PmsProjectLevelEnum 枚举
+  description?: string; // 项目描述
+  openStatus: boolean; // 是否公开
+  icon: string; // 项目图标
+  startTime?: Date; // 开始时间
+  endTime?: Date; // 截止时间
+  memberUserIds?: number[]; // 初始成员编号列表
+}
+
+/** 项目 Response VO */
+export interface PmsProjectRespVO {
+  id: number; // 项目编号
+  name: string; // 项目名称
+  status: number; // 项目状态，参见 PmsProjectStatusEnum 枚举
+  type: number; // 项目类型，参见 PmsProjectTypeEnum 枚举
+  level: number; // 项目优先级，参见 PmsProjectLevelEnum 枚举
+  description?: string; // 项目描述
+  openStatus: boolean; // 是否公开
+  icon: string; // 项目图标
+  startTime?: Date; // 开始时间
+  endTime?: Date; // 截止时间
+  archiveTime?: Date; // 归档时间
+  recycleTime?: Date; // 移入回收站时间
+  accessTime?: Date; // 最近访问时间
+  createTime?: Date; // 创建时间
+  creator?: string; // 创建人编号
+  creatorName?: string; // 创建人姓名
+  adminNames: string[]; // 项目管理员姓名列表
+  memberCount: number; // 项目成员数量
+  pendingWorkItemCount: number; // 未开始工作项数量
+  processingWorkItemCount: number; // 进行中工作项数量
+  completedWorkItemCount: number; // 已完成工作项数量
+  adminStatus: boolean; // 当前用户是否为项目管理员
+  ownerStatus: boolean; // 当前用户是否拥有项目所有者权限
+  memberStatus: boolean; // 当前用户是否为项目成员
+  exitStatus: boolean; // 当前用户是否可以主动退出项目
+  writeStatus: boolean; // 当前用户是否可以编辑项目业务数据
+  favoriteStatus: boolean; // 当前用户是否已收藏
+}
+
+/** 项目概况趋势点 Response VO */
+export interface PmsProjectOverviewTrendPointRespVO {
+  date: string; // 日期
+  count: number; // 当日完成数量
+}
+
+/** 项目概况分配给我的工作项 Response VO */
+export interface PmsProjectOverviewAssignedWorkItemRespVO {
+  id: number; // 工作项编号
+  serialNumber: number; // 项目内序号
+  type: number; // 工作项类型，参见 PmsWorkItemTypeEnum 枚举
+  name: string; // 工作项标题
+  status: number; // 语义状态，参见 PmsWorkItemStatusTypeEnum 枚举
+  endTime?: Date; // 截止时间
+  progress: number; // 完成进度
+}
+
+/** 项目概况 Response VO */
+export interface PmsProjectOverviewRespVO {
+  totalCount: number; // 工作项总数
+  pendingCount: number; // 未开始工作项数量
+  processingCount: number; // 进行中工作项数量
+  completedCount: number; // 已完成工作项数量
+  typeCountMap: Record<number, number>; // 按工作项类型统计，键为工作项类型（参见 PmsWorkItemTypeEnum 枚举）
+  completedTrends: PmsProjectOverviewTrendPointRespVO[]; // 近十四日完成趋势
+  assignedWorkItems: PmsProjectOverviewAssignedWorkItemRespVO[]; // 分配给当前用户的未完成工作项
 }
 
 /** 查询项目分页 */
-export function getProjectPage(params: PageParam) {
-  return requestClient.get<PageResult<PmsProjectApi.Project>>(
+export function getProjectPage(params: PmsProjectPageReqVO) {
+  return requestClient.get<PageResult<PmsProjectRespVO>>(
     '/pms/pm/project/page',
     { params },
   );
@@ -67,25 +94,23 @@ export function getProjectPage(params: PageParam) {
 
 /** 查询星标项目列表 */
 export function getFavoriteProjectList() {
-  return requestClient.get<PmsProjectApi.Project[]>(
-    '/pms/pm/project/favorite-list',
-  );
+  return requestClient.get<PmsProjectRespVO[]>('/pms/pm/project/favorite-list');
 }
 
 /** 查询项目详情 */
 export function getProject(id: number) {
-  return requestClient.get<PmsProjectApi.Project>('/pms/pm/project/get', {
+  return requestClient.get<PmsProjectRespVO>('/pms/pm/project/get', {
     params: { id },
   });
 }
 
 /** 新增项目 */
-export function createProject(data: Partial<PmsProjectApi.Project>) {
+export function createProject(data: PmsProjectSaveReqVO) {
   return requestClient.post<number>('/pms/pm/project/create', data);
 }
 
-/** 修改项目 */
-export function updateProject(data: Partial<PmsProjectApi.Project>) {
+/** 更新项目 */
+export function updateProject(data: PmsProjectSaveReqVO) {
   return requestClient.put<boolean>('/pms/pm/project/update', data);
 }
 
@@ -103,7 +128,7 @@ export function recycleProject(id: number) {
   });
 }
 
-/** 恢复回收站项目 */
+/** 恢复项目 */
 export function restoreProject(id: number) {
   return requestClient.put<boolean>('/pms/pm/project/restore', null, {
     params: { id },
@@ -117,9 +142,9 @@ export function deleteProject(id: number) {
   });
 }
 
-/** 查询项目概览 */
+/** 查询项目概况 */
 export function getProjectOverview(projectId: number) {
-  return requestClient.get<PmsProjectApi.ProjectOverview>(
+  return requestClient.get<PmsProjectOverviewRespVO>(
     '/pms/pm/project/overview',
     { params: { projectId } },
   );

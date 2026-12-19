@@ -3,18 +3,18 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { markRaw } from 'vue';
 
-import { handleTree } from '@vben/utils';
-
-import { z } from '#/adapter/form';
-import { getSimpleDeptList } from '#/api/system/dept';
-import HrmEmployeeMultiSelect from '#/views/hrm/employee/components/employee-multi-select.vue';
 import {
   HRM_ATTENDANCE_POINT_RADIUS_OPTIONS,
   HRM_WEEK_OPTIONS,
   HrmAttendanceHolidayType,
-} from '#/views/hrm/utils/constants';
+} from '@vben/constants';
+import { handleTree } from '@vben/utils';
 
-export { formatHrmAttendanceWeeks } from '#/views/hrm/utils/format';
+import { z } from '#/adapter/form';
+import { getSimpleDeptList } from '#/api/system/dept';
+import { HrmEmployeeMultiSelect } from '#/views/hrm/employee/components';
+
+export { formatHrmAttendanceWeeks } from '#/views/hrm/utils';
 
 /** 考勤组基础信息表单 */
 export function useGroupBaseFormSchema(): VbenFormSchema[] {
@@ -250,6 +250,7 @@ export function useShiftFormSchema(): VbenFormSchema[] {
   ];
 }
 
+/** 列表的搜索表单 */
 export function useGridFormSchema() {
   return [
     {
@@ -261,6 +262,7 @@ export function useGridFormSchema() {
   ];
 }
 
+/** 列表的字段 */
 export function useGridColumns(): VxeGridProps['columns'] {
   return [
     { field: 'name', title: '考勤组', minWidth: 160, fixed: 'left' },

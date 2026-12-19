@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { InfraCodegenApi } from '#/api/infra/codegen';
-import type { SystemDictTypeApi } from '#/api/system/dict/type';
+import type { CodegenColumnRespVO } from '#/api/infra/codegen';
+import type { DictTypeSimpleRespVO } from '#/api/system/dict/type';
 
 import { nextTick, onMounted, ref, watch } from 'vue';
 
@@ -12,10 +12,9 @@ import { getSimpleDictTypeList } from '#/api/system/dict/type';
 import { useCodegenColumnTableColumns } from '../data';
 
 const props = defineProps<{
-  columns?: InfraCodegenApi.CodegenColumn[];
+  columns?: CodegenColumnRespVO[];
 }>();
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useCodegenColumnTableColumns(),
@@ -36,7 +35,17 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 监听外部传入的列数据 */
+const dictTypeOptions = ref<DictTypeSimpleRespVO[]>([]);
+
+/** 字典类型过滤：支持 type 或 name，忽略大小写 */
+function filterDictTypeOption(input: string, option: any) {
+  const searchValue = input.toLowerCase();
+  return (
+    (option?.type || '').toLowerCase().includes(searchValue) ||
+    (option?.name || '').toLowerCase().includes(searchValue)
+  );
+}
+
 watch(
   () => props.columns,
   async (columns) => {
@@ -51,27 +60,15 @@ watch(
   },
 );
 
-/** 提供获取表格数据的方法供父组件调用 */
-defineExpose({
-  getData: (): InfraCodegenApi.CodegenColumn[] =>
-    gridApi.grid.getData() as InfraCodegenApi.CodegenColumn[],
-});
-
 /** 初始化 */
-const dictTypeOptions = ref<SystemDictTypeApi.DictType[]>([]); // 字典类型选项
-
 onMounted(async () => {
   dictTypeOptions.value = await getSimpleDictTypeList();
 });
 
-/** 字典类型过滤：支持 type 或 name，忽略大小写 */
-function filterDictTypeOption(input: string, option: any) {
-  const searchValue = input.toLowerCase();
-  return (
-    (option?.type || '').toLowerCase().includes(searchValue) ||
-    (option?.name || '').toLowerCase().includes(searchValue)
-  );
-}
+defineExpose({
+  getData: (): CodegenColumnRespVO[] =>
+    gridApi.grid.getData() as CodegenColumnRespVO[],
+});
 </script>
 
 <template>

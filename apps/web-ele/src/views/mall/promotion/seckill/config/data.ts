@@ -1,9 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallSeckillConfigApi } from '#/api/mall/promotion/seckill/seckillConfig';
+import type { SeckillConfigRespVO } from '#/api/mall/promotion/seckill/seckill-config';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -55,13 +55,14 @@ export function useFormSchema(): VbenFormSchema[] {
         multiple: true,
         maxNumber: 5,
       },
+      rules: 'selectRequired',
     },
     {
       fieldName: 'status',
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: 'required',
     },
@@ -85,17 +86,17 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         placeholder: '请选择状态',
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
     },
   ];
 }
 
-/** 表格列配置 */
+/** 列表的字段 */
 export function useGridColumns(
   onStatusChange?: (
     newStatus: number,
-    row: MallSeckillConfigApi.SeckillConfig,
+    row: SeckillConfigRespVO,
   ) => PromiseLike<boolean | undefined>,
 ): VxeTableGridOptions['columns'] {
   return [

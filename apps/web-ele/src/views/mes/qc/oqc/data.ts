@@ -1,16 +1,16 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcOqcApi } from '#/api/mes/qc/oqc';
-import type { MesQcOqcLineApi } from '#/api/mes/qc/oqc/line';
+import type { MesQcOqcRespVO } from '#/api/mes/qc/oqc';
+import type { MesQcOqcLineRespVO } from '#/api/mes/qc/oqc/line';
 
 import { h, markRaw } from 'vue';
 
 import { DICT_TYPE, MesAutoCodeRuleCode } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { getSimpleUserList } from '#/api/system/user';
 import { MdClientSelect } from '#/views/mes/md/client/components';
 import { MdItemSelect } from '#/views/mes/md/item/components';
@@ -95,7 +95,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         disabled: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_SOURCE_DOC_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_SOURCE_DOC_TYPE),
         placeholder: '来源单据类型',
       },
       dependencies: {
@@ -168,7 +168,9 @@ export function useFormSchema(
         precision: 2,
         // 新建态下，发货数量变化时把 checkQuantity 也填上同值
         onChange: async (value: null | number | undefined) => {
-          if (value === null || value === undefined || !formApi) return;
+          if (value === null || value === undefined || !formApi) {
+            return;
+          }
           const values = await formApi.getValues();
           if (
             !values.id &&
@@ -190,7 +192,9 @@ export function useFormSchema(
           placeholder: '请输入发货数量',
           precision: 2,
           onChange: async (value: null | number | undefined) => {
-            if (value === null || value === undefined || !formApi) return;
+            if (value === null || value === undefined || !formApi) {
+              return;
+            }
             const current = await formApi.getValues();
             if (
               !current.id &&
@@ -214,7 +218,9 @@ export function useFormSchema(
         placeholder: '请输入检测数量',
         // 新建态下，检测数量变化时把 outQuantity 也填上同值
         onChange: async (value: null | number | undefined) => {
-          if (value === null || value === undefined || !formApi) return;
+          if (value === null || value === undefined || !formApi) {
+            return;
+          }
           const values = await formApi.getValues();
           if (
             !values.id &&
@@ -293,7 +299,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT),
         placeholder: '请选择检测结果',
       },
     },
@@ -353,7 +359,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT),
         placeholder: '请选择检测结果',
       },
     },
@@ -361,7 +367,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesQcOqcApi.Oqc>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesQcOqcRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -464,7 +470,7 @@ export function useGridColumns(): VxeTableGridOptions<MesQcOqcApi.Oqc>['columns'
 }
 
 /** 出货检验单行子表的字段 */
-export function useLineGridColumns(): VxeTableGridOptions<MesQcOqcLineApi.OqcLine>['columns'] {
+export function useLineGridColumns(): VxeTableGridOptions<MesQcOqcLineRespVO>['columns'] {
   return [
     {
       field: 'indicatorName',

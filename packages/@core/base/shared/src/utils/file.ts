@@ -1,0 +1,261 @@
+/**
+ * 从 URL 中提取文件名
+ *
+ * @param url 文件 URL
+ * @returns 文件名，如果无法提取则返回 'unknown'
+ */
+export function getFileNameFromUrl(url: null | string | undefined): string {
+  // 处理空值
+  if (!url) {
+    return 'unknown';
+  }
+
+  try {
+    const urlObj = new URL(url);
+    const pathname = urlObj.pathname;
+    const fileName = pathname.split('/').pop() || 'unknown';
+    return decodeURIComponent(fileName);
+  } catch {
+    // 如果 URL 解析失败，尝试从字符串中提取
+    const cleanUrl = url.split(/[?#]/)[0] || '';
+    const parts = cleanUrl.split('/');
+    const fileName = parts[parts.length - 1] || 'unknown';
+    try {
+      return decodeURIComponent(fileName);
+    } catch {
+      return fileName;
+    }
+  }
+}
+
+export const defaultImageAccepts = [
+  'bmp',
+  'gif',
+  'jpeg',
+  'jpg',
+  'png',
+  'svg',
+  'webp',
+]; // 默认图片类型
+
+/**
+ * 图片类 MIME 子类型到扩展名的别名映射；未列出的子类型按字面量与扩展名比较
+ */
+const IMAGE_MIME_SUBTYPE_ALIASES: Record<string, string[]> = {
+  apng: ['apng', 'png'],
+  jpeg: ['jpeg', 'jpg'],
+  pjpeg: ['jpeg', 'jpg'],
+  'svg+xml': ['svg'],
+  tiff: ['tif', 'tiff'],
+  'x-icon': ['ico'],
+};
+
+/**
+ * 判断 MIME 子类型是否与文件扩展名匹配；image/* 限定为已知图片扩展名集合
+ */
+function matchMimeSubtype(subtype: string, ext: string): boolean {
+  if (subtype === '*') {
+    return defaultImageAccepts.includes(ext);
+  }
+  const aliases = IMAGE_MIME_SUBTYPE_ALIASES[subtype];
+  if (aliases) {
+    return aliases.includes(ext);
+  }
+  return subtype === ext;
+}
+
+/**
+ * 判断文件是否为图片
+ *
+ * @param filename 文件名
+ * @param accepts 支持的文件类型，兼容 MIME（如 image/png）、.ext（如 .png）与纯后缀（如 png）
+ * @returns 是否为图片
+ */
+export function isImageFile(
+  filename: null | string | undefined,
+  accepts: string[] = defaultImageAccepts,
+): boolean {
+  if (!filename || accepts.length === 0) {
+    return false;
+  }
+  const ext = filename.split('.').pop()?.toLowerCase() || '';
+  if (!ext) {
+    return false;
+  }
+  return accepts.some((accept) => {
+    const lower = accept.toLowerCase();
+    // MIME 类型，例如 image/png ；image/* 仅放行已知图片扩展
+    if (lower.includes('/')) {
+      const subtype = lower.split('/').pop() || '';
+      return matchMimeSubtype(subtype, ext);
+    }
+    // 以点号开头的扩展名，例如 .png
+    if (lower.startsWith('.')) {
+      return lower.slice(1) === ext;
+    }
+    // 纯后缀
+    return lower === ext;
+  });
+}
+
+/**
+ * 旧版 Office 扩展名同时放行对应的新版扩展名，例如 doc 放行 docx
+ */
+const FILE_TYPE_ALIASES: Record<string, string[]> = {
+  doc: ['docx'],
+  ppt: ['pptx'],
+  xls: ['xlsx'],
+};
+
+/**
+ * 判断文件是否为指定类型
+ *
+ * @param file 文件
+ * @param accepts 支持的文件类型：扩展名（pdf、.pdf）按文件名后缀精确匹配，doc、xls、ppt 同时放行
+ *                docx、xlsx、pptx；MIME（application/pdf、image/*）按文件 MIME 匹配，浏览器给不出 MIME
+ *                时按扩展名推断；空数组不限制
+ * @returns 是否为指定类型
+ */
+export function checkFileType(file: File, accepts: string[]) {
+  if (!accepts || accepts.length === 0) {
+    return true;
+  }
+  const name = (file.name || '').toLowerCase();
+  const ext = name.includes('.') ? name.slice(name.lastIndexOf('.') + 1) : '';
+  const mime = (file.type || '').toLowerCase();
+  return accepts.some((accept) => {
+    const item = accept.trim().toLowerCase();
+    if (!item) {
+      return false;
+    }
+    if (item.includes('/')) {
+      if (mime) {
+        return item.endsWith('/*')
+          ? mime.startsWith(item.slice(0, -1))
+          : mime === item;
+      }
+      // 拿不到 MIME：按扩展名推断，image/* 限定为已知图片扩展名
+      const [major, subtype = ''] = item.split('/');
+      if (subtype === '*' && major !== 'image') {
+        return false;
+      }
+      return !!ext && matchMimeSubtype(subtype, ext);
+    }
+    const acceptExt = item.startsWith('.') ? item.slice(1) : item;
+    return [acceptExt, ...(FILE_TYPE_ALIASES[acceptExt] || [])].some((type) =>
+      name.endsWith(`.${type}`),
+    );
+  });
+}
+
+/**
+ * 判断文件大小是否在上限内
+ *
+ * @param file 文件，size 单位为字节
+ * @param maxSize 大小上限（MB）：等于上限放行，超过才拒绝；不传或非正数不限制
+ * @returns 是否在上限内
+ */
+export function checkFileSize(file: { size?: number }, maxSize?: number) {
+  if (!maxSize || maxSize <= 0 || file.size === undefined) {
+    return true;
+  }
+  return file.size / 1024 / 1024 <= maxSize;
+}
+
+/**
+ * 获得上传数量上限
+ *
+ * @param maxNumber 最大数量：不传、非正数或 Infinity 不限制
+ * @returns 数量上限；不限制时返回 undefined
+ */
+export function getUploadLimit(maxNumber?: number) {
+  return maxNumber && maxNumber > 0 && Number.isFinite(maxNumber)
+    ? maxNumber
+    : undefined;
+}
+
+/**
+ * 生成文件选择框的 accept 属性
+ *
+ * 扩展名（pdf、.PDF）统一转小写并补前导点，doc、xls、ppt 同时带上 docx、xlsx、pptx；
+ * MIME（application/pdf、image/*）原样保留；空白项忽略，重复项去重
+ *
+ * @param accepts 支持的文件类型，写法同 checkFileType
+ * @returns accept 属性值；空数组返回空字符串，即不过滤
+ */
+export function getAcceptString(accepts: string[]) {
+  const result = accepts
+    .map((accept) => accept.trim())
+    .filter(Boolean)
+    .flatMap((accept) => {
+      if (accept.includes('/')) {
+        return [accept];
+      }
+      const ext = accept.replace(/^\./, '').toLowerCase();
+      return [ext, ...(FILE_TYPE_ALIASES[ext] || [])].map((type) => `.${type}`);
+    });
+  return [...new Set(result)].join(',');
+}
+
+/**
+ * 格式化文件大小
+ *
+ * @param bytes 文件大小（字节）；空值、负数和非有限值返回空串，0 显示 0 B
+ * @param digits KB 及以上固定保留的小数位，默认 2 位
+ * @returns 不足 1 KB 显示整数字节，KB 及以上按 digits 保留小数，如 512 B、1.00 KB
+ */
+export function formatFileSize(bytes?: null | number, digits = 2): string {
+  if (
+    bytes === undefined ||
+    bytes === null ||
+    !Number.isFinite(bytes) ||
+    bytes < 0
+  ) {
+    return '';
+  }
+  const k = 1024;
+  if (bytes < k) {
+    return `${Math.round(bytes)} B`;
+  }
+  const unitArr = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
+  const index = Math.min(
+    Math.floor(Math.log(bytes) / Math.log(k)),
+    unitArr.length - 1,
+  );
+  return `${(bytes / k ** index).toFixed(digits)} ${unitArr[index]}`;
+}
+
+/**
+ * 获取文件图标（Lucide Icons）
+ *
+ * @param filename 文件名
+ * @returns Lucide 图标名称
+ */
+export function getFileIcon(filename: null | string | undefined): string {
+  if (!filename) {
+    return 'lucide:file';
+  }
+  const ext = filename.split('.').pop()?.toLowerCase() || '';
+  if (isImageFile(ext)) {
+    return 'lucide:image';
+  }
+  if (['pdf'].includes(ext)) {
+    return 'lucide:file-text';
+  }
+  if (['doc', 'docx'].includes(ext)) {
+    return 'lucide:file-text';
+  }
+  if (['xls', 'xlsx'].includes(ext)) {
+    return 'lucide:file-spreadsheet';
+  }
+  if (['ppt', 'pptx'].includes(ext)) {
+    return 'lucide:presentation';
+  }
+  if (['aac', 'm4a', 'mp3', 'wav'].includes(ext)) {
+    return 'lucide:music';
+  }
+  if (['avi', 'mov', 'mp4', 'wmv'].includes(ext)) {
+    return 'lucide:video';
+  }
+  return 'lucide:file';
+}

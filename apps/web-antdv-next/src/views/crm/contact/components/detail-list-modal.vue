@@ -1,9 +1,9 @@
-<!-- 联系人列表的选择：用于【商机】详情中，选择它要关联的联系人 -->
+<!-- 联系人列表的选择：用于【商机】详情、跟进记录中，选择要关联的联系人 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmContactApi } from '#/api/crm/contact';
+import type { CrmContactRespVO } from '#/api/crm/contact';
 
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useVbenModal } from '@vben/common-ui';
@@ -14,14 +14,16 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getContactPageByCustomer } from '#/api/crm/contact';
 import { $t } from '#/locales';
 
-import Form from '../modules/form.vue';
 import { useDetailListColumns } from './data';
+import Form from './form.vue';
 
 const props = defineProps<{
   customerId?: number; // 关联联系人与商机时，需要传入 customerId 进行筛选
 }>();
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [contactIds: number[], rows: CrmContactRespVO[]];
+}>();
 
 const { push } = useRouter();
 
@@ -30,28 +32,60 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const checkedRows = ref<CrmContactApi.Contact[]>([]);
-function setCheckedRows({ records }: { records: CrmContactApi.Contact[] }) {
-  checkedRows.value = records;
+const checkedRows = ref<CrmContactRespVO[]>([]); // 跨页、跨搜索勾选的联系人
+
+/** 更新勾选的联系人 */
+function updateCheckedRows(rows: CrmContactRespVO[], checked: boolean) {
+  const ids = new Set(rows.map((row) => row.id));
+  checkedRows.value = checkedRows.value.filter((item) => !ids.has(item.id));
+  if (checked) {
+    checkedRows.value.push(...rows);
+  }
 }
 
-/** 刷新表格 */
+/** 勾选或取消单个联系人 */
+function handleCheckboxChange({
+  checked,
+  row,
+}: {
+  checked: boolean;
+  row: CrmContactRespVO;
+}) {
+  updateCheckedRows([row], checked);
+}
+
+/** 全选或取消全选当前页联系人 */
+function handleCheckboxAll({ checked }: { checked: boolean }) {
+  updateCheckedRows(gridApi.grid.getData() as CrmContactRespVO[], checked);
+}
+
+/** 加载列表后，回显当前页已勾选的联系人 */
+async function handleQuerySuccess() {
+  await nextTick();
+  const ids = new Set(checkedRows.value.map((item) => item.id));
+  const rows = (gridApi.grid.getData() as CrmContactRespVO[]).filter((row) =>
+    ids.has(row.id),
+  );
+  await gridApi.grid.setCheckboxRow(rows, true);
+}
+
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建商机 */
-function handleCreate() {
+/** 新增联系人 */
+function handleForm() {
   formModalApi.setData({ customerId: props.customerId }).open();
 }
 
-/** 查看商机详情 */
-function handleDetail(row: CrmContactApi.Contact) {
+/** 查看联系人详情 */
+function handleDetail(row: CrmContactRespVO) {
   push({ name: 'CrmContactDetail', params: { id: row.id } });
 }
 
 /** 查看客户详情 */
-function handleCustomerDetail(row: CrmContactApi.Contact) {
+function handleCustomerDetail(row: CrmContactRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
@@ -62,11 +96,10 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
     try {
       const contactIds = checkedRows.value.map((item) => item.id);
-      // 关闭并提示
       await modalApi.close();
+      // 回传选中的联系人
       emit('success', contactIds, checkedRows.value);
     } finally {
       modalApi.unlock();
@@ -90,14 +123,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getContactPageByCustomer({
+        query: async ({ page }, formValues) =>
+          getContactPageByCustomer({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             customerId: props.customerId,
             ...formValues,
-          });
-        },
+          }),
+        querySuccess: handleQuerySuccess,
       },
     },
     rowConfig: {
@@ -108,10 +141,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmContactApi.Contact>,
+  } as VxeTableGridOptions<CrmContactRespVO>,
   gridEvents: {
-    checkboxAll: setCheckedRows,
-    checkboxChange: setCheckedRows,
+    checkboxAll: handleCheckboxAll,
+    checkboxChange: handleCheckboxChange,
   },
 });
 </script>
@@ -128,7 +161,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['crm:contact:create'],
-              onClick: handleCreate,
+              onClick: handleForm,
             },
           ]"
         />

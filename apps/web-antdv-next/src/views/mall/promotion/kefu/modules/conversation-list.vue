@@ -1,12 +1,12 @@
 <script lang="ts" setup>
-import type { MallKefuConversationApi } from '#/api/mall/promotion/kefu/conversation';
+import type { KeFuConversationRespVO } from '#/api/mall/promotion/kefu/conversation';
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import { confirm } from '@vben/common-ui';
 import { KeFuMessageContentTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { formatPast, jsonParse } from '@vben/utils';
+import { formatRelativeTime, safeJsonParse } from '@vben/utils';
 
 import { Avatar, message } from 'antdv-next';
 
@@ -18,28 +18,28 @@ import { useMallKefuStore } from '#/store/mall/kefu';
 
 import { useEmoji } from './tools/emoji';
 
-/** 打开右侧的消息列表 */
 const emits = defineEmits<{
-  (e: 'change', v: MallKefuConversationApi.Conversation): void;
-}>();
-const kefuStore = useMallKefuStore(); // 客服缓存
+  change: [conversation: KeFuConversationRespVO];
+}>(); // 打开右侧的消息列表
+const kefuStore = useMallKefuStore();
 const { replaceEmoji } = useEmoji();
-const activeConversationId = ref(-1); // 选中的会话
-const collapse = ref(false); // 折叠菜单
+const activeConversationId = ref(-1);
+const collapse = ref(false);
 
-/** 计算消息最后发送时间距离现在过去了多久 */
 const lastMessageTimeMap = ref<Map<number, string>>(new Map<number, string>());
+
+/** 计算各会话最后一条消息距现在的相对时间 */
 function calculationLastMessageTime() {
   kefuStore.getConversationList?.forEach((item) => {
     lastMessageTimeMap.value.set(
       item.id,
-      formatPast(item.lastMessageTime, 'YYYY-MM-DD'),
+      formatRelativeTime(item.lastMessageTime, 'YYYY-MM-DD'),
     );
   });
 }
-defineExpose({ calculationLastMessageTime });
 
-function openRightMessage(item: MallKefuConversationApi.Conversation) {
+/** 打开会话的消息列表 */
+function openRightMessage(item: KeFuConversationRespVO) {
   // 同一个会话则不处理
   if (activeConversationId.value === item.id) {
     return;
@@ -48,7 +48,6 @@ function openRightMessage(item: MallKefuConversationApi.Conversation) {
   emits('change', item);
 }
 
-/** 获得消息类型 */
 const getConversationDisplayText = computed(
   () => (lastMessageContentType: number, lastMessageContent: string) => {
     switch (lastMessageContentType) {
@@ -66,7 +65,7 @@ const getConversationDisplayText = computed(
       }
       case KeFuMessageContentTypeEnum.TEXT: {
         return replaceEmoji(
-          jsonParse(lastMessageContent).text || lastMessageContent,
+          safeJsonParse(lastMessageContent).text || lastMessageContent,
         );
       }
       case KeFuMessageContentTypeEnum.VIDEO: {
@@ -83,17 +82,15 @@ const getConversationDisplayText = computed(
 );
 
 // ======================= 右键菜单 =======================
-const showRightMenu = ref(false); // 显示右键菜单
-const rightMenuStyle = ref<any>({}); // 右键菜单 Style
-const rightClickConversation = ref<MallKefuConversationApi.Conversation>(
-  {} as MallKefuConversationApi.Conversation,
+
+const showRightMenu = ref(false);
+const rightMenuStyle = ref<any>({});
+const rightClickConversation = ref<KeFuConversationRespVO>(
+  {} as KeFuConversationRespVO,
 ); // 右键选中的会话对象
 
 /** 打开右键菜单 */
-function rightClick(
-  mouseEvent: PointerEvent,
-  item: MallKefuConversationApi.Conversation,
-) {
+function rightClick(mouseEvent: PointerEvent, item: KeFuConversationRespVO) {
   rightClickConversation.value = item;
   // 显示右键菜单
   showRightMenu.value = true;
@@ -104,6 +101,7 @@ function rightClick(
       : `${mouseEvent.clientX - 210}px`,
   };
 }
+
 /** 关闭右键菜单 */
 function closeRightMenu() {
   showRightMenu.value = false;
@@ -114,7 +112,7 @@ async function updateConversationPinnedFn(pinned: boolean) {
   // 1. 会话置顶/取消置顶
   await updateConversationPinned({
     id: rightClickConversation.value.id,
-    pinned,
+    adminPinned: pinned,
   });
   message.success(pinned ? '置顶成功' : '取消置顶成功');
   // 2. 关闭右键菜单，更新会话列表
@@ -133,7 +131,6 @@ async function deleteConversationFn() {
   });
 }
 
-/** 监听右键菜单的显示状态，添加点击事件监听器 */
 watch(showRightMenu, (val) => {
   if (val) {
     document.body.addEventListener('click', closeRightMenu);
@@ -149,10 +146,13 @@ onMounted(() => {
   timer.value = setInterval(calculationLastMessageTime, 1000 * 10); // 十秒计算一次
 });
 
-/** 组件卸载前 */
+/** 卸载 */
 onBeforeUnmount(() => {
   clearInterval(timer.value);
+  document.body.removeEventListener('click', closeRightMenu);
 });
+
+defineExpose({ calculationLastMessageTime });
 </script>
 
 <template>

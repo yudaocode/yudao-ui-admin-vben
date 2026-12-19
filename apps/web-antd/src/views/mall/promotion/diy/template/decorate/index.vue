@@ -1,7 +1,11 @@
+<!-- 装修模板编辑页 -->
 <script lang="ts" setup>
-import type { MallDiyPageApi } from '#/api/mall/promotion/diy/page';
-import type { MallDiyTemplateApi } from '#/api/mall/promotion/diy/template';
-import type { DiyComponentLibrary } from '#/views/mall/promotion/components'; // 商城的 DIY 组件，在 DiyEditor 目录下
+import type {
+  DiyPagePropertyRespVO,
+  DiyPagePropertyUpdateRequestVO,
+} from '#/api/mall/promotion/diy/page';
+import type { DiyTemplatePropertyRespVO } from '#/api/mall/promotion/diy/template';
+import type { DiyComponentLibrary } from '#/views/mall/promotion/diy/components';
 
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -18,9 +22,8 @@ import {
   getDiyTemplateProperty,
   updateDiyTemplateProperty,
 } from '#/api/mall/promotion/diy/template';
-import { DiyEditor, PAGE_LIBS } from '#/views/mall/promotion/components';
+import { DiyEditor, PAGE_LIBS } from '#/views/mall/promotion/diy/components';
 
-/** 装修模板表单 */
 defineOptions({ name: 'DiyTemplateDecorate' });
 
 const route = useRoute();
@@ -36,21 +39,19 @@ const templateItems = ref([
   { key: 2, name: '我的', icon: 'lucide:user' },
 ]); // 左上角工具栏操作按钮
 
-const formData = ref<MallDiyTemplateApi.DiyTemplateProperty>();
-const currentFormData = ref<
-  MallDiyPageApi.DiyPage | MallDiyTemplateApi.DiyTemplateProperty
->({
+const formData = ref<DiyTemplatePropertyRespVO>();
+const currentFormData = ref<DiyPagePropertyRespVO | DiyTemplatePropertyRespVO>({
   property: '',
-} as MallDiyPageApi.DiyPage); // 当前编辑的属性
+} as DiyTemplatePropertyRespVO); // 当前编辑的属性，详情加载前用空属性占位，避免编辑器首帧取值报错
 const currentFormDataMap = ref<
-  Map<string, MallDiyPageApi.DiyPage | MallDiyTemplateApi.DiyTemplateProperty>
+  Map<string, DiyPagePropertyRespVO | DiyTemplatePropertyRespVO>
 >(new Map()); // templateItem 对应的缓存
 
 const previewUrl = ref(''); // 商城 H5 预览地址
 const templateLibs = [] as DiyComponentLibrary[]; // 模板组件库
 const libs = ref<DiyComponentLibrary[]>(templateLibs); // 当前组件库
 
-/** 获取详情 */
+/** 加载装修模板详情 */
 async function getPageDetail(id: any) {
   const hideLoading = message.loading({
     content: '加载中...',
@@ -66,9 +67,8 @@ async function getPageDetail(id: any) {
   }
 }
 
-/** 模板选项切换 */
-function handleTemplateItemChange(valObj: any) {
-  const val = valObj.target.value;
+/** 模板选项切换：入参是选项下标，重置后恢复页面时也直接传下标 */
+function handleTemplateItemChange(val: number) {
   // 缓存模版编辑数据
   currentFormDataMap.value.set(
     templateItems.value[selectedTemplateItem.value]?.name || '',
@@ -86,8 +86,8 @@ function handleTemplateItemChange(valObj: any) {
   if (val === 0) {
     libs.value = templateLibs;
     currentFormData.value = (isEmpty(data) ? formData.value : data) as
-      | MallDiyPageApi.DiyPage
-      | MallDiyTemplateApi.DiyTemplateProperty;
+      | DiyPagePropertyRespVO
+      | DiyTemplatePropertyRespVO;
     return;
   }
 
@@ -96,11 +96,11 @@ function handleTemplateItemChange(valObj: any) {
   currentFormData.value = (
     isEmpty(data)
       ? formData.value!.pages.find(
-          (page: MallDiyPageApi.DiyPage) =>
+          (page: DiyPagePropertyRespVO) =>
             page.name === templateItems.value[val]?.name,
         )
       : data
-  ) as MallDiyPageApi.DiyPage | MallDiyTemplateApi.DiyTemplateProperty;
+  ) as DiyPagePropertyRespVO | DiyTemplatePropertyRespVO;
 }
 
 /** 提交表单 */
@@ -122,7 +122,9 @@ async function submitForm() {
       // 提交页面属性
       // 情况二：提交当前正在编辑的页面
       if (currentFormData.value?.name.includes(templateItem.name)) {
-        await updateDiyPageProperty(currentFormData.value!);
+        await updateDiyPageProperty(
+          currentFormData.value as DiyPagePropertyUpdateRequestVO,
+        );
         continue;
       }
       // 情况三：提交页面编辑缓存
@@ -136,7 +138,7 @@ async function submitForm() {
   }
 }
 
-/** 刷新当前 Tab */
+/** 编辑器重置时，记录当前编辑的页面后刷新当前 Tab */
 function handleEditorReset() {
   sessionStorage.setItem(DIY_PAGE_INDEX_KEY, `${selectedTemplateItem.value}`);
   refreshTab();
@@ -151,11 +153,11 @@ function recoverPageIndex() {
 
   // 重新初始化数据
   currentFormData.value = formData.value as
-    | MallDiyPageApi.DiyPage
-    | MallDiyTemplateApi.DiyTemplateProperty;
+    | DiyPagePropertyRespVO
+    | DiyTemplatePropertyRespVO;
   currentFormDataMap.value = new Map<
     string,
-    MallDiyPageApi.DiyPage | MallDiyTemplateApi.DiyTemplateProperty
+    DiyPagePropertyRespVO | DiyTemplatePropertyRespVO
   >();
   // 切换页面
   if (pageIndex !== selectedTemplateItem.value) {
@@ -170,7 +172,7 @@ onMounted(async () => {
     return;
   }
   // 查询详情
-  formData.value = {} as MallDiyTemplateApi.DiyTemplateProperty;
+  formData.value = {} as DiyTemplatePropertyRespVO;
   await getPageDetail(route.params.id);
   // 恢复重置前的页面
   recoverPageIndex();
@@ -194,7 +196,7 @@ onMounted(async () => {
         :value="selectedTemplateItem"
         class="flex items-center"
         size="large"
-        @change="handleTemplateItemChange"
+        @change="(e) => handleTemplateItemChange(e.target.value)"
       >
         <template v-for="item in templateItems" :key="item.key">
           <Radio.Button :value="item.key">

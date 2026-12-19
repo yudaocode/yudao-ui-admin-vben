@@ -1,29 +1,34 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmInsuranceMonthEmployeeRecordApi } from '#/api/hrm/insurance/month-record/employee';
+import type {
+  HrmInsuranceMonthEmployeeProjectRespVO,
+  HrmInsuranceMonthEmployeeRecordRespVO,
+} from '#/api/hrm/insurance/month-record/employee';
+import type { HrmInsuranceSchemeRespVO } from '#/api/hrm/insurance/scheme';
 
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
-import { AreaCascader } from '#/components/area';
-import InsuranceSchemeSelect from '#/views/hrm/insurance/scheme/components/insurance-scheme-select.vue';
+import { InsuranceSchemeSelect } from '#/views/hrm/insurance/scheme/components';
 import {
   formatHrmDate,
   formatHrmInsuranceProjectName,
   formatHrmMoney,
   formatHrmRate,
-} from '#/views/hrm/utils/format';
+} from '#/views/hrm/utils';
+import { AreaCascader } from '#/views/system/area/components';
 
 type InsuranceSchemeChange = (
-  scheme?: import('#/api/hrm/insurance/scheme').HrmInsuranceSchemeApi.InsuranceScheme,
+  scheme?: HrmInsuranceSchemeRespVO,
 ) => Promise<void> | void;
 
-type ProjectRow = HrmInsuranceMonthEmployeeRecordApi.Project & {
+type ProjectRow = HrmInsuranceMonthEmployeeProjectRespVO & {
   totalAmount?: number;
 };
 
+/** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -54,9 +59,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
+/** 列表的字段 */
 export function useGridColumns(
   editable: boolean,
-): VxeTableGridOptions<HrmInsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecord>['columns'] {
+): VxeTableGridOptions<HrmInsuranceMonthEmployeeRecordRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 45, visible: editable },
     {
@@ -131,7 +137,7 @@ export function useEmployeeRecordFormSchema(
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_INSURANCE_EMP_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_INSURANCE_EMP_STATUS),
         disabled: true,
       },
     },
@@ -283,7 +289,9 @@ export function buildProjectFooterMethod() {
     data: ProjectRow[];
   }) => [
     columns.map((column, index) => {
-      if (index === 0) return '缴费总价';
+      if (index === 0) {
+        return '缴费总价';
+      }
       if (
         column.field !== 'personalAmount' &&
         column.field !== 'corporateAmount' &&

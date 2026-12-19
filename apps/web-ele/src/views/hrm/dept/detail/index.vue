@@ -1,5 +1,6 @@
+<!-- 组织详情页 -->
 <script lang="ts" setup>
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptRespVO } from '#/api/system/dept';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -27,7 +28,7 @@ const tabs = useTabs();
 
 const deptId = parseId(route.params.id) as number;
 const loading = ref(true);
-const dept = ref<SystemDeptApi.Dept>({} as SystemDeptApi.Dept);
+const dept = ref<DeptRespVO>({} as DeptRespVO);
 const parentDeptName = ref<string>();
 const leaderUserName = ref<string>();
 const statistics = ref({
@@ -84,7 +85,7 @@ async function getData() {
 
 /** 前往部门管理 */
 function openDeptManagement() {
-  router.push('/system/dept');
+  router.push({ name: 'SystemDept' });
 }
 
 /** 初始化 */

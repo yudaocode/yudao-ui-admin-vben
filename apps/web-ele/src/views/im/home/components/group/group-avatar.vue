@@ -6,12 +6,12 @@ import { computed, ref, watch } from 'vue';
 import {
   buildGroupAvatar,
   getCachedGroupAvatar,
+  getMemberDisplayName,
   setCachedGroupAvatar,
-} from '../../../utils/group';
-import { getMemberDisplayName } from '../../../utils/user';
-import { useFriendStore } from '../../store/friendStore';
-import { useGroupStore } from '../../store/groupStore';
-import { UserAvatar } from '../user';
+} from '../../../utils';
+import { useFriendStore } from '../../store/friend-store';
+import { useGroupStore } from '../../store/group-store';
+import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImGroupAvatar' });
 
@@ -40,8 +40,7 @@ const props = withDefaults(
 const friendStore = useFriendStore();
 const groupStore = useGroupStore();
 const mergedUrl = ref('');
-// 竞态保护：丢弃过期 await 结果
-let mergeToken = 0;
+let mergeToken = 0; // 竞态保护：丢弃过期 await 结果
 
 /** 按容器 size × DPR 算 canvas 实际像素，避免 2x / 3x retina 屏拼图糊；DPR 封顶 3 防止超高分辨率画布过大 */
 function getTargetSize(size: number): number {
@@ -49,16 +48,14 @@ function getTargetSize(size: number): number {
   return Math.max(Math.round(size * dpr), 64);
 }
 
-/** store 里整群成员是否「完整加载」过；只在为 true 时才拼图，避免列表场景批量发接口 */
 const loadedMembers = computed<GroupMember[] | null>(() => {
   const g = groupStore.getGroup(props.groupId);
   if (!g?.membersLoaded || !g.members) {
     return null;
   }
   return g.members;
-});
+}); // store 里整群成员是否「完整加载」过；只在为 true 时才拼图，避免列表场景批量发接口
 
-/** 前 9 个成员的拼图入参；name 走 getMemberDisplayName 口径（好友备注 > 群昵称 > 真实昵称） */
 const memberItems = computed(() => {
   const members = loadedMembers.value;
   if (!members) {
@@ -68,12 +65,11 @@ const memberItems = computed(() => {
     avatar: m.avatar || '',
     name: getMemberDisplayName(m, friendStore.getFriend(m.userId)),
   }));
-});
+}); // 前 9 个成员的拼图入参；name 走 getMemberDisplayName 口径（好友备注 > 群昵称 > 真实昵称）
 
-/** 成员快照签名：拼 (avatar, name) 字段，原地修改任一字段都会让 watch 重算 */
 const memberSignature = computed(() =>
   memberItems.value.map((it) => `${it.avatar}#${it.name}`).join('|'),
-);
+); // 成员快照签名：拼 (avatar, name) 字段，原地修改任一字段都会让 watch 重算
 
 /** 走 buildGroupAvatar 拼图并写回 mergedUrl；mergeToken 校验避免老 await 覆盖新结果 */
 async function applyMerge(key: string, targetSize: number): Promise<void> {
@@ -113,8 +109,7 @@ watch(
   { immediate: true },
 );
 
-/** 最终展示 url：服务端 url 优先 → 拼图 → 空字符串（让 UserAvatar 走色卡） */
-const finalUrl = computed(() => props.url || mergedUrl.value);
+const finalUrl = computed(() => props.url || mergedUrl.value); // 最终展示 url：服务端 url 优先 → 拼图 → 空字符串（让 UserAvatar 走色卡）
 </script>
 
 <template>

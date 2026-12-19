@@ -1,11 +1,18 @@
+<!-- 数据目的新增和编辑表单 -->
 <script lang="ts" setup>
-import type { DataSinkApi } from '#/api/iot/rule/data/sink';
+import type { FormInstance } from 'element-plus';
+
+import type { IotDataSinkSaveReqVO } from '#/api/iot/rule/data/sink';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import {
+  CommonStatusEnum,
+  DICT_TYPE,
+  IotDataSinkTypeEnum,
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 
 import {
   ElForm,
@@ -21,36 +28,29 @@ import {
 import {
   createDataSink,
   getDataSink,
-  IotDataSinkTypeEnum,
   updateDataSink,
 } from '#/api/iot/rule/data/sink';
 import { $t } from '#/locales';
 
-import {
-  DatabaseConfigForm,
-  HttpConfigForm,
-  KafkaMqConfigForm,
-  MqttConfigForm,
-  RabbitMqConfigForm,
-  RedisStreamConfigForm,
-  RocketMqConfigForm,
-  TcpConfigForm,
-  WebSocketConfigForm,
-} from '../config';
+import DatabaseConfigForm from './config/database-config-form.vue';
+import HttpConfigForm from './config/http-config-form.vue';
+import KafkaMqConfigForm from './config/kafka-mq-config-form.vue';
+import MqttConfigForm from './config/mqtt-config-form.vue';
+import RabbitMqConfigForm from './config/rabbit-mq-config-form.vue';
+import RedisStreamConfigForm from './config/redis-stream-config-form.vue';
+import RocketMqConfigForm from './config/rocket-mq-config-form.vue';
+import TcpConfigForm from './config/tcp-config-form.vue';
+import WebSocketConfigForm from './config/websocket-config-form.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
-const formRef = ref();
-const formData = ref<DataSinkApi.DataSink>(buildEmptyFormData());
-
-const getTitle = computed(() =>
-  formData.value.id
-    ? $t('ui.actionTitle.edit', ['数据目的'])
-    : $t('ui.actionTitle.create', ['数据目的']),
-);
+const formRef = ref<FormInstance>();
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}数据目的`);
+const formData = ref<IotDataSinkSaveReqVO>(buildEmptyFormData());
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     try {
       await formRef.value?.validate();
     } catch {
@@ -58,9 +58,11 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
+      // 提交请求
       const data = { ...formData.value };
       await (data.id ? updateDataSink(data) : createDataSink(data));
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -79,7 +81,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      formData.value = await getDataSink(data.id);
+      formData.value = (await getDataSink(data.id)) as IotDataSinkSaveReqVO;
     } finally {
       modalApi.unlock();
     }
@@ -87,12 +89,12 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 构造空白表单数据 */
-function buildEmptyFormData(): DataSinkApi.DataSink {
+function buildEmptyFormData(): IotDataSinkSaveReqVO {
   return {
     status: CommonStatusEnum.ENABLE,
     type: IotDataSinkTypeEnum.HTTP,
     config: {} as any,
-  };
+  } as IotDataSinkSaveReqVO;
 }
 
 /** 类型切换时清空配置，子组件 onMounted 会按新类型重新初始化 */
@@ -103,7 +105,7 @@ function handleTypeChange(type: number) {
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <ElForm ref="formRef" :model="formData" class="mx-4" label-width="100px">
       <ElFormItem
         :rules="[
@@ -135,10 +137,7 @@ function handleTypeChange(type: number) {
           @change="(value: any) => handleTypeChange(value as number)"
         >
           <ElOption
-            v-for="dict in getDictOptions(
-              DICT_TYPE.IOT_DATA_SINK_TYPE_ENUM,
-              'number',
-            )"
+            v-for="dict in getIntDictOptions(DICT_TYPE.IOT_DATA_SINK_TYPE_ENUM)"
             :key="String(dict.value)"
             :label="dict.label"
             :value="dict.value"
@@ -191,7 +190,7 @@ function handleTypeChange(type: number) {
       >
         <ElRadioGroup v-model="formData.status">
           <ElRadio
-            v-for="dict in getDictOptions(DICT_TYPE.COMMON_STATUS, 'number')"
+            v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="String(dict.value)"
             :value="dict.value"
           >

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaContactCategoryApi } from '#/api/oa/contact/category';
+import type { OaContactCategoryRespVO } from '#/api/oa/contact/category';
 
 import { computed, ref } from 'vue';
 
@@ -17,13 +17,13 @@ import { $t } from '#/locales';
 
 import { useCategoryFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<OaContactCategoryApi.ContactCategory>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['联系人分类'])
-    : $t('ui.actionTitle.create', ['联系人分类']);
-});
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(
+  () => `${formData.value?.id ? '编辑' : '新增'}联系人分类`,
+);
+const formData = ref<OaContactCategoryRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -44,10 +44,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data =
-      (await formApi.getValues()) as OaContactCategoryApi.ContactCategory;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaContactCategoryRespVO;
       await (formData.value?.id
         ? updateContactCategory(data)
         : createContactCategory(data));
@@ -64,8 +63,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as OaContactCategoryApi.ContactCategory;
+    const data = modalApi.getData() as OaContactCategoryRespVO;
     if (!data || !data.id) {
       return;
     }
@@ -74,6 +72,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = await getContactCategory(data.id);
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -82,7 +82,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[480px]">
+  <Modal :title="title" class="w-[480px]">
     <Form class="mx-4" />
   </Modal>
 </template>

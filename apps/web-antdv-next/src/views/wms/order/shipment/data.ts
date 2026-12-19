@@ -1,13 +1,13 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsWarehouseApi } from '#/api/wms/md/warehouse';
+import type { WmsWarehouseRespVO } from '#/api/wms/md/warehouse';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { formatDate, formatDateTime } from '@vben/utils';
+import { getIntDictOptions } from '@vben/hooks';
+import { formatDate, formatDateTime, formatYuan } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getSimpleUserList } from '#/api/system/user';
@@ -17,16 +17,12 @@ import { getRangePickerDefaultProps } from '#/utils';
 import { WmsMerchantSelect } from '#/views/wms/md/merchant/components';
 import { WmsWarehouseSelect } from '#/views/wms/md/warehouse/components';
 import {
-  formatPrice,
   formatQuantity,
   formatSumPrice,
   formatSumQuantity,
   PRICE_PRECISION,
   QUANTITY_PRECISION,
-} from '#/views/wms/utils/format';
-
-/** 表单类型 */
-export type FormType = 'create' | 'update';
+} from '#/views/wms/utils';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -53,7 +49,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.WMS_ORDER_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.WMS_ORDER_STATUS),
         placeholder: '请选择单据状态',
       },
       fieldName: 'status',
@@ -100,7 +96,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.WMS_SHIPMENT_ORDER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.WMS_SHIPMENT_ORDER_TYPE),
         placeholder: '请选择出库类型',
       },
       fieldName: 'type',
@@ -153,7 +149,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 列表表格列 */
+/** 列表的字段 */
 export function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
@@ -233,7 +229,6 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'no',
       label: '出库单号',
-      render: (val) => val || '-',
     },
     {
       field: 'type',
@@ -249,7 +244,6 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'warehouseName',
       label: '仓库',
-      render: (val) => val || '-',
     },
     {
       field: 'status',
@@ -265,62 +259,59 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'orderTime',
       label: '单据日期',
-      render: (val) => formatDate(val, 'YYYY-MM-DD') || '-',
+      render: (val) => formatDate(val, 'YYYY-MM-DD'),
     },
     {
       field: 'merchantName',
       label: '客户',
-      render: (val) => val || '-',
     },
     {
       field: 'bizOrderNo',
       label: '业务单号',
-      render: (val) => val || '-',
     },
     {
       field: 'totalQuantity',
       label: '总数量',
-      render: (val) => formatQuantity(val) || '-',
+      render: (val) => formatQuantity(val),
     },
     {
       field: 'totalPrice',
       label: '总金额',
-      render: (val) => formatPrice(val) || '-',
+      render: (val) => formatYuan(val),
     },
     {
       field: 'createTime',
       label: '创建时间',
-      render: (val) => formatDateTime(val) || '-',
+      render: (val) => formatDateTime(val),
     },
     {
       field: 'creatorName',
       label: '创建人',
-      render: (val, data) => val || data?.creator || '-',
+      render: (val, data) => val || data?.creator,
     },
     {
       field: 'updateTime',
       label: '更新时间',
-      render: (val) => formatDateTime(val) || '-',
+      render: (val) => formatDateTime(val),
     },
     {
       field: 'updaterName',
       label: '更新人',
-      render: (val, data) => val || data?.updater || '-',
+      render: (val, data) => val || data?.updater,
     },
     {
       field: 'remark',
       label: '备注',
-      render: (val) => val || '-',
       span: 2,
     },
   ];
 }
 
 interface ShipmentFormSchemaOptions {
-  onWarehouseChange: (warehouse?: WmsWarehouseApi.Warehouse) => void;
+  onWarehouseChange: (warehouse?: WmsWarehouseRespVO) => void;
 }
 
-/** 表单的配置项 */
+/** 新增/修改的表单 */
 export function useFormSchema({
   onWarehouseChange,
 }: ShipmentFormSchemaOptions): VbenFormSchema[] {
@@ -347,7 +338,7 @@ export function useFormSchema({
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.WMS_SHIPMENT_ORDER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.WMS_SHIPMENT_ORDER_TYPE),
         placeholder: '请选择出库类型',
       },
       fieldName: 'type',
@@ -415,7 +406,7 @@ type ShipmentOrderDetailFooterColumn = Pick<
   'field'
 >;
 
-/** 明细表格的合计行 */
+/** 出库明细表格的合计行 */
 export function getDetailFooter({
   columns,
   data,

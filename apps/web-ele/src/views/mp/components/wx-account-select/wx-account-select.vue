@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MpAccountApi } from '#/api/mp/account';
+import type { MpAccountSimpleRespVO } from '#/api/mp/account';
 
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -11,16 +11,16 @@ import { getSimpleAccountList } from '#/api/mp/account';
 defineOptions({ name: 'WxAccountSelect' });
 
 const emit = defineEmits<{
-  (e: 'change', id: number, name: string): void;
+  change: [id: number, name: string];
 }>();
 
 const { push } = useRouter();
 
-const account = ref<MpAccountApi.Account>({
+const account = ref<MpAccountSimpleRespVO>({
   id: -1,
   name: '',
 }); // 当前选中的公众号
-const accountList = ref<MpAccountApi.Account[]>([]); // 公众号列表
+const accountList = ref<MpAccountSimpleRespVO[]>([]); // 公众号列表
 
 /** 查询公众号列表 */
 async function handleQuery() {

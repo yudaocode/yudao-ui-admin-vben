@@ -1,18 +1,21 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { useUserStore } from '@vben/stores';
-import { erpPriceInputFormatter } from '@vben/utils';
+import { ref } from 'vue';
 
-import { getContractSimpleList } from '#/api/crm/contract';
-import { getCustomerSimpleList } from '#/api/crm/customer';
+import { DICT_TYPE } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
+import { useUserStore } from '@vben/stores';
+import { formatYuan } from '@vben/utils';
+
+import { getSimpleContractList } from '#/api/crm/contract';
+import { getSimpleCustomerList } from '#/api/crm/customer';
 import { getSimpleUserList } from '#/api/system/user';
 
 /** 新增/修改的表单 */
 export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
   const userStore = useUserStore();
+  const contractUnreceivedPrice = ref<number>();
   return [
     {
       fieldName: 'id',
@@ -53,10 +56,13 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       component: 'ApiSelect',
       rules: 'required',
       componentProps: {
-        api: getCustomerSimpleList,
+        api: getSimpleCustomerList,
         labelField: 'name',
         valueField: 'id',
-        onChange: () => formApi?.setFieldValue('contractId', undefined),
+        onChange: () => {
+          contractUnreceivedPrice.value = undefined;
+          void formApi?.setFieldValue('contractId', undefined);
+        },
         placeholder: '请选择客户',
         clearable: true,
       },
@@ -85,21 +91,19 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
               placeholder: '请选择客户',
             };
           }
-          const res = await getContractSimpleList(values.customerId);
+          const res = await getSimpleContractList(values.customerId);
           return {
             options: res.map((item) => ({
               label: item.name,
               value: item.id,
             })),
             placeholder: '请选择合同',
-            onChange: (value: number) => {
+            onChange: (value?: number) => {
               const contract = res.find((item) => item.id === value);
-              if (contract) {
-                void formApi?.setFieldValue(
-                  'price',
-                  contract.totalPrice - contract.totalReceivablePrice,
-                );
-              }
+              contractUnreceivedPrice.value = contract
+                ? (contract.totalPrice ?? 0) -
+                  (contract.totalReceivablePrice ?? 0)
+                : undefined;
             },
           };
         },
@@ -110,6 +114,10 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       label: '计划回款金额',
       component: 'InputNumber',
       rules: 'required',
+      description: () =>
+        contractUnreceivedPrice.value === undefined
+          ? ''
+          : `合同未回款金额：${formatYuan(contractUnreceivedPrice.value)} 元`,
       componentProps: {
         placeholder: '请输入计划回款金额',
         min: 0.01,
@@ -146,7 +154,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       label: '回款方式',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE),
         placeholder: '请选择回款方式',
       },
     },
@@ -171,7 +179,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '客户',
       component: 'ApiSelect',
       componentProps: {
-        api: getCustomerSimpleList,
+        api: getSimpleCustomerList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择客户',
@@ -190,6 +198,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
+/** 列表的字段 */
 export function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
@@ -214,7 +223,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '计划回款金额（元）',
       field: 'price',
       minWidth: 160,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '计划回款日期',
@@ -256,7 +265,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '实际回款金额（元）',
       field: 'receivable.price',
       minWidth: 160,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '实际回款日期',
@@ -270,9 +279,9 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       minWidth: 160,
       formatter: ({ row }) => {
         if (row.receivable) {
-          return erpPriceInputFormatter(row.price - row.receivable.price);
+          return formatYuan(row.price - row.receivable.price);
         }
-        return erpPriceInputFormatter(row.price);
+        return formatYuan(row.price);
       },
     },
     {

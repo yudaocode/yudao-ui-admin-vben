@@ -1,12 +1,12 @@
 <script lang="ts" setup>
-import type { FmsAccountSetApi } from '#/api/fms/config/account-set';
-import type { FmsAccountUserApi } from '#/api/fms/config/account-user';
+import type { FmsAccountSetRespVO } from '#/api/fms/config/account-set';
+import type { FmsAccountUserRespVO } from '#/api/fms/config/account-user';
 
 import { ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Alert, Button, message, Select, Table, Tag } from 'antdv-next';
 
@@ -23,15 +23,14 @@ defineOptions({ name: 'FmsAccountSetMemberForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-const accountSet = ref<FmsAccountSetApi.AccountSet>(); // 当前账套
-const memberList = ref<FmsAccountUserApi.AccountUser[]>([]); // 账套成员列表
-const levelOptions = getDictOptions(
-  DICT_TYPE.FMS_ACCOUNT_USER_LEVEL,
-  'number',
-).map(({ label, value }) => ({ label, value: Number(value) })); // 权限级别选项
+const accountSet = ref<FmsAccountSetRespVO>(); // 当前账套
+const memberList = ref<FmsAccountUserRespVO[]>([]); // 账套成员列表
+const levelOptions = getIntDictOptions(DICT_TYPE.FMS_ACCOUNT_USER_LEVEL).map(
+  ({ label, value }) => ({ label, value: Number(value) }),
+); // 权限级别选项
 
-/** 移出账套成员 */
-function removeMember(index: number) {
+/** 移除账套成员 */
+function handleRemove(index: number) {
   memberList.value.splice(index, 1);
 }
 
@@ -80,7 +79,7 @@ const [Modal, modalApi] = useVbenModal({
       memberList.value = [];
       return;
     }
-    accountSet.value = modalApi.getData() as FmsAccountSetApi.AccountSet;
+    accountSet.value = modalApi.getData() as FmsAccountSetRespVO;
     if (!accountSet.value?.id) {
       return;
     }
@@ -189,10 +188,10 @@ const [AddModal, addModalApi] = useVbenModal({
           <Tag v-if="record.founder" color="success" class="ml-1">创建人</Tag>
         </template>
         <template v-else-if="column.key === 'deptName'">
-          {{ record.deptName || '-' }}
+          {{ record.deptName }}
         </template>
         <template v-else-if="column.key === 'mobile'">
-          {{ record.mobile || '-' }}
+          {{ record.mobile }}
         </template>
         <template v-else-if="column.key === 'status'">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="record.status" />
@@ -215,7 +214,7 @@ const [AddModal, addModalApi] = useVbenModal({
             type="link"
             danger
             :disabled="record.founder"
-            @click="removeMember(index)"
+            @click="handleRemove(index)"
           >
             移出
           </Button>

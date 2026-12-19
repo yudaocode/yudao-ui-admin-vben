@@ -1,10 +1,16 @@
+<!-- 项目详情页 -->
 <script lang="ts" setup>
-import type { PmsProjectApi } from '#/api/pms/pm/project';
+import type { PmsProjectRespVO } from '#/api/pms/pm/project';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, Page } from '@vben/common-ui';
+import {
+  PmsProjectStatus,
+  PmsProjectType,
+  PmsWorkItemType,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { parseId } from '@vben/utils';
 
@@ -16,19 +22,16 @@ import {
   deleteProjectFavorite,
 } from '#/api/pms/pm/project/favorite';
 import { exitProject } from '#/api/pms/pm/project/member';
-import IterationList from '#/views/pms/pm/iteration/list/iteration-list.vue';
+import { IterationList } from '#/views/pms/pm/iteration/components';
 import {
-  PmsProjectStatus,
-  PmsProjectType,
-  PmsWorkItemType,
-} from '#/views/pms/pm/utils/constants';
-import WorkItemAllList from '#/views/pms/pm/workitem/list/work-item-all-list.vue';
-import WorkItemList from '#/views/pms/pm/workitem/list/work-item-list.vue';
+  WorkItemAllList,
+  WorkItemList,
+} from '#/views/pms/pm/workitem/list/components';
 
-import PlanningBoard from './planning-board.vue';
-import ProjectGantt from './project-gantt.vue';
-import ProjectOverview from './project-overview.vue';
-import ProjectWorkLog from './project-work-log.vue';
+import ProjectGantt from './modules/gantt.vue';
+import ProjectOverview from './modules/overview.vue';
+import PlanningBoard from './modules/planning-board.vue';
+import ProjectWorkLog from './modules/work-log.vue';
 
 defineOptions({ name: 'PmsProjectDetail' });
 
@@ -43,22 +46,15 @@ type ProjectDetailTab =
   | 'task'
   | 'worklog';
 
-const { push, replace } = useRouter(); // 路由操作
-const route = useRoute(); // 当前路由
-const loading = ref(true); // 项目详情加载中
-const project = ref<PmsProjectApi.Project>({} as PmsProjectApi.Project); // 项目详情
-const activeTab = ref<ProjectDetailTab>('task'); // 当前项目详情页签
+const { push, replace } = useRouter();
+const route = useRoute();
+const loading = ref(true);
+const project = ref<PmsProjectRespVO>({} as PmsProjectRespVO);
+const activeTab = ref<ProjectDetailTab>('task');
 const visitedTabs = ref(new Set<ProjectDetailTab>(['task'])); // 已激活过的页签，激活后保留挂载
-/** 页签是否已激活过（首次激活后保留挂载，避免重复请求和状态丢失） */
-function hasVisited(tab: ProjectDetailTab) {
-  if (activeTab.value === tab) {
-    visitedTabs.value.add(tab);
-  }
-  return visitedTabs.value.has(tab);
-}
 const agileProject = computed(
   () => project.value.type === PmsProjectType.AGILE,
-); // 是否为敏捷项目
+);
 const editable = computed(
   () =>
     project.value.writeStatus &&
@@ -77,13 +73,19 @@ const agileTabs: ProjectDetailTab[] = [
 ]; // 敏捷项目页签
 const generalTabs: ProjectDetailTab[] = ['overview', 'task', 'gantt']; // 普通项目页签
 
+/** 页签是否已激活过（首次激活后保留挂载，避免重复请求和状态丢失） */
+function hasVisited(tab: ProjectDetailTab) {
+  if (activeTab.value === tab) {
+    visitedTabs.value.add(tab);
+  }
+  return visitedTabs.value.has(tab);
+}
+
 /** 查询项目详情 */
 async function getProjectDetail() {
   loading.value = true;
   try {
-    // 1. 查询项目详情
     project.value = await getProject(parseId(route.params.id) as number);
-    // 2. 初始化当前业务页签
     initActiveTab();
   } finally {
     loading.value = false;
@@ -118,7 +120,6 @@ async function handleCollect() {
   await (project.value.favoriteStatus
     ? deleteProjectFavorite(project.value.id)
     : createProjectFavorite(project.value.id));
-  // 更新当前页面的关注状态
   project.value.favoriteStatus = !project.value.favoriteStatus;
   message.success(project.value.favoriteStatus ? '收藏成功' : '已取消收藏');
 }
@@ -128,14 +129,14 @@ function handleProjectCommand(command: string) {
   if (command === 'favorite') {
     handleCollect();
   } else if (command === 'config') {
-    openProjectConfig();
+    handleConfig();
   } else if (command === 'exit') {
     handleExit();
   }
 }
 
-/** 打开项目配置 */
-function openProjectConfig() {
+/** 打开项目设置 */
+function handleConfig() {
   push({
     name: 'PmsProjectConfig',
     params: {
@@ -148,11 +149,10 @@ function openProjectConfig() {
 /** 主动退出项目 */
 async function handleExit() {
   try {
-    // 1. 退出的二次确认
     await confirm(
       `确认退出项目“${project.value.name}”吗？退出后将不能访问该项目，需要项目管理员重新邀请才能加入。`,
     );
-    // 2. 发起退出
+    // 发起退出
     await exitProject(project.value.id);
     message.success('已退出项目');
     close();
@@ -164,16 +164,6 @@ function close() {
   push({ name: 'PmsProjectList' });
 }
 
-/** 初始化 */
-onMounted(() => {
-  if (!route.params.id || parseId(route.params.id) === undefined) {
-    message.warning('参数错误，项目不能为空！');
-    close();
-    return;
-  }
-  getProjectDetail();
-});
-
 /** 同步浏览器前进、后退触发的页签变化 */
 watch(
   () => route.query.tabs,
@@ -183,6 +173,16 @@ watch(
     }
   },
 );
+
+/** 初始化 */
+onMounted(() => {
+  if (!route.params.id || parseId(route.params.id) === undefined) {
+    message.warning('参数错误，项目不能为空！');
+    close();
+    return;
+  }
+  getProjectDetail();
+});
 </script>
 
 <template>

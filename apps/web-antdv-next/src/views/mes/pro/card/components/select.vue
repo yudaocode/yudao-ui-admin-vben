@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesProCardApi } from '#/api/mes/pro/card';
+import type { MesProCardRespVO } from '#/api/mes/pro/card';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -29,14 +29,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesProCardApi.Card | undefined];
+  change: [item: MesProCardRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof ProCardSelectDialog>>();
 const hovering = ref(false);
-const selectedItem = ref<MesProCardApi.Card>();
+const selectedItem = ref<MesProCardRespVO>();
 
 const displayLabel = computed(() => selectedItem.value?.code ?? '');
 
@@ -90,7 +90,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 弹窗选中回调 */
-function handleSelected(rows: MesProCardApi.Card[]) {
+function handleSelected(rows: MesProCardRespVO[]) {
   const item = rows[0];
   if (!item) {
     return;
@@ -113,10 +113,10 @@ function handleSelected(rows: MesProCardApi.Card[]) {
     <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
       <template #title>
         <div v-if="selectedItem" class="leading-6">
-          <div>编号：{{ selectedItem.code || '-' }}</div>
-          <div>工单：{{ selectedItem.workOrderCode || '-' }}</div>
-          <div>批次：{{ selectedItem.batchCode || '-' }}</div>
-          <div>产品：{{ selectedItem.itemName || '-' }}</div>
+          <div>编号：{{ selectedItem.code }}</div>
+          <div>工单：{{ selectedItem.workOrderCode }}</div>
+          <div>批次：{{ selectedItem.batchCode }}</div>
+          <div>产品：{{ selectedItem.itemName }}</div>
         </div>
       </template>
       <Input

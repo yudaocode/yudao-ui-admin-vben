@@ -3,10 +3,11 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { markRaw } from 'vue';
 
+import { HrmInsuranceSchemeType } from '@vben/constants';
+
 import { z } from '#/adapter/form';
-import { AreaCascader } from '#/components/area';
-import { HrmInsuranceSchemeType } from '#/views/hrm/utils/constants';
-import { formatHrmMoney } from '#/views/hrm/utils/format';
+import { formatHrmMoney } from '#/views/hrm/utils';
+import { AreaCascader } from '#/views/system/area/components';
 
 /** 参保方案基础信息表单 */
 export function useInsuranceBaseFormSchema(
@@ -64,6 +65,7 @@ export function useInsuranceBaseFormSchema(
   ];
 }
 
+/** 列表的字段 */
 export function useGridColumns(): VxeGridProps['columns'] {
   return [
     { field: 'name', title: '方案名称', minWidth: 180 },

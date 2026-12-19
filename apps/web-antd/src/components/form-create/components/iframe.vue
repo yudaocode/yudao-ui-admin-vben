@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import { computed } from 'vue';
 
-import { isUrl } from '#/utils';
+import { isUrl } from '@vben/utils';
 
 defineOptions({ name: 'IframeComponent' });
 
@@ -39,9 +39,7 @@ const displayUrl = computed(
 );
 
 // 是否显示预览
-const showPreview = computed(() => {
-  return displayUrl.value && isUrl(displayUrl.value);
-});
+const showPreview = computed(() => displayUrl.value && isUrl(displayUrl.value));
 </script>
 
 <template>

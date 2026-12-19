@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 import { GroupSelect } from '#/views/im/manager/group/components';
@@ -36,7 +36,7 @@ export function useGroupGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.IM_GROUP_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IM_GROUP_STATUS),
         placeholder: '请选择群状态',
       },
     },
@@ -46,7 +46,7 @@ export function useGroupGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
         placeholder: '请选择封禁状态',
       },
     },
@@ -157,10 +157,7 @@ export function useGroupRequestGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(
-          DICT_TYPE.IM_GROUP_REQUEST_HANDLE_RESULT,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.IM_GROUP_REQUEST_HANDLE_RESULT),
         placeholder: '请选择处理结果',
       },
     },
@@ -170,7 +167,7 @@ export function useGroupRequestGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.IM_GROUP_ADD_SOURCE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IM_GROUP_ADD_SOURCE),
         placeholder: '请选择加入来源',
       },
     },

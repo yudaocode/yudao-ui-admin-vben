@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { FormInstance } from 'element-plus';
+
 import { computed, provide, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
@@ -37,7 +39,6 @@ import PrintTemplate from './custom-print-template.vue';
 
 const modelData = defineModel<any>();
 
-/** 自定义 ID 流程编码 */
 const timeOptions = ref([
   {
     value: '',
@@ -59,7 +60,7 @@ const timeOptions = ref([
     value: 'SECOND',
     label: '精确到秒',
   },
-]);
+]); // 自定义 ID 流程编码
 const numberExample = computed(() => {
   if (modelData.value.processIdRule.enable) {
     let infix = '';
@@ -95,8 +96,9 @@ const numberExample = computed(() => {
   }
 });
 
-/** 是否开启流程前置通知 */
 const processBeforeTriggerEnable = ref(false);
+
+/** 切换流程前置通知并初始化配置 */
 function handleProcessBeforeTriggerEnableChange(
   val: boolean | number | string,
 ) {
@@ -110,8 +112,9 @@ function handleProcessBeforeTriggerEnableChange(
     : null;
 }
 
-/** 是否开启流程后置通知 */
 const processAfterTriggerEnable = ref(false);
+
+/** 切换流程后置通知并初始化配置 */
 function handleProcessAfterTriggerEnableChange(val: boolean | number | string) {
   modelData.value.processAfterTriggerSetting = val
     ? {
@@ -123,8 +126,9 @@ function handleProcessAfterTriggerEnableChange(val: boolean | number | string) {
     : null;
 }
 
-/** 是否开启任务前置通知 */
 const taskBeforeTriggerEnable = ref(false);
+
+/** 切换任务前置通知并初始化配置 */
 function handleTaskBeforeTriggerEnableChange(val: boolean | number | string) {
   modelData.value.taskBeforeTriggerSetting = val
     ? {
@@ -136,8 +140,9 @@ function handleTaskBeforeTriggerEnableChange(val: boolean | number | string) {
     : null;
 }
 
-/** 是否开启任务后置通知 */
 const taskAfterTriggerEnable = ref(false);
+
+/** 切换任务后置通知并初始化配置 */
 function handleTaskAfterTriggerEnableChange(val: boolean | number | string) {
   modelData.value.taskAfterTriggerSetting = val
     ? {
@@ -149,15 +154,12 @@ function handleTaskAfterTriggerEnableChange(val: boolean | number | string) {
     : null;
 }
 
-/** 表单字段 */
 const formFields = ref<Array<{ field: string; title: string }>>([]);
 const formFieldOptions4Title = computed(() => {
-  const cloneFormField = formFields.value.map((item) => {
-    return {
-      label: item.title,
-      value: item.field,
-    };
-  });
+  const cloneFormField = formFields.value.map((item) => ({
+    label: item.title,
+    value: item.field,
+  }));
   // 固定添加发起人 ID 字段
   cloneFormField.unshift(
     {
@@ -175,15 +177,13 @@ const formFieldOptions4Title = computed(() => {
   );
   return cloneFormField;
 });
-const formFieldOptions4Summary = computed(() => {
-  return formFields.value.map((item) => {
-    return {
-      label: item.title,
-      value: item.field,
-    };
-  });
-});
-const unParsedFormFields = ref<string[]>([]); // 未解析的表单字段
+const formFieldOptions4Summary = computed(() =>
+  formFields.value.map((item) => ({
+    label: item.title,
+    value: item.field,
+  })),
+);
+const unParsedFormFields = ref<string[]>([]);
 provide('formFields', unParsedFormFields); // 暴露给子组件 HttpRequestSetting 使用
 
 /** 兼容以前未配置更多设置的流程 */
@@ -235,7 +235,6 @@ function initData() {
   }
 }
 
-/** 监听表单 ID 变化，加载表单数据 */
 watch(
   () => modelData.value.formId,
   async (newFormId) => {
@@ -257,14 +256,13 @@ watch(
   { immediate: true },
 );
 
-const formRef = ref(); // 表单引用
+const formRef = ref<FormInstance>();
 
 /** 表单校验 */
 async function validate() {
   await formRef.value?.validate();
 }
 
-/** 自定义打印模板模态框 */
 const [PrintTemplateModal, printTemplateModalApi] = useVbenModal({
   connectedComponent: PrintTemplate,
   destroyOnClose: true,
@@ -277,7 +275,6 @@ function openPrintTemplateModal() {
     .open();
 }
 
-/** 默认的打印模板， 目前自定义模板没有引入自定义样式。 看后续是否需要 */
 const defaultTemplate = `<p style="text-align: center;font-size: 1.25rem;"><strong><span data-w-e-type="mention" data-value="流程名称" data-info="%7B%22id%22%3A%22processName%22%7D">@流程名称</span></strong></p>
 <p style="text-align: right;">打印人员：<span data-w-e-type="mention" data-info="%7B%22id%22%3A%22printUser%22%7D">@打印人</span></p>
 <p style="text-align: left;">流程编号：<span data-w-e-type="mention" data-value="流程编号" data-info="%7B%22id%22%3A%22processNum%22%7D">@流程编号</span></p>
@@ -310,7 +307,7 @@ const defaultTemplate = `<p style="text-align: center;font-size: 1.25rem;"><stro
 </tr>
 </table>
 </div>
-<p>&nbsp;</p>`;
+<p>&nbsp;</p>`; // 默认的打印模板， 目前自定义模板没有引入自定义样式。 看后续是否需要
 
 const printTemplateEnable = computed<boolean>({
   get() {
@@ -327,6 +324,7 @@ const printTemplateEnable = computed<boolean>({
   },
 }); // 自定义打印模板开关
 
+/** 开启打印模板时填充默认模板 */
 function handlePrintTemplateEnableChange(checked: any) {
   const val = !!checked;
   if (val && !modelData.value.printTemplateSetting.template) {
@@ -334,6 +332,7 @@ function handlePrintTemplateEnableChange(checked: any) {
   }
 }
 
+/** 保存自定义打印模板 */
 function confirmPrintTemplate(template: string) {
   modelData.value.printTemplateSetting.template = template;
 }

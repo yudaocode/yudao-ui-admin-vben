@@ -1,9 +1,10 @@
+<!-- 计税规则列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryTaxRuleApi } from '#/api/hrm/salary/config/tax-rule';
+import type { HrmSalaryTaxRuleRespVO } from '#/api/hrm/salary/config/tax-rule';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, HrmSalaryTaxCycleTypeOptions } from '@vben/constants';
 
 import { message, Tag } from 'antdv-next';
 
@@ -14,8 +15,7 @@ import {
 } from '#/api/hrm/salary/config/tax-rule';
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
-import { HrmSalaryTaxCycleTypeOptions } from '#/views/hrm/utils/constants';
-import { formatHrmYesNo } from '#/views/hrm/utils/format';
+import { formatHrmYesNo } from '#/views/hrm/utils';
 
 import Form from './modules/form.vue';
 
@@ -26,19 +26,18 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-function handleCreate() {
-  formModalApi.setData({ type: 'create' }).open();
+/** 新增或编辑计税规则 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-function handleEdit(row: HrmSalaryTaxRuleApi.SalaryTaxRule) {
-  formModalApi.setData({ type: 'update', id: row.id }).open();
-}
-
-async function handleDelete(row: HrmSalaryTaxRuleApi.SalaryTaxRule) {
+/** 删除计税规则 */
+async function handleDelete(row: HrmSalaryTaxRuleRespVO) {
   await confirm(`确认删除计税规则"${row.name}"吗？`);
   await deleteSalaryTaxRule(row.id!);
   message.success($t('ui.actionMessage.operationSuccess'));
@@ -110,7 +109,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmSalaryTaxRuleApi.SalaryTaxRule>,
+  } as VxeTableGridOptions<HrmSalaryTaxRuleRespVO>,
 });
 </script>
 
@@ -132,7 +131,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:salary:tax-rule:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -144,12 +143,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
         {{
           HrmSalaryTaxCycleTypeOptions.find(
             (item) => item.value === row.cycleType,
-          )?.label || '-'
+          )?.label
         }}
       </template>
       <template #taxEnabled="{ row }">
-        <template v-if="row.taxEnabled == null"> - </template>
-        <Tag v-else :color="row.taxEnabled ? 'success' : 'default'">
+        <Tag
+          v-if="row.taxEnabled != null"
+          :color="row.taxEnabled ? 'success' : 'default'"
+        >
           {{ formatHrmYesNo(row.taxEnabled) }}
         </Tag>
       </template>
@@ -160,7 +161,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('common.edit'),
               type: 'link',
               auth: ['hrm:salary:tax-rule:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

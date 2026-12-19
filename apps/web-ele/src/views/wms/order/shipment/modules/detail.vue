@@ -1,32 +1,27 @@
 <script lang="ts" setup>
-import type { WmsShipmentOrderApi } from '#/api/wms/order/shipment';
-import type { WmsShipmentOrderDetailApi } from '#/api/wms/order/shipment/detail';
+import type { WmsShipmentOrderRespVO } from '#/api/wms/order/shipment';
+import type { WmsShipmentOrderDetailRespVO } from '#/api/wms/order/shipment/detail';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { formatYuan } from '@vben/utils';
 
 import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
-import {
-  getShipmentOrder,
-  getShipmentOrderDetailListByOrderId,
-} from '#/api/wms/order/shipment';
+import { getShipmentOrder } from '#/api/wms/order/shipment';
+import { getShipmentOrderDetailListByOrderId } from '#/api/wms/order/shipment/detail';
 import { useDescription } from '#/components/description';
-import {
-  formatPrice,
-  formatQuantity,
-  multiplyPrice,
-} from '#/views/wms/utils/format';
+import { formatQuantity, multiplyPrice } from '#/views/wms/utils';
 
 import { getDetailFooter, useDetailSchema } from '../data';
 
-interface DetailRow extends WmsShipmentOrderDetailApi.ShipmentOrderDetail {
+interface DetailRow extends WmsShipmentOrderDetailRespVO {
   totalPrice?: number;
 }
 
 defineOptions({ name: 'WmsShipmentOrderDetail' });
 
-const detailData = ref<WmsShipmentOrderApi.ShipmentOrder>({});
+const detailData = ref<Partial<WmsShipmentOrderRespVO>>({});
 
 const detailRows = computed<DetailRow[]>(() =>
   (detailData.value.details || []).map((detail) => ({
@@ -42,13 +37,13 @@ const [Descriptions] = useDescription({
   schema: useDetailSchema(),
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
       detailData.value = {};
       return;
     }
-    const data = modalApi.getData() as { id?: number };
+    const data = modalApi.getData();
     if (!data?.id) {
       return;
     }
@@ -85,7 +80,7 @@ const [Modal, modalApi] = useVbenModal({
       >
         <VxeColumn title="商品信息" min-width="220">
           <template #default="{ row }">
-            <div>{{ row.itemName || '-' }}</div>
+            <div>{{ row.itemName }}</div>
             <div v-if="row.itemCode" class="text-xs text-gray-500">
               商品编号：{{ row.itemCode }}
             </div>
@@ -93,7 +88,7 @@ const [Modal, modalApi] = useVbenModal({
         </VxeColumn>
         <VxeColumn title="规格信息" min-width="220">
           <template #default="{ row }">
-            <div>{{ row.skuName || '-' }}</div>
+            <div>{{ row.skuName }}</div>
             <div v-if="row.skuCode" class="text-xs text-gray-500">
               规格编号：{{ row.skuCode }}
             </div>
@@ -101,18 +96,18 @@ const [Modal, modalApi] = useVbenModal({
         </VxeColumn>
         <VxeColumn field="quantity" title="数量" align="right" width="120">
           <template #default="{ row }">
-            {{ formatQuantity(row.quantity) || '-' }}
+            {{ formatQuantity(row.quantity) }}
           </template>
         </VxeColumn>
         <VxeColumn field="unit" title="单位" align="center" width="100" />
         <VxeColumn title="单价" align="right" width="140">
           <template #default="{ row }">
-            {{ formatPrice(row.price) || '-' }}
+            {{ formatYuan(row.price) }}
           </template>
         </VxeColumn>
         <VxeColumn field="totalPrice" title="总价" align="right" width="140">
           <template #default="{ row }">
-            {{ formatPrice(row.totalPrice) || '-' }}
+            {{ formatYuan(row.totalPrice) }}
           </template>
         </VxeColumn>
       </VxeTable>

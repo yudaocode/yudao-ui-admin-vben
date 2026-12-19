@@ -1,5 +1,9 @@
+<!-- 条码新增和编辑表单 -->
 <script lang="ts" setup>
-import type { MesWmBarcodeApi } from '#/api/mes/wm/barcode';
+import type {
+  MesWmBarcodeRespVO,
+  MesWmBarcodeSaveReqVO,
+} from '#/api/mes/wm/barcode';
 
 import { computed, ref } from 'vue';
 
@@ -16,15 +20,10 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
-const formData = ref<MesWmBarcodeApi.Barcode>();
-
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['条码'])
-    : $t('ui.actionTitle.create', ['条码']);
-});
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}条码`);
+const formData = ref<MesWmBarcodeRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -40,7 +39,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 加载级联选择器的数据（编辑时回填上级仓库/库区） */
-async function loadCascadeData(data: MesWmBarcodeApi.Barcode) {
+async function loadCascadeData(data: MesWmBarcodeRespVO) {
   if (!data.bizType || !data.bizId) {
     return;
   }
@@ -58,21 +57,22 @@ async function loadCascadeData(data: MesWmBarcodeApi.Barcode) {
   }
 }
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as MesWmBarcodeApi.Barcode;
     try {
+      const data = (await formApi.getValues()) as MesWmBarcodeSaveReqVO;
+      // 提交请求
       await (formData.value?.id
         ? updateBarcode({ ...data, id: formData.value.id })
         : createBarcode(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -86,17 +86,17 @@ const [Modal, modalApi] = useVbenModal({
     }
     formApi.setState({ schema: useFormSchema(formApi) });
     await formApi.setValues({ status: CommonStatusEnum.ENABLE });
-    // 加载数据
-    const data = modalApi.getData() as MesWmBarcodeApi.Barcode;
-    if (!data || !data.id) {
+    const data = modalApi.getData();
+    if (!data?.id) {
       return;
     }
     modalApi.lock();
     try {
       formData.value = await getBarcode(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
       await loadCascadeData(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -105,7 +105,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/2">
+  <Modal :title="title" class="w-1/2">
     <Form class="mx-4" />
   </Modal>
 </template>

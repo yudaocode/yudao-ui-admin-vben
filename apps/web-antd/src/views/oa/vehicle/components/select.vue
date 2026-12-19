@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaVehicleApi } from '#/api/oa/vehicle';
+import type { OaVehicleRespVO } from '#/api/oa/vehicle';
 
 import { computed, ref } from 'vue';
 
@@ -17,7 +17,7 @@ const props = withDefaults(
     disabled?: boolean; // 是否禁用
     modelValue?: number; // 车辆编号
     placeholder?: string; // 占位文本
-    selectedVehicle?: OaVehicleApi.Vehicle; // 编辑时回显的车辆
+    selectedVehicle?: OaVehicleRespVO; // 编辑时回显的车辆
   }>(),
   {
     modelValue: undefined,
@@ -29,14 +29,13 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: OaVehicleApi.Vehicle | undefined];
+  change: [item: OaVehicleRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-const currentVehicle = ref<OaVehicleApi.Vehicle>(); // 本次选中的车辆
+const currentVehicle = ref<OaVehicleRespVO>(); // 本次选中的车辆
 const selectDialogRef = ref<InstanceType<typeof OaVehicleSelectDialog>>(); // 选择弹窗
 
-/** 当前展示的车辆：优先本次选中，其次编辑回显 */
 const selectedItem = computed(() => {
   if (currentVehicle.value?.id === props.modelValue) {
     return currentVehicle.value;
@@ -44,7 +43,7 @@ const selectedItem = computed(() => {
   return props.selectedVehicle?.id === props.modelValue
     ? props.selectedVehicle
     : undefined;
-});
+}); // 当前展示的车辆：优先本次选中，其次编辑回显
 
 /** 打开选择弹窗 */
 function openSelect() {
@@ -55,7 +54,7 @@ function openSelect() {
 }
 
 /** 确认选择 */
-function handleSelected(item: OaVehicleApi.Vehicle) {
+function handleSelected(item: OaVehicleRespVO) {
   currentVehicle.value = item;
   emit('update:modelValue', item.id);
   emit('change', item);

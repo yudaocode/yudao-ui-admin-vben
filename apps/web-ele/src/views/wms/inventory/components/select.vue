@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsInventoryApi } from '#/api/wms/inventory';
+import type { WmsInventoryRespVO } from '#/api/wms/inventory';
 
 import { nextTick, ref } from 'vue';
 
@@ -8,16 +8,20 @@ import { ElButton, ElDialog, ElMessage } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getInventoryPage } from '#/api/wms/inventory';
-import { formatQuantity } from '#/views/wms/utils/format';
+import { formatQuantity } from '#/views/wms/utils';
 
 import {
   useInventorySelectGridColumns,
   useInventorySelectGridFormSchema,
 } from '../index/data';
 
-export interface InventorySelectRow extends WmsInventoryApi.Inventory {
+export interface InventorySelectRow extends WmsInventoryRespVO {
   availableQuantity?: number;
   price?: number;
+}
+
+interface CellDblclickEvent {
+  row: InventorySelectRow;
 }
 
 defineOptions({ name: 'WmsInventorySelect' });
@@ -32,10 +36,6 @@ const emit = defineEmits<{
 
 const open = ref(false);
 const disabledInventoryKeys = ref<Set<string>>(new Set());
-
-interface CellDblclickEvent {
-  row: InventorySelectRow;
-}
 
 /** 获得行唯一标识 */
 function getRowKey(row: InventorySelectRow) {
@@ -130,6 +130,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
+/** 打开库存选择弹窗 */
 async function openModal(selectedInventoryKeys: string[] = []) {
   if (!props.warehouseId) {
     ElMessage.warning('请先选择仓库');
@@ -147,6 +148,7 @@ async function openModal(selectedInventoryKeys: string[] = []) {
   await gridApi.reload(formValues);
 }
 
+/** 关闭库存选择弹窗并清空临时选择 */
 async function closeModal() {
   open.value = false;
   disabledInventoryKeys.value = new Set();
@@ -154,6 +156,7 @@ async function closeModal() {
   await gridApi.grid.clearCheckboxReserve();
 }
 
+/** 返回选中的库存并关闭弹窗 */
 function confirmSelectedRows(rows: InventorySelectRow[]) {
   const selectedList = mergeSelectedRows(rows);
   if (selectedList.length === 0) {
@@ -164,6 +167,7 @@ function confirmSelectedRows(rows: InventorySelectRow[]) {
   closeModal();
 }
 
+/** 确认选择 */
 function handleConfirm() {
   confirmSelectedRows(getSelectedRows());
 }
@@ -177,6 +181,7 @@ function handleCellDblclick({ row }: CellDblclickEvent) {
   confirmSelectedRows(mergeSelectedRows([...getSelectedRows(), row]));
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open: openModal });
 </script>
 
@@ -192,7 +197,7 @@ defineExpose({ open: openModal });
     <Grid table-title="库存列表">
       <template #itemInfo="{ row }">
         <div class="flex flex-col gap-1 py-1 leading-5">
-          <div>{{ row.itemName || '-' }}</div>
+          <div>{{ row.itemName }}</div>
           <div v-if="row.itemCode" class="text-xs text-gray-500">
             商品编号：{{ row.itemCode }}
           </div>
@@ -200,7 +205,7 @@ defineExpose({ open: openModal });
       </template>
       <template #skuInfo="{ row }">
         <div class="flex flex-col gap-1 py-1 leading-5">
-          <div>{{ row.skuName || '-' }}</div>
+          <div>{{ row.skuName }}</div>
           <div v-if="row.skuCode" class="text-xs text-gray-500">
             规格编号：{{ row.skuCode }}
           </div>

@@ -1,5 +1,7 @@
 <script lang="ts" setup>
-import type { IotStatisticsApi } from '#/api/iot/statistics';
+import type { EchartsUIType } from '@vben/plugins/echarts';
+
+import type { IotStatisticsSummaryRespVO } from '#/api/iot/statistics';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
@@ -13,13 +15,12 @@ defineOptions({ name: 'DeviceCountCard' });
 
 const props = defineProps<{
   loading?: boolean;
-  statsData: IotStatisticsApi.StatisticsSummaryRespVO;
+  statsData: IotStatisticsSummaryRespVO;
 }>();
 
-const deviceCountChartRef = ref();
+const deviceCountChartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(deviceCountChartRef);
 
-/** 是否有数据 */
 const hasData = computed(() => {
   if (!props.statsData) {
     return false;
@@ -43,7 +44,6 @@ async function initChart() {
   await renderEcharts(getDeviceCountPieChartOptions(data));
 }
 
-/** 监听数据变化 */
 watch(
   () => props.statsData,
   () => {
@@ -52,10 +52,8 @@ watch(
   { deep: true },
 );
 
-/** 组件挂载时初始化图表 */
-onMounted(() => {
-  initChart();
-});
+/** 初始化 */
+onMounted(initChart);
 </script>
 
 <template>

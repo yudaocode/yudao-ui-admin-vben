@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaTravelApplyApi } from '#/api/oa/travel/apply';
+import type { OaTravelApplyRespVO } from '#/api/oa/travel/apply';
 
 import { nextTick, ref } from 'vue';
 
@@ -19,11 +19,11 @@ import {
 defineOptions({ name: 'OaTravelApplySelectModal' });
 
 const emit = defineEmits<{
-  select: [apply: OaTravelApplyApi.TravelApply];
+  select: [apply: OaTravelApplyRespVO];
 }>();
 
 const selectedId = ref<number>(); // 选中申请编号
-const selectedApply = ref<OaTravelApplyApi.TravelApply>(); // 待确认的申请，取消不修改主表单
+const selectedApply = ref<OaTravelApplyRespVO>(); // 待确认的申请，取消不修改主表单
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
@@ -64,23 +64,22 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaTravelApplyApi.TravelApply>,
+  } as VxeTableGridOptions<OaTravelApplyRespVO>,
   gridEvents: {
-    cellClick: ({ row }: { row: OaTravelApplyApi.TravelApply }) =>
-      handleSelect(row),
-    cellDblclick: ({ row }: { row: OaTravelApplyApi.TravelApply }) =>
+    cellClick: ({ row }: { row: OaTravelApplyRespVO }) => handleSelect(row),
+    cellDblclick: ({ row }: { row: OaTravelApplyRespVO }) =>
       handleConfirmRow(row),
   },
 });
 
 /** 选中申请 */
-function handleSelect(row: OaTravelApplyApi.TravelApply) {
+function handleSelect(row: OaTravelApplyRespVO) {
   selectedId.value = row.id;
   selectedApply.value = row;
 }
 
 /** 双击申请直接确认 */
-function handleConfirmRow(row: OaTravelApplyApi.TravelApply) {
+function handleConfirmRow(row: OaTravelApplyRespVO) {
   handleSelect(row);
   onConfirm();
 }

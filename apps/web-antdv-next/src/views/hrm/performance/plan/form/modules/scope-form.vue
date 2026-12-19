@@ -1,21 +1,21 @@
 <script lang="ts" setup>
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { HrmPerformancePlanScope } from '#/api/hrm/performance/plan';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 
 import { computed, onMounted, ref } from 'vue';
 
-import { handleTree } from '@vben/utils';
-
-import { Button, Select, TreeSelect } from 'antdv-next';
-
-import { getSimpleDeptList } from '#/api/system/dept';
-import HrmEmployeeMultiSelect from '#/views/hrm/employee/components/employee-multi-select.vue';
 import {
   HRM_EMPLOYEE_NON_FORMAL_STATUSES,
   HrmEmployeeStatus,
   HrmEmployeeType,
   HrmPerformancePlanScopeType,
-} from '#/views/hrm/utils/constants';
+} from '@vben/constants';
+import { handleTree } from '@vben/utils';
+
+import { Button, Select, TreeSelect } from 'antdv-next';
+
+import { getSimpleDeptList } from '#/api/system/dept';
+import { HrmEmployeeMultiSelect } from '#/views/hrm/employee/components';
 
 defineOptions({ name: 'HrmPerformancePlanScopeForm' });
 
@@ -23,11 +23,11 @@ const props = withDefaults(defineProps<{ disabled?: boolean }>(), {
   disabled: false,
 });
 
-const model = defineModel<HrmPerformancePlanApi.PerformanceScope[]>({
+const model = defineModel<HrmPerformancePlanScope[]>({
   required: true,
 });
 
-const deptTree = ref<SystemDeptApi.Dept[]>([]);
+const deptTree = ref<DeptSimpleRespVO[]>([]);
 
 const hasEmployeeDeptScope = computed(() =>
   model.value.some(
@@ -35,37 +35,49 @@ const hasEmployeeDeptScope = computed(() =>
   ),
 );
 
+/** 创建考核范围 */
 function createScope(
   type: number = HrmPerformancePlanScopeType.EMPLOYEE_DEPT,
-): HrmPerformancePlanApi.PerformanceScope {
+): HrmPerformancePlanScope {
   return type === HrmPerformancePlanScopeType.EMPLOYEE_DEPT
     ? { type, employeeIds: [], deptIds: [] }
     : { type, employeeType: HrmEmployeeType.FORMAL, employeeStatuses: [] };
 }
 
+/** 添加考核范围 */
 function addScope() {
-  if ((model.value?.length || 0) >= 3) return;
+  if ((model.value?.length || 0) >= 3) {
+    return;
+  }
   const type = hasEmployeeDeptScope.value
     ? HrmPerformancePlanScopeType.EMPLOYMENT
     : HrmPerformancePlanScopeType.EMPLOYEE_DEPT;
   model.value = [...model.value, createScope(type)];
 }
 
+/** 删除考核范围 */
 function removeScope(index: number) {
-  if ((model.value?.length || 0) <= 1) return;
+  if ((model.value?.length || 0) <= 1) {
+    return;
+  }
   model.value = model.value.filter((_, scopeIndex) => scopeIndex !== index);
 }
 
-function handleScopeTypeChange(scope: HrmPerformancePlanApi.PerformanceScope) {
+/** 切换考核范围类型 */
+function handleScopeTypeChange(scope: HrmPerformancePlanScope) {
   const replacement = createScope(scope.type);
   const index = model.value.indexOf(scope);
-  if (index !== -1) model.value.splice(index, 1, replacement);
+  if (index !== -1) {
+    model.value.splice(index, 1, replacement);
+  }
 }
 
-function handleEmployTypeChange(scope: HrmPerformancePlanApi.PerformanceScope) {
+/** 切换员工类型 */
+function handleEmployTypeChange(scope: HrmPerformancePlanScope) {
   scope.employeeStatuses = [];
 }
 
+/** 获取员工状态选项 */
 function getEmployeeStatusOptions(employType?: number) {
   if (employType === HrmEmployeeType.INFORMAL) {
     const labelMap: Record<number, string> = {
@@ -87,6 +99,7 @@ function getEmployeeStatusOptions(employType?: number) {
   ];
 }
 
+/** 初始化 */
 onMounted(async () => {
   deptTree.value = handleTree(await getSimpleDeptList());
 });

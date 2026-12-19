@@ -3,28 +3,32 @@ import type { Ref } from 'vue';
 
 import type { SimpleFlowNode } from '../consts';
 
-import type { BpmUserGroupApi } from '#/api/bpm/userGroup';
-import type { SystemDeptApi } from '#/api/system/dept';
-import type { SystemPostApi } from '#/api/system/post';
-import type { SystemRoleApi } from '#/api/system/role';
-import type { SystemUserApi } from '#/api/system/user';
+import type { BpmUserGroupRespVO } from '#/api/bpm/user-group';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
+import type { PostSimpleRespVO } from '#/api/system/post';
+import type { RoleRespVO } from '#/api/system/role';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { inject, onMounted, provide, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { BpmModelFormType, BpmNodeTypeEnum } from '@vben/constants';
+import {
+  BpmModelFormType,
+  BpmNodeIdEnum,
+  BpmNodeTypeEnum,
+} from '@vben/constants';
 import { handleTree } from '@vben/utils';
 
 import { Button } from 'antdv-next';
 
 import { getForm } from '#/api/bpm/form';
-import { getUserGroupSimpleList } from '#/api/bpm/userGroup';
+import { getSimpleUserGroupList } from '#/api/bpm/user-group';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimplePostList } from '#/api/system/post';
 import { getSimpleRoleList } from '#/api/system/role';
 import { getSimpleUserList } from '#/api/system/user';
 
-import { NODE_DEFAULT_TEXT, NodeId } from '../consts';
+import { NODE_DEFAULT_TEXT } from '../consts';
 import SimpleProcessModel from './simple-process-model.vue';
 
 defineOptions({
@@ -62,14 +66,14 @@ const props = defineProps({
     default: undefined,
   },
 });
-// 保存成功事件
-const emits = defineEmits(['success']);
+const emits = defineEmits<{
+  success: [simpleModelNode: SimpleFlowNode];
+}>();
 const processData = inject('processData') as Ref;
 const loading = ref(false);
 const formFields = ref<string[]>([]);
 const formType = ref(props.modelFormType);
 
-// 监听 modelFormType 变化
 watch(
   () => props.modelFormType,
   (newVal) => {
@@ -77,7 +81,6 @@ watch(
   },
 );
 
-// 监听 modelFormId 变化
 watch(
   () => props.modelFormId,
   async (newVal) => {
@@ -92,12 +95,12 @@ watch(
   { immediate: true },
 );
 
-const roleOptions = ref<SystemRoleApi.Role[]>([]); // 角色列表
-const postOptions = ref<SystemPostApi.Post[]>([]); // 岗位列表
-const userOptions = ref<SystemUserApi.User[]>([]); // 用户列表
-const deptOptions = ref<SystemDeptApi.Dept[]>([]); // 部门列表
+const roleOptions = ref<RoleRespVO[]>([]);
+const postOptions = ref<PostSimpleRespVO[]>([]);
+const userOptions = ref<UserSimpleRespVO[]>([]);
+const deptOptions = ref<DeptSimpleRespVO[]>([]);
 const deptTreeOptions = ref();
-const userGroupOptions = ref<BpmUserGroupApi.UserGroup[]>([]); // 用户组列表
+const userGroupOptions = ref<BpmUserGroupRespVO[]>([]); // 用户组列表
 
 provide('formFields', formFields);
 provide('formType', formType);
@@ -114,22 +117,21 @@ provide('processInstance', {});
 const processNodeTree = ref<SimpleFlowNode | undefined>();
 provide('processNodeTree', processNodeTree);
 
-// 创建错误提示弹窗
 const [ErrorModal, errorModalApi] = useVbenModal<SimpleFlowNode[]>({
   fullscreenButton: false,
 });
 
-// 添加更新模型的方法
+/** 添加更新模型的方法 */
 function updateModel() {
   if (!processNodeTree.value) {
     processNodeTree.value = {
       name: '发起人',
       type: BpmNodeTypeEnum.START_USER_NODE,
-      id: NodeId.START_USER_NODE_ID,
+      id: BpmNodeIdEnum.START_USER_NODE_ID,
       // 默认为空，需要进行配置
       showText: '',
       childNode: {
-        id: NodeId.END_EVENT_NODE_ID,
+        id: BpmNodeIdEnum.END_EVENT_NODE_ID,
         name: '结束',
         type: BpmNodeTypeEnum.END_EVENT_NODE,
       },
@@ -139,6 +141,7 @@ function updateModel() {
   }
 }
 
+/** 保存流程模型 */
 async function saveSimpleFlowModel(
   simpleModelNode: SimpleFlowNode | undefined,
 ) {
@@ -189,6 +192,21 @@ function validateNode(
   }
 }
 
+/** 校验流程节点配置 */
+async function validate() {
+  const errorNodes: SimpleFlowNode[] = [];
+  validateNode(processNodeTree.value, errorNodes);
+  if (errorNodes.length === 0) {
+    return true;
+  } else {
+    // 设置错误节点数据并打开弹窗
+    errorModalApi.setData(errorNodes);
+    errorModalApi.open();
+    return false;
+  }
+}
+
+/** 初始化 */
 onMounted(async () => {
   try {
     loading.value = true;
@@ -204,7 +222,7 @@ onMounted(async () => {
     // 转换成树形结构
     deptTreeOptions.value = handleTree(deptList);
     // 获取用户组列表
-    userGroupOptions.value = await getUserGroupSimpleList();
+    userGroupOptions.value = await getSimpleUserGroupList();
     // 加载流程数据
     if (processData.value) {
       processNodeTree.value = processData?.value;
@@ -216,18 +234,6 @@ onMounted(async () => {
   }
 });
 
-const validate = async () => {
-  const errorNodes: SimpleFlowNode[] = [];
-  validateNode(processNodeTree.value, errorNodes);
-  if (errorNodes.length === 0) {
-    return true;
-  } else {
-    // 设置错误节点数据并打开弹窗
-    errorModalApi.setData(errorNodes);
-    errorModalApi.open();
-    return false;
-  }
-};
 defineExpose({ validate });
 </script>
 <template>

@@ -1,22 +1,24 @@
 <script lang="ts" setup>
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type { HrmPerformancePlanRespVO } from '#/api/hrm/performance/plan';
 
 import { computed, ref } from 'vue';
 
 import { ElEmpty, ElFormItem } from 'element-plus';
 
 import { getPerformanceAssessmentTemplate } from '#/api/hrm/performance/config/assessment-template';
-import ConfigEditor from '#/views/hrm/performance/config/assessment-template/components/config-editor.vue';
-import TemplateSelect from '#/views/hrm/performance/config/assessment-template/components/template-select.vue';
+import {
+  ConfigEditor,
+  TemplateSelect,
+} from '#/views/hrm/performance/config/assessment-template/components';
 import {
   cloneAssessmentConfig,
   createDefaultAssessmentConfig,
-} from '#/views/hrm/utils/performance';
+} from '#/views/hrm/utils';
 
 defineOptions({ name: 'HrmPerformancePlanIndicatorForm' });
 
 const props = defineProps<{ disabled: boolean }>();
-const model = defineModel<HrmPerformancePlanApi.PerformancePlan>({
+const model = defineModel<HrmPerformancePlanRespVO>({
   required: true,
 });
 const templateLoading = ref(false);
@@ -29,19 +31,25 @@ const assessmentConfig = computed({
   },
 });
 
+/** 切换考核模板 */
 async function handleAssessmentTemplateChange(templateId?: number) {
   model.value.assessmentConfig = createDefaultAssessmentConfig();
-  if (!templateId) return;
+  if (!templateId) {
+    return;
+  }
   templateLoading.value = true;
   try {
     const template = await getPerformanceAssessmentTemplate(templateId);
-    if (model.value.assessmentTemplateId !== templateId) return;
+    if (model.value.assessmentTemplateId !== templateId) {
+      return;
+    }
     model.value.assessmentConfig = cloneAssessmentConfig(template);
   } finally {
     templateLoading.value = false;
   }
 }
 
+/** 校验考核指标 */
 function validate() {
   return (
     Boolean(model.value.assessmentTemplateId) &&

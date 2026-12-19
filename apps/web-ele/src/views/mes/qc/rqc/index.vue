@@ -1,10 +1,11 @@
+<!-- 退货检验单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcRqcApi } from '#/api/mes/qc/rqc';
+import type { MesQcRqcRespVO } from '#/api/mes/qc/rqc';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesQcStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -12,52 +13,50 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteRqc, exportRqc, getRqcPage } from '#/api/mes/qc/rqc';
 import { $t } from '#/locales';
 
+import { QcRqcForm as Form } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建退货检验单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑退货检验单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看退货检验单 */
-function handleDetail(row: MesQcRqcApi.Rqc) {
+function handleDetail(row: MesQcRqcRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
-/** 编辑退货检验单 */
-function handleEdit(row: MesQcRqcApi.Rqc) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
-}
-
 /** 删除退货检验单 */
-async function handleDelete(row: MesQcRqcApi.Rqc) {
+async function handleDelete(row: MesQcRqcRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.code]),
   });
   try {
-    await deleteRqc(row.id!);
+    // 发起删除
+    await deleteRqc(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.code]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 导出表格 */
+/** 导出退货检验单 */
 async function handleExport() {
+  // 发起导出
   const data = await exportRqc(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '退货检验单.xls', source: data });
+  download.excel(data, '退货检验单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -70,13 +69,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getRqcPage({
+        query: async ({ page }, formValues) =>
+          getRqcPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -87,7 +85,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesQcRqcApi.Rqc>,
+  } as VxeTableGridOptions<MesQcRqcRespVO>,
 });
 </script>
 
@@ -100,8 +98,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
-
     <Grid table-title="退货检验单列表">
       <template #toolbar-tools>
         <TableAction
@@ -111,7 +107,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:qc-rqc:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -138,7 +134,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['mes:qc-rqc:update'],
               ifShow: row.status === MesQcStatusEnum.DRAFT,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -164,5 +160,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

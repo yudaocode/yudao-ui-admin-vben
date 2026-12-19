@@ -1,6 +1,7 @@
+<!-- 文章列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallArticleApi } from '#/api/mall/promotion/article';
+import type { ArticleRespVO } from '#/api/mall/promotion/article';
 
 import { onMounted } from 'vue';
 
@@ -24,29 +25,26 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建文章 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑文章 */
-function handleEdit(row: MallArticleApi.Article) {
-  formModalApi.setData(row).open();
+/** 新增或编辑文章 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除文章 */
-async function handleDelete(row: MallArticleApi.Article) {
+async function handleDelete(row: ArticleRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.title]),
   });
   try {
+    // 发起删除
     await deleteArticle(row.id as number);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.title]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -64,13 +62,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       autoLoad: false,
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getArticlePage({
+        query: async ({ page }, formValues) =>
+          getArticlePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -81,10 +78,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallArticleApi.Article>,
+  } as VxeTableGridOptions<ArticleRespVO>,
 });
 
-/** 初始化列表关联数据 */
+/** 初始化 */
 onMounted(async () => {
   await refreshGridRelatedData();
   gridApi.query();
@@ -110,7 +107,7 @@ onMounted(async () => {
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['promotion:article:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -124,7 +121,7 @@ onMounted(async () => {
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['promotion:article:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

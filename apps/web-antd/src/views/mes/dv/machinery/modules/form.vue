@@ -1,7 +1,11 @@
+<!-- 设备台账新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesDvMachineryApi } from '#/api/mes/dv/machinery';
+import type {
+  MesDvMachineryRespVO,
+  MesDvMachinerySaveReqVO,
+} from '#/api/mes/dv/machinery';
 
 import { computed, ref } from 'vue';
 
@@ -24,18 +28,19 @@ import CheckRecordList from './check-record-list.vue';
 import MaintenRecordList from './mainten-record-list.vue';
 import RepairList from './repair-list.vue';
 
-const emit = defineEmits(['success']);
-const formType = ref<FormType>('create'); // 表单模式
+const emit = defineEmits<{ success: [] }>();
+
+const formType = ref<FormType>('create');
 const subTabsName = ref('check'); // 当前资源页签
-const formData = ref<MesDvMachineryApi.Machinery>();
-const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>(); // 条码详情弹窗
-const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看设备';
   }
-  return formType.value === 'update' ? '修改设备' : '新增设备';
+  return formType.value === 'update' ? '编辑设备' : '新增设备';
 });
+const formData = ref<MesDvMachineryRespVO>();
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
+const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -70,17 +75,18 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as MesDvMachineryApi.Machinery;
     try {
+      const data = (await formApi.getValues()) as MesDvMachinerySaveReqVO;
+      // 提交请求
       await (data.id ? updateMachinery(data) : createMachinery(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -93,7 +99,6 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     subTabsName.value = 'check';
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(formType.value, formApi) });
@@ -105,8 +110,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getMachinery(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -115,7 +121,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-4/5">
+  <Modal :title="title" class="w-4/5">
     <Form class="mx-4" />
     <Tabs
       v-if="formType !== 'create' && formData?.id"

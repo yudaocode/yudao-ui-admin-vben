@@ -1,5 +1,6 @@
+<!-- 候选人新增和编辑表单 -->
 <script lang="ts" setup>
-import type { HrmRecruitCandidateApi } from '#/api/hrm/recruit/candidate';
+import type { HrmRecruitCandidateRespVO } from '#/api/hrm/recruit/candidate';
 
 import { computed, ref } from 'vue';
 
@@ -16,11 +17,11 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<HrmRecruitCandidateApi.RecruitCandidate>();
-const getTitle = computed(() =>
-  formData.value?.id ? '编辑候选人' : '新建候选人',
-);
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新建'}候选人`);
+const formData = ref<HrmRecruitCandidateRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -42,11 +43,10 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data =
-      (await formApi.getValues()) as HrmRecruitCandidateApi.RecruitCandidate;
-    data.resumeUrls ??= [];
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as HrmRecruitCandidateRespVO;
+      data.resumeUrls ??= [];
       await (formData.value?.id
         ? updateRecruitCandidate(data)
         : createRecruitCandidate(data));
@@ -63,8 +63,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as HrmRecruitCandidateApi.RecruitCandidate;
+    const data = modalApi.getData() as HrmRecruitCandidateRespVO;
     if (!data?.id) {
       await formApi.setValues({ resumeUrls: [], sex: 1 });
       return;
@@ -74,6 +73,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = await getRecruitCandidate(data.id);
       formData.value.resumeUrls ??= [];
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -82,7 +83,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[920px]">
+  <Modal :title="title" class="w-[920px]">
     <Form class="mx-4" />
   </Modal>
 </template>

@@ -1,6 +1,7 @@
+<!-- 质检指标选择弹窗 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcIndicatorApi } from '#/api/mes/qc/indicator';
+import type { MesQcIndicatorRespVO } from '#/api/mes/qc/indicator';
 
 import { nextTick, ref } from 'vue';
 
@@ -12,21 +13,21 @@ import { getIndicatorPage } from '#/api/mes/qc/indicator';
 import { useSelectGridColumns, useSelectGridFormSchema } from '../data';
 
 const emit = defineEmits<{
-  selected: [rows: MesQcIndicatorApi.Indicator[]];
+  selected: [rows: MesQcIndicatorRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
-const multiple = ref(true); // 是否多选
-const selectedRows = ref<MesQcIndicatorApi.Indicator[]>([]); // 已选指标列表
+const open = ref(false);
+const multiple = ref(true);
+const selectedRows = ref<MesQcIndicatorRespVO[]>([]); // 已选指标列表
 const preSelectedIds = ref<number[]>([]); // 预选指标编号列表
 
 /** 获取多选记录，包含 VXE reserve 跨页记录 */
 function getMultipleSelectedRows() {
-  const selectedMap = new Map<number, MesQcIndicatorApi.Indicator>();
+  const selectedMap = new Map<number, MesQcIndicatorRespVO>();
   const records = [
     ...(gridApi.grid.getCheckboxReserveRecords?.() ?? []),
     ...(gridApi.grid.getCheckboxRecords?.() ?? []),
-  ] as MesQcIndicatorApi.Indicator[];
+  ] as MesQcIndicatorRespVO[];
   records.forEach((row) => {
     if (row.id !== undefined && row.id !== null) {
       selectedMap.set(row.id, row);
@@ -41,23 +42,19 @@ function handleCheckboxSelectChange() {
 }
 
 /** 处理单选变化 */
-function handleRadioChange(row: MesQcIndicatorApi.Indicator) {
+function handleRadioChange(row: MesQcIndicatorRespVO) {
   selectedRows.value = [row];
 }
 
 /** 多选模式下切换行勾选 */
-async function toggleMultipleRow(row: MesQcIndicatorApi.Indicator) {
+async function toggleMultipleRow(row: MesQcIndicatorRespVO) {
   const selected = gridApi.grid.isCheckedByCheckboxRow(row);
   await gridApi.grid.setCheckboxRow(row, !selected);
   selectedRows.value = getMultipleSelectedRows();
 }
 
 /** 处理行双击 */
-async function handleCellDblclick({
-  row,
-}: {
-  row: MesQcIndicatorApi.Indicator;
-}) {
+async function handleCellDblclick({ row }: { row: MesQcIndicatorRespVO }) {
   if (multiple.value) {
     await toggleMultipleRow(row);
     return;
@@ -72,7 +69,7 @@ async function applyPreSelection() {
   if (preSelectedIds.value.length === 0) {
     return;
   }
-  const rows = gridApi.grid.getData() as MesQcIndicatorApi.Indicator[];
+  const rows = gridApi.grid.getData() as MesQcIndicatorRespVO[];
   for (const row of rows) {
     if (
       row.id === undefined ||
@@ -114,13 +111,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       autoLoad: false,
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getIndicatorPage({
+        query: async ({ page }, formValues) =>
+          getIndicatorPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -131,12 +127,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesQcIndicatorApi.Indicator>,
+  } as VxeTableGridOptions<MesQcIndicatorRespVO>,
   gridEvents: {
     cellDblclick: handleCellDblclick,
     checkboxAll: handleCheckboxSelectChange,
     checkboxChange: handleCheckboxSelectChange,
-    radioChange: ({ row }: { row: MesQcIndicatorApi.Indicator }) => {
+    radioChange: ({ row }: { row: MesQcIndicatorRespVO }) => {
       handleRadioChange(row);
     },
   },
@@ -188,6 +184,7 @@ function handleConfirm() {
   open.value = false;
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open: openModal });
 </script>
 

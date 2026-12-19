@@ -1,9 +1,11 @@
+<!-- 工作计划新增和编辑表单 -->
 <script lang="ts" setup>
-import type { OaPlanApi } from '#/api/oa/plan';
+import type { OaPlanRespVO, OaPlanSaveReqVO } from '#/api/oa/plan';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { OA_PLAN_TYPE } from '@vben/constants';
 
 import { message } from 'antdv-next';
 import dayjs from 'dayjs';
@@ -11,17 +13,14 @@ import dayjs from 'dayjs';
 import { useVbenForm } from '#/adapter/form';
 import { createPlan, getPlan, updatePlan } from '#/api/oa/plan';
 import { $t } from '#/locales';
-import { OA_PLAN_TYPE } from '#/views/oa/utils/constants';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<OaPlanApi.Plan>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['工作计划'])
-    : $t('ui.actionTitle.create', ['工作计划']);
-});
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}工作计划`);
+const formData = ref<OaPlanRespVO>();
 
 let syncingPeriod = false;
 
@@ -71,7 +70,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 校验计划时间
-    const data = (await formApi.getValues()) as OaPlanApi.Plan;
+    const data = (await formApi.getValues()) as OaPlanSaveReqVO;
     if (Number(data.endTime) <= Number(data.startTime)) {
       message.error('结束时间必须晚于开始时间');
       return;
@@ -94,20 +93,22 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as OaPlanApi.Plan;
+    const data = modalApi.getData() as OaPlanRespVO;
     if (!data || !data.id) {
       // 新增时，按默认计划类型初始化周期
       await initPlanPeriod(OA_PLAN_TYPE.DAY);
       return;
     }
     modalApi.lock();
-    // 编辑加载数据期间不触发计划周期初始化，避免覆盖已保存的起止时间
-    syncingPeriod = true;
     try {
+      // 编辑加载数据期间不触发计划周期初始化，避免覆盖已保存的起止时间
+      syncingPeriod = true;
       formData.value = await getPlan(data.id);
       formData.value.fileUrls ??= [];
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       syncingPeriod = false;
       modalApi.unlock();
@@ -117,7 +118,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/3">
+  <Modal :title="title" class="w-2/3">
     <Form class="mx-4" />
   </Modal>
 </template>

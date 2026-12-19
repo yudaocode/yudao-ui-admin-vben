@@ -1,10 +1,15 @@
+<!-- 盘点任务新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesWmStockTakingTaskApi } from '#/api/mes/wm/stocktaking/task';
+import type {
+  MesWmStockTakingTaskRespVO,
+  MesWmStockTakingTaskSaveReqVO,
+} from '#/api/mes/wm/stocktaking/task';
 
 import { computed, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { useVbenModal } from '@vben/common-ui';
 import { MesWmStockTakingTaskStatusEnum } from '@vben/constants';
 import { useUserStore } from '@vben/stores';
@@ -25,10 +30,26 @@ import { useFormSchema } from '../data';
 import LineList from './line-list.vue';
 import ResultList from './result-list.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
 const userStore = useUserStore();
+const { hasAccessByCodes } = useAccess();
 const formType = ref<FormType>('create');
-const formData = ref<MesWmStockTakingTaskApi.StockTakingTask>();
+
+const title = computed(() => {
+  if (formType.value === 'detail') {
+    return '查看盘点任务';
+  }
+  if (formType.value === 'execute') {
+    return '执行盘点';
+  }
+  if (formType.value === 'submit') {
+    return '提交盘点任务';
+  }
+  return formType.value === 'update' ? '编辑盘点任务' : '新增盘点任务';
+});
+
+const formData = ref<MesWmStockTakingTaskRespVO>();
 const subTabsName = ref('lines'); // 子表当前 tab
 const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
 
@@ -49,20 +70,6 @@ const showResultTab = computed(
     (!!formData.value?.status &&
       formData.value.status !== MesWmStockTakingTaskStatusEnum.PREPARE),
 );
-const getTitle = computed(() => {
-  if (formType.value === 'detail') {
-    return $t('ui.actionTitle.view', ['盘点任务']);
-  }
-  if (formType.value === 'execute') {
-    return '执行盘点';
-  }
-  if (formType.value === 'submit') {
-    return '提交盘点任务';
-  }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['盘点任务'])
-    : $t('ui.actionTitle.create', ['盘点任务']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -88,8 +95,7 @@ async function handleSubmit() {
   try {
     const current = JSON.stringify(await formApi.getValues());
     if (current !== originalSnapshot.value) {
-      const data =
-        (await formApi.getValues()) as MesWmStockTakingTaskApi.StockTakingTask;
+      const data = (await formApi.getValues()) as MesWmStockTakingTaskSaveReqVO;
       await updateStockTaking({ ...formData.value, ...data });
       originalSnapshot.value = current;
     }
@@ -124,30 +130,27 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data =
-      (await formApi.getValues()) as MesWmStockTakingTaskApi.StockTakingTask;
     try {
+      const data = (await formApi.getValues()) as MesWmStockTakingTaskSaveReqVO;
+      // 提交请求
       if (formData.value?.id) {
         await updateStockTaking({ ...formData.value, ...data });
-        formData.value = { ...formData.value, ...data };
+        formData.value = await getStockTaking(formData.value.id);
       } else {
         const id = await createStockTaking(data);
-        formData.value = {
-          ...data,
-          id,
-          status: MesWmStockTakingTaskStatusEnum.PREPARE,
-        };
+        formData.value = await getStockTaking(id);
         await formApi.setFieldValue('id', id);
         await formApi.setFieldValue('status', formData.value.status);
         formType.value = 'update';
       }
       originalSnapshot.value = JSON.stringify(await formApi.getValues());
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -160,7 +163,6 @@ const [Modal, modalApi] = useVbenModal({
       originalSnapshot.value = '';
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     subTabsName.value = data.formType === 'execute' ? 'results' : 'lines';
@@ -171,8 +173,9 @@ const [Modal, modalApi] = useVbenModal({
       modalApi.lock();
       try {
         formData.value = await getStockTaking(data.id);
-        // 设置到 values
         await formApi.setValues(formData.value);
+      } catch {
+        await modalApi.close();
       } finally {
         modalApi.unlock();
       }
@@ -186,7 +189,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-4/5">
+  <Modal :title="title" class="w-4/5">
     <Form class="mx-4" />
     <Tabs
       v-if="formData?.id"
@@ -214,7 +217,9 @@ const [Modal, modalApi] = useVbenModal({
           <Button type="primary">提交</Button>
         </Popconfirm>
         <Popconfirm
-          v-if="isExecute"
+          v-if="
+            isExecute && hasAccessByCodes(['mes:wm-stock-taking-task:finish'])
+          "
           title="确认执行盘点操作？"
           @confirm="handleExecute"
         >

@@ -1,9 +1,13 @@
 <script lang="ts" setup>
-import type { IotDeviceApi } from '#/api/iot/device/device';
-import type { IotProductApi } from '#/api/iot/product/product';
+import type {
+  IotDeviceAuthInfoRespVO,
+  IotDeviceRespVO,
+} from '#/api/iot/device/device';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { computed, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { DICT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { formatDateTime } from '@vben/utils';
@@ -26,28 +30,26 @@ import { DictTag } from '#/components/dict-tag';
 import { MapDialog } from '#/components/map';
 
 interface Props {
-  device: IotDeviceApi.Device;
-  product: IotProductApi.Product;
+  device: IotDeviceRespVO;
+  product: IotProductRespVO;
 }
 
 const props = defineProps<Props>();
 
+const { hasAccessByCodes } = useAccess();
+
 const authDialogVisible = ref(false);
 const authPasswordVisible = ref(false);
-const authInfo = ref<IotDeviceApi.DeviceAuthInfoRespVO>(
-  {} as IotDeviceApi.DeviceAuthInfoRespVO,
-);
+const authInfo = ref<IotDeviceAuthInfoRespVO>({} as IotDeviceAuthInfoRespVO);
 const mapDialogRef = ref<InstanceType<typeof MapDialog>>();
 
-/** 是否有位置信息（合法经纬度 0 不应视为空） */
-const hasLocation = computed(() => {
-  return (
+const hasLocation = computed(
+  () =>
     props.device.longitude !== null &&
     props.device.longitude !== undefined &&
     props.device.latitude !== null &&
-    props.device.latitude !== undefined
-  );
-});
+    props.device.latitude !== undefined,
+); // 是否有位置信息（合法经纬度 0 不应视为空）
 
 /** 打开地图弹窗 */
 function openMapDialog() {
@@ -66,13 +68,11 @@ async function copyToClipboard(text: string) {
 
 /** 打开设备认证信息弹框 */
 async function handleAuthInfoDialogOpen() {
-  if (!props.device.id) return;
-  try {
-    authInfo.value = await getDeviceAuthInfo(props.device.id);
-    authDialogVisible.value = true;
-  } catch {
-    message.error('获取设备认证信息失败，请检查网络连接或联系管理员');
+  if (!props.device.id) {
+    return;
   }
+  authInfo.value = await getDeviceAuthInfo(props.device.id);
+  authDialogVisible.value = true;
 }
 
 /** 关闭设备认证信息弹框 */
@@ -101,7 +101,7 @@ function handleAuthInfoDialogClose() {
           {{ device.deviceName }}
         </DescriptionsItem>
         <DescriptionsItem label="备注名称">
-          {{ device.nickname || '--' }}
+          {{ device.nickname }}
         </DescriptionsItem>
         <DescriptionsItem label="当前状态">
           <DictTag :type="DICT_TYPE.IOT_DEVICE_STATE" :value="device.state" />
@@ -130,7 +130,10 @@ function handleAuthInfoDialogClose() {
           </template>
           <span v-else class="text-gray-400">暂无位置信息</span>
         </DescriptionsItem>
-        <DescriptionsItem label="MQTT 连接参数">
+        <DescriptionsItem
+          v-if="hasAccessByCodes(['iot:device:auth-info'])"
+          label="MQTT 连接参数"
+        >
           <Button size="small" type="link" @click="handleAuthInfoDialogOpen">
             查看
           </Button>

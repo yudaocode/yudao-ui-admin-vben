@@ -3,17 +3,16 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { h, markRaw } from 'vue';
 
-import { generateWmsCode } from '@vben/constants';
-
 import { Button } from 'ant-design-vue';
 
 import { z } from '#/adapter/form';
-import { getItemBrandSimpleList } from '#/api/wms/md/item/brand';
+import { getSimpleItemBrandList } from '#/api/wms/md/item/brand';
+import { generateWmsCode } from '#/views/wms/utils';
 
 import { WmsItemBrandSelect } from './brand/components';
 import { WmsItemCategorySelect } from './category/components';
 
-/** 新增/修改商品的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
   return [
     {
@@ -117,7 +116,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'ApiSelect',
       componentProps: {
         allowClear: true,
-        api: getItemBrandSimpleList,
+        api: getSimpleItemBrandList,
         labelField: 'name',
         placeholder: '请选择商品品牌',
         showSearch: true,

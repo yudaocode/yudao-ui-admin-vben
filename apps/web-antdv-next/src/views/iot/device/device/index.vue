@@ -1,19 +1,21 @@
+<!-- 设备列表页 -->
 <script lang="ts" setup>
-import type { PageParam } from '@vben/request';
-
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IotDeviceApi } from '#/api/iot/device/device';
-import type { IotDeviceGroupApi } from '#/api/iot/device/group';
-import type { IotProductApi } from '#/api/iot/product/product';
+import type {
+  IotDevicePageReqVO,
+  IotDeviceRespVO,
+} from '#/api/iot/device/device';
+import type { IotDeviceGroupRespVO } from '#/api/iot/device/group';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { nextTick, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart, isEmpty, parseId } from '@vben/utils';
+import { download, isEmpty, parseId } from '@vben/utils';
 
 import { Button, Card, Input, message, Select, Space, Tag } from 'antdv-next';
 
@@ -21,25 +23,25 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deleteDevice,
   deleteDeviceList,
-  exportDeviceExcel,
+  exportDevice,
   getDevicePage,
 } from '#/api/iot/device/device';
 import { getSimpleDeviceGroupList } from '#/api/iot/device/group';
 import { getSimpleProductList } from '#/api/iot/product/product';
 import { $t } from '#/locales';
 
+import { DeviceForm } from './components';
 import { useGridColumns } from './data';
 import DeviceCardView from './modules/card-view.vue';
-import DeviceForm from './modules/form.vue';
 import DeviceGroupForm from './modules/group-form.vue';
 import DeviceImportForm from './modules/import-form.vue';
 
 const route = useRoute();
 const router = useRouter();
-const products = ref<IotProductApi.Product[]>([]);
-const deviceGroups = ref<IotDeviceGroupApi.DeviceGroup[]>([]);
+const products = ref<IotProductRespVO[]>([]);
+const deviceGroups = ref<IotDeviceGroupRespVO[]>([]);
 const viewMode = ref<'card' | 'list'>('card');
-const cardViewRef = ref();
+const cardViewRef = ref<InstanceType<typeof DeviceCardView>>();
 const checkedIds = ref<number[]>([]);
 
 const [DeviceFormModal, deviceFormModalApi] = useVbenModal({
@@ -57,42 +59,23 @@ const [DeviceImportFormModal, deviceImportFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const queryParams = ref<Partial<PageParam>>({
+const queryParams = ref<IotDevicePageReqVO>({
   deviceName: '',
   nickname: '',
   productId: undefined,
   deviceType: undefined,
   status: undefined,
   groupId: undefined,
-}); // 搜索参数
+});
 
+/** 清空勾选的设备 */
 function clearCheckedRows() {
   checkedIds.value = [];
   gridApi.grid.clearCheckboxRow();
   gridApi.grid.clearCheckboxReserve();
 }
 
-/** 搜索 */
-function handleSearch() {
-  clearCheckedRows();
-  if (viewMode.value === 'list') {
-    gridApi.formApi.setValues(queryParams.value);
-  }
-  gridApi.query();
-}
-
-/** 重置搜索 */
-function handleReset() {
-  queryParams.value.deviceName = '';
-  queryParams.value.nickname = '';
-  queryParams.value.productId = undefined;
-  queryParams.value.deviceType = undefined;
-  queryParams.value.status = undefined;
-  queryParams.value.groupId = undefined;
-  handleSearch();
-}
-
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   if (viewMode.value === 'card') {
     cardViewRef.value?.reload();
@@ -101,74 +84,47 @@ function handleRefresh() {
   }
 }
 
-/** 视图切换 */
-async function handleViewModeChange(mode: 'card' | 'list') {
-  if (viewMode.value === mode) {
-    return; // 如果已经是目标视图，不需要切换
-  }
+/** 搜索列表 */
+function handleQuery() {
   clearCheckedRows();
-  viewMode.value = mode;
-  // 等待视图更新后再触发查询
-  await nextTick();
+  if (viewMode.value === 'list') {
+    gridApi.formApi.setValues(queryParams.value);
+  }
   gridApi.query();
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportDeviceExcel({
-    ...queryParams.value,
-    pageNo: 1,
-    pageSize: 999_999,
-  } as PageParam);
-  downloadFileFromBlobPart({ fileName: '物联网设备.xls', source: data });
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.value.deviceName = '';
+  queryParams.value.nickname = '';
+  queryParams.value.productId = undefined;
+  queryParams.value.deviceType = undefined;
+  queryParams.value.status = undefined;
+  queryParams.value.groupId = undefined;
+  handleQuery();
 }
 
-/** 打开设备详情 */
-function openDetail(id: number) {
+/** 新增或编辑设备 */
+function handleForm(id?: number) {
+  deviceFormModalApi.setData({ id }).open();
+}
+
+/** 查看设备详情 */
+function handleDetail(id: number) {
   router.push({ name: 'IoTDeviceDetail', params: { id } });
 }
 
-/** 跳转到产品详情页面 */
-function openProductDetail(productId: number) {
-  router.push({ name: 'IoTProductDetail', params: { id: productId } });
-}
-
-/** 打开物模型数据 */
-function openModel(id: number) {
-  router.push({
-    name: 'IoTDeviceDetail',
-    params: { id },
-    query: { tab: 'model' },
-  });
-}
-
-function openLog(id: number) {
-  router.push({
-    name: 'IoTDeviceDetail',
-    params: { id },
-    query: { tab: 'log' },
-  });
-}
-
-/** 新增设备 */
-function handleCreate() {
-  deviceFormModalApi.setData(null).open();
-}
-
-/** 编辑设备 */
-function handleEdit(row: IotDeviceApi.Device) {
-  deviceFormModalApi.setData(row).open();
-}
-
 /** 删除设备 */
-async function handleDelete(row: IotDeviceApi.Device) {
+async function handleDelete(row: IotDeviceRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.deviceName]),
     duration: 0,
   });
   try {
+    // 发起删除
     await deleteDevice(row.id!);
     message.success($t('ui.actionMessage.deleteSuccess', [row.deviceName]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -187,34 +143,19 @@ async function handleDeleteBatch() {
     duration: 0,
   });
   try {
+    // 发起批量删除
     await deleteDeviceList(checkedIds.value);
     message.success($t('ui.actionMessage.deleteSuccess'));
     checkedIds.value = [];
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 添加到分组 */
-function handleAddToGroup() {
-  if (checkedIds.value.length === 0) {
-    message.warning('请选择要添加到分组的设备');
-    return;
-  }
-  deviceGroupFormModalApi.setData(checkedIds.value).open();
-}
-
-/** 设备导入 */
-function handleImport() {
-  deviceImportFormModalApi.open();
-}
-
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: IotDeviceApi.Device[];
-}) {
+/** 记录勾选的设备编号 */
+function handleRowCheckboxChange({ records }: { records: IotDeviceRespVO[] }) {
   checkedIds.value = [
     ...new Set(
       [...records, ...gridApi.grid.getCheckboxReserveRecords()].map(
@@ -222,6 +163,61 @@ function handleRowCheckboxChange({
       ),
     ),
   ];
+}
+
+/** 导出设备 */
+async function handleExport() {
+  const data = await exportDevice(queryParams.value);
+  download.excel(data, '物联网设备.xls');
+}
+
+/** 导入设备 */
+function handleImport() {
+  deviceImportFormModalApi.open();
+}
+
+/** 切换列表或卡片视图 */
+async function handleViewModeChange(mode: 'card' | 'list') {
+  if (viewMode.value === mode) {
+    return; // 如果已经是目标视图，不需要切换
+  }
+  clearCheckedRows();
+  viewMode.value = mode;
+  // 等待视图更新后再触发查询
+  await nextTick();
+  gridApi.query();
+}
+
+/** 查看产品详情 */
+function openProductDetail(productId: number) {
+  router.push({ name: 'IoTProductDetail', params: { id: productId } });
+}
+
+/** 查看设备物模型数据 */
+function openModel(id: number) {
+  router.push({
+    name: 'IoTDeviceDetail',
+    params: { id },
+    query: { tab: 'model' },
+  });
+}
+
+/** 查看设备日志 */
+function openLog(id: number) {
+  router.push({
+    name: 'IoTDeviceDetail',
+    params: { id },
+    query: { tab: 'log' },
+  });
+}
+
+/** 添加设备到分组 */
+function handleAddToGroup() {
+  if (checkedIds.value.length === 0) {
+    message.warning('请选择要添加到分组的设备');
+    return;
+  }
+  deviceGroupFormModalApi.setData(checkedIds.value).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -242,13 +238,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
           page,
         }: {
           page: { currentPage: number; pageSize: number };
-        }) => {
-          return await getDevicePage({
+        }) =>
+          getDevicePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...queryParams.value,
-          } as PageParam);
-        },
+          }),
       },
     },
     rowConfig: {
@@ -258,15 +253,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<IotDeviceApi.Device>,
+  } as VxeTableGridOptions<IotDeviceRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,
   },
 });
 
-/** 包装 gridApi.query() 方法，统一列表视图和卡片视图的查询接口 */
-const originalQuery = gridApi.query.bind(gridApi);
+const originalQuery = gridApi.query.bind(gridApi); // 包装 gridApi.query() 方法，统一列表视图和卡片视图的查询接口
 gridApi.query = async (params?: Record<string, any>) => {
   if (viewMode.value === 'list') {
     return await originalQuery(params);
@@ -288,7 +282,7 @@ onMounted(async () => {
   if (productId) {
     queryParams.value.productId = parseId(productId);
     // 自动触发搜索
-    handleSearch();
+    handleQuery();
   }
 });
 </script>
@@ -316,19 +310,19 @@ onMounted(async () => {
           placeholder="请输入 DeviceName"
           allow-clear
           style="width: 200px"
-          @press-enter="handleSearch"
+          @press-enter="handleQuery"
         />
         <Input
           v-model:value="queryParams.nickname"
           placeholder="请输入备注名称"
           allow-clear
           style="width: 200px"
-          @press-enter="handleSearch"
+          @press-enter="handleQuery"
         />
         <Select
           v-model:value="queryParams.deviceType"
           :options="
-            getDictOptions(DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE, 'number').map(
+            getIntDictOptions(DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE).map(
               (dict) => ({ label: dict.label, value: dict.value as any }),
             )
           "
@@ -342,9 +336,10 @@ onMounted(async () => {
           allow-clear
           style="width: 200px"
           :options="
-            getDictOptions(DICT_TYPE.IOT_DEVICE_STATE, 'number').map(
-              (dict) => ({ label: dict.label, value: dict.value as any }),
-            )
+            getIntDictOptions(DICT_TYPE.IOT_DEVICE_STATE).map((dict) => ({
+              label: dict.label,
+              value: dict.value as any,
+            }))
           "
         />
         <Select
@@ -355,7 +350,7 @@ onMounted(async () => {
           :options="deviceGroups"
           :field-names="{ label: 'name', value: 'id' }"
         />
-        <Button type="primary" @click="handleSearch">
+        <Button type="primary" @click="handleQuery">
           <IconifyIcon icon="ant-design:search-outlined" class="mr-1" />
           {{ $t('common.search') }}
         </Button>
@@ -374,7 +369,7 @@ onMounted(async () => {
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['iot:device:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -430,7 +425,7 @@ onMounted(async () => {
     <!-- 列表视图 -->
     <Grid table-title="设备列表" v-show="viewMode === 'list'">
       <template #deviceName="{ row }">
-        <a class="cursor-pointer text-primary" @click="openDetail(row.id!)">
+        <a class="cursor-pointer text-primary" @click="handleDetail(row.id!)">
           {{ row.deviceName }}
         </a>
       </template>
@@ -439,10 +434,7 @@ onMounted(async () => {
           class="cursor-pointer text-primary"
           @click="openProductDetail(row.productId)"
         >
-          {{
-            products.find((product) => product.id === row.productId)?.name ||
-            '-'
-          }}
+          {{ products.find((product) => product.id === row.productId)?.name }}
         </a>
       </template>
       <template #groups="{ row }">
@@ -456,7 +448,6 @@ onMounted(async () => {
             {{ deviceGroups.find((group) => group.id === groupId)?.name }}
           </Tag>
         </template>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction
@@ -465,7 +456,7 @@ onMounted(async () => {
               label: $t('common.detail'),
               type: 'link',
               auth: ['iot:device:query'],
-              onClick: openDetail.bind(null, row.id!),
+              onClick: handleDetail.bind(null, row.id!),
             },
             {
               label: '日志',
@@ -478,7 +469,7 @@ onMounted(async () => {
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['iot:device:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -510,10 +501,10 @@ onMounted(async () => {
         status: queryParams.status,
         groupId: queryParams.groupId,
       }"
-      @create="handleCreate"
-      @edit="handleEdit"
+      @create="handleForm()"
+      @edit="(row) => handleForm(row.id)"
       @delete="handleDelete"
-      @detail="openDetail"
+      @detail="handleDetail"
       @model="openModel"
       @product-detail="openProductDetail"
     />

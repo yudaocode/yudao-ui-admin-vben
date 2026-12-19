@@ -1,6 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceAssessmentApi } from '#/api/hrm/performance/assessment';
+import type {
+  HrmPerformanceArchiveEmployeeRespVO,
+  HrmPerformanceAssessmentRespVO,
+} from '#/api/hrm/performance/assessment';
 
 import { DICT_TYPE } from '@vben/constants';
 
@@ -20,7 +23,7 @@ export function useArchiveGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 档案员工列表列 */
-export function useArchiveGridColumns(): VxeTableGridOptions<HrmPerformanceAssessmentApi.PerformanceArchiveEmployee>['columns'] {
+export function useArchiveGridColumns(): VxeTableGridOptions<HrmPerformanceArchiveEmployeeRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 46 },
     {
@@ -67,7 +70,7 @@ export function useArchiveGridColumns(): VxeTableGridOptions<HrmPerformanceAsses
 }
 
 /** 员工历史考核列表列 */
-export function useEmployeeArchiveGridColumns(): VxeTableGridOptions<HrmPerformanceAssessmentApi.PerformanceAssessment>['columns'] {
+export function useEmployeeArchiveGridColumns(): VxeTableGridOptions<HrmPerformanceAssessmentRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 46 },
     {

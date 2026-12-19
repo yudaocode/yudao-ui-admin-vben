@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesProProcessApi } from '#/api/mes/pro/process';
+import type { MesProProcessRespVO } from '#/api/mes/pro/process';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -7,7 +7,7 @@ import { parseId } from '@vben/utils';
 
 import { Select, Tag, Tooltip } from 'antdv-next';
 
-import { getProcessSimpleList } from '#/api/mes/pro/process';
+import { getSimpleProcessList } from '#/api/mes/pro/process';
 
 defineOptions({ name: 'ProProcessSelect', inheritAttrs: false });
 
@@ -27,12 +27,12 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesProProcessApi.Process | undefined];
+  change: [item: MesProProcessRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-const allList = ref<MesProProcessApi.Process[]>([]);
-const selectedItem = ref<MesProProcessApi.Process>();
+const allList = ref<MesProProcessRespVO[]>([]);
+const selectedItem = ref<MesProProcessRespVO>();
 const selectOptions = computed(() =>
   allList.value.map((item) => ({
     label: item.name,
@@ -51,7 +51,7 @@ const selectValue = computed({
 /** 前端过滤：按工序名称或编码模糊匹配 */
 function handleFilter(input: string, option: any) {
   const keyword = input.toLowerCase();
-  const item = option?.raw as MesProProcessApi.Process | undefined;
+  const item = option?.raw as MesProProcessRespVO | undefined;
   return Boolean(
     item?.name?.toLowerCase().includes(keyword) ||
     item?.code?.toLowerCase().includes(keyword),
@@ -80,8 +80,9 @@ watch(
   },
 );
 
+/** 初始化 */
 onMounted(async () => {
-  allList.value = await getProcessSimpleList();
+  allList.value = await getSimpleProcessList();
   syncSelectedItem(props.modelValue);
 });
 </script>
@@ -90,10 +91,10 @@ onMounted(async () => {
   <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
     <template #title>
       <div v-if="selectedItem" class="leading-6">
-        <div>编码：{{ selectedItem.code || '-' }}</div>
-        <div>名称：{{ selectedItem.name || '-' }}</div>
-        <div>工艺要求：{{ selectedItem.attention || '-' }}</div>
-        <div>备注：{{ selectedItem.remark || '-' }}</div>
+        <div>编码：{{ selectedItem.code }}</div>
+        <div>名称：{{ selectedItem.name }}</div>
+        <div>工艺要求：{{ selectedItem.attention }}</div>
+        <div>备注：{{ selectedItem.remark }}</div>
       </div>
     </template>
     <Select

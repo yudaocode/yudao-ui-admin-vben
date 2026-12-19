@@ -1,13 +1,14 @@
+<!-- 账套列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsAccountSetApi } from '#/api/fms/config/account-set';
+import type { FmsAccountSetRespVO } from '#/api/fms/config/account-set';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { FmsAccountUserLevelEnum } from '@vben/constants';
 
 import { Tag } from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { FmsAccountUserLevelEnum } from '#/api/fms/config/account-user';
 import { useFmsStore } from '#/views/fms/store/fms';
 
 import { useGridColumns } from './data';
@@ -17,7 +18,7 @@ import MemberForm from './modules/member-form.vue';
 
 defineOptions({ name: 'FmsAccountSet' });
 
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -32,28 +33,23 @@ const [MemberModal, memberModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 新增 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑 */
-function handleEdit(row: FmsAccountSetApi.AccountSet) {
-  formModalApi.setData(row).open();
+/** 新增或编辑账套 */
+function handleForm(row?: FmsAccountSetRespVO) {
+  formModalApi.setData(row ?? null).open();
 }
 
 /** 开始记账（初始化账套） */
-function handleInitialize(row: FmsAccountSetApi.AccountSet) {
+function handleInitialize(row: FmsAccountSetRespVO) {
   initializeModalApi.setData(row).open();
 }
 
 /** 账套授权 */
-function handleMember(row: FmsAccountSetApi.AccountSet) {
+function handleMember(row: FmsAccountSetRespVO) {
   memberModalApi.setData(row).open();
 }
 
@@ -80,7 +76,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<FmsAccountSetApi.AccountSet>,
+  } as VxeTableGridOptions<FmsAccountSetRespVO>,
 });
 </script>
 
@@ -105,7 +101,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['fms:config:account-set:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -128,7 +124,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['fms:config:account-set:update'],
               ifShow: row.level === FmsAccountUserLevelEnum.OWNER,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row),
             },
             {
               label: '授权',

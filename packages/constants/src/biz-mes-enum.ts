@@ -211,7 +211,7 @@ export const MesWmStockTakingParamTypeEnum = {
   QUALITY_STATUS: 900,
 } as const;
 
-/** MES 生产工单状态枚举（独立于通用单据状态，对齐后端 MesProWorkOrderStatusEnum） */
+/** MES 生产工单状态枚举（独立于通用单据状态） */
 export const MesProWorkOrderStatusEnum = {
   PREPARE: 0, // 草稿
   CONFIRMED: 1, // 已确认
@@ -234,12 +234,9 @@ export const MesProWorkOrderSourceTypeEnum = {
 
 /** MES 生产任务状态枚举 */
 export const MesProTaskStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  CONFIRMED: MesOrderStatusConstants.CONFIRMED,
-  APPROVING: MesOrderStatusConstants.APPROVING,
-  PRODUCING: MesOrderStatusConstants.APPROVED,
-  FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELLED: MesOrderStatusConstants.CANCELLED,
+  PREPARE: MesOrderStatusConstants.DRAFT, // 草稿
+  FINISHED: MesOrderStatusConstants.FINISHED, // 已完成
+  CANCELED: MesOrderStatusConstants.CANCELLED, // 已取消
 } as const;
 
 /** MES 生产报工状态枚举 */
@@ -251,7 +248,7 @@ export const MesProFeedbackStatusEnum = {
   CANCELED: MesOrderStatusConstants.CANCELLED,
 } as const;
 
-/** MES 流转卡状态枚举（复用工单状态值，对齐后端 MesProWorkOrderStatusEnum） */
+/** MES 流转卡状态枚举（复用工单状态值） */
 export const MesProCardStatusEnum = {
   PREPARE: 0, // 草稿
   CONFIRMED: 1, // 已确认
@@ -306,7 +303,7 @@ export const MesWmOutsourceIssueStatusEnum = {
   APPROVING: MesOrderStatusConstants.APPROVING,
   APPROVED: MesOrderStatusConstants.APPROVED,
   FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELLED: MesOrderStatusConstants.CANCELLED,
+  CANCELED: MesOrderStatusConstants.CANCELLED,
 } as const;
 
 /** MES 外协入库单状态枚举 */
@@ -500,13 +497,12 @@ export enum BarcodeFormatEnum {
   UPC_A = 4,
 }
 
-/** 条码格式映射表（枚举值 -> JsBarcode 格式名） */
 export const BARCODE_FORMAT_MAP: Record<BarcodeFormatEnum, string> = {
   [BarcodeFormatEnum.QR_CODE]: 'QR_CODE',
   [BarcodeFormatEnum.EAN13]: 'EAN13',
   [BarcodeFormatEnum.CODE39]: 'CODE39',
   [BarcodeFormatEnum.UPC_A]: 'UPC_A',
-};
+}; // 条码格式映射表（枚举值 -> JsBarcode 格式名）
 
 /** MES 条码业务类型枚举 */
 export enum BarcodeBizTypeEnum {

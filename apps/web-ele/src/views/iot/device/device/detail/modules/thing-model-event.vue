@@ -1,7 +1,7 @@
 <!-- 设备事件管理 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ThingModelApi } from '#/api/iot/thingmodel';
+import type { IotThingModelRespVO } from '#/api/iot/thing-model';
 
 import { computed, onBeforeUnmount, onMounted, reactive, watch } from 'vue';
 
@@ -27,23 +27,21 @@ import { getDeviceMessagePairPage } from '#/api/iot/device/device';
 
 const props = defineProps<{
   deviceId: number;
-  thingModelList: ThingModelApi.ThingModel[];
+  thingModelList: IotThingModelRespVO[];
 }>();
 
-/** 查询参数 */
 const queryParams = reactive({
   identifier: '',
   times: undefined as [string, string] | undefined,
 });
 let refreshTimer: ReturnType<typeof setTimeout> | undefined; // 延迟刷新定时器
 
-/** 事件类型的物模型数据 */
-const eventThingModels = computed(() => {
-  return props.thingModelList.filter(
-    (item: ThingModelApi.ThingModel) =>
+const eventThingModels = computed(() =>
+  props.thingModelList.filter(
+    (item: IotThingModelRespVO) =>
       String(item.type) === String(IoTThingModelTypeEnum.EVENT),
-  );
-});
+  ),
+); // 事件类型的物模型数据
 
 /** Grid 列定义 */
 function useGridColumns(): VxeTableGridOptions<Record<string, any>>['columns'] {
@@ -82,7 +80,6 @@ function useGridColumns(): VxeTableGridOptions<Record<string, any>>['columns'] {
   ];
 }
 
-/** 创建 Grid 实例 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useGridColumns(),
@@ -114,13 +111,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions,
 });
 
-/** 搜索按钮操作 */
+/** 搜索事件列表 */
 function handleQuery() {
   gridApi.query();
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryParams.identifier = '';
   queryParams.times = undefined;
   handleQuery();
@@ -128,21 +125,27 @@ function resetQuery() {
 
 /** 获取事件名称 */
 function getEventName(identifier: string | undefined) {
-  if (!identifier) return '-';
+  if (!identifier) {
+    return '-';
+  }
   const event = eventThingModels.value.find(
-    (item: ThingModelApi.ThingModel) => item.identifier === identifier,
+    (item: IotThingModelRespVO) => item.identifier === identifier,
   );
   return event?.name || identifier;
 }
 
 /** 获取事件类型 */
 function getEventType(identifier: string | undefined) {
-  if (!identifier) return '-';
+  if (!identifier) {
+    return '';
+  }
   const event = eventThingModels.value.find(
-    (item: ThingModelApi.ThingModel) => item.identifier === identifier,
+    (item: IotThingModelRespVO) => item.identifier === identifier,
   );
-  if (!event?.event?.type) return '-';
-  return getEventTypeLabel(event.event.type) || '-';
+  if (!event?.event?.type) {
+    return '';
+  }
+  return getEventTypeLabel(event.event.type);
 }
 
 /** 解析参数 */
@@ -174,7 +177,6 @@ function refresh(delay = 0) {
   }
 }
 
-/** 监听设备标识变化 */
 watch(
   () => props.deviceId,
   (newValue) => {
@@ -199,7 +201,6 @@ onBeforeUnmount(() => {
   }
 });
 
-/** 暴露方法给父组件 */
 defineExpose({
   refresh,
 });
@@ -243,7 +244,7 @@ defineExpose({
           <IconifyIcon icon="ep:search" class="mr-1" />
           搜索
         </ElButton>
-        <ElButton @click="resetQuery">
+        <ElButton @click="handleReset">
           <IconifyIcon icon="ep:refresh" class="mr-1" />
           重置
         </ElButton>
@@ -253,9 +254,7 @@ defineExpose({
     <!-- 事件列表 -->
     <Grid>
       <template #reportTime="{ row }">
-        {{
-          row.request?.reportTime ? formatDateTime(row.request.reportTime) : '-'
-        }}
+        {{ formatDateTime(row.request?.reportTime) }}
       </template>
       <template #identifier="{ row }">
         <ElTag type="primary" size="small">

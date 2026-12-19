@@ -1,31 +1,32 @@
 <script lang="ts" setup>
-import type { CardTarget } from '../../../utils/message';
+import type { CardTarget } from '../../../utils';
 import type { Conversation, FriendLite } from '../../types';
 
 import { computed, ref } from 'vue';
 
+import { ImContentType, ImConversationType } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 
 import { Button, Input, message, Modal } from 'ant-design-vue';
 
 import { createGroup } from '#/api/im/group';
-import { CardBubble } from '#/views/im/home/components/card';
+import CardBubble from '#/views/im/home/components/card/card-bubble.vue';
 
 import {
-  ImContentType,
-  ImConversationType,
+  buildDefaultGroupName,
+  getConversationKey,
+  getGroupDisplayName,
   isGroupConversation,
-} from '../../../utils/constants';
-import { getConversationKey } from '../../../utils/conversation';
-import { buildDefaultGroupName } from '../../../utils/group';
-import { serializeMessage } from '../../../utils/message';
-import { getGroupDisplayName, isGroupQuit } from '../../../utils/user';
-import { useMessageSender } from '../../composables/useMessageSender';
-import { FacePicker } from '../../pages/conversation/components/input';
-import { useConversationStore } from '../../store/conversationStore';
-import { useFriendStore } from '../../store/friendStore';
-import { useGroupStore } from '../../store/groupStore';
-import { ConversationPickerPanel, FriendPickerPanel } from '../picker';
+  isGroupQuit,
+  serializeMessage,
+} from '../../../utils';
+import { useMessageSender } from '../../composables/use-message-sender';
+import { useConversationStore } from '../../store/conversation-store';
+import { useFriendStore } from '../../store/friend-store';
+import { useGroupStore } from '../../store/group-store';
+import ConversationPickerPanel from '../picker/conversation-picker-panel.vue';
+import FacePicker from '../picker/face-picker.vue';
+import FriendPickerPanel from '../picker/friend-picker-panel.vue';
 
 defineOptions({ name: 'ImRecommendCardDialog' });
 
@@ -43,21 +44,6 @@ const leaveMessage = ref('');
 const sending = ref(false);
 const emojiVisible = ref(false); // 表情面板显隐：右侧 smile icon 切换
 
-defineExpose({
-  /** 打开推荐弹窗：reset → 灌参 → visible=true */
-  open(opts: { target: CardTarget }) {
-    target.value = opts.target;
-    view.value = 'conversation';
-    selectedKeys.value = [];
-    selectedFriendIds.value = [];
-    leaveMessage.value = '';
-    emojiVisible.value = false;
-    sending.value = false;
-    visible.value = true;
-  },
-});
-
-/** 弹窗标题：会话视图按 target 类型分文案；好友视图固定为「选择好友」 */
 const headerTitle = computed(() => {
   if (view.value === 'contact') {
     return '选择好友';
@@ -65,9 +51,8 @@ const headerTitle = computed(() => {
   return isGroupConversation(target.value?.targetType)
     ? '把这个群推荐给朋友'
     : '把他推荐给朋友';
-});
+}); // 弹窗标题：会话视图按 target 类型分文案；好友视图固定为「选择好友」
 
-/** 候选会话：从 store 拿排序后的列表（hide 由 Panel 接 hideKeys 过滤）；历史退群群不可被推荐选中（选了后端也会拒） */
 const candidateConversations = computed<Conversation[]>(() =>
   conversationStore.getSortedConversationList.filter(
     (conversation) =>
@@ -76,21 +61,19 @@ const candidateConversations = computed<Conversation[]>(() =>
         isGroupQuit(groupStore.getGroup(conversation.targetId))
       ),
   ),
-);
+); // 候选会话：从 store 拿排序后的列表（hide 由 Panel 接 hideKeys 过滤）；历史退群群不可被推荐选中（选了后端也会拒）
 
-/** 隐藏 key：不能把名片推回名片本身的会话（用户名片避免自推、群名片避免推回该群） */
 const hideKeys = computed<string[]>(() => {
   const t = target.value;
   if (!t) {
     return [];
   }
   return [getConversationKey({ type: t.targetType, targetId: t.targetId })];
-});
+}); // 隐藏 key：不能把名片推回名片本身的会话（用户名片避免自推、群名片避免推回该群）
 
-/** 好友视图候选列表：直接复用 friendStore Lite 视图 */
 const friends = computed<FriendLite[]>(
   () => friendStore.getActiveFriendLiteList,
-);
+); // 好友视图候选列表：直接复用 friendStore Lite 视图
 
 /** 把选中的 emoji 拼到留言末尾；FacePicker 自身负责关闭面板 */
 function handleEmojiSelect(emoji: string) {
@@ -232,6 +215,20 @@ async function handleCreateGroupAndSend() {
     sending.value = false;
   }
 }
+
+defineExpose({
+  /** 打开推荐弹窗：reset → 灌参 → visible=true */
+  open(opts: { target: CardTarget }) {
+    target.value = opts.target;
+    view.value = 'conversation';
+    selectedKeys.value = [];
+    selectedFriendIds.value = [];
+    leaveMessage.value = '';
+    emojiVisible.value = false;
+    sending.value = false;
+    visible.value = true;
+  },
+});
 </script>
 
 <template>

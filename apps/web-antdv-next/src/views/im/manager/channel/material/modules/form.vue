@@ -1,5 +1,9 @@
+<!-- 频道素材新增和编辑表单 -->
 <script lang="ts" setup>
-import type { ImManagerChannelMaterialApi } from '#/api/im/manager/channel/material';
+import type {
+  ImChannelMaterialRespVO,
+  ImChannelMaterialSaveReqVO,
+} from '#/api/im/manager/channel/material';
 
 import { computed, ref } from 'vue';
 
@@ -17,13 +21,10 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<ImManagerChannelMaterialApi.Material>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['素材'])
-    : $t('ui.actionTitle.create', ['素材']);
-});
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}素材`);
+const formData = ref<ImChannelMaterialRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -38,16 +39,16 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    const data =
-      (await formApi.getValues()) as ImManagerChannelMaterialApi.Material;
     try {
+      const data = (await formApi.getValues()) as ImChannelMaterialSaveReqVO;
       await (formData.value?.id
         ? updateManagerChannelMaterial(data)
         : createManagerChannelMaterial(data));
@@ -64,7 +65,7 @@ const [Modal, modalApi] = useVbenModal({
       await formApi.reset();
       return;
     }
-    const data = modalApi.getData() as ImManagerChannelMaterialApi.Material;
+    const data = modalApi.getData();
     await formApi.setValues({ type: 1 });
     if (!data || !data.id) {
       return;
@@ -73,6 +74,8 @@ const [Modal, modalApi] = useVbenModal({
     try {
       formData.value = await getManagerChannelMaterial(data.id);
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -81,7 +84,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/2">
+  <Modal :title="title" class="w-1/2">
     <Form class="mx-4" />
   </Modal>
 </template>

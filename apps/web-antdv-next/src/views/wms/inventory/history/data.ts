@@ -2,12 +2,12 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
-import { getWarehouseSimpleList } from '#/api/wms/md/warehouse';
+import { getSimpleWarehouseList } from '#/api/wms/md/warehouse';
 import { getRangePickerDefaultProps } from '#/utils';
 
-/** 搜索表单 */
+/** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -16,7 +16,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.WMS_ORDER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.WMS_ORDER_TYPE),
         placeholder: '请选择单据类型',
       },
     },
@@ -35,7 +35,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'ApiSelect',
       componentProps: {
         allowClear: true,
-        api: getWarehouseSimpleList,
+        api: getSimpleWarehouseList,
         labelField: 'name',
         placeholder: '请选择仓库',
         showSearch: true,
@@ -90,7 +90,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 库存流水列表字段 */
+/** 列表的字段 */
 export function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {

@@ -1,0 +1,150 @@
+<script lang="ts" setup>
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { PmsProjectRespVO } from '#/api/pms/pm/project';
+import type { PmsProjectMemberRespVO } from '#/api/pms/pm/project/member';
+
+import { onMounted, ref } from 'vue';
+
+import { useVbenModal } from '@vben/common-ui';
+
+import { ElAvatar, ElButton, ElMessage, ElTag } from 'element-plus';
+
+import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
+import {
+  deleteProjectMember,
+  getProjectMemberList,
+} from '#/api/pms/pm/project/member';
+
+import { useProjectMemberGridColumns } from '../data';
+import ProjectMemberForm from './member-form.vue';
+
+defineOptions({ name: 'PmsProjectMemberList' });
+
+const props = defineProps<{
+  editable: boolean;
+  project: PmsProjectRespVO;
+}>();
+
+const [ProjectMemberFormModal, projectMemberFormModalApi] = useVbenModal({
+  destroyOnClose: true,
+  connectedComponent: ProjectMemberForm,
+});
+const memberList = ref<PmsProjectMemberRespVO[]>([]);
+
+/** 刷新列表 */
+function handleRefresh() {
+  return gridApi.query();
+}
+
+/** 新增或编辑项目成员 */
+function handleForm(member?: PmsProjectMemberRespVO) {
+  projectMemberFormModalApi
+    .setData({
+      projectId: props.project.id,
+      projectName: props.project.name,
+      memberList: memberList.value,
+      member,
+    })
+    .open();
+}
+
+/** 删除项目成员 */
+async function handleDelete(member: PmsProjectMemberRespVO) {
+  await deleteProjectMember(props.project.id, member.userId);
+  ElMessage.success('成员已移出项目');
+  handleRefresh();
+}
+
+const [Grid, gridApi] = useVbenVxeGrid({
+  gridOptions: {
+    columns: useProjectMemberGridColumns(
+      props.project.adminStatus && props.editable,
+    ),
+    pagerConfig: { enabled: false },
+    proxyConfig: {
+      ajax: {
+        query: async () => {
+          const list = await getProjectMemberList(props.project.id);
+          memberList.value = list;
+          return { list, total: list.length };
+        },
+      },
+    },
+    rowConfig: {
+      keyField: 'userId',
+      isHover: true,
+    },
+    toolbarConfig: { enabled: false },
+  } as VxeTableGridOptions<PmsProjectMemberRespVO>,
+});
+
+/** 初始化 */
+onMounted(handleRefresh);
+</script>
+
+<template>
+  <div>
+    <!-- 成员列表标题与操作 -->
+    <div class="mb-4 flex items-center justify-between gap-4">
+      <h3 class="m-0 text-lg font-semibold">项目成员</h3>
+      <ElButton
+        v-if="project.adminStatus && editable"
+        v-access:code="['pms:pm:project-member:update']"
+        type="primary"
+        @click="handleForm()"
+      >
+        新增成员
+      </ElButton>
+    </div>
+
+    <!-- 成员列表 -->
+    <Grid>
+      <template #nickname="{ row }">
+        <div class="flex items-center">
+          <ElAvatar :size="30" :src="row.avatar">
+            {{ row.nickname?.slice(0, 1) }}
+          </ElAvatar>
+          <span class="ml-2">{{ row.nickname || `用户 #${row.userId}` }}</span>
+          <ElTag
+            v-if="row.creatorStatus"
+            class="ml-2"
+            effect="plain"
+            type="success"
+          >
+            创建人
+          </ElTag>
+        </div>
+      </template>
+      <template #action="{ row }">
+        <TableAction
+          :actions="[
+            {
+              label: '修改',
+              type: 'primary',
+              link: true,
+              icon: ACTION_ICON.EDIT,
+              auth: ['pms:pm:project-member:update'],
+              disabled: row.creatorStatus,
+              onClick: () => handleForm(row),
+            },
+            {
+              label: '删除',
+              type: 'danger',
+              link: true,
+              icon: ACTION_ICON.DELETE,
+              auth: ['pms:pm:project-member:update'],
+              disabled: row.creatorStatus,
+              popConfirm: {
+                title: `确认将“${row.nickname}”移出项目吗？`,
+                confirm: handleDelete.bind(null, row),
+              },
+            },
+          ]"
+        />
+      </template>
+    </Grid>
+
+    <!-- 表单弹窗 -->
+    <ProjectMemberFormModal @success="handleRefresh" />
+  </div>
+</template>

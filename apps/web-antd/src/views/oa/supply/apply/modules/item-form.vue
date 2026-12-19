@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { OaSupplyIssueApi } from '#/api/oa/supply/issue';
-import type { OaSupplyItemApi } from '#/api/oa/supply/item';
+import type { OaSupplyIssueRespVO } from '#/api/oa/supply/issue';
+import type { OaSupplyItemRespVO } from '#/api/oa/supply/item';
 
 import { nextTick, ref, watch } from 'vue';
 
@@ -9,12 +9,12 @@ import { useVbenModal } from '@vben/common-ui';
 import { InputNumber, message } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import ItemSelect from '#/views/oa/supply/item/components/select-modal.vue';
+import { ItemSelect } from '#/views/oa/supply/item/components';
 
 import { useFormItemColumns } from '../data';
 
 interface Props {
-  items?: OaSupplyIssueApi.SupplyApplyItem[];
+  items?: OaSupplyIssueRespVO[];
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -28,9 +28,8 @@ const [ItemSelectModal, itemSelectModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const tableData = ref<OaSupplyIssueApi.SupplyApplyItem[]>([]); // 表格数据
+const tableData = ref<OaSupplyIssueRespVO[]>([]);
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useFormItemColumns(),
@@ -51,7 +50,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 监听外部传入的领用明细 */
 watch(
   () => props.items,
   async (items) => {
@@ -73,7 +71,7 @@ function handleAdd() {
 }
 
 /** 选择领用物品 */
-function handleSelectItem(item: OaSupplyItemApi.SupplyItem) {
+function handleSelectItem(item: OaSupplyItemRespVO) {
   if (tableData.value.some((row) => row.itemId === item.id)) {
     message.warning('该物品已添加');
     return;
@@ -90,7 +88,7 @@ function handleSelectItem(item: OaSupplyItemApi.SupplyItem) {
 }
 
 /** 删除领用物品 */
-function handleDelete(row: OaSupplyIssueApi.SupplyApplyItem) {
+function handleDelete(row: OaSupplyIssueRespVO) {
   const index = tableData.value.findIndex((item) => item.itemId === row.itemId);
   if (index !== -1) {
     tableData.value.splice(index, 1);
@@ -99,7 +97,7 @@ function handleDelete(row: OaSupplyIssueApi.SupplyApplyItem) {
 }
 
 /** 领用数量变更 */
-function handleQuantityChange(row: OaSupplyIssueApi.SupplyApplyItem) {
+function handleQuantityChange(row: OaSupplyIssueRespVO) {
   const index = tableData.value.findIndex((item) => item.itemId === row.itemId);
   if (index !== -1) {
     tableData.value[index] = row;

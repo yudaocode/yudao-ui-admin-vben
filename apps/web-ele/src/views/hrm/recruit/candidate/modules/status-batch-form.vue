@@ -1,16 +1,18 @@
 <script lang="ts" setup>
-import type { HrmRecruitCandidateStatusValue } from '#/views/hrm/utils/constants';
+import type { HrmRecruitCandidateStatusValue } from '@vben/constants';
 
 import { computed, ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
 
 import { updateRecruitCandidateStatus } from '#/api/hrm/recruit/candidate';
-import { executeBatch } from '#/views/hrm/utils/batch';
+import { executeBatch } from '#/views/hrm/utils';
 
 import { useStatusBatchFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const candidateIds = ref<number[]>([]);
 const sourceStatus = ref<HrmRecruitCandidateStatusValue>();
 const getTitle = computed(() => '批量流转候选人');
@@ -34,9 +36,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const values = await formApi.getValues();
     try {
+      // 提交表单
+      const values = await formApi.getValues();
       const hasSuccess = await executeBatch(
         candidateIds.value.map((id) =>
           updateRecruitCandidateStatus({ id, status: values.status }),
@@ -58,7 +60,6 @@ const [Modal, modalApi] = useVbenModal({
       sourceStatus.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as {
       ids: number[];
       status: HrmRecruitCandidateStatusValue;

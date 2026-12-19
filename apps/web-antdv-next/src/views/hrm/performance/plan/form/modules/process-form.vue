@@ -1,8 +1,21 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type {
+  HrmPerformancePlanHandlerStage,
+  HrmPerformancePlanRespVO,
+  HrmPerformancePlanReviewStage,
+} from '#/api/hrm/performance/plan';
 
 import { computed, nextTick, watch } from 'vue';
+
+import {
+  HrmPerformanceAppealTimeoutAction,
+  HrmPerformanceQuotaSettingType,
+  HrmPerformanceRaterType,
+  HrmPerformanceRaterTypeOptions,
+  HrmPerformanceReviewScoringType,
+  HrmPerformanceReviewVisibleContent,
+} from '@vben/constants';
 
 import {
   Button,
@@ -17,16 +30,8 @@ import {
 } from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import EmployeeSelect from '#/views/hrm/employee/components/employee-select.vue';
-import RaterLevelSelect from '#/views/hrm/performance/components/rater-level-select.vue';
-import {
-  HrmPerformanceAppealTimeoutAction,
-  HrmPerformanceQuotaSettingType,
-  HrmPerformanceRaterType,
-  HrmPerformanceRaterTypeOptions,
-  HrmPerformanceReviewScoringType,
-  HrmPerformanceReviewVisibleContent,
-} from '#/views/hrm/utils/constants';
+import { EmployeeSelect } from '#/views/hrm/employee/components';
+import { RaterLevelSelect } from '#/views/hrm/performance/components';
 
 import { useReviewEditGridColumns } from '../../data';
 import HandlerStageForm from './handler-stage-form.vue';
@@ -35,7 +40,7 @@ defineOptions({ name: 'HrmPerformancePlanProcessForm' });
 
 const props = defineProps<{ disabled: boolean }>();
 
-const model = defineModel<HrmPerformancePlanApi.PerformancePlan>({
+const model = defineModel<HrmPerformancePlanRespVO>({
   required: true,
 });
 
@@ -59,14 +64,14 @@ const hasSelfStage = computed(() =>
 
 const resultAuditStages = computed({
   get: () => model.value.resultAuditStages || [],
-  set: (value: HrmPerformancePlanApi.PerformanceHandlerStage[]) => {
+  set: (value: HrmPerformancePlanHandlerStage[]) => {
     model.value.resultAuditStages = value;
   },
 });
 
 const appealStages = computed({
   get: () => model.value.appealStages || [],
-  set: (value: HrmPerformancePlanApi.PerformanceHandlerStage[]) => {
+  set: (value: HrmPerformancePlanHandlerStage[]) => {
     model.value.appealStages = value;
   },
 });
@@ -102,13 +107,15 @@ const [ReviewGrid, reviewGridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
-function createDefaultHandlerStage(): HrmPerformancePlanApi.PerformanceHandlerStage {
+/** 创建默认处理人 */
+function createDefaultHandlerStage(): HrmPerformancePlanHandlerStage {
   return {
     type: HrmPerformanceRaterType.DEPT_LEADER,
     level: 1,
   };
 }
 
+/** 切换指标制定方式 */
 function handleQuotaSettingChange() {
   if (
     model.value.quotaSettingType === HrmPerformanceQuotaSettingType.EMPLOYEE
@@ -118,6 +125,7 @@ function handleQuotaSettingChange() {
   clearTargetConfirmation();
 }
 
+/** 切换目标确认 */
 function handleTargetConfirmationChange(checked: boolean | number | string) {
   const enabled = checked === true;
   model.value.targetConfirmation = enabled;
@@ -126,9 +134,12 @@ function handleTargetConfirmationChange(checked: boolean | number | string) {
     : undefined;
 }
 
+/** 切换目标确认人类型 */
 function handleTargetConfirmerTypeChange() {
   const stage = model.value.targetConfirmationStage;
-  if (!stage) return;
+  if (!stage) {
+    return;
+  }
   stage.level =
     stage.type === HrmPerformanceRaterType.SUPERIOR ||
     stage.type === HrmPerformanceRaterType.DEPT_LEADER
@@ -137,11 +148,13 @@ function handleTargetConfirmerTypeChange() {
   stage.employeeId = undefined;
 }
 
+/** 清除目标确认设置 */
 function clearTargetConfirmation() {
   model.value.targetConfirmation = false;
   model.value.targetConfirmationStage = undefined;
 }
 
+/** 添加评分阶段 */
 function addReviewStage(raterType: number) {
   model.value.reviewStages = [
     ...(model.value.reviewStages || []),
@@ -163,16 +176,18 @@ function addReviewStage(raterType: number) {
   ];
 }
 
+/** 删除评分阶段 */
 function removeReviewStage(index: number) {
   model.value.reviewStages = (model.value.reviewStages || []).filter(
     (_, stageIndex) => stageIndex !== index,
   );
 }
 
-function handleRaterTypeChange(
-  stage: HrmPerformancePlanApi.PerformanceReviewStage,
-) {
-  if (!stage.rater) return;
+/** 切换评分人类型 */
+function handleRaterTypeChange(stage: HrmPerformancePlanReviewStage) {
+  if (!stage.rater) {
+    return;
+  }
   stage.rater.level =
     stage.rater.type === HrmPerformanceRaterType.SUPERIOR ||
     stage.rater.type === HrmPerformanceRaterType.DEPT_LEADER

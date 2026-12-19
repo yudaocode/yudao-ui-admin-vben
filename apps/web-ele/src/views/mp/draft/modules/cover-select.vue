@@ -1,34 +1,30 @@
 <script lang="ts" setup>
 import type { UploadFiles, UploadProps, UploadRawFile } from 'element-plus';
 
-import type { MpDraftApi } from '#/api/mp/draft';
+import type { MpDraftArticle } from '#/api/mp/draft';
+import type { MpMaterialUploadRespVO } from '#/api/mp/material';
 
 import { computed, ref } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
-import { useAccessStore } from '@vben/stores';
 
-import { ElButton, ElDialog, ElImage, ElMessage, ElUpload } from 'element-plus';
+import { ElButton, ElDialog, ElImage, ElUpload } from 'element-plus';
 
-import { UploadType, useBeforeUpload } from '#/utils/useUpload';
-import { WxMaterialSelect } from '#/views/mp/components/';
+import { uploadPermanentMaterial } from '#/api/mp/material';
+import { WxMaterialSelect } from '#/views/mp/components';
+import { UploadType, useBeforeUpload } from '#/views/mp/hooks/use-upload';
 
 const props = defineProps<{
   accountId: number;
   isFirst: boolean;
-  modelValue: MpDraftApi.NewsItem;
+  modelValue: MpDraftArticle;
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', v: MpDraftApi.NewsItem): void;
+  'update:modelValue': [value: MpDraftArticle];
 }>();
 
-const UPLOAD_URL = `${import.meta.env.VITE_BASE_URL}/admin-api/mp/material/upload-permanent`; // 上传永久素材的地址
-const accessStore = useAccessStore();
-const HEADERS = computed(() => ({
-  Authorization: `Bearer ${accessStore.accessToken}`,
-}));
-const newsItem = computed<MpDraftApi.NewsItem>({
+const newsItem = computed<MpDraftArticle>({
   get() {
     return props.modelValue;
   },
@@ -49,6 +45,7 @@ const uploadData = computed<UploadData>(() => ({
   accountId: props.accountId,
 }));
 
+/** 打开素材选择弹窗 */
 function handleOpenDialog() {
   dialogVisible.value = true;
 }
@@ -64,32 +61,34 @@ function onMaterialSelected(item: any) {
 const onBeforeUpload: UploadProps['beforeUpload'] = (file: UploadRawFile) =>
   useBeforeUpload(UploadType.Image, 2)(file as any);
 
-function onUploadSuccess(res: any) {
-  const data = res?.data;
-  if (
-    res?.code !== 0 ||
-    !data ||
-    typeof data.mediaId !== 'string' ||
-    typeof data.url !== 'string'
-  ) {
-    fileList.value = [];
-    const errorMessage =
-      res?.code === 0 ? '上传响应格式错误' : res?.msg || '上传失败';
-    ElMessage.error(`上传出错：${errorMessage}`);
-    return false;
-  }
+/** 自定义上传：上传永久素材 */
+const httpRequest: UploadProps['httpRequest'] = (options) =>
+  uploadPermanentMaterial(options.file, uploadData.value, (e) => {
+    const percent = e.total ? Math.trunc((e.loaded / e.total) * 100) : 0;
+    options.onProgress(
+      Object.assign(
+        new ProgressEvent('progress', {
+          lengthComputable: true,
+          loaded: e.loaded,
+          total: e.total ?? 0,
+        }),
+        { percent },
+      ),
+    );
+  });
 
+/** 上传成功后设置草稿封面 */
+function onUploadSuccess(res: MpMaterialUploadRespVO) {
   // 重置上传文件的表单
   fileList.value = [];
   // 设置草稿的封面字段
-  newsItem.value.thumbMediaId = data.mediaId;
-  newsItem.value.thumbUrl = data.url;
+  newsItem.value.thumbMediaId = res.mediaId;
+  newsItem.value.thumbUrl = res.url;
 }
 
 /** 上传失败处理 */
-function onUploadError(err: Error) {
+function onUploadError() {
   fileList.value = [];
-  ElMessage.error(`上传失败: ${err.message}`);
 }
 </script>
 
@@ -113,12 +112,10 @@ function onUploadError(err: Error) {
       />
       <div class="m-1.5">
         <ElUpload
-          :action="UPLOAD_URL"
-          :headers="HEADERS"
+          :http-request="httpRequest"
           multiple
           :limit="1"
           :file-list="fileList"
-          :data="uploadData"
           :before-upload="onBeforeUpload"
           :on-error="onUploadError"
           :on-success="onUploadSuccess"

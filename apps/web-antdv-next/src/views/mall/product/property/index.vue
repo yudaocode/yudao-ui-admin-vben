@@ -1,3 +1,4 @@
+<!-- 商品属性列表页 -->
 <script lang="ts" setup>
 import { ref } from 'vue';
 
@@ -6,8 +7,9 @@ import { DocAlert, Page } from '@vben/common-ui';
 import PropertyGrid from './modules/property-grid.vue';
 import ValueGrid from './modules/value-grid.vue';
 
-const searchPropertyId = ref<number>(); // 搜索的属性 ID
+const searchPropertyId = ref<number>(); // 选中的属性编号，用于筛选属性值
 
+/** 选中属性 */
 function handlePropertyIdSelect(propertyId: number) {
   searchPropertyId.value = propertyId;
 }

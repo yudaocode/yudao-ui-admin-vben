@@ -1,5 +1,9 @@
+<!-- 邮箱账号新增和编辑表单 -->
 <script lang="ts" setup>
-import type { OaMailAccountApi } from '#/api/oa/mail/account';
+import type {
+  OaMailAccountRespVO,
+  OaMailAccountSaveReqVO,
+} from '#/api/oa/mail/account';
 
 import { computed, ref } from 'vue';
 
@@ -17,13 +21,11 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<OaMailAccountApi.MailAccount>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['邮箱账号'])
-    : $t('ui.actionTitle.create', ['邮箱账号']);
-});
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}邮箱账号`);
+const formData = ref<OaMailAccountRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -52,9 +54,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaMailAccountApi.MailAccount;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaMailAccountSaveReqVO;
       await (formData.value?.id
         ? updateMailAccount(data)
         : createMailAccount(data));
@@ -71,17 +73,18 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as OaMailAccountApi.MailAccount;
+    const data = modalApi.getData() as OaMailAccountRespVO;
     if (!data || !data.id) {
       return;
     }
     modalApi.lock();
     try {
-      // 修改时，设置数据；密码不回显
-      formData.value = { ...(await getMailAccount(data.id)), password: '' };
+      // 修改时，设置数据
+      formData.value = await getMailAccount(data.id);
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -90,7 +93,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/3">
+  <Modal :title="title" class="w-1/3">
     <Form class="mx-4">
       <!-- 邮箱地址：失焦后补充默认登录名 -->
       <template #mail="slotProps">

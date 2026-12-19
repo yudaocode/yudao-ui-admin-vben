@@ -1,6 +1,7 @@
+<!-- 装修模板列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallDiyTemplateApi } from '#/api/mall/promotion/diy/template';
+import type { DiyTemplateRespVO } from '#/api/mall/promotion/diy/template';
 
 import { useRouter } from 'vue-router';
 
@@ -28,28 +29,39 @@ const [FormModal, formModalApi] = useVbenModal({
 
 const router = useRouter();
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建 DIY 模板 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑 DIY 模板 */
-function handleEdit(row: MallDiyTemplateApi.DiyTemplate) {
-  formModalApi.setData(row).open();
+/** 新增或编辑装修模板 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 装修模板 */
-function handleDecorate(row: MallDiyTemplateApi.DiyTemplate) {
+function handleDecorate(row: DiyTemplateRespVO) {
   router.push({ name: 'DiyTemplateDecorate', params: { id: row.id } });
 }
 
+/** 删除装修模板 */
+async function handleDelete(row: DiyTemplateRespVO) {
+  const loadingInstance = ElLoading.service({
+    text: $t('ui.actionMessage.deleting', [row.name]),
+  });
+  try {
+    // 发起删除
+    await deleteDiyTemplate(row.id as number);
+    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    loadingInstance.close();
+  }
+}
+
 /** 使用模板 */
-async function handleUse(row: MallDiyTemplateApi.DiyTemplate) {
+async function handleUse(row: DiyTemplateRespVO) {
   await confirm(`是否使用模板"${row.name}"?`);
   const loadingInstance = ElLoading.service({
     text: `正在使用模板"${row.name}"...`,
@@ -57,20 +69,6 @@ async function handleUse(row: MallDiyTemplateApi.DiyTemplate) {
   try {
     await useDiyTemplate(row.id as number);
     ElMessage.success('使用成功');
-    handleRefresh();
-  } finally {
-    loadingInstance.close();
-  }
-}
-
-/** 删除 DIY 模板 */
-async function handleDelete(row: MallDiyTemplateApi.DiyTemplate) {
-  const loadingInstance = ElLoading.service({
-    text: $t('ui.actionMessage.deleting', [row.name]),
-  });
-  try {
-    await deleteDiyTemplate(row.id as number);
-    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -87,13 +85,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getDiyTemplatePage({
+        query: async ({ page }, formValues) =>
+          getDiyTemplatePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -104,7 +101,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallDiyTemplateApi.DiyTemplate>,
+  } as VxeTableGridOptions<DiyTemplateRespVO>,
 });
 </script>
 
@@ -128,7 +125,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['promotion:diy-template:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -150,7 +147,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['promotion:diy-template:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '使用',

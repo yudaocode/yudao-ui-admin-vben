@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/performance/assessment';
+import type { HrmPerformanceAssessmentRespVO } from '#/api/hrm/performance/assessment';
 
 import { nextTick, ref } from 'vue';
 
@@ -27,12 +27,11 @@ defineOptions({ name: 'HrmPortalPerformanceTargetConfirmForm' });
 
 const emit = defineEmits<{ success: [] }>();
 const submitting = ref(false);
-const detail =
-  ref<HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment>({});
+const detail = ref<HrmPerformanceAssessmentRespVO>({});
 const comment = ref('');
 
 type PerformanceQuota = NonNullable<
-  HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment['quotas']
+  HrmPerformanceAssessmentRespVO['quotas']
 >[number];
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -48,7 +47,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 const [Drawer, drawerApi] = useVbenDrawer({
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const { assessmentId, stageId } = drawerApi.getData() as {
       assessmentId?: number;
       stageId?: number;
@@ -71,7 +72,9 @@ const [Drawer, drawerApi] = useVbenDrawer({
 
 /** 提交目标确认 */
 async function submitConfirm(pass: number) {
-  if (!detail.value.id) return;
+  if (!detail.value.id) {
+    return;
+  }
   if (pass === 0 && !comment.value.trim()) {
     message.error('退回指标时请填写原因');
     return;
@@ -98,20 +101,20 @@ async function submitConfirm(pass: number) {
     <div class="mb-4 flex items-start justify-between gap-4">
       <div>
         <div class="text-xl font-semibold">
-          {{ detail.employeeName || '-' }}
+          {{ detail.employeeName }}
         </div>
         <div class="text-muted-foreground mt-1 text-sm">
-          {{ detail.name || '-' }}
+          {{ detail.name }}
         </div>
       </div>
       <Tag color="warning">待指标确认</Tag>
     </div>
     <Descriptions bordered class="mb-4" :column="3" size="small">
       <DescriptionsItem label="工号">
-        {{ detail.jobNumber || '-' }}
+        {{ detail.jobNumber }}
       </DescriptionsItem>
       <DescriptionsItem label="确认人">
-        {{ detail.targetConfirmationEmployeeName || '-' }}
+        {{ detail.targetConfirmationEmployeeName }}
       </DescriptionsItem>
       <DescriptionsItem label="指标数">
         {{ detail.quotas?.length || 0 }}

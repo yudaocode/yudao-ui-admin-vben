@@ -1,25 +1,25 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsWorkItemApi } from '#/api/pms/pm/workitem';
+import type { PmsWorkItemRespVO } from '#/api/pms/pm/workitem';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
-
-import { z } from '#/adapter/form';
-import { Tinymce as RichTextarea } from '#/components/tinymce';
-import IterationSelect from '#/views/pms/pm/iteration/components/iteration-select.vue';
-import ProjectMemberSelect from '#/views/pms/pm/project/components/project-member-select.vue';
 import {
+  DICT_TYPE,
   PmsProjectType,
   PmsWorkItemLifecycleStatus,
   PmsWorkItemPriority,
   PmsWorkItemType,
-} from '#/views/pms/pm/utils/constants';
+} from '@vben/constants';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 
-import WorkItemSelect from '../components/work-item-select.vue';
-import WorkItemLabelSelect from '../label/work-item-label-select.vue';
+import { z } from '#/adapter/form';
+import { Tinymce as RichTextarea } from '#/components/tinymce';
+import { IterationSelect } from '#/views/pms/pm/iteration/components';
+import { ProjectMemberSelect } from '#/views/pms/pm/project/components';
+
+import { WorkItemSelect } from '../components';
+import { WorkItemLabelSelect } from '../label/components';
 
 /** 工作项列表和看板共用的筛选表单 */
 export function useWorkItemSearchFormSchema(options: any): VbenFormSchema[] {
@@ -106,13 +106,12 @@ export function useWorkItemSearchFormSchema(options: any): VbenFormSchema[] {
         collapseTags: true,
         collapseTagsTooltip: true,
         multiple: true,
-        options: getDictOptions(
-          DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE,
-          'number',
-        ).map((item) => ({
-          label: item.label,
-          value: item.value,
-        })),
+        options: getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE).map(
+          (item) => ({
+            label: item.label,
+            value: item.value,
+          }),
+        ),
         placeholder: '全部状态',
       },
     },
@@ -125,7 +124,7 @@ export function useWorkItemSearchFormSchema(options: any): VbenFormSchema[] {
         collapseTags: true,
         collapseTagsTooltip: true,
         multiple: true,
-        options: getDictOptions(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, 'number').map(
+        options: getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_PRIORITY).map(
           (item) => ({
             label: item.label,
             value: item.value,
@@ -191,21 +190,8 @@ export function useWorkItemSearchFormSchema(options: any): VbenFormSchema[] {
   ];
 }
 
-/** 工作项导入表单 */
-export function useWorkItemImportFormSchema(): VbenFormSchema[] {
-  return [
-    {
-      fieldName: 'file',
-      label: '工作项数据',
-      component: 'Upload',
-      rules: 'required',
-      help: '仅允许导入 xls、xlsx 格式文件',
-    },
-  ];
-}
-
-/** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<PmsWorkItemApi.WorkItem>['columns'] {
+/** 全部事项列表的字段 */
+export function useGridColumns(): VxeTableGridOptions<PmsWorkItemRespVO>['columns'] {
   return [
     {
       field: 'serialNumber',
@@ -268,13 +254,12 @@ export function useGridColumns(): VxeTableGridOptions<PmsWorkItemApi.WorkItem>['
   ];
 }
 
-/** 工作项列表的字段 */
+/** 按类型列表的字段 */
 export function useWorkItemGridColumns(
   type: number,
   projectType: number,
-): VxeTableGridOptions<PmsWorkItemApi.WorkItem>['columns'] {
-  const workItemTypeName =
-    getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type) || '-';
+): VxeTableGridOptions<PmsWorkItemRespVO>['columns'] {
+  const workItemTypeName = getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type);
   return [
     {
       field: 'serialNumber',
@@ -397,14 +382,6 @@ export function useWorkItemFormSchema(
     },
     {
       component: 'Input',
-      dependencies: {
-        show: () => false,
-        triggerFields: [''],
-      },
-      fieldName: 'formType',
-    },
-    {
-      component: 'Input',
       componentProps: {
         maxlength: 100,
         placeholder: `请输入${workItemTypeName}标题`,
@@ -420,7 +397,7 @@ export function useWorkItemFormSchema(
     {
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_PRIORITY),
       },
       defaultValue: PmsWorkItemPriority.MEDIUM,
       fieldName: 'priority',
@@ -526,7 +503,7 @@ export function useWorkItemFormSchema(
     {
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.PMS_WORK_ITEM_DEFECT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_DEFECT_TYPE),
       },
       dependencies: {
         if: (values) =>
@@ -562,6 +539,7 @@ export function useWorkItemFormSchema(
       fieldName: 'progress',
       formItemClass: 'col-span-1',
       label: '完成进度',
+      rules: 'required',
     },
     {
       component: markRaw(ProjectMemberSelect),
@@ -589,7 +567,7 @@ export function useWorkItemFormSchema(
     {
       component: markRaw(RichTextarea),
       componentProps: {
-        height: '240px',
+        height: '320px',
       },
       fieldName: 'description',
       formItemClass: 'col-span-2',
@@ -600,7 +578,6 @@ export function useWorkItemFormSchema(
       componentProps: {
         accept: ['doc', 'xls', 'ppt', 'txt', 'pdf'],
         maxNumber: 5,
-        multiple: true,
         maxSize: 5,
       },
       defaultValue: [],
@@ -612,8 +589,8 @@ export function useWorkItemFormSchema(
       component: 'Input',
       defaultValue: [],
       dependencies: {
-        if: (values) => values.formType === 'create',
-        triggerFields: ['formType'],
+        if: (values) => !values.id,
+        triggerFields: ['id'],
       },
       fieldName: 'childWorkItemNames',
       formItemClass: 'col-span-2',
@@ -626,8 +603,8 @@ export function useWorkItemFormSchema(
         placeholder: '请输入实际投入工时',
       },
       dependencies: {
-        if: (values) => values.formType === 'create',
-        triggerFields: ['formType'],
+        if: (values) => !values.id,
+        triggerFields: ['id'],
       },
       fieldName: 'actualHours',
       formItemClass: 'col-span-1',
@@ -640,8 +617,8 @@ export function useWorkItemFormSchema(
         placeholder: '请输入剩余工时',
       },
       dependencies: {
-        if: (values) => values.formType === 'create',
-        triggerFields: ['formType'],
+        if: (values) => !values.id,
+        triggerFields: ['id'],
       },
       fieldName: 'remainingHours',
       formItemClass: 'col-span-1',

@@ -1,17 +1,17 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryMonthEmployeeRecordApi } from '#/api/hrm/salary/month-record/employee';
+import type { HrmSalaryMonthEmployeeRecordRespVO } from '#/api/hrm/salary/month-record/employee';
 
 import { nextTick, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { HrmSalaryMonthStatus } from '@vben/constants';
 
 import { Card, Descriptions } from 'ant-design-vue';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSalaryEmployeeMonthRecordPage } from '#/api/hrm/salary/month-record/employee';
-import { HrmSalaryMonthStatus } from '#/views/hrm/utils/constants';
-import { formatHrmMoney, formatHrmYearMonth } from '#/views/hrm/utils/format';
+import { formatHrmMoney, formatHrmYearMonth } from '#/views/hrm/utils';
 
 import {
   useSalaryHistoryGridColumns,
@@ -19,7 +19,7 @@ import {
 } from '../data';
 
 const props = defineProps<{ employeeId: number }>();
-const detail = ref<HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord>();
+const detail = ref<HrmSalaryMonthEmployeeRecordRespVO>();
 
 const [OptionGrid, optionGridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -34,13 +34,14 @@ const [OptionGrid, optionGridApi] = useVbenVxeGrid({
 const [DetailModal, detailModalApi] = useVbenModal({
   footer: false,
   onOpenChange(isOpen) {
-    if (!isOpen) detail.value = undefined;
+    if (!isOpen) {
+      detail.value = undefined;
+    }
   },
 });
 
-async function openDetail(
-  row: HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord,
-) {
+/** 查看工资明细 */
+async function openDetail(row: HrmSalaryMonthEmployeeRecordRespVO) {
   detail.value = row;
   detailModalApi.open();
   await nextTick();
@@ -64,7 +65,7 @@ const [Grid] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord>,
+  } as VxeTableGridOptions<HrmSalaryMonthEmployeeRecordRespVO>,
 });
 </script>
 
@@ -90,7 +91,18 @@ const [Grid] = useVbenVxeGrid({
           {{ formatHrmYearMonth(detail.year, detail.month) }}
         </Descriptions.Item>
         <Descriptions.Item label="出勤天数">
-          {{ detail.actualWorkDay ?? '-' }} / {{ detail.needWorkDay ?? '-' }} 天
+          {{ detail.actualWorkDay }}
+          {{
+            detail.actualWorkDay != null && detail.needWorkDay != null
+              ? '/'
+              : ''
+          }}
+          {{ detail.needWorkDay }}
+          {{
+            detail.actualWorkDay != null || detail.needWorkDay != null
+              ? '天'
+              : ''
+          }}
         </Descriptions.Item>
         <Descriptions.Item label="应发工资">
           {{ formatHrmMoney(detail.expectedPaySalary) }}

@@ -1,5 +1,6 @@
+<!-- 产品详情页 -->
 <script lang="ts" setup>
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { onMounted, provide, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -12,7 +13,7 @@ import { ElMessage, ElTabPane, ElTabs } from 'element-plus';
 
 import { getDeviceCount } from '#/api/iot/device/device';
 import { getProduct } from '#/api/iot/product/product';
-import IoTProductThingModel from '#/views/iot/thingmodel/index.vue';
+import IoTProductThingModel from '#/views/iot/thing-model/index.vue';
 
 import ProductDetailsHeader from './modules/header.vue';
 import ProductDetailsInfo from './modules/info.vue';
@@ -23,23 +24,23 @@ const router = useRouter();
 
 const id = parseId(route.params.id) as number;
 const loading = ref(true);
-const product = ref<IotProductApi.Product>({} as IotProductApi.Product);
+const detailData = ref<IotProductRespVO>({} as IotProductRespVO);
 const activeTab = ref('info');
 
 /** 向子组件提供产品信息 */
-provide(IOT_PROVIDE_KEY.PRODUCT, product);
+provide(IOT_PROVIDE_KEY.PRODUCT, detailData);
 
-/** 获取产品详情 */
-async function getProductData(productId: number) {
+/** 加载产品详情 */
+async function getDetail(productId: number) {
   loading.value = true;
   try {
-    const deviceCount = product.value.deviceCount; // 保留已查询的设备数量
-    product.value = await getProduct(productId);
+    const deviceCount = detailData.value.deviceCount; // 保留已查询的设备数量
+    detailData.value = await getProduct(productId);
     if (deviceCount !== undefined) {
-      product.value.deviceCount = deviceCount;
+      detailData.value.deviceCount = deviceCount;
     }
   } catch {
-    ElMessage.error('获取产品详情失败');
+    // 不阻断页签参数的处理和设备数量的查询
   } finally {
     loading.value = false;
   }
@@ -50,7 +51,6 @@ async function getDeviceCountData(productId: number) {
   try {
     return await getDeviceCount(productId);
   } catch {
-    ElMessage.error('获取设备数量失败');
     return 0;
   }
 }
@@ -62,7 +62,7 @@ onMounted(async () => {
     router.back();
     return;
   }
-  await getProductData(id);
+  await getDetail(id);
 
   // 处理 tab 参数
   const { tab } = route.query;
@@ -70,8 +70,10 @@ onMounted(async () => {
     activeTab.value = tab as string;
   }
   // 查询设备数量
-  if (product.value.id) {
-    product.value.deviceCount = await getDeviceCountData(product.value.id);
+  if (detailData.value.id) {
+    detailData.value.deviceCount = await getDeviceCountData(
+      detailData.value.id,
+    );
   }
 });
 </script>
@@ -80,12 +82,12 @@ onMounted(async () => {
   <Page>
     <ProductDetailsHeader
       :loading="loading"
-      :product="product"
-      @refresh="() => getProductData(id)"
+      :product="detailData"
+      @refresh="() => getDetail(id)"
     />
     <ElTabs v-model="activeTab" class="mt-4">
       <ElTabPane name="info" label="产品信息">
-        <ProductDetailsInfo v-if="activeTab === 'info'" :product="product" />
+        <ProductDetailsInfo v-if="activeTab === 'info'" :product="detailData" />
       </ElTabPane>
       <ElTabPane name="thingModel" label="物模型（功能定义）">
         <IoTProductThingModel v-if="activeTab === 'thingModel'" />
@@ -93,9 +95,9 @@ onMounted(async () => {
       <ElTabPane name="script" label="数据解析">
         <!-- 不随页签切换销毁，避免丢失未保存的修改 -->
         <ProductDetailsScript
-          v-if="product.id"
-          :product="product"
-          @refresh="() => getProductData(id)"
+          v-if="detailData.id"
+          :product="detailData"
+          @refresh="() => getDetail(id)"
         />
       </ElTabPane>
     </ElTabs>

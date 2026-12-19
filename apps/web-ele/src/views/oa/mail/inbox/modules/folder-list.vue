@@ -1,19 +1,19 @@
+<!-- 邮箱文件夹侧栏 -->
 <script lang="ts" setup>
-import type { OaMailAccountApi } from '#/api/oa/mail/account';
-import type { OaMailFolderApi } from '#/api/oa/mail/folder';
+import type { OaMailAccountRespVO } from '#/api/oa/mail/account';
+import type { OaMailFolderRespVO } from '#/api/oa/mail/folder';
 
 import { ElButton } from 'element-plus';
 
-import MailAccountSelect from '../../account/components/select.vue';
+import { MailAccountSelect } from '../../account/components';
 
-/** 邮箱文件夹侧栏 */
 defineOptions({ name: 'OaMailFolderList' });
 
 defineProps<{
-  accounts: OaMailAccountApi.MailAccount[];
+  accounts: OaMailAccountRespVO[];
   composing: boolean;
   folderKey: string;
-  folders: OaMailFolderApi.MailFolder[];
+  folders: OaMailFolderRespVO[];
   operating: boolean;
   syncing: boolean;
 }>();

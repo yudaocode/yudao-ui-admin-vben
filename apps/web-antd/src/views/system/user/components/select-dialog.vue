@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemDeptApi } from '#/api/system/dept';
-import type { SystemUserApi } from '#/api/system/user';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
+import type { UserRespVO } from '#/api/system/user';
 
 import { nextTick, ref } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button, Col, message, Modal, Row } from 'ant-design-vue';
 
@@ -16,16 +16,16 @@ import { getUserPage } from '#/api/system/user';
 import { DeptTreeSelect } from '#/views/system/dept/components';
 
 const emit = defineEmits<{
-  selected: [rows: SystemUserApi.User[]];
+  selected: [rows: UserRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
+const open = ref(false);
 const multiple = ref(false); // 是否多选；默认按单选选择器使用
-const selectedRows = ref<SystemUserApi.User[]>([]); // 已选用户列表
+const selectedRows = ref<UserRespVO[]>([]); // 已选用户列表
 const preSelectedIds = ref<number[]>([]); // 预选用户编号列表
 const disabledIds = ref<number[]>([]); // 禁止选择的用户编号列表
 const deptId = ref<number>(); // 当前部门过滤
-const deptTreeRef = ref<InstanceType<typeof DeptTreeSelect>>(); // 部门树
+const deptTreeRef = ref<InstanceType<typeof DeptTreeSelect>>();
 
 /** 用户选择弹窗的搜索表单 */
 function useUserSelectGridFormSchema(): VbenFormSchema[] {
@@ -63,7 +63,7 @@ function useUserSelectGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
       },
     },
@@ -73,7 +73,7 @@ function useUserSelectGridFormSchema(): VbenFormSchema[] {
 /** 用户选择弹窗的字段 */
 function useUserSelectGridColumns(
   isMultiple = false,
-): VxeTableGridOptions<SystemUserApi.User>['columns'] {
+): VxeTableGridOptions<UserRespVO>['columns'] {
   return [
     {
       type: isMultiple ? 'checkbox' : 'radio',
@@ -113,11 +113,11 @@ function useUserSelectGridColumns(
 
 /** 获取多选记录，包含 VXE reserve 跨页记录 */
 function getMultipleSelectedRows() {
-  const selectedMap = new Map<number, SystemUserApi.User>();
+  const selectedMap = new Map<number, UserRespVO>();
   const records = [
     ...(gridApi.grid.getCheckboxReserveRecords?.() ?? []),
     ...(gridApi.grid.getCheckboxRecords?.() ?? []),
-  ] as SystemUserApi.User[];
+  ] as UserRespVO[];
   records.forEach((row) => {
     const rowId = row.id;
     if (rowId !== undefined) {
@@ -133,12 +133,12 @@ function handleCheckboxSelectChange() {
 }
 
 /** 处理单选切换 */
-function handleRadioChange(row: SystemUserApi.User) {
+function handleRadioChange(row: UserRespVO) {
   selectedRows.value = [row];
 }
 
 /** 多选模式下切换行勾选 */
-async function toggleMultipleRow(row: SystemUserApi.User) {
+async function toggleMultipleRow(row: UserRespVO) {
   if (row.id !== undefined && disabledIds.value.includes(row.id)) {
     return;
   }
@@ -148,7 +148,7 @@ async function toggleMultipleRow(row: SystemUserApi.User) {
 }
 
 /** 处理行双击：单选直接确认，多选切换勾选 */
-async function handleCellDblclick({ row }: { row: SystemUserApi.User }) {
+async function handleCellDblclick({ row }: { row: UserRespVO }) {
   if (row.id !== undefined && disabledIds.value.includes(row.id)) {
     return;
   }
@@ -166,7 +166,7 @@ async function applyPreSelection() {
   if (preSelectedIds.value.length === 0) {
     return;
   }
-  const rows = gridApi.grid.getData() as SystemUserApi.User[];
+  const rows = gridApi.grid.getData() as UserRespVO[];
   for (const row of rows) {
     if (row.id === undefined || !preSelectedIds.value.includes(row.id)) {
       continue;
@@ -193,14 +193,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
     height: 520,
     keepSource: true,
     checkboxConfig: {
-      checkMethod: ({ row }: { row: SystemUserApi.User }) =>
+      checkMethod: ({ row }: { row: UserRespVO }) =>
         row.id === undefined || !disabledIds.value.includes(row.id),
       highlight: true,
       range: true,
       reserve: true,
     },
     radioConfig: {
-      checkMethod: ({ row }: { row: SystemUserApi.User }) =>
+      checkMethod: ({ row }: { row: UserRespVO }) =>
         row.id === undefined || !disabledIds.value.includes(row.id),
       highlight: true,
       trigger: 'row',
@@ -208,14 +208,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       autoLoad: false,
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getUserPage({
+        query: async ({ page }, formValues) =>
+          getUserPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             deptId: deptId.value,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -226,19 +225,19 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemUserApi.User>,
+  } as VxeTableGridOptions<UserRespVO>,
   gridEvents: {
     cellDblclick: handleCellDblclick,
     checkboxAll: handleCheckboxSelectChange,
     checkboxChange: handleCheckboxSelectChange,
-    radioChange: ({ row }: { row: SystemUserApi.User }) => {
+    radioChange: ({ row }: { row: UserRespVO }) => {
       handleRadioChange(row);
     },
   },
 });
 
 /** 部门树节点点击 */
-function handleDeptNodeClick(dept?: SystemDeptApi.Dept) {
+function handleDeptNodeClick(dept?: DeptSimpleRespVO) {
   deptId.value = dept?.id;
   gridApi.query();
 }
@@ -295,6 +294,7 @@ function handleConfirm() {
   open.value = false;
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open: openModal });
 </script>
 

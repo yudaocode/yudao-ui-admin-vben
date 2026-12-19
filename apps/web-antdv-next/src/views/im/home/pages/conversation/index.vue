@@ -1,26 +1,28 @@
+<!-- IM 消息页 -->
 <script lang="ts" setup>
 import type { Conversation } from '../../types';
 
 import { computed, nextTick, ref, watch } from 'vue';
 
+import { ImConversationType } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 
 import { Button, Dropdown, Input, Menu } from 'antdv-next';
 
-import { ImConversationType } from '../../../utils/constants';
 import {
   filterConversationsByKeyword,
   getConversationKey,
-} from '../../../utils/conversation';
-import { StorageKeys } from '../../../utils/db';
-import { getGroupDisplayName } from '../../../utils/user';
+  getGroupDisplayName,
+  StorageKeys,
+} from '../../../utils';
 import { ResizableAside } from '../../components';
 import { FriendAddDialog } from '../../components/friend';
 import { GroupCreateDialog } from '../../components/group';
-import { useConversationStore } from '../../store/conversationStore';
-import { useGroupStore } from '../../store/groupStore';
-import { useImUiStore } from '../../store/uiStore';
-import { ConversationItem, MessagePanel } from './components';
+import { useConversationStore } from '../../store/conversation-store';
+import { useGroupStore } from '../../store/group-store';
+import { useImUiStore } from '../../store/ui-store';
+import ConversationItem from './modules/conversation/conversation-item.vue';
+import MessagePanel from './modules/message/message-panel.vue';
 
 defineOptions({ name: 'ImMessagePage' });
 
@@ -36,10 +38,9 @@ const sortedConversations = computed(
   () => conversationStore.getSortedConversationList,
 );
 
-/** 顶部搜索框过滤会话：只按 name 模糊匹配，避免命中 lastContent 等次要字段干扰 */
 const filteredConversations = computed(() =>
   filterConversationsByKeyword(sortedConversations.value, keyword.value),
-);
+); // 顶部搜索框过滤会话：只按 name 模糊匹配，避免命中 lastContent 等次要字段干扰
 
 // ==================== 置顶相关 ====================
 
@@ -60,15 +61,13 @@ function togglePinnedExpanded() {
   );
 }
 
-/** 置顶会话：单独切片，给折叠头计数 + 折叠区渲染用 */
 const pinnedConversations = computed(() =>
   filteredConversations.value.filter((c) => c.top),
-);
+); // 置顶会话：单独切片，给折叠头计数 + 折叠区渲染用
 
-/** 非置顶会话：折叠态下始终铺开在折叠头之下 */
 const normalConversations = computed(() =>
   filteredConversations.value.filter((c) => !c.top),
-);
+); // 非置顶会话：折叠态下始终铺开在折叠头之下
 
 /**
  * 置顶分两堆：visible（折叠头之上 = 未读 + 当前激活）/ foldable（折叠头之下）；一次 partition 完成
@@ -88,10 +87,9 @@ const pinnedGroups = computed(() => {
   return { visible, foldable };
 });
 
-/** 折叠时只渲 visible（未读 / 激活穿透）；展开时渲全部 —— 展开后不分组，避免点击折叠区跨组上跳 */
 const renderedPinnedConversations = computed(() =>
   pinnedExpanded.value ? pinnedConversations.value : pinnedGroups.value.visible,
-);
+); // 折叠时只渲 visible（未读 / 激活穿透）；展开时渲全部 —— 展开后不分组，避免点击折叠区跨组上跳
 
 /** 置顶折叠时是否上浮到折叠头之上：仅以数字徽标为准；免打扰即便有未读也只展示小红点，不参与上浮 */
 function hasUnreadBadge(conversation: Conversation): boolean {
@@ -146,11 +144,11 @@ function handleGroupCreated(groupId: number) {
 }
 
 // ==================== 滚动到下一个未读 ====================
+
 // 工具栏「消息」Tab 二次点击 → uiStore.nextUnreadJumpNonce 递增 → 本页 watch 滚动到下一条未读
 // 含免打扰会话（小红点也算未读）；通过维护 lastJumpedConversationKey 让连续点击顺序穿过整个未读列表
 
-/** 上次命中的未读会话 key；为空时从未读列表头开始 */
-let lastJumpedConversationKey: null | string = null;
+let lastJumpedConversationKey: null | string = null; // 上次命中的未读会话 key；为空时从未读列表头开始
 
 /** 滚动到下一个未读会话（含免打扰）；目标被搜索框过滤或藏在置顶折叠区时先解除拦截再滚 */
 async function jumpToNextUnread() {

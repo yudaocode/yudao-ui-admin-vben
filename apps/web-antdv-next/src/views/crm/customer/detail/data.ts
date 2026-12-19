@@ -37,7 +37,7 @@ export function useDistributeFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 详情页的字段 */
+/** 详情头部的字段 */
 export function useDetailSchema(): DescriptionItemSchema[] {
   return [
     {
@@ -63,7 +63,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
   ];
 }
 
-/** 详情页的基础字段 */
+/** 详情基本信息的字段 */
 export function useDetailBaseSchema(): DescriptionItemSchema[] {
   return [
     {
@@ -114,6 +114,15 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
       render: (val) =>
         h(DictTag, {
           type: DICT_TYPE.CRM_CUSTOMER_INDUSTRY,
+          value: val,
+        }),
+    },
+    {
+      field: 'level',
+      label: '客户级别',
+      render: (val) =>
+        h(DictTag, {
+          type: DICT_TYPE.CRM_CUSTOMER_LEVEL,
           value: val,
         }),
     },

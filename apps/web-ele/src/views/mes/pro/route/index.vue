@@ -1,12 +1,13 @@
+<!-- 工艺路线列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProRouteApi } from '#/api/mes/pro/route';
+import type { MesProRouteRespVO } from '#/api/mes/pro/route';
 
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage, ElTooltip } from 'element-plus';
 
@@ -30,30 +31,25 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建工艺路线 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
-}
-
-/** 编辑工艺路线（仅停用状态可编辑） */
-function handleEdit(row: MesProRouteApi.Route) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
+/** 新增或编辑工艺路线 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 详情查看 */
-function handleDetail(row: MesProRouteApi.Route) {
+function handleDetail(row: MesProRouteRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
 /** 切换状态 */
 async function handleStatusChange(
   newStatus: number,
-  row: MesProRouteApi.Route,
+  row: MesProRouteRespVO,
 ): Promise<boolean | undefined> {
   try {
     await confirm(
@@ -62,19 +58,21 @@ async function handleStatusChange(
   } catch {
     return false;
   }
-  await updateRouteStatus(row.id!, newStatus);
+  await updateRouteStatus(row.id, newStatus);
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
   return true;
 }
 
 /** 删除（仅停用状态可删除） */
-async function handleDelete(row: MesProRouteApi.Route) {
+async function handleDelete(row: MesProRouteRespVO) {
   const hideLoading = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteRoute(row.id!);
+    // 发起删除
+    await deleteRoute(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading.close();
@@ -83,8 +81,9 @@ async function handleDelete(row: MesProRouteApi.Route) {
 
 /** 导出 */
 async function handleExport() {
+  // 发起导出
   const data = await exportRoute(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '工艺路线.xls', source: data });
+  download.excel(data, '工艺路线.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -95,18 +94,17 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getRoutePage({
+        query: async ({ page }, formValues) =>
+          getRoutePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: { isHover: true, keyField: 'id' },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<MesProRouteApi.Route>,
+  } as VxeTableGridOptions<MesProRouteRespVO>,
 });
 </script>
 
@@ -118,7 +116,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/pro/process-route/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
     <Grid table-title="工艺路线列表">
       <template #toolbar-tools>
         <TableAction
@@ -128,7 +125,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:pro-route:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -161,7 +158,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   icon: ACTION_ICON.EDIT,
                   auth: ['mes:pro-route:update'],
                   disabled: row.status !== CommonStatusEnum.DISABLE,
-                  onClick: handleEdit.bind(null, row),
+                  onClick: () => handleForm(row.id),
                 },
                 {
                   label: $t('common.delete'),
@@ -181,5 +178,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </ElTooltip>
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

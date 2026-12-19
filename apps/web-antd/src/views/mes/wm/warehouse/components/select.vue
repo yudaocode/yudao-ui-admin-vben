@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import type { MesWmWarehouseApi } from '#/api/mes/wm/warehouse';
+import type { MesWmWarehouseRespVO } from '#/api/mes/wm/warehouse';
 
 import { computed, onMounted, ref, useAttrs, watch } from 'vue';
 
 import { Select, SelectOption, Tag, Tooltip } from 'ant-design-vue';
 
-import { getWarehouseSimpleList } from '#/api/mes/wm/warehouse';
+import { getSimpleWarehouseList } from '#/api/mes/wm/warehouse';
 
 defineOptions({ name: 'WmWarehouseSelect', inheritAttrs: false });
 
@@ -25,13 +25,13 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesWmWarehouseApi.Warehouse | undefined];
+  change: [item: MesWmWarehouseRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs();
-const allList = ref<MesWmWarehouseApi.Warehouse[]>([]);
-const selectedItem = ref<MesWmWarehouseApi.Warehouse>();
+const allList = ref<MesWmWarehouseRespVO[]>([]);
+const selectedItem = ref<MesWmWarehouseRespVO>();
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -71,8 +71,9 @@ watch(
   },
 );
 
+/** 初始化 */
 onMounted(async () => {
-  allList.value = await getWarehouseSimpleList();
+  allList.value = await getSimpleWarehouseList();
   if (props.modelValue !== null && props.modelValue !== undefined) {
     selectedItem.value = allList.value.find((o) => o.id === props.modelValue);
   }
@@ -83,9 +84,9 @@ onMounted(async () => {
   <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
     <template #title>
       <div v-if="selectedItem" class="leading-6">
-        <div>编码：{{ selectedItem.code || '-' }}</div>
-        <div>名称：{{ selectedItem.name || '-' }}</div>
-        <div>地址：{{ selectedItem.address || '-' }}</div>
+        <div>编码：{{ selectedItem.code }}</div>
+        <div>名称：{{ selectedItem.name }}</div>
+        <div>地址：{{ selectedItem.address }}</div>
       </div>
     </template>
     <Select

@@ -1,7 +1,11 @@
+<!-- 库区新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesWmWarehouseLocationApi } from '#/api/mes/wm/warehouse/location';
+import type {
+  MesWmWarehouseLocationRespVO,
+  MesWmWarehouseLocationSaveReqVO,
+} from '#/api/mes/wm/warehouse/location';
 
 import { computed, ref } from 'vue';
 
@@ -22,19 +26,18 @@ import { BarcodeDetail } from '#/views/mes/wm/barcode/components';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
-const formData = ref<MesWmWarehouseLocationApi.WarehouseLocation>();
-const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
-    return $t('ui.actionTitle.view', ['库区']);
+    return '查看库区';
   }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['库区'])
-    : $t('ui.actionTitle.create', ['库区']);
+  return formType.value === 'update' ? '编辑库区' : '新增库区';
 });
+
+const formData = ref<MesWmWarehouseLocationRespVO>();
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -88,20 +91,21 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data =
-      (await formApi.getValues()) as MesWmWarehouseLocationApi.WarehouseLocation;
     try {
+      const data =
+        (await formApi.getValues()) as MesWmWarehouseLocationSaveReqVO;
+      // 提交请求
       await (formData.value?.id
         ? updateWarehouseLocation(data)
         : createWarehouseLocation(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -113,7 +117,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as {
       formType: FormType;
       id?: number;
@@ -127,8 +130,9 @@ const [Modal, modalApi] = useVbenModal({
       modalApi.lock();
       try {
         formData.value = await getWarehouseLocation(data.id);
-        // 设置到 values
         await formApi.setValues(formData.value);
+      } catch {
+        await modalApi.close();
       } finally {
         modalApi.unlock();
       }
@@ -142,7 +146,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <Form class="mx-4" />
     <div
       v-if="formType === 'update' && formData?.id"

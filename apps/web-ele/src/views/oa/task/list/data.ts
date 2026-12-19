@@ -4,14 +4,13 @@ import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { DICT_TYPE, OA_TASK_STATUS, OA_TASK_TYPE } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
-import { OA_TASK_STATUS, OA_TASK_TYPE } from '#/views/oa/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
@@ -42,7 +41,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '任务类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_TASK_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_TASK_TYPE),
         placeholder: '请选择任务类型',
       },
       rules: z.number().default(OA_TASK_TYPE.WORK),
@@ -62,7 +61,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '任务状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_TASK_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_TASK_STATUS),
         placeholder: '请选择任务状态',
       },
       rules: z.number().default(OA_TASK_STATUS.NEW),
@@ -156,7 +155,7 @@ export function useFeedbackFormSchema(): VbenFormSchema[] {
       label: '任务状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_TASK_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_TASK_STATUS),
         placeholder: '请选择任务状态',
       },
       rules: 'required',
@@ -192,7 +191,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '任务类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_TASK_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_TASK_TYPE),
         clearable: true,
         placeholder: '请选择类型',
       },
@@ -202,7 +201,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '任务状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_TASK_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_TASK_STATUS),
         clearable: true,
         placeholder: '请选择状态',
       },
@@ -307,12 +306,10 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'publisherUserName',
       label: '发布人',
-      render: (value) => value || '-',
     },
     {
       field: 'publisherDeptName',
       label: '发布部门',
-      render: (value) => value || '-',
     },
     {
       field: 'type',
@@ -327,12 +324,12 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'startTime',
       label: '开始时间',
-      render: (value) => formatDateTime(value) || '-',
+      render: (value) => formatDateTime(value),
     },
     {
       field: 'endTime',
       label: '结束时间',
-      render: (value) => formatDateTime(value) || '-',
+      render: (value) => formatDateTime(value),
     },
     {
       field: 'top',

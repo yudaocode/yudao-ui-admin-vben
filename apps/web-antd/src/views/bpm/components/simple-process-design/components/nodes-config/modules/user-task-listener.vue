@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { FormInstance } from 'ant-design-vue';
+
 import { computed, ref } from 'vue';
 
 import {
@@ -13,20 +15,16 @@ import {
 
 import HttpRequestParamSetting from './http-request-param-setting.vue';
 
-const props = defineProps({
-  modelValue: {
-    type: Object,
-    required: true,
-  },
-  formFieldOptions: {
-    type: Object,
-    required: true,
-  },
-});
+const props = defineProps<{
+  modelValue: Record<string, any>;
+  formFieldOptions: Record<string, any>;
+}>();
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits<{
+  'update:modelValue': [newValue: Record<string, any>];
+}>();
 
-const listenerFormRef = ref();
+const listenerFormRef = ref<FormInstance>();
 
 const configForm = computed({
   get() {
@@ -52,8 +50,11 @@ const taskListener = ref([
   },
 ]);
 
+/** 校验监听器表单 */
 async function validate() {
-  if (!listenerFormRef.value) return false;
+  if (!listenerFormRef.value) {
+    return false;
+  }
   return await listenerFormRef.value.validate();
 }
 

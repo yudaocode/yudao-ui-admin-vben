@@ -2,31 +2,41 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace HrmPerformanceResultTemplateApi {
-  /** 结果等级 */
-  export interface ResultLevel {
-    name: string; // 等级名称
-    minScore: number; // 最低分数
-    maxScore: number; // 最高分数
-    coefficient: number; // 绩效系数
-  }
+/** 结果等级 */
+export interface HrmPerformanceResultTemplateLevel {
+  name: string; // 等级名称
+  minScore: number; // 最低分数
+  maxScore: number; // 最高分数
+  coefficient: number; // 绩效系数
+}
 
-  /** 考核结果模板 */
-  export interface PerformanceResultTemplate {
-    id?: number; // 编号
-    name: string; // 结果模板名称
-    levels: ResultLevel[]; // 结果等级列表
-    status?: number; // 状态
-    creator?: string; // 创建人
-    creatorName?: string; // 创建人名称
-    createTime?: Date; // 创建时间
-    updateTime?: Date; // 更新时间
-  }
+/** 考核结果模板 */
+export interface HrmPerformanceResultTemplateRespVO {
+  id?: number; // 编号
+  name: string; // 结果模板名称
+  levels: HrmPerformanceResultTemplateLevel[]; // 结果等级列表
+  status?: number; // 状态
+  creator?: string; // 创建人
+  creatorName?: string; // 创建人名称
+  createTime?: Date; // 创建时间
+  updateTime?: Date; // 更新时间
+}
+
+/** HRM 绩效结果模板保存 Request VO */
+export interface HrmPerformanceResultTemplateSaveReqVO {
+  id?: number; // 编号
+  name: string; // 结果模板名称
+  levels: HrmPerformanceResultTemplateLevel[]; // 结果等级列表
+}
+
+/** HRM 绩效结果模板分页 Request VO */
+export interface HrmPerformanceResultTemplatePageReqVO extends PageParam {
+  name?: string; // 结果模板名称，模糊匹配
 }
 
 /** 新增考核结果模板 */
 export function createPerformanceResultTemplate(
-  data: HrmPerformanceResultTemplateApi.PerformanceResultTemplate,
+  data: HrmPerformanceResultTemplateSaveReqVO,
 ) {
   return requestClient.post<number>(
     '/hrm/performance/result-template/create',
@@ -36,7 +46,7 @@ export function createPerformanceResultTemplate(
 
 /** 修改考核结果模板 */
 export function updatePerformanceResultTemplate(
-  data: HrmPerformanceResultTemplateApi.PerformanceResultTemplate,
+  data: HrmPerformanceResultTemplateSaveReqVO,
 ) {
   return requestClient.put<boolean>(
     '/hrm/performance/result-template/update',
@@ -61,23 +71,27 @@ export function deletePerformanceResultTemplateList(ids: number[]) {
 
 /** 查询考核结果模板 */
 export function getPerformanceResultTemplate(id: number) {
-  return requestClient.get<HrmPerformanceResultTemplateApi.PerformanceResultTemplate>(
+  return requestClient.get<HrmPerformanceResultTemplateRespVO>(
     `/hrm/performance/result-template/get?id=${id}`,
   );
 }
 
 /** 查询考核结果模板分页 */
-export function getPerformanceResultTemplatePage(params: PageParam) {
-  return requestClient.get<
-    PageResult<HrmPerformanceResultTemplateApi.PerformanceResultTemplate>
-  >('/hrm/performance/result-template/page', { params });
+export function getPerformanceResultTemplatePage(
+  params: HrmPerformanceResultTemplatePageReqVO,
+) {
+  return requestClient.get<PageResult<HrmPerformanceResultTemplateRespVO>>(
+    '/hrm/performance/result-template/page',
+    { params },
+  );
 }
 
 /** 查询考核结果模板精简列表 */
 export function getPerformanceResultTemplateSimpleList(params?: {
   status?: number;
 }) {
-  return requestClient.get<
-    HrmPerformanceResultTemplateApi.PerformanceResultTemplate[]
-  >('/hrm/performance/result-template/simple-list', { params });
+  return requestClient.get<HrmPerformanceResultTemplateRespVO[]>(
+    '/hrm/performance/result-template/simple-list',
+    { params },
+  );
 }

@@ -1,5 +1,9 @@
+<!-- 邮箱服务新增和编辑表单 -->
 <script lang="ts" setup>
-import type { OaMailProviderApi } from '#/api/oa/mail/provider';
+import type {
+  OaMailProviderRespVO,
+  OaMailProviderSaveReqVO,
+} from '#/api/oa/mail/provider';
 
 import { computed, ref } from 'vue';
 
@@ -17,13 +21,11 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<OaMailProviderApi.MailProvider>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['邮箱服务'])
-    : $t('ui.actionTitle.create', ['邮箱服务']);
-});
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}邮箱服务`);
+const formData = ref<OaMailProviderRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -45,9 +47,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaMailProviderApi.MailProvider;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaMailProviderSaveReqVO;
       await (formData.value?.id
         ? updateMailProvider(data)
         : createMailProvider(data));
@@ -64,8 +66,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as OaMailProviderApi.MailProvider;
+    const data = modalApi.getData() as OaMailProviderRespVO;
     if (!data || !data.id) {
       return;
     }
@@ -74,6 +75,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = await getMailProvider(data.id);
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -82,7 +85,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/3">
+  <Modal :title="title" class="w-2/3">
     <Form class="mx-4" />
   </Modal>
 </template>

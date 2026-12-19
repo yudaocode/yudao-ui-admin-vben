@@ -1,5 +1,9 @@
+<!-- 工艺路线关联产品新增和编辑表单 -->
 <script lang="ts" setup>
-import type { MesProRouteProductApi } from '#/api/mes/pro/route/product';
+import type {
+  MesProRouteProductRespVO,
+  MesProRouteProductSaveReqVO,
+} from '#/api/mes/pro/route/product';
 
 import { computed, ref } from 'vue';
 
@@ -18,13 +22,12 @@ import { $t } from '#/locales';
 import { useRouteProductFormSchema } from '../data';
 import ProductBomList from './product-bom-list.vue';
 
-const emit = defineEmits(['success']);
-const formData = ref<MesProRouteProductApi.RouteProduct>();
-const getTitle = computed(() =>
-  formData.value?.id
-    ? $t('ui.actionTitle.edit', ['工艺路线产品'])
-    : $t('ui.actionTitle.create', ['工艺路线产品']),
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(
+  () => `${formData.value?.id ? '编辑' : '新增'}工艺路线产品`,
 );
+const formData = ref<Partial<MesProRouteProductRespVO>>();
 
 /** MdItemSelect change 回调：把物料编码/名称/规格/单位回填到 form */
 async function handleItemChange(item?: any) {
@@ -53,15 +56,14 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data =
-      (await formApi.getValues()) as MesProRouteProductApi.RouteProduct;
     try {
+      const data = (await formApi.getValues()) as MesProRouteProductSaveReqVO;
       if (formData.value?.id) {
         await updateRouteProduct(data);
         // 用最新表单值同步 formData，确保产品 BOM 子表绑定的 itemId 与表单一致
@@ -72,6 +74,7 @@ const [Modal, modalApi] = useVbenModal({
         formData.value = { ...data, id };
         await formApi.setFieldValue('id', id);
       }
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -83,7 +86,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as {
       id?: number;
       routeId: number;
@@ -98,8 +100,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getRouteProduct(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -108,7 +111,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <Form class="mx-4" />
     <!-- 编辑模式下展示产品 BOM 子表，新增模式下隐藏 -->
     <template v-if="formData?.id && formData?.itemId">

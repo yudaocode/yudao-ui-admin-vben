@@ -1,12 +1,13 @@
+<!-- 会员性别比例卡片 -->
 <script lang="ts" setup>
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
-import type { MallMemberStatisticsApi } from '#/api/mall/statistics/member';
+import type { MemberSexStatisticsRespVO } from '#/api/mall/statistics/member';
 
 import { onMounted, ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
 import { Card, Spin } from 'ant-design-vue';
@@ -15,7 +16,6 @@ import { getMemberSexStatisticsList } from '#/api/mall/statistics/member';
 
 import { getSexChartOptions } from './sex-chart-options';
 
-/** 会员性别比例卡片 */
 defineOptions({ name: 'MemberSexCard' });
 
 const loading = ref(true);
@@ -27,12 +27,11 @@ async function loadMemberSexStatisticsList() {
   loading.value = true;
   try {
     const list = await getMemberSexStatisticsList();
-    const dictDataList = getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number');
+    const dictDataList = getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX);
     dictDataList.push({ label: '未知', value: null } as any);
     const chartData = dictDataList.map((dictData: any) => {
       const userCount = list.find(
-        (item: MallMemberStatisticsApi.SexStatisticsRespVO) =>
-          item.sex === dictData.value,
+        (item: MemberSexStatisticsRespVO) => item.sex === dictData.value,
       )?.userCount;
       return {
         name: dictData.label,
@@ -48,9 +47,7 @@ async function loadMemberSexStatisticsList() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadMemberSexStatisticsList();
-});
+onMounted(loadMemberSexStatisticsList);
 </script>
 
 <template>

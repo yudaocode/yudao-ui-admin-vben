@@ -1,20 +1,22 @@
 <script lang="ts" setup>
 import { ref } from 'vue';
 
+import { OA_FILE_NODE_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { Button, message, Upload } from 'antdv-next';
 
 import { createFileNode } from '#/api/oa/file/node';
 import { useUpload } from '#/components/upload/use-upload';
-import { OA_FILE_NODE_TYPE } from '#/views/oa/utils/constants';
 
 type UploadRequestOption = any;
 
 defineOptions({ name: 'OaFileUpload' });
 
 const props = defineProps<{ parentId: number }>(); // 上传目标目录
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const uploadLoading = ref(false); // 文件上传中
 
@@ -26,8 +28,7 @@ async function handleUpload(options: UploadRequestOption) {
   try {
     // 上传文件，获得平台文件地址
     const file = options.file as File;
-    const result: any = await useUpload('oa/file').httpRequest(file);
-    const url = result?.url || result?.data || result;
+    const url = await useUpload('oa/file').httpRequest(file);
     // 登记云盘节点，分类由后端根据文件扩展名计算
     await createFileNode({
       parentId,

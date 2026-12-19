@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProFeedbackApi } from '#/api/mes/pro/feedback';
-import type { MesProTaskApi } from '#/api/mes/pro/task';
+import type { MesProFeedbackRespVO } from '#/api/mes/pro/feedback';
+import type { MesProTaskRespVO } from '#/api/mes/pro/task';
 
 import { h, markRaw } from 'vue';
 
@@ -11,18 +11,18 @@ import {
   MesProTaskStatusEnum,
   MesProWorkOrderStatusEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'ant-design-vue';
 
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { getRouteProcessByRouteAndProcess } from '#/api/mes/pro/route/process';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 import { MdItemSelect } from '#/views/mes/md/item/components';
 import { MdWorkstationSelect } from '#/views/mes/md/workstation/components';
 import { ProTaskSelect } from '#/views/mes/pro/task/components';
-import { ProWorkOrderSelect } from '#/views/mes/pro/workorder/components';
+import { ProWorkOrderSelect } from '#/views/mes/pro/work-order/components';
 
 /** 生产报工表单类型 */
 export type FormType = 'approve' | 'create' | 'detail' | 'submit' | 'update';
@@ -45,7 +45,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_PRO_FEEDBACK_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_FEEDBACK_TYPE),
         placeholder: '请选择报工类型',
       },
     },
@@ -97,7 +97,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_PRO_FEEDBACK_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_FEEDBACK_STATUS),
         placeholder: '请选择状态',
       },
     },
@@ -114,7 +114,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesProFeedbackApi.Feedback>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesProFeedbackRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -239,7 +239,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         disabled: isHeaderReadonly,
-        options: getDictOptions(DICT_TYPE.MES_PRO_FEEDBACK_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_FEEDBACK_TYPE),
         placeholder: '请选择报工类型',
       },
       rules: 'required',
@@ -286,7 +286,7 @@ export function useFormSchema(
       },
       // 任务变更：自动填充关联字段、产品信息、checkFlag
       componentProps: {
-        onChange: async (task?: MesProTaskApi.Task) => {
+        onChange: async (task?: MesProTaskRespVO) => {
           if (!task) {
             return;
           }

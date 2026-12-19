@@ -1,7 +1,11 @@
+<!-- 车间新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesMdWorkshopApi } from '#/api/mes/md/workstation/workshop';
+import type {
+  MesMdWorkshopRespVO,
+  MesMdWorkshopSaveReqVO,
+} from '#/api/mes/md/workstation/workshop';
 
 import { computed, ref } from 'vue';
 
@@ -21,18 +25,18 @@ import { BarcodeDetail } from '#/views/mes/wm/barcode/components';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formType = ref<FormType>('create'); // 表单模式
-const formData = ref<MesMdWorkshopApi.Workshop>();
-const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>(); // 条码详情弹窗
+const emit = defineEmits<{ success: [] }>();
 
+const formType = ref<FormType>('create');
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看车间';
   }
-  return formType.value === 'update' ? '修改车间' : '新增车间';
+  return formType.value === 'update' ? '编辑车间' : '新增车间';
 });
+const formData = ref<Partial<MesMdWorkshopRespVO>>();
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -67,17 +71,18 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as MesMdWorkshopApi.Workshop;
     try {
+      const data = (await formApi.getValues()) as MesMdWorkshopSaveReqVO;
+      // 提交请求
       await (formData.value?.id ? updateWorkshop(data) : createWorkshop(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -89,7 +94,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(data.formType, formApi) });
@@ -101,8 +105,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getWorkshop(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -111,7 +116,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/2">
+  <Modal :title="title" class="w-1/2">
     <Form class="mx-4" />
     <template v-if="isDetail && formData?.id" #prepend-footer>
       <div class="flex flex-auto items-center">

@@ -1,6 +1,7 @@
+<!-- 仓库列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmWarehouseApi } from '#/api/mes/wm/warehouse';
+import type { MesWmWarehouseRespVO } from '#/api/mes/wm/warehouse';
 
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -31,34 +32,31 @@ const [FormModal, formModalApi] = useVbenModal({
 
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建仓库 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑仓库 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看仓库详情 */
-function handleDetail(row: MesWmWarehouseApi.Warehouse) {
+function handleDetail(row: MesWmWarehouseRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
-/** 编辑仓库 */
-function handleEdit(row: MesWmWarehouseApi.Warehouse) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
-}
-
 /** 删除仓库 */
-async function handleDelete(row: MesWmWarehouseApi.Warehouse) {
+async function handleDelete(row: MesWmWarehouseRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteWarehouse(row.id!);
+    // 发起删除
+    await deleteWarehouse(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -66,7 +64,7 @@ async function handleDelete(row: MesWmWarehouseApi.Warehouse) {
 }
 
 /** 跳转库区列表 */
-function handleOpenLocation(row: MesWmWarehouseApi.Warehouse) {
+function handleOpenLocation(row: MesWmWarehouseRespVO) {
   router.push({
     name: 'MesWmLocation',
     query: { warehouseId: String(row.id) },
@@ -74,9 +72,9 @@ function handleOpenLocation(row: MesWmWarehouseApi.Warehouse) {
 }
 
 /** 查看仓库条码 */
-function handleBarcode(row: MesWmWarehouseApi.Warehouse) {
+function handleBarcode(row: MesWmWarehouseRespVO) {
   barcodeDetailRef.value?.openByBusiness(
-    row.id!,
+    row.id,
     BarcodeBizTypeEnum.WAREHOUSE,
     row.code,
     row.name,
@@ -94,13 +92,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       autoLoad: false,
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getWarehousePage({
+        query: async ({ page }, formValues) =>
+          getWarehousePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -111,10 +108,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmWarehouseApi.Warehouse>,
+  } as VxeTableGridOptions<MesWmWarehouseRespVO>,
 });
 
-/** 初始化列表关联数据 */
+/** 初始化 */
 onMounted(async () => {
   await refreshGridRelatedData();
   gridApi.query();
@@ -130,7 +127,6 @@ onMounted(async () => {
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <BarcodeDetail ref="barcodeDetailRef" />
 
     <Grid table-title="仓库列表">
@@ -142,7 +138,7 @@ onMounted(async () => {
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-warehouse:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -168,7 +164,7 @@ onMounted(async () => {
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['mes:wm-warehouse:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -192,5 +188,8 @@ onMounted(async () => {
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

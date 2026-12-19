@@ -2,18 +2,18 @@ import type { Ref } from 'vue';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridProps, VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallCategoryApi } from '#/api/mall/product/category';
-import type { MallSpuApi } from '#/api/mall/product/spu';
+import type { ProductCategoryRespVO } from '#/api/mall/product/category';
+import type { ProductSkuSavePropertyReqVO } from '#/api/mall/product/spu';
 
 import { computed } from 'vue';
 
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(
-  categoryTreeList: Ref<MallCategoryApi.Category[] | unknown[]>,
+  categoryTreeList: Ref<ProductCategoryRespVO[] | unknown[]>,
 ): VbenFormSchema[] {
   return [
     {
@@ -91,7 +91,7 @@ export function useGridColumns(
       title: '商品售价(元)',
       minWidth: 90,
       align: 'center',
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'salesCount',
@@ -148,21 +148,17 @@ export function useSkuGridColumns(): VxeGridProps['columns'] {
       title: '规格',
       minWidth: 120,
       align: 'center',
-      formatter: ({ cellValue }) => {
-        return (
-          cellValue?.map((p: MallSpuApi.Property) => p.valueName)?.join(' ') ||
-          '-'
-        );
-      },
+      formatter: ({ cellValue }) =>
+        cellValue
+          ?.map((p: ProductSkuSavePropertyReqVO) => p.valueName)
+          ?.join(' ') ?? '',
     },
     {
       field: 'price',
       title: '销售价(元)',
       width: 120,
       align: 'center',
-      formatter: ({ cellValue }) => {
-        return fenToYuan(cellValue);
-      },
+      formatter: ({ cellValue }) => formatFenToYuan(cellValue),
     },
   ];
 }

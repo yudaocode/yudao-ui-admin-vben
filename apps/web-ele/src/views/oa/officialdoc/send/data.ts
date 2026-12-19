@@ -1,12 +1,12 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaOfficialDocSendApi } from '#/api/oa/officialdoc/send';
+import type { OaOfficialDocSendRespVO } from '#/api/oa/officialdoc/send';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
 
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime, handleTree } from '@vben/utils';
 
 import { ElTag } from 'element-plus';
@@ -14,7 +14,7 @@ import { ElTag } from 'element-plus';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
 
-import OaOfficialDocTemplateSelect from '../template/components/template-select.vue';
+import { OaOfficialDocTemplateSelect } from '../template/components';
 
 /** 部门 ApiTreeSelect 配置 */
 function useDeptTreeSelectProps(multiple = false) {
@@ -97,10 +97,7 @@ export function useFormSchema(options: {
       component: 'Select',
       rules: 'required',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.OA_OFFICIAL_DOC_SECRET_LEVEL,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.OA_OFFICIAL_DOC_SECRET_LEVEL),
         placeholder: '请选择密级',
       },
     },
@@ -110,10 +107,7 @@ export function useFormSchema(options: {
       component: 'Select',
       rules: 'required',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.OA_OFFICIAL_DOC_URGENCY_LEVEL,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.OA_OFFICIAL_DOC_URGENCY_LEVEL),
         placeholder: '请选择紧急程度',
       },
     },
@@ -123,10 +117,7 @@ export function useFormSchema(options: {
       component: 'Select',
       rules: 'required',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.OA_OFFICIAL_DOC_PUBLIC_CATEGORY,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.OA_OFFICIAL_DOC_PUBLIC_CATEGORY),
         placeholder: '请选择公开类别',
       },
     },
@@ -187,7 +178,7 @@ export function useFormSchema(options: {
       component: 'RichTextarea',
       formItemClass: 'col-span-2',
       componentProps: {
-        height: 320,
+        height: 480,
       },
     },
     {
@@ -197,7 +188,6 @@ export function useFormSchema(options: {
       formItemClass: 'col-span-2',
       componentProps: {
         maxNumber: 10,
-        multiple: true,
       },
     },
     {
@@ -206,9 +196,7 @@ export function useFormSchema(options: {
       component: 'FileUpload',
       formItemClass: 'col-span-2',
       componentProps: {
-        maxNumber: 1,
         accept: ['pdf'],
-        helpText: '支持上传 .pdf 格式的正式公文',
       },
     },
   ];
@@ -242,7 +230,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         options: [
           { label: '未提交', value: BpmProcessInstanceStatus.NOT_START },
-          ...getDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS, 'number'),
+          ...getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS),
         ],
         clearable: true,
         placeholder: '请选择流程状态',
@@ -252,7 +240,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions<OaOfficialDocSendApi.OfficialDocSend>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaOfficialDocSendRespVO>['columns'] {
   return [
     {
       field: 'no',

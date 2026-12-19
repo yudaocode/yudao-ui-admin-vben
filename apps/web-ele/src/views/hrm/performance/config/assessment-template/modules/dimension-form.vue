@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { HrmPerformanceAssessmentTemplateApi } from '#/api/hrm/performance/config/assessment-template';
+import type {
+  HrmPerformanceAssessmentTemplateDimension,
+  HrmPerformanceAssessmentTemplateQuota,
+} from '#/api/hrm/performance/config/assessment-template';
 
 import { ref } from 'vue';
 
@@ -10,10 +13,10 @@ import { useDimensionFormSchema } from '../data';
 defineOptions({ name: 'HrmPerformanceAssessmentDimensionForm' });
 
 const emit = defineEmits<{
-  confirm: [value: HrmPerformanceAssessmentTemplateApi.AssessmentDimension];
+  confirm: [value: HrmPerformanceAssessmentTemplateDimension];
 }>();
 
-const quotas = ref<HrmPerformanceAssessmentTemplateApi.AssessmentQuota[]>([]);
+const quotas = ref<HrmPerformanceAssessmentTemplateQuota[]>([]);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { componentProps: { class: 'w-full' }, labelWidth: 112 },
@@ -25,24 +28,30 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     const values = await formApi.getValues();
     emit('confirm', {
       ...values,
       name: values.name?.trim(),
       remark: values.remark?.trim(),
       quotas: quotas.value,
-    } as HrmPerformanceAssessmentTemplateApi.AssessmentDimension);
+    } as HrmPerformanceAssessmentTemplateDimension);
     await modalApi.close();
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const dimension = modalApi.getData() as
-      | HrmPerformanceAssessmentTemplateApi.AssessmentDimension
+      | HrmPerformanceAssessmentTemplateDimension
       | undefined;
     quotas.value = [...(dimension?.quotas || [])];
     await formApi.resetForm();
-    if (dimension) await formApi.setValues(dimension);
+    if (dimension) {
+      await formApi.setValues(dimension);
+    }
   },
 });
 </script>

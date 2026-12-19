@@ -1,9 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { ErpFinancePaymentItemRespVO } from '#/api/erp/finance/payment';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { erpPriceInputFormatter } from '@vben/utils';
+import { getIntDictOptions } from '@vben/hooks';
+import { formatYuan } from '@vben/utils';
 
 import { getAccountSimpleList } from '#/api/erp/finance/account';
 import { getSupplierSimpleList } from '#/api/erp/purchase/supplier';
@@ -13,7 +14,7 @@ import { getRangePickerDefaultProps } from '#/utils';
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'edit';
 
-/** 表单的配置项 */
+/** 新增/修改的表单 */
 export function useFormSchema(formType: FormType): VbenFormSchema[] {
   return [
     {
@@ -40,8 +41,8 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
       componentProps: {
         disabled: formType === 'detail',
         placeholder: '选择付款时间',
-        type: 'datetime',
-        format: 'YYYY-MM-DD HH:mm:ss',
+        type: 'date',
+        format: 'YYYY-MM-DD',
         valueFormat: 'x',
         class: '!w-full',
       },
@@ -91,7 +92,6 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
       label: '附件',
       component: 'FileUpload',
       componentProps: {
-        maxNumber: 1,
         maxSize: 10,
         accept: [
           'pdf',
@@ -127,6 +127,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         labelField: 'name',
         valueField: 'id',
       },
+      rules: 'required',
     },
     {
       fieldName: 'totalPrice',
@@ -135,7 +136,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
       componentProps: {
         placeholder: '合计付款',
         precision: 2,
-        formatter: erpPriceInputFormatter,
+        formatter: (value) => formatYuan(value),
         disabled: true,
         controlsPosition: 'right',
         class: '!w-full',
@@ -149,10 +150,12 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         disabled: formType === 'detail',
         placeholder: '请输入优惠金额',
         precision: 2,
-        formatter: erpPriceInputFormatter,
+        formatter: (value) => formatYuan(value),
         controlsPosition: 'right',
         class: '!w-full',
       },
+      rules: 'required',
+      defaultValue: 0,
     },
     {
       fieldName: 'paymentPrice',
@@ -161,7 +164,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
       componentProps: {
         placeholder: '实际付款',
         precision: 2,
-        formatter: erpPriceInputFormatter,
+        formatter: (value) => formatYuan(value),
         disabled: true,
         controlsPosition: 'right',
         class: '!w-full',
@@ -198,13 +201,13 @@ export function useFormItemColumns(
       field: 'totalPrice',
       title: '应付金额',
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'paidPrice',
       title: '已付金额',
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'paymentPrice',
@@ -307,7 +310,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.ERP_AUDIT_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.ERP_AUDIT_STATUS),
         placeholder: '请选择状态',
         clearable: true,
       },
@@ -376,19 +379,19 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalPrice',
       title: '合计付款',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'discountPrice',
       title: '优惠金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'paymentPrice',
       title: '实际付款',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
@@ -409,7 +412,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-/** 采购入库单选择表单的配置项 */
+/** 选择采购入库单的搜索表单 */
 export function usePurchaseInGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -447,7 +450,7 @@ export function usePurchaseInGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 采购入库单选择列表的字段 */
+/** 选择采购入库单的列表字段 */
 export function usePurchaseInGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
@@ -475,21 +478,20 @@ export function usePurchaseInGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalPrice',
       title: '应付金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'paymentPrice',
       title: '已付金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'unPaymentPrice',
       title: '未付金额',
-      formatter: ({ row }) => {
-        return erpPriceInputFormatter(row.totalPrice - row.paymentPrice || 0);
-      },
+      formatter: ({ row }) =>
+        formatYuan(row.totalPrice - row.paymentPrice || 0),
       minWidth: 120,
     },
     {
@@ -504,8 +506,8 @@ export function usePurchaseInGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-/** 采购退货单选择表单的配置项 */
-export function useSaleReturnGridFormSchema(): VbenFormSchema[] {
+/** 选择采购退货单的搜索表单 */
+export function usePurchaseReturnGridFormSchema(): VbenFormSchema[] {
   return [
     {
       fieldName: 'no',
@@ -542,8 +544,8 @@ export function useSaleReturnGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 采购退货单选择列表的字段 */
-export function useSaleReturnGridColumns(): VxeTableGridOptions['columns'] {
+/** 选择采购退货单的列表字段 */
+export function usePurchaseReturnGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
       type: 'checkbox',
@@ -570,21 +572,19 @@ export function useSaleReturnGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalPrice',
       title: '应退金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'refundPrice',
       title: '已退金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'unRefundPrice',
       title: '未退金额',
-      formatter: ({ row }) => {
-        return erpPriceInputFormatter(row.totalPrice - row.refundPrice || 0);
-      },
+      formatter: ({ row }) => formatYuan(row.totalPrice - row.refundPrice || 0),
       minWidth: 120,
     },
     {
@@ -598,3 +598,8 @@ export function useSaleReturnGridColumns(): VxeTableGridOptions['columns'] {
     },
   ];
 }
+
+/** 付款单明细表单行（后端明细字段 + 前端计算字段） */
+export type FinancePaymentItemRow = {
+  row_id?: number; // 前端行号
+} & Partial<ErpFinancePaymentItemRespVO>;

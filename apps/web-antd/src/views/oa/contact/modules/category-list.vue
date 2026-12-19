@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaContactCategoryApi } from '#/api/oa/contact/category';
+import type { OaContactCategoryRespVO } from '#/api/oa/contact/category';
 import type { ActionItem } from '#/components/table-action';
 
 import { ref } from 'vue';
@@ -17,7 +17,9 @@ import { $t } from '#/locales';
 
 import CategoryForm from './category-form.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const [CategoryFormModal, categoryFormModalApi] = useVbenModal({
   connectedComponent: CategoryForm,
@@ -25,7 +27,7 @@ const [CategoryFormModal, categoryFormModalApi] = useVbenModal({
 });
 
 const loading = ref(false); // 列表加载中
-const list = ref<OaContactCategoryApi.ContactCategory[]>([]); // 分类列表
+const list = ref<OaContactCategoryRespVO[]>([]); // 分类列表
 
 const columns = [
   { title: '分类名称', dataIndex: 'name', ellipsis: true },
@@ -43,9 +45,9 @@ async function getList() {
   }
 }
 
-/** 新增/修改分类 */
-function handleEdit(row?: OaContactCategoryApi.ContactCategory) {
-  categoryFormModalApi.setData(row || null).open();
+/** 新增或编辑分类 */
+function handleForm(id?: number) {
+  categoryFormModalApi.setData({ id }).open();
 }
 
 /** 分类保存成功 */
@@ -55,7 +57,7 @@ async function handleSuccess() {
 }
 
 /** 删除分类 */
-async function handleDelete(row: OaContactCategoryApi.ContactCategory) {
+async function handleDelete(row: OaContactCategoryRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -72,15 +74,13 @@ async function handleDelete(row: OaContactCategoryApi.ContactCategory) {
 }
 
 /** 行操作 */
-function getRowActions(
-  row: OaContactCategoryApi.ContactCategory,
-): ActionItem[] {
+function getRowActions(row: OaContactCategoryRespVO): ActionItem[] {
   return [
     {
       label: $t('common.edit'),
       type: 'link',
       icon: ACTION_ICON.EDIT,
-      onClick: handleEdit.bind(null, row),
+      onClick: () => handleForm(row.id),
     },
     {
       label: $t('common.delete'),
@@ -114,7 +114,7 @@ const [Modal] = useVbenModal({
   >
     <div class="mx-4">
       <div class="mb-3 flex justify-end">
-        <Button type="primary" @click="handleEdit()">
+        <Button type="primary" @click="handleForm()">
           {{ $t('ui.actionTitle.create', ['分类']) }}
         </Button>
       </div>
@@ -130,9 +130,7 @@ const [Modal] = useVbenModal({
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'actions'">
             <TableAction
-              :actions="
-                getRowActions(record as OaContactCategoryApi.ContactCategory)
-              "
+              :actions="getRowActions(record as OaContactCategoryRespVO)"
             />
           </template>
         </template>

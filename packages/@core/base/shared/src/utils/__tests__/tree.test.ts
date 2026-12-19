@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { filterTree, mapTree, traverseTreeValues } from '../tree';
+import { filterTree, handleTree, mapTree, traverseTreeValues } from '../tree';
 
 describe('traverseTreeValues', () => {
   interface Node {
@@ -320,5 +320,20 @@ describe('mapTree', () => {
         ],
       },
     ]);
+  });
+});
+
+describe('handleTree', () => {
+  it('rebuilds the same nodes without stale children', () => {
+    const nodes: any[] = [
+      { id: 1, parentId: 0 },
+      { id: 2, parentId: 1 },
+    ];
+    expect(handleTree(nodes)[0].children).toEqual([nodes[1]]);
+
+    nodes[1].parentId = 0;
+    const tree = handleTree(nodes);
+    expect(tree.map((node) => node.id)).toEqual([1, 2]);
+    expect(tree[0].children).toBeUndefined();
   });
 });

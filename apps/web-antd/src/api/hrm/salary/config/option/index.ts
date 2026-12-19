@@ -1,42 +1,40 @@
 import { requestClient } from '#/api/request';
 
-export namespace HrmSalaryOptionApi {
-  /** 选项值 */
-  export interface OptionValue {
-    code?: number; // 编码
-    name?: string; // 薪资项名称
-    value?: number; // 值
-  }
+/** 选项值 */
+export interface HrmSalaryOptionValueVO {
+  code?: number; // 编码
+  name?: string; // 薪资项名称
+  value?: number; // 值
+}
 
-  /** 工资项 */
-  export interface SalaryOption {
-    id: number; // 编号
-    code: number; // 编码
-    parentCode: number; // 父薪资项编码
-    name: string; // 薪资项名称
-    remark?: string; // 备注
-    systemFlag: boolean; // 是否系统内置
-    type: number; // 薪资项类型
-    taxEnabled: boolean; // 是否计税
-    visible: boolean; // 是否显示
-    calculateEnabled: boolean; // 是否参与计算
-    enabled: boolean; // 是否启用
-    templateId?: number; // 标准薪资项目录编号
-    children?: SalaryOption[]; // 子工资条项
-    createTime: Date; // 创建时间
-  }
+/** 工资项 */
+export interface HrmSalaryOptionRespVO {
+  id: number; // 编号
+  code: number; // 编码
+  parentCode: number; // 父薪资项编码
+  name: string; // 薪资项名称
+  remark?: string; // 备注
+  systemFlag: boolean; // 是否系统内置
+  type: number; // 薪资项类型
+  taxEnabled: boolean; // 是否计税
+  visible: boolean; // 是否显示
+  calculateEnabled: boolean; // 是否参与计算
+  enabled: boolean; // 是否启用
+  templateId?: number; // 标准薪资项目录编号
+  children?: HrmSalaryOptionRespVO[]; // 子工资条项
+  createTime: Date; // 创建时间
+}
 
-  /** 保存请求 */
-  export interface SaveReq {
-    parentCode?: number; // 父薪资项编码
-    name: string; // 薪资项名称
-    remark?: string; // 备注
-  }
+/** 保存请求 */
+export interface HrmSalaryOptionSaveReqVO {
+  parentCode?: number; // 父薪资项编码
+  name: string; // 薪资项名称
+  remark?: string; // 备注
 }
 
 /** 查询工资项精简列表 */
 export function getSalaryOptionSimpleList(adjustable?: boolean) {
-  return requestClient.get<HrmSalaryOptionApi.SalaryOption[]>(
+  return requestClient.get<HrmSalaryOptionRespVO[]>(
     '/hrm/salary/option/simple-list',
     {
       params: { adjustable },
@@ -46,13 +44,11 @@ export function getSalaryOptionSimpleList(adjustable?: boolean) {
 
 /** 查询工资项列表 */
 export function getSalaryOptionList() {
-  return requestClient.get<HrmSalaryOptionApi.SalaryOption[]>(
-    '/hrm/salary/option/list',
-  );
+  return requestClient.get<HrmSalaryOptionRespVO[]>('/hrm/salary/option/list');
 }
 
 /** 新增工资项 */
-export function createSalaryOption(data: HrmSalaryOptionApi.SaveReq) {
+export function createSalaryOption(data: HrmSalaryOptionSaveReqVO) {
   return requestClient.post<number>('/hrm/salary/option/create', data);
 }
 

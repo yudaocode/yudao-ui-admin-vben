@@ -1,9 +1,10 @@
+<!-- 生产工序列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProProcessApi } from '#/api/mes/pro/process';
+import type { MesProProcessRespVO } from '#/api/mes/pro/process';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -23,34 +24,31 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建生产工序 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
-}
-
-/** 编辑生产工序 */
-function handleEdit(row: MesProProcessApi.Process) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
+/** 新增或编辑生产工序 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看生产工序详情 */
-function handleDetail(row: MesProProcessApi.Process) {
+function handleDetail(row: MesProProcessRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
 /** 删除生产工序 */
-async function handleDelete(row: MesProProcessApi.Process) {
+async function handleDelete(row: MesProProcessRespVO) {
   const hideLoading = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteProcess(row.id!);
+    // 发起删除
+    await deleteProcess(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading.close();
@@ -59,8 +57,9 @@ async function handleDelete(row: MesProProcessApi.Process) {
 
 /** 导出生产工序 */
 async function handleExport() {
+  // 发起导出
   const data = await exportProcess(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '生产工序.xls', source: data });
+  download.excel(data, '生产工序.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -73,13 +72,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getProcessPage({
+        query: async ({ page }, formValues) =>
+          getProcessPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -90,7 +88,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesProProcessApi.Process>,
+  } as VxeTableGridOptions<MesProProcessRespVO>,
 });
 </script>
 
@@ -103,7 +101,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid table-title="生产工序列表">
       <template #toolbar-tools>
         <TableAction
@@ -113,7 +110,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:pro-process:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -139,7 +136,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['mes:pro-process:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -156,5 +153,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

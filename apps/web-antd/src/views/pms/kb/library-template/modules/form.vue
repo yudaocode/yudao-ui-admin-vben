@@ -1,13 +1,17 @@
+<!-- 知识库模板新增和编辑表单 -->
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeLibraryTemplateApi } from '#/api/pms/kb/library/template';
+import type {
+  PmsKnowledgeLibraryTemplateDocumentSaveReqVO,
+  PmsKnowledgeLibraryTemplateSaveReqVO,
+} from '#/api/pms/kb/library/template';
 
-import { computed, markRaw, ref } from 'vue';
+import { markRaw, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { message } from 'ant-design-vue';
 
@@ -25,15 +29,10 @@ defineOptions({ name: 'PmsKnowledgeLibraryTemplateForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-type TemplateDocument =
-  PmsKnowledgeLibraryTemplateApi.KnowledgeLibraryTemplateDocument;
+type TemplateDocument = PmsKnowledgeLibraryTemplateDocumentSaveReqVO;
 
-const formType = ref<'create' | 'update'>('create');
 const documents = ref<TemplateDocument[]>([]);
 const editingDocumentIndex = ref(-1);
-const dialogTitle = computed(() =>
-  formType.value === 'create' ? '新增知识库模板' : '修改知识库模板',
-);
 
 const formSchema: VbenFormSchema[] = [
   {
@@ -57,12 +56,10 @@ const formSchema: VbenFormSchema[] = [
     label: '模板状态',
     component: 'RadioGroup',
     componentProps: {
-      options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number').map(
-        (item) => ({
-          label: item.label,
-          value: item.value,
-        }),
-      ),
+      options: getIntDictOptions(DICT_TYPE.COMMON_STATUS).map((item) => ({
+        label: item.label,
+        value: item.value,
+      })),
     },
     defaultValue: CommonStatusEnum.ENABLE,
     rules: z.number(),
@@ -79,7 +76,6 @@ const formSchema: VbenFormSchema[] = [
     fieldName: 'coverUrl',
     label: '模板封面',
     component: markRaw(ImageUpload),
-    componentProps: { maxNumber: 1 },
   },
   {
     fieldName: 'description',
@@ -173,8 +169,8 @@ const [DocumentGrid, documentGridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<TemplateDocument>,
 });
 
-/** 打开模板文档表单 */
-async function openDocumentForm(index = -1) {
+/** 新增或编辑模板文档 */
+async function handleDocumentForm(index = -1) {
   editingDocumentIndex.value = index;
   documentModalApi.open();
   await documentFormApi.resetForm();
@@ -185,8 +181,8 @@ async function openDocumentForm(index = -1) {
   );
 }
 
-/** 删除模板文档 */
-async function removeDocument(index: number) {
+/** 移除模板文档 */
+async function handleDocumentRemove(index: number) {
   documents.value.splice(index, 1);
   await documentGridApi.query();
 }
@@ -195,6 +191,7 @@ async function removeDocument(index: number) {
 const [Modal, modalApi] = useVbenModal({
   class: 'w-[900px]',
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
@@ -208,21 +205,23 @@ const [Modal, modalApi] = useVbenModal({
       message.warning('模板文档标题不能重复');
       return;
     }
-    const values = await formApi.getValues();
-    const data = {
-      ...values,
-      documents: documents.value,
-    } as PmsKnowledgeLibraryTemplateApi.KnowledgeLibraryTemplateSaveReq;
     modalApi.lock();
     try {
-      if (formType.value === 'create') {
-        await createKnowledgeLibraryTemplate(data);
-        message.success('新增成功');
-      } else {
+      // 提交请求
+      const values = await formApi.getValues();
+      const data = {
+        ...values,
+        documents: documents.value,
+      } as PmsKnowledgeLibraryTemplateSaveReqVO;
+      if (data.id) {
         await updateKnowledgeLibraryTemplate(data);
         message.success('修改成功');
+      } else {
+        await createKnowledgeLibraryTemplate(data);
+        message.success('新增成功');
       }
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
     } finally {
       modalApi.unlock();
@@ -232,20 +231,20 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    const data = modalApi.getData() as {
-      formType: 'create' | 'update';
-      id?: number;
-    };
-    formType.value = data.formType;
+    const data = modalApi.getData() as { id?: number };
+    modalApi.setState({ title: `${data.id ? '编辑' : '新增'}知识库模板` });
     documents.value = [];
     await formApi.resetForm();
-    if (data.formType === 'update' && data.id) {
+    if (data.id) {
       modalApi.lock();
       try {
         const template = await getKnowledgeLibraryTemplate(data.id);
         const { documents: templateDocuments, ...formValues } = template;
         documents.value = templateDocuments;
         await formApi.setValues(formValues);
+      } catch (error) {
+        await modalApi.close();
+        throw error;
       } finally {
         modalApi.unlock();
       }
@@ -258,6 +257,7 @@ const [DocumentModal, documentModalApi] = useVbenModal({
   class: 'w-[900px]',
   title: '编辑模板文档',
   async onConfirm() {
+    // 校验表单
     const { valid } = await documentFormApi.validate();
     if (!valid) {
       return;
@@ -275,7 +275,7 @@ const [DocumentModal, documentModalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="dialogTitle">
+  <Modal>
     <Form class="mx-4" />
     <div class="mx-4 mt-2">
       <div class="mb-2 flex items-center justify-between">
@@ -286,7 +286,7 @@ const [DocumentModal, documentModalApi] = useVbenModal({
               label: '新增文档',
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: () => openDocumentForm(),
+              onClick: () => handleDocumentForm(),
             },
           ]"
         />
@@ -299,7 +299,7 @@ const [DocumentModal, documentModalApi] = useVbenModal({
                 label: '编辑',
                 type: 'link',
                 icon: ACTION_ICON.EDIT,
-                onClick: () => openDocumentForm(documents.indexOf(row)),
+                onClick: () => handleDocumentForm(documents.indexOf(row)),
               },
               {
                 label: '删除',
@@ -308,7 +308,7 @@ const [DocumentModal, documentModalApi] = useVbenModal({
                 icon: ACTION_ICON.DELETE,
                 popConfirm: {
                   title: '确定删除该模板文档吗？',
-                  confirm: () => removeDocument(documents.indexOf(row)),
+                  confirm: () => handleDocumentRemove(documents.indexOf(row)),
                 },
               },
             ]"

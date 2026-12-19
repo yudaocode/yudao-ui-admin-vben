@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaFileNodeApi } from '#/api/oa/file/node';
+import type { OaFileStorageRespVO } from '#/api/oa/file/node';
 
 import { onMounted, ref } from 'vue';
 
@@ -11,18 +11,18 @@ import { getFileStorage } from '#/api/oa/file/node';
 
 defineOptions({ name: 'OaFileStorage' });
 
-const storage = ref<OaFileNodeApi.FileStorage>(); // 云盘容量与共享统计
+const storage = ref<OaFileStorageRespVO>(); // 云盘容量与共享统计
 
 /** 查询云盘概览 */
 async function getStorage() {
   storage.value = await getFileStorage();
 }
-defineExpose({ getStorage }); // 文件发生变化时，由列表刷新概览
 
 /** 初始化 */
-onMounted(() => {
-  getStorage();
-});
+onMounted(getStorage);
+
+/** 文件发生变化时，由列表刷新概览 */
+defineExpose({ getStorage });
 </script>
 
 <template>

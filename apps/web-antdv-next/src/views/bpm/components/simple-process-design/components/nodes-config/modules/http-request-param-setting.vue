@@ -1,34 +1,27 @@
 <script setup lang="ts">
 import type { HttpRequestParam } from '../../../consts';
 
+import { BpmHttpRequestParamTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { Button, Col, FormItem, Input, Row, Select } from 'antdv-next';
 
-import {
-  BPM_HTTP_REQUEST_PARAM_TYPES,
-  BpmHttpRequestParamTypeEnum,
-} from '../../../consts';
+import { BPM_HTTP_REQUEST_PARAM_TYPES } from '../../../consts';
 import { useFormFieldsAndStartUser } from '../../../helpers';
 
 defineOptions({ name: 'HttpRequestParamSetting' });
 
-const props = defineProps({
-  header: {
-    type: Array as () => HttpRequestParam[],
-    required: false,
-    default: () => [],
+const props = withDefaults(
+  defineProps<{
+    header?: HttpRequestParam[];
+    body?: HttpRequestParam[];
+    bind: string;
+  }>(),
+  {
+    header: () => [],
+    body: () => [],
   },
-  body: {
-    type: Array as () => HttpRequestParam[],
-    required: false,
-    default: () => [],
-  },
-  bind: {
-    type: String,
-    required: true,
-  },
-});
+);
 
 // 流程表单字段，发起人字段
 const formFieldOptions = useFormFieldsAndStartUser();

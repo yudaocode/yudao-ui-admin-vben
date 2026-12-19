@@ -2,47 +2,78 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace ErpFinanceReceiptApi {
-  /** 收款单项 */
-  export interface FinanceReceiptItem {
-    id?: number;
-    row_id?: number; // 前端使用的临时 ID
-    bizId: number; // 业务ID
-    bizType: number; // 业务类型
-    bizNo: string; // 业务编号
-    totalPrice: number; // 应收金额
-    receiptedPrice: number; // 已收金额
-    receiptPrice: number; // 本次收款
-    remark?: string; // 备注
-  }
+/** ERP 收款单分页 Request VO */
+export interface ErpFinanceReceiptPageReqVO extends PageParam {
+  no?: string; // 收款单编号
+  receiptTime?: string[]; // 收款时间
+  customerId?: number; // 客户编号
+  creator?: string; // 创建者
+  financeUserId?: string; // 财务人员编号
+  accountId?: number; // 收款账户编号
+  status?: number; // 收款状态，参见 ErpAuditStatus 枚举
+  remark?: string; // 备注
+  bizNo?: string; // 业务编号
+}
 
-  /** 收款单信息 */
-  export interface FinanceReceipt {
-    id?: number; // 收款单编号
-    no: string; // 收款单号
-    customerId: number; // 客户编号
-    customerName?: string; // 客户名称
-    receiptTime: Date; // 收款时间
-    totalPrice: number; // 合计金额，单位：元
-    discountPrice: number; // 优惠金额
-    receiptPrice: number; // 实际收款金额
-    status: number; // 状态
-    remark: string; // 备注
-    fileUrl?: string; // 附件
-    accountId?: number; // 收款账户
-    accountName?: string; // 账户名称
-    financeUserId?: number; // 财务人员
-    financeUserName?: string; // 财务人员姓名
-    creator?: string; // 创建人
-    creatorName?: string; // 创建人姓名
-    items?: FinanceReceiptItem[]; // 收款明细
-    bizNo?: string; // 业务单号
-  }
+/** ERP 收款单 Response VO */
+export interface ErpFinanceReceiptRespVO {
+  id: number; // 编号
+  no: string; // 收款单号
+  status: number; // 收款状态，参见 ErpAuditStatus 枚举
+  receiptTime: Date; // 收款时间
+  financeUserId?: number; // 财务人员编号
+  financeUserName?: string; // 财务人员名称
+  customerId: number; // 客户编号
+  customerName: string; // 客户名称
+  accountId: number; // 收款账户编号
+  accountName: string; // 收款账户名称
+  totalPrice: number; // 合计价格，单位：元
+  discountPrice: number; // 优惠金额，单位：元
+  receiptPrice: number; // 实际价格，单位：元
+  remark?: string; // 备注
+  creator?: string; // 创建人
+  creatorName?: string; // 创建人名称
+  createTime: Date; // 创建时间
+  items: ErpFinanceReceiptItemRespVO[]; // 收款项列表
+}
+
+/** ERP 收款单项 Response VO */
+export interface ErpFinanceReceiptItemRespVO {
+  id: number; // 收款项编号
+  bizType: number; // 业务类型，参见 ErpBizTypeEnum 枚举
+  bizId: number; // 业务编号
+  bizNo: string; // 业务单号
+  totalPrice: number; // 应收金额，单位：分
+  receiptedPrice: number; // 已收金额，单位：分
+  receiptPrice: number; // 本次收款，单位：分
+  remark?: string; // 备注
+}
+
+/** ERP 收款单新增/修改 Request VO */
+export interface ErpFinanceReceiptSaveReqVO {
+  id?: number; // 编号
+  receiptTime: Date; // 收款时间
+  financeUserId?: number; // 财务人员编号
+  customerId: number; // 客户编号
+  accountId: number; // 收款账户编号
+  discountPrice: number; // 优惠金额，单位：元
+  remark?: string; // 备注
+  items: ErpFinanceReceiptItemSaveReqVO[]; // 收款项列表
+}
+
+/** ERP 收款单项新增/修改 Request VO */
+export interface ErpFinanceReceiptItemSaveReqVO {
+  id?: number; // 收款项编号
+  bizType: number; // 业务类型，参见 ErpBizTypeEnum 枚举
+  bizId: number; // 业务编号
+  receiptedPrice: number; // 已收金额，单位：分
+  receiptPrice: number; // 本次收款，单位：分
+  remark?: string; // 备注
 }
 
 /** 查询收款单分页 */
-export function getFinanceReceiptPage(params: PageParam) {
-  return requestClient.get<PageResult<ErpFinanceReceiptApi.FinanceReceipt>>(
+export function getFinanceReceiptPage(params: ErpFinanceReceiptPageReqVO) {
+  return requestClient.get<PageResult<ErpFinanceReceiptRespVO>>(
     '/erp/finance-receipt/page',
     {
       params,
@@ -50,37 +81,37 @@ export function getFinanceReceiptPage(params: PageParam) {
   );
 }
 
-/** 查询收款单详情 */
+/** 查询收款单 */
 export function getFinanceReceipt(id: number) {
-  return requestClient.get<ErpFinanceReceiptApi.FinanceReceipt>(
+  return requestClient.get<ErpFinanceReceiptRespVO>(
     `/erp/finance-receipt/get?id=${id}`,
   );
 }
 
 /** 新增收款单 */
-export function createFinanceReceipt(
-  data: ErpFinanceReceiptApi.FinanceReceipt,
-) {
-  return requestClient.post('/erp/finance-receipt/create', data);
+export function createFinanceReceipt(data: ErpFinanceReceiptSaveReqVO) {
+  return requestClient.post<number>('/erp/finance-receipt/create', data);
 }
 
-/** 修改收款单 */
-export function updateFinanceReceipt(
-  data: ErpFinanceReceiptApi.FinanceReceipt,
-) {
-  return requestClient.put('/erp/finance-receipt/update', data);
+/** 更新收款单 */
+export function updateFinanceReceipt(data: ErpFinanceReceiptSaveReqVO) {
+  return requestClient.put<boolean>('/erp/finance-receipt/update', data);
 }
 
 /** 更新收款单的状态 */
 export function updateFinanceReceiptStatus(id: number, status: number) {
-  return requestClient.put('/erp/finance-receipt/update-status', null, {
-    params: { id, status },
-  });
+  return requestClient.put<boolean>(
+    '/erp/finance-receipt/update-status',
+    null,
+    {
+      params: { id, status },
+    },
+  );
 }
 
 /** 删除收款单 */
 export function deleteFinanceReceipt(ids: number[]) {
-  return requestClient.delete('/erp/finance-receipt/delete', {
+  return requestClient.delete<boolean>('/erp/finance-receipt/delete', {
     params: {
       ids: ids.join(','),
     },
@@ -88,7 +119,7 @@ export function deleteFinanceReceipt(ids: number[]) {
 }
 
 /** 导出收款单 Excel */
-export function exportFinanceReceipt(params: any) {
+export function exportFinanceReceipt(params: ErpFinanceReceiptPageReqVO) {
   return requestClient.download('/erp/finance-receipt/export-excel', {
     params,
   });

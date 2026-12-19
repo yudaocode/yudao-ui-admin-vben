@@ -3,11 +3,10 @@ import type { GroupMemberLite } from './group-member.vue';
 
 import { computed } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, ImGroupMemberRole } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 
-import { ImGroupMemberRole } from '../../../utils/constants';
-import { UserAvatar } from '../user';
+import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImGroupMemberItem' });
 
@@ -29,7 +28,6 @@ defineEmits<{
 
 const avatarSize = computed(() => Math.ceil(props.height * 0.75));
 
-/** 角色标签文案：普通成员不显示，其余取 im_group_member_role 字典 label */
 const roleLabel = computed(() => {
   if (
     props.member.role === null ||
@@ -39,15 +37,14 @@ const roleLabel = computed(() => {
     return '';
   }
   return getDictLabel(DICT_TYPE.IM_GROUP_MEMBER_ROLE, props.member.role);
-});
+}); // 角色标签文案：普通成员不显示，其余取 im_group_member_role 字典 label
 
-/** 角色标签样式：群主用主色；管理员用次要色 */
 const roleLabelClass = computed(() => {
   if (props.member.role === ImGroupMemberRole.OWNER) {
     return 'text-[var(--ant-color-primary)] bg-[var(--ant-color-primary-bg)]';
   }
   return 'text-[var(--ant-color-info)] bg-[var(--ant-color-fill)]';
-});
+}); // 角色标签样式：群主用主色；管理员用次要色
 </script>
 
 <template>

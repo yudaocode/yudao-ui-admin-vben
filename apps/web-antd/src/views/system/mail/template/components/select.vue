@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { SelectValue } from 'ant-design-vue/es/select';
 
-import type { SystemMailTemplateApi } from '#/api/system/mail/template';
+import type { MailTemplateSimpleRespVO } from '#/api/system/mail/template';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -27,12 +27,12 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [template: SystemMailTemplateApi.MailTemplateSimple | undefined];
+  change: [template: MailTemplateSimpleRespVO | undefined];
   'update:modelValue': [value: string | undefined];
 }>();
 
 const loading = ref(false);
-const templateList = ref<SystemMailTemplateApi.MailTemplateSimple[]>([]);
+const templateList = ref<MailTemplateSimpleRespVO[]>([]);
 const options = computed(() =>
   templateList.value.map((template) => ({
     label: `${template.name}（${template.code}）`,
@@ -50,19 +50,18 @@ function handleChange(value: SelectValue) {
   );
 }
 
-/** 查询邮件模板精简列表 */
+/** 加载邮件模板精简列表 */
 async function getList() {
+  loading.value = true;
   try {
-    loading.value = true;
     templateList.value = await getSimpleMailTemplateList();
   } finally {
     loading.value = false;
   }
 }
 
-onMounted(() => {
-  getList();
-});
+/** 初始化 */
+onMounted(getList);
 </script>
 
 <template>

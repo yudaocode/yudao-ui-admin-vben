@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'antdv-next';
+
 import { inject, nextTick, onMounted, ref, toRaw, watch } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
@@ -45,7 +47,7 @@ const inVariableList = ref<any[]>([]);
 const outVariableList = ref<any[]>([]);
 const variableType = ref<string>(); // 参数类型
 const editingVariableIndex = ref<number>(-1); // 编辑参数下标
-const varialbeFormRef = ref();
+const varialbeFormRef = ref<FormInstance>();
 const varialbeFormData = ref<{
   source: string;
   target: string;
@@ -54,21 +56,26 @@ const varialbeFormData = ref<{
   target: '',
 });
 
-const bpmnInstances = () => (window as any)?.bpmnInstances;
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
+
 const bpmnElement = ref<any>();
 const otherExtensionList = ref<any[]>([]);
 const childProcessOptions = ref<{ key: string; name: string }[]>([]);
 
-const initCallActivity = () => {
+/** 加载调用活动配置 */
+function initCallActivity() {
   bpmnElement.value = bpmnInstances().bpmnElement;
 
   // 初始化所有配置项
-  Object.keys(formData.value).forEach((key: string) => {
-    // @ts-expect-error: form state is updated through dynamic schema keys
-    formData.value[key] =
-      bpmnElement.value.businessObject[key] ??
-      formData.value[key as keyof FormData];
-  });
+  (Object.keys(formData.value) as Array<keyof FormData>).forEach(
+    <K extends keyof FormData>(key: K) => {
+      formData.value[key] =
+        bpmnElement.value.businessObject[key] ?? formData.value[key];
+    },
+  );
 
   otherExtensionList.value = []; // 其他扩展配置
   inVariableList.value.length = 0;
@@ -85,13 +92,14 @@ const initCallActivity = () => {
       }
     },
   );
-};
+}
 
-const updateCallActivityAttr = (attr: keyof FormData) => {
+/** 更新调用活动属性 */
+function updateCallActivityAttr(attr: keyof FormData) {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
     [attr]: formData.value[attr],
   });
-};
+}
 
 const [VariableModal, variableModalApi] = useVbenModal({
   title: '参数配置',
@@ -100,14 +108,16 @@ const [VariableModal, variableModalApi] = useVbenModal({
   },
 });
 
-const openVariableForm = (type: string, data: any, index: number) => {
+/** 打开传入或传出参数表单 */
+function openVariableForm(type: string, data: any, index: number) {
   editingVariableIndex.value = index;
   variableType.value = type;
   varialbeFormData.value = index === -1 ? {} : { ...data };
   variableModalApi.open();
-};
+}
 
-const removeVariable = async (type: string, index: number) => {
+/** 删除传入或传出参数 */
+async function removeVariable(type: string, index: number) {
   try {
     await confirm({
       title: '提示',
@@ -123,9 +133,10 @@ const removeVariable = async (type: string, index: number) => {
   } catch (error: any) {
     console.error(`[removeVariable error ]: ${error.message || error}`);
   }
-};
+}
 
-const saveVariable = async () => {
+/** 保存传入或传出参数 */
+async function saveVariable() {
   try {
     await varialbeFormRef.value?.validate();
   } catch {
@@ -164,9 +175,10 @@ const saveVariable = async () => {
     }
   }
   variableModalApi.close();
-};
+}
 
-const updateElementExtensions = () => {
+/** 更新元素扩展属性 */
+function updateElementExtensions() {
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [
       ...inVariableList.value,
@@ -177,7 +189,7 @@ const updateElementExtensions = () => {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
     extensionElements: extensions,
   });
-};
+}
 
 watch(
   () => props.id,
@@ -218,7 +230,7 @@ const [OutVariableGrid, outVariableGridApi] = useVbenVxeGrid({
   gridOptions,
 });
 
-// 使用浅层监听，避免无限循环
+/** 使用浅层监听，避免无限循环 */
 watch(
   () => [...inVariableList.value],
   (val) => {
@@ -234,8 +246,10 @@ watch(
 );
 
 /** 选择子流程, 更新 bpmn callActivity calledElement 和 processInstanceName 属性 */
-const handleChildProcessChange = (key: any) => {
-  if (!key) return;
+function handleChildProcessChange(key: any) {
+  if (!key) {
+    return;
+  }
   const selected = childProcessOptions.value.find((item) => item.key === key);
   if (selected) {
     formData.value.calledElement = selected.key;
@@ -243,8 +257,9 @@ const handleChildProcessChange = (key: any) => {
     updateCallActivityAttr('calledElement');
     updateCallActivityAttr('processInstanceName');
   }
-};
+}
 
+/** 初始化 */
 onMounted(async () => {
   try {
     // 获取流程模型列表

@@ -1,5 +1,6 @@
+<!-- 套红模板新增和编辑表单 -->
 <script lang="ts" setup>
-import type { OaOfficialDocTemplateApi } from '#/api/oa/officialdoc/template';
+import type { OaOfficialDocTemplateRespVO } from '#/api/oa/officialdoc/template';
 
 import { computed, ref } from 'vue';
 
@@ -17,13 +18,11 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<OaOfficialDocTemplateApi.OfficialDocTemplate>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['套红模板'])
-    : $t('ui.actionTitle.create', ['套红模板']);
-});
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}套红模板`);
+const formData = ref<OaOfficialDocTemplateRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -45,10 +44,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data =
-      (await formApi.getValues()) as OaOfficialDocTemplateApi.OfficialDocTemplate;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaOfficialDocTemplateRespVO;
       await (formData.value?.id
         ? updateOfficialDocTemplate(data)
         : createOfficialDocTemplate(data));
@@ -65,7 +63,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as null | { id?: number };
     if (!data?.id) {
       return;
@@ -74,6 +71,8 @@ const [Modal, modalApi] = useVbenModal({
     try {
       formData.value = await getOfficialDocTemplate(data.id);
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -82,7 +81,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/2">
+  <Modal :title="title" class="w-1/2">
     <Form class="mx-4" />
   </Modal>
 </template>

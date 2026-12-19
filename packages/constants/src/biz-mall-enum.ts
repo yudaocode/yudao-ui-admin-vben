@@ -254,7 +254,6 @@ export const WebSocketMessageTypeConstants = {
   KEFU_MESSAGE_ADMIN_READ: 'kefu_message_read_status_change', // 客服消息管理员已读
 };
 
-// 预设颜色
 export const PREDEFINE_COLORS = [
   '#ff4500',
   '#ff8c00',
@@ -273,4 +272,4 @@ export const PREDEFINE_COLORS = [
   '#00babd',
   '#1f73c3',
   '#711f57',
-];
+]; // 预设颜色

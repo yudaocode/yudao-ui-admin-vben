@@ -1,12 +1,20 @@
+<!-- 结账模板新增和编辑表单 -->
 <script lang="ts" setup>
 import type { TableColumnsType } from 'ant-design-vue';
 
-import type { FmsClosingTemplateApi } from '#/api/fms/closing/template';
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
+import type {
+  FmsClosingTemplateRespVO,
+  FmsClosingTemplateSaveReqVO,
+} from '#/api/fms/closing/template';
+import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import {
+  FMS_CLOSING_TEMPLATE_CATEGORY,
+  FMS_DEBIT_CREDIT_DIRECTION,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -23,46 +31,46 @@ import {
   createClosingTemplate,
   updateClosingTemplate,
 } from '#/api/fms/closing/template';
-import FmsSubjectSelect from '#/views/fms/config/subject/components/subject-select.vue';
-import {
-  FMS_CLOSING_TEMPLATE_CATEGORY,
-  FMS_DEBIT_CREDIT_DIRECTION,
-} from '#/views/fms/utils/constants';
+import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
 
 import { useTemplateFormSchema } from '../data';
 
 defineOptions({ name: 'FmsClosingTemplateForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 /** 弹窗数据 */
 interface TemplateFormData {
   accountSetId: number; // 账套编号
-  subjects: FmsSubjectApi.Subject[]; // 末级科目列表
+  subjects: FmsSubjectRespVO[]; // 末级科目列表
   category?: number; // 新增时的模板分类
-  template?: FmsClosingTemplateApi.ClosingTemplate; // 编辑的结账模板
+  template?: FmsClosingTemplateRespVO; // 编辑的结账模板
 }
 
 /** 凭证分录规则行 */
-interface SubjectRuleRow extends FmsClosingTemplateApi.SubjectRule {
+interface SubjectRuleRow extends Partial<
+  FmsClosingTemplateRespVO['subjects'][number]
+> {
   rowKey: number; // 行标识
 }
 
+/** 结账模板保存参数，额外携带系统预置编码 */
+type TemplateSavePayload = {
+  presetCode?: string; // 系统预置编码
+} & FmsClosingTemplateSaveReqVO;
+
+const title = computed(
+  () => `${modalData.value?.template?.id ? '编辑' : '新增'}结账模板`,
+);
 const modalData = ref<TemplateFormData>(); // 弹窗数据
 const subjectRules = ref<SubjectRuleRow[]>([]); // 凭证分录规则
 let ruleKeySeed = 0; // 分录规则行标识种子
 
-const getTitle = computed(() =>
-  modalData.value?.template?.id ? '编辑结账模板' : '新增结账模板',
-);
-
-// 借贷方向选项
 const directionOptions = [
   { label: '借', value: FMS_DEBIT_CREDIT_DIRECTION.DEBIT },
   { label: '贷', value: FMS_DEBIT_CREDIT_DIRECTION.CREDIT },
 ];
 
-// 凭证分录规则列
 const ruleColumns: TableColumnsType = [
   { title: '摘要', dataIndex: 'digest', minWidth: 180 },
   { title: '借/贷', dataIndex: 'direction', width: 105 },
@@ -87,7 +95,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid || !modalData.value) return;
+    if (!valid || !modalData.value) {
+      return;
+    }
     const ruleError = validateSubjectRules();
     if (ruleError) {
       message.warning(ruleError);
@@ -95,7 +105,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     const template = modalData.value.template;
     const values = await formApi.getValues();
-    const data: FmsClosingTemplateApi.ClosingTemplate = {
+    const data: TemplateSavePayload = {
       id: template?.id,
       accountSetId: modalData.value.accountSetId,
       presetCode: template?.presetCode,
@@ -105,6 +115,7 @@ const [Modal, modalApi] = useVbenModal({
       subjectId: values.subjectId,
       formulaRule: values.formulaRule,
       timeType: values.timeType,
+      // 分录规则已通过 validateSubjectRules 校验，科目均已选择
       subjects: subjectRules.value.map(
         ({ digest, direction, amountRatio, subjectId, subjectCode }) => ({
           digest,
@@ -113,7 +124,7 @@ const [Modal, modalApi] = useVbenModal({
           subjectId,
           subjectCode,
         }),
-      ),
+      ) as FmsClosingTemplateSaveReqVO['subjects'],
       sort: values.sort,
     };
     modalApi.lock();
@@ -138,7 +149,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as TemplateFormData;
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     modalData.value = data;
     subjectRules.value = [];
     await formApi.setState({ schema: useTemplateFormSchema(data.subjects) });
@@ -151,8 +164,8 @@ const [Modal, modalApi] = useVbenModal({
         rowKey: ++ruleKeySeed,
       }));
     } else {
-      await addSubjectRule(FMS_DEBIT_CREDIT_DIRECTION.DEBIT);
-      await addSubjectRule(FMS_DEBIT_CREDIT_DIRECTION.CREDIT);
+      await handleAdd(FMS_DEBIT_CREDIT_DIRECTION.DEBIT);
+      await handleAdd(FMS_DEBIT_CREDIT_DIRECTION.CREDIT);
     }
     await formApi.setValues({
       name: template?.name ?? '',
@@ -170,9 +183,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 添加凭证分录规则 */
-async function addSubjectRule(
-  direction: number = FMS_DEBIT_CREDIT_DIRECTION.DEBIT,
-) {
+async function handleAdd(direction: number = FMS_DEBIT_CREDIT_DIRECTION.DEBIT) {
   const values = await formApi.getValues();
   subjectRules.value.push({
     subjectId: undefined,
@@ -183,8 +194,8 @@ async function addSubjectRule(
   });
 }
 
-/** 删除凭证分录规则 */
-function removeSubjectRule(rowKey: number) {
+/** 移除凭证分录规则 */
+function handleRemove(rowKey: number) {
   subjectRules.value = subjectRules.value.filter(
     (item) => item.rowKey !== rowKey,
   );
@@ -215,13 +226,13 @@ function validateSubjectRules() {
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[920px]">
+  <Modal :title="title" class="w-[920px]">
     <Form class="mx-4" />
 
     <!-- 凭证分录规则 -->
     <div class="mb-2.5 flex items-center justify-between">
       <span class="font-semibold">凭证分录规则</span>
-      <Button type="link" @click="addSubjectRule()">
+      <Button type="link" @click="handleAdd()">
         <IconifyIcon class="mr-1" icon="lucide:plus" />添加分录
       </Button>
     </div>
@@ -265,7 +276,7 @@ function validateSubjectRules() {
             danger
             size="small"
             type="link"
-            @click="removeSubjectRule(record.rowKey)"
+            @click="handleRemove(record.rowKey)"
           >
             删除
           </Button>

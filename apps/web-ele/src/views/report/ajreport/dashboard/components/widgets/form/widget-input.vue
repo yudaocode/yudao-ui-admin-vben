@@ -1,16 +1,23 @@
 <!-- 大屏输入框组件的界面（运行时 widgetInput.vue 算好样式，change 时向联动目标发送） -->
 <script lang="ts" setup>
-import type { CSSProperties, PropType } from 'vue';
+import type { CSSProperties } from 'vue';
 
 import { ElInput } from 'element-plus';
 
 defineOptions({ name: 'AjWidgetInputView' });
 
-defineProps({
-  modelValue: { type: String, default: '' },
-  placeholder: { type: String, default: '' },
-  inputStyle: { type: Object as PropType<CSSProperties>, default: () => ({}) },
-});
+withDefaults(
+  defineProps<{
+    modelValue?: string;
+    placeholder?: string;
+    inputStyle?: CSSProperties;
+  }>(),
+  {
+    modelValue: '',
+    placeholder: '',
+    inputStyle: () => ({}),
+  },
+);
 const emit = defineEmits<{
   change: [value: string];
   'update:modelValue': [value: string];

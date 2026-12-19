@@ -10,8 +10,6 @@
 <script lang="ts" setup>
 import type { UploadProps } from 'antdv-next';
 
-import type { PropType } from 'vue';
-
 import type { HistoryItem } from '@vben/plugins/ajreport/dashboard/designer-shared';
 
 import { ref } from 'vue';
@@ -31,38 +29,26 @@ import HistoryPanel from './history-panel.vue';
 
 defineOptions({ name: 'AjDesignerToolbar' });
 
-const props = defineProps({
-  // 当前缩放档位在 sizeRange 里的下标；0 是最小档、8 是最大档
-  currentSizeRangeIndex: {
-    type: Number,
-    required: true,
+const props = withDefaults(
+  defineProps<{
+    // 当前缩放档位在 sizeRange 里的下标；0 是最小档、8 是最大档
+    currentSizeRangeIndex: number;
+    // 「默认比例」对应的档位下标（index.vue 的 defaultSize.index）
+    defaultSizeIndex: number;
+    // 当前缩放百分比，可能是小数或字符串
+    scaleNum: number | string;
+    // 导入 ZIP：选中文件后调用
+    importRequest: (file: File) => Promise<unknown>;
+    // 吸附对齐是否开启
+    snapEnabled?: boolean;
+    // 操作历史列表（utils/revoke.ts 的 list），打开面板时由设计器刷新
+    historyItems?: HistoryItem[];
+  }>(),
+  {
+    snapEnabled: false,
+    historyItems: () => [],
   },
-  // 「默认比例」对应的档位下标（index.vue 的 defaultSize.index）
-  defaultSizeIndex: {
-    type: Number,
-    required: true,
-  },
-  // 当前缩放百分比，可能是小数或字符串
-  scaleNum: {
-    type: [Number, String],
-    required: true,
-  },
-  // 导入 ZIP：选中文件后调用
-  importRequest: {
-    type: Function as PropType<(file: File) => Promise<unknown>>,
-    required: true,
-  },
-  // 吸附对齐是否开启
-  snapEnabled: {
-    type: Boolean,
-    default: false,
-  },
-  // 操作历史列表（utils/revoke.ts 的 list），打开面板时由设计器刷新
-  historyItems: {
-    type: Array as PropType<HistoryItem[]>,
-    default: () => [],
-  },
-});
+);
 defineEmits([
   'save',
   'preview',
@@ -93,12 +79,14 @@ const handleImportRequest: NonNullable<UploadProps['customRequest']> = async (
 };
 
 /** 导入结束后清空已选文件 */
-const clearImportFiles = () => {
+function clearImportFiles() {
   importFiles.value = [];
-};
+}
 
 /** Tooltip 没有 disabled：禁用时强制关闭，否则交给组件自己控制 */
-const tipOpen = (disabled: boolean) => (disabled ? false : undefined);
+function tipOpen(disabled: boolean) {
+  return disabled ? false : undefined;
+}
 
 defineExpose({ clearImportFiles });
 </script>

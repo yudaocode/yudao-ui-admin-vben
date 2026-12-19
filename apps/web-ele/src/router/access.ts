@@ -12,9 +12,14 @@ import { convertServerMenuToRouteRecordStringComponent } from '@vben/utils';
 import { BasicLayout, IFrameView } from '#/layouts';
 
 const forbiddenComponent = () => import('#/views/_core/fallback/forbidden.vue');
+const notFoundComponent = () => import('#/views/_core/fallback/not-found.vue');
 
 async function generateAccess(options: GenerateMenuAndRoutesOptions) {
-  const pageMap: ComponentRecordType = import.meta.glob('../views/**/*.vue');
+  const pageMap: ComponentRecordType = {
+    ...import.meta.glob('../views/**/*.vue'),
+    // 待建设菜单的组件写作 error/404?todo=xxx，用 404 页展示，query 由菜单转换保留
+    '../views/error/404.vue': notFoundComponent,
+  };
   const accessStore = useAccessStore();
 
   const layoutMap: ComponentRecordType = {

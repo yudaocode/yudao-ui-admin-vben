@@ -1,13 +1,14 @@
+<!-- 定时任务列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { InfraJobApi } from '#/api/infra/job';
+import type { JobRespVO } from '#/api/infra/job';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { InfraJobStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -17,8 +18,8 @@ import {
   deleteJobList,
   exportJob,
   getJobPage,
-  runJob,
   syncJob,
+  triggerJob,
   updateJobStatus,
 } from '#/api/infra/job';
 import { $t } from '#/locales';
@@ -39,34 +40,72 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+const checkedIds = ref<number[]>([]);
+
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportJob(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '定时任务.xls', source: data });
+/** 新增或编辑定时任务 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-/** 创建任务 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑任务 */
-function handleEdit(row: InfraJobApi.Job) {
-  formModalApi.setData(row).open();
-}
-
-/** 查看任务详情 */
-function handleDetail(row: InfraJobApi.Job) {
+/** 查看定时任务详情 */
+function handleDetail(row: JobRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
-/** 更新任务状态 */
-async function handleUpdateStatus(row: InfraJobApi.Job) {
+/** 删除定时任务 */
+async function handleDelete(row: JobRespVO) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.name]),
+    duration: 0,
+  });
+  try {
+    // 发起删除
+    await deleteJob(row.id);
+    message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 批量删除定时任务 */
+async function handleDeleteBatch() {
+  await confirm($t('ui.actionMessage.deleteBatchConfirm'));
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deletingBatch'),
+    duration: 0,
+  });
+  try {
+    // 发起批量删除
+    await deleteJobList(checkedIds.value);
+    checkedIds.value = [];
+    message.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 记录勾选的定时任务编号 */
+function handleRowCheckboxChange({ records }: { records: JobRespVO[] }) {
+  checkedIds.value = records.map((item) => item.id);
+}
+
+/** 导出定时任务 */
+async function handleExport() {
+  const data = await exportJob(await gridApi.formApi.getValues());
+  download.excel(data, '定时任务.xls');
+}
+
+/** 更新定时任务状态 */
+async function handleUpdateStatus(row: JobRespVO) {
   const status =
     row.status === InfraJobStatusEnum.STOP
       ? InfraJobStatusEnum.NORMAL
@@ -79,23 +118,25 @@ async function handleUpdateStatus(row: InfraJobApi.Job) {
     duration: 0,
   });
   try {
-    await updateJobStatus(row.id!, status);
+    await updateJobStatus(row.id, status);
     message.success($t('ui.actionMessage.operationSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 执行一次任务 */
-async function handleTrigger(row: InfraJobApi.Job) {
+/** 执行一次定时任务 */
+async function handleTrigger(row: JobRespVO) {
   await confirm(`确定执行一次 ${row.name} 吗？`);
   const hideLoading = message.loading({
     content: '正在执行中...',
     duration: 0,
   });
   try {
-    await runJob(row.id!);
+    await triggerJob(row.id);
+    // 刷新列表
     handleRefresh();
     message.success($t('ui.actionMessage.operationSuccess'));
   } finally {
@@ -103,7 +144,7 @@ async function handleTrigger(row: InfraJobApi.Job) {
   }
 }
 
-/** 同步任务到 Quartz */
+/** 同步定时任务到 Quartz */
 async function handleSyncJob() {
   await confirm('确认要同步所有任务到调度器？');
   const hideLoading = message.loading({
@@ -113,55 +154,19 @@ async function handleSyncJob() {
   try {
     await syncJob();
     message.success('同步成功');
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 跳转到任务日志 */
-function handleLog(row?: InfraJobApi.Job) {
+/** 跳转到定时任务日志 */
+function handleLog(row?: JobRespVO) {
   push({
     name: 'InfraJobLog',
     query: row?.id ? { id: row.id } : {},
   });
-}
-
-/** 删除任务 */
-async function handleDelete(row: InfraJobApi.Job) {
-  const hideLoading = message.loading({
-    content: $t('ui.actionMessage.deleting', [row.name]),
-    duration: 0,
-  });
-  try {
-    await deleteJob(row.id!);
-    message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
-    handleRefresh();
-  } finally {
-    hideLoading();
-  }
-}
-
-/** 批量删除任务 */
-async function handleDeleteBatch() {
-  await confirm($t('ui.actionMessage.deleteBatchConfirm'));
-  const hideLoading = message.loading({
-    content: $t('ui.actionMessage.deletingBatch'),
-    duration: 0,
-  });
-  try {
-    await deleteJobList(checkedIds.value);
-    checkedIds.value = [];
-    message.success($t('ui.actionMessage.deleteSuccess'));
-    handleRefresh();
-  } finally {
-    hideLoading();
-  }
-}
-
-const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({ records }: { records: InfraJobApi.Job[] }) {
-  checkedIds.value = records.map((item) => item.id!);
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -174,13 +179,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getJobPage({
+        query: async ({ page }, formValues) =>
+          getJobPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -191,7 +195,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<InfraJobApi.Job>,
+  } as VxeTableGridOptions<JobRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,
@@ -207,8 +211,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <DocAlert title="消息队列" url="https://doc.iocoder.cn/message-queue/" />
     </template>
 
-    <FormModal @success="handleRefresh" />
-    <DetailModal />
     <Grid table-title="定时任务列表">
       <template #toolbar-tools>
         <TableAction
@@ -218,7 +220,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['infra:job:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -232,7 +234,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: 'lucide:history',
               auth: ['infra:job:query'],
-              onClick: () => handleLog(undefined),
+              onClick: () => handleLog(),
             },
             {
               label: '同步任务',
@@ -261,7 +263,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['infra:job:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '开启',
@@ -314,5 +316,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <!-- 详情弹窗 -->
+    <DetailModal />
   </Page>
 </template>

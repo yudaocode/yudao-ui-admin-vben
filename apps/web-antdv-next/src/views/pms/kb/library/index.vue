@@ -1,12 +1,14 @@
+<!-- 知识库列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeLibraryApi } from '#/api/pms/kb/library';
-import type { PmsKnowledgeGroupApi } from '#/api/pms/kb/library/group';
+import type { PmsKnowledgeLibraryRespVO } from '#/api/pms/kb/library';
+import type { PmsKnowledgeGroupRespVO } from '#/api/pms/kb/library/group';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { PmsKnowledgeGroupType, PmsKnowledgeObjectType } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { useUserStore } from '@vben/stores';
 import { parseId } from '@vben/utils';
@@ -38,10 +40,6 @@ import {
   moveKnowledgeLibraryToGroup,
 } from '#/api/pms/kb/library/group';
 import { exitKnowledgeLibrary } from '#/api/pms/kb/library/member';
-import {
-  PmsKnowledgeGroupType,
-  PmsKnowledgeObjectType,
-} from '#/views/pms/kb/utils/constants';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import KnowledgeLibraryForm from './modules/form.vue';
@@ -50,20 +48,19 @@ import KnowledgeGroupManageDialog from './modules/group-manage.vue';
 
 defineOptions({ name: 'PmsKnowledgeLibrary' });
 
-const router = useRouter(); // 路由
+const router = useRouter();
 const currentUserId = useUserStore().userInfo?.id; // 当前登录用户，用于判断创建人级操作
-const groupList = ref<PmsKnowledgeGroupApi.KnowledgeGroup[]>([]); // 知识库分组列表
-const groupId = ref<number>(); // 当前知识库分组
+const groupList = ref<PmsKnowledgeGroupRespVO[]>([]);
+const groupId = ref<number>();
 const moveTargetGroupList = computed(() =>
   groupList.value.filter((group) => group.type !== PmsKnowledgeGroupType.ALL),
 ); // 可移动到的分组
-// antdv-next Tabs 的 activeKey 为字符串，查询参数保留原分组编号
 const activeGroupKey = computed({
   get: () => (groupId.value === undefined ? undefined : String(groupId.value)),
   set: (key?: string) => {
     groupId.value = key === undefined ? undefined : parseId(key);
   },
-});
+}); // antdv-next Tabs 的 activeKey 为字符串，查询参数保留原分组编号
 
 const [KnowledgeLibraryFormModal, knowledgeLibraryFormModalApi] = useVbenModal({
   destroyOnClose: true,
@@ -90,14 +87,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       autoLoad: false,
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getKnowledgeLibraryPage({
+        query: async ({ page }, formValues) =>
+          getKnowledgeLibraryPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             groupId: groupId.value,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -105,7 +101,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       isHover: true,
     },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<PmsKnowledgeLibraryApi.KnowledgeLibrary>,
+  } as VxeTableGridOptions<PmsKnowledgeLibraryRespVO>,
 });
 
 /** 刷新列表 */
@@ -119,25 +115,27 @@ function handleGroupChange(key: number | string) {
   handleRefresh();
 }
 
-/** 打开知识库表单 */
-function openForm(formType: 'create' | 'update', id?: number) {
-  knowledgeLibraryFormModalApi.setData({ formType, id }).open();
+/** 新增或编辑知识库 */
+function handleForm(id?: number) {
+  knowledgeLibraryFormModalApi.setData({ id }).open();
 }
 
-/** 打开知识库详情 */
-function openDetail(id: number) {
-  router.push(`/pms/kb/library/${id}`);
+/** 查看知识库详情 */
+function handleDetail(id: number) {
+  router.push({ name: 'PmsKnowledgeLibraryDetail', params: { libraryId: id } });
 }
 
-/** 删除按钮操作 */
-async function handleDelete(library: PmsKnowledgeLibraryApi.KnowledgeLibrary) {
+/** 删除知识库 */
+async function handleDelete(library: PmsKnowledgeLibraryRespVO) {
+  // 发起删除
   await deleteKnowledgeLibrary(library.id);
   message.success('删除成功');
+  // 刷新列表
   handleRefresh();
 }
 
-/** 退出按钮操作 */
-async function handleExit(library: PmsKnowledgeLibraryApi.KnowledgeLibrary) {
+/** 退出知识库 */
+async function handleExit(library: PmsKnowledgeLibraryRespVO) {
   try {
     // 退出的二次确认
     await confirm(
@@ -153,9 +151,7 @@ async function handleExit(library: PmsKnowledgeLibraryApi.KnowledgeLibrary) {
 }
 
 /** 修改知识库关注状态 */
-async function handleFavoriteStatusChange(
-  library: PmsKnowledgeLibraryApi.KnowledgeLibrary,
-) {
+async function handleFavoriteStatusChange(library: PmsKnowledgeLibraryRespVO) {
   try {
     // 修改关注状态的二次确认
     const text = library.favoriteStatus ? '关注' : '取消关注';
@@ -174,7 +170,7 @@ async function handleFavoriteStatusChange(
   }
 }
 
-/** 查询知识库分组 */
+/** 加载知识库分组 */
 async function getGroupList() {
   groupList.value = await getKnowledgeGroupList();
   if (!groupList.value.some((group) => group.id === groupId.value)) {
@@ -238,16 +234,13 @@ onMounted(async () => {
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['pms:kb:library:create'],
-              onClick: () => openForm('create'),
+              onClick: () => handleForm(),
             },
             {
               label: '新建分组',
               icon: ACTION_ICON.ADD,
               auth: ['pms:kb:library:update'],
-              onClick: () =>
-                knowledgeGroupFormModalApi
-                  .setData({ formType: 'create' })
-                  .open(),
+              onClick: () => knowledgeGroupFormModalApi.setData({}).open(),
             },
             {
               label: '管理分组',
@@ -270,7 +263,7 @@ onMounted(async () => {
             <IconifyIcon icon="lucide:notebook" />
           </Avatar>
           <div>
-            <Button class="!p-0" type="link" @click="openDetail(row.id)">
+            <Button class="!p-0" type="link" @click="handleDetail(row.id)">
               {{ row.name }}
             </Button>
             <div class="text-xs text-muted-foreground">
@@ -318,7 +311,7 @@ onMounted(async () => {
             v-if="row.adminStatus"
             v-access:code="['pms:kb:library:update']"
             type="link"
-            @click="openForm('update', row.id)"
+            @click="handleForm(row.id)"
           >
             编辑
           </Button>

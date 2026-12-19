@@ -1,22 +1,17 @@
 <script lang="ts" setup>
-import type { WmsCheckOrderApi } from '#/api/wms/order/check';
-import type { WmsCheckOrderDetailApi } from '#/api/wms/order/check/detail';
+import type { WmsCheckOrderRespVO } from '#/api/wms/order/check';
+import type { WmsCheckOrderDetailRespVO } from '#/api/wms/order/check/detail';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { formatYuan } from '@vben/utils';
 
 import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
-import {
-  getCheckOrder,
-  getCheckOrderDetailListByOrderId,
-} from '#/api/wms/order/check';
+import { getCheckOrder } from '#/api/wms/order/check';
+import { getCheckOrderDetailListByOrderId } from '#/api/wms/order/check/detail';
 import { useDescription } from '#/components/description';
-import {
-  formatPrice,
-  formatQuantity,
-  getLossClass,
-} from '#/views/wms/utils/format';
+import { formatQuantity, getLossClass } from '#/views/wms/utils';
 
 import {
   getCheckDetailFooter,
@@ -26,7 +21,7 @@ import {
   useDetailSchema,
 } from '../data';
 
-interface DetailRow extends WmsCheckOrderDetailApi.CheckOrderDetail {
+interface DetailRow extends WmsCheckOrderDetailRespVO {
   actualPrice?: number;
   differencePrice?: number;
   differenceQuantity?: number;
@@ -34,9 +29,8 @@ interface DetailRow extends WmsCheckOrderDetailApi.CheckOrderDetail {
 
 defineOptions({ name: 'WmsCheckOrderDetail' });
 
-const detailData = ref<WmsCheckOrderApi.CheckOrder>({});
+const detailData = ref<Partial<WmsCheckOrderRespVO>>({});
 
-/** 详情明细补齐实际金额和盈亏字段，便于表格与 footer 统一渲染 */
 const detailRows = computed<DetailRow[]>(() =>
   (detailData.value.details || []).map((detail) => ({
     ...detail,
@@ -44,7 +38,7 @@ const detailRows = computed<DetailRow[]>(() =>
     differencePrice: getDetailDifferencePrice(detail),
     differenceQuantity: getDetailDifferenceQuantity(detail),
   })),
-);
+); // 详情明细补齐实际金额和盈亏字段，便于表格与 footer 统一渲染
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -53,13 +47,13 @@ const [Descriptions] = useDescription({
   useCard: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
       detailData.value = {};
       return;
     }
-    const data = modalApi.getData() as { id?: number };
+    const data = modalApi.getData();
     if (!data?.id) {
       return;
     }
@@ -96,7 +90,7 @@ const [Modal, modalApi] = useVbenModal({
       >
         <VxeColumn title="商品信息" min-width="200">
           <template #default="{ row }">
-            <div>{{ row.itemName || '-' }}</div>
+            <div>{{ row.itemName }}</div>
             <div v-if="row.itemCode" class="text-xs text-gray-500">
               商品编号：{{ row.itemCode }}
             </div>
@@ -104,7 +98,7 @@ const [Modal, modalApi] = useVbenModal({
         </VxeColumn>
         <VxeColumn title="规格信息" min-width="200">
           <template #default="{ row }">
-            <div>{{ row.skuName || '-' }}</div>
+            <div>{{ row.skuName }}</div>
             <div v-if="row.skuCode" class="text-xs text-gray-500">
               规格编号：{{ row.skuCode }}
             </div>
@@ -112,12 +106,12 @@ const [Modal, modalApi] = useVbenModal({
         </VxeColumn>
         <VxeColumn field="quantity" title="账面数量" align="right" width="120">
           <template #default="{ row }">
-            {{ formatQuantity(row.quantity) || '-' }}
+            {{ formatQuantity(row.quantity) }}
           </template>
         </VxeColumn>
         <VxeColumn title="单价(元)" align="right" width="120">
           <template #default="{ row }">
-            {{ formatPrice(row.price) || '-' }}
+            {{ formatYuan(row.price) }}
           </template>
         </VxeColumn>
         <VxeColumn
@@ -127,7 +121,7 @@ const [Modal, modalApi] = useVbenModal({
           width="120"
         >
           <template #default="{ row }">
-            {{ formatQuantity(row.checkQuantity) || '-' }}
+            {{ formatQuantity(row.checkQuantity) }}
           </template>
         </VxeColumn>
         <VxeColumn
@@ -137,7 +131,7 @@ const [Modal, modalApi] = useVbenModal({
           width="140"
         >
           <template #default="{ row }">
-            {{ formatPrice(row.actualPrice) || '-' }}
+            {{ formatYuan(row.actualPrice) }}
           </template>
         </VxeColumn>
         <VxeColumn
@@ -148,7 +142,7 @@ const [Modal, modalApi] = useVbenModal({
         >
           <template #default="{ row }">
             <span :class="getLossClass(row.differenceQuantity)">
-              {{ formatQuantity(row.differenceQuantity) || '-' }}
+              {{ formatQuantity(row.differenceQuantity) }}
             </span>
           </template>
         </VxeColumn>
@@ -160,7 +154,7 @@ const [Modal, modalApi] = useVbenModal({
         >
           <template #default="{ row }">
             <span :class="getLossClass(row.differencePrice)">
-              {{ formatPrice(row.differencePrice) || '-' }}
+              {{ formatYuan(row.differencePrice) }}
             </span>
           </template>
         </VxeColumn>

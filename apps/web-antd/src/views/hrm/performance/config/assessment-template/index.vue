@@ -1,6 +1,7 @@
+<!-- 考核指标模板列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceAssessmentTemplateApi } from '#/api/hrm/performance/config/assessment-template';
+import type { HrmPerformanceAssessmentTemplateRespVO } from '#/api/hrm/performance/config/assessment-template';
 
 import { ref } from 'vue';
 
@@ -28,20 +29,17 @@ const [FormModal, formModalApi] = useVbenModal({
 
 const checkedIds = ref<number[]>([]);
 
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-function handleCreate() {
-  formModalApi.setData({ type: 'create' }).open();
+/** 新增或编辑考核指标模板 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-function handleEdit(
-  row: HrmPerformanceAssessmentTemplateApi.PerformanceAssessmentTemplate,
-) {
-  formModalApi.setData({ type: 'update', id: row.id }).open();
-}
-
+/** 删除考核指标模板 */
 async function handleDelete(id: number) {
   await confirm($t('ui.actionMessage.deleteConfirm'));
   await deletePerformanceAssessmentTemplate(id);
@@ -49,8 +47,11 @@ async function handleDelete(id: number) {
   handleRefresh();
 }
 
+/** 批量删除考核指标模板 */
 async function handleDeleteBatch() {
-  if (checkedIds.value.length === 0) return;
+  if (checkedIds.value.length === 0) {
+    return;
+  }
   await confirm($t('ui.actionMessage.deleteConfirm'));
   await deletePerformanceAssessmentTemplateList(checkedIds.value);
   checkedIds.value = [];
@@ -76,19 +77,19 @@ const [Grid, gridApi] = useVbenVxeGrid({
     rowConfig: { keyField: 'id', isHover: true },
     checkboxConfig: { highlight: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmPerformanceAssessmentTemplateApi.PerformanceAssessmentTemplate>,
+  } as VxeTableGridOptions<HrmPerformanceAssessmentTemplateRespVO>,
   gridEvents: {
     checkboxAll: ({
       records,
     }: {
-      records: HrmPerformanceAssessmentTemplateApi.PerformanceAssessmentTemplate[];
+      records: HrmPerformanceAssessmentTemplateRespVO[];
     }) => {
       checkedIds.value = records.map((r) => r.id!).filter(Boolean);
     },
     checkboxChange: ({
       records,
     }: {
-      records: HrmPerformanceAssessmentTemplateApi.PerformanceAssessmentTemplate[];
+      records: HrmPerformanceAssessmentTemplateRespVO[];
     }) => {
       checkedIds.value = records.map((r) => r.id!).filter(Boolean);
     },
@@ -114,7 +115,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:performance:assessment-template:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: '批量删除',
@@ -136,7 +137,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:performance:assessment-template:update'],
-              onClick: () => handleEdit(row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

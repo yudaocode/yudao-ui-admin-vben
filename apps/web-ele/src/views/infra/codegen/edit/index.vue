@@ -1,15 +1,21 @@
+<!-- 代码生成配置编辑页 -->
 <script lang="ts" setup>
-import type { InfraCodegenApi } from '#/api/infra/codegen';
+import type {
+  CodegenDetailRespVO,
+  CodegenTableRespVO,
+  CodegenTableSaveReqVO,
+} from '#/api/infra/codegen';
 
 import { ref, unref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 import { useTabs } from '@vben/hooks';
+import { parseId } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage, ElStep, ElSteps } from 'element-plus';
 
-import { getCodegenTable, updateCodegenTable } from '#/api/infra/codegen';
+import { getCodegenDetail, updateCodegenTable } from '#/api/infra/codegen';
 import { $t } from '#/locales';
 
 import BasicInfo from '../modules/basic-info.vue';
@@ -18,27 +24,42 @@ import GenerationInfo from '../modules/generation-info.vue';
 
 const route = useRoute();
 const router = useRouter();
+const tabs = useTabs();
+
 const loading = ref(false);
 const currentStep = ref(0);
-const formData = ref<InfraCodegenApi.CodegenDetail>({
-  table: {} as InfraCodegenApi.CodegenTable,
+const steps = [
+  {
+    title: '基本信息',
+  },
+  {
+    title: '字段信息',
+  },
+  {
+    title: '生成信息',
+  },
+];
+const formData = ref<CodegenDetailRespVO>({
+  table: {} as CodegenTableRespVO,
   columns: [],
 });
 
-/** 表单引用 */
 const basicInfoRef = ref<InstanceType<typeof BasicInfo>>();
 const columnInfoRef = ref<InstanceType<typeof ColumnInfo>>();
 const generateInfoRef = ref<InstanceType<typeof GenerationInfo>>();
 
-/** 获取详情数据 */
+/** 加载代码生成配置详情 */
 async function getDetail() {
-  const id = route.query.id as any;
+  const id = parseId(route.query.id);
   if (!id) {
-    return;
+    return close();
   }
   loading.value = true;
   try {
-    formData.value = await getCodegenTable(id);
+    formData.value = await getCodegenDetail(id);
+  } catch (error) {
+    close();
+    throw error;
   } finally {
     loading.value = false;
   }
@@ -46,7 +67,7 @@ async function getDetail() {
 
 /** 提交表单 */
 async function submitForm() {
-  // 表单验证
+  // 校验表单
   const basicInfoValid = await basicInfoRef.value?.validate();
   if (!basicInfoValid) {
     ElMessage.warning('保存失败，原因：基本信息表单校验失败请检查！！！');
@@ -58,7 +79,7 @@ async function submitForm() {
     return;
   }
 
-  // 提交表单
+  // 提交请求
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.updating'),
   });
@@ -68,7 +89,11 @@ async function submitForm() {
     const columns = columnInfoRef.value?.getData() || unref(formData).columns;
     const generateInfo = await generateInfoRef.value?.getValues();
     await updateCodegenTable({
-      table: { ...unref(formData).table, ...basicInfo, ...generateInfo },
+      table: {
+        ...unref(formData).table,
+        ...basicInfo,
+        ...generateInfo,
+      } as CodegenTableSaveReqVO,
       columns,
     });
     // 关闭并提示
@@ -82,7 +107,6 @@ async function submitForm() {
 }
 
 /** 返回列表 */
-const tabs = useTabs();
 function close() {
   tabs.closeCurrentTab();
   router.push({ name: 'InfraCodegen' });
@@ -100,20 +124,7 @@ function prevStep() {
   }
 }
 
-/** 步骤配置 */
-const steps = [
-  {
-    title: '基本信息',
-  },
-  {
-    title: '字段信息',
-  },
-  {
-    title: '生成信息',
-  },
-];
-
-// 初始化
+/** 初始化 */
 getDetail();
 </script>
 

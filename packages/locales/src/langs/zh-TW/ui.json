@@ -44,7 +44,8 @@
     "confirmAriaLabel": "確認選擇",
     "confirm": "確認",
     "pointAriaLabel": "點選點",
-    "clickInOrder": "請依次點選"
+    "clickInOrder": "請依次點選",
+    "inputCode": "請輸入驗證碼"
   },
   "iconPicker": {
     "placeholder": "選擇一個圖示",

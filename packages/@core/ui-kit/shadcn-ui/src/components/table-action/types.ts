@@ -15,8 +15,7 @@ export interface TableActionTooltip {
 export interface TableActionPopConfirm {
   /** 取消按钮文案 */
   cancelText?: string;
-  /** 确认回调；未提供时回退到 action.onClick */
-  confirm?: () => void;
+  confirm?: () => void; // 确认回调；未提供时回退到 action.onClick
   /** 确认按钮文案 */
   okText?: string;
   /** 提示标题 */
@@ -34,14 +33,12 @@ export interface ActionItem {
   disabled?: boolean;
   /** 图标组件 */
   icon?: typeof VbenIcon.icon;
-  /** 是否显示：布尔或返回布尔的函数 */
-  ifShow?: (() => boolean) | boolean;
+  ifShow?: (() => boolean) | boolean; // 是否显示：布尔或返回布尔的函数
   /** 唯一标识，点击回调可据此区分 */
   key?: number | string;
   /** 加载状态 */
   loading?: boolean;
-  /** 点击回调 */
-  onClick?: () => void;
+  onClick?: () => void; // 点击回调
   /** 气泡确认框 */
   popConfirm?: TableActionPopConfirm;
   /** 尺寸 */
@@ -65,11 +62,7 @@ export interface TableActionProps {
   divider?: boolean;
   /** “更多”下拉中的操作 */
   dropdownActions?: ActionItem[];
-  /**
-   * 权限判断函数，返回 false 则隐藏对应 auth 的操作。
-   * 核心组件不依赖业务，由使用方注入（如 useAccess().hasAccessByCodes）。
-   */
-  hasPermission?: (auth?: TableActionAuth) => boolean;
+  hasPermission?: (auth?: TableActionAuth) => boolean; // 权限判断函数，返回 false 则隐藏对应 auth 的操作。 核心组件不依赖业务，由使用方注入（如 useAccess().hasAccessByCodes）。
   /** “更多”按钮文案（提供时显示在图标右侧） */
   moreText?: string;
 }

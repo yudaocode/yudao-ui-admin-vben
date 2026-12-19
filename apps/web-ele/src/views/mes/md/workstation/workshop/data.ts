@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdWorkshopApi } from '#/api/mes/md/workstation/workshop';
+import type { MesMdWorkshopRespVO } from '#/api/mes/md/workstation/workshop';
 
 import { h } from 'vue';
 
@@ -9,18 +9,18 @@ import {
   DICT_TYPE,
   MesAutoCodeRuleCode,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { getSimpleUserList } from '#/api/system/user';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
 
-/** 新增/修改车间的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(
   formType: FormType,
   formApi?: VbenFormApi,
@@ -103,7 +103,7 @@ export function useFormSchema(
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -147,7 +147,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
       },
     },
@@ -155,7 +155,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesMdWorkshopApi.Workshop>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesMdWorkshopRespVO>['columns'] {
   return [
     {
       field: 'code',

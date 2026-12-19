@@ -1,6 +1,7 @@
+<!-- 考勤组列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceGroupApi } from '#/api/hrm/attendance/group';
+import type { HrmAttendanceGroupRespVO } from '#/api/hrm/attendance/group';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -12,7 +13,7 @@ import {
   getAttendanceGroupPage,
 } from '#/api/hrm/attendance/group';
 import { $t } from '#/locales';
-import { formatHrmAttendanceWeeks } from '#/views/hrm/utils/format';
+import { formatHrmAttendanceWeeks } from '#/views/hrm/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
@@ -24,19 +25,18 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-function handleCreate() {
-  formModalApi.setData({ type: 'create' }).open();
+/** 新增或编辑考勤组 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-function handleEdit(row: HrmAttendanceGroupApi.AttendanceGroup) {
-  formModalApi.setData({ type: 'update', id: row.id }).open();
-}
-
-async function handleDelete(row: HrmAttendanceGroupApi.AttendanceGroup) {
+/** 删除考勤组 */
+async function handleDelete(row: HrmAttendanceGroupRespVO) {
   await confirm(`确认删除考勤组"${row.name}"吗？`);
   await deleteAttendanceGroup(row.id!);
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
@@ -60,7 +60,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmAttendanceGroupApi.AttendanceGroup>,
+  } as VxeTableGridOptions<HrmAttendanceGroupRespVO>,
 });
 </script>
 
@@ -82,7 +82,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:attendance:group:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -94,7 +94,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
               shift.endTime
             }}
           </ElTag>
-          <span v-if="!row.shifts?.length">-</span>
         </ElSpace>
       </template>
       <template #scope="{ row }">
@@ -115,7 +114,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('common.edit'),
               link: true,
               auth: ['hrm:attendance:group:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

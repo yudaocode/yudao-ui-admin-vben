@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceClockApi } from '#/api/hrm/attendance/clock';
-import type { HrmAttendanceStatisticsApi } from '#/api/hrm/attendance/statistics';
+import type { HrmAttendanceClockRespVO } from '#/api/hrm/attendance/clock';
+import type { HrmAttendanceDailyDetailRespVO } from '#/api/hrm/attendance/statistics';
 
 import { nextTick, ref } from 'vue';
 
@@ -17,7 +17,7 @@ import { useDailyDetailGridColumns } from '../data';
 
 defineOptions({ name: 'HrmAttendanceClockDailyDetail' });
 
-const detailData = ref<HrmAttendanceStatisticsApi.DailyDetail>();
+const detailData = ref<HrmAttendanceDailyDetailRespVO>();
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -27,7 +27,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmAttendanceClockApi.AttendanceClock>,
+  } as VxeTableGridOptions<HrmAttendanceClockRespVO>,
 });
 
 const [Modal, modalApi] = useVbenModal({
@@ -73,10 +73,10 @@ const [Modal, modalApi] = useVbenModal({
       size="small"
     >
       <DescriptionsItem label="班次">
-        {{ detailData.shiftName || '-' }}
+        {{ detailData.shiftName }}
       </DescriptionsItem>
       <DescriptionsItem label="考勤结果">
-        {{ detailData.attendanceResult || '-' }}
+        {{ detailData.attendanceResult }}
       </DescriptionsItem>
       <DescriptionsItem label="应打卡次数">
         {{ detailData.requiredClockCount || 0 }}

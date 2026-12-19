@@ -1,6 +1,7 @@
+<!-- 产品分类列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IotProductCategoryApi } from '#/api/iot/product/category';
+import type { IotProductCategoryRespVO } from '#/api/iot/product/category';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -21,29 +22,26 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建分类 */
-function handleCreate() {
-  formModalApi.setData(null).open();
+/** 新增或编辑产品分类 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-/** 编辑分类 */
-function handleEdit(row: IotProductCategoryApi.ProductCategory) {
-  formModalApi.setData(row).open();
-}
-
-/** 删除分类 */
-async function handleDelete(row: IotProductCategoryApi.ProductCategory) {
+/** 删除产品分类 */
+async function handleDelete(row: IotProductCategoryRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
+    // 发起删除
     await deleteProductCategory(row.id!);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -60,13 +58,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getProductCategoryPage({
+        query: async ({ page }, formValues) =>
+          getProductCategoryPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -77,7 +74,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<IotProductCategoryApi.ProductCategory>,
+  } as VxeTableGridOptions<IotProductCategoryRespVO>,
 });
 </script>
 
@@ -93,7 +90,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['iot:product-category:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -107,7 +104,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['iot:product-category:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

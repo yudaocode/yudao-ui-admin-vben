@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import type { InputProps } from 'element-plus';
-
-import type { FileUploadProps } from './typing';
+import type { InputUploadProps } from './types';
 
 import { computed } from 'vue';
 
@@ -10,14 +8,7 @@ import { ElInput } from 'element-plus';
 
 import FileUpload from './file-upload.vue';
 
-const props = defineProps<{
-  defaultValue?: number | string;
-  fileUploadProps?: FileUploadProps;
-  inputProps?: InputProps;
-  inputType?: 'input' | 'textarea';
-  modelValue?: number | string;
-  textareaProps?: InputProps;
-}>();
+const props = defineProps<InputUploadProps>();
 
 const emits = defineEmits<{
   (
@@ -39,29 +30,21 @@ function handleReturnText(text: string) {
   emits('update:modelValue', modelValue.value);
 }
 
-/** 计算输入框属性 */
-const inputProps = computed(() => {
-  return {
-    ...props.inputProps,
-    modelValue: modelValue.value,
-  };
-});
+const inputProps = computed(() => ({
+  ...props.inputProps,
+  modelValue: modelValue.value,
+})); // 计算输入框属性
 
-/** 计算文本域属性 */
-const textareaProps = computed(() => {
-  return {
-    ...props.textareaProps,
-    modelValue: modelValue.value,
-  };
-});
+const textareaProps = computed(() => ({
+  ...props.textareaProps,
+  modelValue: modelValue.value,
+})); // 计算文本域属性
 
-/** 计算文件上传属性 */
-const fileUploadProps = computed(() => {
-  return {
-    ...props.fileUploadProps,
-    returnText: true,
-  };
-});
+const fileUploadProps = computed(() => ({
+  maxSize: 2,
+  ...props.fileUploadProps,
+  returnText: true,
+})); // 计算文件上传属性：读取本地文件默认不超过 2MB，传入的 maxSize 可覆盖
 </script>
 
 <template>

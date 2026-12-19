@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { formatDateTime } from '@vben/utils';
@@ -8,8 +8,9 @@ import { formatDateTime } from '@vben/utils';
 import { getSimpleProductList } from '#/api/iot/product/product';
 import { getRangePickerDefaultProps } from '#/utils';
 
-/** 关联数据 */
-let productList: IotProductApi.Product[] = [];
+let productList: IotProductRespVO[] = []; // 关联数据
+
+/** 加载列表关联的产品 */
 export async function loadProductList() {
   productList = await getSimpleProductList();
 }
@@ -17,9 +18,9 @@ export async function loadProductList() {
 /** 根据产品 ID 取产品名称 */
 export function getProductName(productId?: number): string {
   if (!productId) {
-    return '-';
+    return '';
   }
-  return productList.find((product) => product.id === productId)?.name || '-';
+  return productList.find((product) => product.id === productId)?.name || '';
 }
 
 /** 固件详情的描述字段 */
@@ -29,13 +30,12 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'productName',
       label: '所属产品',
-      render: (val) => val || '-',
     },
     { field: 'version', label: '固件版本' },
     {
       field: 'createTime',
       label: '创建时间',
-      render: (val) => (val ? formatDateTime(val) : '-'),
+      render: (val) => formatDateTime(val),
     },
     { field: 'description', label: '固件描述', span: 2 },
   ];
@@ -108,10 +108,8 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '固件文件',
       component: 'FileUpload',
       componentProps: {
-        maxNumber: 1,
         accept: ['bin', 'zip', 'pdf'],
         maxSize: 50,
-        helpText: '支持上传 .bin、.zip、.pdf 格式的固件文件，最大 50MB',
       },
       dependencies: {
         triggerFields: ['id'],

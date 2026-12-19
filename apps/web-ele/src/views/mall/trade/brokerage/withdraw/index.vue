@@ -1,6 +1,7 @@
+<!-- 佣金提现列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallBrokerageWithdrawApi } from '#/api/mall/trade/brokerage/withdraw';
+import type { BrokerageWithdrawRespVO } from '#/api/mall/trade/brokerage/withdraw';
 
 import { confirm, Page, prompt } from '@vben/common-ui';
 import {
@@ -23,16 +24,15 @@ import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
-/** 分销佣金提现 */
 defineOptions({ name: 'BrokerageWithdraw' });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
 /** 审核通过 */
-async function handleApprove(row: MallBrokerageWithdrawApi.BrokerageWithdraw) {
+async function handleApprove(row: BrokerageWithdrawRespVO) {
   await confirm('确定要审核通过吗？');
   const loadingInstance = ElLoading.service({
     text: '审核通过中...',
@@ -47,7 +47,7 @@ async function handleApprove(row: MallBrokerageWithdrawApi.BrokerageWithdraw) {
 }
 
 /** 审核驳回 */
-async function handleReject(row: MallBrokerageWithdrawApi.BrokerageWithdraw) {
+async function handleReject(row: BrokerageWithdrawRespVO) {
   let val: string | undefined;
   try {
     val = await prompt<string>({
@@ -60,7 +60,9 @@ async function handleReject(row: MallBrokerageWithdrawApi.BrokerageWithdraw) {
   } catch {
     return;
   }
-  if (!val) return;
+  if (!val) {
+    return;
+  }
   const loadingInstance = ElLoading.service({ text: '审核驳回中...' });
   try {
     await rejectBrokerageWithdraw({ id: row.id!, auditReason: val });
@@ -72,9 +74,7 @@ async function handleReject(row: MallBrokerageWithdrawApi.BrokerageWithdraw) {
 }
 
 /** 重新转账 */
-async function handleRetryTransfer(
-  row: MallBrokerageWithdrawApi.BrokerageWithdraw,
-) {
+async function handleRetryTransfer(row: BrokerageWithdrawRespVO) {
   await confirm('确定要重新转账吗？');
   const loadingInstance = ElLoading.service({
     text: '重新转账中...',
@@ -101,13 +101,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getBrokerageWithdrawPage({
+        query: async ({ page }, formValues) =>
+          getBrokerageWithdrawPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -118,7 +117,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallBrokerageWithdrawApi.BrokerageWithdraw>,
+  } as VxeTableGridOptions<BrokerageWithdrawRespVO>,
 });
 </script>
 

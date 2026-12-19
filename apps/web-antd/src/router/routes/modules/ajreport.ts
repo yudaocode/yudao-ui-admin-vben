@@ -2,7 +2,7 @@ import type { RouteRecordRaw } from 'vue-router';
 
 /**
  * AJ 报表、大屏的查看器、设计器：从列表的「预览」「设计」在新窗口打开，整屏、不带后台布局，需要登录。
- * 路径、路由名与 Vue3 管理后台一致（见 @vben/plugins/ajreport 的 getReportPagePath、getReportPageRouteName）；
+ * 路径、路由名见 @vben/plugins/ajreport 的 getReportPagePath、getReportPageRouteName；
  * 页面内按报表、大屏权限（查询或设计）判断能否查看。各页面体积大，按路由懒加载；
  * 列表只为已注册的路由显示对应按钮，未迁移的页面不注册、不出现入口。
  */

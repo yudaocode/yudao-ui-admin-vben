@@ -1,9 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpAccountApi } from '#/api/erp/finance/account';
+import type { ErpAccountRespVO } from '#/api/erp/finance/account';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 
@@ -32,11 +32,10 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
-
     {
       fieldName: 'sort',
       label: '排序',
@@ -49,24 +48,6 @@ export function useFormSchema(): VbenFormSchema[] {
       },
       rules: 'required',
       defaultValue: 0,
-    },
-    {
-      fieldName: 'defaultStatus',
-      label: '是否默认',
-      component: 'RadioGroup',
-      componentProps: {
-        options: [
-          {
-            label: '是',
-            value: true,
-          },
-          {
-            label: '否',
-            value: false,
-          },
-        ],
-      },
-      rules: z.boolean().default(false).optional(),
     },
     {
       fieldName: 'no',
@@ -125,7 +106,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onDefaultStatusChange?: (
     newStatus: boolean,
-    row: ErpAccountApi.Account,
+    row: ErpAccountRespVO,
   ) => PromiseLike<boolean | undefined>,
 ): VxeTableGridOptions['columns'] {
   return [

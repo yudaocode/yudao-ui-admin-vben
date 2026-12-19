@@ -1,6 +1,7 @@
+<!-- 我的员工档案页 -->
 <script lang="ts" setup>
-import type { HrmEmployeeConfigApi } from '#/api/hrm/employee/config';
-import type { HrmPortalEmployeeApi } from '#/api/hrm/portal/employee';
+import type { HrmEmployeeFieldConfigRespVO } from '#/api/hrm/employee/config';
+import type { HrmPortalEmployeeRespVO } from '#/api/hrm/portal/employee';
 
 import { nextTick, onActivated, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -12,7 +13,7 @@ import { ElButton, ElCard, ElTabPane, ElTabs } from 'element-plus';
 
 import { getEmployee } from '#/api/hrm/portal/employee';
 import { getEmployeeFieldConfigList } from '#/api/hrm/portal/employee/field-config';
-import { checkHrmPortalAccess } from '#/views/hrm/utils/employee';
+import { checkHrmPortalAccess } from '#/views/hrm/utils';
 
 import EmployeeBaseInfo from './modules/employee-base-info.vue';
 import EmployeeForm from './modules/employee-form.vue';
@@ -25,10 +26,8 @@ const accessible = ref(false);
 const initialized = ref(false);
 const loading = ref(false);
 const activeTab = ref('base');
-const employee = ref<HrmPortalEmployeeApi.PortalEmployee>(
-  {} as HrmPortalEmployeeApi.PortalEmployee,
-);
-const fieldConfigList = ref<HrmEmployeeConfigApi.FieldConfig[]>([]);
+const employee = ref<HrmPortalEmployeeRespVO>({} as HrmPortalEmployeeRespVO);
+const fieldConfigList = ref<HrmEmployeeFieldConfigRespVO[]>([]);
 const baseInfoRef = ref<InstanceType<typeof EmployeeBaseInfo>>();
 const postInfoRef = ref<InstanceType<typeof EmployeePostInfo>>();
 const [EmployeeFormModal, employeeFormModalApi] = useVbenModal({

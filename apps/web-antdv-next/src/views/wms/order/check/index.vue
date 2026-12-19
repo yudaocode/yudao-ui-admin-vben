@@ -1,7 +1,8 @@
+<!-- 盘库单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsCheckOrderApi } from '#/api/wms/order/check';
-import type { WmsCheckOrderDetailApi } from '#/api/wms/order/check/detail';
+import type { WmsCheckOrderRespVO } from '#/api/wms/order/check';
+import type { WmsCheckOrderDetailRespVO } from '#/api/wms/order/check/detail';
 
 import { reactive, ref } from 'vue';
 
@@ -11,11 +12,7 @@ import {
   OrderStatusEnum,
   OrderUpdateStatusList,
 } from '@vben/constants';
-import {
-  downloadFileFromBlobPart,
-  formatDateTime,
-  isUndefined,
-} from '@vben/utils';
+import { download, formatDateTime, formatYuan, isUndefined } from '@vben/utils';
 
 import { message } from 'antdv-next';
 
@@ -29,15 +26,11 @@ import {
 import {
   deleteCheckOrder,
   exportCheckOrder,
-  getCheckOrderDetailListByOrderId,
   getCheckOrderPage,
 } from '#/api/wms/order/check';
+import { getCheckOrderDetailListByOrderId } from '#/api/wms/order/check/detail';
 import { $t } from '#/locales';
-import {
-  formatPrice,
-  formatQuantity,
-  getLossClass,
-} from '#/views/wms/utils/format';
+import { formatQuantity, getLossClass } from '#/views/wms/utils';
 
 import {
   getDetailActualPrice,
@@ -54,9 +47,7 @@ import CheckOrderPrint from './modules/print.vue';
 defineOptions({ name: 'WmsCheckOrder' });
 
 const printRef = ref<InstanceType<typeof CheckOrderPrint>>();
-const detailMap = reactive<
-  Record<number, WmsCheckOrderDetailApi.CheckOrderDetail[]>
->({});
+const detailMap = reactive<Record<number, WmsCheckOrderDetailRespVO[]>>({});
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: CheckOrderForm,
@@ -75,37 +66,57 @@ function clearDetailMap() {
   }
 }
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   clearDetailMap();
   gridApi.query();
 }
 
-/** 创建盘库单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
-}
-
-/** 编辑盘库单 */
-function handleEdit(row: WmsCheckOrderApi.CheckOrder) {
-  formModalApi.setData({ id: row.id!, formType: 'update' }).open();
+/** 新增或编辑盘库单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看盘库单详情 */
-function handleDetail(row: WmsCheckOrderApi.CheckOrder) {
-  detailModalApi.setData({ id: row.id! }).open();
+function handleDetail(id: number) {
+  detailModalApi.setData({ id }).open();
+}
+
+/** 删除盘库单 */
+async function handleDelete(row: WmsCheckOrderRespVO) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.no]),
+    duration: 0,
+  });
+  try {
+    // 发起删除
+    await deleteCheckOrder(row.id);
+    message.success($t('ui.actionMessage.deleteSuccess', [row.no]));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 导出盘库单 */
+async function handleExport() {
+  const data = await exportCheckOrder(await gridApi.formApi.getValues());
+  download.excel(data, '盘库单.xls');
+}
+
+/** 打印盘库单 */
+function handlePrint(id: number) {
+  printRef.value?.print(id);
 }
 
 /** 获取已展开行的明细 */
-function getExpandedDetails(row: WmsCheckOrderApi.CheckOrder) {
-  return detailMap[row.id!] || [];
+function getExpandedDetails(row: WmsCheckOrderRespVO) {
+  return detailMap[row.id] || [];
 }
 
 /** 展开列表行时懒加载盘库明细 */
-async function handleExpandChange(
-  row: WmsCheckOrderApi.CheckOrder,
-  expanded: boolean,
-) {
+async function handleExpandChange(row: WmsCheckOrderRespVO, expanded: boolean) {
   if (!expanded) {
     return;
   }
@@ -152,27 +163,6 @@ function getCheckOrderDeleteTip(status?: number) {
   return '当前状态无法删除';
 }
 
-/** 删除盘库单 */
-async function handleDelete(row: WmsCheckOrderApi.CheckOrder) {
-  const hideLoading = message.loading({
-    content: $t('ui.actionMessage.deleting', [row.no]),
-    duration: 0,
-  });
-  try {
-    await deleteCheckOrder(row.id!);
-    message.success($t('ui.actionMessage.deleteSuccess', [row.no]));
-    handleRefresh();
-  } finally {
-    hideLoading();
-  }
-}
-
-/** 导出盘库单 */
-async function handleExport() {
-  const data = await exportCheckOrder(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '盘库单.xls', source: data });
-}
-
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     collapsed: true,
@@ -188,13 +178,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getCheckOrderPage({
+        query: async ({ page }, formValues) =>
+          getCheckOrderPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -205,14 +194,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<WmsCheckOrderApi.CheckOrder>,
+  } as VxeTableGridOptions<WmsCheckOrderRespVO>,
   gridEvents: {
     toggleRowExpand: ({
       expanded,
       row,
     }: {
       expanded: boolean;
-      row: WmsCheckOrderApi.CheckOrder;
+      row: WmsCheckOrderRespVO;
     }) => {
       handleExpandChange(row, expanded);
     },
@@ -228,10 +217,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/wms/order/check/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
-    <DetailModal />
-    <CheckOrderPrint ref="printRef" />
-
     <Grid table-title="盘库单列表">
       <template #expand_content="{ row }">
         <VxeTable
@@ -242,7 +227,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         >
           <VxeColumn title="商品信息" min-width="220">
             <template #default="{ row: detail }">
-              <div>{{ detail.itemName || '-' }}</div>
+              <div>{{ detail.itemName }}</div>
               <div v-if="detail.itemCode" class="text-xs text-gray-500">
                 商品编号：{{ detail.itemCode }}
               </div>
@@ -250,7 +235,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           </VxeColumn>
           <VxeColumn title="规格信息" min-width="220">
             <template #default="{ row: detail }">
-              <div>{{ detail.skuName || '-' }}</div>
+              <div>{{ detail.skuName }}</div>
               <div v-if="detail.skuCode" class="text-xs text-gray-500">
                 规格编号：{{ detail.skuCode }}
               </div>
@@ -268,12 +253,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
           </VxeColumn>
           <VxeColumn title="单价(元)" align="right" width="120">
             <template #default="{ row: detail }">
-              {{ formatPrice(detail.price) || '-' }}
+              {{ formatYuan(detail.price) }}
             </template>
           </VxeColumn>
           <VxeColumn title="实际金额(元)" align="right" width="140">
             <template #default="{ row: detail }">
-              {{ formatPrice(getDetailActualPrice(detail)) || '-' }}
+              {{ formatYuan(getDetailActualPrice(detail)) }}
             </template>
           </VxeColumn>
           <VxeColumn title="盈亏数量" align="right" width="120">
@@ -286,7 +271,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           <VxeColumn title="实际盈亏金额(元)" align="right" width="160">
             <template #default="{ row: detail }">
               <span :class="getLossClass(getDetailDifferencePrice(detail))">
-                {{ formatPrice(getDetailDifferencePrice(detail)) || '-' }}
+                {{ formatYuan(getDetailDifferencePrice(detail)) }}
               </span>
             </template>
           </VxeColumn>
@@ -300,7 +285,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['wms:check-order:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -315,7 +300,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <template #no="{ row }">
         <div>
           单号：
-          <a class="text-primary" @click="handleDetail(row)">{{ row.no }}</a>
+          <a class="text-primary" @click="handleDetail(row.id)">{{ row.no }}</a>
         </div>
       </template>
       <template #quantityAmount="{ row }">
@@ -327,27 +312,27 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </div>
         <div class="flex items-center justify-between">
           <span>总金额：</span>
-          <span>{{ formatPrice(row.totalPrice) }}</span>
+          <span>{{ formatYuan(row.totalPrice) }}</span>
         </div>
         <div class="flex items-center justify-between">
           <span>实际金额：</span>
-          <span>{{ formatPrice(row.actualPrice) }}</span>
+          <span>{{ formatYuan(row.actualPrice) }}</span>
         </div>
         <div class="flex items-center justify-between">
           <span>盈亏金额：</span>
           <span :class="getLossClass(getOrderDifferencePrice(row))">
-            {{ formatPrice(getOrderDifferencePrice(row)) }}
+            {{ formatYuan(getOrderDifferencePrice(row)) }}
           </span>
         </div>
       </template>
       <template #operateInfo="{ row }">
         <div>
-          创建：{{ formatDateTime(row.createTime) || '-' }} /
-          {{ row.creatorName || row.creator || '-' }}
+          创建：{{ formatDateTime(row.createTime) }} /
+          {{ row.creatorName || row.creator }}
         </div>
         <div>
-          更新：{{ formatDateTime(row.updateTime) || '-' }} /
-          {{ row.updaterName || row.updater || '-' }}
+          更新：{{ formatDateTime(row.updateTime) }} /
+          {{ row.updaterName || row.updater }}
         </div>
       </template>
       <template #actions="{ row }">
@@ -360,7 +345,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               disabled: !canUpdateCheckOrder(row.status),
               tooltip: getCheckOrderUpdateTip(row.status),
               auth: ['wms:check-order:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -379,11 +364,18 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '打印',
               type: 'link',
               auth: ['wms:check-order:query'],
-              onClick: () => printRef?.print(row.id!),
+              onClick: () => handlePrint(row.id),
             },
           ]"
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <!-- 详情弹窗 -->
+    <DetailModal />
+    <!-- 打印 -->
+    <CheckOrderPrint ref="printRef" />
   </Page>
 </template>

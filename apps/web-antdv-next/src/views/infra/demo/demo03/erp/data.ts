@@ -1,14 +1,19 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/erp';
+import type {
+  Demo03Course,
+  Demo03Grade,
+  Demo03StudentErpRespVO,
+  Demo03StudentErpSaveReqVO,
+} from '#/api/infra/demo/demo03/erp';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<Demo03StudentErpSaveReqVO>[] {
   return [
     {
       fieldName: 'id',
@@ -33,7 +38,7 @@ export function useFormSchema(): VbenFormSchema[] {
       rules: 'required',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -77,7 +82,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX),
         placeholder: '请选择性别',
       },
     },
@@ -103,7 +108,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<Demo03StudentApi.Demo03Student>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<Demo03StudentErpRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {
@@ -151,10 +156,8 @@ export function useGridColumns(): VxeTableGridOptions<Demo03StudentApi.Demo03Stu
   ];
 }
 
-// ==================== 子表（学生课程） ====================
-
 /** 新增/修改的表单 */
-export function useDemo03CourseFormSchema(): VbenFormSchema[] {
+export function useDemo03CourseFormSchema(): VbenFormSchema<Demo03Course>[] {
   return [
     {
       fieldName: 'id',
@@ -185,50 +188,8 @@ export function useDemo03CourseFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 列表的搜索表单 */
-export function useDemo03CourseGridFormSchema(): VbenFormSchema[] {
-  return [
-    {
-      fieldName: 'studentId',
-      label: '学生编号',
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-        placeholder: '请输入学生编号',
-      },
-    },
-    {
-      fieldName: 'name',
-      label: '名字',
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-        placeholder: '请输入名字',
-      },
-    },
-    {
-      fieldName: 'score',
-      label: '分数',
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-        placeholder: '请输入分数',
-      },
-    },
-    {
-      fieldName: 'createTime',
-      label: '创建时间',
-      component: 'RangePicker',
-      componentProps: {
-        ...getRangePickerDefaultProps(),
-        allowClear: true,
-      },
-    },
-  ];
-}
-
 /** 列表的字段 */
-export function useDemo03CourseGridColumns(): VxeTableGridOptions<Demo03StudentApi.Demo03Course>['columns'] {
+export function useDemo03CourseGridColumns(): VxeTableGridOptions<Demo03Course>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {
@@ -266,10 +227,8 @@ export function useDemo03CourseGridColumns(): VxeTableGridOptions<Demo03StudentA
   ];
 }
 
-// ==================== 子表（学生班级） ====================
-
 /** 新增/修改的表单 */
-export function useDemo03GradeFormSchema(): VbenFormSchema[] {
+export function useDemo03GradeFormSchema(): VbenFormSchema<Demo03Grade>[] {
   return [
     {
       fieldName: 'id',
@@ -300,50 +259,8 @@ export function useDemo03GradeFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 列表的搜索表单 */
-export function useDemo03GradeGridFormSchema(): VbenFormSchema[] {
-  return [
-    {
-      fieldName: 'studentId',
-      label: '学生编号',
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-        placeholder: '请输入学生编号',
-      },
-    },
-    {
-      fieldName: 'name',
-      label: '名字',
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-        placeholder: '请输入名字',
-      },
-    },
-    {
-      fieldName: 'teacher',
-      label: '班主任',
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-        placeholder: '请输入班主任',
-      },
-    },
-    {
-      fieldName: 'createTime',
-      label: '创建时间',
-      component: 'RangePicker',
-      componentProps: {
-        ...getRangePickerDefaultProps(),
-        allowClear: true,
-      },
-    },
-  ];
-}
-
 /** 列表的字段 */
-export function useDemo03GradeGridColumns(): VxeTableGridOptions<Demo03StudentApi.Demo03Grade>['columns'] {
+export function useDemo03GradeGridColumns(): VxeTableGridOptions<Demo03Grade>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {

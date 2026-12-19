@@ -1,11 +1,17 @@
 <script lang="ts" setup>
-import type { HrmPerformanceAssessmentApi } from '#/api/hrm/performance/assessment';
-import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/performance/assessment';
+import type {
+  HrmPerformanceAssessmentQuotaRespVO,
+  HrmPerformanceAssessmentRespVO,
+} from '#/api/hrm/performance/assessment';
 
 import { computed, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HrmPerformanceQuotaScoreType,
+  HrmPerformanceStageType,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { Alert, Button, Empty, message, Spin } from 'antdv-next';
@@ -15,14 +21,7 @@ import {
   getPerformanceAssessment,
 } from '#/api/hrm/portal/performance/assessment';
 import { DictTag } from '#/components/dict-tag';
-import {
-  HrmPerformanceQuotaScoreType,
-  HrmPerformanceStageType,
-} from '#/views/hrm/utils/constants';
-import {
-  isCompletionRateQuota,
-  isValidTargetValue,
-} from '#/views/hrm/utils/performance';
+import { isCompletionRateQuota, isValidTargetValue } from '#/views/hrm/utils';
 
 import PerformanceQuotaGrid from './performance-quota-grid.vue';
 
@@ -37,14 +36,13 @@ interface DimensionGroup {
   dimensionId?: number;
   key: string;
   name: string;
-  quotas: HrmPerformanceAssessmentApi.AssessmentQuota[];
+  quotas: HrmPerformanceAssessmentQuotaRespVO[];
   weight: number;
 }
 
 const loading = ref(false);
 const submitting = ref(false);
-const detail =
-  ref<HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment>({});
+const detail = ref<HrmPerformanceAssessmentRespVO>({});
 
 const dimensionGroups = computed<DimensionGroup[]>(() => {
   const groups = new Map<string, DimensionGroup>();
@@ -83,7 +81,9 @@ const dimensionGroups = computed<DimensionGroup[]>(() => {
 
 const [Drawer, drawerApi] = useVbenDrawer({
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const assessmentId = (drawerApi.getData() as { assessmentId?: number })
       ?.assessmentId;
     if (!assessmentId) {
@@ -128,7 +128,7 @@ function addQuota(group: DimensionGroup) {
 }
 
 /** 删除指标 */
-function removeQuota(quota: HrmPerformanceAssessmentApi.AssessmentQuota) {
+function removeQuota(quota: HrmPerformanceAssessmentQuotaRespVO) {
   const index = detail.value.quotas?.indexOf(quota) ?? -1;
   if (index >= 0) {
     detail.value.quotas?.splice(index, 1);
@@ -235,10 +235,10 @@ async function submitQuota() {
       <div class="mb-4 flex items-center justify-between gap-4">
         <div>
           <div class="text-xl font-semibold">
-            {{ detail.employeeName || '-' }}
+            {{ detail.employeeName }}
           </div>
           <div class="text-muted-foreground mt-1 text-sm">
-            {{ detail.name || '-' }}
+            {{ detail.name }}
           </div>
         </div>
         <DictTag

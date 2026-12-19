@@ -1,9 +1,10 @@
 <!-- 回款列表：用于【客户】【合同】详情中，展示它们关联的回款列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmReceivableApi } from '#/api/crm/receivable';
+import type { CrmReceivableRespVO } from '#/api/crm/receivable';
 
 import { useVbenModal } from '@vben/common-ui';
+import { CrmAuditStatusEnum } from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 
@@ -14,8 +15,8 @@ import {
 } from '#/api/crm/receivable';
 import { $t } from '#/locales';
 
-import Form from '../modules/form.vue';
 import { useDetailListColumns } from './data';
+import Form from './form.vue';
 
 const props = defineProps<{
   contractId?: number; // 合同编号
@@ -27,12 +28,12 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建回款 */
+/** 新增回款 */
 function handleCreate() {
   formModalApi
     .setData({
@@ -43,19 +44,21 @@ function handleCreate() {
 }
 
 /** 编辑回款 */
-function handleEdit(row: CrmReceivableApi.Receivable) {
+function handleEdit(row: CrmReceivableRespVO) {
   formModalApi.setData({ receivable: row }).open();
 }
 
 /** 删除回款 */
-async function handleDelete(row: CrmReceivableApi.Receivable) {
+async function handleDelete(row: CrmReceivableRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.no]),
     duration: 0,
   });
   try {
-    await deleteReceivable(row.id!);
+    // 发起删除
+    await deleteReceivable(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.no]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -90,7 +93,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmReceivableApi.Receivable>,
+  } as VxeTableGridOptions<CrmReceivableRespVO>,
 });
 </script>
 
@@ -120,7 +123,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['crm:receivable:update'],
               onClick: handleEdit.bind(null, row),
-              ifShow: row.auditStatus === 0,
+              ifShow: row.auditStatus === CrmAuditStatusEnum.DRAFT,
             },
             {
               label: $t('common.delete'),

@@ -1,29 +1,33 @@
+<!-- 凭证汇总表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsVoucherStatisticsApi } from '#/api/fms/voucher/statistics';
+import type {
+  FmsVoucherStatisticsReqVO,
+  FmsVoucherStatisticsRespVO,
+} from '#/api/fms/voucher/statistics';
 
 import { computed, onMounted, ref, toRaw, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, formatDate } from '@vben/utils';
+import { download, formatDate } from '@vben/utils';
 
 import { Button, message } from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getVoucherWordSimpleList } from '#/api/fms/config/voucher-word';
+import { getSimpleVoucherWordList } from '#/api/fms/config/voucher-word';
 import {
   exportVoucherStatistics,
   getVoucherStatisticsList,
 } from '#/api/fms/voucher/statistics';
-import FmsPrintPreview from '#/views/fms/components/print/fms-print-preview.vue';
+import { FmsPrintPreview } from '#/views/fms/components/print';
 import { useFmsStore } from '#/views/fms/store/fms';
 import {
+  buildFmsTablePrintHtml,
   buildPeriodFilename,
   formatPeriodLabel,
-} from '#/views/fms/utils/format';
-import { buildFmsTablePrintHtml } from '#/views/fms/utils/print';
+} from '#/views/fms/utils';
 
 import { buildFooterMethod, useGridColumns, useGridFormSchema } from './data';
 
@@ -31,13 +35,13 @@ defineOptions({ name: 'FmsVoucherStatistics' });
 
 const router = useRouter();
 const { hasAccessByCodes } = useAccess();
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
+const accountSetId = computed(() => fmsStore.getAccountSetId);
 
-const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
-const exportLoading = ref(false); // 导出的加载中
-const lastQuery = ref<FmsVoucherStatisticsApi.StatisticsReq>(); // 最近一次查询参数
+const currentMonth = formatDate(new Date(), 'YYYY-MM');
+const exportLoading = ref(false);
+const lastQuery = ref<FmsVoucherStatisticsReqVO>(); // 最近一次查询参数
 
 const [PrintModal, printModalApi] = useVbenModal({
   connectedComponent: FmsPrintPreview,
@@ -73,7 +77,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             lastQuery.value = undefined;
             return { list: [], total: 0 };
           }
-          const queryParams: FmsVoucherStatisticsApi.StatisticsReq = {
+          const queryParams: FmsVoucherStatisticsReqVO = {
             accountSetId: accountSetId.value,
             startMonth,
             endMonth,
@@ -99,7 +103,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<FmsVoucherStatisticsApi.Statistics>,
+  } as VxeTableGridOptions<FmsVoucherStatisticsRespVO>,
 });
 
 watch(accountSetId, () => init());
@@ -112,7 +116,7 @@ async function init() {
     return;
   }
   const [wordList, accountingMonth] = await Promise.all([
-    getVoucherWordSimpleList(accountSetId.value),
+    getSimpleVoucherWordList(accountSetId.value),
     fmsStore.loadCurrentMonth(),
   ]);
   updateVoucherWordOptions(wordList);
@@ -131,7 +135,7 @@ async function init() {
 
 /** 更新凭证字搜索项的选项 */
 function updateVoucherWordOptions(
-  options: Awaited<ReturnType<typeof getVoucherWordSimpleList>>,
+  options: Awaited<ReturnType<typeof getSimpleVoucherWordList>>,
 ) {
   gridApi.formApi.updateSchema([
     {
@@ -147,11 +151,11 @@ function updateVoucherWordOptions(
 
 /** 新增凭证 */
 function handleCreate() {
-  router.push('/fms/voucher/create');
+  router.push({ name: 'FmsVoucherCreate' });
 }
 
 /** 打开科目明细账 */
-function openDetail(row: FmsVoucherStatisticsApi.Statistics) {
+function openDetail(row: FmsVoucherStatisticsRespVO) {
   if (!hasAccessByCodes(['fms:ledger:detail:query']) || !lastQuery.value) {
     return;
   }
@@ -171,21 +175,25 @@ async function handleExport() {
     message.warning('请先查询凭证');
     return;
   }
-  if (exportLoading.value) return;
+  if (exportLoading.value) {
+    return;
+  }
   try {
     await confirm('是否确认导出数据项？');
-    exportLoading.value = true;
+  } catch {
+    return;
+  }
+  exportLoading.value = true;
+  try {
     const data = await exportVoucherStatistics(lastQuery.value);
-    downloadFileFromBlobPart({
-      fileName: buildPeriodFilename(
+    download.excel(
+      data,
+      buildPeriodFilename(
         '凭证汇总表',
         lastQuery.value.startMonth,
         lastQuery.value.endMonth,
       ),
-      source: data,
-    });
-  } catch {
-    //
+    );
   } finally {
     exportLoading.value = false;
   }
@@ -219,9 +227,7 @@ function handlePrint() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  init();
-});
+onMounted(init);
 </script>
 
 <template>

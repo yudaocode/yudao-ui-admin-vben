@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { InfraCodegenApi } from '#/api/infra/codegen';
+import type {
+  CodegenColumnRespVO,
+  CodegenTableRespVO,
+} from '#/api/infra/codegen';
 
 import { computed, ref, watch } from 'vue';
 
@@ -16,13 +19,12 @@ import {
 } from '../data';
 
 const props = defineProps<{
-  columns?: InfraCodegenApi.CodegenColumn[];
-  table?: InfraCodegenApi.CodegenTableSaveReqVO;
+  columns?: CodegenColumnRespVO[];
+  table?: CodegenTableRespVO;
 }>();
 
-const tables = ref<InfraCodegenApi.CodegenTable[]>([]);
+const tables = ref<CodegenTableRespVO[]>([]);
 
-/** 计算当前模板类型 */
 const currentTemplateType = ref<number>();
 const isTreeTable = computed(
   () => currentTemplateType.value === InfraCodegenTemplateTypeEnum.TREE,
@@ -31,7 +33,6 @@ const isSubTable = computed(
   () => currentTemplateType.value === InfraCodegenTemplateTypeEnum.SUB,
 );
 
-/** 基础表单实例 */
 const [BaseForm, baseFormApi] = useVbenForm({
   wrapperClass: 'grid grid-cols-1 md:grid-cols-2 gap-4', // 配置表单布局为两列
   layout: 'horizontal',
@@ -48,7 +49,6 @@ const [BaseForm, baseFormApi] = useVbenForm({
   },
 });
 
-/** 树表信息表单实例 */
 const [TreeForm, treeFormApi] = useVbenForm({
   wrapperClass: 'grid grid-cols-1 md:grid-cols-2 gap-4', // 配置表单布局为两列
   layout: 'horizontal',
@@ -56,7 +56,6 @@ const [TreeForm, treeFormApi] = useVbenForm({
   schema: [],
 });
 
-/** 主子表信息表单实例 */
 const [SubForm, subFormApi] = useVbenForm({
   wrapperClass: 'grid grid-cols-1 md:grid-cols-2 gap-4', // 配置表单布局为两列
   layout: 'horizontal',
@@ -132,7 +131,6 @@ function setAllFormValues(values: Record<string, any>): void {
   }
 }
 
-/** 监听表格数据变化 */
 watch(
   () => props.table,
   async (val) => {
@@ -157,7 +155,6 @@ watch(
   { immediate: true },
 );
 
-/** 暴露出表单校验方法和表单值获取方法 */
 defineExpose({
   validate: validateAllForms,
   getValues: getAllFormValues,

@@ -1,20 +1,18 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { DICT_TYPE, OA_WORK_REPORT_TYPE } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getRangePickerDefaultProps } from '#/utils';
-import { OA_WORK_REPORT_TYPE } from '#/views/oa/utils/constants';
 
-/** 汇报类型页签 */
 export const workReportTypeTabs = [
   { key: OA_WORK_REPORT_TYPE.DAILY, label: '工作日报' },
   { key: OA_WORK_REPORT_TYPE.WEEKLY, label: '工作周报' },
   { key: OA_WORK_REPORT_TYPE.MONTHLY, label: '工作月报' },
-];
+]; // 汇报类型页签
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -127,7 +125,6 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         maxNumber: 10,
         maxSize: 20,
-        multiple: true,
       },
       formItemClass: 'col-span-2',
     },
@@ -160,7 +157,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '汇报状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_WORK_REPORT_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_WORK_REPORT_STATUS),
         clearable: true,
         placeholder: '请选择汇报状态',
       },

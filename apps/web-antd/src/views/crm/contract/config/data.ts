@@ -13,7 +13,7 @@ export const schema: VbenFormSchema[] = [
         { label: '不提醒', value: false },
       ],
     },
-    defaultValue: true,
+    defaultValue: false,
   },
   {
     component: 'InputNumber',
@@ -41,4 +41,4 @@ export const schema: VbenFormSchema[] = [
       },
     },
   },
-];
+]; // 合同配置的表单

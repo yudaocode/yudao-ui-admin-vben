@@ -1,11 +1,18 @@
+<!-- 生产排产甘特图编辑页 -->
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import {
+  MesProTaskStatusEnum,
+  MesProWorkOrderStatusEnum,
+  MesProWorkOrderTypeEnum,
+} from '@vben/constants';
 
 import { ElBadge, ElButton, ElMessage } from 'element-plus';
 
-import { getGanttTaskList, updateTask } from '#/api/mes/pro/task';
+import { getGanttTaskList, getTask, updateTask } from '#/api/mes/pro/task';
+import { getWorkOrder } from '#/api/mes/pro/work-order';
 
 import { GanttChart } from '../components';
 
@@ -16,9 +23,12 @@ const pendingChanges = ref(new Map<number, any>()); // 待保存的修改 Map<ta
 const pendingCount = computed(() => pendingChanges.value.size); // 待保存数量
 const ganttHeight = computed(() => window.innerHeight - 220); // 甘特图高度
 
-/** 加载甘特图数据 */
+/** 加载甘特图数据：只编辑已确认的自制工单 */
 async function loadGanttData() {
-  taskList.value = await getGanttTaskList({});
+  taskList.value = await getGanttTaskList({
+    status: MesProWorkOrderStatusEnum.CONFIRMED,
+    type: MesProWorkOrderTypeEnum.SELF,
+  });
 }
 
 /** 任务编辑回调：缓存待保存的修改 */
@@ -34,8 +44,35 @@ async function handleSave() {
   submitting.value = true;
   try {
     const changes = [...pendingChanges.value.values()];
+
+    // 保存前重新拉取任务和所属工单，避免编辑期间任务已结束或工单不再可排产
+    const checkedChanges = await Promise.all(
+      changes.map(async (change) => {
+        const task = await getTask(change.id);
+        const workOrder = task?.workOrderId
+          ? await getWorkOrder(task.workOrderId)
+          : undefined;
+        return { change, task, workOrder };
+      }),
+    );
+    const updates = checkedChanges.filter(
+      ({ task, workOrder }) =>
+        task?.id &&
+        task.status !== MesProTaskStatusEnum.FINISHED &&
+        task.status !== MesProTaskStatusEnum.CANCELED &&
+        workOrder?.status === MesProWorkOrderStatusEnum.CONFIRMED &&
+        workOrder.type === MesProWorkOrderTypeEnum.SELF,
+    );
+    if (updates.length === 0) {
+      ElMessage.warning('任务已结束或所属工单不可排产，不能调整');
+      pendingChanges.value = new Map();
+      await loadGanttData();
+      return;
+    }
+
+    // 只提交仍可排产的任务
     await Promise.all(
-      changes.map((change) =>
+      updates.map(({ change }) =>
         updateTask({
           duration: change.duration,
           endTime: change.endTime,
@@ -44,7 +81,12 @@ async function handleSave() {
         }),
       ),
     );
-    ElMessage.success(`已保存 ${changes.length} 条修改`);
+    const skippedCount = changes.length - updates.length;
+    ElMessage.success(
+      skippedCount
+        ? `已保存 ${updates.length} 条，跳过 ${skippedCount} 条不可排产任务`
+        : `已保存 ${updates.length} 条修改`,
+    );
     pendingChanges.value = new Map();
     await loadGanttData();
   } finally {
@@ -58,6 +100,7 @@ async function handleRefresh() {
   await loadGanttData();
 }
 
+/** 初始化 */
 onMounted(loadGanttData);
 </script>
 

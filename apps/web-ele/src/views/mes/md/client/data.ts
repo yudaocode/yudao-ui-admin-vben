@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdClientApi } from '#/api/mes/md/client';
+import type { MesMdClientRespVO } from '#/api/mes/md/client';
 
 import { h } from 'vue';
 
@@ -9,17 +9,17 @@ import {
   DICT_TYPE,
   MesAutoCodeRuleCode,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
 
-/** 新增/修改客户的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(
   formType: FormType,
   formApi?: VbenFormApi,
@@ -90,7 +90,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_CLIENT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_CLIENT_TYPE),
         placeholder: '请选择客户类型',
       },
       rules: 'selectRequired',
@@ -211,7 +211,7 @@ export function useFormSchema(
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -224,31 +224,6 @@ export function useFormSchema(
         placeholder: '请输入备注',
         rows: 3,
       },
-    },
-  ];
-}
-
-/** 导入客户的表单 */
-export function useImportFormSchema(): VbenFormSchema[] {
-  return [
-    {
-      fieldName: 'file',
-      label: '客户数据',
-      component: 'Upload',
-      rules: 'required',
-      help: '仅允许导入 xls、xlsx 格式文件',
-    },
-    {
-      fieldName: 'updateSupport',
-      label: '是否覆盖',
-      component: 'Switch',
-      componentProps: {
-        activeText: '是',
-        inactiveText: '否',
-        inlinePrompt: true,
-      },
-      rules: z.boolean().default(false),
-      help: '是否更新已经存在的客户数据',
     },
   ];
 }
@@ -298,7 +273,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_CLIENT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_CLIENT_TYPE),
         placeholder: '请选择客户类型',
       },
     },
@@ -308,7 +283,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
       },
     },
@@ -316,7 +291,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesMdClientApi.Client>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesMdClientRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -427,7 +402,7 @@ export function useClientSelectGridFormSchema(): VbenFormSchema[] {
 /** 客户选择弹窗的字段 */
 export function useClientSelectGridColumns(
   multiple = true,
-): VxeTableGridOptions<MesMdClientApi.Client>['columns'] {
+): VxeTableGridOptions<MesMdClientRespVO>['columns'] {
   return [
     { type: multiple ? 'checkbox' : 'radio', width: 50 },
     {

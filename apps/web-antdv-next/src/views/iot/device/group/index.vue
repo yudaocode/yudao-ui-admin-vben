@@ -1,6 +1,7 @@
+<!-- 设备分组列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IotDeviceGroupApi } from '#/api/iot/device/group';
+import type { IotDeviceGroupRespVO } from '#/api/iot/device/group';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -18,23 +19,18 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建设备分组 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑设备分组 */
-function handleEdit(row: IotDeviceGroupApi.DeviceGroup) {
-  formModalApi.setData(row).open();
+/** 新增或编辑设备分组 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除设备分组 */
-async function handleDelete(row: IotDeviceGroupApi.DeviceGroup) {
+async function handleDelete(row: IotDeviceGroupRespVO) {
   if (row.deviceCount && row.deviceCount > 0) {
     message.warning(
       `分组「${row.name}」下存在 ${row.deviceCount} 台设备，无法删除`,
@@ -46,8 +42,10 @@ async function handleDelete(row: IotDeviceGroupApi.DeviceGroup) {
     duration: 0,
   });
   try {
+    // 发起删除
     await deleteDeviceGroup(row.id!);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -64,13 +62,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getDeviceGroupPage({
+        query: async ({ page }, formValues) =>
+          getDeviceGroupPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -81,7 +78,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<IotDeviceGroupApi.DeviceGroup>,
+  } as VxeTableGridOptions<IotDeviceGroupRespVO>,
 });
 </script>
 
@@ -97,7 +94,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['iot:device-group:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -110,7 +107,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['iot:device-group:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

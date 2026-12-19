@@ -2,7 +2,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
 
-/** 产品详情列表的列定义 */
+/** 产品明细列表的字段 */
 export function useDetailListColumns(
   showBusinessPrice: boolean,
 ): VxeTableGridOptions['columns'] {
@@ -26,34 +26,34 @@ export function useDetailListColumns(
     {
       field: 'productPrice',
       title: '产品价格（元）',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'businessPrice',
       title: '商机价格（元）',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       visible: showBusinessPrice,
     },
     {
       field: 'contractPrice',
       title: '合同价格（元）',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       visible: !showBusinessPrice,
     },
     {
       field: 'count',
       title: '数量',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
     },
     {
       field: 'totalPrice',
       title: '合计金额（元）',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
   ];
 }
 
-/** 产品编辑表格的列定义 */
+/** 产品明细编辑表格的字段 */
 export function useProductEditTableColumns(): VxeTableGridOptions['columns'] {
   return [
     { type: 'seq', title: '序号', minWidth: 50 },
@@ -81,7 +81,7 @@ export function useProductEditTableColumns(): VxeTableGridOptions['columns'] {
       field: 'productPrice',
       title: '价格（元）',
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'sellingPrice',
@@ -99,7 +99,7 @@ export function useProductEditTableColumns(): VxeTableGridOptions['columns'] {
       field: 'totalPrice',
       title: '合计',
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '操作',

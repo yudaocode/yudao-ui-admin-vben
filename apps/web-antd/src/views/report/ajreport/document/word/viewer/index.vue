@@ -1,7 +1,8 @@
+<!-- Word 报表查看器，也供匿名分享页复用 -->
 <script lang="ts" setup>
 import type { PropType } from 'vue';
 
-import type { ReportAjDocumentApi } from '#/api/report/ajreport/document';
+import type { AjDocumentDesignRespVO } from '#/api/report/ajreport/document';
 
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import { useRoute } from 'vue-router';
@@ -22,7 +23,7 @@ import {
   parseDocSnapshot,
   AjUniverDoc as UniverDoc,
 } from '@vben/plugins/ajreport/runtime';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import {
   Button,
@@ -68,8 +69,7 @@ const props = defineProps({
   },
 });
 
-/** 导出的处理方式 */
-const IO_MODE = { SERVER: 'server', BROWSER: 'browser' } as const;
+const IO_MODE = { SERVER: 'server', BROWSER: 'browser' } as const; // 导出的处理方式
 
 /** 查询表单的一组：数据集编码及其参数 */
 interface ParamGroup {
@@ -102,8 +102,7 @@ const rendered = shallowRef<null | {
 let setParamObject: SetParam = {};
 // 点击“查询”时提交的查询参数（JSON 字符串），首次预览为空，由后端按保存的默认值取数
 let setParamText = '';
-// 打印用的隐藏 iframe 及其 PDF 地址：下次打印或离开页面时移除、释放
-let printFrame: HTMLIFrameElement | null = null;
+let printFrame: HTMLIFrameElement | null = null; // 打印用的隐藏 iframe 及其 PDF 地址：下次打印或离开页面时移除、释放
 let printUrl = '';
 // 页面已离开：之后返回的请求不再渲染、提示、换令牌，打印不再创建 iframe 与 PDF 地址
 let unmounted = false;
@@ -115,7 +114,7 @@ const currentReportCode = computed(
 const canExport = computed(
   () => !!props.shareToken || !!currentReportCode.value,
 );
-// 后台查看：查询或设计权限任一即可（与后端 get-design、preview 的权限一致）
+// 后台查看：查询或设计权限任一即可
 const hasViewPermission = computed(
   () =>
     !!props.shareToken ||
@@ -124,10 +123,8 @@ const hasViewPermission = computed(
       AJ_PERMISSION.DOCUMENT.design,
     ]),
 );
-// 浏览器处理：后台与匿名分享相同，以资源包声明的能力为准
-const browserExportEnabled = computed(() => docxExportCapable.value);
-// 导出、打印：查询中、或屏幕上没有成功的预览时不可用
-const outputReady = computed(() => !loading.value && !!rendered.value);
+const browserExportEnabled = computed(() => docxExportCapable.value); // 浏览器处理：后台与匿名分享相同，以资源包声明的能力为准
+const outputReady = computed(() => !loading.value && !!rendered.value); // 导出、打印：查询中、或屏幕上没有成功的预览时不可用
 
 /**
  * 管理端接口的错误已由全局拦截器提示；匿名接口与本地错误需要页面自己提示。
@@ -274,14 +271,14 @@ function buildUrlSetParam(declared: SetParam) {
  * @return 是否预览成功
  */
 async function preview() {
-  let data: null | ReportAjDocumentApi.DocumentDesign;
+  let data: AjDocumentDesignRespVO | null;
   try {
     data = props.shareToken
       ? ((await withShareToken((token) =>
           shareAccessApi.previewShareDocument(token, {
             setParam: setParamText,
           }),
-        )) as null | ReportAjDocumentApi.DocumentDesign)
+        )) as AjDocumentDesignRespVO | null)
       : await previewDocument({
           reportCode: currentReportCode.value,
           setParam: setParamText,
@@ -348,7 +345,7 @@ async function loadTemplate(mergeUrl: boolean) {
   if (props.shareToken) {
     return false;
   }
-  let detail: null | ReportAjDocumentApi.DocumentDesign;
+  let detail: AjDocumentDesignRespVO | null;
   try {
     detail = await getDocumentDesign(currentReportCode.value);
   } catch {
@@ -439,10 +436,7 @@ async function handleExport(mode: string) {
             ...data,
           });
     }
-    downloadFileFromBlobPart({
-      fileName: exportFileName('.docx'),
-      source: new Blob([blob], { type: DOCX_MIME_TYPE }),
-    });
+    download.file(blob, exportFileName('.docx'), DOCX_MIME_TYPE);
   } catch (error: any) {
     if (shouldNotify(error)) {
       const tip = mode === IO_MODE.BROWSER ? '；可以改用服务端处理再试' : '';
@@ -495,7 +489,10 @@ async function handlePrint() {
         frame.contentWindow!.focus();
         frame.contentWindow!.print();
       } catch {
-        window.open(printUrl, '_blank');
+        // 未传 noopener，返回 null 即新窗口被浏览器拦截
+        if (!window.open(printUrl, '_blank')) {
+          message.warning('浏览器阻止了新窗口，请允许弹出窗口后重试');
+        }
       }
     });
     frame.src = printUrl;
@@ -510,10 +507,12 @@ async function handlePrint() {
   }
 }
 
+/** 按选中的格式导出 */
 function handleExportMenu({ key }: { key: number | string }) {
   void handleExport(String(key));
 }
 
+/** 初始化 */
 onMounted(() => {
   if (!hasViewPermission.value) {
     return;
@@ -527,6 +526,7 @@ onMounted(() => {
   void loadInitial();
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   unmounted = true;
   removePrintFrame();

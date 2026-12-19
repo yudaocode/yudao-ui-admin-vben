@@ -1,11 +1,12 @@
+<!-- 角色列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemRoleApi } from '#/api/system/role';
+import type { RoleRespVO } from '#/api/system/role';
 
 import { ref } from 'vue';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -38,37 +39,29 @@ const [AssignMenuFormModel, assignMenuFormApi] = useVbenModal({
   connectedComponent: AssignMenuForm,
   destroyOnClose: true,
 });
+const checkedIds = ref<number[]>([]);
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportRole(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '角色.xls', source: data });
-}
-
-/** 创建角色 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑角色 */
-function handleEdit(row: SystemRoleApi.Role) {
-  formModalApi.setData(row).open();
+/** 新增或编辑角色 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除角色 */
-async function handleDelete(row: SystemRoleApi.Role) {
+async function handleDelete(row: RoleRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
-    await deleteRole(row.id!);
+    // 发起删除
+    await deleteRole(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -83,31 +76,35 @@ async function handleDeleteBatch() {
     duration: 0,
   });
   try {
+    // 发起批量删除
     await deleteRoleList(checkedIds.value);
     checkedIds.value = [];
     message.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: SystemRoleApi.Role[];
-}) {
-  checkedIds.value = records.map((item) => item.id!);
+/** 记录勾选的角色编号 */
+function handleRowCheckboxChange({ records }: { records: RoleRespVO[] }) {
+  checkedIds.value = records.map((item) => item.id);
+}
+
+/** 导出角色 */
+async function handleExport() {
+  const data = await exportRole(await gridApi.formApi.getValues());
+  download.excel(data, '角色.xls');
 }
 
 /** 分配角色的数据权限 */
-function handleAssignDataPermission(row: SystemRoleApi.Role) {
+function handleAssignDataPermission(row: RoleRespVO) {
   assignDataPermissionFormApi.setData(row).open();
 }
 
 /** 分配角色的菜单权限 */
-function handleAssignMenu(row: SystemRoleApi.Role) {
+function handleAssignMenu(row: RoleRespVO) {
   assignMenuFormApi.setData(row).open();
 }
 
@@ -121,13 +118,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getRolePage({
+        query: async ({ page }, formValues) =>
+          getRolePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -138,7 +134,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemRoleApi.Role>,
+  } as VxeTableGridOptions<RoleRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,
@@ -156,9 +152,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <DocAlert title="数据权限" url="https://doc.iocoder.cn/data-permission" />
     </template>
 
-    <FormModal @success="handleRefresh" />
-    <AssignDataPermissionFormModel @success="handleRefresh" />
-    <AssignMenuFormModel @success="handleRefresh" />
     <Grid table-title="角色列表">
       <template #toolbar-tools>
         <TableAction
@@ -168,7 +161,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['system:role:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -197,7 +190,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['system:role:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -228,5 +221,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <!-- 数据权限弹窗 -->
+    <AssignDataPermissionFormModel @success="handleRefresh" />
+    <!-- 菜单权限弹窗 -->
+    <AssignMenuFormModel @success="handleRefresh" />
   </Page>
 </template>

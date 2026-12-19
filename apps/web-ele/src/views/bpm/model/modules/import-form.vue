@@ -17,7 +17,7 @@ import {
 
 import { importModel } from '#/api/bpm/model';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const file = ref<File>();
 const fileList = ref<UploadUserFile[]>([]);
@@ -42,12 +42,17 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   onOpenChange(isOpen) {
-    if (!isOpen) resetForm();
+    if (!isOpen) {
+      resetForm();
+    }
   },
 });
 
+/** 校验并解析流程模型 JSON 文件 */
 async function handleChange(uploadFile: UploadFile) {
-  if (!uploadFile.raw) return;
+  if (!uploadFile.raw) {
+    return;
+  }
   if (!uploadFile.name.toLowerCase().endsWith('.json')) {
     ElMessage.error('仅支持上传 JSON 格式的流程模型文件');
     resetFile();
@@ -64,11 +69,13 @@ async function handleChange(uploadFile: UploadFile) {
   }
 }
 
+/** 清空已选文件 */
 function resetFile() {
   file.value = undefined;
   fileList.value = [];
 }
 
+/** 重置导入表单 */
 function resetForm() {
   resetFile();
   formData.key = '';

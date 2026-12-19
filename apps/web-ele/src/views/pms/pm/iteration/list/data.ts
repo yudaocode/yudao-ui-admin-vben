@@ -1,11 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsIterationApi } from '#/api/pms/pm/iteration';
+import type { PmsIterationRespVO } from '#/api/pms/pm/iteration';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, PmsIterationStatus } from '@vben/constants';
 
 import { z } from '#/adapter/form';
-import { PmsIterationStatus } from '#/views/pms/pm/utils/constants';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -39,7 +38,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 /** 列表的字段 */
 export function useGridColumns(
   editable: boolean,
-): VxeTableGridOptions<PmsIterationApi.Iteration>['columns'] {
+): VxeTableGridOptions<PmsIterationRespVO>['columns'] {
   return [
     {
       field: 'id',

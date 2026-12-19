@@ -6,8 +6,8 @@ import type { NumberRangeValue } from '#/components/number-range-input';
 import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { formatDate, formatDateTime } from '@vben/utils';
+import { getIntDictOptions } from '@vben/hooks';
+import { formatDate, formatDateTime, formatYuan } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getSimpleUserList } from '#/api/system/user';
@@ -19,7 +19,6 @@ import {
 import { getRangePickerDefaultProps } from '#/utils';
 import { WmsWarehouseSelect } from '#/views/wms/md/warehouse/components';
 import {
-  formatPrice,
   formatQuantity,
   formatSumPrice,
   formatSumQuantity,
@@ -29,10 +28,7 @@ import {
   roundPrice,
   sumPrice,
   sumQuantity,
-} from '#/views/wms/utils/format';
-
-/** 表单类型 */
-export type FormType = 'create' | 'update';
+} from '#/views/wms/utils';
 
 /** 拆分数量/金额区间字段，适配后端 Min/Max 查询参数 */
 function splitNumberRange(minFieldName: string, maxFieldName: string) {
@@ -125,7 +121,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.WMS_ORDER_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.WMS_ORDER_STATUS),
         placeholder: '请选择单据状态',
       },
       fieldName: 'status',
@@ -213,7 +209,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 列表表格列 */
+/** 列表的字段 */
 export function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
@@ -278,17 +274,15 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'no',
       label: '盘库单号',
-      render: (val) => val || '-',
     },
     {
       field: 'warehouseName',
       label: '仓库',
-      render: (val) => val || '-',
     },
     {
       field: 'orderTime',
       label: '单据日期',
-      render: (val) => formatDate(val, 'YYYY-MM-DD') || '-',
+      render: (val) => formatDate(val, 'YYYY-MM-DD'),
     },
     {
       field: 'status',
@@ -305,17 +299,17 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       field: 'totalQuantity',
       label: '盈亏数量',
       render: (val) =>
-        h('span', { class: getLossClass(val) }, formatQuantity(val) || '-'),
+        h('span', { class: getLossClass(val) }, formatQuantity(val)),
     },
     {
       field: 'totalPrice',
       label: '总金额',
-      render: (val) => formatPrice(val) || '-',
+      render: (val) => formatYuan(val),
     },
     {
       field: 'actualPrice',
       label: '实际金额',
-      render: (val) => formatPrice(val) || '-',
+      render: (val) => formatYuan(val),
     },
     {
       field: 'differencePrice',
@@ -325,40 +319,39 @@ export function useDetailSchema(): DescriptionItemSchema[] {
         return h(
           'span',
           { class: getLossClass(differencePrice) },
-          formatPrice(differencePrice) || '-',
+          formatYuan(differencePrice),
         );
       },
     },
     {
       field: 'createTime',
       label: '创建时间',
-      render: (val) => formatDateTime(val) || '-',
+      render: (val) => formatDateTime(val),
     },
     {
       field: 'creatorName',
       label: '创建人',
-      render: (val, data) => val || data?.creator || '-',
+      render: (val, data) => val || data?.creator,
     },
     {
       field: 'updateTime',
       label: '更新时间',
-      render: (val) => formatDateTime(val) || '-',
+      render: (val) => formatDateTime(val),
     },
     {
       field: 'updaterName',
       label: '更新人',
-      render: (val, data) => val || data?.updater || '-',
+      render: (val, data) => val || data?.updater,
     },
     {
       field: 'remark',
       label: '备注',
-      render: (val) => val || '-',
       span: 2,
     },
   ];
 }
 
-/** 表单的配置项 */
+/** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -450,7 +443,7 @@ type CheckOrderDetailFooterColumn = Pick<
   'field'
 >;
 
-/** 明细表格的合计行 */
+/** 盘库明细表格的合计行 */
 export function getCheckDetailFooter({
   columns,
   data,
@@ -478,7 +471,7 @@ export function getCheckDetailFooter({
         );
       }
       if (column.field === 'differencePrice') {
-        return formatPrice(sumPrice(data, (detail) => detail.differencePrice));
+        return formatYuan(sumPrice(data, (detail) => detail.differencePrice));
       }
       return '';
     }),

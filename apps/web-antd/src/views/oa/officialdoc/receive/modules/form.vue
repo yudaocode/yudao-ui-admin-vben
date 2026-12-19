@@ -1,5 +1,6 @@
+<!-- 公文收文新增和编辑表单 -->
 <script lang="ts" setup>
-import type { OaOfficialDocReceiveApi } from '#/api/oa/officialdoc/receive';
+import type { OaOfficialDocReceiveRespVO } from '#/api/oa/officialdoc/receive';
 
 import { computed, ref } from 'vue';
 
@@ -19,17 +20,14 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const userStore = useUserStore(); // 当前用户
 
-const formData = ref<OaOfficialDocReceiveApi.OfficialDocReceive>(); // 表单数据
-
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['公文收文'])
-    : $t('ui.actionTitle.create', ['公文收文']);
-});
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}公文收文`);
+const formData = ref<OaOfficialDocReceiveRespVO>(); // 表单数据
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -51,14 +49,14 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单，issueTimeText 仅用于展示关联发文日期，不参与提交
-    const { issueTimeText: _issueTimeText, ...values } =
-      await formApi.getValues();
-    const data = {
-      ...formData.value,
-      ...values,
-    } as OaOfficialDocReceiveApi.OfficialDocReceive;
     try {
+      // 提交表单，issueTimeText 仅用于展示关联发文日期，不参与提交
+      const { issueTimeText: _issueTimeText, ...values } =
+        await formApi.getValues();
+      const data = {
+        ...formData.value,
+        ...values,
+      } as OaOfficialDocReceiveRespVO;
       await (formData.value?.id
         ? updateOfficialDocReceive(data)
         : createOfficialDocReceive(data));
@@ -75,7 +73,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as null | { id?: number };
     if (!data?.id) {
       // 新增：填充业务默认值
@@ -99,6 +96,8 @@ const [Modal, modalApi] = useVbenModal({
           ? formatDate(formData.value.issueTime, 'YYYY-MM-DD')
           : '',
       });
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -107,7 +106,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/3">
+  <Modal :title="title" class="w-2/3">
     <Form class="mx-4" />
   </Modal>
 </template>

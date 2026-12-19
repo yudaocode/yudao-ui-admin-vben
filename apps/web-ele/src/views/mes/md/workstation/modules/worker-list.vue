@@ -2,7 +2,10 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdWorkstationWorkerApi } from '#/api/mes/md/workstation/worker';
+import type {
+  MesMdWorkstationWorkerRespVO,
+  MesMdWorkstationWorkerSaveReqVO,
+} from '#/api/mes/md/workstation/worker';
 
 import { computed, ref, watch } from 'vue';
 
@@ -31,11 +34,11 @@ const props = withDefaults(
   },
 );
 
-const isReadOnly = computed(() => props.formType === 'detail'); // 是否只读
+const isReadOnly = computed(() => props.formType === 'detail');
 const formOpen = ref(false); // 人力资源表单是否打开
-const formLoading = ref(false); // 人力资源表单提交中
-const formData = ref<MesMdWorkstationWorkerApi.WorkstationWorker>();
-const list = ref<MesMdWorkstationWorkerApi.WorkstationWorker[]>([]); // 人力资源列表
+const formLoading = ref(false);
+const formData = ref<MesMdWorkstationWorkerRespVO>();
+const list = ref<MesMdWorkstationWorkerRespVO[]>([]);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -141,11 +144,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesMdWorkstationWorkerApi.WorkstationWorker>,
+  } as VxeTableGridOptions<MesMdWorkstationWorkerRespVO>,
 });
 
-/** 加载人力资源列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   gridApi.setLoading(true);
   try {
     list.value = await getWorkstationWorkerList(props.workstationId);
@@ -155,8 +158,8 @@ async function getList() {
   }
 }
 
-/** 打开人力资源表单 */
-async function openForm(row?: MesMdWorkstationWorkerApi.WorkstationWorker) {
+/** 新增或编辑人力资源 */
+async function handleForm(row?: MesMdWorkstationWorkerRespVO) {
   formOpen.value = true;
   formData.value = row;
   await formApi.reset();
@@ -169,20 +172,21 @@ async function openForm(row?: MesMdWorkstationWorkerApi.WorkstationWorker) {
 
 /** 提交人力资源表单 */
 async function submitForm() {
+  // 校验表单
   const { valid } = await formApi.validate();
   if (!valid) {
     return;
   }
   formLoading.value = true;
   try {
-    const data =
-      (await formApi.getValues()) as MesMdWorkstationWorkerApi.WorkstationWorker;
+    const data = (await formApi.getValues()) as MesMdWorkstationWorkerSaveReqVO;
+    // 提交请求
     await (formData.value?.id
       ? updateWorkstationWorker(data)
       : createWorkstationWorker(data));
     formOpen.value = false;
     ElMessage.success($t('ui.actionMessage.operationSuccess'));
-    await getList();
+    await handleRefresh();
   } finally {
     formLoading.value = false;
   }
@@ -190,16 +194,18 @@ async function submitForm() {
 
 /** 删除人力资源 */
 async function handleDelete(id: number) {
+  // 发起删除
   await deleteWorkstationWorker(id);
   ElMessage.success($t('ui.actionMessage.deleteSuccess', ['人力资源']));
-  await getList();
+  // 刷新列表
+  await handleRefresh();
 }
 
 watch(
   () => props.workstationId,
   (value) => {
     if (value) {
-      getList();
+      handleRefresh();
     }
   },
   { immediate: true },
@@ -214,7 +220,7 @@ watch(
           {
             label: '添加人员',
             type: 'primary',
-            onClick: openForm.bind(null, undefined),
+            onClick: handleForm.bind(null, undefined),
           },
         ]"
       />
@@ -227,7 +233,7 @@ watch(
               label: '编辑',
               type: 'primary',
               link: true,
-              onClick: openForm.bind(null, row),
+              onClick: handleForm.bind(null, row),
             },
             {
               label: '删除',
@@ -235,7 +241,7 @@ watch(
               link: true,
               popConfirm: {
                 title: '确认删除该人力资源吗？',
-                confirm: handleDelete.bind(null, row.id!),
+                confirm: handleDelete.bind(null, row.id),
               },
             },
           ]"

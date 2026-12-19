@@ -1,11 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { DICT_TYPE, HrmEmployeeIdTypeOptions } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { HrmEmployeeIdTypeOptions } from '#/views/hrm/utils/constants';
 
 /** 员工可编辑档案表单 */
 export function useEmployeeFormSchema(
@@ -75,7 +74,7 @@ export function useEmployeeFormSchema(
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX),
         placeholder: '请选择性别',
       },
     },
@@ -103,7 +102,7 @@ export function useEmployeeFormSchema(
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.HRM_EMPLOYEE_EDUCATION, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_EDUCATION),
         placeholder: '请选择最高学历',
       },
     },

@@ -5,7 +5,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { getAppList } from '#/api/pay/app';
@@ -33,7 +33,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.PAY_NOTIFY_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PAY_NOTIFY_TYPE),
         placeholder: '请选择通知类型',
       },
     },
@@ -52,7 +52,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.PAY_NOTIFY_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PAY_NOTIFY_STATUS),
         placeholder: '请选择通知状态',
       },
     },

@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProProcessApi } from '#/api/mes/pro/process';
-import type { MesProProcessContentApi } from '#/api/mes/pro/process/content';
+import type { MesProProcessRespVO } from '#/api/mes/pro/process';
+import type { MesProProcessContentRespVO } from '#/api/mes/pro/process/content';
 
 import { h } from 'vue';
 
@@ -10,17 +10,17 @@ import {
   DICT_TYPE,
   MesAutoCodeRuleCode,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'antdv-next';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
 
-/** 新增/修改生产工序的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(
   formType: FormType,
   formApi?: VbenFormApi,
@@ -79,7 +79,7 @@ export function useFormSchema(
       componentProps: {
         buttonStyle: 'solid',
         optionType: 'button',
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -135,7 +135,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
       },
     },
@@ -143,7 +143,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesProProcessApi.Process>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesProProcessRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -263,7 +263,7 @@ export function useContentFormSchema(): VbenFormSchema[] {
 }
 
 /** 工序内容列表的字段 */
-export function useContentGridColumns(): VxeTableGridOptions<MesProProcessContentApi.ProcessContent>['columns'] {
+export function useContentGridColumns(): VxeTableGridOptions<MesProProcessContentRespVO>['columns'] {
   return [
     { field: 'sort', title: '序号', width: 80, align: 'center' },
     { field: 'content', title: '步骤说明', minWidth: 220 },

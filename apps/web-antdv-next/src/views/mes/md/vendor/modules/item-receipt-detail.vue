@@ -1,7 +1,8 @@
+<!-- 采购入库单详情页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmItemReceiptApi } from '#/api/mes/wm/itemreceipt';
-import type { MesWmItemReceiptLineApi } from '#/api/mes/wm/itemreceipt/line';
+import type { MesWmItemReceiptRespVO } from '#/api/mes/wm/item-receipt';
+import type { MesWmItemReceiptLineRespVO } from '#/api/mes/wm/item-receipt/line';
 
 import { nextTick, ref } from 'vue';
 
@@ -11,22 +12,19 @@ import { formatDateTime } from '@vben/utils';
 import { Descriptions, DescriptionsItem, Spin } from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getItemReceipt } from '#/api/mes/wm/itemreceipt';
-import { getItemReceiptLinePage } from '#/api/mes/wm/itemreceipt/line';
+import { getItemReceipt } from '#/api/mes/wm/item-receipt';
+import { getItemReceiptLinePage } from '#/api/mes/wm/item-receipt/line';
 
-const loading = ref(false); // 详情加载状态
+/** 后端入库单头无仓库/库区/库位名称，沿用原页面展示（为空时留白） */
+type ItemReceiptDetail = MesWmItemReceiptRespVO & {
+  areaName?: string;
+  locationName?: string;
+  warehouseName?: string;
+};
+
+const loading = ref(false);
 const receiptId = ref<number>(); // 当前采购入库单编号
-const receipt = ref<MesWmItemReceiptApi.ItemReceipt>(); // 当前采购入库单详情
-
-/** 格式化空值 */
-function formatEmpty(value: null | number | string | undefined) {
-  return value ?? '-';
-}
-
-/** 格式化日期 */
-function formatDate(value: Date | number | string | undefined) {
-  return value ? (formatDateTime(value) as string) : '-';
-}
+const receipt = ref<ItemReceiptDetail>(); // 当前采购入库单详情
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -85,17 +83,17 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmItemReceiptLineApi.ItemReceiptLine>,
+  } as VxeTableGridOptions<MesWmItemReceiptLineRespVO>,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
       receiptId.value = undefined;
       receipt.value = undefined;
       return;
     }
-    const data = modalApi.getData() as { id?: number };
+    const data = modalApi.getData();
     if (!data?.id) {
       return;
     }
@@ -124,34 +122,34 @@ const [Modal, modalApi] = useVbenModal({
     <Spin :spinning="loading">
       <Descriptions bordered size="small" :column="3">
         <DescriptionsItem label="入库单编号">
-          {{ formatEmpty(receipt?.code) }}
+          {{ receipt?.code }}
         </DescriptionsItem>
         <DescriptionsItem label="入库单名称">
-          {{ formatEmpty(receipt?.name) }}
+          {{ receipt?.name }}
         </DescriptionsItem>
         <DescriptionsItem label="入库日期">
-          {{ formatDate(receipt?.receiptDate) }}
+          {{ formatDateTime(receipt?.receiptDate) }}
         </DescriptionsItem>
         <DescriptionsItem label="到货通知单">
-          {{ formatEmpty(receipt?.noticeCode) }}
+          {{ receipt?.noticeCode }}
         </DescriptionsItem>
         <DescriptionsItem label="供应商">
-          {{ formatEmpty(receipt?.vendorName) }}
+          {{ receipt?.vendorName }}
         </DescriptionsItem>
         <DescriptionsItem label="采购订单号">
-          {{ formatEmpty(receipt?.purchaseOrderCode) }}
+          {{ receipt?.purchaseOrderCode }}
         </DescriptionsItem>
         <DescriptionsItem label="仓库">
-          {{ formatEmpty(receipt?.warehouseName) }}
+          {{ receipt?.warehouseName }}
         </DescriptionsItem>
         <DescriptionsItem label="库区">
-          {{ formatEmpty(receipt?.locationName) }}
+          {{ receipt?.locationName }}
         </DescriptionsItem>
         <DescriptionsItem label="库位">
-          {{ formatEmpty(receipt?.areaName) }}
+          {{ receipt?.areaName }}
         </DescriptionsItem>
         <DescriptionsItem label="备注" :span="3">
-          {{ formatEmpty(receipt?.remark) }}
+          {{ receipt?.remark }}
         </DescriptionsItem>
       </Descriptions>
       <div class="mt-4">

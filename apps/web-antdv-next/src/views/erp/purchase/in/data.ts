@@ -1,9 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { ErpPurchaseInItemRespVO } from '#/api/erp/purchase/in';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { erpNumberFormatter, erpPriceInputFormatter } from '@vben/utils';
+import { getIntDictOptions } from '@vben/hooks';
+import { formatYuan } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getAccountSimpleList } from '#/api/erp/finance/account';
@@ -16,7 +17,7 @@ import { getRangePickerDefaultProps } from '#/utils';
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'edit';
 
-/** 表单的配置项 */
+/** 新增/修改的表单 */
 export function useFormSchema(formType: FormType): VbenFormSchema[] {
   return [
     {
@@ -43,8 +44,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
       componentProps: {
         disabled: formType === 'detail',
         placeholder: '选择入库时间',
-        showTime: true,
-        format: 'YYYY-MM-DD HH:mm:ss',
+        format: 'YYYY-MM-DD',
         valueFormat: 'x',
       },
       rules: 'required',
@@ -91,7 +91,6 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
       label: '附件',
       component: 'FileUpload',
       componentProps: {
-        maxNumber: 1,
         maxSize: 10,
         accept: [
           'pdf',
@@ -136,7 +135,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         class: '!w-full',
         placeholder: '付款优惠',
         precision: 2,
-        formatter: erpPriceInputFormatter,
+        formatter: (value) => formatYuan(value),
         disabled: true,
       },
     },
@@ -148,7 +147,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         class: '!w-full',
         placeholder: '优惠后金额',
         precision: 2,
-        formatter: erpPriceInputFormatter,
+        formatter: (value) => formatYuan(value),
         disabled: true,
       },
       dependencies: {
@@ -174,7 +173,8 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         disabled: formType === 'detail',
         placeholder: '请输入其他费用',
         precision: 2,
-        formatter: erpPriceInputFormatter,
+        formatter: (value, info) =>
+          info?.userTyping ? info.input : formatYuan(value),
       },
     },
     {
@@ -189,6 +189,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         labelField: 'name',
         valueField: 'id',
       },
+      rules: 'selectRequired',
     },
     {
       fieldName: 'totalPrice',
@@ -248,7 +249,7 @@ export function useFormItemColumns(
     {
       field: 'totalCount',
       title: '原数量',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
       fixed: 'right',
       visible: formData && formData[0]?.inCount !== undefined,
@@ -256,7 +257,7 @@ export function useFormItemColumns(
     {
       field: 'inCount',
       title: '已入库',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
       fixed: 'right',
       visible: formData && formData[0]?.returnCount !== undefined,
@@ -280,7 +281,7 @@ export function useFormItemColumns(
       fixed: 'right',
       title: '产品金额',
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       fixed: 'right',
@@ -294,14 +295,14 @@ export function useFormItemColumns(
       field: 'taxPrice',
       title: '税额',
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'totalPrice',
       fixed: 'right',
       title: '合计金额',
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '操作',
@@ -427,7 +428,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '审批状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.ERP_AUDIT_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.ERP_AUDIT_STATUS),
         placeholder: '请选择审批状态',
         allowClear: true,
       },
@@ -483,27 +484,26 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalCount',
       title: '总数量',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
     },
     {
       field: 'totalPrice',
       title: '应付金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'paymentPrice',
       title: '已付金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'unPaymentPrice',
       title: '未付金额',
-      formatter: ({ row }) => {
-        return `${erpNumberFormatter(row.totalPrice - row.paymentPrice, 2)}元`;
-      },
+      formatter: ({ row }) =>
+        `${formatYuan(row.totalPrice - row.paymentPrice)}元`,
       minWidth: 120,
     },
     {
@@ -524,7 +524,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-/** 列表的搜索表单 */
+/** 选择采购订单的搜索表单 */
 export function useOrderGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -561,7 +561,7 @@ export function useOrderGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 列表的字段 */
+/** 选择采购订单的列表字段 */
 export function useOrderGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
@@ -600,26 +600,35 @@ export function useOrderGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalCount',
       title: '总数量',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
     },
     {
       field: 'inCount',
       title: '入库数量',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
     },
     {
       field: 'totalProductPrice',
       title: '金额合计',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'totalPrice',
       title: '含税金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
   ];
 }
+
+/** 采购入库明细表单行（后端明细字段 + 前端计算字段） */
+export type PurchaseInItemRow = {
+  seq?: number; // 前端行号
+  totalCount?: number; // 订单项原数量（前端计算）
+  inCount?: number; // 已入库数量
+  totalProductPrice?: number; // 产品金额（前端计算）
+  totalPrice?: number; // 含税金额（前端计算）
+} & Partial<ErpPurchaseInItemRespVO>;

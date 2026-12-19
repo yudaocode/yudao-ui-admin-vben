@@ -24,6 +24,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: NumberRangeValue | undefined];
 }>();
 
+/** 规范输入值，非有限数字返回 undefined */
 function normalizeValue(value: unknown) {
   if (typeof value === 'number') {
     return Number.isFinite(value) ? value : undefined;
@@ -35,6 +36,7 @@ function normalizeValue(value: unknown) {
   return undefined;
 }
 
+/** 更新区间的一端 */
 function updateValue(index: 0 | 1, value: unknown) {
   const next: NumberRangeValue = [
     props.modelValue?.[0] ?? undefined,

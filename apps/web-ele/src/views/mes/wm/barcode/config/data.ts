@@ -1,11 +1,11 @@
 import type { VbenFormSchema } from '#/adapter/form';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 
-/** 表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -21,7 +21,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '条码格式',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.MES_WM_BARCODE_FORMAT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_BARCODE_FORMAT),
         placeholder: '请选择条码格式',
       },
       rules: 'required',
@@ -31,7 +31,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '业务类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE),
         placeholder: '请选择业务类型',
       },
       dependencies: {
@@ -85,7 +85,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },

@@ -1,6 +1,7 @@
+<!-- 商品品牌列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallBrandApi } from '#/api/mall/product/brand';
+import type { ProductBrandRespVO } from '#/api/mall/product/brand';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -18,30 +19,27 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建品牌 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑品牌 */
-function handleEdit(row: MallBrandApi.Brand) {
-  formModalApi.setData(row).open();
+/** 新增或编辑品牌 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除品牌 */
-async function handleDelete(row: MallBrandApi.Brand) {
+async function handleDelete(row: ProductBrandRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
+    // 发起删除
     await deleteBrand(row.id!);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -58,13 +56,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getBrandPage({
+        query: async ({ page }, formValues) =>
+          getBrandPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -75,7 +72,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallBrandApi.Brand>,
+  } as VxeTableGridOptions<ProductBrandRespVO>,
 });
 </script>
 
@@ -91,7 +88,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['product:brand:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -104,7 +101,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['product:brand:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

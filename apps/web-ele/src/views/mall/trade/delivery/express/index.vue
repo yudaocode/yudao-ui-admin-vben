@@ -1,9 +1,10 @@
+<!-- 快递公司列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallDeliveryExpressApi } from '#/api/mall/trade/delivery/express';
+import type { DeliveryExpressRespVO } from '#/api/mall/trade/delivery/express';
 
 import { Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElLoading, ElMessage } from 'element-plus';
 
@@ -23,39 +24,36 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportDeliveryExpress(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '快递公司.xls', source: data });
-}
-
-/** 创建快递公司 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑快递公司 */
-function handleEdit(row: MallDeliveryExpressApi.DeliveryExpress) {
-  formModalApi.setData(row).open();
+/** 新增或编辑快递公司 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除快递公司 */
-async function handleDelete(row: MallDeliveryExpressApi.DeliveryExpress) {
+async function handleDelete(row: DeliveryExpressRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
+    // 发起删除
     await deleteDeliveryExpress(row.id!);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
+}
+
+/** 导出快递公司 */
+async function handleExport() {
+  const data = await exportDeliveryExpress(await gridApi.formApi.getValues());
+  download.excel(data, '快递公司.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -68,13 +66,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getDeliveryExpressPage({
+        query: async ({ page }, formValues) =>
+          getDeliveryExpressPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -85,7 +82,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallDeliveryExpressApi.DeliveryExpress>,
+  } as VxeTableGridOptions<DeliveryExpressRespVO>,
 });
 </script>
 
@@ -101,7 +98,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['trade:delivery:express:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -122,7 +119,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['trade:delivery:express:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

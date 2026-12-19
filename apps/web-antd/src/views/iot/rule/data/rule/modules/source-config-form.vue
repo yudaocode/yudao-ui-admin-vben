@@ -12,25 +12,24 @@ import { Button, message, Select } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleDeviceList } from '#/api/iot/device/device';
 import { getSimpleProductList } from '#/api/iot/product/product';
-import { getThingModelListByProductId } from '#/api/iot/thingmodel';
+import { getThingModelList } from '#/api/iot/thing-model';
 
 import { useSourceConfigColumns } from '../data';
 
 const formData = ref<any[]>([]);
-const productList = ref<any[]>([]); // 产品列表
-const deviceList = ref<any[]>([]); // 设备列表
-const thingModelCache = ref<Map<number, any[]>>(new Map()); // 缓存物模型数据，key 为 productId
+const productList = ref<any[]>([]);
+const deviceList = ref<any[]>([]);
+const thingModelCache = ref<Map<number, any[]>>(new Map()); // 物模型缓存，key 为 productId
 
-/** 上行消息方法列表 */
-const upstreamMethods = computed(() => {
-  return Object.values(IotDeviceMessageMethodEnum).filter(
-    (item) => item.upstream,
-  );
-});
+const upstreamMethods = computed(() =>
+  Object.values(IotDeviceMessageMethodEnum).filter((item) => item.upstream),
+); // 上行消息方法列表
 
 /** 根据产品 ID 过滤设备 */
 function getFilteredDevices(productId: number) {
-  if (!productId) return [];
+  if (!productId) {
+    return [];
+  }
   return deviceList.value.filter(
     (device: any) => device.productId === productId,
   );
@@ -90,7 +89,7 @@ async function loadThingModel(productId: number) {
     return;
   }
   try {
-    const thingModels = await getThingModelListByProductId(productId);
+    const thingModels = await getThingModelList({ productId });
     thingModelCache.value.set(productId, thingModels);
   } catch (error) {
     console.error('加载物模型失败:', error);
@@ -115,7 +114,6 @@ async function handleMethodChange(row: any) {
   }
 }
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useSourceConfigColumns(),
@@ -135,7 +133,7 @@ async function reloadGrid() {
   await gridApi.grid?.reloadData(formData.value);
 }
 
-/** 新增一行数据源 */
+/** 添加数据源 */
 async function handleAdd() {
   formData.value.push({
     productId: undefined,
@@ -147,8 +145,8 @@ async function handleAdd() {
   await reloadGrid();
 }
 
-/** 删除一行数据源 */
-async function handleDelete(rowIndex: number) {
+/** 移除数据源 */
+async function handleRemove(rowIndex: number) {
   formData.value.splice(rowIndex, 1);
   await reloadGrid();
 }
@@ -199,6 +197,7 @@ async function setData(data: any[]) {
   await reloadGrid();
 }
 
+/** 初始化 */
 onMounted(async () => {
   await Promise.all([loadProductList(), loadDeviceList()]);
 });
@@ -281,10 +280,9 @@ defineExpose({ validate, getData, setData });
           :options="getThingModelOptions(row)"
           class="w-full"
         />
-        <span v-else class="text-xs text-muted-foreground">-</span>
       </template>
       <template #actions="{ rowIndex }">
-        <Button danger type="link" @click="handleDelete(rowIndex)">删除</Button>
+        <Button danger type="link" @click="handleRemove(rowIndex)">删除</Button>
       </template>
     </Grid>
     <div class="mt-3 text-center">

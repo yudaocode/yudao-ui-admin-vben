@@ -1,12 +1,28 @@
+<!-- KPI 考核新增和编辑表单 -->
 <script lang="ts" setup>
-import type { HrmPerformanceResultTemplateApi } from '#/api/hrm/performance/config/result-template';
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type { HrmPerformanceResultTemplateRespVO } from '#/api/hrm/performance/config/result-template';
+import type {
+  HrmPerformancePlanHandlerStage,
+  HrmPerformancePlanRespVO,
+  HrmPerformancePlanReviewStage,
+  HrmPerformancePlanScope,
+} from '#/api/hrm/performance/plan';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
-import { CommonStatusEnum } from '@vben/constants';
+import {
+  CommonStatusEnum,
+  HrmPerformanceAppealTimeoutAction,
+  HrmPerformanceCycleType,
+  HrmPerformancePlanScopeType,
+  HrmPerformancePlanStatus,
+  HrmPerformanceQuotaSettingType,
+  HrmPerformanceRaterType,
+  HrmPerformanceReviewScoringType,
+  HrmPerformanceReviewVisibleContent,
+} from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { isPositiveId, parseId } from '@vben/utils';
@@ -22,17 +38,9 @@ import {
 } from '#/api/hrm/performance/plan';
 import { $t } from '#/locales';
 import {
-  HrmPerformanceAppealTimeoutAction,
-  HrmPerformanceCycleType,
-  HrmPerformancePlanScopeType,
-  HrmPerformancePlanStatus,
-  HrmPerformanceQuotaSettingType,
-  HrmPerformanceRaterType,
-  HrmPerformanceReviewScoringType,
-  HrmPerformanceReviewVisibleContent,
-} from '#/views/hrm/utils/constants';
-import { formatHrmPerformanceReviewStageName } from '#/views/hrm/utils/format-performance';
-import { createDefaultAssessmentConfig } from '#/views/hrm/utils/performance';
+  createDefaultAssessmentConfig,
+  formatHrmPerformanceReviewStageName,
+} from '#/views/hrm/utils';
 
 import BasicForm from './modules/basic-form.vue';
 import IndicatorForm from './modules/indicator-form.vue';
@@ -48,12 +56,8 @@ const { closeCurrentTab } = useTabs();
 const formLoading = ref(false);
 const currentStep = ref(0);
 const customDateRange = ref<string[]>([]);
-const resultTemplateList = ref<
-  HrmPerformanceResultTemplateApi.PerformanceResultTemplate[]
->([]);
-const formData = ref<HrmPerformancePlanApi.PerformancePlan>(
-  createDefaultFormData(),
-);
+const resultTemplateList = ref<HrmPerformanceResultTemplateRespVO[]>([]);
+const formData = ref<HrmPerformancePlanRespVO>(createDefaultFormData());
 
 const viewMode = computed(() => route.query.type === 'view');
 const planEditable = computed(
@@ -65,7 +69,9 @@ const planEditable = computed(
 );
 
 const pageTitle = computed(() => {
-  if (!formData.value.id) return '新增 KPI 考核';
+  if (!formData.value.id) {
+    return '新增 KPI 考核';
+  }
   return `${viewMode.value ? '查看' : '修改'} KPI 考核：${formData.value.name}`;
 });
 
@@ -79,7 +85,8 @@ const steps = [
 const indicatorFormRef = ref<InstanceType<typeof IndicatorForm>>();
 const resultFormRef = ref<InstanceType<typeof ResultForm>>();
 
-function createDefaultPlanScope(): HrmPerformancePlanApi.PerformanceScope {
+/** 创建默认考核范围 */
+function createDefaultPlanScope(): HrmPerformancePlanScope {
   return {
     type: HrmPerformancePlanScopeType.EMPLOYEE_DEPT,
     employeeIds: [],
@@ -87,7 +94,8 @@ function createDefaultPlanScope(): HrmPerformancePlanApi.PerformanceScope {
   };
 }
 
-function createDefaultReviewStages(): HrmPerformancePlanApi.PerformanceReviewStage[] {
+/** 创建默认评分阶段 */
+function createDefaultReviewStages(): HrmPerformancePlanReviewStage[] {
   return [
     {
       name: '员工自评',
@@ -110,14 +118,16 @@ function createDefaultReviewStages(): HrmPerformancePlanApi.PerformanceReviewSta
   ];
 }
 
-function createDefaultHandlerStage(): HrmPerformancePlanApi.PerformanceHandlerStage {
+/** 创建默认处理人 */
+function createDefaultHandlerStage(): HrmPerformancePlanHandlerStage {
   return {
     type: HrmPerformanceRaterType.DEPT_LEADER,
     level: 1,
   };
 }
 
-function createDefaultFormData(): HrmPerformancePlanApi.PerformancePlan {
+/** 创建绩效计划默认表单数据 */
+function createDefaultFormData(): HrmPerformancePlanRespVO {
   return {
     name: '',
     cycleType: HrmPerformanceCycleType.MONTH,
@@ -146,9 +156,12 @@ function createDefaultFormData(): HrmPerformancePlanApi.PerformancePlan {
   };
 }
 
+/** 校验评分阶段 */
 function validateReviewStages(): string | undefined {
   const value = formData.value.reviewStages;
-  if (!value?.length) return '请至少配置一个评分阶段';
+  if (!value?.length) {
+    return '请至少配置一个评分阶段';
+  }
   const reviewWeightTotal = value.reduce(
     (total, stage) => total + Number(stage.weight || 0),
     0,
@@ -186,12 +199,15 @@ function validateReviewStages(): string | undefined {
               ? rater.employeeId
               : rater.level
           }`;
-    if (raterKeys.has(raterKey)) return '评分人配置不能重复';
+    if (raterKeys.has(raterKey)) {
+      return '评分人配置不能重复';
+    }
     raterKeys.add(raterKey);
   }
   return undefined;
 }
 
+/** 校验目标确认设置 */
 function validateTargetConfirmation(): string | undefined {
   if (
     formData.value.quotaSettingType !==
@@ -220,9 +236,12 @@ function validateTargetConfirmation(): string | undefined {
   return undefined;
 }
 
+/** 校验考核范围 */
 function validateScopes(): string | undefined {
   const value = formData.value.scopes;
-  if (!value?.length || value.length > 3) return '请配置 1 至 3 组考核范围';
+  if (!value?.length || value.length > 3) {
+    return '请配置 1 至 3 组考核范围';
+  }
   for (const scope of value) {
     if (
       scope.type === HrmPerformancePlanScopeType.EMPLOYEE_DEPT &&
@@ -241,12 +260,17 @@ function validateScopes(): string | undefined {
   return undefined;
 }
 
+/** 校验处理人设置 */
 function validateHandlerStages(
   enabled: boolean,
-  value: HrmPerformancePlanApi.PerformanceHandlerStage[] | undefined,
+  value: HrmPerformancePlanHandlerStage[] | undefined,
 ): string | undefined {
-  if (!enabled) return undefined;
-  if (!value?.length || value.length > 3) return '请配置 1 至 3 个处理节点';
+  if (!enabled) {
+    return undefined;
+  }
+  if (!value?.length || value.length > 3) {
+    return '请配置 1 至 3 个处理节点';
+  }
   const handlerKeys = new Set<string>();
   for (const stage of value) {
     if (
@@ -264,16 +288,25 @@ function validateHandlerStages(
         ? stage.employeeId
         : stage.level
     }`;
-    if (handlerKeys.has(handlerKey)) return '处理人配置不能重复';
+    if (handlerKeys.has(handlerKey)) {
+      return '处理人配置不能重复';
+    }
     handlerKeys.add(handlerKey);
   }
   return undefined;
 }
 
+/** 校验基础信息步骤 */
 function validateBasicStep(): string | undefined {
-  if (!formData.value.name?.trim()) return '考核计划名称不能为空';
-  if (formData.value.name.length > 50) return '考核计划名称不能超过 50 个字符';
-  if (!formData.value.cycleType) return '请选择考核周期类型';
+  if (!formData.value.name?.trim()) {
+    return '考核计划名称不能为空';
+  }
+  if (formData.value.name.length > 50) {
+    return '考核计划名称不能超过 50 个字符';
+  }
+  if (!formData.value.cycleType) {
+    return '请选择考核周期类型';
+  }
   if (
     formData.value.cycleType === HrmPerformanceCycleType.OTHER
       ? customDateRange.value.length !== 2
@@ -293,20 +326,33 @@ function validateBasicStep(): string | undefined {
   return validateScopes();
 }
 
+/** 校验考核流程步骤 */
 function validateProcessStep(): string | undefined {
-  if (!formData.value.quotaSettingType) return '请选择指标制定方式';
+  if (!formData.value.quotaSettingType) {
+    return '请选择指标制定方式';
+  }
   const targetError = validateTargetConfirmation();
-  if (targetError) return targetError;
+  if (targetError) {
+    return targetError;
+  }
   const reviewError = validateReviewStages();
-  if (reviewError) return reviewError;
+  if (reviewError) {
+    return reviewError;
+  }
   const auditError = validateHandlerStages(
     Boolean(formData.value.resultAudit),
     formData.value.resultAuditStages,
   );
-  if (auditError) return auditError;
+  if (auditError) {
+    return auditError;
+  }
   if (formData.value.resultConfirmation) {
-    if (!formData.value.appealTimeoutDays) return '请输入超期天数';
-    if (!formData.value.appealTimeoutAction) return '请选择超期处理方式';
+    if (!formData.value.appealTimeoutDays) {
+      return '请输入超期天数';
+    }
+    if (!formData.value.appealTimeoutAction) {
+      return '请选择超期处理方式';
+    }
   }
   return validateHandlerStages(
     Boolean(formData.value.resultConfirmation),
@@ -314,36 +360,51 @@ function validateProcessStep(): string | undefined {
   );
 }
 
+/** 校验考核结果步骤 */
 function validateResultStep(): string | undefined {
-  if (!formData.value.resultTemplateId) return '考核结果模板不能为空';
+  if (!formData.value.resultTemplateId) {
+    return '考核结果模板不能为空';
+  }
   if (formData.value.syncToSalary && !formData.value.paidForMonth) {
     return '请选择参与计薪月份';
   }
   return undefined;
 }
 
+/** 校验指定步骤 */
 async function validateStep(stepIndex: number) {
   if (stepIndex === 0) {
     const error = validateBasicStep();
-    if (error) throw new Error(error);
+    if (error) {
+      throw new Error(error);
+    }
     return;
   }
   if (stepIndex === 1) {
-    if (!indicatorFormRef.value?.validate()) throw new Error('请完善考核指标');
+    if (!indicatorFormRef.value?.validate()) {
+      throw new Error('请完善考核指标');
+    }
     return;
   }
   if (stepIndex === 2) {
     const error = validateProcessStep();
-    if (error) throw new Error(error);
+    if (error) {
+      throw new Error(error);
+    }
     return;
   }
   if (stepIndex === 3) {
     const error = validateResultStep();
-    if (error) throw new Error(error);
-    if (!resultFormRef.value?.validate()) throw new Error('请完善结果等级');
+    if (error) {
+      throw new Error(error);
+    }
+    if (!resultFormRef.value?.validate()) {
+      throw new Error('请完善结果等级');
+    }
   }
 }
 
+/** 切换步骤 */
 async function handleStepClick(index: number) {
   if (viewMode.value) {
     currentStep.value = index;
@@ -365,14 +426,17 @@ async function handleStepClick(index: number) {
   currentStep.value = index;
 }
 
+/** 上一步 */
 function handlePreviousStep() {
   currentStep.value -= 1;
 }
 
+/** 下一步 */
 function handleNextStep() {
   handleStepClick(currentStep.value + 1);
 }
 
+/** 校验全部步骤 */
 async function validateAllSteps() {
   for (let stepIndex = 0; stepIndex < steps.length; stepIndex++) {
     try {
@@ -384,6 +448,7 @@ async function validateAllSteps() {
   }
 }
 
+/** 按考核周期填充起止时间 */
 function fillCycleDates() {
   const cycleType = formData.value.cycleType;
   if (cycleType === HrmPerformanceCycleType.OTHER) {
@@ -431,6 +496,7 @@ function fillCycleDates() {
   }
 }
 
+/** 关闭当前页并返回来源页 */
 function close() {
   closeCurrentTab();
   if (formData.value.id) {
@@ -443,6 +509,7 @@ function close() {
   router.push({ name: 'HrmPerformancePlan' });
 }
 
+/** 提交绩效计划 */
 async function submitForm() {
   try {
     await validateAllSteps();
@@ -487,13 +554,16 @@ async function submitForm() {
   }
 }
 
+/** 初始化表单 */
 async function initForm() {
   formLoading.value = true;
   try {
     resultTemplateList.value = await getPerformanceResultTemplateSimpleList({
       status: CommonStatusEnum.ENABLE,
     });
-    if (route.query.type !== 'update' && !viewMode.value) return;
+    if (route.query.type !== 'update' && !viewMode.value) {
+      return;
+    }
     const id = parseId(route.query.id);
     if (!isPositiveId(id)) {
       message.error('KPI 考核编号不正确');
@@ -563,6 +633,7 @@ async function initForm() {
   }
 }
 
+/** 初始化 */
 onMounted(initForm);
 </script>
 
@@ -576,9 +647,9 @@ onMounted(initForm);
             icon="lucide:arrow-left"
             @click="close"
           />
-          <span :title="pageTitle" class="truncate text-base font-semibold">{{
-            pageTitle
-          }}</span>
+          <span :title="pageTitle" class="truncate text-base font-semibold">
+            {{ pageTitle }}
+          </span>
         </div>
         <div class="flex gap-2">
           <Button @click="close">返回</Button>
@@ -608,7 +679,7 @@ onMounted(initForm);
         </div>
       </div>
 
-      <!-- 对齐源项目 el-steps align-center / 工资条发送 label-placement="vertical" -->
+      <!-- 步骤条居中，标题在图标下方 -->
       <div class="mb-8 flex justify-center">
         <Steps
           :current="currentStep"
@@ -664,7 +735,7 @@ onMounted(initForm);
   overflow: visible;
 }
 
-/* flex:1 后 Ant Steps 默认图标偏移失效，手动居中对齐源项目 align-center */
+/* flex:1 后 Ant Steps 默认图标偏移失效，手动居中 */
 .plan-form-steps :deep(.ant-steps-item-container) {
   display: flex;
   flex-direction: column;

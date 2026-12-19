@@ -7,8 +7,6 @@
   显示与否（v-if）和折叠按钮留在 @vben/plugins 的设计器 index.vue。拖入、点选、排序都只往外发事件，由它处理。
 -->
 <script lang="ts" setup>
-import type { PropType } from 'vue';
-
 import { computed, ref, watch } from 'vue';
 
 import { useSortable } from '@vben/hooks';
@@ -18,40 +16,27 @@ import { ElInput, ElOption, ElSelect, ElTabPane, ElTabs } from 'element-plus';
 
 defineOptions({ name: 'AjDesignerSidebar' });
 
-const props = defineProps({
+const props = defineProps<{
   // 左侧栏宽度（px）
-  width: {
-    type: Number,
-    required: true,
-  },
+  width: number;
   // 工具栏分组：[{ name, list: [{ code, label, icon }] }]，来自 tools/index.ts
-  widgetTools: {
-    type: Array as PropType<any[]>,
-    required: true,
-  },
+  widgetTools: any[];
   // 图层列表：[{ key, icon, code, widgetId, groupId, label }]，由 index.vue 按画布组件生成（v-model:layer-widget）
-  layerWidget: {
-    type: Array as PropType<any[]>,
-    required: true,
-  },
+  layerWidget: any[];
   // 当前选中组件的下标，用来高亮图层
-  widgetIndex: {
-    type: Number,
-    required: true,
-  },
-});
-const emit = defineEmits([
-  'dragStart',
-  'dragEnd',
-  'update:layerWidget',
-  'layerSort',
-  'layerClick',
-]);
+  widgetIndex: number;
+}>();
+const emit = defineEmits<{
+  dragStart: [code: any];
+  dragEnd: [];
+  'update:layerWidget': [list: any[]];
+  layerSort: [evt: LayerSortEvent];
+  layerClick: [event: PointerEvent, index: number];
+}>();
 
 const layerKeyword = ref(''); // 图层筛选：按图层名称（不区分大小写）
 const layerType = ref(''); // 图层筛选：按组件类型 code，空为全部
 
-/** 当前图层里出现过的组件类型，按首次出现的顺序；名称取工具栏里的组件名 */
 const layerTypeOptions = computed(() => {
   const tools = props.widgetTools.flatMap((group) => group.list);
   const codes = [...new Set(props.layerWidget.map((item) => item.code))];
@@ -59,9 +44,9 @@ const layerTypeOptions = computed(() => {
     code,
     label: tools.find((tool) => tool.code === code)?.label ?? code,
   }));
-});
+}); // 当前图层里出现过的组件类型，按首次出现的顺序；名称取工具栏里的组件名
 
-// 选中类型的图层都被删掉后，清空类型筛选
+/** 选中类型的图层都被删掉后，清空类型筛选 */
 watch(layerTypeOptions, (options) => {
   if (
     layerType.value &&
@@ -71,11 +56,9 @@ watch(layerTypeOptions, (options) => {
   }
 });
 
-/** 编组标记的样式：图层条目右侧的小标签 */
 const groupTagClass =
-  'ml-auto shrink-0 rounded-2px border border-solid border-[#409eff] px-4px leading-16px text-[#409eff] !text-11px';
+  'ml-auto shrink-0 rounded-2px border border-solid border-[#409eff] px-4px leading-16px text-[#409eff] !text-11px'; // 编组标记的样式：图层条目右侧的小标签
 
-/** 编组序号：按图层里首次出现的顺序编为 1、2、3……，只用于图层栏区分同组 */
 const groupNumbers = computed(() => {
   const numbers = new Map<string, number>();
   props.layerWidget.forEach((item) => {
@@ -84,9 +67,8 @@ const groupNumbers = computed(() => {
     }
   });
   return numbers;
-});
+}); // 编组序号：按图层里首次出现的顺序编为 1、2、3……，只用于图层栏区分同组
 
-/** 名称包含关键字、且类型匹配的图层，带在完整列表里的下标 */
 const filteredLayers = computed(() => {
   const keyword = layerKeyword.value.trim().toLowerCase();
   return props.layerWidget
@@ -98,7 +80,7 @@ const filteredLayers = computed(() => {
           .includes(keyword) &&
         (!layerType.value || item.code === layerType.value),
     );
-});
+}); // 名称包含关键字、且类型匹配的图层，带在完整列表里的下标
 
 /** SortableJS 排序事件里用到的字段 */
 interface LayerSortEvent {
@@ -113,7 +95,7 @@ interface LayerSortEvent {
  * 图层拖动排序结束：SortableJS 已经移动了 DOM，先把条目放回原位，列表顺序仍交给 v-for 渲染；
  * 再按原 vuedraggable 的顺序发事件：先 update:layerWidget（移动后的列表），再 layerSort（带 oldIndex、newIndex）
  */
-const handleLayerUpdate = (evt: LayerSortEvent) => {
+function handleLayerUpdate(evt: LayerSortEvent) {
   const { from, item, newIndex, oldIndex } = evt;
   if (oldIndex === undefined || newIndex === undefined) {
     return;
@@ -128,7 +110,7 @@ const handleLayerUpdate = (evt: LayerSortEvent) => {
   list.splice(newIndex, 0, ...list.splice(oldIndex, 1));
   emit('update:layerWidget', list);
   emit('layerSort', evt);
-};
+}
 
 // 不用 vuedraggable：它的 UMD 包在模块初始化时调用 Function('return this')，严格 CSP（无 unsafe-eval）下会被拦截并上报
 /** 图层排序列表的容器；筛选图层时不渲染，每次重新出现都重新绑定 SortableJS */

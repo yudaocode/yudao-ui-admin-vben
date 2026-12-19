@@ -1,30 +1,31 @@
+<!-- 归档项目列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsProjectApi } from '#/api/pms/pm/project';
+import type { PmsProjectRespVO } from '#/api/pms/pm/project';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import {
+  PmsProjectSceneType,
+  PmsProjectSortType,
+  PmsProjectStatus,
+} from '@vben/constants';
 
 import { ElMessage } from 'element-plus';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getProjectPage, restoreProject } from '#/api/pms/pm/project';
-import {
-  PmsProjectSceneType,
-  PmsProjectSortType,
-  PmsProjectStatus,
-} from '#/views/pms/pm/utils/constants';
 
 import { useGridColumns } from './data';
 
 defineOptions({ name: 'PmsProjectArchive' });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 恢复归档项目 */
-async function handleRestore(project: PmsProjectApi.Project) {
+async function handleRestore(project: PmsProjectRespVO) {
   await restoreProject(project.id);
   ElMessage.success('项目已恢复');
   handleRefresh();
@@ -36,16 +37,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
     height: 'auto',
     proxyConfig: {
       ajax: {
-        query: async ({ page }) => {
-          return await getProjectPage({
+        query: async ({ page }) =>
+          getProjectPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             name: '',
             sceneType: PmsProjectSceneType.ALL,
             status: PmsProjectStatus.ARCHIVED,
             sortType: PmsProjectSortType.ACCESS_TIME,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -55,7 +55,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<PmsProjectApi.Project>,
+  } as VxeTableGridOptions<PmsProjectRespVO>,
 });
 </script>
 

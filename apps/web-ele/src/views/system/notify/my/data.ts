@@ -5,7 +5,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { DictTag } from '#/components/dict-tag';
@@ -19,7 +19,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '是否已读',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
         clearable: true,
         placeholder: '请选择是否已读',
       },
@@ -93,6 +93,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
+/** 详情的字段 */
 export function useDetailSchema(): DescriptionItemSchema[] {
   return [
     {
@@ -107,22 +108,20 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'templateType',
       label: '消息类型',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.SYSTEM_NOTIFY_TEMPLATE_TYPE,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'readStatus',
       label: '是否已读',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.INFRA_BOOLEAN_STRING,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'readTime',

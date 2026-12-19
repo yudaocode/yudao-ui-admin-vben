@@ -1,5 +1,5 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmRecruitInterviewApi } from '#/api/hrm/recruit/interview';
+import type { HrmRecruitInterviewRespVO } from '#/api/hrm/recruit/interview';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
@@ -19,7 +19,7 @@ export function useHeaderSchema(): DescriptionItemSchema[] {
     {
       field: 'interviewTime',
       label: '当前面试',
-      render: (val) => (val ? formatDateTime(val) : '-'),
+      render: (val) => formatDateTime(val),
     },
   ];
 }
@@ -91,25 +91,25 @@ export function useRecruitInfoSchema(): DescriptionItemSchema[] {
     {
       field: 'statusUpdateTime',
       label: '状态更新时间',
-      render: (val) => (val ? formatDateTime(val) : '-'),
+      render: (val) => formatDateTime(val),
     },
     {
       field: 'entryTime',
       label: '入职时间',
-      render: (val) => (val ? formatDateTime(val) : '-'),
+      render: (val) => formatDateTime(val),
     },
     { field: 'eliminate', label: '淘汰原因', span: 2 },
     { field: 'creatorName', label: '创建人' },
     {
       field: 'createTime',
       label: '创建时间',
-      render: (val) => (val ? formatDateTime(val) : '-'),
+      render: (val) => formatDateTime(val),
     },
   ];
 }
 
 /** 面试记录表格列 */
-export function useInterviewColumns(): VxeTableGridOptions<HrmRecruitInterviewApi.RecruitInterview>['columns'] {
+export function useInterviewColumns(): VxeTableGridOptions<HrmRecruitInterviewRespVO>['columns'] {
   return [
     { field: 'stageNumber', title: '面试轮次', width: 100 },
     {

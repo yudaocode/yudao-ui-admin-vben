@@ -67,7 +67,7 @@ const routes: RouteRecordRaw[] = [
           activePath: '/mall/trade/after-sale',
         },
         component: () =>
-          import('#/views/mall/trade/afterSale/detail/index.vue'),
+          import('#/views/mall/trade/after-sale/detail/index.vue'),
       },
     ],
   },
@@ -96,8 +96,6 @@ const routes: RouteRecordRaw[] = [
         name: 'DiyPageDecorate',
         meta: {
           title: '页面装修',
-          noCache: false,
-          hidden: true,
           activePath: '/mall/promotion/diy-template/diy-page',
         },
         component: () =>

@@ -1,3 +1,4 @@
+<!-- 员工字段设置页 -->
 <script lang="ts" setup>
 import { ref } from 'vue';
 
@@ -15,6 +16,7 @@ const saving = ref(false);
 const createFieldConfigRef = ref<InstanceType<typeof CreateFieldConfig>>();
 const archiveFieldConfigRef = ref<InstanceType<typeof ArchiveFieldConfig>>();
 
+/** 保存字段配置 */
 async function submitForm() {
   saving.value = true;
   try {

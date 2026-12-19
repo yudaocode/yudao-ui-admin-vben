@@ -13,9 +13,13 @@ import { VxeToolbar } from 'vxe-table';
 /** 列表工具栏封装 */
 defineOptions({ name: 'TableToolbar' });
 
-const props = defineProps<{
-  hiddenSearch: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    hiddenSearch?: boolean;
+    search?: boolean; // 是否显示搜索按钮，列表没有搜索栏时传 false
+  }>(),
+  { hiddenSearch: false, search: true },
+);
 
 const emits = defineEmits(['update:hiddenSearch']);
 
@@ -38,7 +42,7 @@ defineExpose({
   <VxeToolbar ref="toolbarRef" custom>
     <template #toolPrefix>
       <slot></slot>
-      <VxeTooltip placement="bottom" content="搜索">
+      <VxeTooltip v-if="search" placement="bottom" content="搜索">
         <template #default>
           <VxeButton class="ml-2 font-normal" circle @click="onHiddenSearchBar">
             <IconifyIcon icon="lucide:search" :size="15" />

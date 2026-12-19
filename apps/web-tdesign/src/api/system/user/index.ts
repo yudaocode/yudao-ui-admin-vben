@@ -21,8 +21,18 @@ export namespace SystemUserApi {
   }
 }
 
+/** 用户分页 Request VO */
+export interface UserPageReqVO extends PageParam {
+  username?: string; // 用户账号，模糊匹配
+  mobile?: string; // 手机号码，模糊匹配
+  status?: number; // 展示状态，参见 CommonStatusEnum 枚举
+  createTime?: string[]; // 创建时间
+  deptId?: number; // 部门编号，同时筛选子部门
+  roleId?: number; // 角色编号
+}
+
 /** 查询用户管理列表 */
-export function getUserPage(params: PageParam) {
+export function getUserPage(params: UserPageReqVO) {
   return requestClient.get<PageResult<SystemUserApi.User>>(
     '/system/user/page',
     { params },

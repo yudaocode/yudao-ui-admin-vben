@@ -1,6 +1,7 @@
+<!-- 群列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ImManagerGroupApi } from '#/api/im/manager/group';
+import type { ImGroupManagerRespVO } from '#/api/im/manager/group';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -17,7 +18,7 @@ import {
   unbanManagerGroup,
 } from '#/api/im/manager/group';
 import { DictTag } from '#/components/dict-tag';
-import { formatUserLabel } from '#/views/im/manager/utils/format';
+import { formatUserLabel } from '#/views/im/utils';
 
 import { useGroupGridColumns, useGroupGridFormSchema } from './data';
 import BanForm from './modules/ban-form.vue';
@@ -33,18 +34,18 @@ const [BanModal, banModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 打开详情 */
-function handleDetail(row: ImManagerGroupApi.Group) {
+/** 查看群详情 */
+function handleDetail(row: ImGroupManagerRespVO) {
   detailRef.value?.open(row);
 }
 
 /** 查看群聊消息 */
-function handleConversation(row: ImManagerGroupApi.Group) {
+function handleConversation(row: ImGroupManagerRespVO) {
   router.push({
     name: 'ImGroupMessage',
     query: { groupId: row.id },
@@ -52,12 +53,12 @@ function handleConversation(row: ImManagerGroupApi.Group) {
 }
 
 /** 打开封禁弹窗 */
-function handleBan(row: ImManagerGroupApi.Group) {
+function handleBan(row: ImGroupManagerRespVO) {
   banModalApi.setData(row).open();
 }
 
 /** 解封群 */
-async function handleUnban(row: ImManagerGroupApi.Group) {
+async function handleUnban(row: ImGroupManagerRespVO) {
   await confirm(`确认解封群「${row.name}」吗？`);
   await unbanManagerGroup(row.id);
   ElMessage.success('解封成功');
@@ -65,7 +66,7 @@ async function handleUnban(row: ImManagerGroupApi.Group) {
 }
 
 /** 解散群 */
-async function handleDissolve(row: ImManagerGroupApi.Group) {
+async function handleDissolve(row: ImGroupManagerRespVO) {
   await confirm(`确认解散群「${row.name}」吗？`);
   await dissolveManagerGroup(row.id);
   ElMessage.success('解散成功');
@@ -82,13 +83,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getManagerGroupPage({
+        query: async ({ page }, formValues) =>
+          getManagerGroupPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -99,7 +99,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ImManagerGroupApi.Group>,
+  } as VxeTableGridOptions<ImGroupManagerRespVO>,
 });
 </script>
 

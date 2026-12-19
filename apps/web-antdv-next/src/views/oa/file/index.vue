@@ -1,13 +1,21 @@
+<!-- 企业云盘页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaFileNodeApi } from '#/api/oa/file/node';
+import type { OaFileNodeRespVO } from '#/api/oa/file/node';
 
 import { computed, ref } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import {
+  DICT_TYPE,
+  OA_FILE_CATEGORY,
+  OA_FILE_NODE_TYPE,
+  OA_FILE_PARENT_ID_ROOT,
+  OA_FILE_PERMISSION_LEVEL,
+  OA_FILE_SCOPE,
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { useUserStore } from '@vben/stores';
 import { downloadFileFromBlob } from '@vben/utils';
@@ -29,14 +37,7 @@ import {
   recycleFileNode,
   restoreFileNode,
 } from '#/api/oa/file/node';
-import {
-  OA_FILE_CATEGORY,
-  OA_FILE_NODE_TYPE,
-  OA_FILE_PARENT_ID_ROOT,
-  OA_FILE_PERMISSION_LEVEL,
-  OA_FILE_SCOPE,
-  OA_FILE_SCOPE_OPTIONS,
-} from '#/views/oa/utils/constants';
+import { OA_FILE_SCOPE_OPTIONS } from '#/views/oa/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import NodeForm from './modules/node-form.vue';
@@ -112,7 +113,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaFileNodeApi.FileNode>,
+  } as VxeTableGridOptions<OaFileNodeRespVO>,
 });
 
 const [NodeFormModal, nodeFormModalApi] = useVbenModal({
@@ -132,7 +133,7 @@ const [PermissionListModal, permissionListModalApi] = useVbenModal({
 
 // 文件分类选项
 const categoryOptions = computed(() =>
-  getDictOptions(DICT_TYPE.OA_FILE_CATEGORY, 'number'),
+  getIntDictOptions(DICT_TYPE.OA_FILE_CATEGORY),
 );
 // 是否可新建文件夹、上传文件
 const canCreate = computed(
@@ -145,7 +146,7 @@ const canCreate = computed(
 );
 
 /** 打开新建文件夹、重命名、移动、复制表单 */
-function openForm(formType: string, row?: OaFileNodeApi.FileNode) {
+function openForm(formType: string, row?: OaFileNodeRespVO) {
   nodeFormModalApi
     .setData({
       formType,
@@ -163,6 +164,49 @@ function openPermissionForm(id: number) {
 /** 操作成功后刷新列表与概览 */
 async function handleSuccess() {
   await Promise.all([gridApi.query(), storageRef.value?.getStorage()]);
+}
+
+/** 打开文件或目录 */
+async function handleOpen(row: OaFileNodeRespVO) {
+  if (row.type === OA_FILE_NODE_TYPE.FILE) {
+    // 预览沿用下载权限，打开前拦截，避免弹窗一闪
+    if ((row.level || 0) < OA_FILE_PERMISSION_LEVEL.DOWNLOAD) {
+      message.warning('当前仅具有查看文件信息的权限');
+      return;
+    }
+    previewModalApi.setData(row).open();
+    return;
+  }
+  currentParentId.value = row.id!;
+  currentLevel.value = row.level || OA_FILE_PERMISSION_LEVEL.READ;
+  paths.value.push({
+    id: row.id!,
+    name: row.name,
+    level: currentLevel.value,
+  });
+  // 进入目录后回到第一页查询
+  await gridApi.formApi.reset();
+  await gridApi.formApi.submit();
+}
+
+/** 判断本人节点 */
+function isOwner(row: OaFileNodeRespVO) {
+  return row.creator === String(userStore.userInfo?.id);
+}
+
+/** 彻底删除业务记录 */
+async function handleDelete(row: OaFileNodeRespVO) {
+  const hideLoading = message.loading({
+    content: `正在删除 ${row.name} ...`,
+    duration: 0,
+  });
+  try {
+    await deleteFileNode(row.id!);
+    message.success('删除成功');
+    await handleSuccess();
+  } finally {
+    hideLoading();
+  }
 }
 
 /** 切换文件范围 */
@@ -191,29 +235,6 @@ async function handleCategory(value: number) {
   await gridApi.formApi.submit();
 }
 
-/** 打开文件或目录 */
-async function handleOpen(row: OaFileNodeApi.FileNode) {
-  if (row.type === OA_FILE_NODE_TYPE.FILE) {
-    // 预览沿用下载权限，打开前拦截，避免弹窗一闪
-    if ((row.level || 0) < OA_FILE_PERMISSION_LEVEL.DOWNLOAD) {
-      message.warning('当前仅具有查看文件信息的权限');
-      return;
-    }
-    previewModalApi.setData(row).open();
-    return;
-  }
-  currentParentId.value = row.id!;
-  currentLevel.value = row.level || OA_FILE_PERMISSION_LEVEL.READ;
-  paths.value.push({
-    id: row.id!,
-    name: row.name,
-    level: currentLevel.value,
-  });
-  // 进入目录后回到第一页查询
-  await gridApi.formApi.reset();
-  await gridApi.formApi.submit();
-}
-
 /** 返回上级目录 */
 async function handlePath(index: number) {
   // 还原目标目录的路径及权限
@@ -225,13 +246,8 @@ async function handlePath(index: number) {
   await gridApi.formApi.submit();
 }
 
-/** 判断本人节点 */
-function isOwner(row: OaFileNodeApi.FileNode) {
-  return row.creator === String(userStore.userInfo?.id);
-}
-
 /** 获得授权地址后按云盘当前名称下载文件 */
-async function handleDownload(row: OaFileNodeApi.FileNode) {
+async function handleDownload(row: OaFileNodeRespVO) {
   if ((row.level || 0) < OA_FILE_PERMISSION_LEVEL.DOWNLOAD) {
     message.warning('当前仅具有查看文件信息的权限');
     return;
@@ -257,7 +273,7 @@ async function handleDownload(row: OaFileNodeApi.FileNode) {
 }
 
 /** 收藏或取消收藏 */
-async function handleFavorite(row: OaFileNodeApi.FileNode) {
+async function handleFavorite(row: OaFileNodeRespVO) {
   await (row.favorite
     ? deleteFileFavorite(row.id!)
     : createFileFavorite(row.id!));
@@ -265,32 +281,17 @@ async function handleFavorite(row: OaFileNodeApi.FileNode) {
 }
 
 /** 移入回收站 */
-async function handleRecycle(row: OaFileNodeApi.FileNode) {
+async function handleRecycle(row: OaFileNodeRespVO) {
   await recycleFileNode(row.id!);
   message.success('已移入回收站');
   await handleSuccess();
 }
 
 /** 恢复节点 */
-async function handleRestore(row: OaFileNodeApi.FileNode) {
+async function handleRestore(row: OaFileNodeRespVO) {
   await restoreFileNode(row.id!);
   message.success('恢复成功');
   await handleSuccess();
-}
-
-/** 彻底删除业务记录 */
-async function handleDelete(row: OaFileNodeApi.FileNode) {
-  const hideLoading = message.loading({
-    content: `正在删除 ${row.name} ...`,
-    duration: 0,
-  });
-  try {
-    await deleteFileNode(row.id!);
-    message.success('删除成功');
-    await handleSuccess();
-  } finally {
-    hideLoading();
-  }
 }
 
 /** 获得文件图标 */

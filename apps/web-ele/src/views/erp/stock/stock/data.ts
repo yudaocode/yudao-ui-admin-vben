@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { getProductSimpleList } from '#/api/erp/product/product';
 import { getWarehouseSimpleList } from '#/api/erp/stock/warehouse';
 
-/** 搜索表单 */
+/** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -58,7 +58,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'count',
       title: '库存量',
       minWidth: 100,
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
     },
     {
       field: 'warehouseName',

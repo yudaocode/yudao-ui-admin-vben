@@ -1,15 +1,20 @@
+<!-- 现金流量表页 -->
 <script lang="ts" setup>
 import type { FmsCashFlowStatementRow } from './data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsReportApi } from '#/api/fms/report';
-import type { FmsCashFlowStatementApi } from '#/api/fms/report/cash-flow-statement';
+import type { FmsReportItemRespVO, FmsReportListReqVO } from '#/api/fms/report';
+import type {
+  FmsCashFlowAdjustmentRespVO,
+  FmsCashFlowCheckRespVO,
+} from '#/api/fms/report/cash-flow-statement';
 
 import { computed, reactive, ref, watch } from 'vue';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import { FMS_REPORT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Alert, Button, InputNumber, message, Tooltip } from 'ant-design-vue';
 
@@ -22,31 +27,32 @@ import {
   updateCashFlowAdjustment,
   updateCashFlowStatement,
 } from '#/api/fms/report/cash-flow-statement';
-import FmsReportCheckAlert from '#/views/fms/report/components/fms-report-check-alert.vue';
-import FmsReportFormulaForm from '#/views/fms/report/components/fms-report-formula-form.vue';
-import FmsReportPeriodBar from '#/views/fms/report/components/fms-report-period-bar.vue';
-import FmsReportPrintButton from '#/views/fms/report/components/fms-report-print-button.vue';
+import {
+  FmsReportCheckAlert,
+  FmsReportFormulaForm,
+  FmsReportPeriodBar,
+  FmsReportPrintButton,
+} from '#/views/fms/report/components';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { FMS_REPORT_TYPE } from '#/views/fms/utils/constants';
-import { formatMoney } from '#/views/fms/utils/format';
+import { formatFmsAmount } from '#/views/fms/utils';
 
 import { useGridColumns } from './data';
 
 defineOptions({ name: 'FmsCashFlowStatement' });
 
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const loading = ref(false); // 列表的加载中
-const exportLoading = ref(false); // 导出的加载中
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const loading = ref(false);
+const exportLoading = ref(false);
 const submitting = ref(false); // 辅助数据保存的提交中
 const adjustmentMode = ref(false); // 是否为辅助数据调整模式
 const statementAdjustmentMode = ref(false); // 是否为现金流量表人工调整模式
-const list = ref<FmsReportApi.ReportItem[]>([]); // 现金流量表的项目列表
-const checkResult = ref<FmsCashFlowStatementApi.CashFlowCheck>(); // 检查结果
-const adjustmentList = ref<FmsCashFlowStatementApi.CashFlowAdjustment[]>([]); // 现金流量辅助数据列表
+const list = ref<FmsReportItemRespVO[]>([]);
+const checkResult = ref<FmsCashFlowCheckRespVO>();
+const adjustmentList = ref<FmsCashFlowAdjustmentRespVO[]>([]);
 const periodLabel = ref(''); // 会计期间文本，用于打印和导出文件名
-const formulaFormRef = ref<InstanceType<typeof FmsReportFormulaForm>>(); // 公式编辑弹窗
-const queryParams = reactive<FmsReportApi.ListReq>({
+const formulaFormRef = ref<InstanceType<typeof FmsReportFormulaForm>>();
+const queryParams = reactive<FmsReportListReqVO>({
   accountSetId: 0,
   startMonth: '',
   endMonth: '',
@@ -69,7 +75,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 watch(accountSetId, () => {
   adjustmentMode.value = false;
   statementAdjustmentMode.value = false;
-  getList();
+  handleRefresh();
 });
 
 /** 调整模式变化时重建金额列标题 */
@@ -85,11 +91,11 @@ async function handleQuery(value: {
 }) {
   periodLabel.value = value.label;
   Object.assign(queryParams, value, { accountSetId: accountSetId.value });
-  await getList();
+  await handleRefresh();
 }
 
-/** 查询列表和检查结果 */
-async function getList() {
+/** 刷新现金流量表和检查结果 */
+async function handleRefresh() {
   if (!accountSetId.value || !queryParams.endMonth) {
     list.value = [];
     gridApi.setGridOptions({ data: [] });
@@ -118,10 +124,7 @@ async function handleExport() {
   exportLoading.value = true;
   try {
     const data = await exportCashFlowStatement(queryParams);
-    downloadFileFromBlobPart({
-      fileName: `现金流量表-${periodLabel.value}.xls`,
-      source: data,
-    });
+    download.excel(data, `现金流量表-${periodLabel.value}.xls`);
   } finally {
     exportLoading.value = false;
   }
@@ -143,13 +146,15 @@ async function saveStatementAdjustment() {
       currentAmount: Number(currentAmount || 0),
       yearAmount: Number(yearAmount || 0),
     }));
-  if (!accountSetId.value || items.length === 0) return;
+  if (!accountSetId.value || items.length === 0) {
+    return;
+  }
   submitting.value = true;
   try {
     await updateCashFlowStatement({ ...queryParams, items });
     message.success('保存成功');
     statementAdjustmentMode.value = false;
-    await getList();
+    await handleRefresh();
   } finally {
     submitting.value = false;
   }
@@ -165,7 +170,9 @@ function clearStatementAdjustment() {
 
 /** 查询辅助数据列表 */
 async function getAdjustmentList() {
-  if (!accountSetId.value || !queryParams.endMonth) return;
+  if (!accountSetId.value || !queryParams.endMonth) {
+    return;
+  }
   setLoading(true);
   try {
     queryParams.accountSetId = accountSetId.value;
@@ -185,7 +192,9 @@ async function saveAdjustment(next = false) {
       currentAmount: Number(item.currentAmount || 0),
       yearAmount: Number(item.yearAmount || 0),
     }));
-  if (!accountSetId.value || items.length === 0) return;
+  if (!accountSetId.value || items.length === 0) {
+    return;
+  }
   submitting.value = true;
   try {
     await updateCashFlowAdjustment({
@@ -195,7 +204,7 @@ async function saveAdjustment(next = false) {
     message.success('保存成功');
     adjustmentMode.value = false;
     statementAdjustmentMode.value = next;
-    await getList();
+    await handleRefresh();
   } finally {
     submitting.value = false;
   }
@@ -218,7 +227,9 @@ function recalculateAdjustmentLineItems() {
     adjustmentList.value.map((item) => [item.rowNo, item]),
   );
   adjustmentList.value.forEach((item) => {
-    if (!item.formula?.includes('L')) return;
+    if (!item.formula?.includes('L')) {
+      return;
+    }
     item.currentAmount = calculateAdjustmentLineAmount(
       item.formula,
       lineMap,
@@ -236,7 +247,7 @@ function recalculateAdjustmentLineItems() {
 /** 按后端相同的 +/- L行次 语义计算辅助数据金额 */
 function calculateAdjustmentLineAmount(
   formula: string,
-  lineMap: Map<number, FmsCashFlowStatementApi.CashFlowAdjustment>,
+  lineMap: Map<number, FmsCashFlowAdjustmentRespVO>,
   amountField: 'currentAmount' | 'yearAmount',
 ) {
   let expressions: unknown;
@@ -245,8 +256,9 @@ function calculateAdjustmentLineAmount(
   } catch {
     return 0;
   }
-  if (!Array.isArray(expressions) || typeof expressions[0] !== 'string')
+  if (!Array.isArray(expressions) || typeof expressions[0] !== 'string') {
     return 0;
+  }
   let amount = 0;
   for (const match of expressions[0].matchAll(/([+-]?)(L\d+)/g)) {
     const rowAmount = Number(
@@ -261,7 +273,7 @@ function calculateAdjustmentLineAmount(
 async function closeAdjustment() {
   adjustmentMode.value = false;
   adjustmentList.value = [];
-  await getList();
+  await handleRefresh();
 }
 
 /** 返回辅助数据调整 */
@@ -272,7 +284,7 @@ async function returnToAdjustment() {
 }
 
 /** 是否允许直接修改现金流量表金额 */
-function isAmountAdjustable(item: FmsReportApi.ReportItem) {
+function isAmountAdjustable(item: FmsReportItemRespVO) {
   return Boolean(item.rowNo && !item.formula?.includes('L'));
 }
 
@@ -282,7 +294,7 @@ function getRowRemark(item: FmsCashFlowStatementRow) {
 }
 
 /** 打开公式编辑弹窗 */
-function openFormula(item: FmsCashFlowStatementApi.CashFlowAdjustment) {
+function openFormula(item: FmsCashFlowAdjustmentRespVO | FmsReportItemRespVO) {
   formulaFormRef.value?.open(item, 'cash-flow');
 }
 
@@ -479,7 +491,7 @@ function itemClass(item: FmsCashFlowStatementRow) {
           :controls="false"
           :precision="2"
         />
-        <span v-else>{{ formatMoney(row.yearAmount) }}</span>
+        <span v-else>{{ formatFmsAmount(row.yearAmount) }}</span>
       </template>
       <template #currentAmount="{ row }">
         <InputNumber
@@ -497,7 +509,7 @@ function itemClass(item: FmsCashFlowStatementRow) {
           :controls="false"
           :precision="2"
         />
-        <span v-else>{{ formatMoney(row.currentAmount) }}</span>
+        <span v-else>{{ formatFmsAmount(row.currentAmount) }}</span>
       </template>
     </Grid>
     <div

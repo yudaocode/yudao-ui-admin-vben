@@ -1,9 +1,9 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProRouteApi } from '#/api/mes/pro/route';
-import type { MesProRouteProcessApi } from '#/api/mes/pro/route/process';
-import type { MesProRouteProductApi } from '#/api/mes/pro/route/product';
-import type { MesProRouteProductBomApi } from '#/api/mes/pro/route/productbom';
+import type { MesProRouteRespVO } from '#/api/mes/pro/route';
+import type { MesProRouteProcessRespVO } from '#/api/mes/pro/route/process';
+import type { MesProRouteProductRespVO } from '#/api/mes/pro/route/product';
+import type { MesProRouteProductBomRespVO } from '#/api/mes/pro/route/product-bom';
 
 import { h, markRaw } from 'vue';
 
@@ -12,12 +12,12 @@ import {
   DICT_TYPE,
   MesAutoCodeRuleCode,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 
 import { Button } from 'antdv-next';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import {
   MdItemSelect,
   MdProductBomSelect,
@@ -28,7 +28,7 @@ import { RouteColorPicker } from './components';
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
 
-/** 工艺路线表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(
   formType: FormType,
   formApi?: VbenFormApi,
@@ -102,7 +102,7 @@ export function useFormSchema(
   ];
 }
 
-/** 列表搜索表单 */
+/** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -129,21 +129,21 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
       },
     },
   ];
 }
 
-/** 列表字段 */
+/** 列表的字段 */
 export function useGridColumns(
   onStatusChange?: (
     newStatus: number,
-    row: MesProRouteApi.Route,
+    row: MesProRouteRespVO,
   ) => PromiseLike<boolean | undefined>,
   statusEditable = true,
-): VxeTableGridOptions<MesProRouteApi.Route>['columns'] {
+): VxeTableGridOptions<MesProRouteRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -228,7 +228,7 @@ export function useRouteProcessFormSchema(
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_PRO_LINK_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_LINK_TYPE),
         placeholder: '请选择',
       },
       rules: z.number().default(3),
@@ -295,7 +295,7 @@ export function useRouteProcessFormSchema(
 }
 
 /** 工艺路线工序列表字段 */
-export function useRouteProcessGridColumns(): VxeTableGridOptions<MesProRouteProcessApi.RouteProcess>['columns'] {
+export function useRouteProcessGridColumns(): VxeTableGridOptions<MesProRouteProcessRespVO>['columns'] {
   return [
     { field: 'sort', title: '序号', width: 70, align: 'center', fixed: 'left' },
     { field: 'processCode', title: '工序编码', width: 140, fixed: 'left' },
@@ -347,7 +347,7 @@ export function useRouteProcessGridColumns(): VxeTableGridOptions<MesProRoutePro
 }
 
 /** 工艺路线产品列表字段 */
-export function useRouteProductGridColumns(): VxeTableGridOptions<MesProRouteProductApi.RouteProduct>['columns'] {
+export function useRouteProductGridColumns(): VxeTableGridOptions<MesProRouteProductRespVO>['columns'] {
   return [
     { field: 'itemCode', title: '产品物料编码', width: 150 },
     { field: 'itemName', title: '产品物料名称', width: 150 },
@@ -371,7 +371,7 @@ export function useRouteProductGridColumns(): VxeTableGridOptions<MesProRoutePro
 }
 
 /** 工艺路线产品 BOM 列表字段 */
-export function useRouteProductBomGridColumns(): VxeTableGridOptions<MesProRouteProductBomApi.RouteProductBom>['columns'] {
+export function useRouteProductBomGridColumns(): VxeTableGridOptions<MesProRouteProductBomRespVO>['columns'] {
   return [
     { field: 'itemCode', title: 'BOM 物料编码', width: 150 },
     { field: 'itemName', title: 'BOM 物料名称', width: 150 },
@@ -442,7 +442,7 @@ export function useRouteProductFormSchema(
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_TIME_UNIT_TYPE),
+        options: getStringDictOptions(DICT_TYPE.MES_TIME_UNIT_TYPE),
         placeholder: '请选择',
       },
       defaultValue: 'MINUTE',

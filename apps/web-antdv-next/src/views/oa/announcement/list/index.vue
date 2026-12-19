@@ -1,6 +1,7 @@
+<!-- 公告列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaAnnouncementApi } from '#/api/oa/announcement';
+import type { OaAnnouncementRespVO } from '#/api/oa/announcement';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -13,8 +14,8 @@ import {
 } from '#/api/oa/announcement';
 import { $t } from '#/locales';
 
+import { OaAnnouncementDetail } from '../components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Detail from './modules/detail.vue';
 import Form from './modules/form.vue';
 
 defineOptions({ name: 'OaAnnouncementList' });
@@ -25,7 +26,7 @@ const [FormModal, formModalApi] = useVbenModal({
 });
 
 const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: Detail,
+  connectedComponent: OaAnnouncementDetail,
   destroyOnClose: true,
 });
 
@@ -34,23 +35,18 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建公告 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑公告 */
-function handleEdit(row: OaAnnouncementApi.Announcement) {
-  formModalApi.setData(row).open();
+/** 新增或编辑公告 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看公告详情 */
-function handleDetail(row: OaAnnouncementApi.Announcement) {
+function handleDetail(row: OaAnnouncementRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除公告 */
-async function handleDelete(row: OaAnnouncementApi.Announcement) {
+async function handleDelete(row: OaAnnouncementRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,
@@ -74,13 +70,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getPublishedAnnouncementPage({
+        query: async ({ page }, formValues) =>
+          getPublishedAnnouncementPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -91,7 +86,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaAnnouncementApi.Announcement>,
+  } as VxeTableGridOptions<OaAnnouncementRespVO>,
 });
 </script>
 
@@ -115,14 +110,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:announcement:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
       </template>
       <template #topTag="{ row }">
         <Tag v-if="row.top" color="red">置顶</Tag>
-        <span v-else>-</span>
       </template>
       <template #title="{ row }">
         <span class="cursor-pointer text-primary" @click="handleDetail(row)">
@@ -137,7 +131,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['oa:announcement:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

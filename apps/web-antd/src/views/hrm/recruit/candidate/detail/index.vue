@@ -1,12 +1,14 @@
+<!-- 候选人详情页 -->
 <script lang="ts" setup>
-import type { HrmRecruitCandidateApi } from '#/api/hrm/recruit/candidate';
-import type { HrmRecruitInterviewApi } from '#/api/hrm/recruit/interview';
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
+import type { HrmRecruitCandidateRespVO } from '#/api/hrm/recruit/candidate';
+import type { HrmRecruitInterviewRespVO } from '#/api/hrm/recruit/interview';
+import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
+import { HrmBizType } from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { isPositiveId, parseId } from '@vben/utils';
 
@@ -17,7 +19,6 @@ import { getRecruitCandidate } from '#/api/hrm/recruit/candidate';
 import { getRecruitInterviewListByCandidate } from '#/api/hrm/recruit/interview';
 import { OperateLog } from '#/components/operate-log';
 import { ACTION_ICON, TableAction } from '#/components/table-action';
-import { HrmBizType } from '#/views/hrm/utils/constants';
 
 import Form from '../modules/form.vue';
 import Header from './modules/header.vue';
@@ -34,11 +35,11 @@ const tabs = useTabs();
 const candidateId = parseId(route.params.id) as number;
 const loading = ref(true);
 const activeTab = ref('detail');
-const candidate = ref<HrmRecruitCandidateApi.RecruitCandidate>(
-  {} as HrmRecruitCandidateApi.RecruitCandidate,
+const candidate = ref<HrmRecruitCandidateRespVO>(
+  {} as HrmRecruitCandidateRespVO,
 );
-const interviewList = ref<HrmRecruitInterviewApi.RecruitInterview[]>([]);
-const logList = ref<SystemOperateLogApi.OperateLog[]>([]);
+const interviewList = ref<HrmRecruitInterviewRespVO[]>([]);
+const logList = ref<OperateLogRespVO[]>([]);
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -127,7 +128,7 @@ onMounted(() => {
           <InterviewList :interview-list="interviewList" />
         </Tabs.TabPane>
         <Tabs.TabPane key="operateLog" tab="操作日志">
-          <OperateLog :log-list="logList" />
+          <OperateLog :loading="loading" :log-list="logList" />
         </Tabs.TabPane>
       </Tabs>
     </Card>

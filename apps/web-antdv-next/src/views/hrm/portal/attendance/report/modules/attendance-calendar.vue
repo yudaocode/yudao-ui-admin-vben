@@ -1,9 +1,11 @@
 <script lang="ts" setup>
-import type { HrmAttendanceStatisticsApi } from '#/api/hrm/attendance/statistics';
+import type { Dayjs } from 'dayjs';
+
+import type { HrmAttendanceDailyDetailRespVO } from '#/api/hrm/attendance/statistics';
 
 import { computed } from 'vue';
 
-import { formatDate } from '@vben/utils';
+import { formatDate, formatDateWithPattern } from '@vben/utils';
 
 import { Calendar, Spin, Tag } from 'antdv-next';
 import dayjs from 'dayjs';
@@ -12,7 +14,7 @@ defineOptions({ name: 'HrmPortalAttendanceCalendar' });
 
 const props = defineProps<{
   calendarDate: Date;
-  dailyDetails?: HrmAttendanceStatisticsApi.DailyDetail[];
+  dailyDetails?: HrmAttendanceDailyDetailRespVO[];
   loading: boolean;
   selectedMonth: Date;
 }>();
@@ -33,7 +35,7 @@ function getDailyDetail(date: string) {
 }
 
 /** 是否为异常考勤 */
-function isAbnormal(detail?: HrmAttendanceStatisticsApi.DailyDetail) {
+function isAbnormal(detail?: HrmAttendanceDailyDetailRespVO) {
   if (!detail) {
     return false;
   }
@@ -46,7 +48,7 @@ function isAbnormal(detail?: HrmAttendanceStatisticsApi.DailyDetail) {
 }
 
 /** 获取日期状态样式 */
-function getDayStatusClass(detail?: HrmAttendanceStatisticsApi.DailyDetail) {
+function getDayStatusClass(detail?: HrmAttendanceDailyDetailRespVO) {
   if (!detail) {
     return '';
   }
@@ -60,7 +62,7 @@ function getDayStatusClass(detail?: HrmAttendanceStatisticsApi.DailyDetail) {
 }
 
 /** 获取日期标签颜色 */
-function getDayTagColor(detail?: HrmAttendanceStatisticsApi.DailyDetail) {
+function getDayTagColor(detail?: HrmAttendanceDailyDetailRespVO) {
   if (isAbnormal(detail)) {
     return 'error';
   }
@@ -76,7 +78,7 @@ function getClockStatusName(status?: number) {
 }
 
 /** 获取每日考勤标记 */
-function getDailyBadges(detail?: HrmAttendanceStatisticsApi.DailyDetail) {
+function getDailyBadges(detail?: HrmAttendanceDailyDetailRespVO) {
   if (!detail) {
     return [];
   }
@@ -130,7 +132,7 @@ function isCurrentMonth(date: string) {
           ]"
         >
           <div class="mb-2 flex items-center justify-between font-semibold">
-            <span>{{ date.format('DD') }}</span>
+            <span>{{ formatDateWithPattern(date as Dayjs, 'DD') }}</span>
             <Tag
               v-if="
                 isCurrentMonth(date.format('YYYY-MM-DD')) &&
@@ -220,7 +222,7 @@ function isCurrentMonth(date: string) {
 }
 
 .calendar-cell.is-other-month {
-  color: #bfbfbf;
-  background: #fafafa;
+  color: hsl(var(--muted-foreground));
+  background: hsl(var(--muted));
 }
 </style>

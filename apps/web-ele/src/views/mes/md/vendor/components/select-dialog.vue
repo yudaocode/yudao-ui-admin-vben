@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdVendorApi } from '#/api/mes/md/vendor';
+import type { MesMdVendorRespVO } from '#/api/mes/md/vendor';
 
 import { nextTick, ref } from 'vue';
 
@@ -19,26 +19,26 @@ import {
 defineOptions({ name: 'MdVendorSelectDialog' });
 
 const emit = defineEmits<{
-  selected: [rows: MesMdVendorApi.Vendor[]];
+  selected: [rows: MesMdVendorRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
-const multiple = ref(true); // 是否多选
-const selectedRows = ref<MesMdVendorApi.Vendor[]>([]); // 已选供应商列表
+const open = ref(false);
+const multiple = ref(true);
+const selectedRows = ref<MesMdVendorRespVO[]>([]); // 已选供应商列表
 const preSelectedIds = ref<number[]>([]); // 预选供应商编号列表
 
 /** 获取当前表格数据 */
 function getTableRows() {
-  return gridApi.grid.getTableData().fullData as MesMdVendorApi.Vendor[];
+  return gridApi.grid.getTableData().fullData as MesMdVendorRespVO[];
 }
 
 /** 获取多选记录，包含 VXE reserve 跨页记录 */
 function getMultipleSelectedRows() {
-  const selectedMap = new Map<number, MesMdVendorApi.Vendor>();
+  const selectedMap = new Map<number, MesMdVendorRespVO>();
   const records = [
     ...(gridApi.grid.getCheckboxReserveRecords?.() ?? []),
     ...(gridApi.grid.getCheckboxRecords?.() ?? []),
-  ] as MesMdVendorApi.Vendor[];
+  ] as MesMdVendorRespVO[];
   records.forEach((row) => {
     const rowId = row.id;
     if (rowId !== undefined && rowId !== null) {
@@ -54,19 +54,19 @@ function handleCheckboxSelectChange() {
 }
 
 /** 处理单选变化 */
-function handleRadioChange(row: MesMdVendorApi.Vendor) {
+function handleRadioChange(row: MesMdVendorRespVO) {
   selectedRows.value = [row];
 }
 
 /** 多选模式下切换行勾选 */
-async function toggleMultipleRow(row: MesMdVendorApi.Vendor) {
+async function toggleMultipleRow(row: MesMdVendorRespVO) {
   const selected = gridApi.grid.isCheckedByCheckboxRow(row);
   await gridApi.grid.setCheckboxRow(row, !selected);
   selectedRows.value = getMultipleSelectedRows();
 }
 
 /** 处理行双击 */
-async function handleCellDblclick({ row }: { row: MesMdVendorApi.Vendor }) {
+async function handleCellDblclick({ row }: { row: MesMdVendorRespVO }) {
   if (multiple.value) {
     await toggleMultipleRow(row);
     return;
@@ -123,14 +123,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       autoLoad: false,
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getVendorPage({
+        query: async ({ page }, formValues) =>
+          getVendorPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
             status: CommonStatusEnum.ENABLE,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -141,12 +140,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesMdVendorApi.Vendor>,
+  } as VxeTableGridOptions<MesMdVendorRespVO>,
   gridEvents: {
     cellDblclick: handleCellDblclick,
     checkboxAll: handleCheckboxSelectChange,
     checkboxChange: handleCheckboxSelectChange,
-    radioChange: ({ row }: { row: MesMdVendorApi.Vendor }) => {
+    radioChange: ({ row }: { row: MesMdVendorRespVO }) => {
       handleRadioChange(row);
     },
   },
@@ -199,6 +198,7 @@ function handleConfirm() {
   open.value = false;
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open: openModal });
 </script>
 

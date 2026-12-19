@@ -1,19 +1,17 @@
+<!-- 学生列表页 -->
 <script lang="ts" setup>
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/normal';
+import type { FormInstance } from 'antdv-next';
+
+import type { Demo03StudentNormalRespVO } from '#/api/infra/demo/demo03/normal';
 
 import { onMounted, reactive, ref } from 'vue';
 
-import { ContentWrap, Page, useVbenModal } from '@vben/common-ui';
+import { confirm, ContentWrap, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { useTableToolbar, VbenVxeTableToolbar } from '@vben/plugins/vxe-table';
-import {
-  cloneDeep,
-  downloadFileFromBlobPart,
-  formatDateTime,
-  isEmpty,
-} from '@vben/utils';
+import { cloneDeep, download, formatDateTime, isEmpty } from '@vben/utils';
 
 import {
   Button,
@@ -39,10 +37,10 @@ import { getRangePickerDefaultProps } from '#/utils';
 
 import Demo03StudentForm from './modules/form.vue';
 
-const loading = ref(true); // 列表的加载中
-const list = ref<Demo03StudentApi.Demo03Student[]>([]); // 列表的数据
+const loading = ref(true);
+const list = ref<Demo03StudentNormalRespVO[]>([]);
 
-const total = ref(0); // 列表的总页数
+const total = ref(0);
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -51,8 +49,8 @@ const queryParams = reactive({
   description: undefined,
   createTime: undefined,
 });
-const queryFormRef = ref(); // 搜索的表单
-const exportLoading = ref(false); // 导出的加载中
+const queryFormRef = ref<FormInstance>();
+const exportLoading = ref(false);
 
 /** 查询列表 */
 async function getList() {
@@ -78,7 +76,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function resetQuery() {
-  queryFormRef.value.resetFields();
+  queryFormRef.value?.resetFields();
   handleQuery();
 }
 
@@ -93,12 +91,13 @@ function handleCreate() {
 }
 
 /** 编辑学生 */
-function handle(row: Demo03StudentApi.Demo03Student) {
+function handle(row: Demo03StudentNormalRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除学生 */
-async function handleDelete(row: Demo03StudentApi.Demo03Student) {
+async function handleDelete(row: Demo03StudentNormalRespVO) {
+  await confirm($t('ui.actionMessage.deleteConfirm', [row.id]));
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,
@@ -118,6 +117,7 @@ async function handleDelete(row: Demo03StudentApi.Demo03Student) {
 
 /** 批量删除学生 */
 async function handleDeleteBatch() {
+  await confirm($t('ui.actionMessage.deleteBatchConfirm'));
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting'),
     duration: 0,
@@ -134,10 +134,12 @@ async function handleDeleteBatch() {
 }
 
 const checkedIds = ref<number[]>([]);
+
+/** 记录勾选的学生编号 */
 function handleRowCheckboxChange({
   records,
 }: {
-  records: Demo03StudentApi.Demo03Student[];
+  records: Demo03StudentNormalRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -147,24 +149,23 @@ async function handleExport() {
   try {
     exportLoading.value = true;
     const data = await exportDemo03Student(queryParams);
-    downloadFileFromBlobPart({ fileName: '学生.xls', source: data });
+    download.excel(data, '学生.xls');
   } finally {
     exportLoading.value = false;
   }
 }
 
-/** 初始化 */
 const { hiddenSearchBar, tableToolbarRef, tableRef } = useTableToolbar();
 function setTableToolbarRef(el: any) {
   tableToolbarRef.value = el;
 }
+
 function setTableRef(el: any) {
   tableRef.value = el;
 }
 
-onMounted(() => {
-  getList();
-});
+/** 初始化 */
+onMounted(getList);
 </script>
 
 <template>
@@ -190,9 +191,10 @@ onMounted(() => {
             allow-clear
             class="w-full"
             :options="[
-              ...getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number').map(
-                (dict) => ({ label: dict.label, value: dict.value as any }),
-              ),
+              ...getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX).map((dict) => ({
+                label: dict.label,
+                value: dict.value as any,
+              })),
             ]"
           />
         </FormItem>

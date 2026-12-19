@@ -2,8 +2,11 @@
 <script lang="ts" setup>
 import type { TableColumnType } from 'ant-design-vue';
 
-import type { IotDeviceShadowApi } from '#/api/iot/device/shadow';
-import type { ThingModelApi } from '#/api/iot/thingmodel';
+import type {
+  IotDeviceShadowPropertyRespVO,
+  IotDeviceShadowRespVO,
+} from '#/api/iot/device/shadow';
+import type { IotThingModelRespVO } from '#/api/iot/thing-model';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -41,16 +44,16 @@ import {
 
 const props = defineProps<{
   deviceId: number;
-  thingModelList: ThingModelApi.ThingModel[];
+  thingModelList: IotThingModelRespVO[];
 }>();
 
 const { hasAccessByCodes } = useAccess();
 
-const loading = ref(false); // 加载中
+const loading = ref(false);
 const updating = ref(false); // 下发期望中
-const resetting = ref(false); // 重置中
+const resetting = ref(false);
 const statusUpdating = ref(false); // 开关更新中
-const shadow = ref<IotDeviceShadowApi.Shadow>({
+const shadow = ref<IotDeviceShadowRespVO>({
   version: 0,
   shadowTime: 0,
   status: CommonStatusEnum.ENABLE,
@@ -69,7 +72,6 @@ const isDisabled = computed(
   () => shadow.value.status === CommonStatusEnum.DISABLE,
 ); // 影子是否已关闭
 
-/** 可写属性列表（引导填写 desired） */
 const writableProperties = computed(() => {
   return props.thingModelList.filter((item) => {
     if (item.type !== IoTThingModelTypeEnum.PROPERTY) {
@@ -81,9 +83,8 @@ const writableProperties = computed(() => {
       accessMode === IoTThingModelAccessModeEnum.WRITE_ONLY.value
     );
   });
-});
+}); // 可写属性列表（引导填写 desired）
 
-/** 原始影子文档 */
 const rawJson = computed(() =>
   JSON.stringify(
     {
@@ -95,7 +96,7 @@ const rawJson = computed(() =>
     null,
     2,
   ),
-);
+); // 原始影子文档
 
 const propertyColumns: TableColumnType[] = [
   { title: '标识符', dataIndex: 'identifier', key: 'identifier', width: 140 },
@@ -144,7 +145,7 @@ async function handleStatusChange(checked: boolean | number | string) {
 }
 
 /** 期望值的输入方式，按物模型数据类型区分 */
-function getDesiredInputType(row: ThingModelApi.ThingModel) {
+function getDesiredInputType(row: IotThingModelRespVO) {
   switch (row.property?.dataType) {
     case IoTDataSpecsDataTypeEnum.ARRAY:
     case IoTDataSpecsDataTypeEnum.STRUCT: {
@@ -169,7 +170,7 @@ function getDesiredInputType(row: ThingModelApi.ThingModel) {
 }
 
 /** 布尔、枚举的可选值：保留物模型定义的原始类型 */
-function getSelectOptions(row: ThingModelApi.ThingModel) {
+function getSelectOptions(row: IotThingModelRespVO) {
   return (row.property?.dataSpecsList || []).map((item) => ({
     label: `${item.name}（${item.value}）`,
     value: item.value,
@@ -274,7 +275,7 @@ function isDelta(row: { desiredValue?: any; reportedValue?: any }) {
 }
 
 /** 差异行高亮 */
-function getRowClassName(record: IotDeviceShadowApi.ShadowProperty) {
+function getRowClassName(record: IotDeviceShadowPropertyRespVO) {
   return isDelta(record) ? 'shadow-delta-row' : '';
 }
 
@@ -288,7 +289,7 @@ function formatValue(value: any) {
 
 /** 格式化 epoch 秒 */
 function formatTime(epochSecond?: number) {
-  return epochSecond ? formatDateTime(epochSecond * 1000) : '-';
+  return epochSecond ? formatDateTime(epochSecond * 1000) : '';
 }
 
 /** 初始化 */
@@ -387,7 +388,7 @@ onMounted(() => {
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'dataType'">
-            {{ record.property?.dataType ?? '-' }}
+            {{ record.property?.dataType }}
           </template>
           <template v-else-if="column.key === 'value'">
             <!-- 布尔、枚举：按物模型定义选择取值 -->

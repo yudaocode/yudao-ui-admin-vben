@@ -1,42 +1,48 @@
+<!-- 积分商城活动新增和编辑表单 -->
 <script lang="ts" setup>
-import type { MallSpuApi } from '#/api/mall/product/spu';
-import type { MallPointActivityApi } from '#/api/mall/promotion/point';
 import type {
-  RuleConfig,
+  ProductSkuRespVO,
+  ProductSpuRespVO,
+} from '#/api/mall/product/spu';
+import type {
+  PointActivityRespVO,
+  PointActivitySaveReqVO,
+  PointProductRespVO,
+  PointProductSaveReqVO,
+} from '#/api/mall/promotion/point';
+import type { RuleConfig } from '#/views/mall/product/spu/components';
+import type {
+  SpuAndSkuListExpose,
   SpuProperty,
-} from '#/views/mall/product/spu/components';
+} from '#/views/mall/promotion/components';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { cloneDeep, convertToInteger, formatToFraction } from '@vben/utils';
+import { cloneDeep, fenToYuan, yuanToFen } from '@vben/utils';
 
 import { Button, InputNumber, message } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
 import { VxeColumn } from '#/adapter/vxe-table';
-import { getSpu } from '#/api/mall/product/spu';
+import { getSpuDetail } from '#/api/mall/product/spu';
 import {
   createPointActivity,
   getPointActivity,
   updatePointActivity,
 } from '#/api/mall/promotion/point';
 import { $t } from '#/locales';
-import {
-  getPropertyList,
-  SpuAndSkuList,
-  SpuSkuSelect,
-} from '#/views/mall/product/spu/components';
+import { SpuSkuSelect } from '#/views/mall/product/spu/components';
+import { SpuAndSkuList } from '#/views/mall/promotion/components';
+import { getPropertyList } from '#/views/mall/utils';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<MallPointActivityApi.PointActivity>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['积分活动'])
-    : $t('ui.actionTitle.create', ['积分活动']);
-});
+const emit = defineEmits<{ success: [] }>();
+const title = computed(
+  () => `${formData.value?.id ? '编辑' : '新增'}积分商城活动`,
+);
+const formData = ref<PointActivityRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -51,10 +57,9 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-// ================= 商品选择相关 =================
-
-const spuSkuSelectRef = ref(); // 商品和属性选择 Ref
-const spuAndSkuListRef = ref(); // SPU 和 SKU 列表组件 Ref
+const spuSkuSelectRef = ref<InstanceType<typeof SpuSkuSelect>>(); // 商品和属性选择 Ref
+const spuAndSkuListRef =
+  ref<SpuAndSkuListExpose<Partial<PointProductSaveReqVO>>>(); // SPU 和 SKU 列表组件 Ref
 
 const ruleConfig: RuleConfig[] = [
   {
@@ -74,8 +79,8 @@ const ruleConfig: RuleConfig[] = [
   },
 ]; // SKU 规则配置
 
-const spuList = ref<MallSpuApi.Spu[]>([]); // 选择的 SPU 列表
-const spuPropertyList = ref<SpuProperty<MallSpuApi.Spu>[]>([]); // SPU 属性列表
+const spuList = ref<ProductSpuRespVO[]>([]); // 选择的 SPU 列表
+const spuPropertyList = ref<SpuProperty<ProductSpuRespVO>[]>([]); // SPU 属性列表
 
 /** 打开商品选择器 */
 function openSpuSelect() {
@@ -88,13 +93,13 @@ async function handleSpuSelected(spuId: number, skuIds?: number[]) {
   await getSpuDetails(spuId, skuIds);
 }
 
-/** 获取 SPU 详情 */
+/** 加载商品详情 */
 async function getSpuDetails(
   spuId: number,
   skuIds?: number[],
-  products?: MallPointActivityApi.PointProduct[],
+  products?: PointProductRespVO[],
 ) {
-  const res = await getSpu(spuId);
+  const res = await getSpuDetail(spuId);
   if (!res) {
     return;
   }
@@ -108,7 +113,7 @@ async function getSpuDetails(
       : res.skus?.filter((sku) => skuIds.includes(sku.id!));
   // 为每个 SKU 配置积分商城相关的配置
   selectSkus?.forEach((sku) => {
-    let config: MallPointActivityApi.PointProduct = {
+    let config: Partial<PointProductSaveReqVO> = {
       skuId: sku.id!,
       stock: 0,
       price: 0,
@@ -119,20 +124,20 @@ async function getSpuDetails(
     if (products !== undefined) {
       const product = products.find((item) => item.skuId === sku.id);
       if (product) {
-        product.price = formatToFraction(product.price) as unknown as number;
+        product.price = fenToYuan(product.price);
       }
       config = product || config;
     }
     // 动态添加 productConfig 属性到 SKU
     (
-      sku as MallSpuApi.Sku & {
-        productConfig: MallPointActivityApi.PointProduct;
+      sku as ProductSkuRespVO & {
+        productConfig: Partial<PointProductSaveReqVO>;
       }
     ).productConfig = config;
   });
   res.skus = selectSkus;
 
-  const spuProperties: SpuProperty<MallSpuApi.Spu>[] = [
+  const spuProperties: SpuProperty<ProductSpuRespVO>[] = [
     {
       spuId: res.id!,
       spuDetail: res,
@@ -145,10 +150,9 @@ async function getSpuDetails(
   spuPropertyList.value = spuProperties;
 }
 
-// ================= end =================
-
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
@@ -156,21 +160,23 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       // 获取积分商城商品配置（深拷贝避免直接修改原对象）
-      const products: MallPointActivityApi.PointProduct[] = cloneDeep(
+      const products: Partial<PointProductSaveReqVO>[] = cloneDeep(
         spuAndSkuListRef.value?.getSkuConfigs('productConfig') || [],
       );
+      if (products.length === 0) {
+        message.error('请选择积分商城商品');
+        return;
+      }
       // 价格需要转为分
       products.forEach((item) => {
-        item.price = convertToInteger(item.price);
+        item.price = yuanToFen(item.price);
       });
       // 提交表单
-      const data =
-        (await formApi.getValues()) as MallPointActivityApi.PointActivity;
-      data.products = products;
+      const data = (await formApi.getValues()) as PointActivitySaveReqVO;
+      data.products = products as PointProductSaveReqVO[];
       await (formData.value?.id
         ? updatePointActivity(data)
         : createPointActivity(data));
-      // 关闭并提示
       await modalApi.close();
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
@@ -186,12 +192,10 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
 
-    // 加载数据
-    const data = modalApi.getData() as MallPointActivityApi.PointActivity;
+    const data = modalApi.getData() as PointActivityRespVO;
     if (!data || !data.id) {
       return;
     }
-    // 加载数据
     modalApi.lock();
     try {
       formData.value = await getPointActivity(data.id);
@@ -200,8 +204,9 @@ const [Modal, modalApi] = useVbenModal({
         formData.value.products?.map((sku) => sku.skuId),
         formData.value.products,
       );
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -211,7 +216,7 @@ const [Modal, modalApi] = useVbenModal({
 
 <template>
   <div>
-    <Modal :title="getTitle" class="w-[70%]">
+    <Modal :title="title" class="w-[70%]">
       <Form class="mx-4">
         <!-- 商品选择 -->
         <template #spuId>

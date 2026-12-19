@@ -1,6 +1,6 @@
 import type { DbClient } from './db';
 
-import { compareId, isUndefined, parseId } from '@vben/utils';
+import { compareId, parseId } from '@vben/utils';
 
 /**
  * IM 状态事件补偿（增量拉取）通用编排
@@ -22,14 +22,10 @@ interface PullRecord {
   updateTime?: number;
 }
 
-/** 单次拉取条数（与后端 limit 上限对齐） */
-const PULL_PAGE_SIZE = 100;
-/** 单轮最多翻页数，兜底防御异常游标导致的死循环 */
-const PULL_MAX_PAGES = 100;
-/** 状态事件拉取回扫窗口，覆盖同秒内旧行更新和客户端 / 服务端时钟精度差 */
-const PULL_OVERLAP_MS = 5000;
-/** 消息类 minId 拉取的单轮翻页上限，兜底防御异常游标死翻；消息量可能远大于状态事件，放宽到 1000 */
-const MIN_ID_PULL_MAX_PAGES = 1000;
+const PULL_PAGE_SIZE = 100; // 单次拉取条数（取后端 limit 的上限）
+const PULL_MAX_PAGES = 100; // 单轮最多翻页数，兜底防御异常游标导致的死循环
+const PULL_OVERLAP_MS = 5000; // 状态事件拉取回扫窗口，覆盖同秒内旧行更新和客户端 / 服务端时钟精度差
+const MIN_ID_PULL_MAX_PAGES = 1000; // 消息类 minId 拉取的单轮翻页上限：消息量远大于状态事件，放宽到 1000
 
 /** 读取某模块的拉取游标；无则返回空游标（首次拉全量） */
 async function getPullCursor(db: DbClient, key: string): Promise<PullCursor> {
@@ -62,15 +58,16 @@ export async function runIncrementalPull<T extends PullRecord>(
     throw new Error('无效的消息游标');
   }
   const highWater = { ...storedCursor };
-  let cursor = isUndefined(storedCursor.lastUpdateTime)
-    ? {}
-    : {
-        lastUpdateTime: Math.max(
-          0,
-          storedCursor.lastUpdateTime - PULL_OVERLAP_MS,
-        ),
-        lastId: 0,
-      };
+  let cursor =
+    storedCursor.lastUpdateTime == null
+      ? {}
+      : {
+          lastUpdateTime: Math.max(
+            0,
+            storedCursor.lastUpdateTime - PULL_OVERLAP_MS,
+          ),
+          lastId: 0,
+        };
   for (let page = 0; page < PULL_MAX_PAGES; page++) {
     const list = await fetchPage({
       lastUpdateTime: cursor.lastUpdateTime,
@@ -84,12 +81,12 @@ export async function runIncrementalPull<T extends PullRecord>(
       }
       // 推进游标到本页最后一条并持久化：下次从这里接着拉
       const last = list[list.length - 1]!;
-      if (isUndefined(last.updateTime)) {
+      if (last.updateTime == null) {
         return;
       }
       cursor = { lastUpdateTime: last.updateTime, lastId: last.id };
       if (
-        isUndefined(highWater.lastUpdateTime) ||
+        highWater.lastUpdateTime == null ||
         last.updateTime > highWater.lastUpdateTime ||
         (last.updateTime === highWater.lastUpdateTime &&
           compareId(cursor.lastId, highWater.lastId ?? 0) > 0)
@@ -156,7 +153,7 @@ export async function runMinIdPull<T extends { id?: number }>(options: {
       return;
     }
     // 无有效 id，或游标没前进（后端契约是 id > minId，理论不会出现）：停，防御死翻
-    if (isUndefined(nextMinId) || compareId(nextMinId, minId) <= 0) {
+    if (nextMinId == null || compareId(nextMinId, minId) <= 0) {
       return;
     }
     minId = nextMinId;
@@ -170,10 +167,16 @@ export function maxImId(
 ): number {
   let max = 0;
   for (const id of ids) {
-    if (id == null) continue;
+    if (id == null) {
+      continue;
+    }
     const current = parseId(id);
-    if (current === undefined) throw new Error('无效的消息 ID');
-    if (compareId(current, max) > 0) max = current;
+    if (current === undefined) {
+      throw new Error('无效的消息 ID');
+    }
+    if (compareId(current, max) > 0) {
+      max = current;
+    }
   }
   return max;
 }

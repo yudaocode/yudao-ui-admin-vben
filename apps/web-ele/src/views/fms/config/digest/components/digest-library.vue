@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsDigestApi } from '#/api/fms/config/digest';
+import type {
+  FmsDigestRespVO,
+  FmsDigestSaveReqVO,
+} from '#/api/fms/config/digest';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -13,7 +16,7 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   createDigest,
   deleteDigest,
-  getDigestSimpleList,
+  getSimpleDigestList,
   updateDigest,
 } from '#/api/fms/config/digest';
 import { $t } from '#/locales';
@@ -28,22 +31,21 @@ defineOptions({ name: 'FmsDigestLibrary' });
 
 const emit = defineEmits<{ select: [digest: string] }>();
 
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 const { hasAccessByCodes } = useAccess();
 
-const accountSetId = ref<number>(); // 当前账套编号
-const formLoading = ref(false); // 表单的加载中
-const editingId = ref<number>(); // 编辑中的摘要编号
+const accountSetId = ref<number>();
+const formLoading = ref(false);
+const editingId = ref<number>();
 
-/** 是否允许提交：新增需要新增权限，编辑需要修改权限 */
 const canSubmit = computed(() =>
   editingId.value
     ? hasAccessByCodes(['fms:config:digest:update'])
     : hasAccessByCodes(['fms:config:digest:create']),
-);
+); // 是否允许提交：新增需要新增权限，编辑需要修改权限
 
 interface CellDblclickEvent {
-  row: FmsDigestApi.Digest;
+  row: FmsDigestRespVO;
 }
 
 const [Form, formApi] = useVbenForm({
@@ -72,7 +74,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           if (!accountSetId.value) {
             return { list: [], total: 0 };
           }
-          const list = await getDigestSimpleList(accountSetId.value);
+          const list = await getSimpleDigestList(accountSetId.value);
           return { list, total: list.length };
         },
       },
@@ -84,14 +86,16 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<FmsDigestApi.Digest>,
+  } as VxeTableGridOptions<FmsDigestRespVO>,
 });
 
 const [Modal, modalApi] = useVbenModal({
   showCancelButton: false,
   showConfirmButton: false,
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     await nextTick();
     resetForm();
     gridApi.query();
@@ -103,23 +107,26 @@ function open(id: number) {
   accountSetId.value = id;
   modalApi.open();
 }
-defineExpose({ open });
 
 /** 编辑常用摘要 */
-async function editDigest(row: FmsDigestApi.Digest) {
+async function editDigest(row: FmsDigestRespVO) {
   editingId.value = row.id;
   await formApi.setValues({ id: row.id, content: row.content });
 }
 
 /** 保存常用摘要 */
 async function submitForm() {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   formLoading.value = true;
   try {
     const values = await formApi.getValues();
-    const data: FmsDigestApi.Digest = {
+    const data: FmsDigestSaveReqVO = {
       id: editingId.value,
       accountSetId: accountSetId.value,
       content: values.content,
@@ -134,10 +141,11 @@ async function submitForm() {
 }
 
 /** 删除常用摘要 */
-async function handleDelete(row: FmsDigestApi.Digest) {
-  if (!accountSetId.value) return;
+async function handleDelete(row: FmsDigestRespVO) {
+  if (!accountSetId.value) {
+    return;
+  }
   try {
-    // 删除的二次确认
     await confirm(`是否确认删除常用摘要“${row.content}”？`);
     await deleteDigest(accountSetId.value, row.id!);
     ElMessage.success($t('ui.actionMessage.deleteSuccess'));
@@ -146,7 +154,7 @@ async function handleDelete(row: FmsDigestApi.Digest) {
 }
 
 /** 套用常用摘要 */
-function selectDigest(row: FmsDigestApi.Digest) {
+function selectDigest(row: FmsDigestRespVO) {
   emit('select', row.content);
   modalApi.close();
 }
@@ -156,6 +164,9 @@ function resetForm() {
   editingId.value = undefined;
   formApi.setValues({ id: undefined, content: '' });
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open });
 </script>
 
 <template>

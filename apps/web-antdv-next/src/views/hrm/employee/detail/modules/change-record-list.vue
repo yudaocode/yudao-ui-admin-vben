@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
-import type { HrmEmployeeChangeRecordApi } from '#/api/hrm/employee/change-record';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
+import type { HrmEmployeeChangeRecordRespVO } from '#/api/hrm/employee/change-record';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -12,23 +12,27 @@ import PositionChangeForm from '../../modules/position-change-form.vue';
 import { useEmployeeChangeRecordGridColumns } from '../data';
 
 const props = defineProps<{
-  employee: HrmEmployeeApi.Employee;
+  employee: HrmEmployeeRespVO;
   employeeId: number;
 }>();
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
-/** 异动记录「新增」仅办理调岗，与源 EmployeeChangeRecordList 一致 */
+/** 异动记录「新增」仅办理调岗 */
 const [PositionChangeModal, positionChangeModalApi] = useVbenModal({
   connectedComponent: PositionChangeForm,
   destroyOnClose: true,
 });
 
+/** 打开调岗表单弹窗 */
 function openForm() {
   positionChangeModalApi
     .setData({ employee: props.employee, mode: 'transfer' })
     .open();
 }
 
+/** 调岗成功后刷新 */
 async function handleSuccess() {
   await gridApi.query();
   emit('success');
@@ -46,8 +50,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmEmployeeChangeRecordApi.EmployeeChangeRecord>,
+  } as VxeTableGridOptions<HrmEmployeeChangeRecordRespVO>,
 });
+
 defineExpose({ refresh: () => gridApi.query() });
 </script>
 

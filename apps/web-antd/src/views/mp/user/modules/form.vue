@@ -1,7 +1,8 @@
+<!-- 公众号粉丝编辑表单 -->
 <script lang="ts" setup>
-import type { MpUserApi } from '#/api/mp/user';
+import type { MpUserRespVO, MpUserUpdateReqVO } from '#/api/mp/user';
 
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -13,11 +14,10 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<MpUserApi.User>();
-const getTitle = computed(() => {
-  return $t('ui.actionTitle.edit', ['粉丝']);
-});
+const emit = defineEmits<{ success: [] }>();
+
+const title = '编辑公众号粉丝';
+const formData = ref<MpUserRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -34,14 +34,15 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const values = (await formApi.getValues()) as MpUserApi.User;
     try {
+      // 提交表单
+      const values = (await formApi.getValues()) as MpUserUpdateReqVO;
       await updateUser({ ...formData.value, ...values });
       // 关闭并提示
       await modalApi.close();
@@ -56,9 +57,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { id: number };
-    if (!data || !data.id) {
+    if (!data?.id) {
       return;
     }
     modalApi.lock();
@@ -66,6 +66,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = await getUser(data.id);
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -74,7 +76,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[600px]">
+  <Modal :title="title" class="w-[600px]">
     <Form class="mx-4" />
   </Modal>
 </template>

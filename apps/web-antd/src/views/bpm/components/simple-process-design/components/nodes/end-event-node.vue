@@ -28,6 +28,7 @@ const [Modal, modalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 只读时查看流程信息 */
 function nodeClick() {
   if (readonly && processInstance && processInstance.value) {
     const processInstanceInfo = [

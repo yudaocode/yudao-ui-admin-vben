@@ -1,5 +1,9 @@
+<!-- 办公用品新增和编辑表单 -->
 <script lang="ts" setup>
-import type { OaSupplyItemApi } from '#/api/oa/supply/item';
+import type {
+  OaSupplyItemRespVO,
+  OaSupplyItemSaveReqVO,
+} from '#/api/oa/supply/item';
 
 import { computed, ref } from 'vue';
 
@@ -17,13 +21,11 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<OaSupplyItemApi.SupplyItem>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['办公用品'])
-    : $t('ui.actionTitle.create', ['办公用品']);
-});
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}办公用品`);
+const formData = ref<OaSupplyItemRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -45,9 +47,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaSupplyItemApi.SupplyItem;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaSupplyItemSaveReqVO;
       await (formData.value?.id
         ? updateSupplyItem(data)
         : createSupplyItem(data));
@@ -64,8 +66,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as OaSupplyItemApi.SupplyItem;
+    const data = modalApi.getData() as OaSupplyItemRespVO;
     if (!data || !data.id) {
       // 新增时，默认带入列表筛选的类别
       if (data?.category) {
@@ -78,6 +79,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = await getSupplyItem(data.id);
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -86,7 +89,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/2">
+  <Modal :title="title" class="w-1/2">
     <Form class="mx-4" />
   </Modal>
 </template>

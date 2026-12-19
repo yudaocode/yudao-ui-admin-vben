@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { CrmReceivablePlanApi } from '#/api/crm/receivable/plan';
+import type { CrmReceivablePlanRespVO } from '#/api/crm/receivable/plan';
 
 import { Divider } from 'antdv-next';
 
@@ -8,7 +8,7 @@ import { useDescription } from '#/components/description';
 import { useDetailBaseSchema, useDetailSystemSchema } from '../data';
 
 defineProps<{
-  receivablePlan: CrmReceivablePlanApi.Plan; // 收款计划信息
+  receivablePlan: CrmReceivablePlanRespVO; // 收款计划信息
 }>();
 
 const [BaseDescriptions] = useDescription({

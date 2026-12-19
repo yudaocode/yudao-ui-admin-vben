@@ -1,22 +1,11 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
-import { handleTree } from '@vben/utils';
-
-import dayjs from 'dayjs';
-
-import { z } from '#/adapter/form';
-import { getInsuranceSchemeSimpleList } from '#/api/hrm/insurance/scheme';
-import { getRecruitChannelSimpleList } from '#/api/hrm/recruit/channel';
-import { getSimpleDeptList } from '#/api/system/dept';
-import { AreaCascader } from '#/components/area';
-import { getRangePickerDefaultProps } from '#/utils';
 import {
+  DICT_TYPE,
   HRM_EMPLOYEE_CREATE_ENTRY_STATUSES,
   HRM_EMPLOYEE_NO_PROBATION_MONTHS,
   HRM_EMPLOYEE_NON_FORMAL_STATUSES,
@@ -36,7 +25,18 @@ import {
   HrmEmployeeStatusTab,
   HrmEmployeeTeachingMethodOptions,
   HrmEmployeeType,
-} from '#/views/hrm/utils/constants';
+} from '@vben/constants';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
+import { handleTree } from '@vben/utils';
+
+import dayjs from 'dayjs';
+
+import { z } from '#/adapter/form';
+import { getInsuranceSchemeSimpleList } from '#/api/hrm/insurance/scheme';
+import { getRecruitChannelSimpleList } from '#/api/hrm/recruit/channel';
+import { getSimpleDeptList } from '#/api/system/dept';
+import { getRangePickerDefaultProps } from '#/utils';
+import { AreaCascader } from '#/views/system/area/components';
 
 /** 从后台用户批量建档字段 */
 export function useCreateFromUserGridColumns(): VxeTableGridOptions['columns'] {
@@ -121,7 +121,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '性别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX),
         placeholder: '请选择性别',
         clearable: true,
       },
@@ -193,7 +193,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '聘用形式',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_EMPLOYEE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_TYPE),
         placeholder: '请选择聘用形式',
         clearable: true,
       },
@@ -202,7 +202,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<HrmEmployeeApi.Employee>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmEmployeeRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 50, fixed: 'left' },
     {
@@ -217,7 +217,6 @@ export function useGridColumns(): VxeTableGridOptions<HrmEmployeeApi.Employee>['
       field: 'channelName',
       title: '招聘渠道',
       minWidth: 120,
-      formatter: ({ cellValue }) => cellValue || '-',
     },
     {
       field: 'sex',
@@ -291,7 +290,7 @@ export function useGridColumns(): VxeTableGridOptions<HrmEmployeeApi.Employee>['
   ];
 }
 
-/** 导入表单 */
+/** 导入员工档案的附加字段：重复员工处理策略 */
 export function useImportFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -308,17 +307,11 @@ export function useImportFormSchema(): VbenFormSchema[] {
         isButton: true,
       },
     },
-    {
-      fieldName: 'file',
-      label: 'Excel 文件',
-      component: 'Input',
-      rules: 'required',
-    },
   ];
 }
 
 /** 默认员工表单数据 */
-export function createDefaultEmployeeFormData(): HrmEmployeeApi.Employee {
+export function createDefaultEmployeeFormData(): HrmEmployeeRespVO {
   return {
     name: '',
     jobNumber: '',
@@ -398,14 +391,13 @@ export function getEmployeeStatusTabItems() {
   ];
 }
 
-/** 异动类型映射 */
 export const EMPLOYEE_CHANGE_TYPE_MAP = {
   regular: HrmEmployeeChangeType.REGULAR,
   transfer: HrmEmployeeChangeType.TRANSFER,
   promotion: HrmEmployeeChangeType.PROMOTION,
   demotion: HrmEmployeeChangeType.DEMOTION,
   'full-time': HrmEmployeeChangeType.FULL_TIME,
-} as const;
+} as const; // 异动类型映射
 
 /** 设置参保方案表单 */
 export function useInsuranceSchemeFormSchema(): VbenFormSchema[] {
@@ -843,7 +835,7 @@ export function useEmployeePersonalFormSchema(
       label: '性别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX),
         placeholder: '请选择性别',
         clearable: true,
       },
@@ -876,7 +868,7 @@ export function useEmployeePersonalFormSchema(
       label: '最高学历',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_EMPLOYEE_EDUCATION, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_EDUCATION),
         placeholder: '请选择最高学历',
         clearable: true,
       },
@@ -896,17 +888,15 @@ export function useEmployeeEntryFormSchema(
   isFieldVisible: (name: string) => boolean,
   formType: string,
 ): VbenFormSchema[] {
-  const entryStatusOptions = getDictOptions(
+  const entryStatusOptions = getIntDictOptions(
     DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS,
-    'number',
   ).filter((item) =>
     formType === 'update'
       ? true
       : HRM_EMPLOYEE_CREATE_ENTRY_STATUSES.includes(item.value as 1 | 2),
   );
-  const nonFormalStatusOptions = getDictOptions(
+  const nonFormalStatusOptions = getIntDictOptions(
     DICT_TYPE.HRM_EMPLOYEE_STATUS,
-    'number',
   ).filter((item) =>
     HRM_EMPLOYEE_NON_FORMAL_STATUSES.includes(
       item.value as 3 | 4 | 5 | 6 | 7 | 8,
@@ -977,7 +967,7 @@ export function useEmployeeEntryFormSchema(
       rules: 'required',
       defaultValue: HrmEmployeeType.FORMAL,
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_EMPLOYEE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_TYPE),
         disabled: formType === 'update',
         placeholder: '请选择聘用形式',
         clearable: true,
@@ -1282,7 +1272,7 @@ export function useEducationFormSchema(): VbenFormSchema[] {
       component: 'Select',
       rules: 'required',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_EMPLOYEE_EDUCATION, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_EDUCATION),
         clearable: true,
       },
     },
@@ -1668,7 +1658,6 @@ export function useContractFormSchema(): VbenFormSchema[] {
       formItemClass: 'col-span-2',
       componentProps: {
         maxNumber: 5,
-        multiple: true,
         maxSize: 20,
         accept: ['pdf', 'doc', 'docx'],
         directory: 'hrm/employee/contract',
@@ -1768,12 +1757,14 @@ export function useInsuranceInfoFormSchema(): VbenFormSchema[] {
       label: '本地首次缴纳社保',
       component: 'Switch',
       componentProps: { activeValue: true, inactiveValue: false },
+      rules: z.boolean().default(false),
     },
     {
       fieldName: 'firstAccumulationFund',
       label: '本地首次缴纳公积金',
       component: 'Switch',
       componentProps: { activeValue: true, inactiveValue: false },
+      rules: z.boolean().default(false),
     },
   ];
 }

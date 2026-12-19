@@ -1,6 +1,7 @@
+<!-- 车辆列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaVehicleApi } from '#/api/oa/vehicle';
+import type { OaVehicleRespVO } from '#/api/oa/vehicle';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -25,18 +26,13 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建车辆 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑车辆 */
-function handleEdit(row: OaVehicleApi.Vehicle) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑车辆 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除车辆 */
-async function handleDelete(row: OaVehicleApi.Vehicle) {
+async function handleDelete(row: OaVehicleRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,
@@ -60,13 +56,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getVehiclePage({
+        query: async ({ page }, formValues) =>
+          getVehiclePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -77,7 +72,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaVehicleApi.Vehicle>,
+  } as VxeTableGridOptions<OaVehicleRespVO>,
 });
 </script>
 
@@ -101,7 +96,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:vehicle:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -123,7 +118,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['oa:vehicle:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

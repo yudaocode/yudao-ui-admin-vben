@@ -5,7 +5,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Image } from 'antdv-next';
 
@@ -20,7 +20,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '社交平台',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_SOCIAL_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_SOCIAL_TYPE),
         placeholder: '请选择社交平台',
         allowClear: true,
       },
@@ -112,12 +112,11 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'type',
       label: '社交平台',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.SYSTEM_SOCIAL_TYPE,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'nickname',

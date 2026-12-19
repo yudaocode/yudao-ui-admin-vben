@@ -4,8 +4,6 @@
   外层 ConfigProvider 用设计器的深色主题（../theme.ts），页签的深色样式见 ../designer.scss 的 .aj-designer-card-tabs。
 -->
 <script lang="ts" setup>
-import type { PropType } from 'vue';
-
 import { isEmpty } from '@vben/plugins/ajreport/dashboard/designer-shared';
 
 import { ConfigProvider, TabPane, Tabs } from 'antdv-next';
@@ -15,36 +13,18 @@ import DynamicForm from './setting/dynamic-form.vue';
 
 defineOptions({ name: 'AjDesignerOptionsPanel' });
 
-defineProps({
+defineProps<{
   // 当前页签：first 配置、second 数据、third 坐标
-  activeName: {
-    type: String,
-    required: true,
-  },
+  activeName: string;
   // 当前组件（或大屏）的配置项：{ setup, collapse?, data, position }
-  widgetOptions: {
-    type: Object as PropType<Record<string, any>>,
-    required: true,
-  },
+  widgetOptions: Record<string, any>;
   // 图层列表、当前组件下标、各组件动态数据集的参数：配置页签里的组件联动用
-  layerWidget: {
-    type: Array as PropType<any[]>,
-    required: true,
-  },
-  widgetIndex: {
-    type: Number,
-    required: true,
-  },
-  widgetParamsConfig: {
-    type: Array as PropType<any[]>,
-    required: true,
-  },
+  layerWidget: any[];
+  widgetIndex: number;
+  widgetParamsConfig: any[];
   // 数据面板所属的组件：选中其他组件时数据面板重建，未点「刷新」的修改不留到新组件上
-  dataPanelOwner: {
-    type: String,
-    required: true,
-  },
-});
+  dataPanelOwner: string;
+}>();
 const emit = defineEmits<{
   changed: [kind: 'data' | 'position' | 'setup', value: any];
   'update:activeName': [value: string];

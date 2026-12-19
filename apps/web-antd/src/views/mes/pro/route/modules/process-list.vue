@@ -2,7 +2,7 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProRouteProcessApi } from '#/api/mes/pro/route/process';
+import type { MesProRouteProcessRespVO } from '#/api/mes/pro/route/process';
 
 import { ref, watch } from 'vue';
 
@@ -25,8 +25,8 @@ const props = defineProps<{
   routeId: number;
 }>();
 
-const isEditable = ref(props.formType !== 'detail'); // 是否可编辑
-const list = ref<MesProRouteProcessApi.RouteProcess[]>([]); // 工艺路线工序列表
+const isEditable = ref(props.formType !== 'detail');
+const list = ref<MesProRouteProcessRespVO[]>([]); // 工艺路线工序列表
 
 const [ProcessFormModal, processFormModalApi] = useVbenModal({
   connectedComponent: ProcessForm,
@@ -44,11 +44,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
     rowConfig: { isHover: true, keyField: 'id' },
     showOverflow: true,
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<MesProRouteProcessApi.RouteProcess>,
+  } as VxeTableGridOptions<MesProRouteProcessRespVO>,
 });
 
-/** 加载工艺路线工序列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   gridApi.setLoading(true);
   try {
     list.value = await getRouteProcessListByRoute(props.routeId);
@@ -58,29 +58,26 @@ async function getList() {
   }
 }
 
-/** 新增工艺路线工序 */
-function handleCreate() {
+/** 新增或编辑工艺路线工序 */
+function handleForm(id?: number) {
   const maxSort = Math.max(0, ...list.value.map((item) => item.sort || 0));
-  processFormModalApi.setData({ maxSort, routeId: props.routeId }).open();
-}
-
-/** 编辑工艺路线工序 */
-function handleEdit(row: MesProRouteProcessApi.RouteProcess) {
-  processFormModalApi.setData({ id: row.id, routeId: props.routeId }).open();
+  processFormModalApi.setData({ id, maxSort, routeId: props.routeId }).open();
 }
 
 /** 删除工艺路线工序 */
-async function handleDelete(row: MesProRouteProcessApi.RouteProcess) {
-  await deleteRouteProcess(row.id!);
+async function handleDelete(row: MesProRouteProcessRespVO) {
+  // 发起删除
+  await deleteRouteProcess(row.id);
   message.success($t('ui.actionMessage.deleteSuccess', ['工艺路线工序']));
-  await getList();
+  // 刷新列表
+  await handleRefresh();
 }
 
 watch(
   () => props.routeId,
   (value) => {
     if (value) {
-      getList();
+      handleRefresh();
     }
   },
   { immediate: true },
@@ -88,14 +85,14 @@ watch(
 </script>
 
 <template>
-  <ProcessFormModal @success="getList" />
+  <ProcessFormModal @success="handleRefresh" />
   <div v-if="isEditable" class="mb-3 flex items-center justify-start">
     <TableAction
       :actions="[
         {
           label: $t('ui.actionTitle.create', ['工序']),
           type: 'primary',
-          onClick: handleCreate,
+          onClick: () => handleForm(),
         },
       ]"
     />
@@ -117,7 +114,7 @@ watch(
             label: $t('common.edit'),
             type: 'link',
             ifShow: () => isEditable,
-            onClick: handleEdit.bind(null, row),
+            onClick: () => handleForm(row.id),
           },
           {
             label: $t('common.delete'),

@@ -3,8 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { useAccessStore } from '@vben/stores';
 
-/** 数据库存储的模板名称前缀，与后端 UReport2DatabaseReportProvider.PREFIX 一致 */
-const FILE_PREFIX = 'db:';
+const FILE_PREFIX = 'db:'; // 数据库存储的模板名称前缀
 
 /**
  * 构建 UReport2 页面地址

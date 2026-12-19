@@ -176,26 +176,39 @@ async function endEditing() {
 }
 
 const getActiveCell = () => handle?.getActiveCell() ?? null;
+
 const setCellValue = (row: number, column: number, value: any) =>
   requireHandle().setCellValue(row, column, value);
+
 const setCellCustom = (
   row: number,
   column: number,
   patch: Record<string, any>,
 ) => requireHandle().setCellCustom(row, column, patch);
+
 const getSelectionRange = () => handle?.getSelectionRange() ?? null;
+
 const getRangeValues = (
   sheetId: string,
   range: { column: [number, number]; row: [number, number] },
 ) => requireHandle().getRangeValues(sheetId, range);
+
 const listCharts = () => handle?.listCharts() ?? [];
+
 const addChart = (
   chart: AjExcelChart,
   box: { height: number; left: number; top: number; width: number },
 ) => requireHandle().addChart(chart, box);
+
 const updateChart = (id: string, chart: AjExcelChart) =>
   requireHandle().updateChart(id, chart);
+
 const removeChart = (id: string) => requireHandle().removeChart(id);
+
+onBeforeUnmount(() => {
+  destroyed = true;
+  void destroy();
+});
 
 defineExpose({
   addChart,
@@ -211,11 +224,6 @@ defineExpose({
   setCellCustom,
   setCellValue,
   updateChart,
-});
-
-onBeforeUnmount(() => {
-  destroyed = true;
-  void destroy();
 });
 </script>
 

@@ -1,9 +1,13 @@
 <script lang="ts" setup>
-import type { HrmEmployeeContractApi } from '#/api/hrm/employee/contract';
+import type { HrmEmployeeContractRespVO } from '#/api/hrm/employee/contract';
 
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import {
+  HrmEmployeeContractStatus,
+  HrmEmployeeContractType,
+} from '@vben/constants';
 
 import { ElMessage } from 'element-plus';
 
@@ -13,14 +17,12 @@ import {
   updateEmployeeContract,
 } from '#/api/hrm/employee/contract';
 import { $t } from '#/locales';
-import {
-  HrmEmployeeContractStatus,
-  HrmEmployeeContractType,
-} from '#/views/hrm/utils/constants';
 
 import { useContractFormSchema } from '../../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const employeeId = ref<number>();
 const editingId = ref<number>();
 
@@ -43,7 +45,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = await formApi.getValues();
@@ -65,10 +69,12 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const { employeeId: currentEmployeeId, row } = modalApi.getData() as {
       employeeId: number;
-      row?: HrmEmployeeContractApi.EmployeeContract;
+      row?: HrmEmployeeContractRespVO;
     };
     employeeId.value = currentEmployeeId;
     editingId.value = row?.id;

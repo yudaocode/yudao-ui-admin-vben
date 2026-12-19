@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvMachineryTypeApi } from '#/api/mes/dv/machinery/type';
+import type { MesDvMachineryTypeRespVO } from '#/api/mes/dv/machinery/type';
 
 import { ref } from 'vue';
 
@@ -13,7 +13,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getMachineryTypeList } from '#/api/mes/dv/machinery/type';
 
 const emit = defineEmits<{
-  nodeClick: [row?: MesDvMachineryTypeApi.MachineryType];
+  nodeClick: [row?: MesDvMachineryTypeRespVO];
 }>();
 const selectedId = ref<number>(); // 选中设备类型编号
 const searchKeyword = ref(''); // 设备类型搜索关键字
@@ -48,9 +48,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
       enabled: false,
     },
     treeConfig: { parentField: 'parentId', rowField: 'id', transform: true },
-  } as VxeTableGridOptions<MesDvMachineryTypeApi.MachineryType>,
+  } as VxeTableGridOptions<MesDvMachineryTypeRespVO>,
   gridEvents: {
-    cellClick: ({ row }: { row: MesDvMachineryTypeApi.MachineryType }) => {
+    cellClick: ({ row }: { row: MesDvMachineryTypeRespVO }) => {
       if (selectedId.value === row.id) {
         selectedId.value = undefined;
         gridApi.grid.clearCurrentRow();

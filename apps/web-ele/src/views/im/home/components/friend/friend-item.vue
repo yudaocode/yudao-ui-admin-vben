@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { FriendLite } from '../../types';
 
-import { useImUiStore } from '../../store/uiStore';
-import { UserAvatar } from '../user';
+import { useImUiStore } from '../../store/ui-store';
+import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImFriendItem' });
 
@@ -38,8 +38,11 @@ function handleContextMenu(event: MouseEvent) {
       { key: 'delete', name: '删除好友' },
     ],
     (item) => {
-      if (item.key === 'chat') emit('chat', props.friend);
-      else if (item.key === 'delete') emit('delete', props.friend);
+      if (item.key === 'chat') {
+        emit('chat', props.friend);
+      } else if (item.key === 'delete') {
+        emit('delete', props.friend);
+      }
     },
   );
 }

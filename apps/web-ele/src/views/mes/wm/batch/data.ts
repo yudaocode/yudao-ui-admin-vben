@@ -1,12 +1,12 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmBatchApi } from '#/api/mes/wm/batch';
+import type { MesWmBatchRespVO } from '#/api/mes/wm/batch';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDate } from '@vben/utils';
 
 import { DictTag } from '#/components/dict-tag';
@@ -16,7 +16,7 @@ import { MdItemSelect } from '#/views/mes/md/item/components';
 import { MdVendorSelect } from '#/views/mes/md/vendor/components';
 import { MdWorkstationSelect } from '#/views/mes/md/workstation/components';
 import { ProTaskSelect } from '#/views/mes/pro/task/components';
-import { ProWorkOrderSelect } from '#/views/mes/pro/workorder/components';
+import { ProWorkOrderSelect } from '#/views/mes/pro/work-order/components';
 import { TmToolSelect } from '#/views/mes/tm/tool/components';
 
 /** 批次选择弹窗的搜索表单 */
@@ -129,7 +129,7 @@ export function useBatchSelectGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_WM_QUALITY_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_QUALITY_STATUS),
         placeholder: '请选择质量状态',
       },
     },
@@ -166,7 +166,7 @@ export function useBatchSelectGridFormSchema(): VbenFormSchema[] {
 /** 批次选择弹窗的字段 */
 export function useBatchSelectGridColumns(
   multiple = false,
-): VxeTableGridOptions<MesWmBatchApi.Batch>['columns'] {
+): VxeTableGridOptions<MesWmBatchRespVO>['columns'] {
   return [
     {
       type: multiple ? 'checkbox' : 'radio',
@@ -312,47 +312,41 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'produceDate',
       label: '生产日期',
-      render: (value) => (value ? formatDate(value, 'YYYY-MM-DD') : '-'),
+      render: (value) => formatDate(value, 'YYYY-MM-DD'),
     },
     {
       field: 'expireDate',
       label: '有效期',
-      render: (value) => (value ? formatDate(value, 'YYYY-MM-DD') : '-'),
+      render: (value) => formatDate(value, 'YYYY-MM-DD'),
     },
     {
       field: 'receiptDate',
       label: '入库日期',
-      render: (value) => (value ? formatDate(value, 'YYYY-MM-DD') : '-'),
+      render: (value) => formatDate(value, 'YYYY-MM-DD'),
     },
     {
       field: 'vendorName',
       label: '供应商',
-      render: (value) => value || '-',
     },
     {
       field: 'clientName',
       label: '客户',
-      render: (value) => value || '-',
     },
     {
       field: 'workstationCode',
       label: '工作站',
-      render: (value) => value || '-',
     },
     {
       field: 'purchaseOrderCode',
       label: '采购订单编号',
-      render: (value) => value || '-',
     },
     {
       field: 'salesOrderCode',
       label: '销售订单编号',
-      render: (value) => value || '-',
     },
     {
       field: 'workOrderCode',
       label: '生产工单',
-      render: (value) => value || '-',
     },
     {
       field: 'qualityStatus',
@@ -366,7 +360,6 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       field: 'remark',
       label: '备注',
       span: 3,
-      render: (value) => value || '-',
     },
   ];
 }

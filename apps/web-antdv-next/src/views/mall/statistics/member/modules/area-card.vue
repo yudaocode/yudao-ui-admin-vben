@@ -1,7 +1,8 @@
+<!-- 会员地域分布卡片 -->
 <script lang="ts" setup>
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
-import type { MallMemberStatisticsApi } from '#/api/mall/statistics/member';
+import type { MemberAreaStatisticsRespVO } from '#/api/mall/statistics/member';
 
 import { onMounted, ref, shallowRef } from 'vue';
 
@@ -14,13 +15,10 @@ import { getMemberAreaStatisticsList } from '#/api/mall/statistics/member';
 
 import { getAreaChartOptions, getAreaTableColumns } from './area-chart-options';
 
-/** 会员地域分布卡片 */
 defineOptions({ name: 'MemberAreaCard' });
 
 const loading = ref(true);
-const areaStatisticsList = shallowRef<
-  MallMemberStatisticsApi.AreaStatisticsRespVO[]
->([]);
+const areaStatisticsList = shallowRef<MemberAreaStatisticsRespVO[]>([]);
 const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
 
@@ -48,12 +46,10 @@ async function loadMemberAreaStatisticsList() {
   loading.value = true;
   try {
     const list = await getMemberAreaStatisticsList();
-    areaStatisticsList.value = list.map(
-      (item: MallMemberStatisticsApi.AreaStatisticsRespVO) => ({
-        ...item,
-        areaName: areaReplace(item.areaName),
-      }),
-    );
+    areaStatisticsList.value = list.map((item: MemberAreaStatisticsRespVO) => ({
+      ...item,
+      areaName: areaReplace(item.areaName),
+    }));
     // 渲染图表
     const chartOptions = getAreaChartOptions(areaStatisticsList.value);
     await renderEcharts(chartOptions);
@@ -79,9 +75,7 @@ function areaReplace(areaName: string): string {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadMemberAreaStatisticsList();
-});
+onMounted(loadMemberAreaStatisticsList);
 </script>
 
 <template>

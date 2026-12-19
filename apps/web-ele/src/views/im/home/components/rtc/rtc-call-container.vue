@@ -7,6 +7,7 @@ import type { CallParticipantVM } from './rtc-call-participant-tile.vue';
 
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 
+import { ImConversationType, ImRtcCallMediaType } from '@vben/constants';
 import { parseId } from '@vben/utils';
 
 import { useIntervalFn } from '@vueuse/core';
@@ -21,17 +22,16 @@ import {
   noAnswerCallCheck,
   rejectCall,
 } from '#/api/im/rtc';
-import { getCurrentUserId } from '#/views/im/utils/auth';
-import { RTC_NO_ANSWER_CALL_CHECK_INTERVAL_MS } from '#/views/im/utils/config';
 import {
-  ImConversationType,
-  ImRtcCallMediaType,
+  getCurrentUserId,
+  getSenderAvatar,
+  getSenderDisplayName,
   ImRtcCallStage,
-} from '#/views/im/utils/constants';
-import { getSenderAvatar, getSenderDisplayName } from '#/views/im/utils/user';
+  RTC_NO_ANSWER_CALL_CHECK_INTERVAL_MS,
+} from '#/views/im/utils';
 
-import { useLiveKitRoom } from '../../composables/useLiveKitRoom';
-import { useRtcStore } from '../../store/rtcStore';
+import { useLiveKitRoom } from '../../composables/use-livekit-room';
+import { useRtcStore } from '../../store/rtc-store';
 import RtcCallIncoming from './rtc-call-incoming.vue';
 import RtcCallInviting from './rtc-call-inviting.vue';
 import RtcCallMemberPickerDialog from './rtc-call-member-picker-dialog.vue';
@@ -199,7 +199,6 @@ async function cleanupRtcOwner(owner: RtcActionOwner): Promise<void> {
 
 // ==================== 视图模型 ====================
 
-/** 当前是否视频通话 */
 const isVideo = computed(() => {
   const t =
     rtcStore.call?.mediaType ||
@@ -208,22 +207,19 @@ const isVideo = computed(() => {
   return t === ImRtcCallMediaType.VIDEO;
 });
 
-/** 当前是否群通话；决定浮动窗大小 */
 const isGroup = computed(
   () =>
     (rtcStore.call?.conversationType ??
       rtcStore.incomingPayload?.conversationType) === ImConversationType.GROUP,
-);
+); // 当前是否群通话；决定浮动窗大小
 
-/** 初始摄像头是否打开；群通话默认全部关闭，进入后用户主动开 */
 const initialCamera = computed(() => {
   if (rtcStore.call?.conversationType === ImConversationType.GROUP) {
     return false;
   }
   return isVideo.value;
-});
+}); // 初始摄像头是否打开；群通话默认全部关闭，进入后用户主动开
 
-/** 本端视频流；优先 ScreenShare（屏共时也铺底），无则 Camera；显式订阅 screenShareEnabled / cameraEnabled 触发重算 */
 const localStream = computed<MediaStream | null>(() => {
   // 触摸响应式依赖，确保切屏共享 / 摄像头后 computed 重新求值（pickStream 内部用普通 Map 缓存，自身不响应）
   void lk.screenShareEnabled.value;
@@ -236,9 +232,8 @@ const localStream = computed<MediaStream | null>(() => {
     lk.pickStream(lp, Track.Source.ScreenShare) ||
     lk.pickStream(lp, Track.Source.Camera)
   );
-});
+}); // 本端视频流；优先 ScreenShare（屏共时也铺底），无则 Camera；显式订阅 screenShareEnabled / cameraEnabled 触发重算
 
-/** 远端视频流（仅 1v1 用）；优先 ScreenShare，无则取 Camera */
 const remoteVideoStream = computed<MediaStream | null>(() => {
   if (isGroup.value) {
     return null;
@@ -254,9 +249,8 @@ const remoteVideoStream = computed<MediaStream | null>(() => {
     }
   }
   return null;
-});
+}); // 远端视频流（仅 1v1 用）；优先 ScreenShare，无则取 Camera
 
-/** 远端音频流（仅 1v1 用） */
 const remoteAudioStream = computed<MediaStream | null>(() => {
   if (isGroup.value) {
     return null;
@@ -268,9 +262,8 @@ const remoteAudioStream = computed<MediaStream | null>(() => {
     }
   }
   return null;
-});
+}); // 远端音频流（仅 1v1 用）
 
-/** 群通话网格用：自己 + 远端在房 + 待加入成员；昵称 / 头像走 user.ts helper 自动处理 self / 群成员 / 好友 / 兜底 */
 const participants = computed<CallParticipantVM[]>(() => {
   const call = rtcStore.call;
   if (!call) {
@@ -336,7 +329,7 @@ const participants = computed<CallParticipantVM[]>(() => {
     }
   }
   return result;
-});
+}); // 群通话网格用：自己 + 远端在房 + 待加入成员；昵称 / 头像走 user.ts helper 自动处理 self / 群成员 / 好友 / 兜底
 
 // ==================== LiveKit 连接 ====================
 
@@ -517,7 +510,9 @@ async function handleReject() {
 /** 被叫接听来电 */
 async function handleAccept() {
   const payload = rtcStore.incomingPayload;
-  if (!payload) return;
+  if (!payload) {
+    return;
+  }
   const owner = captureRtcOwner(payload.room);
   if (!owner) {
     return;
@@ -600,33 +595,6 @@ watch(
   { immediate: true },
 );
 
-/** IM 主壳卸载时幂等释放 Room、媒体轨道、listener 与计时器 */
-onBeforeUnmount(() => {
-  pauseNoAnswerTimer();
-  const owner = captureRtcOwner();
-  if (owner) {
-    if (rtcStore.stage === ImRtcCallStage.INVITING) {
-      void cancelCall(owner.room).catch(() => undefined);
-    } else if (rtcStore.stage === ImRtcCallStage.INCOMING) {
-      void rejectCall(owner.room).catch(() => undefined);
-    } else if (rtcStore.stage === ImRtcCallStage.RUNNING) {
-      void leaveCall(owner.room).catch(() => undefined);
-    }
-  }
-  clearRtcListeners();
-  const capturedRoom = lk.room.value;
-  if (capturedRoom) {
-    void lk
-      .disconnectCaptured(capturedRoom)
-      .catch((error) => console.warn('[Call] 卸载时 LiveKit 断开失败', error));
-  } else {
-    void lk
-      .disconnect()
-      .catch((error) => console.warn('[Call] 卸载时 LiveKit 清理失败', error));
-  }
-  rtcStore.reset();
-});
-
 /** 本地仍有 pending 才调；INVITING / RUNNING 取 call、INCOMING 取 incomingPayload；接口静默错误 fire-and-forget */
 function triggerNoAnswerCallCheck() {
   const source = rtcStore.call ?? rtcStore.incomingPayload;
@@ -638,12 +606,17 @@ function triggerNoAnswerCallCheck() {
 
 // ==================== 设备控制 ====================
 
+/** 切换麦克风 */
 async function toggleMic() {
   await lk.setMicEnabled(!lk.micEnabled.value);
 }
+
+/** 切换摄像头 */
 async function toggleCamera() {
   await lk.setCameraEnabled(!lk.cameraEnabled.value);
 }
+
+/** 切换扬声器 */
 function toggleSpeaker() {
   lk.setSpeakerEnabled(!lk.speakerEnabled.value);
 }
@@ -697,6 +670,33 @@ async function handleAddMemberSuccess(userIds: number[]) {
   rtcStore.appendInvitees(userIds);
   ElMessage.success('已发送邀请');
 }
+
+/** IM 主壳卸载时幂等释放 Room、媒体轨道、listener 与计时器 */
+onBeforeUnmount(() => {
+  pauseNoAnswerTimer();
+  const owner = captureRtcOwner();
+  if (owner) {
+    if (rtcStore.stage === ImRtcCallStage.INVITING) {
+      void cancelCall(owner.room).catch(() => undefined);
+    } else if (rtcStore.stage === ImRtcCallStage.INCOMING) {
+      void rejectCall(owner.room).catch(() => undefined);
+    } else if (rtcStore.stage === ImRtcCallStage.RUNNING) {
+      void leaveCall(owner.room).catch(() => undefined);
+    }
+  }
+  clearRtcListeners();
+  const capturedRoom = lk.room.value;
+  if (capturedRoom) {
+    void lk
+      .disconnectCaptured(capturedRoom)
+      .catch((error) => console.warn('[Call] 卸载时 LiveKit 断开失败', error));
+  } else {
+    void lk
+      .disconnect()
+      .catch((error) => console.warn('[Call] 卸载时 LiveKit 清理失败', error));
+  }
+  rtcStore.reset();
+});
 </script>
 
 <template>

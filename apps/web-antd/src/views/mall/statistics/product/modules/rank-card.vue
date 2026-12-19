@@ -1,3 +1,4 @@
+<!-- 商品排行 -->
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
@@ -6,33 +7,32 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { ref } from 'vue';
 
 import { buildSortingField } from '@vben/request';
-import { formatDateTime } from '@vben/utils';
+import { formatDateWithPattern } from '@vben/utils';
 
 import { Card } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getProductStatisticsRankPage } from '#/api/mall/statistics/product';
-import ShortcutDateRangePicker from '#/components/shortcut-date-range-picker/shortcut-date-range-picker.vue';
+import { ShortcutDateRangePicker } from '#/components/shortcut-date-range-picker';
 
-/** 商品排行 */
 defineOptions({ name: 'ProductRankCard' });
 
 const searchTimes = ref<string[]>([]);
 
 /** 处理日期范围变化 */
-const handleDateRangeChange = (times?: [Dayjs, Dayjs]) => {
+function handleDateRangeChange(times?: [Dayjs, Dayjs]) {
   if (times?.length !== 2) {
     return;
   }
   searchTimes.value = [
-    formatDateTime(times[0]) as string,
-    formatDateTime(times[1]) as string,
+    formatDateWithPattern(times[0]),
+    formatDateWithPattern(times[1]),
   ];
   // ShortcutDateRangePicker 初始化会先触发 change，此时 Grid 可能还没 mount：https://gitee.com/yudaocode/yudao-ui-admin-vben/issues/IJXOKO
   if (typeof gridApi.grid?.commitProxy === 'function') {
     gridApi.query();
   }
-};
+}
 
 const columns: VxeTableGridOptions['columns'] = [
   { field: 'spuId', title: '商品 ID', minWidth: 100 },
@@ -81,7 +81,7 @@ const columns: VxeTableGridOptions['columns'] = [
     field: 'orderPayPrice',
     title: '支付金额（元）',
     minWidth: 120,
-    formatter: 'formatFenToYuanAmount',
+    formatter: 'formatFenToYuan',
     sortable: true,
   },
   {
@@ -106,14 +106,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page, sorts }) => {
-          return await getProductStatisticsRankPage({
+        query: async ({ page, sorts }) =>
+          getProductStatisticsRankPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             times: searchTimes.value.length > 0 ? searchTimes.value : undefined,
             ...buildSortingField(sorts),
-          });
-        },
+          }),
       },
       sort: true,
     },

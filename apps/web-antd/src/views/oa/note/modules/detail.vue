@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaNoteApi } from '#/api/oa/note';
+import type { OaNoteRespVO } from '#/api/oa/note';
 
 import { ref } from 'vue';
 
@@ -10,7 +10,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<OaNoteApi.Note>(); // 笔记详情
+const formData = ref<OaNoteRespVO>(); // 笔记详情
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -24,7 +24,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { id: number };
     if (!data?.id) {
       return;
@@ -67,7 +66,6 @@ const [Modal, modalApi] = useVbenModal({
             附件 {{ (index as number) + 1 }}
           </a>
         </template>
-        <span v-else>-</span>
       </template>
     </Descriptions>
   </Modal>

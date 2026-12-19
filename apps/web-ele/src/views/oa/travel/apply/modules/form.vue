@@ -1,12 +1,18 @@
+<!-- 出差申请新增和编辑表单 -->
 <script lang="ts" setup>
+import type { FormInstance } from 'element-plus';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaTravelApplyApi } from '#/api/oa/travel/apply';
+import type {
+  OaTravelApplyItem,
+  OaTravelApplyRespVO,
+} from '#/api/oa/travel/apply';
 
 import { computed, nextTick, reactive, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import dayjs from 'dayjs';
 import {
@@ -29,19 +35,22 @@ import {
   getTravelApply,
   updateTravelApply,
 } from '#/api/oa/travel/apply';
-import { AreaCascader } from '#/components/area';
 import { FileUpload } from '#/components/upload';
 import { $t } from '#/locales';
+import { AreaCascader } from '#/views/system/area/components';
 
 import { useItemGridColumns } from '../data';
 
 defineOptions({ name: 'OaTravelApplyForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formLoading = ref(false); // 表单加载及保存状态
-const formData = ref<OaTravelApplyApi.TravelApply>(createDefaultFormData()); // 单据
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}出差申请`);
+const formData = ref<OaTravelApplyRespVO>(createDefaultFormData()); // 单据
 const formRules = reactive({
   reason: [{ required: true, message: '出差事由不能为空', trigger: 'blur' }],
   startTime: [
@@ -50,15 +59,10 @@ const formRules = reactive({
   endTime: [{ required: true, message: '结束日期不能为空', trigger: 'change' }],
 });
 
-const getTitle = computed(() => {
-  return formData.value.id
-    ? $t('ui.actionTitle.edit', ['出差申请'])
-    : $t('ui.actionTitle.create', ['出差申请']);
-});
-
-/** 按经过的时长计算天数，以 24 小时为一天，向上取整 */
 const days = computed(() => {
-  if (!formData.value.startTime || !formData.value.endTime) return undefined;
+  if (!formData.value.startTime || !formData.value.endTime) {
+    return undefined;
+  }
   return Math.ceil(
     dayjs(Number(formData.value.endTime)).diff(
       dayjs(Number(formData.value.startTime)),
@@ -66,7 +70,7 @@ const days = computed(() => {
       true,
     ) / 24,
   );
-});
+}); // 按经过的时长计算天数，以 24 小时为一天，向上取整
 
 const [ItemGrid, itemGridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -77,7 +81,7 @@ const [ItemGrid, itemGridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<OaTravelApplyApi.TravelApplyItem>,
+  } as VxeTableGridOptions<OaTravelApplyItem>,
 });
 
 /** 新增行程明细 */
@@ -99,7 +103,7 @@ async function reloadItems() {
 }
 
 /** 构造默认单据 */
-function createDefaultFormData(): OaTravelApplyApi.TravelApply {
+function createDefaultFormData(): OaTravelApplyRespVO {
   return {
     status: BpmProcessInstanceStatus.NOT_START,
     items: [],
@@ -116,15 +120,18 @@ function resetForm() {
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 1. 校验表单及明细
-    await formRef.value?.validate();
+    const valid = await formRef.value?.validate(() => undefined);
+    if (!valid) {
+      return;
+    }
     if (formData.value.items.length === 0) {
       ElMessage.warning('请添加行程明细');
       return;
     }
     // 2. 保存单据，审批由列表发起
     modalApi.lock();
-    formLoading.value = true;
     try {
+      formLoading.value = true;
       if (formData.value.id) {
         await updateTravelApply(formData.value);
       } else {
@@ -151,12 +158,14 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    formLoading.value = true;
     try {
+      formLoading.value = true;
       formData.value = await getTravelApply(data.id);
       formData.value.items ||= [];
       formData.value.fileUrls ||= [];
       await reloadItems();
+    } catch {
+      await modalApi.close();
     } finally {
       formLoading.value = false;
       modalApi.unlock();
@@ -166,7 +175,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[1200px]">
+  <Modal :title="title" class="w-[1200px]">
     <ElForm
       ref="formRef"
       :model="formData"
@@ -241,12 +250,7 @@ const [Modal, modalApi] = useVbenModal({
         />
       </ElFormItem>
       <ElFormItem label="附件" prop="fileUrls">
-        <FileUpload
-          v-model="formData.fileUrls"
-          :max-number="5"
-          :max-size="5"
-          multiple
-        />
+        <FileUpload v-model="formData.fileUrls" :max-number="5" :max-size="5" />
       </ElFormItem>
 
       <div class="mb-3 mt-5 flex items-center justify-between">
@@ -298,10 +302,7 @@ const [Modal, modalApi] = useVbenModal({
             placeholder="请选择交通方式"
           >
             <ElOption
-              v-for="item in getDictOptions(
-                DICT_TYPE.OA_TRANSPORT_TYPE,
-                'number',
-              )"
+              v-for="item in getIntDictOptions(DICT_TYPE.OA_TRANSPORT_TYPE)"
               :key="String(item.value)"
               :label="item.label"
               :value="item.value"

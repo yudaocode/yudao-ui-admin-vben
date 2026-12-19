@@ -1,9 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ReportAjShareApi } from '#/api/report/ajreport/share';
+import type { AjShareRespVO } from '#/api/report/ajreport/share';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 
@@ -15,14 +15,12 @@ export function useShareFormSchema(): VbenFormSchema[] {
       label: '有效期',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS),
         placeholder: '请选择有效期',
       },
       // 默认字典第一项
-      defaultValue: getDictOptions(
-        DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS,
-        'number',
-      )[0]?.value,
+      defaultValue: getIntDictOptions(DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS)[0]
+        ?.value,
       rules: 'selectRequired',
     },
     {
@@ -43,7 +41,7 @@ export function useShareFormSchema(): VbenFormSchema[] {
         clearable: true,
         placeholder: '4 ~ 10 位字母或数字，区分大小写；不填则随机生成',
       },
-      // 自定义分享码，同后端 AjShareCreateReqVO.password
+      // 自定义分享码
       rules: z
         .string()
         .regex(/^[0-9a-z]{4,10}$/i, '4 ~ 10 位字母或数字')
@@ -92,7 +90,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '有效期类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS),
         clearable: true,
         placeholder: '请选择有效期类型',
       },
@@ -101,7 +99,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 分享列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<ReportAjShareApi.Share>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<AjShareRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {

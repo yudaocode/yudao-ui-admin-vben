@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { WmsItemCategoryApi } from '#/api/wms/md/item/category';
+import type { WmsItemCategoryRespVO } from '#/api/wms/md/item/category';
 
 import { onMounted, ref, watch } from 'vue';
 
@@ -8,9 +8,8 @@ import { handleTree } from '@vben/utils';
 
 import { Input, Spin, Tree } from 'antdv-next';
 
-import { getItemCategorySimpleList } from '#/api/wms/md/item/category';
+import { getSimpleItemCategoryList } from '#/api/wms/md/item/category';
 
-/** WMS 商品分类树组件 */
 defineOptions({ name: 'WmsItemCategoryTree' });
 
 withDefaults(
@@ -30,14 +29,14 @@ const loading = ref(false);
 const filterText = ref('');
 const currentNodeId = ref<number>();
 const selectedKeys = ref<number[]>([]);
-const categoryList = ref<WmsItemCategoryApi.ItemCategory[]>([]);
+const categoryList = ref<WmsItemCategoryRespVO[]>([]);
 const categoryTree = ref<any[]>([]);
 
-/** 加载分类树 */
+/** 加载商品分类树 */
 async function loadTree() {
   loading.value = true;
   try {
-    const data = await getItemCategorySimpleList();
+    const data = await getSimpleItemCategoryList();
     categoryList.value = data;
     categoryTree.value = handleTree(data, 'id', 'parentId');
   } finally {
@@ -54,7 +53,7 @@ function handleSearch(value: string) {
     if (!item.name?.includes(value)) {
       continue;
     }
-    let current: undefined | WmsItemCategoryApi.ItemCategory = item;
+    let current: undefined | WmsItemCategoryRespVO = item;
     while (current && !matchingIds.has(current.id!)) {
       matchingIds.add(current.id!);
       current = itemMap.get(current.parentId);
@@ -107,11 +106,10 @@ watch(filterText, (value) => {
   handleSearch(value);
 });
 
-defineExpose({ reset, setCurrent });
+/** 初始化 */
+onMounted(loadTree);
 
-onMounted(() => {
-  loadTree();
-});
+defineExpose({ reset, setCurrent });
 </script>
 
 <template>

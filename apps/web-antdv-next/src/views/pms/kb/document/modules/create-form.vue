@@ -1,17 +1,17 @@
 <script lang="ts" setup>
 import { useVbenModal } from '@vben/common-ui';
+import { PmsKnowledgeDocumentType } from '@vben/constants';
 
 import { message } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
 import { createKnowledgeDocument } from '#/api/pms/kb/content/document';
-import { PmsKnowledgeDocumentType } from '#/views/pms/kb/utils/constants';
 
 import { useFormSchema } from '../data';
 
 defineOptions({ name: 'PmsKnowledgeDocumentCreateForm' });
 
-const emit = defineEmits(['success']); // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -27,6 +27,7 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
@@ -36,9 +37,10 @@ const [Modal, modalApi] = useVbenModal({
       libraryId: number;
       parentId: number;
     };
-    const values = await formApi.getValues();
     modalApi.lock();
     try {
+      // 提交请求
+      const values = await formApi.getValues();
       await createKnowledgeDocument({
         libraryId: data.libraryId,
         folderId: data.folderId,
@@ -48,6 +50,7 @@ const [Modal, modalApi] = useVbenModal({
       });
       message.success('创建成功');
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
     } finally {
       modalApi.unlock();

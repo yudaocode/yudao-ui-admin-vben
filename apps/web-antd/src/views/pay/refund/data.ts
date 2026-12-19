@@ -5,8 +5,8 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { fenToYuan, formatDateTime } from '@vben/utils';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
+import { formatDateTime, formatFenToYuan } from '@vben/utils';
 
 import { Tag } from 'ant-design-vue';
 
@@ -32,7 +32,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         allowClear: true,
         placeholder: '请选择退款渠道',
-        options: getDictOptions(DICT_TYPE.PAY_CHANNEL_CODE, 'string'),
+        options: getStringDictOptions(DICT_TYPE.PAY_CHANNEL_CODE),
       },
     },
     {
@@ -78,7 +78,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         allowClear: true,
         placeholder: '请选择退款状态',
-        options: getDictOptions(DICT_TYPE.PAY_REFUND_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PAY_REFUND_STATUS),
       },
     },
     {
@@ -112,13 +112,13 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'payPrice',
       title: '支付金额',
       minWidth: 120,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'refundPrice',
       title: '退款金额',
       minWidth: 120,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'no',
@@ -179,22 +179,22 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'merchantRefundId',
       label: '商户退款单号',
-      render: (val) => h(Tag, {}, () => val || '-'),
+      render: (val) => (val ? h(Tag, {}, () => val) : ''),
     },
     {
       field: 'channelRefundNo',
       label: '渠道退款单号',
-      render: (val) => h(Tag, { color: 'success' }, () => val || '-'),
+      render: (val) => (val ? h(Tag, { color: 'success' }, () => val) : ''),
     },
     {
       field: 'merchantOrderId',
       label: '商户支付单号',
-      render: (val) => h(Tag, {}, () => val || '-'),
+      render: (val) => (val ? h(Tag, {}, () => val) : ''),
     },
     {
       field: 'channelOrderNo',
       label: '渠道支付单号',
-      render: (val) => h(Tag, { color: 'success' }, () => val || '-'),
+      render: (val) => (val ? h(Tag, { color: 'success' }, () => val) : ''),
     },
     {
       field: 'appId',
@@ -208,13 +208,13 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       field: 'payPrice',
       label: '支付金额',
       render: (val) =>
-        h(Tag, { color: 'success' }, () => `￥${fenToYuan(val || 0)}`),
+        h(Tag, { color: 'success' }, () => `￥${formatFenToYuan(val || 0)}`),
     },
     {
       field: 'refundPrice',
       label: '退款金额',
       render: (val) =>
-        h(Tag, { color: 'error' }, () => `￥${fenToYuan(val || 0)}`),
+        h(Tag, { color: 'error' }, () => `￥${formatFenToYuan(val || 0)}`),
     },
     {
       field: 'status',

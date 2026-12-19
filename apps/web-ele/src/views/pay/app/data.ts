@@ -1,11 +1,11 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PayAppApi } from '#/api/pay/app';
+import type { PayAppRespVO } from '#/api/pay/app';
 
 import { h } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { InputUpload } from '#/components/upload';
@@ -29,7 +29,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         placeholder: '请选择开启状态',
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         clearable: true,
       },
     },
@@ -49,7 +49,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onStatusChange?: (
     newStatus: number,
-    row: PayAppApi.App,
+    row: PayAppRespVO,
   ) => PromiseLike<boolean | undefined>,
 ): VxeTableGridOptions['columns'] {
   return [
@@ -178,7 +178,7 @@ export function useGridColumns(
   ];
 }
 
-/** 应用新增/修改的表单 */
+/** 支付应用新增/修改的表单 */
 export function useAppFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -213,7 +213,7 @@ export function useAppFormSchema(): VbenFormSchema[] {
       component: 'RadioGroup',
       rules: z.number().default(CommonStatusEnum.ENABLE),
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
     },
     {
@@ -254,7 +254,7 @@ export function useAppFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 渠道新增/修改的表单 */
+/** 支付渠道新增/修改的表单 */
 export function useChannelFormSchema(formType: string = ''): VbenFormSchema[] {
   const schema: VbenFormSchema[] = [
     {
@@ -302,12 +302,11 @@ export function useChannelFormSchema(formType: string = ''): VbenFormSchema[] {
       component: 'RadioGroup',
       rules: z.number().default(CommonStatusEnum.ENABLE),
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
     },
   ];
-  // 添加通用字段
-  // 根据类型添加特定字段
+  // 根据渠道类型添加特定字段
   if (formType.includes('alipay_')) {
     schema.push(
       {

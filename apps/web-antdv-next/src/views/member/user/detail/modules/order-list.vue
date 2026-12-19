@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallOrderApi } from '#/api/mall/trade/order';
+import type { TradeOrderPageItemRespVO } from '#/api/mall/trade/order';
 
 import { useRouter } from 'vue-router';
 
 import { DICT_TYPE } from '@vben/constants';
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { Image, Tag } from 'antdv-next';
 
@@ -32,8 +32,8 @@ function useGridFormSchema() {
   );
 }
 
-/** 详情 */
-function handleDetail(row: MallOrderApi.Order) {
+/** 查看订单详情 */
+function handleDetail(row: TradeOrderPageItemRespVO) {
   push({ name: 'TradeOrderDetail', params: { id: row.id } });
 }
 
@@ -55,11 +55,16 @@ const [Grid] = useVbenVxeGrid({
     proxyConfig: {
       ajax: {
         query: async ({ page }, formValues) => {
+          const { pickUpStoreId, ...params } = formValues;
           return await getOrderPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             userId: props.userId,
-            ...formValues,
+            ...params,
+            pickUpStoreIds:
+              pickUpStoreId === undefined || pickUpStoreId === null
+                ? undefined
+                : [pickUpStoreId],
           });
         },
       },
@@ -72,7 +77,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallOrderApi.Order>,
+  } as VxeTableGridOptions<TradeOrderPageItemRespVO>,
 });
 </script>
 
@@ -100,7 +105,7 @@ const [Grid] = useVbenVxeGrid({
             </div>
             <div class="text-gray-500">
               {{
-                `原价：${fenToYuan(item.price!)} 元 / 数量：${item.count} 个`
+                `原价：${formatFenToYuan(item.price!)} 元 / 数量：${item.count} 个`
               }}
               |
               <DictTag

@@ -8,7 +8,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'input' | 'update:modelValue', v: null | string): void;
+  input: [value: null | string];
+  'update:modelValue': [value: null | string];
 }>();
 
 const content = computed({

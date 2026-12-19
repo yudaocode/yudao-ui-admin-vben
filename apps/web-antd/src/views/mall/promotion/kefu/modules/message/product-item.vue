@@ -1,36 +1,28 @@
 <script lang="ts" setup>
 import { useRouter } from 'vue-router';
 
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { Button, Image } from 'ant-design-vue';
 
-defineProps({
-  spuId: {
-    type: Number,
-    default: 0,
+withDefaults(
+  defineProps<{
+    spuId?: number;
+    picUrl?: string;
+    title?: string;
+    price?: number | string;
+    salesCount?: number | string;
+    stock?: number | string;
+  }>(),
+  {
+    spuId: 0,
+    picUrl: 'https://img1.baidu.com/it/u=1601695551,235775011&fm=26&fmt=auto',
+    title: '',
+    price: '',
+    salesCount: '',
+    stock: '',
   },
-  picUrl: {
-    type: String,
-    default: 'https://img1.baidu.com/it/u=1601695551,235775011&fm=26&fmt=auto',
-  },
-  title: {
-    type: String,
-    default: '',
-  },
-  price: {
-    type: [String, Number],
-    default: '',
-  },
-  salesCount: {
-    type: [String, Number],
-    default: '',
-  },
-  stock: {
-    type: [String, Number],
-    default: '',
-  },
-});
+);
 
 const { push } = useRouter();
 
@@ -65,7 +57,7 @@ function openDetail(spuId: number) {
         <span>销量: {{ salesCount || 0 }}</span>
       </div>
       <div class="flex items-center justify-between">
-        <span class="text-red-500">￥{{ fenToYuan(price) }}</span>
+        <span class="text-red-500">￥{{ formatFenToYuan(price) }}</span>
         <Button size="small" text type="primary">详情</Button>
       </div>
     </div>

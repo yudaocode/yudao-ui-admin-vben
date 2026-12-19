@@ -1,6 +1,7 @@
+<!-- 固件列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IoTOtaFirmwareApi } from '#/api/iot/ota/firmware';
+import type { IotOtaFirmwareRespVO } from '#/api/iot/ota/firmware';
 
 import { useRouter } from 'vue-router';
 
@@ -28,41 +29,38 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建固件 */
-function handleCreate() {
-  formModalApi.setData(null).open();
+/** 新增或编辑固件 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-/** 编辑固件 */
-function handleEdit(row: IoTOtaFirmwareApi.Firmware) {
-  formModalApi.setData({ id: row.id }).open();
+/** 查看固件详情 */
+function handleDetail(row: IotOtaFirmwareRespVO) {
+  push({ name: 'IoTOtaFirmwareDetail', params: { id: row.id } });
 }
 
 /** 删除固件 */
-async function handleDelete(row: IoTOtaFirmwareApi.Firmware) {
+async function handleDelete(row: IotOtaFirmwareRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
+    // 发起删除
     await deleteOtaFirmware(row.id!);
     message.success({
       content: $t('ui.actionMessage.deleteSuccess', [row.name]),
     });
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
-}
-
-/** 查看固件详情 */
-function handleDetail(row: IoTOtaFirmwareApi.Firmware) {
-  push({ name: 'IoTOtaFirmwareDetail', params: { id: row.id } });
 }
 
 /** 跳转到产品详情 */
@@ -98,7 +96,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<IoTOtaFirmwareApi.Firmware>,
+  } as VxeTableGridOptions<IotOtaFirmwareRespVO>,
 });
 </script>
 
@@ -114,7 +112,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['iot:ota-firmware:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -122,13 +120,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <!-- 所属产品列：点击跳产品详情 -->
       <template #productName="{ row }">
         <a
-          v-if="row.productId && getProductName(row.productId) !== '-'"
+          v-if="getProductName(row.productId)"
           class="cursor-pointer text-primary hover:underline"
           @click="handleOpenProductDetail(row.productId)"
         >
           {{ getProductName(row.productId) }}
         </a>
-        <span v-else class="text-gray-400">-</span>
       </template>
       <!-- 固件文件列 -->
       <template #fileUrl="{ row }">
@@ -166,7 +163,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['iot:ota-firmware:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

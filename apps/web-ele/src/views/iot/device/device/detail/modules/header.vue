@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { IotDeviceApi } from '#/api/iot/device/device';
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotDeviceRespVO } from '#/api/iot/device/device';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { useRouter } from 'vue-router';
 
@@ -14,11 +14,11 @@ import {
   ElMessage,
 } from 'element-plus';
 
-import DeviceForm from '../../modules/form.vue';
+import { DeviceForm } from '../../components';
 
 interface Props {
-  product: IotProductApi.Product;
-  device: IotDeviceApi.Device;
+  product: IotProductRespVO;
+  device: IotDeviceRespVO;
   loading?: boolean;
 }
 
@@ -39,7 +39,9 @@ const [FormModal, formModalApi] = useVbenModal({
 
 /** 复制到剪贴板 */
 async function copyToClipboard(text: string | undefined) {
-  if (!text) return;
+  if (!text) {
+    return;
+  }
   try {
     await navigator.clipboard.writeText(text);
     ElMessage.success('复制成功');
@@ -48,15 +50,15 @@ async function copyToClipboard(text: string | undefined) {
   }
 }
 
-/** 跳转到产品详情页面 */
+/** 查看产品详情 */
 function goToProductDetail(productId: number | undefined) {
   if (productId) {
     router.push({ name: 'IoTProductDetail', params: { id: productId } });
   }
 }
 
-/** 打开编辑表单 */
-function openEditForm(row: IotDeviceApi.Device) {
+/** 编辑设备 */
+function openEditForm(row: IotDeviceRespVO) {
   formModalApi.setData(row).open();
 }
 </script>

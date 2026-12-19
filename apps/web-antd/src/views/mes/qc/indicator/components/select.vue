@@ -1,5 +1,6 @@
+<!-- 质检指标选择器 -->
 <script lang="ts" setup>
-import type { MesQcIndicatorApi } from '#/api/mes/qc/indicator';
+import type { MesQcIndicatorRespVO } from '#/api/mes/qc/indicator';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -29,19 +30,18 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesQcIndicatorApi.Indicator | undefined];
+  change: [item: MesQcIndicatorRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-const attrs = useAttrs(); // 透传属性
+const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof QcIndicatorSelectDialog>>(); // 质检指标选择弹窗
-const hovering = ref(false); // 是否悬停
-const selectedItem = ref<MesQcIndicatorApi.Indicator>(); // 当前选中指标
+const hovering = ref(false);
+const selectedItem = ref<MesQcIndicatorRespVO>(); // 当前选中指标
 
 const displayLabel = computed(() => selectedItem.value?.name ?? ''); // 选择器展示名称
 const showClear = computed(
   () =>
-    // 是否显示清空图标
     props.allowClear &&
     !props.disabled &&
     hovering.value &&
@@ -90,7 +90,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 弹窗选中回调 */
-function handleSelected(rows: MesQcIndicatorApi.Indicator[]) {
+function handleSelected(rows: MesQcIndicatorRespVO[]) {
   const item = rows[0];
   if (!item) {
     return;
@@ -113,9 +113,9 @@ function handleSelected(rows: MesQcIndicatorApi.Indicator[]) {
     <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
       <template #title>
         <div v-if="selectedItem" class="leading-6">
-          <div>编码：{{ selectedItem.code || '-' }}</div>
-          <div>名称：{{ selectedItem.name || '-' }}</div>
-          <div>检测工具：{{ selectedItem.tool || '-' }}</div>
+          <div>编码：{{ selectedItem.code }}</div>
+          <div>名称：{{ selectedItem.name }}</div>
+          <div>检测工具：{{ selectedItem.tool }}</div>
         </div>
       </template>
       <Input

@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProCardApi } from '#/api/mes/pro/card';
-import type { MesProCardProcessApi } from '#/api/mes/pro/card/process';
+import type { MesProCardRespVO } from '#/api/mes/pro/card';
+import type { MesProCardProcessRespVO } from '#/api/mes/pro/card/process';
 
 import { h, markRaw } from 'vue';
 
@@ -13,11 +13,12 @@ import {
 
 import { Button } from 'ant-design-vue';
 
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { z } from '#/adapter/form';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { MdItemSelect } from '#/views/mes/md/item/components';
 import { MdWorkstationSelect } from '#/views/mes/md/workstation/components';
 import { ProProcessSelect } from '#/views/mes/pro/process/components';
-import { ProWorkOrderSelect } from '#/views/mes/pro/workorder/components';
+import { ProWorkOrderSelect } from '#/views/mes/pro/work-order/components';
 import { UserSelect } from '#/views/system/user/components';
 
 /** 表单类型 */
@@ -177,7 +178,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesProCardApi.Card>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesProCardRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -246,7 +247,7 @@ export function useGridColumns(): VxeTableGridOptions<MesProCardApi.Card>['colum
 /** 工序记录子表的字段 */
 export function useProcessGridColumns(
   editable: boolean,
-): VxeTableGridOptions<MesProCardProcessApi.CardProcess>['columns'] {
+): VxeTableGridOptions<MesProCardProcessRespVO>['columns'] {
   return [
     {
       field: 'sort',
@@ -350,6 +351,22 @@ export function useProcessFormSchema(): VbenFormSchema[] {
         showTime: true,
         valueFormat: 'x',
       },
+      dependencies: {
+        triggerFields: ['inputTime', 'outputTime'],
+        rules(values) {
+          return z
+            .any()
+            .refine(
+              (value) =>
+                value == null ||
+                value === '' ||
+                values.outputTime == null ||
+                values.outputTime === '' ||
+                Number(value) <= Number(values.outputTime),
+              '进入工序时间不能晚于出工序时间',
+            );
+        },
+      },
     },
     {
       fieldName: 'outputTime',
@@ -393,6 +410,20 @@ export function useProcessFormSchema(): VbenFormSchema[] {
         min: 0,
         placeholder: '请输入不合格数量',
         precision: 2,
+      },
+      dependencies: {
+        triggerFields: ['outputQuantity', 'unqualifiedQuantity'],
+        rules(values) {
+          return z
+            .any()
+            .refine(
+              (value) =>
+                value == null ||
+                values.outputQuantity == null ||
+                value <= values.outputQuantity,
+              '不合格数量不能大于产出数量',
+            );
+        },
       },
     },
     {
@@ -467,7 +498,7 @@ export function useCardSelectGridFormSchema(): VbenFormSchema[] {
 /** 流转卡选择弹窗的字段 */
 export function useCardSelectGridColumns(
   multiple = false,
-): VxeTableGridOptions<MesProCardApi.Card>['columns'] {
+): VxeTableGridOptions<MesProCardRespVO>['columns'] {
   return [
     {
       type: multiple ? 'checkbox' : 'radio',

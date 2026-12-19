@@ -8,7 +8,7 @@ import { getSimpleUserList } from '#/api/system/user';
 
 const userStore = useUserStore();
 
-export const customerSummaryTabs = [
+export const performanceTabs = [
   {
     tab: '员工合同数量统计',
     key: 'ContractCountPerformance',
@@ -25,7 +25,7 @@ export const customerSummaryTabs = [
     tab: '合同汇总表',
     key: 'ContractSummary',
   },
-];
+]; // 员工业绩统计的页签
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -64,11 +64,24 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '员工',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleUserList,
+        api: async ({ deptId }: { deptId?: number }) => {
+          if (!deptId) {
+            return [];
+          }
+          const list = await getSimpleUserList();
+          return list.filter((user) => user.deptId === deptId);
+        },
         labelField: 'nickname',
         valueField: 'id',
         placeholder: '请选择员工',
         allowClear: true,
+      },
+      dependencies: {
+        triggerFields: ['deptId'],
+        componentProps: (values) => ({ params: { deptId: values.deptId } }),
+        trigger(_values, form) {
+          void form.setFieldValue('userId', undefined);
+        },
       },
     },
   ];

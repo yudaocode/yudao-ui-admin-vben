@@ -1,7 +1,8 @@
+<!-- 排班计划新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesCalPlanApi } from '#/api/mes/cal/plan';
+import type { MesCalPlanRespVO, MesCalPlanSaveReqVO } from '#/api/mes/cal/plan';
 
 import { computed, ref } from 'vue';
 
@@ -23,24 +24,23 @@ import { useFormSchema } from '../data';
 import ShiftList from './shift-list.vue';
 import PlanTeamList from './team-list.vue';
 
-const emit = defineEmits(['success']);
-const formType = ref<FormType>('create'); // 表单模式
+const emit = defineEmits<{ success: [] }>();
+
+const formType = ref<FormType>('create');
+const title = computed(() => {
+  if (formType.value === 'detail') {
+    return '查看排班计划';
+  }
+  return `${formType.value === 'update' ? '编辑' : '新增'}排班计划`;
+});
 const subTabsName = ref('shift'); // 当前资源页签
-const formData = ref<MesCalPlanApi.Plan>();
+const formData = ref<MesCalPlanRespVO>();
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 const canConfirm = computed(
   () =>
     formType.value === 'update' &&
     formData.value?.status === MesCalPlanStatusEnum.PREPARE,
 ); // 是否可确认计划
-const getTitle = computed(() => {
-  if (formType.value === 'detail') {
-    return $t('ui.actionTitle.view', ['排班计划']);
-  }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['排班计划'])
-    : $t('ui.actionTitle.create', ['排班计划']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -58,17 +58,18 @@ const [Form, formApi] = useVbenForm({
 
 /** 确认排班计划 */
 async function handleConfirmPlan() {
+  // 校验表单
   const { valid } = await formApi.validate();
   if (!valid || !formData.value?.id) {
     return;
   }
-
   modalApi.lock();
   try {
-    const data = (await formApi.getValues()) as MesCalPlanApi.Plan;
+    const data = (await formApi.getValues()) as MesCalPlanSaveReqVO;
     await updatePlan(data);
     await confirmPlan(formData.value.id);
     await modalApi.close();
+    // 发送操作成功的事件
     emit('success');
     message.success('确认成功');
   } finally {
@@ -82,27 +83,29 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as MesCalPlanApi.Plan;
     try {
+      const data = (await formApi.getValues()) as MesCalPlanSaveReqVO;
+      // 提交请求
       if (formType.value === 'create') {
         const id = await createPlan(data);
         formData.value = {
           ...data,
           id: id as number,
           status: MesCalPlanStatusEnum.PREPARE,
-        };
+        } as MesCalPlanRespVO;
         await formApi.setFieldValue('id', id);
         formType.value = 'update';
       } else {
         await updatePlan(data);
-        formData.value = { ...formData.value, ...data };
+        formData.value = { ...formData.value, ...data } as MesCalPlanRespVO;
       }
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -115,7 +118,6 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     subTabsName.value = 'shift';
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(data.formType, formApi) });
@@ -127,8 +129,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getPlan(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -137,7 +140,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-4/5">
+  <Modal :title="title" class="w-4/5">
     <Form class="mx-4" />
     <Tabs
       v-if="formType !== 'create' && formData?.id"

@@ -1,6 +1,7 @@
+<!-- 微信素材选择 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MpMaterialApi } from '#/api/mp/material';
+import type { MpMaterialRespVO } from '#/api/mp/material';
 
 import { ref, watch } from 'vue';
 
@@ -11,11 +12,12 @@ import { ElButton, ElPagination, ElRow } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDraftPage } from '#/api/mp/draft';
-import { getFreePublishPage } from '#/api/mp/freePublish';
+import { getFreePublishPage } from '#/api/mp/free-publish';
 import { getMaterialPage } from '#/api/mp/material';
-import { WxNews, WxVideoPlayer, WxVoicePlayer } from '#/views/mp/components';
+import WxNews from '#/views/mp/components/wx-news/wx-news.vue';
+import WxVideoPlayer from '#/views/mp/components/wx-video-play/wx-video-play.vue';
+import WxVoicePlayer from '#/views/mp/components/wx-voice-play/wx-voice-play.vue';
 
-/** 微信素材选择 */
 defineOptions({ name: 'WxMaterialSelect' });
 
 const props = withDefaults(
@@ -30,89 +32,87 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  (e: 'selectMaterial', item: any): void;
+  selectMaterial: [item: any];
 }>();
 
-const voiceGridColumns: VxeTableGridOptions<MpMaterialApi.Material>['columns'] =
-  [
-    {
-      field: 'mediaId',
-      title: '编号',
-      align: 'center',
-      minWidth: 160,
-    },
-    {
-      field: 'name',
-      title: '文件名',
-      minWidth: 200,
-    },
-    {
-      field: 'voice',
-      title: '语音',
-      minWidth: 200,
-      align: 'center',
-      slots: { default: 'voice' },
-    },
-    {
-      field: 'createTime',
-      title: '上传时间',
-      width: 180,
-      formatter: 'formatDateTime',
-    },
-    {
-      title: '操作',
-      width: 140,
-      fixed: 'right',
-      align: 'center',
-      slots: { default: 'actions' },
-    },
-  ];
+const voiceGridColumns: VxeTableGridOptions<MpMaterialRespVO>['columns'] = [
+  {
+    field: 'mediaId',
+    title: '编号',
+    align: 'center',
+    minWidth: 160,
+  },
+  {
+    field: 'name',
+    title: '文件名',
+    minWidth: 200,
+  },
+  {
+    field: 'voice',
+    title: '语音',
+    minWidth: 200,
+    align: 'center',
+    slots: { default: 'voice' },
+  },
+  {
+    field: 'createTime',
+    title: '上传时间',
+    width: 180,
+    formatter: 'formatDateTime',
+  },
+  {
+    title: '操作',
+    width: 140,
+    fixed: 'right',
+    align: 'center',
+    slots: { default: 'actions' },
+  },
+];
 
-const videoGridColumns: VxeTableGridOptions<MpMaterialApi.Material>['columns'] =
-  [
-    {
-      field: 'mediaId',
-      title: '编号',
-      minWidth: 160,
-    },
-    {
-      field: 'name',
-      title: '文件名',
-      minWidth: 200,
-    },
-    {
-      field: 'title',
-      title: '标题',
-      minWidth: 200,
-    },
-    {
-      field: 'introduction',
-      title: '介绍',
-      minWidth: 220,
-    },
-    {
-      field: 'video',
-      title: '视频',
-      minWidth: 220,
-      align: 'center',
-      slots: { default: 'video' },
-    },
-    {
-      field: 'createTime',
-      title: '上传时间',
-      width: 180,
-      formatter: 'formatDateTime',
-    },
-    {
-      title: '操作',
-      width: 140,
-      fixed: 'right',
-      align: 'center',
-      slots: { default: 'actions' },
-    },
-  ];
+const videoGridColumns: VxeTableGridOptions<MpMaterialRespVO>['columns'] = [
+  {
+    field: 'mediaId',
+    title: '编号',
+    minWidth: 160,
+  },
+  {
+    field: 'name',
+    title: '文件名',
+    minWidth: 200,
+  },
+  {
+    field: 'title',
+    title: '标题',
+    minWidth: 200,
+  },
+  {
+    field: 'introduction',
+    title: '介绍',
+    minWidth: 220,
+  },
+  {
+    field: 'video',
+    title: '视频',
+    minWidth: 220,
+    align: 'center',
+    slots: { default: 'video' },
+  },
+  {
+    field: 'createTime',
+    title: '上传时间',
+    width: 180,
+    formatter: 'formatDateTime',
+  },
+  {
+    title: '操作',
+    width: 140,
+    fixed: 'right',
+    align: 'center',
+    slots: { default: 'actions' },
+  },
+];
 
-const imageList = ref<MpMaterialApi.Material[]>([]);
+const imageList = ref<MpMaterialRespVO[]>([]);
 const imageLoading = ref(false);
 const imageTotal = ref(0);
 const imageCurrentPage = ref(1);
@@ -231,7 +231,7 @@ const [VoiceGrid, voiceGridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MpMaterialApi.Material>,
+  } as VxeTableGridOptions<MpMaterialRespVO>,
 });
 
 const [VideoGrid, videoGridApi] = useVbenVxeGrid({
@@ -267,14 +267,14 @@ const [VideoGrid, videoGridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MpMaterialApi.Material>,
+  } as VxeTableGridOptions<MpMaterialRespVO>,
 });
 
+/** 选择素材 */
 function selectMaterialFun(item: any) {
   emit('selectMaterial', item);
 }
 
-// 监听 accountId 变化
 watch(
   () => props.accountId,
   (accountId) => {
@@ -300,7 +300,6 @@ watch(
   { immediate: true },
 );
 
-// 监听 type 变化
 watch(
   () => props.type,
   () => {
@@ -325,7 +324,6 @@ watch(
   },
 );
 
-// 监听 newsType 变化
 watch(
   () => props.newsType,
   () => {

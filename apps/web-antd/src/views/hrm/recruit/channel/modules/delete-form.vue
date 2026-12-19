@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmRecruitChannelApi } from '#/api/hrm/recruit/channel';
+import type { HrmRecruitChannelRespVO } from '#/api/hrm/recruit/channel';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
 
@@ -10,7 +10,9 @@ import { $t } from '#/locales';
 
 import { useDeleteFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -52,7 +54,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    const data = modalApi.getData() as HrmRecruitChannelApi.RecruitChannel;
+    const data = modalApi.getData() as HrmRecruitChannelRespVO;
     if (!data?.id) {
       return;
     }

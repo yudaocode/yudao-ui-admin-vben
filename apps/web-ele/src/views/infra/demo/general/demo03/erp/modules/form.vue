@@ -1,13 +1,17 @@
+<!-- 学生新增和编辑表单 -->
 <script lang="ts" setup>
-import type { FormRules } from 'element-plus';
+import type { FormInstance, FormRules } from 'element-plus';
 
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/erp';
+import type {
+  Demo03StudentErpRespVO,
+  Demo03StudentErpSaveReqVO,
+} from '#/api/infra/demo/demo03/erp';
 
 import { computed, reactive, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import {
   ElDatePicker,
@@ -27,10 +31,13 @@ import {
 import { Tinymce as RichTextarea } from '#/components/tinymce';
 import { $t } from '#/locales';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
-const formRef = ref();
-const formData = ref<Partial<Demo03StudentApi.Demo03Student>>({
+const formRef = ref<FormInstance>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}学生`);
+const formData = ref<Partial<Demo03StudentErpSaveReqVO>>({
   id: undefined,
   name: undefined,
   sex: undefined,
@@ -43,14 +50,9 @@ const rules = reactive<FormRules>({
   birthday: [{ required: true, message: '出生日期不能为空', trigger: 'blur' }],
   description: [{ required: true, message: '简介不能为空', trigger: 'blur' }],
 });
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['学生'])
-    : $t('ui.actionTitle.create', ['学生']);
-});
 
 /** 重置表单 */
-const resetForm = () => {
+function resetForm() {
   formData.value = {
     id: undefined,
     name: undefined,
@@ -59,15 +61,15 @@ const resetForm = () => {
     description: undefined,
   };
   formRef.value?.resetFields();
-};
+}
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     await formRef.value?.validate();
     modalApi.lock();
-    // 提交表单
-    const data = formData.value as Demo03StudentApi.Demo03Student;
     try {
+      // 提交表单
+      const data = formData.value as Demo03StudentErpSaveReqVO;
       await (formData.value?.id
         ? updateDemo03Student(data)
         : createDemo03Student(data));
@@ -84,8 +86,7 @@ const [Modal, modalApi] = useVbenModal({
       resetForm();
       return;
     }
-    // 加载数据
-    let data = modalApi.getData() as Demo03StudentApi.Demo03Student;
+    let data = modalApi.getData() as Demo03StudentErpRespVO;
     if (!data) {
       return;
     }
@@ -103,7 +104,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle">
+  <Modal :title="title">
     <ElForm
       ref="formRef"
       :model="formData"
@@ -117,7 +118,7 @@ const [Modal, modalApi] = useVbenModal({
       <ElFormItem label="性别" prop="sex">
         <ElRadioGroup v-model="formData.sex">
           <ElRadio
-            v-for="dict in getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number')"
+            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"
             :key="String(dict.value)"
             :label="dict.value"
           >

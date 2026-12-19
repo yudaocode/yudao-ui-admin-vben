@@ -1,20 +1,22 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceClockApi } from '#/api/hrm/attendance/clock';
-import type { HrmAttendanceStatisticsApi } from '#/api/hrm/attendance/statistics';
+import type {
+  HrmAttendanceClockPageReqVO,
+  HrmAttendanceClockRespVO,
+} from '#/api/hrm/attendance/clock';
+import type { HrmAttendanceMonthDailyOverviewRespVO } from '#/api/hrm/attendance/statistics';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { DICT_TYPE, HrmAttendanceClockType } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDate, handleTree } from '@vben/utils';
 
 import dayjs from 'dayjs';
 
 import { z } from '#/adapter/form';
 import { getSimpleDeptList } from '#/api/system/dept';
-import EmployeeSelect from '#/views/hrm/employee/components/employee-select.vue';
-import { HrmAttendanceClockType } from '#/views/hrm/utils/constants';
+import { EmployeeSelect } from '#/views/hrm/employee/components';
 
 /** 部门多选 ApiTreeSelect 配置 */
 export function useDeptTreeSelectProps() {
@@ -96,7 +98,7 @@ export function useRecordGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE),
         placeholder: '请选择打卡类型',
       },
     },
@@ -116,10 +118,7 @@ export function useRecordGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         allowClear: true,
         mode: 'multiple',
-        options: getDictOptions(
-          DICT_TYPE.HRM_ATTENDANCE_CLOCK_SOURCE,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_CLOCK_SOURCE),
         placeholder: '请选择打卡来源',
       },
     },
@@ -127,7 +126,7 @@ export function useRecordGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 打卡明细列表字段 */
-export function useRecordGridColumns(): VxeTableGridOptions<HrmAttendanceClockApi.AttendanceClock>['columns'] {
+export function useRecordGridColumns(): VxeTableGridOptions<HrmAttendanceClockRespVO>['columns'] {
   return [
     { type: 'checkbox' as const, width: 48 },
     { field: 'employeeName', title: '员工', width: 100, showOverflow: true },
@@ -185,7 +184,7 @@ export function useRecordGridColumns(): VxeTableGridOptions<HrmAttendanceClockAp
 }
 
 /** 每日考勤详情打卡记录字段 */
-export function useDailyDetailGridColumns(): VxeTableGridOptions<HrmAttendanceClockApi.AttendanceClock>['columns'] {
+export function useDailyDetailGridColumns(): VxeTableGridOptions<HrmAttendanceClockRespVO>['columns'] {
   return [
     {
       field: 'type',
@@ -229,7 +228,7 @@ export function useDailyDetailGridColumns(): VxeTableGridOptions<HrmAttendanceCl
 /** 月度每日考勤概况字段 */
 export function buildOverviewGridColumns(
   queryMonth: string,
-): VxeTableGridOptions<HrmAttendanceStatisticsApi.MonthDailyOverview>['columns'] {
+): VxeTableGridOptions<HrmAttendanceMonthDailyOverviewRespVO>['columns'] {
   const month = dayjs(queryMonth);
   return [
     {
@@ -285,21 +284,13 @@ export function useClockFormSchema(): VbenFormSchema[] {
       },
     },
     {
-      fieldName: 'formType',
-      component: 'Input',
-      dependencies: {
-        triggerFields: [''],
-        show: () => false,
-      },
-    },
-    {
       fieldName: 'employeeId',
       label: '员工',
       component: markRaw(EmployeeSelect),
       rules: 'required',
       dependencies: {
-        triggerFields: ['formType'],
-        disabled: (values) => values.formType === 'update',
+        triggerFields: ['id'],
+        disabled: (values) => !!values.id,
       },
     },
     {
@@ -308,7 +299,7 @@ export function useClockFormSchema(): VbenFormSchema[] {
       component: 'Select',
       rules: z.number().default(HrmAttendanceClockType.ON_DUTY),
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE),
         placeholder: '请选择打卡类型',
       },
     },
@@ -364,7 +355,9 @@ export function buildOverviewQueryParams(formValues: Record<string, unknown>) {
 }
 
 /** 构建明细查询参数 */
-export function buildRecordQueryParams(formValues: Record<string, unknown>) {
+export function buildRecordQueryParams(
+  formValues: HrmAttendanceClockPageReqVO & { month?: string },
+): HrmAttendanceClockPageReqVO {
   // 月份选择器 valueFormat 为 YYYY-MM；未选择时默认当前月
   const month =
     typeof formValues.month === 'string' && formValues.month

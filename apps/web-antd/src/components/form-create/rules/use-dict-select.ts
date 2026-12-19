@@ -1,4 +1,4 @@
-import type { SystemDictTypeApi } from '#/api/system/dict/type';
+import type { DictTypeSimpleRespVO } from '#/api/system/dict/type';
 
 import { onMounted, ref } from 'vue';
 
@@ -23,7 +23,7 @@ export function useDictSelectRule() {
       return;
     }
     dictOptions.value =
-      data?.map((item: SystemDictTypeApi.DictType) => ({
+      data?.map((item: DictTypeSimpleRespVO) => ({
         label: item.name,
         value: item.type,
       })) ?? [];

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesProTaskApi } from '#/api/mes/pro/task';
+import type { MesProTaskRespVO } from '#/api/mes/pro/task';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -34,18 +34,17 @@ const props = withDefaults(
   },
 );
 const emit = defineEmits<{
-  change: [item: MesProTaskApi.Task | undefined];
+  change: [item: MesProTaskRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
-const attrs = useAttrs(); // 透传属性
+const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof ProTaskSelectDialog>>(); // 任务选择弹窗
-const hovering = ref(false); // 是否悬停
-const selectedItem = ref<MesProTaskApi.Task>(); // 选中的任务
+const hovering = ref(false);
+const selectedItem = ref<MesProTaskRespVO>(); // 选中的任务
 
 const displayLabel = computed(() => selectedItem.value?.code ?? ''); // 选择器展示编号
 const showClear = computed(
   () =>
-    // 是否显示清空图标
     props.clearable &&
     !props.disabled &&
     hovering.value &&
@@ -104,7 +103,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 回填选中的任务 */
-function handleSelected(rows: MesProTaskApi.Task[]) {
+function handleSelected(rows: MesProTaskRespVO[]) {
   const item = rows[0];
   if (!item) {
     return;
@@ -127,12 +126,12 @@ function handleSelected(rows: MesProTaskApi.Task[]) {
     <ElTooltip :disabled="!selectedItem" placement="top" :show-after="500">
       <template #content>
         <div v-if="selectedItem" class="leading-6">
-          <div>任务编号：{{ selectedItem.code || '-' }}</div>
-          <div>任务名称：{{ selectedItem.name || '-' }}</div>
-          <div>工序：{{ selectedItem.processName || '-' }}</div>
-          <div>工作站：{{ selectedItem.workstationName || '-' }}</div>
-          <div>物料：{{ selectedItem.itemName || '-' }}</div>
-          <div>规格：{{ selectedItem.itemSpecification || '-' }}</div>
+          <div>任务编号：{{ selectedItem.code }}</div>
+          <div>任务名称：{{ selectedItem.name }}</div>
+          <div>工序：{{ selectedItem.processName }}</div>
+          <div>工作站：{{ selectedItem.workstationName }}</div>
+          <div>物料：{{ selectedItem.itemName }}</div>
+          <div>规格：{{ selectedItem.itemSpecification }}</div>
         </div>
       </template>
       <ElInput

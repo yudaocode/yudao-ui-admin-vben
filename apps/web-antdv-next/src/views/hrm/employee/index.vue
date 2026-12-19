@@ -1,15 +1,24 @@
+<!-- 员工档案列表页 -->
 <script lang="ts" setup>
-import type { PageParam } from '@vben/request';
-
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type {
+  HrmEmployeeRespVO,
+  HrmEmployeeStatusCountRespVO,
+} from '#/api/hrm/employee';
 
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, prompt, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, isPositiveId, parseId } from '@vben/utils';
+import {
+  HrmEmployeeEntryStatus,
+  HrmEmployeeStatus,
+  HrmEmployeeStatusTab,
+  HrmEmployeeSurveyType,
+  HrmEmployeeTodoType,
+} from '@vben/constants';
+import { download, isPositiveId, parseId } from '@vben/utils';
 
 import {
   Button,
@@ -32,21 +41,14 @@ import {
   sendEmployeeProfileFillMessage,
 } from '#/api/hrm/employee';
 import { $t } from '#/locales';
-import {
-  HrmEmployeeEntryStatus,
-  HrmEmployeeStatus,
-  HrmEmployeeStatusTab,
-  HrmEmployeeSurveyType,
-  HrmEmployeeTodoType,
-} from '#/views/hrm/utils/constants';
 
+import { EmployeeForm } from './components';
 import {
   getEmployeeStatusTabItems,
   useGridColumns,
   useGridFormSchema,
 } from './data';
 import CreateFromUserForm from './modules/create-from-user-form.vue';
-import Form from './modules/form.vue';
 import FullTimeForm from './modules/full-time-form.vue';
 import ImportForm from './modules/import-form.vue';
 import InsuranceSchemeForm from './modules/insurance-scheme-form.vue';
@@ -63,9 +65,9 @@ const employeePath = route.path;
 const { hasAccessByCodes } = useAccess();
 
 const activeStatus = ref(String(HrmEmployeeStatusTab.FULL_TIME));
-const statusCounts = ref<HrmEmployeeApi.StatusCount[]>([]);
+const statusCounts = ref<HrmEmployeeStatusCountRespVO[]>([]);
 const checkedIds = ref<number[]>([]);
-const checkedEmployees = ref<HrmEmployeeApi.Employee[]>([]);
+const checkedEmployees = ref<HrmEmployeeRespVO[]>([]);
 const exportLoading = ref(false);
 const batchDeleteLoading = ref(false);
 
@@ -106,7 +108,7 @@ const hasBatchPermission = computed(
 );
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: EmployeeForm,
   destroyOnClose: true,
 });
 const [CreateFromUserModal, createFromUserModalApi] = useVbenModal({
@@ -139,7 +141,8 @@ const [InsuranceSchemeModal, insuranceSchemeModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-function isEmployeeInsuranceEligible(employee: HrmEmployeeApi.Employee) {
+/** 是否可设置参保方案 */
+function isEmployeeInsuranceEligible(employee: HrmEmployeeRespVO) {
   return (
     (employee.status === HrmEmployeeStatus.REGULAR ||
       employee.status === HrmEmployeeStatus.PROBATION) &&
@@ -147,6 +150,7 @@ function isEmployeeInsuranceEligible(employee: HrmEmployeeApi.Employee) {
   );
 }
 
+/** 刷新列表 */
 async function handleRefresh() {
   checkedIds.value = [];
   checkedEmployees.value = [];
@@ -199,20 +203,21 @@ async function handleStatusTabChange(key: number | string) {
   });
 }
 
-function handleCreate() {
-  formModalApi.setData({ type: 'create' }).open();
-}
-
-function openForm(type: string, id?: number) {
+/** 新增、编辑、确认入职或重新入职员工 */
+function handleForm(type: string, id?: number) {
   formModalApi.setData({ type, id }).open();
 }
 
+/** 查看员工详情 */
 function handleDetail(id?: number) {
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   push({ name: 'HrmEmployeeDetail', params: { id } });
 }
 
-function getEmployeeMoreActions(employee: HrmEmployeeApi.Employee) {
+/** 获取员工更多操作 */
+function getEmployeeMoreActions(employee: HrmEmployeeRespVO) {
   const actions: Array<{ command: string; label: string }> = [];
   if (
     hasAccessByCodes(['hrm:insurance:employee-info:update']) &&
@@ -259,11 +264,11 @@ function getEmployeeMoreActions(employee: HrmEmployeeApi.Employee) {
   return actions;
 }
 
-async function handleMoreCommand(
-  command: string,
-  employee: HrmEmployeeApi.Employee,
-) {
-  if (!employee.id) return;
+/** 处理员工更多操作 */
+async function handleMoreCommand(command: string, employee: HrmEmployeeRespVO) {
+  if (!employee.id) {
+    return;
+  }
   if (command === 'insurance-scheme') {
     insuranceSchemeModalApi.setData([employee.id]).open();
     return;
@@ -288,8 +293,12 @@ async function handleMoreCommand(
     fullTimeModalApi.setData(employee).open();
     return;
   }
-  if (command === 'confirm-entry') return openForm('confirm', employee.id);
-  if (command === 'rehire') return openForm('rehire', employee.id);
+  if (command === 'confirm-entry') {
+    return handleForm('confirm', employee.id);
+  }
+  if (command === 'rehire') {
+    return handleForm('rehire', employee.id);
+  }
   if (command === 'quit') {
     quitModalApi.setData(employee).open();
     return;
@@ -309,7 +318,9 @@ async function handleMoreCommand(
         modelPropName: 'value',
         defaultValue: '',
         beforeClose: ({ isConfirm, value }) => {
-          if (!isConfirm) return true;
+          if (!isConfirm) {
+            return true;
+          }
           const reason = value?.trim();
           if (!reason || reason.length > 500) {
             message.warning(
@@ -323,7 +334,9 @@ async function handleMoreCommand(
     } catch {
       return;
     }
-    if (!reason?.trim()) return;
+    if (!reason?.trim()) {
+      return;
+    }
     await cancelEmployeeQuit({
       employeeId: employee.id!,
       reason: reason.trim(),
@@ -337,6 +350,7 @@ async function handleMoreCommand(
   }
 }
 
+/** 删除员工档案 */
 async function handleDelete(id: number) {
   try {
     await confirm($t('ui.actionMessage.deleteConfirm'));
@@ -346,6 +360,29 @@ async function handleDelete(id: number) {
   } catch {}
 }
 
+/** 批量删除员工档案 */
+async function handleDeleteBatch() {
+  if (checkedIds.value.length === 0) {
+    return;
+  }
+  try {
+    await confirm(
+      `确定删除选中的 ${checkedIds.value.length} 份员工档案吗？已绑定的后台账号及历史业务记录将保留。`,
+    );
+  } catch {
+    return;
+  }
+  batchDeleteLoading.value = true;
+  try {
+    await deleteEmployeeList(checkedIds.value);
+    message.success($t('ui.actionMessage.deleteSuccess'));
+    await handleRefresh();
+  } finally {
+    batchDeleteLoading.value = false;
+  }
+}
+
+/** 导出员工档案 */
 async function handleExport() {
   try {
     await confirm('是否确认导出员工档案数据？');
@@ -356,37 +393,21 @@ async function handleExport() {
   try {
     const formValues = await gridApi.formApi.getValues();
     const data = await exportEmployee({
-      pageNo: 1,
-      pageSize: 100,
       ...formValues,
       ...getHomeFilters(),
       statusCategory: statusCategory.value,
-    } as PageParam);
-    downloadFileFromBlobPart({ fileName: '员工档案.xlsx', source: data });
+    });
+    download.excel(data, '员工档案.xlsx');
   } finally {
     exportLoading.value = false;
   }
 }
 
-async function handleBatchDelete() {
-  if (checkedIds.value.length === 0) return;
-  try {
-    await confirm(
-      `确定删除选中的 ${checkedIds.value.length} 份员工档案吗？已绑定的后台账号及历史业务记录将保留。`,
-    );
-    batchDeleteLoading.value = true;
-    await deleteEmployeeList(checkedIds.value);
-    message.success($t('ui.actionMessage.deleteSuccess'));
-    await handleRefresh();
-  } catch {
-    //
-  } finally {
-    batchDeleteLoading.value = false;
-  }
-}
-
+/** 发送填写档案通知 */
 async function handleSendArchiveFillMessage() {
-  if (checkedIds.value.length === 0) return;
+  if (checkedIds.value.length === 0) {
+    return;
+  }
   try {
     await confirm(
       `确定向选中的 ${checkedIds.value.length} 名员工发送填写档案通知吗？`,
@@ -398,6 +419,7 @@ async function handleSendArchiveFillMessage() {
   } catch {}
 }
 
+/** 处理批量操作 */
 async function handleBatchCommand(command: string) {
   if (command === 'insurance-scheme') {
     const eligible = checkedEmployees.value.filter(isEmployeeInsuranceEligible);
@@ -409,7 +431,7 @@ async function handleBatchCommand(command: string) {
     return;
   }
   if (command === 'delete') {
-    await handleBatchDelete();
+    await handleDeleteBatch();
     return;
   }
   if (command === 'send-profile-fill-message') {
@@ -417,6 +439,7 @@ async function handleBatchCommand(command: string) {
   }
 }
 
+/** 获取批量操作下拉菜单 */
 function getBatchDropDownActions() {
   const actions: Array<{
     danger?: boolean;
@@ -445,22 +468,23 @@ function getBatchDropDownActions() {
   return actions;
 }
 
-function getRowActions(row: HrmEmployeeApi.Employee) {
+/** 获取行操作 */
+function getRowActions(row: HrmEmployeeRespVO) {
   return [
     {
       label: $t('common.edit'),
       type: 'link' as const,
       icon: ACTION_ICON.EDIT,
       auth: ['hrm:employee:update'],
-      onClick: () => openForm('update', row.id),
+      onClick: () => handleForm('update', row.id),
     },
   ];
 }
 
-function getRowDropDownActions(row: HrmEmployeeApi.Employee) {
+/** 获取行下拉操作 */
+function getRowDropDownActions(row: HrmEmployeeRespVO) {
   return getEmployeeMoreActions(row).map((action) => ({
     label: action.label,
-    auth: [] as string[],
     danger: action.command === 'delete',
     ...(action.command === 'delete'
       ? {
@@ -473,15 +497,17 @@ function getRowDropDownActions(row: HrmEmployeeApi.Employee) {
   }));
 }
 
+/** 处理行勾选 */
 function handleRowCheckboxChange({
   records,
 }: {
-  records: HrmEmployeeApi.Employee[];
+  records: HrmEmployeeRespVO[];
 }) {
   checkedEmployees.value = records;
   checkedIds.value = records.map((item) => item.id!);
 }
 
+/** 按路由参数选中状态页签 */
 function applyHomeFilter() {
   const routeCategory = Number(route.query.statusCategory);
   let category = getEmployeeStatusTabItems().some(
@@ -540,7 +566,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               ...filters,
               // 普通页签展示点击后的人数，本月入职人数由列表 total 展示
               surveyType: isEntrySurvey.value ? undefined : filters.surveyType,
-            } as PageParam),
+            }),
           ]);
           entryTotal.value = data.total;
           statusCounts.value = counts;
@@ -550,7 +576,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmEmployeeApi.Employee>,
+  } as VxeTableGridOptions<HrmEmployeeRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,
@@ -618,7 +644,7 @@ watch(
                 type: 'primary',
                 icon: ACTION_ICON.ADD,
                 auth: ['hrm:employee:create'],
-                onClick: handleCreate,
+                onClick: () => handleForm('create'),
               },
               {
                 label: '从后台用户建档',
@@ -656,12 +682,18 @@ watch(
               批量操作
             </Button>
             <template #popupRender>
-              <Menu>
+              <Menu
+                @click="
+                  ({ key }) =>
+                    getBatchDropDownActions()
+                      .find((action) => action.label === key)
+                      ?.onClick?.()
+                "
+              >
                 <Menu.Item
                   v-for="action in getBatchDropDownActions()"
                   :key="action.label"
                   :danger="action.danger"
-                  @click="action.onClick?.()"
                 >
                   {{ action.label }}
                 </Menu.Item>

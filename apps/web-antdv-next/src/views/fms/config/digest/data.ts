@@ -1,9 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsDigestApi } from '#/api/fms/config/digest';
+import type { FmsDigestRespVO } from '#/api/fms/config/digest';
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<FmsDigestApi.Digest>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<FmsDigestRespVO>['columns'] {
   return [
     { field: 'content', title: '摘要内容', minWidth: 480 },
     {
@@ -83,7 +83,7 @@ export function useDigestLibraryFormSchema(): VbenFormSchema[] {
 }
 
 /** 摘要库列表字段 */
-export function useDigestLibraryGridColumns(): VxeTableGridOptions<FmsDigestApi.Digest>['columns'] {
+export function useDigestLibraryGridColumns(): VxeTableGridOptions<FmsDigestRespVO>['columns'] {
   return [
     { field: 'content', title: '摘要内容', minWidth: 360 },
     {

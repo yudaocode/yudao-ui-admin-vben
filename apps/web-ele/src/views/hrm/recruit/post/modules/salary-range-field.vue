@@ -1,39 +1,32 @@
 <script lang="ts" setup>
 /**
  * 招聘职位「薪资范围」组合字段：
- * 最低薪资 + 最高薪资 + 单位 + 面议，在视觉上合并成一个表单项（对齐源 vue3）。
+ * 最低薪资 + 最高薪资 + 单位 + 面议，在视觉上合并成一个表单项。
  */
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElCheckbox, ElInputNumber, ElSelect } from 'element-plus';
 
 defineOptions({ name: 'HrmRecruitPostSalaryRangeField' });
 
 const props = defineProps<{
-  /** vee-validate FormActions，用于写入关联隐藏字段 */
   formApi?: {
     setFieldValue: (field: string, value: unknown) => Promise<void> | void;
-  };
-  /** 最低薪资（对应表单字段 minSalary） */
-  modelValue?: null | number;
-  /** 当前表单全部值，用于读取 maxSalary / salaryUnit / salaryNegotiable */
+  }; // vee-validate FormActions，用于写入关联隐藏字段
+  modelValue?: null | number; // 最低薪资（对应表单字段 minSalary）
   values?: {
     maxSalary?: null | number;
     salaryNegotiable?: boolean;
     salaryUnit?: number;
-  };
+  }; // 当前表单全部值，用于读取 maxSalary / salaryUnit / salaryNegotiable
 }>();
 
 const emit = defineEmits<{
   'update:modelValue': [value: null | number | undefined];
 }>();
 
-/** 薪资单位字典选项 */
-const salaryUnitOptions = getDictOptions(
-  DICT_TYPE.HRM_RECRUIT_SALARY_UNIT,
-  'number',
-);
+const salaryUnitOptions = getIntDictOptions(DICT_TYPE.HRM_RECRUIT_SALARY_UNIT); // 薪资单位字典选项
 
 /** 清空数值时统一提交 undefined，保留零值 */
 function toOptionalNumber(
@@ -50,13 +43,14 @@ function salaryNegotiable() {
   return !!props.values?.salaryNegotiable;
 }
 
+/** 切换薪资面议 */
 async function handleNegotiableChange(checked: boolean | number | string) {
   const next = !!checked;
   await props.formApi?.setFieldValue('salaryNegotiable', next);
   if (!next) {
     return;
   }
-  // 对齐源表单：勾选面议后清空最低/最高薪资
+  // 勾选面议后清空最低/最高薪资
   emit('update:modelValue', undefined);
   await props.formApi?.setFieldValue('maxSalary', undefined);
 }

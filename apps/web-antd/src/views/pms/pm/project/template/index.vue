@@ -1,6 +1,7 @@
+<!-- 项目模板列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsProjectTemplateApi } from '#/api/pms/pm/project/template';
+import type { PmsProjectTemplateRespVO } from '#/api/pms/pm/project/template';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
@@ -15,7 +16,7 @@ import {
 } from '#/api/pms/pm/project/template';
 
 import { useGridColumns, useGridFormSchema } from './data';
-import ProjectTemplateForm from './project-template-form.vue';
+import ProjectTemplateForm from './modules/form.vue';
 
 defineOptions({ name: 'PmsProjectTemplate' });
 
@@ -24,14 +25,14 @@ const [ProjectTemplateFormModal, projectTemplateFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 添加/修改操作 */
-function openForm(formType: 'create' | 'update', id?: number) {
-  projectTemplateFormModalApi.setData({ formType, id }).open();
+/** 新增或编辑项目模板 */
+function handleForm(id?: number) {
+  projectTemplateFormModalApi.setData({ id }).open();
 }
 
 /** 删除项目模板 */
@@ -50,13 +51,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     height: 'auto',
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getProjectTemplatePage({
+        query: async ({ page }, formValues) =>
+          getProjectTemplatePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -67,7 +67,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PmsProjectTemplateApi.ProjectTemplate>,
+  } as VxeTableGridOptions<PmsProjectTemplateRespVO>,
 });
 </script>
 
@@ -90,14 +90,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['pms:pm:project-template:create'],
-              onClick: openForm.bind(null, 'create'),
+              onClick: () => handleForm(),
             },
           ]"
         />
       </template>
       <template #itemTypes="{ row }">
         <Tag v-for="type in row.itemTypes" :key="type" class="mr-1">
-          {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type) || '-' }}
+          {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type) }}
         </Tag>
       </template>
       <template #statusCount="{ row }">
@@ -114,7 +114,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['pms:pm:project-template:update'],
-              onClick: openForm.bind(null, 'update', row.id),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '删除',
@@ -132,7 +132,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       </template>
     </Grid>
 
-    <!-- 新增或修改项目模板 -->
+    <!-- 表单弹窗 -->
     <ProjectTemplateFormModal @success="handleRefresh" />
   </Page>
 </template>

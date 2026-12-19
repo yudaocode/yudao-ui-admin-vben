@@ -1,5 +1,9 @@
+<!-- 固件新增和编辑表单 -->
 <script lang="ts" setup>
-import type { IoTOtaFirmwareApi } from '#/api/iot/ota/firmware';
+import type {
+  IotOtaFirmwareCreateReqVO,
+  IotOtaFirmwareRespVO,
+} from '#/api/iot/ota/firmware';
 
 import { computed, ref } from 'vue';
 
@@ -17,15 +21,10 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
-const formData = ref<IoTOtaFirmwareApi.Firmware>();
-
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['固件'])
-    : $t('ui.actionTitle.create', ['固件']);
-});
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}固件`);
+const formData = ref<IotOtaFirmwareRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -42,24 +41,22 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单：编辑态只提交 id / name / description，其它字段固定不变
-    const values = (await formApi.getValues()) as IoTOtaFirmwareApi.Firmware;
-    const data: IoTOtaFirmwareApi.Firmware = formData.value?.id
-      ? {
-          id: formData.value.id,
-          name: values.name,
-          description: values.description,
-        }
-      : values;
     try {
+      // 提交请求
+      const values = (await formApi.getValues()) as IotOtaFirmwareCreateReqVO;
       await (formData.value?.id
-        ? updateOtaFirmware(data)
-        : createOtaFirmware(data));
+        ? updateOtaFirmware({
+            id: formData.value.id,
+            name: values.name,
+            description: values.description,
+          })
+        : createOtaFirmware(values));
       // 关闭并提示
       await modalApi.close();
       emit('success');
@@ -73,16 +70,16 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as IoTOtaFirmwareApi.Firmware;
+    const data = modalApi.getData() as IotOtaFirmwareRespVO;
     if (!data || !data.id) {
       return;
     }
     modalApi.lock();
     try {
       formData.value = await getOtaFirmware(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -91,7 +88,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/3">
+  <Modal :title="title" class="w-1/3">
     <Form class="mx-4" />
   </Modal>
 </template>

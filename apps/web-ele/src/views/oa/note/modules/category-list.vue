@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaNoteCategoryApi } from '#/api/oa/note/category';
+import type { OaNoteCategoryRespVO } from '#/api/oa/note/category';
 
 import { nextTick } from 'vue';
 
@@ -18,7 +18,9 @@ import { $t } from '#/locales';
 import { useCategoryColumns } from '../data';
 import CategoryForm from './category-form.vue';
 
-const emit = defineEmits(['success']); // 目录变更通知
+const emit = defineEmits<{
+  success: [];
+}>(); // 目录变更通知
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: CategoryForm,
@@ -32,18 +34,13 @@ async function getList() {
   await gridApi.grid.reloadData(list);
 }
 
-/** 新建目录 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑目录 */
-function handleEdit(row: OaNoteCategoryApi.NoteCategory) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑目录 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除目录 */
-async function handleDelete(row: OaNoteCategoryApi.NoteCategory) {
+async function handleDelete(row: OaNoteCategoryRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -80,7 +77,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<OaNoteCategoryApi.NoteCategory>,
+  } as VxeTableGridOptions<OaNoteCategoryRespVO>,
 });
 
 const [Modal, modalApi] = useVbenModal({
@@ -114,7 +111,7 @@ const [Modal, modalApi] = useVbenModal({
               label: $t('ui.actionTitle.create', ['目录']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -128,7 +125,7 @@ const [Modal, modalApi] = useVbenModal({
                 type: 'primary',
                 link: true,
                 icon: ACTION_ICON.EDIT,
-                onClick: handleEdit.bind(null, row),
+                onClick: () => handleForm(row.id),
               },
               {
                 label: $t('common.delete'),

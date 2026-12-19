@@ -1,18 +1,16 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsItemSkuApi } from '#/api/wms/md/item/sku';
+import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
 
 import { nextTick, ref } from 'vue';
+
+import { formatYuan } from '@vben/utils';
 
 import { message, Modal } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getItemSkuPage } from '#/api/wms/md/item/sku';
-import {
-  formatDimensionText,
-  formatPrice,
-  formatWeight,
-} from '#/views/wms/utils/format';
+import { formatDimensionText, formatWeight } from '#/views/wms/utils';
 
 import {
   useSkuSelectGridColumns,
@@ -22,22 +20,22 @@ import {
 defineOptions({ name: 'WmsItemSkuSelect' });
 
 const emit = defineEmits<{
-  change: [list: WmsItemSkuApi.ItemSku[]];
+  change: [list: WmsItemSkuRespVO[]];
 }>();
 
 const open = ref(false);
 const multiple = ref(true);
 const syncingSingleSelection = ref(false);
-const selectedRows = ref<WmsItemSkuApi.ItemSku[]>([]);
+const selectedRows = ref<WmsItemSkuRespVO[]>([]);
 const disabledSelectedIds = ref<Set<number>>(new Set());
 
 /** 判断 SKU 是否可勾选，已传入的业务明细 SKU 需要禁选 */
-function isRowSelectable({ row }: { row: WmsItemSkuApi.ItemSku }) {
+function isRowSelectable({ row }: { row: WmsItemSkuRespVO }) {
   return row.id === undefined || !disabledSelectedIds.value.has(row.id);
 }
 
 /** 单选模式下同步 VXE 勾选状态，避免跨页残留多选 */
-async function syncSingleSelection(row?: WmsItemSkuApi.ItemSku) {
+async function syncSingleSelection(row?: WmsItemSkuRespVO) {
   syncingSingleSelection.value = true;
   await nextTick();
   await gridApi.grid.clearCheckboxRow();
@@ -55,7 +53,7 @@ async function handleCheckboxChange({
   row,
 }: {
   checked: boolean;
-  row?: WmsItemSkuApi.ItemSku;
+  row?: WmsItemSkuRespVO;
 }) {
   if (syncingSingleSelection.value) {
     return;
@@ -78,12 +76,12 @@ function handleCheckboxAll() {
 }
 
 /** 合并当前页和跨页保留的勾选 */
-function getSelectedRows(): WmsItemSkuApi.ItemSku[] {
+function getSelectedRows(): WmsItemSkuRespVO[] {
   const rows = [
     ...gridApi.grid.getCheckboxReserveRecords(),
     ...gridApi.grid.getCheckboxRecords(),
-  ] as WmsItemSkuApi.ItemSku[];
-  const selected = new Map<number, WmsItemSkuApi.ItemSku>();
+  ] as WmsItemSkuRespVO[];
+  const selected = new Map<number, WmsItemSkuRespVO>();
   for (const row of rows) {
     if (row.id !== undefined && !disabledSelectedIds.value.has(row.id)) {
       selected.set(row.id, row);
@@ -110,13 +108,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       autoLoad: false,
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getItemSkuPage({
+        query: async ({ page }, formValues) =>
+          getItemSkuPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -127,7 +124,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<WmsItemSkuApi.ItemSku>,
+  } as VxeTableGridOptions<WmsItemSkuRespVO>,
   gridEvents: {
     checkboxAll: handleCheckboxAll,
     checkboxChange: handleCheckboxChange,
@@ -177,6 +174,7 @@ function handleConfirm() {
   closeModal();
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open: openModal });
 </script>
 
@@ -192,7 +190,7 @@ defineExpose({ open: openModal });
     <Grid table-title="商品 SKU 列表">
       <template #itemInfo="{ row }">
         <div class="flex flex-col gap-1 py-1 leading-5">
-          <div>{{ row.itemName || '-' }}</div>
+          <div>{{ row.itemName }}</div>
           <div v-if="row.itemCode" class="text-xs text-gray-500">
             商品编号：{{ row.itemCode }}
           </div>
@@ -203,7 +201,7 @@ defineExpose({ open: openModal });
       </template>
       <template #skuInfo="{ row }">
         <div class="flex flex-col gap-1 py-1 leading-5">
-          <div>{{ row.name || '-' }}</div>
+          <div>{{ row.name }}</div>
           <div v-if="row.code" class="text-xs text-gray-500">
             编号：{{ row.code }}
           </div>
@@ -215,10 +213,10 @@ defineExpose({ open: openModal });
       <template #priceInfo="{ row }">
         <div class="flex flex-col gap-1 py-1 leading-5">
           <div v-if="row.costPrice !== undefined">
-            成本价：{{ formatPrice(row.costPrice) }}
+            成本价：{{ formatYuan(row.costPrice) }}
           </div>
           <div v-if="row.sellingPrice !== undefined">
-            销售价：{{ formatPrice(row.sellingPrice) }}
+            销售价：{{ formatYuan(row.sellingPrice) }}
           </div>
         </div>
       </template>
@@ -233,7 +231,7 @@ defineExpose({ open: openModal });
         </div>
       </template>
       <template #dimensionInfo="{ row }">
-        {{ formatDimensionText(row.length, row.width, row.height) || '-' }}
+        {{ formatDimensionText(row.length, row.width, row.height) }}
       </template>
     </Grid>
   </Modal>

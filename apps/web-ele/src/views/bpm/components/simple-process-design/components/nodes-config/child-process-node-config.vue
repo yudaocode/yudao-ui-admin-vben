@@ -1,12 +1,18 @@
 <script setup lang="ts">
-import type { FormRules } from 'element-plus';
+import type { FormInstance, FormRules } from 'element-plus';
 
 import type { IOParameter, SimpleFlowNode } from '../../consts';
 
 import { computed, onMounted, reactive, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
-import { BpmNodeTypeEnum } from '@vben/constants';
+import {
+  BpmChildProcessMultiInstanceSourceTypeEnum,
+  BpmChildProcessStartUserEmptyTypeEnum,
+  BpmChildProcessStartUserTypeEnum,
+  BpmDelayTimerTypeEnum,
+  BpmNodeTypeEnum,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -32,11 +38,7 @@ import {
   CHILD_PROCESS_MULTI_INSTANCE_SOURCE_TYPE,
   CHILD_PROCESS_START_USER_EMPTY_TYPE,
   CHILD_PROCESS_START_USER_TYPE,
-  ChildProcessMultiInstanceSourceTypeEnum,
-  ChildProcessStartUserEmptyTypeEnum,
-  ChildProcessStartUserTypeEnum,
   DELAY_TYPE,
-  DelayTypeEnum,
   TIME_UNIT_TYPES,
   TimeUnitType,
 } from '../../consts';
@@ -46,7 +48,7 @@ import {
   useNodeName,
   useWatchNode,
 } from '../../helpers';
-import { convertTimeUnit } from './utils';
+import { convertTimeUnit } from '../../utils';
 
 defineOptions({ name: 'ChildProcessNodeConfig' });
 
@@ -66,13 +68,13 @@ const [Drawer, drawerApi] = useVbenDrawer({
 // 当前节点
 const currentNode = useWatchNode(props);
 /** 节点名称配置 */
-// @ts-expect-error unused
+// @ts-expect-error inputRef 只由模板 ref="inputRef" 绑定，供 useNodeName 显示输入框后聚焦；vue-tsc 不把字符串 ref 计为读取
 const { nodeName, showInput, clickIcon, changeNodeName, inputRef } =
   useNodeName(BpmNodeTypeEnum.CHILD_PROCESS_NODE);
 // 激活的 Tab 标签页
 const activeTabName = ref('child');
 // 子流程表单配置
-const formRef = ref(); // 表单 Ref
+const formRef = ref<FormInstance>(); // 表单 Ref
 // 表单校验规则
 const formRules: FormRules = reactive({
   async: [{ required: true, message: '是否异步不能为空', trigger: 'change' }],
@@ -133,16 +135,16 @@ type ChildProcessFormType = {
   inVariables?: IOParameter[];
   multiInstanceEnable: boolean;
   multiInstanceSource: string;
-  multiInstanceSourceType: ChildProcessMultiInstanceSourceTypeEnum;
+  multiInstanceSourceType: BpmChildProcessMultiInstanceSourceTypeEnum;
   outVariables?: IOParameter[];
   sequential: boolean;
   skipStartUserNode: boolean;
-  startUserEmptyType: ChildProcessStartUserEmptyTypeEnum;
+  startUserEmptyType: BpmChildProcessStartUserEmptyTypeEnum;
   startUserFormField: string;
-  startUserType: ChildProcessStartUserTypeEnum;
+  startUserType: BpmChildProcessStartUserTypeEnum;
   timeDuration: number;
   timeoutEnable: boolean;
-  timeoutType: DelayTypeEnum;
+  timeoutType: BpmDelayTimerTypeEnum;
   timeUnit: TimeUnitType;
 };
 
@@ -152,12 +154,12 @@ const configForm = ref<ChildProcessFormType>({
   skipStartUserNode: false,
   inVariables: [],
   outVariables: [],
-  startUserType: ChildProcessStartUserTypeEnum.MAIN_PROCESS_START_USER,
+  startUserType: BpmChildProcessStartUserTypeEnum.MAIN_PROCESS_START_USER,
   startUserEmptyType:
-    ChildProcessStartUserEmptyTypeEnum.MAIN_PROCESS_START_USER,
+    BpmChildProcessStartUserEmptyTypeEnum.MAIN_PROCESS_START_USER,
   startUserFormField: '',
   timeoutEnable: false,
-  timeoutType: DelayTypeEnum.FIXED_TIME_DURATION,
+  timeoutType: BpmDelayTimerTypeEnum.FIXED_TIME_DURATION,
   timeDuration: 1,
   timeUnit: TimeUnitType.HOUR,
   dateTime: '',
@@ -165,27 +167,26 @@ const configForm = ref<ChildProcessFormType>({
   sequential: false,
   approveRatio: 100,
   multiInstanceSourceType:
-    ChildProcessMultiInstanceSourceTypeEnum.FIXED_QUANTITY,
+    BpmChildProcessMultiInstanceSourceTypeEnum.FIXED_QUANTITY,
   multiInstanceSource: '',
 });
 
 const childProcessOptions = ref<any[]>([]);
 // 主流程表单字段选项
 const formFieldOptions = useFormFields();
-/** 子流程发起人表单可选项 : 只有用户选择组件字段才能被选择 */
-const startUserFormFieldOptions = computed(() => {
-  return formFieldOptions.filter((item) => item.type === 'UserSelect');
-});
+const startUserFormFieldOptions = computed(() =>
+  formFieldOptions.filter((item) => item.type === 'UserSelect'),
+); // 子流程发起人表单可选项 : 只有用户选择组件字段才能被选择
 // 数字表单字段选项
-const digitalFormFieldOptions = computed(() => {
-  return formFieldOptions.filter((item) => item.type === 'inputNumber');
-});
+const digitalFormFieldOptions = computed(() =>
+  formFieldOptions.filter((item) => item.type === 'inputNumber'),
+);
 // 多选表单字段选项
-const multiFormFieldOptions = computed(() => {
-  return formFieldOptions.filter(
+const multiFormFieldOptions = computed(() =>
+  formFieldOptions.filter(
     (item) => item.type === 'select' || item.type === 'checkbox',
-  );
-});
+  ),
+);
 const multiInstanceSourceNumber = computed({
   get: () => Number(configForm.value.multiInstanceSource || 1),
   set: (value?: number) => {
@@ -195,11 +196,15 @@ const multiInstanceSourceNumber = computed({
 const childFormFieldOptions = ref<any[]>([]);
 
 /** 保存配置 */
-const saveConfig = async () => {
+async function saveConfig() {
   activeTabName.value = 'child';
-  if (!formRef.value) return false;
+  if (!formRef.value) {
+    return false;
+  }
   const valid = await formRef.value.validate().catch(() => false);
-  if (!valid) return false;
+  if (!valid) {
+    return false;
+  }
 
   const childInfo = childProcessOptions.value.find(
     (option) => option.key === configForm.value.calledProcessDefinitionKey,
@@ -237,11 +242,16 @@ const saveConfig = async () => {
     if (configForm.value.timeoutEnable) {
       currentNode.value.childProcessSetting.timeoutSetting.type =
         configForm.value.timeoutType;
-      if (configForm.value.timeoutType === DelayTypeEnum.FIXED_TIME_DURATION) {
+      if (
+        configForm.value.timeoutType ===
+        BpmDelayTimerTypeEnum.FIXED_TIME_DURATION
+      ) {
         currentNode.value.childProcessSetting.timeoutSetting.timeExpression =
           getIsoTimeDuration();
       }
-      if (configForm.value.timeoutType === DelayTypeEnum.FIXED_DATE_TIME) {
+      if (
+        configForm.value.timeoutType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME
+      ) {
         currentNode.value.childProcessSetting.timeoutSetting.timeExpression =
           configForm.value.dateTime;
       }
@@ -265,10 +275,10 @@ const saveConfig = async () => {
   currentNode.value.showText = `调用子流程：${childInfo.name}`;
   drawerApi.close();
   return true;
-};
+}
 
-// 显示子流程节点配置， 由父组件传过来
-const showChildProcessNodeConfig = (node: SimpleFlowNode) => {
+/** 显示子流程节点配置， 由父组件传过来 */
+function showChildProcessNodeConfig(node: SimpleFlowNode) {
   nodeName.value = node.name;
   if (node.childProcessSetting) {
     // 1. 是否异步
@@ -288,7 +298,7 @@ const showChildProcessNodeConfig = (node: SimpleFlowNode) => {
       node.childProcessSetting.startUserSetting.type;
     configForm.value.startUserEmptyType =
       node.childProcessSetting.startUserSetting.emptyType ??
-      ChildProcessStartUserEmptyTypeEnum.MAIN_PROCESS_START_USER;
+      BpmChildProcessStartUserEmptyTypeEnum.MAIN_PROCESS_START_USER;
     configForm.value.startUserFormField =
       node.childProcessSetting.startUserSetting.formField ?? '';
     // 7. 超时设置
@@ -297,9 +307,12 @@ const showChildProcessNodeConfig = (node: SimpleFlowNode) => {
     if (configForm.value.timeoutEnable) {
       configForm.value.timeoutType =
         node.childProcessSetting.timeoutSetting.type ??
-        DelayTypeEnum.FIXED_TIME_DURATION;
+        BpmDelayTimerTypeEnum.FIXED_TIME_DURATION;
       // 固定时长
-      if (configForm.value.timeoutType === DelayTypeEnum.FIXED_TIME_DURATION) {
+      if (
+        configForm.value.timeoutType ===
+        BpmDelayTimerTypeEnum.FIXED_TIME_DURATION
+      ) {
         const strTimeDuration =
           node.childProcessSetting.timeoutSetting.timeExpression ?? '';
         const parseTime = strTimeDuration.match(/\d+/)?.[0] ?? '';
@@ -308,7 +321,9 @@ const showChildProcessNodeConfig = (node: SimpleFlowNode) => {
         configForm.value.timeUnit = convertTimeUnit(parseTimeUnit);
       }
       // 固定日期时间
-      if (configForm.value.timeoutType === DelayTypeEnum.FIXED_DATE_TIME) {
+      if (
+        configForm.value.timeoutType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME
+      ) {
         configForm.value.dateTime =
           node.childProcessSetting.timeoutSetting.timeExpression ?? '';
       }
@@ -323,40 +338,43 @@ const showChildProcessNodeConfig = (node: SimpleFlowNode) => {
         node.childProcessSetting.multiInstanceSetting.approveRatio ?? 100;
       configForm.value.multiInstanceSourceType =
         node.childProcessSetting.multiInstanceSetting.sourceType ??
-        ChildProcessMultiInstanceSourceTypeEnum.FIXED_QUANTITY;
+        BpmChildProcessMultiInstanceSourceTypeEnum.FIXED_QUANTITY;
       configForm.value.multiInstanceSource =
         node.childProcessSetting.multiInstanceSetting.source ?? '';
     }
   }
   loadFormInfo();
   drawerApi.open();
-};
+}
 
-/** 暴露方法给父组件 */
-defineExpose({ showChildProcessNodeConfig });
-
-const addVariable = (arr?: IOParameter[]) => {
+/** 添加参数映射 */
+function addVariable(arr?: IOParameter[]) {
   arr?.push({
     source: '',
     target: '',
   });
-};
+}
 
-const deleteVariable = (index: number, arr?: IOParameter[]) => {
+/** 删除参数映射 */
+function deleteVariable(index: number, arr?: IOParameter[]) {
   arr?.splice(index, 1);
-};
+}
 
-const handleCalledElementChange = () => {
+/** 切换被调用流程 */
+function handleCalledElementChange() {
   configForm.value.inVariables = [];
   configForm.value.outVariables = [];
   loadFormInfo();
-};
+}
 
-const loadFormInfo = async () => {
+/** 加载被调用流程的表单字段 */
+async function loadFormInfo() {
   const childInfo = childProcessOptions.value.find(
     (option) => option.key === configForm.value.calledProcessDefinitionKey,
   );
-  if (!childInfo) return;
+  if (!childInfo) {
+    return;
+  }
 
   const formInfo = await getForm(childInfo.formId);
   childFormFieldOptions.value = [];
@@ -365,9 +383,10 @@ const loadFormInfo = async () => {
       parseFormFields(JSON.parse(fieldStr), childFormFieldOptions.value);
     });
   }
-};
+}
 
-const getIsoTimeDuration = () => {
+/** 生成 ISO 8601 超时时长 */
+function getIsoTimeDuration() {
   let strTimeDuration = 'P';
   if (configForm.value.timeUnit === TimeUnitType.MINUTE) {
     strTimeDuration += `T${configForm.value.timeDuration}M`;
@@ -379,12 +398,14 @@ const getIsoTimeDuration = () => {
     strTimeDuration += `${configForm.value.timeDuration}D`;
   }
   return strTimeDuration;
-};
+}
 
-const handleMultiInstanceSourceTypeChange = () => {
+/** 切换多实例来源类型 */
+function handleMultiInstanceSourceTypeChange() {
   configForm.value.multiInstanceSource = '';
-};
+}
 
+/** 初始化 */
 onMounted(async () => {
   try {
     childProcessOptions.value = await getModelList(undefined);
@@ -392,6 +413,8 @@ onMounted(async () => {
     console.error('获取模型列表失败', error);
   }
 });
+
+defineExpose({ showChildProcessNodeConfig });
 </script>
 
 <template>
@@ -595,7 +618,8 @@ onMounted(async () => {
         </ElFormItem>
         <ElFormItem
           v-if="
-            configForm.startUserType === ChildProcessStartUserTypeEnum.FROM_FORM
+            configForm.startUserType ===
+            BpmChildProcessStartUserTypeEnum.FROM_FORM
           "
           label="子流程发起人字段"
           prop="startUserFormField"
@@ -611,7 +635,8 @@ onMounted(async () => {
         </ElFormItem>
         <ElFormItem
           v-if="
-            configForm.startUserType === ChildProcessStartUserTypeEnum.FROM_FORM
+            configForm.startUserType ===
+            BpmChildProcessStartUserTypeEnum.FROM_FORM
           "
           label="当子流程发起人为空时"
           prop="startUserEmptyType"
@@ -648,7 +673,10 @@ onMounted(async () => {
             </ElRadioGroup>
           </ElFormItem>
           <ElFormItem
-            v-if="configForm.timeoutType === DelayTypeEnum.FIXED_TIME_DURATION"
+            v-if="
+              configForm.timeoutType ===
+              BpmDelayTimerTypeEnum.FIXED_TIME_DURATION
+            "
           >
             <div class="flex items-center gap-2">
               <span>当超过</span>
@@ -676,7 +704,9 @@ onMounted(async () => {
             </div>
           </ElFormItem>
           <ElFormItem
-            v-if="configForm.timeoutType === DelayTypeEnum.FIXED_DATE_TIME"
+            v-if="
+              configForm.timeoutType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME
+            "
             prop="dateTime"
           >
             <div class="flex items-center gap-2">
@@ -733,7 +763,7 @@ onMounted(async () => {
           <ElFormItem
             v-if="
               configForm.multiInstanceSourceType ===
-              ChildProcessMultiInstanceSourceTypeEnum.FIXED_QUANTITY
+              BpmChildProcessMultiInstanceSourceTypeEnum.FIXED_QUANTITY
             "
             prop="multiInstanceSource"
             label="固定数量"
@@ -748,7 +778,7 @@ onMounted(async () => {
           <ElFormItem
             v-if="
               configForm.multiInstanceSourceType ===
-              ChildProcessMultiInstanceSourceTypeEnum.NUMBER_FORM
+              BpmChildProcessMultiInstanceSourceTypeEnum.NUMBER_FORM
             "
             prop="multiInstanceSource"
             label="数字表单"
@@ -772,7 +802,7 @@ onMounted(async () => {
           <ElFormItem
             v-if="
               configForm.multiInstanceSourceType ===
-              ChildProcessMultiInstanceSourceTypeEnum.MULTIPLE_FORM
+              BpmChildProcessMultiInstanceSourceTypeEnum.MULTIPLE_FORM
             "
             prop="multiInstanceSource"
             label="多选表单"

@@ -1,8 +1,8 @@
-import type { HrmAttendanceStatisticsApi } from '#/api/hrm/attendance/statistics';
+import type { HrmAttendanceMonthDetailRespVO } from '#/api/hrm/attendance/statistics';
 
 import { requestClient } from '#/api/request';
 
-export type AttendanceMonthDetail = HrmAttendanceStatisticsApi.MonthDetail;
+export type AttendanceMonthDetail = HrmAttendanceMonthDetailRespVO;
 
 /** 获得我的月度考勤详情 */
 export function getAttendanceMonthDetail(year?: number, month?: number) {

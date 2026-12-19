@@ -1,14 +1,15 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeLibraryApi } from '#/api/pms/kb/library';
-import type { PmsKnowledgeGroupApi } from '#/api/pms/kb/library/group';
-import type { PmsKnowledgeLibraryMemberApi } from '#/api/pms/kb/library/member';
+import type { PmsKnowledgeLibraryRespVO } from '#/api/pms/kb/library';
+import type { PmsKnowledgeGroupRespVO } from '#/api/pms/kb/library/group';
+import type { PmsKnowledgeLibraryMemberRespVO } from '#/api/pms/kb/library/member';
 
 import { markRaw } from 'vue';
 
+import { PmsKnowledgeLibraryMemberLevel } from '@vben/constants';
+
 import { z } from '#/adapter/form';
 import { ImageUpload } from '#/components/upload';
-import { PmsKnowledgeLibraryMemberLevel } from '#/views/pms/kb/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
 /** 列表的搜索表单 */
@@ -27,7 +28,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<PmsKnowledgeLibraryApi.KnowledgeLibrary>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<PmsKnowledgeLibraryRespVO>['columns'] {
   return [
     {
       showOverflow: false,
@@ -92,7 +93,7 @@ export function useGridColumns(): VxeTableGridOptions<PmsKnowledgeLibraryApi.Kno
 }
 
 /** 成员列表的字段 */
-export function useMemberGridColumns(): VxeTableGridOptions<PmsKnowledgeLibraryMemberApi.KnowledgeLibraryMember>['columns'] {
+export function useMemberGridColumns(): VxeTableGridOptions<PmsKnowledgeLibraryMemberRespVO>['columns'] {
   return [
     {
       field: 'identityType',
@@ -122,8 +123,7 @@ export function useMemberGridColumns(): VxeTableGridOptions<PmsKnowledgeLibraryM
 }
 
 /** 成员表单的可编辑成员 */
-export interface EditableMember
-  extends PmsKnowledgeLibraryMemberApi.KnowledgeLibraryMember {
+export interface EditableMember extends PmsKnowledgeLibraryMemberRespVO {
   identityType: 'dept' | 'user';
 }
 
@@ -153,7 +153,7 @@ export function createEditableMember(): EditableMember {
 }
 
 /** 分组管理列表的字段 */
-export function useKnowledgeGroupGridColumns(): VxeTableGridOptions<PmsKnowledgeGroupApi.KnowledgeGroup>['columns'] {
+export function useKnowledgeGroupGridColumns(): VxeTableGridOptions<PmsKnowledgeGroupRespVO>['columns'] {
   return [
     {
       dragSort: true,
@@ -174,7 +174,7 @@ export function useKnowledgeGroupGridColumns(): VxeTableGridOptions<PmsKnowledge
   ];
 }
 
-/** 新增/修改的表单 */
+/** 新增/修改知识库的表单 */
 export function useLibraryFormSchema(currentUserId?: number): VbenFormSchema[] {
   return [
     {

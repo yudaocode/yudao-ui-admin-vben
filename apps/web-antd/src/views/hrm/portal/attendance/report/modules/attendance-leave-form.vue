@@ -26,7 +26,9 @@ const [Modal, modalApi] = useVbenModal({
     await submitForm();
   },
   onOpenChange(isOpen) {
-    if (isOpen) formApi.reset();
+    if (isOpen) {
+      formApi.reset();
+    }
   },
   title: '请假申请',
 });
@@ -34,7 +36,9 @@ const [Modal, modalApi] = useVbenModal({
 /** 提交表单 */
 async function submitForm() {
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   modalApi.lock();
   try {
     const values = await formApi.getValues();

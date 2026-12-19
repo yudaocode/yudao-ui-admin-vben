@@ -1,5 +1,5 @@
-import type { MallKefuConversationApi } from '#/api/mall/promotion/kefu/conversation';
-import type { MallKefuMessageApi } from '#/api/mall/promotion/kefu/message';
+import type { KeFuConversationRespVO } from '#/api/mall/promotion/kefu/conversation';
+import type { KeFuMessageRespVO } from '#/api/mall/promotion/kefu/message';
 
 import { isEmpty } from '@vben/utils';
 
@@ -11,22 +11,22 @@ import {
 } from '#/api/mall/promotion/kefu/conversation';
 
 interface MallKefuInfoVO {
-  conversationList: MallKefuConversationApi.Conversation[]; // 会话列表
-  conversationMessageList: Map<number, MallKefuMessageApi.Message[]>; // 会话消息
+  conversationList: KeFuConversationRespVO[]; // 会话列表
+  conversationMessageList: Map<number, KeFuMessageRespVO[]>; // 会话消息
 }
 
 export const useMallKefuStore = defineStore('mall-kefu', {
   state: (): MallKefuInfoVO => ({
     conversationList: [],
-    conversationMessageList: new Map<number, MallKefuMessageApi.Message[]>(), // key 会话，value 会话消息列表
+    conversationMessageList: new Map<number, KeFuMessageRespVO[]>(), // key 会话，value 会话消息列表
   }),
   getters: {
-    getConversationList(): MallKefuConversationApi.Conversation[] {
+    getConversationList(): KeFuConversationRespVO[] {
       return this.conversationList;
     },
     getConversationMessageList(): (
       conversationId: number,
-    ) => MallKefuMessageApi.Message[] | undefined {
+    ) => KeFuMessageRespVO[] | undefined {
       return (conversationId: number) =>
         this.conversationMessageList.get(conversationId);
     },
@@ -34,10 +34,7 @@ export const useMallKefuStore = defineStore('mall-kefu', {
   actions: {
     // ======================= 会话消息相关 =======================
     /** 缓存历史消息 */
-    saveMessageList(
-      conversationId: number,
-      messageList: MallKefuMessageApi.Message[],
-    ) {
+    saveMessageList(conversationId: number, messageList: KeFuMessageRespVO[]) {
       this.conversationMessageList.set(conversationId, messageList);
     },
 
@@ -53,10 +50,9 @@ export const useMallKefuStore = defineStore('mall-kefu', {
         return;
       }
       const conversationList = this
-        .conversationList as MallKefuConversationApi.Conversation[];
+        .conversationList as KeFuConversationRespVO[];
       const conversation = conversationList.find(
-        (item: MallKefuConversationApi.Conversation) =>
-          item.id === conversationId,
+        (item: KeFuConversationRespVO) => item.id === conversationId,
       );
       conversation && (conversation.adminUnreadMessageCount = 0);
     },
@@ -70,7 +66,7 @@ export const useMallKefuStore = defineStore('mall-kefu', {
       this.deleteConversation(conversationId);
       if (conversation && this.conversationList) {
         const conversationList = this
-          .conversationList as MallKefuConversationApi.Conversation[];
+          .conversationList as KeFuConversationRespVO[];
         this.conversationList = [...conversationList, conversation];
       }
       this.conversationSort();
@@ -93,17 +89,13 @@ export const useMallKefuStore = defineStore('mall-kefu', {
           return a.adminPinned ? -1 : 1;
         }
         // 按照最后消息时间排序，最近的会在前面
-        return (
-          (b.lastMessageTime as unknown as number) -
-          (a.lastMessageTime as unknown as number)
-        );
+        return Number(b.lastMessageTime) - Number(a.lastMessageTime);
       });
     },
   },
 });
 
-// 解决热更新问题
-const hot = import.meta.hot;
+const hot = import.meta.hot; // 解决热更新问题
 if (hot) {
   hot.accept(acceptHMRUpdate(useMallKefuStore, hot));
 }

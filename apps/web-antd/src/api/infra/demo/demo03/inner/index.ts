@@ -2,93 +2,107 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace Demo03StudentApi {
-  /** 学生课程信息 */
-  export interface Demo03Course {
-    id?: number; // 编号
-    studentId?: number; // 学生编号
-    name?: string; // 名字
-    score?: number; // 分数
-  }
+/** 学生分页 Request VO */
+export interface Demo03StudentInnerPageReqVO extends PageParam {
+  name?: string; // 名字
+  sex?: number; // 性别
+  description?: string; // 简介
+  createTime?: string[]; // 创建时间
+}
 
-  /** 学生班级信息 */
-  export interface Demo03Grade {
-    id?: number; // 编号
-    studentId?: number; // 学生编号
-    name?: string; // 名字
-    teacher?: string; // 班主任
-  }
+/** 学生新增/修改 Request VO */
+export interface Demo03StudentInnerSaveReqVO {
+  id?: number; // 编号
+  name: string; // 名字
+  sex: number; // 性别
+  birthday: number | string; // 出生日期
+  description: string; // 简介
+  demo03Courses?: Demo03Course[]; // 学生课程列表
+  demo03Grade?: Demo03Grade; // 学生班级
+}
 
-  /** 学生信息 */
-  export interface Demo03Student {
-    id?: number; // 编号
-    name?: string; // 名字
-    sex?: number; // 性别
-    birthday?: number | string; // 出生日期
-    description?: string; // 简介
-    demo03courses?: Demo03Course[];
-    demo03grade?: Demo03Grade;
-  }
+/** 学生 Response VO */
+export interface Demo03StudentInnerRespVO {
+  id: number; // 编号
+  name: string; // 名字
+  sex: number; // 性别
+  birthday: number | string; // 出生日期
+  description: string; // 简介
+  createTime: Date; // 创建时间
+}
+
+/** 学生课程（后端直接使用 Demo03CourseDO） */
+export interface Demo03Course {
+  id?: number; // 编号
+  studentId?: number; // 学生编号
+  name?: string; // 名字
+  score?: number; // 分数
+}
+
+/** 学生班级（后端直接使用 Demo03GradeDO） */
+export interface Demo03Grade {
+  id?: number; // 编号
+  studentId?: number; // 学生编号
+  name?: string; // 名字
+  teacher?: string; // 班主任
 }
 
 /** 查询学生分页 */
-export function getDemo03StudentPage(params: PageParam) {
-  return requestClient.get<PageResult<Demo03StudentApi.Demo03Student>>(
+export function getDemo03StudentPage(params: Demo03StudentInnerPageReqVO) {
+  return requestClient.get<PageResult<Demo03StudentInnerRespVO>>(
     '/infra/demo03-student-inner/page',
     { params },
   );
 }
 
-/** 查询学生详情 */
+/** 查询学生 */
 export function getDemo03Student(id: number) {
-  return requestClient.get<Demo03StudentApi.Demo03Student>(
+  return requestClient.get<Demo03StudentInnerRespVO>(
     `/infra/demo03-student-inner/get?id=${id}`,
   );
 }
 
 /** 新增学生 */
-export function createDemo03Student(data: Demo03StudentApi.Demo03Student) {
-  return requestClient.post('/infra/demo03-student-inner/create', data);
+export function createDemo03Student(data: Demo03StudentInnerSaveReqVO) {
+  return requestClient.post<number>('/infra/demo03-student-inner/create', data);
 }
 
-/** 修改学生 */
-export function updateDemo03Student(data: Demo03StudentApi.Demo03Student) {
-  return requestClient.put('/infra/demo03-student-inner/update', data);
+/** 更新学生 */
+export function updateDemo03Student(data: Demo03StudentInnerSaveReqVO) {
+  return requestClient.put<boolean>('/infra/demo03-student-inner/update', data);
 }
 
 /** 删除学生 */
 export function deleteDemo03Student(id: number) {
-  return requestClient.delete(`/infra/demo03-student-inner/delete?id=${id}`);
+  return requestClient.delete<boolean>(
+    `/infra/demo03-student-inner/delete?id=${id}`,
+  );
 }
 
 /** 批量删除学生 */
 export function deleteDemo03StudentList(ids: number[]) {
-  return requestClient.delete(
+  return requestClient.delete<boolean>(
     `/infra/demo03-student-inner/delete-list?ids=${ids.join(',')}`,
   );
 }
 
-/** 导出学生 */
-export function exportDemo03Student(params: any) {
+/** 导出学生 Excel */
+export function exportDemo03Student(params: Demo03StudentInnerPageReqVO) {
   return requestClient.download('/infra/demo03-student-inner/export-excel', {
     params,
   });
 }
 
-// ==================== 子表（学生课程） ====================
-
-/** 获得学生课程列表 */
+/** 查询学生课程列表 */
 export function getDemo03CourseListByStudentId(studentId: number) {
-  return requestClient.get<Demo03StudentApi.Demo03Course[]>(
+  return requestClient.get<Demo03Course[]>(
     `/infra/demo03-student-inner/demo03-course/list-by-student-id?studentId=${studentId}`,
   );
 }
 
-// ==================== 子表（学生班级） ====================
-
-/** 获得学生班级 */
+/** 查询学生班级 */
 export function getDemo03GradeByStudentId(studentId: number) {
-  return requestClient.get<Demo03StudentApi.Demo03Grade>(
+  return requestClient.get<Demo03Grade | null>(
     `/infra/demo03-student-inner/demo03-grade/get-by-student-id?studentId=${studentId}`,
   );
 }

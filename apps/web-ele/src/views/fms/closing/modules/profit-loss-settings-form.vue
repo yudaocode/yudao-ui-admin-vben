@@ -1,11 +1,15 @@
 <script lang="ts" setup>
-import type { FmsClosingSchemeApi } from '#/api/fms/closing/scheme';
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
-import type { FmsVoucherWordApi } from '#/api/fms/config/voucher-word';
+import type {
+  FmsClosingSchemeRespVO,
+  FmsProfitLossSettingsSaveReqVO,
+} from '#/api/fms/closing/scheme';
+import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
+import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { FMS_CLOSING_VOUCHER_TYPE, FMS_SUBJECT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import dayjs from 'dayjs';
@@ -13,42 +17,36 @@ import { ElCheckbox, ElMessage, ElTooltip } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
 import { saveProfitLossSettings } from '#/api/fms/closing/scheme';
-import {
-  FMS_CLOSING_VOUCHER_TYPE,
-  FMS_SUBJECT_TYPE,
-} from '#/views/fms/utils/constants';
 
 import { useProfitLossSettingsFormSchema } from '../data';
 
 defineOptions({ name: 'FmsProfitLossSettingsForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 /** 弹窗数据 */
 interface ProfitLossSettingsFormData {
   accountSetId: number; // 账套编号
   month: string; // 会计期间
-  subjects: FmsSubjectApi.Subject[]; // 末级科目列表
-  voucherWords: FmsVoucherWordApi.VoucherWord[]; // 凭证字列表
-  settings?: FmsClosingSchemeApi.ClosingScheme; // 已保存的结转损益设置
+  subjects: FmsSubjectRespVO[]; // 末级科目列表
+  voucherWords: FmsVoucherWordRespVO[]; // 凭证字列表
+  settings?: FmsClosingSchemeRespVO; // 已保存的结转损益设置
 }
 
 const modalData = ref<ProfitLossSettingsFormData>(); // 弹窗数据
 
-// 损益类科目列表
 const profitLossSubjects = computed(
   () =>
     modalData.value?.subjects.filter(
       (item) => item.type === FMS_SUBJECT_TYPE.PROFIT_LOSS,
     ) || [],
 );
-// 非损益类科目列表
 const closingSubjects = computed(
   () =>
     modalData.value?.subjects.filter(
       (item) => item.type !== FMS_SUBJECT_TYPE.PROFIT_LOSS,
     ) || [],
-);
+); // 非损益类科目列表
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -65,9 +63,11 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid || !modalData.value) return;
+    if (!valid || !modalData.value) {
+      return;
+    }
     const values = await formApi.getValues();
-    const data: FmsClosingSchemeApi.ProfitLossSettings = {
+    const data: FmsProfitLossSettingsSaveReqVO = {
       accountSetId: modalData.value.accountSetId,
       voucherWordId: values.voucherWordId,
       digest: values.digest,
@@ -94,7 +94,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as ProfitLossSettingsFormData;
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     modalData.value = data;
     await formApi.setState({
       schema: useProfitLossSettingsFormSchema(

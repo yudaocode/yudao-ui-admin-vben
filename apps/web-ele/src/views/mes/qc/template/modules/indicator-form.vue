@@ -1,5 +1,9 @@
+<!-- 质检方案指标项新增和编辑表单 -->
 <script lang="ts" setup>
-import type { MesQcTemplateIndicatorApi } from '#/api/mes/qc/template/indicator';
+import type {
+  MesQcTemplateIndicatorRespVO,
+  MesQcTemplateIndicatorSaveReqVO,
+} from '#/api/mes/qc/template/indicator';
 
 import { computed, ref } from 'vue';
 
@@ -17,15 +21,11 @@ import { $t } from '#/locales';
 
 import { useIndicatorFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<MesQcTemplateIndicatorApi.TemplateIndicator>();
-const templateId = ref<number>(); // 当前所属质检方案编号
+const emit = defineEmits<{ success: [] }>();
 
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['指标项'])
-    : $t('ui.actionTitle.create', ['指标项']);
-});
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}指标项`);
+const formData = ref<Partial<MesQcTemplateIndicatorRespVO>>();
+const templateId = ref<number>(); // 当前所属质检方案编号
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -43,21 +43,22 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data =
-      (await formApi.getValues()) as MesQcTemplateIndicatorApi.TemplateIndicator;
-    data.templateId = templateId.value;
     try {
+      const data =
+        (await formApi.getValues()) as MesQcTemplateIndicatorSaveReqVO;
+      data.templateId = templateId.value as number;
+      // 提交请求
       await (formData.value?.id
         ? updateTemplateIndicator(data)
         : createTemplateIndicator(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -69,11 +70,9 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data =
-      modalApi.getData() as MesQcTemplateIndicatorApi.TemplateIndicator & {
-        templateId: number;
-      };
+    const data = modalApi.getData() as MesQcTemplateIndicatorRespVO & {
+      templateId: number;
+    };
     templateId.value = data.templateId;
     if (!data?.id) {
       return;
@@ -81,8 +80,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getTemplateIndicator(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -91,7 +91,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <Form class="mx-4" />
   </Modal>
 </template>

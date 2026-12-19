@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { TableColumnsType } from 'antdv-next';
 
-import type { FmsInitialBalanceApi } from '#/api/fms/config/initial-balance';
+import type { FmsTrialBalanceRespVO } from '#/api/fms/config/initial-balance';
 
 import { computed, ref } from 'vue';
 
@@ -10,27 +10,28 @@ import { useVbenModal } from '@vben/common-ui';
 import { Button, Result, Table } from 'antdv-next';
 
 import { getTrialBalance } from '#/api/fms/config/initial-balance';
-import { formatAmount } from '#/views/fms/utils/format';
+import { formatFmsAmount } from '#/views/fms/utils';
 
 defineOptions({ name: 'FmsTrialBalanceDialog' });
 
-const result = ref<FmsInitialBalanceApi.TrialBalance>(); // 试算平衡结果
+const result = ref<FmsTrialBalanceRespVO>();
 
-// 试算平衡明细行
 const rows = computed(() =>
   result.value
     ? [
         {
           name: '期初余额（综合本位币）',
-          debitAmount: formatAmount(result.value.openingDebitAmount),
-          creditAmount: formatAmount(result.value.openingCreditAmount),
-          differenceAmount: formatAmount(result.value.openingDifferenceAmount),
+          debitAmount: formatFmsAmount(result.value.openingDebitAmount),
+          creditAmount: formatFmsAmount(result.value.openingCreditAmount),
+          differenceAmount: formatFmsAmount(
+            result.value.openingDifferenceAmount,
+          ),
         },
         {
           name: '累计发生额（综合本位币）',
-          debitAmount: formatAmount(result.value.yearDebitAmount),
-          creditAmount: formatAmount(result.value.yearCreditAmount),
-          differenceAmount: formatAmount(result.value.yearDifferenceAmount),
+          debitAmount: formatFmsAmount(result.value.yearDebitAmount),
+          creditAmount: formatFmsAmount(result.value.yearCreditAmount),
+          differenceAmount: formatFmsAmount(result.value.yearDifferenceAmount),
         },
       ]
     : [],

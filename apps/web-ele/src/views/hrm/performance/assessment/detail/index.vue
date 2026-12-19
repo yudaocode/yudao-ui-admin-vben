@@ -1,12 +1,22 @@
+<!-- 员工考核详情页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceAssessmentApi } from '#/api/hrm/performance/assessment';
+import type {
+  HrmPerformanceAssessmentQuotaRespVO,
+  HrmPerformanceAssessmentRespVO,
+  HrmPerformanceAssessmentStageRespVO,
+  HrmPerformanceProcessRecordRespVO,
+} from '#/api/hrm/performance/assessment';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HrmPerformanceAssessmentStageStatus,
+  HrmPerformancePlanStatus,
+} from '@vben/constants';
 import { getDictLabel, useTabs } from '@vben/hooks';
 import { parseId } from '@vben/utils';
 
@@ -32,15 +42,11 @@ import {
 } from '#/api/hrm/performance/assessment';
 import { DictTag } from '#/components/dict-tag';
 import {
-  HrmPerformanceAssessmentStageStatus,
-  HrmPerformancePlanStatus,
-} from '#/views/hrm/utils/constants';
-import {
-  formatHrmDateRange,
   formatHrmPerformanceCycleType,
-} from '#/views/hrm/utils/format-performance';
+  formatHrmPerformanceDateRange,
+} from '#/views/hrm/utils';
 
-import ProcessRecordTimeline from '../components/process-record-timeline.vue';
+import { ProcessRecordTimeline } from '../components';
 import { useScoreGridColumns } from '../data';
 
 defineOptions({ name: 'HrmPerformanceAssessmentDetail' });
@@ -56,10 +62,8 @@ const archived = route.query.archived === 'true';
 
 const loading = ref(false);
 const recordLoading = ref(false);
-const detail = ref<HrmPerformanceAssessmentApi.PerformanceAssessment>({});
-const processRecordList = ref<
-  HrmPerformanceAssessmentApi.PerformanceProcessRecord[]
->([]);
+const detail = ref<HrmPerformanceAssessmentRespVO>({});
+const processRecordList = ref<HrmPerformanceProcessRecordRespVO[]>([]);
 const activeTab = ref('score');
 
 const stageList = computed(() =>
@@ -101,6 +105,7 @@ const [ScoreGrid, scoreGridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
+/** 关闭当前页并返回来源页 */
 function close() {
   closeCurrentTab();
   if (planId) {
@@ -121,8 +126,11 @@ function close() {
   router.push('/hrm/performance/assessment');
 }
 
+/** 加载考核详情 */
 async function getDetail() {
-  if (!assessmentId) return;
+  if (!assessmentId) {
+    return;
+  }
   loading.value = true;
   recordLoading.value = true;
   scoreGridApi.setLoading(true);
@@ -145,13 +153,14 @@ async function getDetail() {
   }
 }
 
-function buildQuotaScoreRows(
-  quota: HrmPerformanceAssessmentApi.PerformanceAssessmentQuota,
-) {
+/** 构建指标的评分行 */
+function buildQuotaScoreRows(quota: HrmPerformanceAssessmentQuotaRespVO) {
   const scoreStages = (detail.value.reviewStages || []).filter((stage) =>
     stage.quotaScoreList?.some((score) => score.assessmentQuotaId === quota.id),
   );
-  if (scoreStages.length === 0) return [buildScoreRow(quota)];
+  if (scoreStages.length === 0) {
+    return [buildScoreRow(quota)];
+  }
   return scoreStages.map((stage) => {
     const quotaScore = stage.quotaScoreList?.find(
       (score) => score.assessmentQuotaId === quota.id,
@@ -160,9 +169,10 @@ function buildQuotaScoreRows(
   });
 }
 
+/** 构建评分行 */
 function buildScoreRow(
-  quota: HrmPerformanceAssessmentApi.PerformanceAssessmentQuota,
-  stage?: HrmPerformanceAssessmentApi.PerformanceAssessmentStage,
+  quota: HrmPerformanceAssessmentQuotaRespVO,
+  stage?: HrmPerformanceAssessmentStageRespVO,
   score?: number,
   comment?: string,
 ) {
@@ -183,6 +193,7 @@ function buildScoreRow(
   };
 }
 
+/** 合并评分表单元格 */
 function getScoreSpanMethod({ columnIndex, rowIndex }: any) {
   const row = scoreRows.value[rowIndex]!;
   if (columnIndex === 0) {
@@ -194,6 +205,7 @@ function getScoreSpanMethod({ columnIndex, rowIndex }: any) {
   return { rowspan: 1, colspan: 1 };
 }
 
+/** 计算行合并数 */
 function getRowSpan(rowIndex: number, matcher: (row: any) => boolean) {
   if (rowIndex > 0 && matcher(scoreRows.value[rowIndex - 1]!)) {
     return { rowspan: 0, colspan: 0 };
@@ -217,6 +229,7 @@ watch(
   { immediate: true },
 );
 
+/** 初始化 */
 onMounted(getDetail);
 </script>
 
@@ -232,9 +245,9 @@ onMounted(getDetail);
         <ElAvatar :size="48">{{ detail.employeeName?.slice(0, 1) }}</ElAvatar>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="truncate text-xl font-semibold">{{
-              detail.name || '-'
-            }}</span>
+            <span class="truncate text-xl font-semibold">
+              {{ detail.name }}
+            </span>
             <ElTag v-if="detail.status !== null && detail.status !== undefined">
               {{
                 getDictLabel(
@@ -245,7 +258,9 @@ onMounted(getDetail);
             </ElTag>
           </div>
           <div class="mt-1 text-gray-500">
-            {{ detail.employeeName || '-' }} · {{ detail.jobNumber || '-' }}
+            {{ detail.employeeName }}
+            {{ detail.employeeName && detail.jobNumber ? '·' : '' }}
+            {{ detail.jobNumber }}
           </div>
         </div>
       </div>
@@ -253,13 +268,13 @@ onMounted(getDetail);
         <div>
           <div class="text-sm text-gray-500">绩效得分</div>
           <div class="mt-1 text-2xl font-semibold">
-            {{ detail.score ?? '-' }}
+            {{ detail.score }}
           </div>
         </div>
         <div>
           <div class="text-sm text-gray-500">考核结果</div>
           <div class="mt-1 text-lg font-semibold">
-            {{ detail.resultLevel || '-' }}
+            {{ detail.resultLevel }}
             <span
               v-if="
                 detail.coefficient !== null && detail.coefficient !== undefined
@@ -278,19 +293,19 @@ onMounted(getDetail);
         {{ formatHrmPerformanceCycleType(detail.cycleType) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="周期范围">
-        {{ detail.cycle || '-' }}
+        {{ detail.cycle }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="部门">
-        {{ detail.deptName || '-' }}
+        {{ detail.deptName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="职位">
-        {{ detail.postName || '-' }}
+        {{ detail.postName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="聘用形式">
         {{
           detail.employeeType !== null && detail.employeeType !== undefined
             ? getDictLabel(DICT_TYPE.HRM_EMPLOYEE_TYPE, detail.employeeType)
-            : '-'
+            : ''
         }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="当前阶段">
@@ -300,14 +315,14 @@ onMounted(getDetail);
                 DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS,
                 detail.stageType,
               )
-            : '-'
+            : ''
         }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="当前处理人">
-        {{ detail.currentHandlerName || '-' }}
+        {{ detail.currentHandlerName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="考核时间">
-        {{ formatHrmDateRange(detail.startTime, detail.endTime) }}
+        {{ formatHrmPerformanceDateRange(detail.startTime, detail.endTime) }}
       </ElDescriptionsItem>
     </ElDescriptions>
 
@@ -319,7 +334,7 @@ onMounted(getDetail);
         <ElStep
           v-for="stage in stageList"
           :key="stage.id"
-          :title="stage.name || '-'"
+          :title="stage.name ?? ''"
         >
           <template #description>
             <div class="mt-1">{{ stage.handlerName || '系统' }}</div>
@@ -352,13 +367,13 @@ onMounted(getDetail);
           </div>
           <ElDescriptions border :column="3">
             <ElDescriptionsItem label="自评说明">
-              {{ detail.selfComment || '-' }}
+              {{ detail.selfComment }}
             </ElDescriptionsItem>
             <ElDescriptionsItem label="评分说明">
-              {{ detail.reviewerComment || '-' }}
+              {{ detail.reviewerComment }}
             </ElDescriptionsItem>
             <ElDescriptionsItem label="结果说明">
-              {{ detail.resultComment || '-' }}
+              {{ detail.resultComment }}
             </ElDescriptionsItem>
           </ElDescriptions>
         </template>

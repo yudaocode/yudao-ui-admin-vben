@@ -1,10 +1,11 @@
+<!-- 生产流转卡列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProCardApi } from '#/api/mes/pro/card';
+import type { MesProCardRespVO } from '#/api/mes/pro/card';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesProCardStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'antdv-next';
 
@@ -26,57 +27,56 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建流转卡 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑流转卡 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看流转卡详情 */
-function handleDetail(row: MesProCardApi.Card) {
+function handleDetail(row: MesProCardRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
-/** 编辑流转卡 */
-function handleEdit(row: MesProCardApi.Card) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
-}
-
-/** 完成流转卡 */
-function handleFinish(row: MesProCardApi.Card) {
-  formModalApi.setData({ formType: 'finish', id: row.id }).open();
-}
-
 /** 删除流转卡 */
-async function handleDelete(row: MesProCardApi.Card) {
+async function handleDelete(row: MesProCardRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.code]),
     duration: 0,
   });
   try {
-    await deleteCard(row.id!);
+    // 发起删除
+    await deleteCard(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.code]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 取消流转卡 */
-async function handleCancel(row: MesProCardApi.Card) {
-  await cancelCard(row.id!);
-  message.success('取消成功');
-  handleRefresh();
-}
-
 /** 导出表格 */
 async function handleExport() {
+  // 发起导出
   const data = await exportCard(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '生产流转卡.xls', source: data });
+  download.excel(data, '生产流转卡.xls');
+}
+
+/** 完成流转卡 */
+function handleFinish(row: MesProCardRespVO) {
+  formModalApi.setData({ formType: 'finish', id: row.id }).open();
+}
+
+/** 取消流转卡 */
+async function handleCancel(row: MesProCardRespVO) {
+  await cancelCard(row.id);
+  message.success('取消成功');
+  // 刷新列表
+  handleRefresh();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -89,13 +89,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getCardPage({
+        query: async ({ page }, formValues) =>
+          getCardPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -106,7 +105,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesProCardApi.Card>,
+  } as VxeTableGridOptions<MesProCardRespVO>,
 });
 </script>
 
@@ -119,8 +118,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
-
     <Grid table-title="生产流转卡列表">
       <template #toolbar-tools>
         <TableAction
@@ -130,7 +127,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:pro-card:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -156,7 +153,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['mes:pro-card:update'],
               ifShow: row.status === MesProCardStatusEnum.PREPARE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -197,5 +194,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

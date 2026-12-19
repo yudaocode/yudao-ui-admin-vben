@@ -1,12 +1,12 @@
 import type { VbenFormSchema } from '#/adapter/form';
 
 import { DeliveryTypeEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import { getSimpleBrandList } from '#/api/mall/product/brand';
 import { getCategoryList } from '#/api/mall/product/category';
-import { getSimpleTemplateList } from '#/api/mall/trade/delivery/expressTemplate';
+import { getSimpleDeliveryExpressTemplateList } from '#/api/mall/trade/delivery/express-template';
 
 /** 基础设置的表单 */
 export function useInfoFormSchema(): VbenFormSchema[] {
@@ -219,7 +219,7 @@ export function useDeliveryFormSchema(): VbenFormSchema[] {
       label: '配送方式',
       component: 'CheckboxGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.TRADE_DELIVERY_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.TRADE_DELIVERY_TYPE),
       },
       rules: 'required',
     },
@@ -228,7 +228,7 @@ export function useDeliveryFormSchema(): VbenFormSchema[] {
       label: '运费模板',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleTemplateList,
+        api: getSimpleDeliveryExpressTemplateList,
         labelField: 'name',
         valueField: 'id',
       },

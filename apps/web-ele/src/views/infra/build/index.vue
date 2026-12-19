@@ -1,6 +1,9 @@
+<!-- 表单构建页 -->
 <script setup lang="ts">
 // oxlint-disable no-useless-escape
-import { onMounted, ref, unref } from 'vue';
+import type { Options, Rule } from '@form-create/element-ui';
+
+import { onMounted, ref, shallowRef, unref } from 'vue';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 import { isString } from '@vben/utils';
@@ -24,9 +27,8 @@ useFcDesigner(); // 按需安装表单设计器，需在渲染设计器之前
 
 const [Modal, modalApi] = useVbenModal();
 
-const designer = ref(); // 表单设计器
+const designer = ref<InstanceType<typeof FcDesigner>>(); // 表单设计器
 
-// 表单设计器配置
 const designerConfig = ref({
   switchType: [], // 是否可以切换组件类型,或者可以相互切换的字段
   autoActive: true, // 是否自动选中拖入的组件
@@ -54,12 +56,12 @@ const designerConfig = ref({
   showInputData: true, // 是否显示录入按钮
   showDevice: true, // 是否显示多端适配选项
   appendConfigData: [], // 定义渲染规则所需的formData
-});
+}); // 表单设计器配置
 
-const dialogVisible = ref(false); // 弹窗的是否展示
-const dialogTitle = ref(''); // 弹窗的标题
+const dialogVisible = ref(false);
+const dialogTitle = ref('');
 const formType = ref(-1); // 表单的类型：0 - 生成 JSON；1 - 生成 Options；2 - 生成组件
-const formData = ref(''); // 表单数据
+const formData = shallowRef<Options | Rule[] | string>('');
 useFormCreateDesigner(designer); // 表单设计器增强
 
 /** 打开弹窗 */
@@ -71,6 +73,9 @@ function openModel(title: string) {
 
 /** 生成 JSON */
 function showJson() {
+  if (!designer.value) {
+    return;
+  }
   openModel('生成 JSON');
   formType.value = 0;
   formData.value = designer.value.getRule();
@@ -78,6 +83,9 @@ function showJson() {
 
 /** 生成 Options */
 function showOption() {
+  if (!designer.value) {
+    return;
+  }
   openModel('生成 Options');
   formType.value = 1;
   formData.value = designer.value.getOption();
@@ -85,15 +93,19 @@ function showOption() {
 
 /** 生成组件 */
 function showTemplate() {
+  if (!designer.value) {
+    return;
+  }
   openModel('生成组件');
   formType.value = 2;
-  formData.value = makeTemplate();
+  formData.value = makeTemplate(
+    designer.value.getRule(),
+    designer.value.getOption(),
+  );
 }
 
-/** 生成组件 */
-function makeTemplate() {
-  const rule = designer.value.getRule();
-  const opt = designer.value.getOption();
+/** 拼接组件模板代码 */
+function makeTemplate(rule: Rule[], opt: Options) {
   return `<template>
     <form-create
       v-model:api="fApi"
@@ -117,8 +129,8 @@ function makeTemplate() {
   <\/script>`;
 }
 
-/** 复制 */
-async function copy(text: string) {
+/** 复制代码 */
+async function copy(text: Options | Rule[] | string) {
   const textToCopy = JSON.stringify(text, null, 2);
   const { copy, copied, isSupported } = useClipboard({ source: textToCopy });
   if (isSupported) {
@@ -132,13 +144,12 @@ async function copy(text: string) {
 }
 
 /** 代码高亮 */
-function highlightedCode(code: string) {
+function highlightedCode(code: Options | Rule[] | string) {
   // 处理语言和代码
   let language = 'json';
   if (formType.value === 2) {
     language = 'xml';
   }
-  // debugger
   if (!isString(code)) {
     code = JSON.stringify(code, null, 2);
   }

@@ -1,22 +1,21 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
+import { BizTypeEnum, PerformanceConfigObjectTypeEnum } from '@vben/constants';
 import { handleTree } from '@vben/utils';
 
-import { PerformanceConfigObjectTypeEnum } from '#/api/crm/performance/config';
-import { BizTypeEnum } from '#/api/crm/permission';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimpleUserList } from '#/api/system/user';
 
 export const bizTypeOptions = [
   { label: '销售目标', value: BizTypeEnum.CRM_CONTRACT },
   { label: '回款目标', value: BizTypeEnum.CRM_RECEIVABLE },
-];
+]; // 目标类型的选项
 
 export const objectTypeOptions = [
   { label: '部门', value: PerformanceConfigObjectTypeEnum.DEPT },
   { label: '员工', value: PerformanceConfigObjectTypeEnum.USER },
-];
+]; // 对象类型的选项
 
 export const monthFields = [
   { label: '一月', prop: 'januaryTargetPrice' },
@@ -31,7 +30,7 @@ export const monthFields = [
   { label: '十月', prop: 'octoberTargetPrice' },
   { label: '十一月', prop: 'novemberTargetPrice' },
   { label: '十二月', prop: 'decemberTargetPrice' },
-] as const;
+] as const; // 各月目标的字段
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -227,13 +226,13 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     ...monthFields.map((item) => ({
       field: item.prop,
       title: item.label,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       width: 120,
     })),
     {
       field: 'yearTargetPrice',
       title: '年度目标',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       width: 140,
     },
     {
@@ -251,12 +250,12 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-/** 获取目标类型名称 */
+/** 获得目标类型名称 */
 export function getBizTypeLabel(value: BizTypeEnum) {
   return bizTypeOptions.find((item) => item.value === value)?.label || '';
 }
 
-/** 获取对象类型名称 */
+/** 获得对象类型名称 */
 export function getObjectTypeLabel(value: PerformanceConfigObjectTypeEnum) {
   return objectTypeOptions.find((item) => item.value === value)?.label || '';
 }

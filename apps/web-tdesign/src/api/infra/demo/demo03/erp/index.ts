@@ -76,12 +76,13 @@ export function exportDemo03Student(params: any) {
 // ==================== 子表（学生课程） ====================
 
 /** 获得学生课程分页 */
-export function getDemo03CoursePage(params: PageParam) {
+export function getDemo03CoursePage(params: PageParam & { studentId: number }) {
   return requestClient.get<PageResult<Demo03StudentApi.Demo03Course>>(
     `/infra/demo03-student-erp/demo03-course/page`,
     { params },
   );
 }
+
 /** 新增学生课程 */
 export function createDemo03Course(data: Demo03StudentApi.Demo03Course) {
   return requestClient.post(
@@ -122,12 +123,13 @@ export function getDemo03Course(id: number) {
 // ==================== 子表（学生班级） ====================
 
 /** 获得学生班级分页 */
-export function getDemo03GradePage(params: PageParam) {
+export function getDemo03GradePage(params: PageParam & { studentId: number }) {
   return requestClient.get<PageResult<Demo03StudentApi.Demo03Grade>>(
     `/infra/demo03-student-erp/demo03-grade/page`,
     { params },
   );
 }
+
 /** 新增学生班级 */
 export function createDemo03Grade(data: Demo03StudentApi.Demo03Grade) {
   return requestClient.post(

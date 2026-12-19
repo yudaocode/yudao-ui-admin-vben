@@ -2,18 +2,18 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
 import { beginOfDay, endOfDay, formatDateTime, handleTree } from '@vben/utils';
 
-import { getBusinessStatusTypeSimpleList } from '#/api/crm/business/status';
+import { getSimpleBusinessStatusTypeList } from '#/api/crm/business/status';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 
 const userStore = useUserStore();
 
-export const customerSummaryTabs = [
+export const funnelTabs = [
   {
     tab: '销售漏斗分析',
     key: 'funnel',
@@ -26,7 +26,7 @@ export const customerSummaryTabs = [
     tab: '商机转化率分析',
     key: 'businessInversionRateSummary',
   },
-];
+]; // 销售漏斗统计的页签
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -50,7 +50,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         allowClear: true,
         placeholder: '请选择时间间隔',
-        options: getDictOptions(DICT_TYPE.DATE_INTERVAL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.DATE_INTERVAL),
       },
       defaultValue: 2,
     },
@@ -59,7 +59,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '商机组',
       component: 'ApiSelect',
       componentProps: {
-        api: getBusinessStatusTypeSimpleList,
+        api: getSimpleBusinessStatusTypeList,
         allowClear: true,
         labelField: 'name',
         valueField: 'id',
@@ -88,11 +88,24 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '员工',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleUserList,
+        api: async ({ deptId }: { deptId?: number }) => {
+          if (!deptId) {
+            return [];
+          }
+          const list = await getSimpleUserList();
+          return list.filter((user) => user.deptId === deptId);
+        },
         allowClear: true,
         labelField: 'nickname',
         valueField: 'id',
         placeholder: '请选择员工',
+      },
+      dependencies: {
+        triggerFields: ['deptId'],
+        componentProps: (values) => ({ params: { deptId: values.deptId } }),
+        trigger(_values, form) {
+          void form.setFieldValue('userId', undefined);
+        },
       },
     },
   ];
@@ -123,7 +136,7 @@ export function useGridColumns(
           field: 'totalPrice',
           title: '商机金额（元）',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
         {
           field: 'dealTime',
@@ -196,7 +209,7 @@ export function useGridColumns(
           field: 'totalPrice',
           title: '商机金额（元）',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
         {
           field: 'dealTime',
@@ -275,7 +288,7 @@ export function useGridColumns(
           field: 'totalPrice',
           title: '商机总金额(元)',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
       ];
     }

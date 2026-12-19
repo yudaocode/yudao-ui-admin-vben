@@ -1,10 +1,11 @@
 <script lang="ts" setup>
 import { computed } from 'vue';
 
+import { HRM_PERFORMANCE_RATER_MAX_LEVEL } from '@vben/constants';
+
 import { ElOption, ElSelect } from 'element-plus';
 
-import { HRM_PERFORMANCE_RATER_MAX_LEVEL } from '#/views/hrm/utils/constants';
-import { formatHrmPerformanceRaterLevel } from '#/views/hrm/utils/format-performance';
+import { formatHrmPerformanceRaterLevel } from '#/views/hrm/utils';
 
 defineOptions({ name: 'HrmPerformanceRaterLevelSelect' });
 

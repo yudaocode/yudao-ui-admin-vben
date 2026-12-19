@@ -4,8 +4,8 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { h, markRaw } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { convertToInteger, formatToFraction } from '@vben/utils';
+import { getIntDictOptions } from '@vben/hooks';
+import { formatFenToYuan, yuanToFen } from '@vben/utils';
 
 import { Tag } from 'antdv-next';
 
@@ -13,8 +13,8 @@ import { z } from '#/adapter/form';
 import { getSimpleGroupList } from '#/api/member/group';
 import { getSimpleLevelList } from '#/api/member/level';
 import { getSimpleTagList } from '#/api/member/tag';
-import { AreaCascader } from '#/components/area';
 import { getRangePickerDefaultProps } from '#/utils';
+import { AreaCascader } from '#/views/system/area/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -52,7 +52,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -65,6 +65,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请输入用户昵称',
       },
+      rules: 'required',
     },
     {
       fieldName: 'avatar',
@@ -84,7 +85,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '用户性别',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -284,8 +285,8 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       minWidth: 150,
       slots: {
         default: ({ row }) => {
-          return row.tagNames?.map((tagName: string, index: number) => {
-            return h(
+          return row.tagNames?.map((tagName: string, index: number) =>
+            h(
               Tag,
               {
                 key: index,
@@ -293,8 +294,8 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
                 color: 'blue',
               },
               () => tagName,
-            );
-          });
+            ),
+          );
         },
       },
     },
@@ -441,9 +442,9 @@ export function useBalanceFormSchema(): VbenFormSchema[] {
         trigger(values, form) {
           void form.setFieldValue(
             'balanceResult',
-            formatToFraction(
-              convertToInteger(values.balance) +
-                convertToInteger(values.changeBalance) * values.changeType,
+            formatFenToYuan(
+              yuanToFen(values.balance) +
+                yuanToFen(values.changeBalance) * values.changeType,
             ),
           );
         },

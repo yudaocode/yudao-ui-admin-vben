@@ -1,11 +1,12 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemUserApi } from '#/api/system/user';
+import type { BpmUserGroupSaveReqVO } from '#/api/bpm/user-group';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { h } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Tag } from 'ant-design-vue';
 
@@ -13,8 +14,7 @@ import { z } from '#/adapter/form';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 
-/** 关联数据 */
-let userList: SystemUserApi.User[] = [];
+let userList: UserSimpleRespVO[] = []; // 关联数据
 
 /** 刷新列表关联数据 */
 export async function refreshGridRelatedData() {
@@ -22,7 +22,7 @@ export async function refreshGridRelatedData() {
 }
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<BpmUserGroupSaveReqVO>[] {
   return [
     {
       fieldName: 'id',
@@ -75,7 +75,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -102,7 +102,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         placeholder: '请选择状态',
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         allowClear: true,
       },
     },

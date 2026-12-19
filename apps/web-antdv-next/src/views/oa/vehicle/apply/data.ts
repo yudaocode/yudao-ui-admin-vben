@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import { getSimpleDeptList } from '#/api/system/dept';
@@ -43,7 +43,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         showTime: true,
         format: 'YYYY-MM-DD HH:mm:ss',
-        valueFormat: 'YYYY-MM-DD HH:mm:ss',
+        valueFormat: 'x',
         placeholder: '请选择出车时间',
       },
       rules: 'required',
@@ -55,7 +55,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         showTime: true,
         format: 'YYYY-MM-DD HH:mm:ss',
-        valueFormat: 'YYYY-MM-DD HH:mm:ss',
+        valueFormat: 'x',
         placeholder: '请选择回车时间',
       },
       rules: 'required',
@@ -121,7 +121,6 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'FileUpload',
       componentProps: {
         maxNumber: 5,
-        multiple: true,
         maxSize: 5,
       },
       formItemClass: 'col-span-2',
@@ -148,10 +147,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         options: [
           { label: '未提交', value: BpmProcessInstanceStatus.NOT_START },
-          ...getDictOptions(
-            DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS,
-            'number',
-          ).filter((item) => item.value !== BpmProcessInstanceStatus.NOT_START),
+          ...getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS).filter(
+            (item) => item.value !== BpmProcessInstanceStatus.NOT_START,
+          ),
         ],
         allowClear: true,
         placeholder: '请选择单据状态',
@@ -197,7 +195,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '还车状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_VEHICLE_RETURN_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_VEHICLE_RETURN_STATUS),
         allowClear: true,
         placeholder: '请选择还车状态',
       },

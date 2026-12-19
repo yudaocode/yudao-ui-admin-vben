@@ -1,11 +1,13 @@
+<!-- 社保表列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmInsuranceMonthRecordApi } from '#/api/hrm/insurance/month-record';
+import type { HrmInsuranceMonthRecordRespVO } from '#/api/hrm/insurance/month-record';
 
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { HrmInsuranceMonthStatus } from '@vben/constants';
 
 import { message } from 'antdv-next';
 
@@ -16,7 +18,6 @@ import {
   getInsuranceMonthRecordList,
   getLastInsuranceMonthRecord,
 } from '#/api/hrm/insurance/month-record';
-import { HrmInsuranceMonthStatus } from '#/views/hrm/utils/constants';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import FirstMonthForm from './modules/first-month-form.vue';
@@ -25,7 +26,7 @@ defineOptions({ name: 'HrmInsuranceMonthRecord' });
 
 const router = useRouter();
 const createLoading = ref(false);
-const latestRecord = ref<HrmInsuranceMonthRecordApi.InsuranceMonthRecord>();
+const latestRecord = ref<HrmInsuranceMonthRecordRespVO>();
 
 const [FirstMonthModal, firstMonthModalApi] = useVbenModal({
   connectedComponent: FirstMonthForm,
@@ -50,21 +51,26 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmInsuranceMonthRecordApi.InsuranceMonthRecord>,
+  } as VxeTableGridOptions<HrmInsuranceMonthRecordRespVO>,
 });
 
+/** 加载最近一期月度社保表 */
 async function loadLatestRecord() {
   latestRecord.value = await getLastInsuranceMonthRecord();
 }
 
+/** 查看月度社保详情 */
 function openDetail(id?: number) {
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   router.push({
     name: 'HrmInsuranceMonthRecordDetail',
     params: { id },
   });
 }
 
+/** 新建月度社保表 */
 function handleCreate() {
   if (!latestRecord.value) {
     firstMonthModalApi.open();
@@ -73,12 +79,14 @@ function handleCreate() {
   handleCreateNext();
 }
 
+/** 首月社保创建成功后刷新 */
 async function handleCreateFirstSuccess(year: number) {
   await gridApi.formApi.setFieldValue('year', String(year));
   await loadLatestRecord();
   await gridApi.formApi.submit();
 }
 
+/** 新建次月社保 */
 async function handleCreateNext() {
   try {
     await confirm({
@@ -96,25 +104,26 @@ async function handleCreateNext() {
   }
 }
 
-async function handleDelete(
-  row: HrmInsuranceMonthRecordApi.InsuranceMonthRecord,
-) {
-  if (!row.id) return;
+/** 删除月度社保表 */
+async function handleDelete(row: HrmInsuranceMonthRecordRespVO) {
+  if (!row.id) {
+    return;
+  }
   await deleteInsuranceMonthRecord(row.id);
   message.success('删除成功');
   await loadLatestRecord();
   await gridApi.query();
 }
 
-function isLatestEditableRecord(
-  row: HrmInsuranceMonthRecordApi.InsuranceMonthRecord,
-) {
+/** 是否为最近一期未归档记录 */
+function isLatestEditableRecord(row: HrmInsuranceMonthRecordRespVO) {
   return (
     row.id === latestRecord.value?.id &&
     row.status === HrmInsuranceMonthStatus.UNARCHIVED
   );
 }
 
+/** 初始化 */
 onMounted(async () => {
   await loadLatestRecord();
   if (latestRecord.value?.year) {

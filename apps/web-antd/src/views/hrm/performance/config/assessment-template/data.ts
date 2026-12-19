@@ -1,8 +1,11 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceAssessmentTemplateApi } from '#/api/hrm/performance/config/assessment-template';
+import type {
+  HrmPerformanceAssessmentTemplateQuota,
+  HrmPerformanceAssessmentTemplateRespVO,
+} from '#/api/hrm/performance/config/assessment-template';
 
-import { HrmPerformanceQuotaType } from '#/views/hrm/utils/constants';
+import { HrmPerformanceQuotaType } from '@vben/constants';
 
 /** 列表搜索 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -20,7 +23,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表列 */
-export function useGridColumns(): VxeTableGridOptions<HrmPerformanceAssessmentTemplateApi.PerformanceAssessmentTemplate>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmPerformanceAssessmentTemplateRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 50 },
     { field: 'name', title: '模板名称', minWidth: 180 },
@@ -148,7 +151,7 @@ export function useDimensionFormSchema(): VbenFormSchema[] {
 }
 
 /** 考核指标内嵌编辑列 */
-export function useQuotaGridColumns(): VxeTableGridOptions<HrmPerformanceAssessmentTemplateApi.AssessmentQuota>['columns'] {
+export function useQuotaGridColumns(): VxeTableGridOptions<HrmPerformanceAssessmentTemplateQuota>['columns'] {
   return [
     {
       field: 'name',

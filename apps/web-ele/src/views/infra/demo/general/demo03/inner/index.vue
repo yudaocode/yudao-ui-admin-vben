@@ -1,19 +1,17 @@
+<!-- 学生列表页 -->
 <script lang="ts" setup>
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/inner';
+import type { FormInstance } from 'element-plus';
+
+import type { Demo03StudentInnerRespVO } from '#/api/infra/demo/demo03/inner';
 
 import { h, onMounted, reactive, ref } from 'vue';
 
-import { ContentWrap, Page, useVbenModal } from '@vben/common-ui';
+import { confirm, ContentWrap, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { Download, Plus, Trash2 } from '@vben/icons';
 import { useTableToolbar, VbenVxeTableToolbar } from '@vben/plugins/vxe-table';
-import {
-  cloneDeep,
-  downloadFileFromBlobPart,
-  formatDateTime,
-  isEmpty,
-} from '@vben/utils';
+import { cloneDeep, download, formatDateTime, isEmpty } from '@vben/utils';
 
 import {
   ElButton,
@@ -44,13 +42,12 @@ import Demo03CourseList from './modules/demo03-course-list.vue';
 import Demo03GradeList from './modules/demo03-grade-list.vue';
 import Demo03StudentForm from './modules/form.vue';
 
-/** 子表的列表 */
-const subTabsName = ref('demo03Course');
+const subTabsName = ref('demo03Course'); // 子表的列表
 
-const loading = ref(true); // 列表的加载中
-const list = ref<Demo03StudentApi.Demo03Student[]>([]); // 列表的数据
+const loading = ref(true);
+const list = ref<Demo03StudentInnerRespVO[]>([]);
 
-const total = ref(0); // 列表的总页数
+const total = ref(0);
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -59,8 +56,8 @@ const queryParams = reactive({
   description: undefined,
   createTime: undefined,
 });
-const queryFormRef = ref(); // 搜索的表单
-const exportLoading = ref(false); // 导出的加载中
+const queryFormRef = ref<FormInstance>();
+const exportLoading = ref(false);
 
 /** 查询列表 */
 async function getList() {
@@ -86,7 +83,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function resetQuery() {
-  queryFormRef.value.resetFields();
+  queryFormRef.value?.resetFields();
   handleQuery();
 }
 
@@ -101,12 +98,13 @@ function handleCreate() {
 }
 
 /** 编辑学生 */
-function handleEdit(row: Demo03StudentApi.Demo03Student) {
+function handleEdit(row: Demo03StudentInnerRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除学生 */
-async function handleDelete(row: Demo03StudentApi.Demo03Student) {
+async function handleDelete(row: Demo03StudentInnerRespVO) {
+  await confirm($t('ui.actionMessage.deleteConfirm', [row.id]));
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -121,6 +119,7 @@ async function handleDelete(row: Demo03StudentApi.Demo03Student) {
 
 /** 批量删除学生 */
 async function handleDeleteBatch() {
+  await confirm($t('ui.actionMessage.deleteBatchConfirm'));
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting'),
   });
@@ -135,10 +134,12 @@ async function handleDeleteBatch() {
 }
 
 const checkedIds = ref<number[]>([]);
+
+/** 记录勾选的学生编号 */
 function handleRowCheckboxChange({
   records,
 }: {
-  records: Demo03StudentApi.Demo03Student[];
+  records: Demo03StudentInnerRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -148,24 +149,23 @@ async function handleExport() {
   try {
     exportLoading.value = true;
     const data = await exportDemo03Student(queryParams);
-    downloadFileFromBlobPart({ fileName: '学生.xls', source: data });
+    download.excel(data, '学生.xls');
   } finally {
     exportLoading.value = false;
   }
 }
 
-/** 初始化 */
 const { hiddenSearchBar, tableToolbarRef, tableRef } = useTableToolbar();
 function setTableToolbarRef(el: any) {
   tableToolbarRef.value = el;
 }
+
 function setTableRef(el: any) {
   tableRef.value = el;
 }
 
-onMounted(() => {
-  getList();
-});
+/** 初始化 */
+onMounted(getList);
 </script>
 
 <template>
@@ -192,9 +192,8 @@ onMounted(() => {
             class="!w-[240px]"
           >
             <ElOption
-              v-for="(dict, index) in getDictOptions(
+              v-for="(dict, index) in getIntDictOptions(
                 DICT_TYPE.SYSTEM_USER_SEX,
-                'number',
               )"
               :key="index"
               :value="dict.value"
@@ -273,7 +272,7 @@ onMounted(() => {
         <!-- 子表的列表 -->
         <VxeColumn type="expand" width="60">
           <template #content="{ row }">
-            <!-- 子表的表单 -->
+            <!-- 子表列表 -->
             <ElTabs v-model="subTabsName" class="mx-8">
               <ElTabPane name="demo03Course" label="学生课程">
                 <Demo03CourseList :student-id="row?.id" />

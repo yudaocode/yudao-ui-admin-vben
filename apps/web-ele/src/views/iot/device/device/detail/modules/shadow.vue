@@ -1,7 +1,10 @@
 <!-- 设备影子 -->
 <script lang="ts" setup>
-import type { IotDeviceShadowApi } from '#/api/iot/device/shadow';
-import type { ThingModelApi } from '#/api/iot/thingmodel';
+import type {
+  IotDeviceShadowPropertyRespVO,
+  IotDeviceShadowRespVO,
+} from '#/api/iot/device/shadow';
+import type { IotThingModelRespVO } from '#/api/iot/thing-model';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -42,16 +45,16 @@ import {
 
 const props = defineProps<{
   deviceId: number;
-  thingModelList: ThingModelApi.ThingModel[];
+  thingModelList: IotThingModelRespVO[];
 }>();
 
 const { hasAccessByCodes } = useAccess();
 
-const loading = ref(false); // 加载中
+const loading = ref(false);
 const updating = ref(false); // 下发期望中
-const resetting = ref(false); // 重置中
+const resetting = ref(false);
 const statusUpdating = ref(false); // 开关更新中
-const shadow = ref<IotDeviceShadowApi.Shadow>({
+const shadow = ref<IotDeviceShadowRespVO>({
   version: 0,
   shadowTime: 0,
   status: CommonStatusEnum.ENABLE,
@@ -70,7 +73,6 @@ const isDisabled = computed(
   () => shadow.value.status === CommonStatusEnum.DISABLE,
 ); // 影子是否已关闭
 
-/** 可写属性列表（引导填写 desired） */
 const writableProperties = computed(() => {
   return props.thingModelList.filter((item) => {
     if (item.type !== IoTThingModelTypeEnum.PROPERTY) {
@@ -82,9 +84,8 @@ const writableProperties = computed(() => {
       accessMode === IoTThingModelAccessModeEnum.WRITE_ONLY.value
     );
   });
-});
+}); // 可写属性列表（引导填写 desired）
 
-/** 原始影子文档 */
 const rawJson = computed(() =>
   JSON.stringify(
     {
@@ -96,7 +97,7 @@ const rawJson = computed(() =>
     null,
     2,
   ),
-);
+); // 原始影子文档
 
 /** 加载设备影子 */
 async function loadShadow() {
@@ -128,7 +129,7 @@ async function handleStatusChange(value: boolean | number | string) {
 }
 
 /** 期望值的输入方式，按物模型数据类型区分 */
-function getDesiredInputType(row: ThingModelApi.ThingModel) {
+function getDesiredInputType(row: IotThingModelRespVO) {
   switch (row.property?.dataType) {
     case IoTDataSpecsDataTypeEnum.ARRAY:
     case IoTDataSpecsDataTypeEnum.STRUCT: {
@@ -250,7 +251,7 @@ function isDelta(row: { desiredValue?: any; reportedValue?: any }) {
 }
 
 /** 差异行高亮 */
-function getRowClassName({ row }: { row: IotDeviceShadowApi.ShadowProperty }) {
+function getRowClassName({ row }: { row: IotDeviceShadowPropertyRespVO }) {
   return isDelta(row) ? 'shadow-delta-row' : '';
 }
 
@@ -264,7 +265,7 @@ function formatValue(value: any) {
 
 /** 格式化 epoch 秒 */
 function formatTime(epochSecond?: number) {
-  return epochSecond ? formatDateTime(epochSecond * 1000) : '-';
+  return epochSecond ? formatDateTime(epochSecond * 1000) : '';
 }
 
 /** 初始化 */
@@ -374,7 +375,7 @@ onMounted(() => {
         <ElTableColumn label="名称" prop="name" width="120" />
         <ElTableColumn label="数据类型" width="100">
           <template #default="{ row }">
-            {{ row.property?.dataType ?? '-' }}
+            {{ row.property?.dataType }}
           </template>
         </ElTableColumn>
         <ElTableColumn label="期望值" min-width="200">

@@ -1,16 +1,16 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcIqcApi } from '#/api/mes/qc/iqc';
-import type { MesQcIqcLineApi } from '#/api/mes/qc/iqc/line';
+import type { MesQcIqcRespVO } from '#/api/mes/qc/iqc';
+import type { MesQcIqcLineRespVO } from '#/api/mes/qc/iqc/line';
 
 import { h, markRaw } from 'vue';
 
 import { DICT_TYPE, MesAutoCodeRuleCode } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'ant-design-vue';
 
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 import { MdItemSelect } from '#/views/mes/md/item/components';
@@ -97,7 +97,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         disabled: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_SOURCE_DOC_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_SOURCE_DOC_TYPE),
         placeholder: '来源单据类型',
       },
       dependencies: {
@@ -243,7 +243,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT),
         placeholder: '请选择检测结果',
       },
     },
@@ -303,7 +303,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT),
         placeholder: '请选择检测结果',
       },
     },
@@ -339,7 +339,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesQcIqcApi.Iqc>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesQcIqcRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -432,7 +432,7 @@ export function useGridColumns(): VxeTableGridOptions<MesQcIqcApi.Iqc>['columns'
 }
 
 /** 来料检验行子表的字段 */
-export function useLineGridColumns(): VxeTableGridOptions<MesQcIqcLineApi.IqcLine>['columns'] {
+export function useLineGridColumns(): VxeTableGridOptions<MesQcIqcLineRespVO>['columns'] {
   return [
     {
       field: 'indicatorName',

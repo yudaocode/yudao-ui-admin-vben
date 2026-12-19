@@ -1,12 +1,15 @@
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
-
-import { formatDateTime } from '@vben/utils';
+import type {
+  HrmPerformancePlanRespVO,
+  HrmPerformancePlanReviewStage,
+} from '#/api/hrm/performance/plan';
 
 import {
   HrmPerformanceAppealTimeoutAction,
   HrmPerformanceCycleTypeOptions,
+  HrmPerformanceQuotaSettingType,
   HrmPerformanceRaterType,
-} from '#/views/hrm/utils/constants';
+} from '@vben/constants';
+import { formatDate } from '@vben/utils';
 
 /** 格式化绩效评分人层级 */
 export function formatHrmPerformanceRaterLevel(
@@ -21,7 +24,7 @@ export function formatHrmPerformanceRaterLevel(
 
 /** 格式化绩效评分阶段名称 */
 export function formatHrmPerformanceReviewStageName(
-  stage: HrmPerformancePlanApi.PerformanceReviewStage,
+  stage: HrmPerformancePlanReviewStage,
 ): string {
   if (stage.rater?.type === HrmPerformanceRaterType.SELF) {
     return '员工自评';
@@ -37,39 +40,41 @@ export function formatHrmPerformanceReviewStageName(
 
 /** 格式化绩效计划周期 */
 export function formatHrmPerformancePlanCycle(
-  plan: HrmPerformancePlanApi.PerformancePlan,
+  plan: HrmPerformancePlanRespVO,
 ): string {
-  return (
-    [plan.cycle, plan.quarter ? `第 ${plan.quarter} 季度` : '']
-      .filter(Boolean)
-      .join(' / ') || '-'
-  );
+  return [plan.cycle, plan.quarter ? `第 ${plan.quarter} 季度` : '']
+    .filter(Boolean)
+    .join(' / ');
 }
 
 /** 格式化绩效考核周期类型 */
 export function formatHrmPerformanceCycleType(type?: number): string {
   return (
     HrmPerformanceCycleTypeOptions.find((item) => item.value === type)?.label ||
-    '-'
+    ''
   );
 }
 
 /** 格式化绩效指标制定方式 */
 export function formatHrmPerformanceQuotaSettingType(type?: number): string {
-  if (type === 1) return '系统制定';
-  return type === 2 ? '员工制定' : '-';
+  if (type === HrmPerformanceQuotaSettingType.SYSTEM) {
+    return '系统制定';
+  }
+  return type === HrmPerformanceQuotaSettingType.EMPLOYEE ? '员工制定' : '';
 }
 
 /** 格式化绩效申诉超期处理方式 */
 export function formatHrmPerformanceAppealTimeout(
-  plan: HrmPerformancePlanApi.PerformancePlan,
+  plan: HrmPerformancePlanRespVO,
 ): string {
-  if (!plan.resultConfirmation || !plan.appealTimeoutDays) return '-';
+  if (!plan.resultConfirmation || !plan.appealTimeoutDays) {
+    return '';
+  }
   const action = {
     [HrmPerformanceAppealTimeoutAction.REJECT]: '自动拒绝',
     [HrmPerformanceAppealTimeoutAction.APPROVE]: '自动通过',
   }[plan.appealTimeoutAction || 0];
-  return action ? `超过 ${plan.appealTimeoutDays} 天未处理，${action}` : '-';
+  return action ? `超过 ${plan.appealTimeoutDays} 天未处理，${action}` : '';
 }
 
 /** 格式化绩效评分人类型 */
@@ -80,17 +85,19 @@ export function formatHrmPerformanceRaterType(type?: number): string {
       [HrmPerformanceRaterType.DEPT_LEADER]: '部门负责人',
       [HrmPerformanceRaterType.SPECIFIED]: '指定评分人',
       [HrmPerformanceRaterType.SELF]: '被考核人',
-    }[type || 0] || '-'
+    }[type || 0] || ''
   );
 }
 
 /** 格式化 HRM 日期范围 */
-export function formatHrmDateRange(
+export function formatHrmPerformanceDateRange(
   startDate?: Date | number | string,
   endDate?: Date | number | string,
 ): string {
-  if (!startDate && !endDate) return '-';
-  const start = startDate ? formatDateTime(startDate).slice(0, 10) : '';
-  const end = endDate ? formatDateTime(endDate).slice(0, 10) : '';
+  if (!startDate && !endDate) {
+    return '';
+  }
+  const start = startDate ? formatDate(startDate) : '';
+  const end = endDate ? formatDate(endDate) : '';
   return `${start} 至 ${end}`;
 }

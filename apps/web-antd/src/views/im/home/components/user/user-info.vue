@@ -1,14 +1,15 @@
 <script lang="ts" setup>
 import type { User } from '../../types';
 
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { computed, h, nextTick, ref, watch } from 'vue';
 
 import { confirm } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, ImFriendAddSource } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon as Icon } from '@vben/icons';
+import { formatDateWithPattern } from '@vben/utils';
 
 import {
   Button,
@@ -20,13 +21,14 @@ import {
 } from 'ant-design-vue';
 
 import { getSimpleUser } from '#/api/system/user';
-import { formatDate } from '#/views/im/utils/time';
 
-import { ImFriendAddSource } from '../../../utils/constants';
-import { toUserCardTarget } from '../../../utils/message';
-import { getGenderColor, getGenderIcon } from '../../../utils/user';
-import { useFriendStore } from '../../store/friendStore';
-import { FriendAddDialog } from '../friend';
+import {
+  getGenderColor,
+  getGenderIcon,
+  toUserCardTarget,
+} from '../../../utils';
+import { useFriendStore } from '../../store/friend-store';
+import FriendAddDialog from '../friend/friend-add-dialog.vue';
 import RecommendCardDialog from './recommend-card-dialog.vue';
 import UserAvatar from './user-avatar.vue';
 
@@ -34,17 +36,12 @@ defineOptions({ name: 'ImUserInfo' });
 
 const props = withDefaults(
   defineProps<{
-    /** 加好友来源；默认 SEARCH；参见 ImFriendAddSource */
-    addSource?: number;
-    /** 来源附带信息：addSource=GROUP（群聊）时传群名，用于「我是 XX 群的 YY」预填话术 */
-    addSourceExtra?: string;
-    /** 备注：仅 relation=friend 时有效；空串 → 显示"添加备注"占位 */
-    displayName?: string;
-    /** UserAvatar 预览层 z-index；放在高 z-index 浮层（如 UserInfoCard）里需手动抬高 */
-    previewZIndex?: number;
+    addSource?: number; // 加好友来源；默认 SEARCH；参见 ImFriendAddSource
+    addSourceExtra?: string; // 来源附带信息：addSource=GROUP（群聊）时传群名，用于「我是 XX 群的 YY」预填话术
+    displayName?: string; // 备注：仅 relation=friend 时有效；空串 → 显示"添加备注"占位
+    previewZIndex?: number; // UserAvatar 预览层 z-index；放在高 z-index 浮层（如 UserInfoCard）里需手动抬高
     relation?: UserInfoRelation;
-    /** 起手用户：至少要有 id；性别 / 部门由组件按 id 懒拉合并补齐 */
-    user: null | User;
+    user: null | User; // 起手用户：至少要有 id；性别 / 部门由组件按 id 懒拉合并补齐
   }>(),
   {
     addSource: ImFriendAddSource.SEARCH,
@@ -56,12 +53,9 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  /** 用户点"发消息"：导航 / 关浮层等场景相关动作由父级承担（比如 UserInfoCard 要 close） */
-  chat: [user: User];
-  /** 删除联系人成功后通知父级（confirm + 调 store 都在本组件内做完）：父级关浮层 / 清选中等 */
-  deleted: [user: User];
-  /** 备注落库成功后通知父级，用于同步父级持有的本地 FriendLite / Friend 副本（如 contact 页的 selection） */
-  saved: [value: string];
+  chat: [user: User]; // 用户点"发消息"：导航 / 关浮层等场景相关动作由父级承担（比如 UserInfoCard 要 close）
+  deleted: [user: User]; // 删除联系人成功后通知父级（confirm + 调 store 都在本组件内做完）：父级关浮层 / 清选中等
+  saved: [value: string]; // 备注落库成功后通知父级，用于同步父级持有的本地 FriendLite / Friend 副本（如 contact 页的 selection）
 }>();
 
 /**
@@ -77,23 +71,20 @@ const friendStore = useFriendStore();
 
 const full = ref<null | User>(props.user); // 起手 user + getSimpleUser 合并后的完整对象（性别 / 部门补齐用）
 
-/** 主标题：备注优先（好友场景），其次原昵称 */
 const headerName = computed(
   () => props.displayName || full.value?.nickname || '',
-);
+); // 主标题：备注优先（好友场景），其次原昵称
 
-const deptText = computed(() => full.value?.deptName || '-');
+const deptText = computed(() => full.value?.deptName);
 
 const genderIcon = computed(() => getGenderIcon(full.value?.sex));
 const genderColor = computed(() => getGenderColor(full.value?.sex));
 
-/** 好友关系记录：来源 / 添加时间 / 是否拉黑从这里取（仅 friend 态下才有意义） */
 const friendInfo = computed(() =>
   props.user?.id ? friendStore.getFriend(props.user.id) : undefined,
-);
+); // 好友关系记录：来源 / 添加时间 / 是否拉黑从这里取（仅 friend 态下才有意义）
 
-/** 是否已拉黑：菜单项「加入黑名单 / 移出黑名单」按这个切换 */
-const isBlocked = computed(() => !!friendInfo.value?.blocked);
+const isBlocked = computed(() => !!friendInfo.value?.blocked); // 是否已拉黑：菜单项「加入黑名单 / 移出黑名单」按这个切换
 
 const editingRemark = ref(false); // 备注内联编辑：editingRemark 控制输入态；user 切换时由下面的 watch 复位避免脏态泄漏
 const remarkInput = ref('');
@@ -196,14 +187,14 @@ function handleAddFriend() {
   if (!props.user?.id) {
     return;
   }
-  const presetUser: SystemUserApi.UserSimple = {
+  const presetUser: UserSimpleRespVO = {
     id: props.user.id,
     nickname: props.user.nickname,
     avatar: props.user.avatar,
     sex: props.user.sex,
     deptId: props.user.deptId,
     deptName: props.user.deptName,
-  } as SystemUserApi.UserSimple;
+  } as UserSimpleRespVO;
   friendAddDialogRef.value?.open({
     presetUser,
     addSource: props.addSource,
@@ -439,7 +430,7 @@ async function handleDeleteFriend() {
             添加时间
           </span>
           <span class="flex-1 min-w-0 truncate text-[var(--ant-color-text)]">
-            {{ formatDate(new Date(friendInfo.addTime), 'YYYY-MM-DD') }}
+            {{ formatDateWithPattern(friendInfo.addTime, 'YYYY-MM-DD') }}
           </span>
         </div>
       </template>

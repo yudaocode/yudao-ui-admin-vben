@@ -1,10 +1,13 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPortalInsuranceRecordApi } from '#/api/hrm/portal/insurance/record';
+import type {
+  HrmPortalInsuranceProjectRespVO,
+  HrmPortalInsuranceRecordRespVO,
+} from '#/api/hrm/portal/insurance/record';
 
 import { formatDate } from '@vben/utils';
 
-import { formatHrmMoney, formatHrmRate } from '#/views/hrm/utils/format';
+import { formatHrmMoney, formatHrmRate } from '#/views/hrm/utils';
 
 /** 列表搜索表单 */
 export function useGridFormSchema(
@@ -30,7 +33,7 @@ export function useGridFormSchema(
 
 /** 计算参保记录合计 */
 export function getInsuranceRecordTotal(
-  record?: Partial<HrmPortalInsuranceRecordApi.PortalInsuranceRecord>,
+  record?: Partial<HrmPortalInsuranceRecordRespVO>,
 ) {
   return (
     (record?.personalInsuranceAmount || 0) +
@@ -41,7 +44,7 @@ export function getInsuranceRecordTotal(
 }
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<HrmPortalInsuranceRecordApi.PortalInsuranceRecord>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmPortalInsuranceRecordRespVO>['columns'] {
   return [
     {
       field: 'month',
@@ -99,7 +102,7 @@ export function useGridColumns(): VxeTableGridOptions<HrmPortalInsuranceRecordAp
 /** 详情项目字段 */
 export function useProjectGridColumns(
   showProportion: boolean,
-): VxeTableGridOptions<HrmPortalInsuranceRecordApi.SchemeProject>['columns'] {
+): VxeTableGridOptions<HrmPortalInsuranceProjectRespVO>['columns'] {
   return [
     { field: 'name', title: '缴纳项目', minWidth: 150 },
     {
@@ -168,10 +171,12 @@ export function buildProjectFooterMethod() {
     data,
   }: {
     columns: Array<{ field?: string }>;
-    data: HrmPortalInsuranceRecordApi.SchemeProject[];
+    data: HrmPortalInsuranceProjectRespVO[];
   }) => [
     columns.map((column, index) => {
-      if (index === 0) return '合计';
+      if (index === 0) {
+        return '合计';
+      }
       if (
         column.field === 'personalAmount' ||
         column.field === 'corporateAmount'

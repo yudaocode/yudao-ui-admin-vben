@@ -1,6 +1,6 @@
 <!-- 商品发布 - 库存价格 - 属性列表 -->
 <script lang="ts" setup>
-import type { MallPropertyApi } from '#/api/mall/product/property';
+import type { ProductPropertyValueRespVO } from '#/api/mall/product/property';
 import type { PropertyAndValues } from '#/views/mall/product/spu/components';
 
 import { computed, ref, watch } from 'vue';
@@ -11,7 +11,7 @@ import { Col, Divider, message, Select, Tag } from 'ant-design-vue';
 
 import {
   createPropertyValue,
-  getPropertyValueSimpleList,
+  getSimplePropertyValueList,
 } from '#/api/mall/product/property';
 import { $t } from '#/locales';
 
@@ -22,7 +22,9 @@ const props = withDefaults(defineProps<Props>(), {
   isDetail: false,
 });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [attributeList: PropertyAndValues[]];
+}>();
 
 interface Props {
   propertyList?: PropertyAndValues[];
@@ -51,11 +53,13 @@ interface InputRefItem {
 
 const inputRef = ref<InputRefItem[]>([]); // 标签输入框 Ref
 const attributeList = ref<PropertyAndValues[]>([]); // 商品属性列表
-const attributeOptions = ref<MallPropertyApi.PropertyValue[]>([]); // 商品属性值下拉框
+const attributeOptions = ref<ProductPropertyValueRespVO[]>([]); // 商品属性值下拉框
 
 /** 解决 ref 在 v-for 中的获取问题*/
 function setInputRef(el: any) {
-  if (el === null || el === undefined) return;
+  if (el === null || el === undefined) {
+    return;
+  }
   // 如果不存在 id 相同的元素才添加
   if (
     !inputRef.value.some(
@@ -154,9 +158,11 @@ async function handleInputConfirm(index: number, propertyId: number) {
       });
       message.success($t('ui.actionMessage.operationSuccess'));
       emit('success', attributeList.value);
-    } catch {
-      message.error($t('ui.actionMessage.operationFailed'));
+    } finally {
+      attributeIndex.value = null;
+      inputValue.value = [];
     }
+    return;
   }
   attributeIndex.value = null;
   inputValue.value = [];
@@ -164,7 +170,7 @@ async function handleInputConfirm(index: number, propertyId: number) {
 
 /** 获取商品属性下拉选项 */
 async function getAttributeOptions(propertyId: number) {
-  attributeOptions.value = await getPropertyValueSimpleList(propertyId);
+  attributeOptions.value = await getSimplePropertyValueList(propertyId);
 }
 </script>
 

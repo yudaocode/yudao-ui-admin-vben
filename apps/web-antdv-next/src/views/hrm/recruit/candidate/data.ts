@@ -1,25 +1,25 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmRecruitCandidateApi } from '#/api/hrm/recruit/candidate';
+import type { HrmRecruitCandidateRespVO } from '#/api/hrm/recruit/candidate';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import {
+  DICT_TYPE,
+  HrmEmployeeEntryStatus,
+  HrmRecruitCandidateStatus,
+  HrmRecruitInterviewResult,
+  HrmRecruitInterviewType,
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getRecruitEliminateReasonList } from '#/api/hrm/recruit/config';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
-import EmployeeSelect from '#/views/hrm/employee/components/employee-select.vue';
-import ChannelSelect from '#/views/hrm/recruit/channel/components/channel-select.vue';
-import PostSelect from '#/views/hrm/recruit/post/components/post-select.vue';
-import {
-  HrmEmployeeEntryStatus,
-  HrmRecruitCandidateStatus,
-  HrmRecruitInterviewResult,
-  HrmRecruitInterviewType,
-} from '#/views/hrm/utils/constants';
+import { EmployeeSelect } from '#/views/hrm/employee/components';
+import { ChannelSelect } from '#/views/hrm/recruit/channel/components';
+import { PostSelect } from '#/views/hrm/recruit/post/components';
 
 /** 新增/修改候选人表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -65,7 +65,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'RadioGroup',
       rules: z.number().default(1),
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number').filter(
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX).filter(
           (item) => item.value !== 0,
         ),
         buttonStyle: 'solid',
@@ -126,10 +126,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Select',
       rules: 'required',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.HRM_RECRUIT_CANDIDATE_EDUCATION,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.HRM_RECRUIT_CANDIDATE_EDUCATION),
         placeholder: '请选择学历',
         allowClear: true,
       },
@@ -171,11 +168,9 @@ export function useFormSchema(): VbenFormSchema[] {
       formItemClass: 'col-span-2',
       componentProps: {
         maxNumber: 5,
-        multiple: true,
         maxSize: 20,
         accept: ['doc', 'docx', 'pdf'],
         directory: 'hrm/recruit/candidate/resume',
-        helpText: '支持 doc/docx/pdf，最多 5 个，单个不超过 20MB',
       },
     },
     {
@@ -240,7 +235,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '性别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX),
         placeholder: '请选择性别',
         allowClear: true,
       },
@@ -292,10 +287,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '学历',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.HRM_RECRUIT_CANDIDATE_EDUCATION,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.HRM_RECRUIT_CANDIDATE_EDUCATION),
         placeholder: '请选择学历',
         allowClear: true,
       },
@@ -363,7 +355,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<HrmRecruitCandidateApi.RecruitCandidate>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmRecruitCandidateRespVO>['columns'] {
   return [
     { type: 'checkbox' as const, width: 50, fixed: 'left' },
     {
@@ -482,7 +474,7 @@ export function useInterviewFormSchema(): VbenFormSchema[] {
       rules: 'required',
       defaultValue: HrmRecruitInterviewType.VIDEO,
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_RECRUIT_INTERVIEW_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_RECRUIT_INTERVIEW_TYPE),
         placeholder: '请选择面试方式',
         allowClear: true,
       },
@@ -552,9 +544,8 @@ export function useInterviewFormSchema(): VbenFormSchema[] {
 export function useInterviewResultFormSchema(
   cancelMode: boolean,
 ): VbenFormSchema[] {
-  const resultOptions = getDictOptions(
+  const resultOptions = getIntDictOptions(
     DICT_TYPE.HRM_RECRUIT_INTERVIEW_RESULT,
-    'number',
   ).filter(
     (item) =>
       item.value === HrmRecruitInterviewResult.PASS ||
@@ -635,9 +626,8 @@ export function useStatusBatchFormSchema(
   const statusValues = sourceStatus
     ? statusTransitionMap[sourceStatus] || []
     : [];
-  const statusOptions = getDictOptions(
+  const statusOptions = getIntDictOptions(
     DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS,
-    'number',
   ).filter((item) => statusValues.includes(item.value));
   return [
     {
@@ -764,9 +754,8 @@ export function useCleanFormSchema(): VbenFormSchema[] {
     HrmRecruitCandidateStatus.INTERVIEW,
     HrmRecruitCandidateStatus.INTERVIEW_PASS,
   ];
-  const cleanStatusOptions = getDictOptions(
+  const cleanStatusOptions = getIntDictOptions(
     DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS,
-    'number',
   ).filter((item) => cleanStatuses.includes(item.value));
   return [
     {

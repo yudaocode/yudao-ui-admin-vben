@@ -1,6 +1,7 @@
+<!-- 商品分类树表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallCategoryApi } from '#/api/mall/product/category';
+import type { ProductCategoryRespVO } from '#/api/mall/product/category';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -21,52 +22,46 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建分类 */
-function handleCreate() {
-  formModalApi.setData(null).open();
+/** 新增或编辑商品分类 */
+function handleForm(id?: number, parentId?: number) {
+  formModalApi.setData({ id, parentId }).open();
 }
 
-/** 添加下级分类 */
-function handleAppend(row: MallCategoryApi.Category) {
-  formModalApi.setData({ parentId: row.id }).open();
-}
-
-/** 编辑分类 */
-function handleEdit(row: MallCategoryApi.Category) {
-  formModalApi.setData(row).open();
-}
-
-/** 删除分类 */
-async function handleDelete(row: MallCategoryApi.Category) {
+/** 删除商品分类 */
+async function handleDelete(row: ProductCategoryRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
+    // 发起删除
     await deleteCategory(row.id!);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 切换树形展开/收缩状态 */
 const isExpanded = ref(false);
-function handleExpand() {
+
+/** 展开或折叠全部商品分类 */
+function handleToggleExpandAll() {
   isExpanded.value = !isExpanded.value;
   gridApi.grid.setAllTreeExpand(isExpanded.value);
 }
 
-/** 查看商品操作 */
 const router = useRouter();
+
+/** 查看分类下的商品 */
 function handleViewSpu(id: number) {
   router.push({
-    path: '/mall/product/spu',
+    name: 'ProductSpu',
     query: { categoryId: id },
   });
 }
@@ -84,9 +79,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async (_, formValues) => {
-          return await getCategoryList(formValues);
-        },
+        query: async (_, formValues) => await getCategoryList(formValues),
       },
     },
     rowConfig: {
@@ -103,7 +96,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       transform: true,
       reserve: true,
     },
-  } as VxeTableGridOptions<MallCategoryApi.Category>,
+  } as VxeTableGridOptions<ProductCategoryRespVO>,
 });
 </script>
 
@@ -126,12 +119,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['product:category:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: isExpanded ? '收缩' : '展开',
               type: 'primary',
-              onClick: handleExpand,
+              onClick: handleToggleExpandAll,
             },
           ]"
         />
@@ -145,7 +138,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.ADD,
               auth: ['product:category:create'],
-              onClick: handleAppend.bind(null, row),
+              ifShow: row.parentId === 0,
+              onClick: () => handleForm(undefined, row.id),
             },
             {
               label: $t('common.edit'),
@@ -153,7 +147,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['product:category:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '查看商品',

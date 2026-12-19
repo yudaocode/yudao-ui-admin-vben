@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { WmsItemBrandApi } from '#/api/wms/md/item/brand';
+import type { WmsItemBrandRespVO } from '#/api/wms/md/item/brand';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -7,7 +7,7 @@ import { parseId } from '@vben/utils';
 
 import { ElOption, ElSelect } from 'element-plus';
 
-import { getItemBrandSimpleList } from '#/api/wms/md/item/brand';
+import { getSimpleItemBrandList } from '#/api/wms/md/item/brand';
 
 defineOptions({ name: 'WmsItemBrandSelect', inheritAttrs: false });
 
@@ -27,12 +27,12 @@ withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [brand: undefined | WmsItemBrandApi.ItemBrand];
+  change: [brand: undefined | WmsItemBrandRespVO];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const loading = ref(false);
-const brandList = ref<WmsItemBrandApi.ItemBrand[]>([]);
+const brandList = ref<WmsItemBrandRespVO[]>([]);
 
 const options = computed(() =>
   brandList.value
@@ -53,19 +53,18 @@ function handleChange(value: number | string | undefined) {
   );
 }
 
-/** 查询商品品牌精简列表 */
+/** 加载商品品牌选项 */
 async function getList() {
   loading.value = true;
   try {
-    brandList.value = await getItemBrandSimpleList();
+    brandList.value = await getSimpleItemBrandList();
   } finally {
     loading.value = false;
   }
 }
 
-onMounted(() => {
-  getList();
-});
+/** 初始化 */
+onMounted(getList);
 </script>
 
 <template>

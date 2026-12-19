@@ -90,19 +90,26 @@ watch(
   () => {
     // 组装cron表达式
     const arr = cronFieldList.map((f) => {
-      if (cronMode.value[f.key] === 'every') return '*';
-      if (cronMode.value[f.key] === 'appoint')
+      if (cronMode.value[f.key] === 'every') {
+        return '*';
+      }
+      if (cronMode.value[f.key] === 'appoint') {
         return cronAppoint.value[f.key].join(',') || '*';
-      if (cronMode.value[f.key] === 'range')
+      }
+      if (cronMode.value[f.key] === 'range') {
         return `${cronRange.value[f.key][0]}-${cronRange.value[f.key][1]}`;
-      if (cronMode.value[f.key] === 'step')
+      }
+      if (cronMode.value[f.key] === 'step') {
         return `${cronStep.value[f.key][0]}/${cronStep.value[f.key][1]}`;
+      }
       return fields.value[f.key] || '*';
     });
     // week和year特殊处理
     arr[5] = arr[5] || '?';
     cronStr.value = arr.join(' ');
-    if (tab.value === 'cron') emit('change', cronStr.value);
+    if (tab.value === 'cron') {
+      emit('change', cronStr.value);
+    }
   },
   { deep: true },
 );
@@ -122,11 +129,13 @@ const durationUnits = [
 const durationCustom = ref({ Y: '', M: '', D: '', H: '', m: '', S: '' });
 const isoDuration = ref('');
 
+/** 设置间隔时长的单位值 */
 function setDuration(key, val) {
   durationCustom.value[key] = !val || Number.isNaN(val) ? '' : val;
   updateDurationStr();
 }
 
+/** 生成间隔时长的 ISO 8601 字符串 */
 function updateDurationStr() {
   let str = 'P';
   str += durationCustom.value.Y ? `${durationCustom.value.Y}Y` : '';
@@ -143,6 +152,7 @@ function updateDurationStr() {
   updateIsoStr();
 }
 
+/** 生成循环的 ISO 8601 字符串 */
 function updateIsoStr() {
   let str = `R${repeat.value}`;
   if (isoDate.value) {
@@ -152,9 +162,13 @@ function updateIsoStr() {
         : isoDate.value.toISOString();
     str += `/${dateStr}`;
   }
-  if (isoDuration.value) str += `/${isoDuration.value}`;
+  if (isoDuration.value) {
+    str += `/${isoDuration.value}`;
+  }
   isoStr.value = str;
-  if (tab.value === 'iso') emit('change', isoStr.value);
+  if (tab.value === 'iso') {
+    emit('change', isoStr.value);
+  }
 }
 
 watch([repeat, isoDate], updateIsoStr);
@@ -164,7 +178,9 @@ watch(durationCustom, updateDurationStr, { deep: true });
 watch(
   () => props.value,
   (val) => {
-    if (!val) return;
+    if (!val) {
+      return;
+    }
     // 自动检测格式：以R开头的是ISO 8601格式，否则是CRON表达式
     if (val.startsWith('R')) {
       tab.value = 'iso';
@@ -173,7 +189,9 @@ watch(
       const parts = val.split('/');
       if (parts[0]) {
         const repeatMatch = parts[0].match(/^R(\d+)$/);
-        if (repeatMatch) repeat.value = Number.parseInt(repeatMatch[1], 10);
+        if (repeatMatch) {
+          repeat.value = Number.parseInt(repeatMatch[1], 10);
+        }
       }
       // 解析date部分（ISO 8601日期时间格式）
       const datePart = parts.find(

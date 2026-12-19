@@ -4,9 +4,14 @@ import Dialog from './dialog.vue';
 
 defineOptions({ name: 'AjClickActionDialogView' });
 
-defineProps({
-  url: { type: String, default: '' },
-});
+withDefaults(
+  defineProps<{
+    url?: string;
+  }>(),
+  {
+    url: '',
+  },
+);
 const emit = defineEmits<{ 'update:url': [value: string] }>();
 </script>
 

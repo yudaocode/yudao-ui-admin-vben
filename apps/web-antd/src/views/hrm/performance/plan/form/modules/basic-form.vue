@@ -1,20 +1,20 @@
 <script lang="ts" setup>
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type { HrmPerformancePlanRespVO } from '#/api/hrm/performance/plan';
 
 import { computed } from 'vue';
-
-import { Col, DatePicker, Form, Input, Row, Select } from 'ant-design-vue';
 
 import {
   HrmPerformanceCycleType,
   HrmPerformanceCycleTypeOptions,
-} from '#/views/hrm/utils/constants';
+} from '@vben/constants';
+
+import { Col, DatePicker, Form, Input, Row, Select } from 'ant-design-vue';
 
 import ScopeForm from './scope-form.vue';
 
 defineOptions({ name: 'HrmPerformancePlanBasicForm' });
 
-const model = defineModel<HrmPerformancePlanApi.PerformancePlan>({
+const model = defineModel<HrmPerformancePlanRespVO>({
   required: true,
 });
 const customDateRange = defineModel<string[]>('customDateRange', {
@@ -37,6 +37,7 @@ const customDateRangeValue = computed({
   },
 });
 
+/** 切换考核周期类型 */
 function handleCycleTypeChange() {
   model.value.cycle = '';
   model.value.quarter =

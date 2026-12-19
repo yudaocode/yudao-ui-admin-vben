@@ -2,8 +2,8 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { MallCategoryApi } from '#/api/mall/product/category';
-import type { MallSpuApi } from '#/api/mall/product/spu';
+import type { ProductCategoryRespVO } from '#/api/mall/product/category';
+import type { ProductSpuRespVO } from '#/api/mall/product/spu';
 
 import { computed, nextTick, onMounted, ref } from 'vue';
 
@@ -25,26 +25,24 @@ const props = withDefaults(defineProps<SpuTableSelectProps>(), {
 });
 
 const emit = defineEmits<{
-  change: [spu: MallSpuApi.Spu | MallSpuApi.Spu[]];
+  change: [spu: ProductSpuRespVO | ProductSpuRespVO[]];
 }>();
 
-const categoryList = ref<MallCategoryApi.Category[]>([]); // 分类列表
-const categoryTreeList = ref<any[]>([]); // 分类树
+const categoryList = ref<ProductCategoryRespVO[]>([]);
+const categoryTreeList = ref<any[]>([]);
 
-/** 弹窗显示状态 */
 const visible = ref(false);
-const initData = ref<MallSpuApi.Spu | MallSpuApi.Spu[]>();
+const initData = ref<ProductSpuRespVO | ProductSpuRespVO[]>();
 
 /** 单选：处理选中变化 */
 function handleRadioChange() {
-  const selectedRow = gridApi.grid.getRadioRecord() as MallSpuApi.Spu;
+  const selectedRow = gridApi.grid.getRadioRecord() as ProductSpuRespVO;
   if (selectedRow) {
     emit('change', selectedRow);
     closeModal();
   }
 }
 
-/** 搜索表单 Schema */
 const formSchema = computed<VbenFormSchema[]>(() => [
   {
     fieldName: 'name',
@@ -82,9 +80,8 @@ const formSchema = computed<VbenFormSchema[]>(() => [
       allowClear: true,
     },
   },
-]);
+]); // 搜索表单 Schema
 
-/** 表格列配置 */
 const gridColumns = computed<VxeGridProps['columns']>(() => {
   const columns: VxeGridProps['columns'] = [];
   if (props.multiple) {
@@ -119,7 +116,7 @@ const gridColumns = computed<VxeGridProps['columns']>(() => {
       minWidth: 120,
       formatter: ({ cellValue }) => {
         const category = categoryList.value?.find((c) => c.id === cellValue);
-        return category?.name || '-';
+        return category?.name ?? '';
       },
     },
   );
@@ -165,7 +162,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 });
 
 /** 打开弹窗 */
-async function openModal(data?: MallSpuApi.Spu | MallSpuApi.Spu[]) {
+async function openModal(data?: ProductSpuRespVO | ProductSpuRespVO[]) {
   initData.value = data;
   visible.value = true;
   // 等待 Grid 组件完全初始化后再查询数据
@@ -178,9 +175,7 @@ async function openModal(data?: MallSpuApi.Spu | MallSpuApi.Spu[]) {
       setTimeout(() => {
         const tableData = gridApi.grid.getTableData().fullData;
         data.forEach((spu) => {
-          const row = tableData.find(
-            (item: MallSpuApi.Spu) => item.id === spu.id,
-          );
+          const row = tableData.find((item) => item.id === spu.id);
           if (row) {
             gridApi.grid.setCheckboxRow(row, true);
           }
@@ -189,9 +184,7 @@ async function openModal(data?: MallSpuApi.Spu | MallSpuApi.Spu[]) {
     } else if (!props.multiple && data && !Array.isArray(data)) {
       setTimeout(() => {
         const tableData = gridApi.grid.getTableData().fullData;
-        const row = tableData.find(
-          (item: MallSpuApi.Spu) => item.id === data.id,
-        );
+        const row = tableData.find((item) => item.id === data.id);
         if (row) {
           gridApi.grid.setRadioRow(row);
         }
@@ -214,19 +207,20 @@ function handleConfirm() {
   const selectedRows = [
     ...gridApi.grid.getCheckboxReserveRecords(),
     ...gridApi.grid.getCheckboxRecords(),
-  ] as MallSpuApi.Spu[];
+  ] as ProductSpuRespVO[];
   emit('change', selectedRows);
   closeModal();
 }
 
-defineExpose({
-  open: openModal,
-}); // 对外暴露的方法
-
-/** 初始化分类数据 */
+/** 初始化 */
 onMounted(async () => {
   categoryList.value = await getCategoryList({});
   categoryTreeList.value = handleTree(categoryList.value, 'id', 'parentId');
+});
+
+/** 供父组件打开选择器 */
+defineExpose({
+  open: openModal,
 });
 </script>
 

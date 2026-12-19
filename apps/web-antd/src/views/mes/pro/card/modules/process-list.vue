@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProCardProcessApi } from '#/api/mes/pro/card/process';
+import type { MesProCardProcessRespVO } from '#/api/mes/pro/card/process';
 
 import { computed } from 'vue';
 
@@ -30,30 +30,27 @@ const [ProcessFormModal, processFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 新增工序记录 */
-function handleCreate() {
-  processFormModalApi.setData({ cardId: props.cardId }).open();
-}
-
-/** 编辑工序记录 */
-function handleEdit(row: MesProCardProcessApi.CardProcess) {
-  processFormModalApi.setData({ cardId: props.cardId, id: row.id }).open();
+/** 新增或编辑工序记录 */
+function handleForm(id?: number) {
+  processFormModalApi.setData({ id, cardId: props.cardId }).open();
 }
 
 /** 删除工序记录 */
-async function handleDelete(row: MesProCardProcessApi.CardProcess) {
+async function handleDelete(row: MesProCardProcessRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.processName]),
     duration: 0,
   });
   try {
-    await deleteCardProcess(row.id!);
+    // 发起删除
+    await deleteCardProcess(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.processName]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -86,7 +83,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesProCardProcessApi.CardProcess>,
+  } as VxeTableGridOptions<MesProCardProcessRespVO>,
 });
 </script>
 
@@ -101,7 +98,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('ui.actionTitle.create', ['工序记录']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -113,7 +110,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('common.edit'),
               type: 'link',
               icon: ACTION_ICON.EDIT,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

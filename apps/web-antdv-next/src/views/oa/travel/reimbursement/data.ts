@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import { getSimpleDeptList } from '#/api/system/dept';
@@ -59,7 +59,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '支付状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_PAY_STATUS, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.OA_PAY_STATUS),
         allowClear: true,
         placeholder: '请选择支付状态',
       },

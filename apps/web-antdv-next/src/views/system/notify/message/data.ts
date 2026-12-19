@@ -5,7 +5,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { DictTag } from '#/components/dict-tag';
@@ -29,7 +29,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.USER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.USER_TYPE),
         placeholder: '请选择用户类型',
       },
     },
@@ -47,10 +47,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '模版类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.SYSTEM_NOTIFY_TEMPLATE_TYPE,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_NOTIFY_TEMPLATE_TYPE),
         allowClear: true,
         placeholder: '请选择模版类型',
       },
@@ -165,12 +162,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'userType',
       label: '用户类型',
-      render: (val) => {
-        return h(DictTag, {
-          type: DICT_TYPE.USER_TYPE,
-          value: val,
-        });
-      },
+      render: (val) => h(DictTag, { type: DICT_TYPE.USER_TYPE, value: val }),
     },
     {
       field: 'userId',
@@ -206,22 +198,20 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'templateType',
       label: '模版类型',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.SYSTEM_NOTIFY_TEMPLATE_TYPE,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'readStatus',
       label: '是否已读',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.INFRA_BOOLEAN_STRING,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'readTime',

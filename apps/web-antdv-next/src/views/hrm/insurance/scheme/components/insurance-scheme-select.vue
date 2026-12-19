@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmInsuranceSchemeApi } from '#/api/hrm/insurance/scheme';
+import type { HrmInsuranceSchemeRespVO } from '#/api/hrm/insurance/scheme';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -25,12 +25,12 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [scheme: HrmInsuranceSchemeApi.InsuranceScheme | undefined];
+  change: [scheme: HrmInsuranceSchemeRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const loading = ref(false);
-const schemeList = ref<HrmInsuranceSchemeApi.InsuranceScheme[]>([]);
+const schemeList = ref<HrmInsuranceSchemeRespVO[]>([]);
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -46,6 +46,7 @@ const options = computed(() =>
     })),
 );
 
+/** 通知选中的参保方案 */
 function handleChange(value: number | undefined) {
   emit(
     'change',
@@ -53,6 +54,7 @@ function handleChange(value: number | undefined) {
   );
 }
 
+/** 加载参保方案列表 */
 async function loadSchemeList() {
   loading.value = true;
   try {
@@ -72,6 +74,7 @@ watch(
   { immediate: true },
 );
 
+/** 初始化 */
 onMounted(loadSchemeList);
 </script>
 

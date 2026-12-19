@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesMdItemTypeApi } from '#/api/mes/md/item/type';
+import type { MesMdItemTypeRespVO } from '#/api/mes/md/item/type';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -7,7 +7,7 @@ import { handleTree } from '@vben/utils';
 
 import { Tooltip, TreeSelect } from 'ant-design-vue';
 
-import { getItemTypeSimpleList } from '#/api/mes/md/item/type';
+import { getSimpleItemTypeList } from '#/api/mes/md/item/type';
 
 defineOptions({ name: 'MdItemTypeSelect', inheritAttrs: false });
 
@@ -27,18 +27,18 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesMdItemTypeApi.ItemType | undefined];
+  change: [item: MesMdItemTypeRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-type ItemTypeNode = MesMdItemTypeApi.ItemType & {
+type ItemTypeNode = MesMdItemTypeRespVO & {
   children?: ItemTypeNode[];
   disabled?: boolean;
 };
 
-const allList = ref<MesMdItemTypeApi.ItemType[]>([]); // 物料分类列表
+const allList = ref<MesMdItemTypeRespVO[]>([]); // 物料分类列表
 const itemTypeTree = ref<ItemTypeNode[]>([]); // 物料分类树
-const selectedItem = ref<MesMdItemTypeApi.ItemType>(); // 当前选中分类
+const selectedItem = ref<MesMdItemTypeRespVO>(); // 当前选中分类
 
 const selectValue = computed({
   // 选择器绑定值
@@ -49,9 +49,7 @@ const selectValue = computed({
 });
 
 /** 递归将有子节点的分支节点标记为 disabled */
-function markParentsDisabled(
-  nodes: MesMdItemTypeApi.ItemType[],
-): ItemTypeNode[] {
+function markParentsDisabled(nodes: ItemTypeNode[]): ItemTypeNode[] {
   return nodes.map((node) => {
     const children = node.children?.length
       ? markParentsDisabled(node.children)
@@ -80,7 +78,7 @@ function handleChange(value: number | undefined) {
 
 /** 查询物料分类树 */
 async function getItemTypeTree() {
-  allList.value = await getItemTypeSimpleList();
+  allList.value = await getSimpleItemTypeList();
   itemTypeTree.value = markParentsDisabled(handleTree(allList.value));
   syncSelectedItem(props.modelValue);
 }
@@ -93,18 +91,16 @@ watch(
 );
 
 /** 初始化 */
-onMounted(() => {
-  getItemTypeTree();
-});
+onMounted(getItemTypeTree);
 </script>
 
 <template>
   <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
     <template #title>
       <div v-if="selectedItem" class="leading-6">
-        <div>编码：{{ selectedItem.code || '-' }}</div>
-        <div>名称：{{ selectedItem.name || '-' }}</div>
-        <div>备注：{{ selectedItem.remark || '-' }}</div>
+        <div>编码：{{ selectedItem.code }}</div>
+        <div>名称：{{ selectedItem.name }}</div>
+        <div>备注：{{ selectedItem.remark }}</div>
       </div>
     </template>
     <TreeSelect

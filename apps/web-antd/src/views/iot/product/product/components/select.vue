@@ -1,5 +1,6 @@
+<!-- 产品下拉选择器组件 -->
 <script lang="ts" setup>
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { onMounted, ref } from 'vue';
 
@@ -7,7 +8,6 @@ import { Select } from 'ant-design-vue';
 
 import { getSimpleProductList } from '#/api/iot/product/product';
 
-/** 产品下拉选择器组件 */
 defineOptions({ name: 'ProductSelect' });
 
 const props = defineProps<{
@@ -16,11 +16,12 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'change' | 'update:modelValue', value?: number): void;
+  change: [value?: number];
+  'update:modelValue': [value?: number];
 }>();
 
 const loading = ref(false);
-const productList = ref<IotProductApi.Product[]>([]);
+const productList = ref<IotProductRespVO[]>([]);
 
 /** 处理选择变化 */
 function handleChange(value: any) {
@@ -28,7 +29,7 @@ function handleChange(value: any) {
   emit('change', value as number | undefined);
 }
 
-/** 获取产品列表 */
+/** 加载产品列表 */
 async function getProductList() {
   try {
     loading.value = true;
@@ -38,9 +39,8 @@ async function getProductList() {
   }
 }
 
-onMounted(() => {
-  getProductList();
-});
+/** 初始化 */
+onMounted(getProductList);
 </script>
 
 <template>

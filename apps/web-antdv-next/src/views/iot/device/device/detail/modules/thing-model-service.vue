@@ -1,7 +1,7 @@
 <!-- 设备服务调用 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ThingModelApi } from '#/api/iot/thingmodel';
+import type { IotThingModelRespVO } from '#/api/iot/thing-model';
 
 import { computed, onBeforeUnmount, onMounted, reactive, watch } from 'vue';
 
@@ -21,23 +21,21 @@ import { getDeviceMessagePairPage } from '#/api/iot/device/device';
 
 const props = defineProps<{
   deviceId: number;
-  thingModelList: ThingModelApi.ThingModel[];
+  thingModelList: IotThingModelRespVO[];
 }>();
 
-/** 查询参数 */
 const queryParams = reactive({
   identifier: '',
   times: undefined as [string, string] | undefined,
 });
 let refreshTimer: ReturnType<typeof setTimeout> | undefined; // 延迟刷新定时器
 
-/** 服务类型的物模型数据 */
-const serviceThingModels = computed(() => {
-  return props.thingModelList.filter(
-    (item: ThingModelApi.ThingModel) =>
+const serviceThingModels = computed(() =>
+  props.thingModelList.filter(
+    (item: IotThingModelRespVO) =>
       String(item.type) === String(IoTThingModelTypeEnum.SERVICE),
-  );
-});
+  ),
+); // 服务类型的物模型数据
 
 /** Grid 列定义 */
 function useGridColumns(): VxeTableGridOptions<Record<string, any>>['columns'] {
@@ -89,7 +87,6 @@ function useGridColumns(): VxeTableGridOptions<Record<string, any>>['columns'] {
   ];
 }
 
-/** 创建 Grid 实例 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useGridColumns(),
@@ -121,13 +118,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions,
 });
 
-/** 搜索按钮操作 */
+/** 搜索服务列表 */
 function handleQuery() {
   gridApi.query();
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryParams.identifier = '';
   queryParams.times = undefined;
   handleQuery();
@@ -135,26 +132,34 @@ function resetQuery() {
 
 /** 获取服务名称 */
 function getServiceName(identifier: string | undefined) {
-  if (!identifier) return '-';
+  if (!identifier) {
+    return '-';
+  }
   const service = serviceThingModels.value.find(
-    (item: ThingModelApi.ThingModel) => item.identifier === identifier,
+    (item: IotThingModelRespVO) => item.identifier === identifier,
   );
   return service?.name || identifier;
 }
 
 /** 获取调用方式 */
 function getCallType(identifier: string | undefined) {
-  if (!identifier) return '-';
+  if (!identifier) {
+    return '';
+  }
   const service = serviceThingModels.value.find(
-    (item: ThingModelApi.ThingModel) => item.identifier === identifier,
+    (item: IotThingModelRespVO) => item.identifier === identifier,
   );
-  if (!service?.service?.callType) return '-';
-  return getThingModelServiceCallTypeLabel(service.service.callType) || '-';
+  if (!service?.service?.callType) {
+    return '';
+  }
+  return getThingModelServiceCallTypeLabel(service.service.callType);
 }
 
 /** 解析参数 */
 function parseParams(params: string) {
-  if (!params) return '-';
+  if (!params) {
+    return '-';
+  }
   try {
     const parsed = JSON.parse(params);
     if (parsed.params) {
@@ -182,7 +187,6 @@ function refresh(delay = 0) {
   }
 }
 
-/** 监听设备标识变化 */
 watch(
   () => props.deviceId,
   (newValue) => {
@@ -207,7 +211,6 @@ onBeforeUnmount(() => {
   }
 });
 
-/** 暴露方法给父组件 */
 defineExpose({
   refresh,
 });
@@ -249,7 +252,7 @@ defineExpose({
           </template>
           搜索
         </Button>
-        <Button @click="resetQuery">
+        <Button @click="handleReset">
           <template #icon>
             <IconifyIcon icon="ep:refresh" />
           </template>
@@ -261,12 +264,10 @@ defineExpose({
     <!-- 服务调用列表 -->
     <Grid>
       <template #requestTime="{ row }">
-        {{
-          row.request?.reportTime ? formatDateTime(row.request.reportTime) : '-'
-        }}
+        {{ formatDateTime(row.request?.reportTime) }}
       </template>
       <template #responseTime="{ row }">
-        {{ row.reply?.reportTime ? formatDateTime(row.reply.reportTime) : '-' }}
+        {{ formatDateTime(row.reply?.reportTime) }}
       </template>
       <template #identifier="{ row }">
         <Tag color="blue" size="small">
@@ -288,7 +289,6 @@ defineExpose({
             `{"code":${row.reply.code},"msg":"${row.reply.msg}","data":${row.reply.data}\}`
           }}
         </span>
-        <span v-else>-</span>
       </template>
     </Grid>
   </Page>

@@ -1,12 +1,17 @@
 <script lang="ts" setup>
-import type { CropendResult, CropperModalProps, CropperType } from './typing';
+import type {
+  CropendResult,
+  Cropper,
+  CropperChangeResult,
+  CropperUploadParams,
+} from './types';
 
-import { ref } from 'vue';
+import { ref, shallowRef } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
-import { dataURLtoBlob, isFunction } from '@vben/utils';
+import { dataUrlToBlob } from '@vben/utils';
 
 import {
   Avatar,
@@ -21,109 +26,141 @@ import CropperImage from './cropper.vue';
 
 defineOptions({ name: 'CropperModal' });
 
-const props = withDefaults(defineProps<CropperModalProps>(), {
-  circled: true,
-  size: 0,
-  src: '',
-  uploadApi: () => Promise.resolve(),
-});
+const props = withDefaults(
+  defineProps<{
+    circled?: boolean; // 导出圆形图片
+    size?: number; // 所选图片大小上限，单位 MB，0 表示不限制
+    src?: string; // 打开时载入的图片，一般是当前头像 URL
+    uploadApi: (params: CropperUploadParams) => Promise<string>; // 上传裁剪结果并返回图片 URL
+  }>(),
+  { circled: true, size: 0, src: '' },
+);
 
-const emit = defineEmits(['uploadSuccess', 'uploadError', 'register']);
+const emit = defineEmits<{ uploadSuccess: [result: CropperChangeResult] }>();
 
-let filename = '';
-const src = ref(props.src || '');
-const previewSource = ref('');
-const cropper = ref<CropperType>();
-let scaleX = 1;
-let scaleY = 1;
+const imageSrc = ref(''); // 裁剪区当前载入的图片
+const cropperKey = ref(0); // 每次打开时递增，重建裁剪区
+const previewSource = ref(''); // 裁剪结果的 PNG dataURL，为空表示还没有可上传的图片
+const cropper = shallowRef<Cropper>();
+let filename = ''; // 所选文件的原名，没有重新选图时为空
 
 const [Modal, modalApi] = useVbenModal({
   onConfirm: handleOk,
   onOpenChange(isOpen) {
     if (isOpen) {
-      // 只有存在可加载图片时才显示 loading，避免空图或异常链接导致一直 loading
-      modalLoading(!!src.value);
+      // 打开时载入当前图片，清掉上一次的选择和预览
+      filename = '';
+      loadImage(props.src);
     } else {
-      // 关闭时，清空右侧预览
       previewSource.value = '';
       modalLoading(false);
     }
   },
 });
 
+/** 设置弹窗加载状态 */
 function modalLoading(loading: boolean) {
   modalApi.setState({ confirmLoading: loading, loading });
 }
 
-// Block upload
+/** 载入图片并重建裁剪区；有图片时显示 loading，直到 ready 或加载失败 */
+function loadImage(source: string) {
+  imageSrc.value = source;
+  previewSource.value = '';
+  cropper.value = undefined;
+  cropperKey.value++;
+  modalLoading(!!source);
+}
+
+/** 选择图片：只在本地读取，不上传 */
 function handleBeforeUpload(file: File) {
   if (props.size > 0 && file.size > 1024 * 1024 * props.size) {
-    emit('uploadError', { msg: $t('ui.cropper.imageTooBig') });
+    message.warning($t('ui.cropper.imageTooBig'));
     return false;
   }
   const reader = new FileReader();
-  reader.readAsDataURL(file);
-  src.value = '';
-  previewSource.value = '';
-  modalLoading(true);
   reader.addEventListener('load', (e) => {
-    src.value = (e.target?.result as string) ?? '';
+    loadImage((e.target?.result as string) ?? '');
     filename = file.name;
   });
-  reader.addEventListener('error', () => {
-    modalLoading(false);
-  });
+  reader.readAsDataURL(file);
   return false;
 }
 
+/** 裁剪结束时更新预览图 */
 function handleCropend({ imgBase64 }: CropendResult) {
   previewSource.value = imgBase64;
 }
 
-function handleReady(cropperInstance: CropperType) {
+/** 保存裁剪器实例并结束加载 */
+function handleReady(cropperInstance: Cropper) {
   cropper.value = cropperInstance;
-  // 画布加载完毕 关闭 loading
   modalLoading(false);
 }
 
-function handleCropperError() {
+/** 图片加载失败（如跨域图片没有 CORS 响应头）时清空预览，确认时按未选择图片处理 */
+function handleCropendError() {
+  previewSource.value = '';
   modalLoading(false);
 }
 
+/** 执行工具栏操作 */
 function handlerToolbar(event: string, arg?: number) {
-  if (event === 'scaleX') {
-    scaleX = arg = scaleX === -1 ? 1 : -1;
+  if (!cropper.value) {
+    return;
   }
-  if (event === 'scaleY') {
-    scaleY = arg = scaleY === -1 ? 1 : -1;
+  const cropperImage = cropper.value.getCropperImage();
+  const cropperSelection = cropper.value.getCropperSelection();
+  switch (event) {
+    case 'reset': {
+      cropperImage?.$resetTransform();
+      // 重置变换后图片贴在左上角，重新居中
+      cropperImage?.$center('contain');
+      cropperSelection?.$reset();
+      break;
+    }
+    case 'rotate': {
+      cropperImage?.$rotate(`${arg}deg`);
+      break;
+    }
+    case 'scaleX': {
+      // 2.x 的 $scale 与当前矩阵相乘，每次传 -1 就是翻转一次
+      cropperImage?.$scale(-1, 1);
+      break;
+    }
+    case 'scaleY': {
+      cropperImage?.$scale(1, -1);
+      break;
+    }
+    case 'zoom': {
+      cropperImage?.$zoom(arg!);
+      break;
+    }
   }
-  (cropper?.value as any)?.[event]?.(arg);
 }
 
+/** 确认：上传裁剪结果，成功后发出 uploadSuccess 并关闭；失败时保持打开，错误由请求层提示 */
 async function handleOk() {
-  const uploadApi = props.uploadApi;
-  if (uploadApi && isFunction(uploadApi)) {
-    if (!previewSource.value) {
-      message.warn('未选择图片');
-      return;
-    }
-    const blob = dataURLtoBlob(previewSource.value);
-    // 裁剪结果固定为 PNG（见 cropper.vue 中 canvas.toBlob 的 image/png），文件名后缀必须与内容一致，
-    // 否则后端会报不支持的文件类型；直接裁剪已有图片（未重新选择文件）时 filename 为空，使用默认名
-    const dotIndex = filename.lastIndexOf('.');
-    const baseName = dotIndex > 0 ? filename.slice(0, dotIndex) : filename;
-    try {
-      modalLoading(true);
-      const url = await uploadApi({
-        file: blob,
-        filename: `${baseName || 'image'}.png`,
-        name: 'file',
-      });
-      emit('uploadSuccess', { data: url, source: previewSource.value });
-      await modalApi.close();
-    } finally {
-      modalLoading(false);
-    }
+  if (!previewSource.value) {
+    message.warning('未选择图片');
+    return;
+  }
+  // 裁剪结果固定为 PNG，文件名后缀必须与内容一致
+  const dotIndex = filename.lastIndexOf('.');
+  const baseName = dotIndex > 0 ? filename.slice(0, dotIndex) : filename;
+  const uploadFilename = `${baseName || 'image'}.png`;
+  const source = previewSource.value;
+  modalLoading(true);
+  try {
+    const url = await props.uploadApi({
+      file: dataUrlToBlob(source),
+      filename: uploadFilename,
+      name: 'file',
+    });
+    emit('uploadSuccess', { data: url, filename: uploadFilename, source });
+    await modalApi.close();
+  } finally {
+    modalLoading(false);
   }
 }
 </script>
@@ -144,12 +181,16 @@ async function handleOk() {
           class="relative h-[300px] bg-gradient-to-b from-neutral-50 to-neutral-200"
         >
           <CropperImage
-            v-if="src"
+            v-if="imageSrc"
+            :key="cropperKey"
             :circled="circled"
-            :src="src"
+            :crossorigin="
+              imageSrc.startsWith('data:') ? undefined : 'anonymous'
+            "
+            :src="imageSrc"
             height="300px"
             @cropend="handleCropend"
-            @cropend-error="handleCropperError"
+            @cropend-error="handleCropendError"
             @ready="handleReady"
           />
         </div>
@@ -174,7 +215,7 @@ async function handleOk() {
           <Space>
             <Tooltip :title="$t('ui.cropper.btn_reset')" placement="bottom">
               <Button
-                :disabled="!src"
+                :disabled="!imageSrc"
                 size="small"
                 type="primary"
                 @click="handlerToolbar('reset')"
@@ -191,7 +232,7 @@ async function handleOk() {
               placement="bottom"
             >
               <Button
-                :disabled="!src"
+                :disabled="!imageSrc"
                 size="small"
                 type="primary"
                 @click="handlerToolbar('rotate', -45)"
@@ -208,7 +249,7 @@ async function handleOk() {
               placement="bottom"
             >
               <Button
-                :disabled="!src"
+                :disabled="!imageSrc"
                 size="small"
                 type="primary"
                 @click="handlerToolbar('rotate', 45)"
@@ -222,7 +263,7 @@ async function handleOk() {
             </Tooltip>
             <Tooltip :title="$t('ui.cropper.btn_scale_x')" placement="bottom">
               <Button
-                :disabled="!src"
+                :disabled="!imageSrc"
                 size="small"
                 type="primary"
                 @click="handlerToolbar('scaleX')"
@@ -236,7 +277,7 @@ async function handleOk() {
             </Tooltip>
             <Tooltip :title="$t('ui.cropper.btn_scale_y')" placement="bottom">
               <Button
-                :disabled="!src"
+                :disabled="!imageSrc"
                 size="small"
                 type="primary"
                 @click="handlerToolbar('scaleY')"
@@ -250,7 +291,7 @@ async function handleOk() {
             </Tooltip>
             <Tooltip :title="$t('ui.cropper.btn_zoom_in')" placement="bottom">
               <Button
-                :disabled="!src"
+                :disabled="!imageSrc"
                 size="small"
                 type="primary"
                 @click="handlerToolbar('zoom', 0.1)"
@@ -264,7 +305,7 @@ async function handleOk() {
             </Tooltip>
             <Tooltip :title="$t('ui.cropper.btn_zoom_out')" placement="bottom">
               <Button
-                :disabled="!src"
+                :disabled="!imageSrc"
                 size="small"
                 type="primary"
                 @click="handlerToolbar('zoom', -0.1)"

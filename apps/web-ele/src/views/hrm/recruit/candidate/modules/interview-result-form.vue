@@ -1,19 +1,21 @@
 <script lang="ts" setup>
-import type { HrmRecruitInterviewApi } from '#/api/hrm/recruit/interview';
+import type { HrmRecruitInterviewRespVO } from '#/api/hrm/recruit/interview';
 
 import { computed, ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { HrmRecruitInterviewResult } from '@vben/constants';
 
 import { ElMessage } from 'element-plus';
 
 import { updateRecruitInterviewResult } from '#/api/hrm/recruit/interview';
 import { $t } from '#/locales';
-import { HrmRecruitInterviewResult } from '#/views/hrm/utils/constants';
 
 import { useInterviewResultFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const cancelMode = ref(false);
 const interviewId = ref(0);
 const getTitle = computed(() =>
@@ -39,13 +41,13 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const values = await formApi.getValues();
-    const result = cancelMode.value
-      ? HrmRecruitInterviewResult.CANCELED
-      : values.result;
-    const canceled = result === HrmRecruitInterviewResult.CANCELED;
     try {
+      // 提交表单
+      const values = await formApi.getValues();
+      const result = cancelMode.value
+        ? HrmRecruitInterviewResult.CANCELED
+        : values.result;
+      const canceled = result === HrmRecruitInterviewResult.CANCELED;
       await updateRecruitInterviewResult({
         id: interviewId.value,
         result,
@@ -66,9 +68,8 @@ const [Modal, modalApi] = useVbenModal({
       interviewId.value = 0;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as {
-      interview: HrmRecruitInterviewApi.RecruitInterview;
+      interview: HrmRecruitInterviewRespVO;
       result?: number;
     };
     if (!data?.interview?.id) {

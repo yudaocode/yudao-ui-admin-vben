@@ -4,13 +4,11 @@ import { IconifyIcon } from '@vben/icons';
 
 import { ElLink } from 'element-plus';
 
-import {
-  WxLocation,
-  WxMusic,
-  WxNews,
-  WxVideoPlayer,
-  WxVoicePlayer,
-} from '#/views/mp/components';
+import WxLocation from '#/views/mp/components/wx-location/wx-location.vue';
+import WxMusic from '#/views/mp/components/wx-music/wx-music.vue';
+import WxNews from '#/views/mp/components/wx-news/wx-news.vue';
+import WxVideoPlayer from '#/views/mp/components/wx-video-play/wx-video-play.vue';
+import WxVoicePlayer from '#/views/mp/components/wx-voice-play/wx-voice-play.vue';
 
 import MsgEvent from './msg-event.vue';
 
@@ -59,9 +57,7 @@ withDefaults(
         <div
           class="mb-3 text-base text-[rgba(0,0,0,0.85)] hover:text-[#1890ff]"
         >
-          <IconifyIcon icon="ep:link" class="mr-1 inline-block" />{{
-            item.title
-          }}
+          <IconifyIcon icon="ep:link" class="mr-1 inline-block" />{{ item.title }}
         </div>
       </ElLink>
       <div

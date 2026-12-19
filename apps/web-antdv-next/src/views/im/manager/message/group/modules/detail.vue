@@ -1,38 +1,34 @@
 <script lang="ts" setup>
-import type { ImManagerGroupMessageApi } from '#/api/im/manager/message/group';
+import type { ImGroupMessageManagerRespVO } from '#/api/im/manager/message/group';
 
 import { ref } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, IM_AT_ALL_USER_ID } from '@vben/constants';
+import { formatDateTime } from '@vben/utils';
 
 import { Descriptions, DescriptionsItem, Modal } from 'antdv-next';
 
 import { DictTag } from '#/components/dict-tag';
 import {
-  formatDateTimeText,
   formatGroupLabel,
   formatJsonText,
   formatUserLabel,
-} from '#/views/im/manager/utils/format';
-import { MESSAGE_GROUP_READ_ENABLED } from '#/views/im/utils/config';
-import {
   IM_AT_ALL_NICKNAME,
-  IM_AT_ALL_USER_ID,
-} from '#/views/im/utils/constants';
+  MESSAGE_GROUP_READ_ENABLED,
+} from '#/views/im/utils';
 
-import { MessageContentPreview } from '../..';
+import { MessageContentPreview } from '../../components';
 
 const visible = ref(false);
-const detail = ref<ImManagerGroupMessageApi.GroupMessage>(
-  {} as ImManagerGroupMessageApi.GroupMessage,
-);
+const detailData = ref<Partial<ImGroupMessageManagerRespVO>>({});
 
 /** 打开详情 */
-function open(row: ImManagerGroupMessageApi.GroupMessage) {
-  detail.value = row;
+function open(row: ImGroupMessageManagerRespVO) {
+  detailData.value = row;
   visible.value = true;
 }
 
+/** 供父组件打开详情弹窗 */
 defineExpose({ open });
 </script>
 
@@ -44,21 +40,24 @@ defineExpose({ open });
     width="700px"
   >
     <Descriptions bordered :column="2">
-      <DescriptionsItem label="编号">{{ detail.id }}</DescriptionsItem>
+      <DescriptionsItem label="编号">{{ detailData.id }}</DescriptionsItem>
       <DescriptionsItem label="客户端编号">
-        {{ detail.clientMessageId || '-' }}
+        {{ detailData.clientMessageId }}
       </DescriptionsItem>
       <DescriptionsItem label="群">
-        {{ formatGroupLabel(detail.groupName, detail.groupId) }}
+        {{ formatGroupLabel(detailData.groupName, detailData.groupId) }}
       </DescriptionsItem>
       <DescriptionsItem label="发送人">
-        {{ formatUserLabel(detail.senderNickname, detail.senderId) }}
+        {{ formatUserLabel(detailData.senderNickname, detailData.senderId) }}
       </DescriptionsItem>
       <DescriptionsItem label="类型">
-        <DictTag :type="DICT_TYPE.IM_CONTENT_TYPE" :value="detail.type" />
+        <DictTag :type="DICT_TYPE.IM_CONTENT_TYPE" :value="detailData.type" />
       </DescriptionsItem>
       <DescriptionsItem label="状态">
-        <DictTag :type="DICT_TYPE.IM_MESSAGE_STATUS" :value="detail.status" />
+        <DictTag
+          :type="DICT_TYPE.IM_MESSAGE_STATUS"
+          :value="detailData.status"
+        />
       </DescriptionsItem>
       <DescriptionsItem
         v-if="MESSAGE_GROUP_READ_ENABLED"
@@ -67,39 +66,38 @@ defineExpose({ open });
       >
         <DictTag
           :type="DICT_TYPE.IM_MESSAGE_RECEIPT_STATUS"
-          :value="detail.receiptStatus"
+          :value="detailData.receiptStatus"
         />
       </DescriptionsItem>
       <DescriptionsItem label="@用户" :span="2">
-        <template v-if="detail.atUserIds?.length">
-          <span v-for="(userId, index) in detail.atUserIds" :key="userId">
+        <template v-if="detailData.atUserIds?.length">
+          <span v-for="(userId, index) in detailData.atUserIds" :key="userId">
             <span v-if="Number(index) > 0">、</span>
             <template v-if="userId === IM_AT_ALL_USER_ID">
               @{{ IM_AT_ALL_NICKNAME }}
             </template>
             <template v-else>
-              @{{ detail.atUserNicknames?.[index] || userId }}
+              @{{ detailData.atUserNicknames?.[index] || userId }}
               <span class="text-gray-400">({{ userId }})</span>
             </template>
           </span>
         </template>
-        <span v-else>-</span>
       </DescriptionsItem>
       <DescriptionsItem label="发送时间" :span="2">
-        {{ formatDateTimeText(detail.sendTime) }}
+        {{ formatDateTime(detailData.sendTime) }}
       </DescriptionsItem>
       <DescriptionsItem label="消息内容" :span="2">
         <MessageContentPreview
-          :content="detail.content"
-          :sender-nickname="detail.senderNickname"
-          :type="detail.type"
+          :content="detailData.content"
+          :sender-nickname="detailData.senderNickname"
+          :type="detailData.type"
         />
       </DescriptionsItem>
       <DescriptionsItem label="原始 JSON" :span="2">
         <pre
           class="m-0 whitespace-pre-wrap break-all rounded bg-gray-100 p-2 font-mono text-xs"
         >
-          {{ formatJsonText(detail.content) }}
+          {{ formatJsonText(detailData.content) }}
         </pre>
       </DescriptionsItem>
     </Descriptions>

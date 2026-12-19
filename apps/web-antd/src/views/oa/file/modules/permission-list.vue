@@ -1,12 +1,13 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaFilePermissionApi } from '#/api/oa/file/permission';
-import type { SystemDeptApi } from '#/api/system/dept';
-import type { SystemUserApi } from '#/api/system/user';
+import type { OaFilePermissionRespVO } from '#/api/oa/file/permission';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { OA_FILE_SUBJECT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { Button, message } from 'ant-design-vue';
@@ -18,18 +19,19 @@ import {
 } from '#/api/oa/file/permission';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimpleUserList } from '#/api/system/user';
-import { OA_FILE_SUBJECT_TYPE } from '#/views/oa/utils/constants';
 
 import { usePermissionGridColumns } from '../data';
 import PermissionForm from './permission-form.vue';
 
 defineOptions({ name: 'OaFilePermissionList' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const nodeId = ref(0); // 文件节点编号
-const userList = ref<SystemUserApi.User[]>([]); // 用户列表
-const deptList = ref<SystemDeptApi.Dept[]>([]); // 部门列表
+const userList = ref<UserSimpleRespVO[]>([]);
+const deptList = ref<DeptSimpleRespVO[]>([]);
 
 const [PermissionFormModal, permissionFormModalApi] = useVbenModal({
   connectedComponent: PermissionForm,
@@ -37,7 +39,7 @@ const [PermissionFormModal, permissionFormModalApi] = useVbenModal({
 });
 
 /** 获得共享对象名称 */
-function getSubjectName(row: OaFilePermissionApi.FilePermission) {
+function getSubjectName(row: OaFilePermissionRespVO) {
   const name =
     row.subjectType === OA_FILE_SUBJECT_TYPE.USER
       ? userList.value.find((item) => item.id === row.subjectId)?.nickname
@@ -60,14 +62,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<OaFilePermissionApi.FilePermission>,
+  } as VxeTableGridOptions<OaFilePermissionRespVO>,
 });
 
-/** 打开新增、修改表单 */
-function openForm(formType: string, row?: OaFilePermissionApi.FilePermission) {
-  permissionFormModalApi
-    .setData({ formType, nodeId: nodeId.value, row })
-    .open();
+/** 新增或编辑权限 */
+function handleForm(row?: OaFilePermissionRespVO) {
+  permissionFormModalApi.setData({ nodeId: nodeId.value, row }).open();
 }
 
 /** 共享变更后刷新列表 */
@@ -116,7 +116,7 @@ const [Modal, modalApi] = useVbenModal({
   >
     <div>
       <!-- 列表操作 -->
-      <Button type="primary" class="mb-4" @click="openForm('create')">
+      <Button type="primary" class="mb-4" @click="handleForm()">
         <IconifyIcon icon="ep:plus" /> 新增
       </Button>
       <!-- 共享权限列表 -->
@@ -128,7 +128,7 @@ const [Modal, modalApi] = useVbenModal({
                 label: '修改',
                 type: 'link',
                 icon: ACTION_ICON.EDIT,
-                onClick: () => openForm('update', row),
+                onClick: () => handleForm(row),
               },
               {
                 label: '取消共享',

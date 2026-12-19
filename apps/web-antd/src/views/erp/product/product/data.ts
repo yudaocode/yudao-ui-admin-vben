@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import { z } from '#/adapter/form';
@@ -47,7 +47,6 @@ export function useFormSchema(): VbenFormSchema[] {
           const data = await getProductCategorySimpleList();
           return handleTree(data);
         },
-
         labelField: 'name',
         valueField: 'id',
         childrenField: 'children',
@@ -73,7 +72,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -176,7 +175,6 @@ export function useGridFormSchema(): VbenFormSchema[] {
           const data = await getProductCategorySimpleList();
           return handleTree(data);
         },
-
         labelField: 'name',
         valueField: 'id',
         childrenField: 'children',
@@ -219,19 +217,19 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'purchasePrice',
       title: '采购价格',
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'salePrice',
       title: '销售价格',
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'minPrice',
       title: '最低价格',
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'status',

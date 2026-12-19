@@ -2,46 +2,61 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace MallBannerApi {
-  /** Banner 信息 */
-  export interface Banner {
-    id: number; // Banner 编号
-    title: string; // Banner 标题
-    picUrl: string; // Banner 图片
-    status: number; // 状态
-    url: string; // 链接地址
-    position: number; // Banner 位置
-    sort: number; // 排序
-    memo: string; // 备注
-  }
+/** Banner 分页 Request VO */
+export interface BannerPageReqVO extends PageParam {
+  title?: string; // 标题
+  status?: number; // 状态
+  createTime?: string[]; // 创建时间
 }
 
-/** 查询 Banner 管理列表 */
-export function getBannerPage(params: PageParam) {
-  return requestClient.get<PageResult<MallBannerApi.Banner>>(
-    '/promotion/banner/page',
-    { params },
-  );
+/** Banner Response VO */
+export interface BannerRespVO {
+  title: string; // 标题
+  url: string; // 跳转链接
+  picUrl: string; // 图片地址
+  position: number; // position
+  sort: number; // 排序
+  status: number; // 状态
+  memo?: string; // 备注
+  id: number; // 编号
+  createTime: Date; // 创建时间
 }
 
-/** 查询 Banner 管理详情 */
+/** Banner 创建/修改 Request VO */
+export interface BannerSaveReqVO {
+  id?: number; // Banner 编号
+  title: string; // 标题
+  url: string; // 跳转链接
+  picUrl: string; // 图片地址
+  position: number; // position
+  sort: number; // 排序
+  status: number; // 状态
+  memo?: string; // 备注
+}
+
+/** 查询 Banner 分页 */
+export function getBannerPage(params: BannerPageReqVO) {
+  return requestClient.get<PageResult<BannerRespVO>>('/promotion/banner/page', {
+    params,
+  });
+}
+
+/** 查询 Banner */
 export function getBanner(id: number) {
-  return requestClient.get<MallBannerApi.Banner>(
-    `/promotion/banner/get?id=${id}`,
-  );
+  return requestClient.get<BannerRespVO>(`/promotion/banner/get?id=${id}`);
 }
 
-/** 新增 Banner 管理 */
-export function createBanner(data: MallBannerApi.Banner) {
-  return requestClient.post('/promotion/banner/create', data);
+/** 新增 Banner */
+export function createBanner(data: BannerSaveReqVO) {
+  return requestClient.post<number>('/promotion/banner/create', data);
 }
 
-/** 修改 Banner 管理 */
-export function updateBanner(data: MallBannerApi.Banner) {
-  return requestClient.put('/promotion/banner/update', data);
+/** 更新 Banner */
+export function updateBanner(data: BannerSaveReqVO) {
+  return requestClient.put<boolean>('/promotion/banner/update', data);
 }
 
-/** 删除 Banner 管理 */
+/** 删除 Banner */
 export function deleteBanner(id: number) {
-  return requestClient.delete(`/promotion/banner/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/promotion/banner/delete?id=${id}`);
 }

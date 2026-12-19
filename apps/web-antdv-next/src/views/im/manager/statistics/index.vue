@@ -1,5 +1,6 @@
+<!-- 数据看板页 -->
 <script lang="ts" setup>
-import type { ImManagerStatisticsApi } from '#/api/im/manager/statistics';
+import type { ImStatisticsManagerOverviewRespVO } from '#/api/im/manager/statistics';
 
 import { onMounted, ref } from 'vue';
 
@@ -7,11 +8,13 @@ import { Page } from '@vben/common-ui';
 
 import { getStatisticsOverview } from '#/api/im/manager/statistics';
 
-import { DistributionChart, OverviewCards, TrendChart } from './components';
+import DistributionChart from './modules/distribution-chart.vue';
+import OverviewCards from './modules/overview-cards.vue';
+import TrendChart from './modules/trend-chart.vue';
 
 defineOptions({ name: 'ImManagerStatistics' });
 
-const overview = ref<Partial<ImManagerStatisticsApi.Overview>>({});
+const overview = ref<Partial<ImStatisticsManagerOverviewRespVO>>({});
 const loading = ref(false);
 
 /** 加载概览数据 */
@@ -24,6 +27,7 @@ async function loadOverview() {
   }
 }
 
+/** 初始化 */
 onMounted(loadOverview);
 </script>
 

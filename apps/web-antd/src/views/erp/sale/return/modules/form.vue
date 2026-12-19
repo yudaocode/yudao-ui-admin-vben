@@ -1,13 +1,16 @@
+<!-- 销售退货新增和编辑表单 -->
 <script lang="ts" setup>
-import type { FormType } from '../data';
+import type { FormType, SaleReturnItemRow } from '../data';
 
-import type { ErpSaleOrderApi } from '#/api/erp/sale/order';
-import type { ErpSaleReturnApi } from '#/api/erp/sale/return';
+import type { ErpSaleOrderRespVO } from '#/api/erp/sale/order';
+import type {
+  ErpSaleReturnRespVO,
+  ErpSaleReturnSaveReqVO,
+} from '#/api/erp/sale/return';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { $t } from '@vben/locales';
 
 import { message } from 'ant-design-vue';
 
@@ -18,19 +21,31 @@ import {
   getSaleReturn,
   updateSaleReturn,
 } from '#/api/erp/sale/return';
+import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 import ItemForm from './item-form.vue';
 import SaleOrderSelect from './sale-order-select.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => {
+  if (formType.value === 'create') {
+    return '新增销售退货';
+  }
+  if (formType.value === 'edit') {
+    return '编辑销售退货';
+  }
+  return '销售退货详情';
+});
 const formData = ref<
-  ErpSaleReturnApi.SaleReturn & {
+  Omit<Partial<ErpSaleReturnRespVO>, 'items'> & {
+    items?: SaleReturnItemRow[];
     accountId?: number;
     customerId?: number;
     discountPercent?: number;
     fileUrl?: string;
-    order?: ErpSaleOrderApi.SaleOrder;
+    order?: ErpSaleOrderRespVO;
     orderId?: number;
     orderNo?: string;
   }
@@ -48,18 +63,8 @@ const formData = ref<
   otherPrice: 0,
   items: [],
 });
-const formType = ref<FormType>('create'); // 表单类型：'create' | 'edit' | 'detail'
+const formType = ref<FormType>('create');
 const itemFormRef = ref<InstanceType<typeof ItemForm>>();
-
-const getTitle = computed(() => {
-  if (formType.value === 'create') {
-    return $t('ui.actionTitle.create', ['销售退货']);
-  } else if (formType.value === 'edit') {
-    return $t('ui.actionTitle.edit', ['销售退货']);
-  } else {
-    return '销售退货详情';
-  }
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -86,7 +91,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 更新销售退货项 */
-function handleUpdateItems(items: ErpSaleReturnApi.SaleReturnItem[]) {
+function handleUpdateItems(items: SaleReturnItemRow[]) {
   formData.value.items = items;
   formApi.setValues({
     items,
@@ -101,7 +106,7 @@ function handleUpdateOtherPrice(otherPrice: number) {
 }
 
 /** 更新优惠金额 */
-function handleUpdateDiscountPrice(discountPrice: number) {
+function handleUpdateDiscountPrice(discountPrice: number | undefined) {
   formApi.setValues({
     discountPrice,
   });
@@ -115,13 +120,15 @@ function handleUpdateTotalPrice(totalPrice: number) {
 }
 
 /** 选择销售订单 */
-function handleUpdateOrder(order: ErpSaleOrderApi.SaleOrder) {
+async function handleUpdateOrder(order: ErpSaleOrderRespVO) {
+  // 订单未设置结算账户时，保留当前选择
+  const { accountId } = await formApi.getValues();
   formData.value = {
     ...formData.value,
     orderId: order.id,
     orderNo: order.no!,
     customerId: order.customerId!,
-    accountId: order.accountId!,
+    accountId: order.accountId ?? accountId,
     saleUserId: order.saleUserId,
     remark: order.remark!,
     discountPercent: order.discountPercent!,
@@ -136,36 +143,40 @@ function handleUpdateOrder(order: ErpSaleOrderApi.SaleOrder) {
   });
   formData.value.items = order.items!.filter(
     (item) => item.count && item.count > 0,
-  ) as ErpSaleReturnApi.SaleReturnItem[];
+  ) as SaleReturnItemRow[];
   formApi.setValues(formData.value, false);
 }
 
-/** 创建或更新销售退货 */
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ formType: FormType; id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
-    const itemFormInstance = Array.isArray(itemFormRef.value)
-      ? itemFormRef.value[0]
-      : itemFormRef.value;
+    if (!itemFormRef.value) {
+      return;
+    }
     try {
-      itemFormInstance.validate();
-    } catch (error: any) {
+      itemFormRef.value.validate();
+    } catch (error) {
+      // 只拦截明细校验抛出的提示，其它程序异常继续抛出
+      if (!(error instanceof Error) || error.name !== 'Error') {
+        throw error;
+      }
       message.error(error.message || '子表单验证失败');
       return;
     }
 
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as ErpSaleReturnApi.SaleReturn;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as ErpSaleReturnSaveReqVO;
       await (formType.value === 'create'
         ? createSaleReturn(data)
         : updateSaleReturn(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -174,15 +185,14 @@ const [Modal, modalApi] = useVbenModal({
   },
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = {} as ErpSaleReturnApi.SaleReturn;
+      formData.value = {};
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as { formType: FormType; id?: number };
+    const data = modalApi.getData()!;
     formType.value = data.formType;
     formApi.setDisabled(formType.value === 'detail');
     formApi.updateSchema(useFormSchema(formType.value));
-    if (!data || !data.id) {
+    if (!data.id) {
       // 新增时，默认选中账户
       const accountList = await getAccountSimpleList();
       const defaultAccount = accountList.find((item) => item.defaultStatus);
@@ -194,8 +204,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getSaleReturn(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value, false);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -205,7 +216,7 @@ const [Modal, modalApi] = useVbenModal({
 
 <template>
   <Modal
-    :title="getTitle"
+    :title="title"
     class="w-3/4"
     :close-on-click-modal="false"
     :show-confirm-button="formType !== 'detail'"

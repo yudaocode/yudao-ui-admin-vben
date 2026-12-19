@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import type { AuthApi } from '#/api/core/auth';
+import type { AuthQrcodeCreateRespVO } from '#/api/core/auth';
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { AuthenticationQrCodeLogin, VbenButton } from '@vben/common-ui';
-import { LOGIN_PATH } from '@vben/constants';
+import { AuthQrcodeStatusEnum, LOGIN_PATH } from '@vben/constants';
 import { isTenantEnable } from '@vben/hooks';
 import { preferences } from '@vben/preferences';
 import { resetAllStores, useAccessStore } from '@vben/stores';
@@ -13,18 +13,14 @@ import { isPositiveId } from '@vben/utils';
 
 import { useQRCode } from '@vueuse/integrations/useQRCode';
 
-import {
-  AuthQrcodeStatusEnum,
-  createQrcode,
-  pollQrcode,
-} from '#/api/core/auth';
+import { createQrcode, pollQrcode } from '#/api/core/auth';
 
 defineOptions({ name: 'QrCodeLogin' });
 
 const route = useRoute();
 const router = useRouter();
 const accessStore = useAccessStore();
-const ticket = ref<AuthApi.QrcodeCreateResult>();
+const ticket = ref<AuthQrcodeCreateRespVO>();
 const loading = ref(false);
 const error = ref('');
 const qrcode = useQRCode(
@@ -49,7 +45,9 @@ async function createLoginQrcode() {
     clearTimeout(pollTimer);
   };
   const fail = () => {
-    if (stopped) return;
+    if (stopped) {
+      return;
+    }
     stopPolling();
     loading.value = false;
     error.value = ticket.value
@@ -66,7 +64,9 @@ async function createLoginQrcode() {
       return;
     }
     const created = await createQrcode();
-    if (stopped) return;
+    if (stopped) {
+      return;
+    }
     ticket.value = created;
     loading.value = false;
     const poll = async () => {
@@ -75,7 +75,9 @@ async function createLoginQrcode() {
           qrcodeId: created.qrcodeId,
           secret: created.secret,
         });
-        if (stopped) return;
+        if (stopped) {
+          return;
+        }
         if (result.status === AuthQrcodeStatusEnum.WAITING) {
           pollTimer = setTimeout(poll, 2000);
           return;
@@ -109,7 +111,9 @@ async function createLoginQrcode() {
               router.resolve(path).href,
               location.origin,
             );
-            if (candidate.origin === location.origin) target = candidate;
+            if (candidate.origin === location.origin) {
+              target = candidate;
+            }
           }
         } catch {
           // 无效的跳转参数返回首页。
@@ -125,6 +129,7 @@ async function createLoginQrcode() {
   }
 }
 
+/** 初始化 */
 onMounted(() => {
   if (isTenantEnable() && !isPositiveId(accessStore.tenantId)) {
     void router.replace(loginPath.value);
@@ -132,6 +137,8 @@ onMounted(() => {
   }
   void createLoginQrcode();
 });
+
+/** 卸载 */
 onBeforeUnmount(() => stopPolling());
 </script>
 

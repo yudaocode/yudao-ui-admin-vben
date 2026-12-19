@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpSaleOrderApi } from '#/api/erp/sale/order';
+import type { ErpSaleOrderRespVO } from '#/api/erp/sale/order';
 
 import { ref } from 'vue';
 
@@ -25,13 +25,12 @@ defineProps({
 });
 
 const emit = defineEmits<{
-  'update:order': [order: ErpSaleOrderApi.SaleOrder];
+  'update:order': [order: ErpSaleOrderRespVO];
 }>();
 
-const order = ref<ErpSaleOrderApi.SaleOrder>(); // 选择的采购订单
-const open = ref<boolean>(false); // 选择采购订单弹窗是否打开
+const order = ref<ErpSaleOrderRespVO>();
+const open = ref<boolean>(false);
 
-/** 表格配置 */
 const [Grid] = useVbenVxeGrid({
   formOptions: {
     schema: useOrderGridFormSchema(),
@@ -42,14 +41,13 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSaleOrderPage({
+        query: async ({ page }, formValues) =>
+          getSaleOrderPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             outEnable: true,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -64,16 +62,16 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpSaleOrderApi.SaleOrder>,
+  } as VxeTableGridOptions<ErpSaleOrderRespVO>,
   gridEvents: {
-    radioChange: ({ row }: { row: ErpSaleOrderApi.SaleOrder }) => {
+    radioChange: ({ row }: { row: ErpSaleOrderRespVO }) => {
       handleSelectOrder(row);
     },
   },
 });
 
 /** 选择销售订单 */
-function handleSelectOrder(selectOrder: ErpSaleOrderApi.SaleOrder) {
+function handleSelectOrder(selectOrder: ErpSaleOrderRespVO) {
   order.value = selectOrder;
 }
 

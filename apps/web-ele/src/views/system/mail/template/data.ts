@@ -1,15 +1,16 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { MailTemplateSaveReqVO } from '#/api/system/mail/template';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getSimpleMailAccountList } from '#/api/system/mail/account';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<MailTemplateSaveReqVO>[] {
   return [
     {
       fieldName: 'id',
@@ -70,6 +71,7 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'content',
       label: '模板内容',
       component: 'RichTextarea',
+      componentProps: { height: 520 }, // 弹窗较窄，菜单栏会折行，加高保证编辑区可用
       rules: 'required',
     },
     {
@@ -77,7 +79,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '开启状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -101,9 +103,8 @@ export function useSendMailFormSchema(): VbenFormSchema[] {
       label: '模板内容',
       component: 'RichTextarea',
       componentProps: {
-        options: {
-          readonly: true,
-        },
+        height: 520,
+        readonly: true,
       },
     },
     {
@@ -141,7 +142,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '开启状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         clearable: true,
         placeholder: '请选择开启状态',
       },
@@ -224,7 +225,7 @@ export function useGridColumns(
       field: 'accountId',
       title: '邮箱账号',
       minWidth: 120,
-      formatter: ({ cellValue }) => getAccountMail?.(cellValue) || '-',
+      formatter: ({ cellValue }) => getAccountMail?.(cellValue) ?? '',
     },
     {
       field: 'nickname',

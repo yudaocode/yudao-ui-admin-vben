@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { getCategorySimpleList } from '#/api/bpm/category';
+import { getSimpleCategoryList } from '#/api/bpm/category';
 import { getSimpleProcessDefinitionList } from '#/api/bpm/definition';
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -36,7 +36,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请输入流程分类',
         clearable: true,
-        api: getCategorySimpleList,
+        api: getSimpleCategoryList,
         labelField: 'name',
         valueField: 'code',
       },
@@ -65,13 +65,12 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'processInstance.summary',
       title: '摘要',
       minWidth: 200,
-      formatter: ({ cellValue }) => {
-        return cellValue && cellValue.length > 0
+      formatter: ({ cellValue }) =>
+        cellValue && cellValue.length > 0
           ? cellValue
               .map((item: any) => `${item.key} : ${item.value}`)
               .join('\n')
-          : '-';
-      },
+          : '-',
     },
     {
       field: 'processInstance.startUser.nickname',

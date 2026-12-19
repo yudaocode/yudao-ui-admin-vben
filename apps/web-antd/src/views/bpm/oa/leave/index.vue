@@ -1,6 +1,7 @@
+<!-- 请假申请列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BpmOALeaveApi } from '#/api/bpm/oa/leave';
+import type { BpmOALeaveRespVO } from '#/api/bpm/oa/leave';
 
 import { h, onActivated } from 'vue';
 
@@ -11,29 +12,24 @@ import { message, Textarea } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getLeavePage } from '#/api/bpm/oa/leave';
-import { cancelProcessInstanceByStartUser } from '#/api/bpm/processInstance';
+import { cancelProcessInstanceByStartUser } from '#/api/bpm/process-instance';
 import { $t } from '#/locales';
 import { router } from '#/router';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建请假 */
+/** 发起请假 */
 function handleCreate() {
-  router.push({
-    name: 'OALeaveCreate',
-    query: {
-      formType: 'create',
-    },
-  });
+  router.push({ name: 'OALeaveCreate' });
 }
 
 /** 重新发起请假 */
-function handleReCreate(row: BpmOALeaveApi.Leave) {
+function handleReCreate(row: BpmOALeaveRespVO) {
   router.push({
     name: 'OALeaveCreate',
     query: {
@@ -42,20 +38,27 @@ function handleReCreate(row: BpmOALeaveApi.Leave) {
   });
 }
 
+/** 查看请假详情 */
+function handleDetail(row: BpmOALeaveRespVO) {
+  router.push({
+    name: 'OALeaveDetail',
+    query: { id: row.id },
+  });
+}
+
 /** 取消请假 */
-function handleCancel(row: BpmOALeaveApi.Leave) {
+function handleCancel(row: BpmOALeaveRespVO) {
   prompt({
     title: '取消流程',
     content: '请输入取消原因',
     modelPropName: 'value',
-    component: () => {
-      return h(Textarea, {
+    component: () =>
+      h(Textarea, {
         placeholder: '请输入取消原因',
         allowClear: true,
         rows: 2,
         rules: [{ required: true, message: '请输入取消原因' }],
-      });
-    },
+      }),
     async beforeClose(scope) {
       if (!scope.isConfirm) {
         return;
@@ -84,16 +87,8 @@ function handleCancel(row: BpmOALeaveApi.Leave) {
   });
 }
 
-/** 查看请假详情 */
-function handleDetail(row: BpmOALeaveApi.Leave) {
-  router.push({
-    name: 'OALeaveDetail',
-    query: { id: row.id },
-  });
-}
-
-/** 审批进度 */
-function handleProgress(row: BpmOALeaveApi.Leave) {
+/** 查看审批进度 */
+function handleProgress(row: BpmOALeaveRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
@@ -110,13 +105,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getLeavePage({
+        query: async ({ page }, formValues) =>
+          getLeavePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -127,13 +121,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<BpmOALeaveApi.Leave>,
+  } as VxeTableGridOptions<BpmOALeaveRespVO>,
 });
 
-/** 激活时 */
-onActivated(() => {
-  handleRefresh();
-});
+/** 激活时刷新列表 */
+onActivated(handleRefresh);
 </script>
 
 <template>

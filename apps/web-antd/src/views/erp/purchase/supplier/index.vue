@@ -1,9 +1,10 @@
+<!-- 供应商列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpSupplierApi } from '#/api/erp/purchase/supplier';
+import type { ErpSupplierRespVO } from '#/api/erp/purchase/supplier';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -17,50 +18,57 @@ import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import SupplierForm from './modules/form.vue';
+import ImportForm from './modules/import-form.vue';
 
-/** 供应商管理 */
 defineOptions({ name: 'ErpSupplier' });
 
-/** 刷新表格 */
+const [FormModal, formModalApi] = useVbenModal({
+  connectedComponent: SupplierForm,
+  destroyOnClose: true,
+});
+
+const [ImportModal, importModalApi] = useVbenModal({
+  connectedComponent: ImportForm,
+  destroyOnClose: true,
+});
+
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建供应商 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑供应商 */
-function handleEdit(row: ErpSupplierApi.Supplier) {
-  formModalApi.setData(row).open();
+/** 新增或编辑供应商 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除供应商 */
-async function handleDelete(row: ErpSupplierApi.Supplier) {
+async function handleDelete(row: ErpSupplierRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
-    await deleteSupplier(row.id!);
+    // 发起删除
+    await deleteSupplier(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
+/** 导入供应商 */
+function handleImport() {
+  importModalApi.open();
+}
+
 /** 导出供应商 */
 async function handleExport() {
   const data = await exportSupplier(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '供应商.xls', source: data });
+  download.excel(data, '供应商.xls');
 }
-
-const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: SupplierForm,
-  destroyOnClose: true,
-});
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
@@ -72,13 +80,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSupplierPage({
+        query: async ({ page }, formValues) =>
+          getSupplierPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -89,7 +96,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpSupplierApi.Supplier>,
+  } as VxeTableGridOptions<ErpSupplierRespVO>,
 });
 </script>
 
@@ -102,7 +109,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid table-title="供应商列表">
       <template #toolbar-tools>
         <TableAction
@@ -112,7 +118,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['erp:supplier:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
+            },
+            {
+              label: $t('ui.actionTitle.import'),
+              type: 'primary',
+              icon: ACTION_ICON.UPLOAD,
+              auth: ['erp:supplier:create'],
+              onClick: handleImport,
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -132,7 +145,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['erp:supplier:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -149,5 +162,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <ImportModal @success="handleRefresh" />
   </Page>
 </template>

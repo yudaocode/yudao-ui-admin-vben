@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { FormInstance } from 'antdv-next';
+
 import type { Ref } from 'vue';
 
 import type { RouterSetting, SimpleFlowNode } from '../../consts';
@@ -6,7 +8,10 @@ import type { RouterSetting, SimpleFlowNode } from '../../consts';
 import { inject, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
-import { BpmNodeTypeEnum } from '@vben/constants';
+import {
+  BpmNodeTypeEnum,
+  BpmSimpleModeConditionTypeEnum,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -21,24 +26,18 @@ import {
   Select,
 } from 'antdv-next';
 
-import { ConditionType } from '../../consts';
 import { useNodeName, useWatchNode } from '../../helpers';
 import Condition from './modules/condition.vue';
 
 defineOptions({ name: 'RouterNodeConfig' });
 
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true,
-  },
-});
+const props = defineProps<{
+  flowNode: SimpleFlowNode;
+}>();
 
 const processNodeTree = inject<Ref<SimpleFlowNode>>('processNodeTree');
 
-/** 当前节点 */
 const currentNode = useWatchNode(props);
-/** 节点名称 */
 const { nodeName, showInput, clickIcon, changeNodeName, inputRef } =
   useNodeName(BpmNodeTypeEnum.ROUTER_BRANCH_NODE);
 
@@ -49,11 +48,14 @@ function setInputRef(el: unknown) {
 const routerGroups = ref<RouterSetting[]>([]);
 const nodeOptions = ref<any[]>([]);
 const conditionRef = ref<any[]>([]);
-const formRef = ref();
+const formRef = ref<FormInstance>();
 
 /** 校验节点配置 */
 async function validateConfig() {
   // 校验路由分支选择
+  if (!formRef.value) {
+    return false;
+  }
   const routeIdValid = await formRef.value.validate().catch(() => false);
   if (!routeIdValid) {
     message.warning('请配置路由目标节点');
@@ -67,11 +69,15 @@ async function validateConfig() {
       valid = false;
     }
   }
-  if (!valid) return false;
+  if (!valid) {
+    return false;
+  }
 
   // 获取节点显示文本，如果为空，校验不通过
   const showText = getShowText();
-  if (!showText) return false;
+  if (!showText) {
+    return false;
+  }
 
   return true;
 }
@@ -123,13 +129,13 @@ function getShowText() {
       return '';
     }
     if (
-      route.conditionType === ConditionType.EXPRESSION &&
+      route.conditionType === BpmSimpleModeConditionTypeEnum.EXPRESSION &&
       !route.conditionExpression
     ) {
       message.warning('请完善路由配置项！');
       return '';
     }
-    if (route.conditionType === ConditionType.RULE) {
+    if (route.conditionType === BpmSimpleModeConditionTypeEnum.RULE) {
       for (const condition of route.conditionGroups.conditions) {
         for (const rule of condition.rules) {
           if (!rule.leftSide || !rule.rightSide) {
@@ -147,7 +153,7 @@ function getShowText() {
 function addRouterGroup() {
   routerGroups.value.push({
     nodeId: undefined,
-    conditionType: ConditionType.RULE,
+    conditionType: BpmSimpleModeConditionTypeEnum.RULE,
     conditionExpression: '',
     conditionGroups: {
       and: true,
@@ -178,7 +184,9 @@ function getRouterNode(node: any) {
   // 并行分支、包容分支内部节点不能跳转到外部节点
   // 条件分支节点可以向上跳转到外部节点
   while (true) {
-    if (!node) break;
+    if (!node) {
+      break;
+    }
     if (
       node.type !== BpmNodeTypeEnum.ROUTER_BRANCH_NODE &&
       node.type !== BpmNodeTypeEnum.CONDITION_NODE
@@ -200,7 +208,7 @@ function getRouterNode(node: any) {
   }
 }
 
-defineExpose({ openDrawer }); // 暴露方法给父组件
+defineExpose({ openDrawer });
 </script>
 <template>
   <Drawer class="w-2/5">
@@ -271,8 +279,7 @@ defineExpose({ openDrawer }); // 暴露方法给父组件
         </template>
         <Condition
           :ref="(el) => (conditionRef[index] = el)"
-          :model-value="routerGroups[index]"
-          @update:model-value="(val) => (routerGroups[index] = val)"
+          v-model="routerGroups[index]"
         />
       </Card>
     </Form>

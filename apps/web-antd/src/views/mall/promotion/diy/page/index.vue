@@ -1,6 +1,7 @@
+<!-- 装修页面列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallDiyPageApi } from '#/api/mall/promotion/diy/page';
+import type { DiyPageRespVO } from '#/api/mall/promotion/diy/page';
 
 import { useRouter } from 'vue-router';
 
@@ -24,35 +25,32 @@ const [FormModal, formModalApi] = useVbenModal({
 
 const { push } = useRouter();
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建 DIY 页面 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑 DIY 页面 */
-function handleEdit(row: MallDiyPageApi.DiyPage) {
-  formModalApi.setData(row).open();
+/** 新增或编辑装修页面 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 装修页面 */
-function handleDecorate(row: MallDiyPageApi.DiyPage) {
+function handleDecorate(row: DiyPageRespVO) {
   push({ name: 'DiyPageDecorate', params: { id: row.id } });
 }
 
-/** 删除 DIY 页面 */
-async function handleDelete(row: MallDiyPageApi.DiyPage) {
+/** 删除装修页面 */
+async function handleDelete(row: DiyPageRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
+    // 发起删除
     await deleteDiyPage(row.id as number);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -69,13 +67,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getDiyPagePage({
+        query: async ({ page }, formValues) =>
+          getDiyPagePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -86,7 +83,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallDiyPageApi.DiyPage>,
+  } as VxeTableGridOptions<DiyPageRespVO>,
 });
 </script>
 
@@ -110,7 +107,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['promotion:diy-page:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -130,7 +127,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['promotion:diy-page:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

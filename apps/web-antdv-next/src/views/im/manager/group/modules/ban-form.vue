@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ImManagerGroupApi } from '#/api/im/manager/group';
+import type { ImGroupManagerRespVO } from '#/api/im/manager/group';
 
 import { reactive } from 'vue';
 
@@ -9,7 +9,7 @@ import { Form, FormItem, Input, message } from 'antdv-next';
 
 import { banManagerGroup } from '#/api/im/manager/group';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const formData = reactive({
   id: 0,
@@ -37,7 +37,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    const data = modalApi.getData() as ImManagerGroupApi.Group;
+    const data = modalApi.getData() as ImGroupManagerRespVO;
     formData.id = data.id;
     formData.groupName = data.name;
     formData.reason = '';

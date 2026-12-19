@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { CrmReceivableApi } from '#/api/crm/receivable';
+import type { CrmReceivableRespVO } from '#/api/crm/receivable';
 
 import { Divider } from 'ant-design-vue';
 
@@ -8,7 +8,7 @@ import { useDescription } from '#/components/description';
 import { useDetailBaseSchema, useDetailSystemSchema } from '../data';
 
 defineProps<{
-  receivable: CrmReceivableApi.Receivable; // 收款信息
+  receivable: CrmReceivableRespVO; // 收款信息
 }>();
 
 const [BaseDescriptions] = useDescription({

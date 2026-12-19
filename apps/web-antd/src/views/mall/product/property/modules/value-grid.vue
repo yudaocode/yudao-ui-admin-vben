@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallPropertyApi } from '#/api/mall/product/property';
+import type { ProductPropertyValueRespVO } from '#/api/mall/product/property';
 
 import { watch } from 'vue';
 
@@ -18,42 +18,41 @@ import { $t } from '#/locales';
 import { useValueGridColumns, useValueGridFormSchema } from '../data';
 import ValueForm from './value-form.vue';
 
-const props = defineProps({
-  propertyId: {
-    type: Number,
-    default: undefined,
+const props = withDefaults(
+  defineProps<{
+    propertyId?: number;
+  }>(),
+  {
+    propertyId: undefined,
   },
-});
+);
 
 const [ValueFormModal, valueFormModalApi] = useVbenModal({
   connectedComponent: ValueForm,
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建属性值 */
-function handleCreate() {
-  valueFormModalApi.setData({ propertyId: props.propertyId }).open();
-}
-
-/** 编辑属性值 */
-function handleEdit(row: MallPropertyApi.PropertyValue) {
-  valueFormModalApi.setData(row).open();
+/** 新增或编辑属性值 */
+function handleForm(id?: number) {
+  valueFormModalApi.setData({ id, propertyId: props.propertyId }).open();
 }
 
 /** 删除属性值 */
-async function handleDelete(row: MallPropertyApi.PropertyValue) {
+async function handleDelete(row: ProductPropertyValueRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
+    // 发起删除
     await deletePropertyValue(row.id!);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -70,14 +69,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getPropertyValuePage({
+        query: async ({ page }, formValues) =>
+          getPropertyValuePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             propertyId: props.propertyId,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -88,10 +86,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallPropertyApi.PropertyValue>,
+  } as VxeTableGridOptions<ProductPropertyValueRespVO>,
 });
 
-/** 监听 propertyId 变化，重新查询 */
 watch(
   () => props.propertyId,
   async (newPropertyId) => {
@@ -118,7 +115,7 @@ watch(
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['product:property:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -131,7 +128,7 @@ watch(
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['product:property:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

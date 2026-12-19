@@ -1,10 +1,15 @@
+<!-- 讨论新增和编辑表单 -->
 <script lang="ts" setup>
-import type { OaDiscussionApi } from '#/api/oa/discussion';
-import type { OaDiscussionVoteApi } from '#/api/oa/discussion/vote';
+import type {
+  OaDiscussionRespVO,
+  OaDiscussionSaveReqVO,
+} from '#/api/oa/discussion';
+import type { OaVoteOptionSaveReqVO } from '#/api/oa/discussion/vote';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { OA_DISCUSSION_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { ElButton, ElColorPicker, ElInput, ElMessage } from 'element-plus';
@@ -15,21 +20,20 @@ import {
   getDiscussion,
   updateDiscussion,
 } from '#/api/oa/discussion';
-import { OA_DISCUSSION_TYPE } from '#/views/oa/utils/constants';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
-const formData = ref<OaDiscussionApi.Discussion>();
+const title = computed(() => (formData.value?.id ? '修改讨论' : '发布讨论'));
+const formData = ref<OaDiscussionRespVO>();
 const isUpdate = computed(() => !!formData.value?.id); // 是否修改
-const getTitle = computed(() => (isUpdate.value ? '修改讨论' : '发布讨论'));
-const voteOptions = ref<OaDiscussionVoteApi.VoteOption[]>(
-  createDefaultVoteOptions(),
-); // 投票选项
+const voteOptions = ref<OaVoteOptionSaveReqVO[]>(createDefaultVoteOptions()); // 投票选项
 
 /** 创建默认投票选项 */
-function createDefaultVoteOptions(): OaDiscussionVoteApi.VoteOption[] {
+function createDefaultVoteOptions(): OaVoteOptionSaveReqVO[] {
   return [
     { title: '', color: '#409EFF', sort: 0 },
     { title: '', color: '#67C23A', sort: 1 },
@@ -69,7 +73,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-    const values = (await formApi.getValues()) as OaDiscussionApi.Discussion;
+    const values = (await formApi.getValues()) as OaDiscussionSaveReqVO;
     // 校验并整理投票选项
     if (values.type === OA_DISCUSSION_TYPE.VOTE) {
       if (
@@ -83,29 +87,34 @@ const [Modal, modalApi] = useVbenModal({
         ElMessage.error('投票结束时间必须晚于开始时间');
         return;
       }
-      voteOptions.value.forEach((item, index) => (item.sort = index));
     }
     modalApi.lock();
-    // 提交表单，非投票讨论不携带投票配置
-    const data: OaDiscussionApi.Discussion = {
-      ...values,
-      id: formData.value?.id,
-      voteMultiple:
-        values.type === OA_DISCUSSION_TYPE.VOTE
-          ? values.voteMultiple
-          : undefined,
-      voteStartTime:
-        values.type === OA_DISCUSSION_TYPE.VOTE
-          ? values.voteStartTime
-          : undefined,
-      voteEndTime:
-        values.type === OA_DISCUSSION_TYPE.VOTE
-          ? values.voteEndTime
-          : undefined,
-      voteOptions:
-        values.type === OA_DISCUSSION_TYPE.VOTE ? voteOptions.value : [],
-    };
     try {
+      // 提交表单
+      const data: OaDiscussionSaveReqVO = {
+        ...values,
+        id: formData.value?.id,
+        voteMultiple:
+          values.type === OA_DISCUSSION_TYPE.VOTE
+            ? values.voteMultiple
+            : undefined,
+        voteStartTime:
+          values.type === OA_DISCUSSION_TYPE.VOTE
+            ? values.voteStartTime
+            : undefined,
+        voteEndTime:
+          values.type === OA_DISCUSSION_TYPE.VOTE
+            ? values.voteEndTime
+            : undefined,
+        voteOptions:
+          values.type === OA_DISCUSSION_TYPE.VOTE
+            ? voteOptions.value.map((item, index) => ({
+                title: item.title,
+                color: item.color,
+                sort: index,
+              }))
+            : [],
+      };
       await (isUpdate.value ? updateDiscussion(data) : createDiscussion(data));
       // 关闭并提示
       await modalApi.close();
@@ -120,7 +129,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { id?: number };
     if (!data || !data.id) {
       voteOptions.value = createDefaultVoteOptions();
@@ -135,6 +143,8 @@ const [Modal, modalApi] = useVbenModal({
           : createDefaultVoteOptions();
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -143,7 +153,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/3">
+  <Modal :title="title" class="w-2/3">
     <Form class="mx-4">
       <template #voteOptions>
         <div class="w-full">

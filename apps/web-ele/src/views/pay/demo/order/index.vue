@@ -1,6 +1,7 @@
+<!-- 示例订单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { DemoOrderApi } from '#/api/pay/demo/order';
+import type { PayDemoOrderRespVO } from '#/api/pay/demo/order';
 
 import { useRouter } from 'vue-router';
 
@@ -14,25 +15,25 @@ import { getDemoOrderPage, refundDemoOrder } from '#/api/pay/demo/order';
 import { useGridColumns } from './data';
 import Form from './modules/form.vue';
 
+const router = useRouter();
+
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
 
-const router = useRouter();
-
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建订单 */
-function handleCreate() {
+/** 新增示例订单 */
+function handleForm() {
   formModalApi.setData(null).open();
 }
 
-/** 支付按钮操作 */
-function handlePay(row: DemoOrderApi.Order) {
+/** 前往收银台支付示例订单 */
+function handlePay(row: PayDemoOrderRespVO) {
   router.push({
     name: 'PayCashier',
     query: {
@@ -42,14 +43,16 @@ function handlePay(row: DemoOrderApi.Order) {
   });
 }
 
-/** 退款按钮操作 */
-async function handleRefund(row: DemoOrderApi.Order) {
+/** 发起示例订单退款 */
+async function handleRefund(row: PayDemoOrderRespVO) {
   const loadingInstance = ElLoading.service({
     text: '退款中，请稍后...',
   });
   try {
-    await refundDemoOrder(row.id as number);
+    // 发起退款
+    await refundDemoOrder(row.id);
     ElMessage.success('发起退款成功！');
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -63,13 +66,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getDemoOrderPage({
+        query: async ({ page }, formValues) =>
+          getDemoOrderPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -79,7 +81,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<DemoOrderApi.Order>,
+  } as VxeTableGridOptions<PayDemoOrderRespVO>,
 });
 </script>
 
@@ -113,7 +115,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '发起订单',
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: handleCreate,
+              onClick: handleForm,
             },
           ]"
         />

@@ -1,3 +1,4 @@
+<!-- 组织列表页 -->
 <script lang="ts" setup>
 import type { HrmDeptRow } from './data';
 
@@ -19,7 +20,7 @@ const router = useRouter();
 
 /** 新建部门 */
 function openDeptManagement() {
-  router.push('/system/dept');
+  router.push({ name: 'SystemDept' });
 }
 
 /** 打开组织详情 */
@@ -42,9 +43,7 @@ const [Grid] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async (_params, formValues) => {
-          return await getHrmDeptList(formValues);
-        },
+        query: async (_params, formValues) => await getHrmDeptList(formValues),
       },
     },
     rowConfig: {

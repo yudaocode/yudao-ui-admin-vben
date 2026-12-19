@@ -6,6 +6,7 @@ import { preferences } from '@vben/preferences';
 import { $t } from '#/locales';
 
 const BasicLayout = () => import('#/layouts/basic.vue');
+
 const AuthPageLayout = () => import('#/layouts/auth.vue');
 /** 全局404页面 */
 const fallbackNotFoundRoute: RouteRecordRaw = {

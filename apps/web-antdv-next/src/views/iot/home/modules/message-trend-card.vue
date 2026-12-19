@@ -1,63 +1,62 @@
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
-import type { IotStatisticsApi } from '#/api/iot/statistics';
+import type { EchartsUIType } from '@vben/plugins/echarts';
+
+import type {
+  IotStatisticsDeviceMessageReqVO,
+  IotStatisticsDeviceMessageSummaryByDateRespVO,
+} from '#/api/iot/statistics';
 
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
 import { Card, Empty, Select } from 'antdv-next';
 import dayjs from 'dayjs';
 
 import { getDeviceMessageSummaryByDate } from '#/api/iot/statistics';
-import ShortcutDateRangePicker from '#/components/shortcut-date-range-picker/shortcut-date-range-picker.vue';
+import { ShortcutDateRangePicker } from '#/components/shortcut-date-range-picker';
 
 import { getMessageTrendChartOptions } from '../chart-options';
 
 defineOptions({ name: 'MessageTrendCard' });
 
-const messageChartRef = ref();
+const messageChartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(messageChartRef);
 
-const loading = ref(false); // 加载状态
-const messageData = ref<IotStatisticsApi.DeviceMessageSummaryByDateRespVO[]>(
-  [],
-); // 消息趋势数据
-const isFirstMount = ref(true); // 首次挂载标记，用于跳过子组件 mount 时的默认 emit
+const loading = ref(false);
+const messageData = ref<IotStatisticsDeviceMessageSummaryByDateRespVO[]>([]);
+const isFirstMount = ref(true); // 首次挂载标记，用于跳过子组件挂载时的默认 emit
 
-/** 时间范围（仅日期，不包含时分秒） */
 const dateRange = ref<[string, string]>([
   // 默认显示最近一周的数据（截至昨天）
   dayjs().subtract(7, 'day').format('YYYY-MM-DD'),
   dayjs().subtract(1, 'day').format('YYYY-MM-DD'),
-]);
+]); // 时间范围（仅日期，不包含时分秒）
 
 /** 将日期范围转换为带时分秒的格式 */
 function formatDateRangeWithTime(dates: [string, string]): [string, string] {
   return [`${dates[0]} 00:00:00`, `${dates[1]} 23:59:59`];
 }
 
-/** 查询参数 */
-const queryParams = reactive<IotStatisticsApi.DeviceMessageReqVO>({
+const queryParams = reactive<IotStatisticsDeviceMessageReqVO>({
   interval: 1, // 默认按天
   times: formatDateRangeWithTime(dateRange.value),
 });
 
-/** 是否有数据 */
-const hasData = computed(() => {
-  return messageData.value && messageData.value.length > 0;
-});
+const hasData = computed(
+  () => messageData.value && messageData.value.length > 0,
+);
 
-/** 时间间隔字典选项 */
 const intervalOptions = computed(() =>
-  getDictOptions(DICT_TYPE.DATE_INTERVAL, 'number').map((item) => ({
+  getIntDictOptions(DICT_TYPE.DATE_INTERVAL).map((item) => ({
     label: item.label,
     value: item.value as number,
   })),
-);
+); // 时间间隔字典选项
 
 /** 处理查询操作 */
 function handleQuery() {
@@ -88,7 +87,7 @@ function handleIntervalChange() {
   handleQuery();
 }
 
-/** 获取消息统计数据 */
+/** 加载消息统计数据 */
 async function fetchMessageData() {
   if (!queryParams.times || queryParams.times.length !== 2) {
     return;
@@ -131,10 +130,10 @@ async function renderChartWhenReady() {
   initChart();
 }
 
-// 父组件挂载后统一发起首次请求；
-// 原因：子组件 ShortcutDateRangePicker 早期 emit 触发的请求落在 useEcharts isActiveRef = false 阶段，会被 renderEcharts 静默丢弃；
-// 通过 handleDateRangeChange 在 isFirstMount=true 时跳过 fetch，由这里统一发起一次，避免双请求
+/** 初始化 */
 onMounted(() => {
+  // 父组件挂载后统一发起首次请求：子组件 ShortcutDateRangePicker 早期 emit 触发的请求落在 useEcharts isActiveRef = false 阶段，会被 renderEcharts 静默丢弃；
+  // 通过 handleDateRangeChange 在 isFirstMount=true 时跳过 fetch，由这里统一发起一次，避免双请求
   fetchMessageData();
   isFirstMount.value = false;
 });

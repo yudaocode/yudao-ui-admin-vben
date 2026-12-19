@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { inject, nextTick, ref, watch } from 'vue';
@@ -32,12 +34,19 @@ const editingPropertyIndex = ref(-1);
 const otherExtensionList = ref<any[]>([]);
 const bpmnElementProperties = ref<any[]>([]);
 const bpmnElementPropertyList = ref<any[]>([]);
-const attributeFormRef = ref<any>();
-const bpmnInstances = () => (window as any)?.bpmnInstances;
+const attributeFormRef = ref<FormInstance>();
 
-const resetAttributesList = () => {
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
+
+/** 加载扩展属性列表 */
+function resetAttributesList() {
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
 
   // 直接使用原始BPMN元素，避免Vue响应式代理问题
   const bpmnElement = instances.bpmnElement;
@@ -56,12 +65,13 @@ const resetAttributesList = () => {
     (current: any) => current.values,
   );
   elementPropertyList.value = cloneDeep(bpmnElementPropertyList.value ?? []);
-};
+}
 
-const removeAttributes = (
+/** 移除扩展属性 */
+function removeAttributes(
   _attr: { name: string; value: string },
   index: number,
-) => {
+) {
   confirm({
     title: '提示',
     content: '确认移除该属性吗？',
@@ -77,9 +87,10 @@ const removeAttributes = (
     updateElementExtensions(propertiesObject);
     resetAttributesList();
   });
-};
+}
 
-const saveAttribute = async () => {
+/** 保存扩展属性 */
+async function saveAttribute() {
   try {
     await attributeFormRef.value?.validate();
   } catch {
@@ -89,7 +100,9 @@ const saveAttribute = async () => {
 
   const { name, value } = propertyForm.value;
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
 
   const bpmnElement = instances.bpmnElement;
 
@@ -116,11 +129,14 @@ const saveAttribute = async () => {
   }
   fieldModalApi.close();
   resetAttributesList();
-};
+}
 
-const updateElementExtensions = (properties: any) => {
+/** 更新元素扩展属性 */
+function updateElementExtensions(properties: any) {
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
 
   const bpmnElement = instances.bpmnElement;
   const extensions = instances.moddle.create('bpmn:ExtensionElements', {
@@ -129,7 +145,7 @@ const updateElementExtensions = (properties: any) => {
   instances.modeling.updateProperties(bpmnElement, {
     extensionElements: extensions,
   });
-};
+}
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -161,17 +177,20 @@ const [FieldModal, fieldModalApi] = useVbenModal({
   onConfirm: saveAttribute,
 });
 
-const openAttributesForm = (
+/** 打开扩展属性表单 */
+function openAttributesForm(
   attr: null | { name: string; value: string },
   index: number,
-) => {
+) {
   editingPropertyIndex.value = index;
   propertyForm.value = index === -1 ? {} : cloneDeep(attr || {});
   fieldModalApi.open();
   nextTick(() => {
-    if (attributeFormRef.value) attributeFormRef.value.clearValidate();
+    if (attributeFormRef.value) {
+      attributeFormRef.value.clearValidate();
+    }
   });
-};
+}
 
 watch(
   elementPropertyList,

@@ -1,5 +1,6 @@
+<!-- 离职申请详情页 -->
 <script lang="ts" setup>
-import type { OaResignApplyApi } from '#/api/oa/resign';
+import type { OaResignApplyRespVO } from '#/api/oa/resign';
 
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -22,7 +23,7 @@ const props = defineProps<{ id?: number | string }>(); // 离职申请编号，B
 
 const route = useRoute();
 const detailLoading = ref(false); // 详情的加载中
-const detailData = ref<OaResignApplyApi.ResignApply>(); // 详情数据
+const detailData = ref<OaResignApplyRespVO>(); // 详情数据
 
 const [Descriptions] = useDescription({
   border: true,
@@ -44,7 +45,6 @@ async function getInfo() {
   }
 }
 
-/** 初始化及切换申请 */
 watch(
   () => props.id || route.params.id || route.query.id,
   () => {

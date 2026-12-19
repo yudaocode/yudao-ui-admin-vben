@@ -1,21 +1,20 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsProjectAnnouncementApi } from '#/api/pms/pm/project/announcement';
-import type { PmsProjectMemberApi } from '#/api/pms/pm/project/member';
+import type { PmsProjectAnnouncementRespVO } from '#/api/pms/pm/project/announcement';
+import type { PmsProjectMemberRespVO } from '#/api/pms/pm/project/member';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { DICT_TYPE, PmsProjectMemberLevel } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { PmsProjectMemberLevel } from '#/views/pms/pm/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
-/** 列表的字段 */
+/** 公告列表的字段 */
 export function useAnnouncementColumns(
   editable: boolean,
-): VxeTableGridOptions<PmsProjectAnnouncementApi.ProjectAnnouncement>['columns'] {
+): VxeTableGridOptions<PmsProjectAnnouncementRespVO>['columns'] {
   return [
     {
       align: 'left',
@@ -57,7 +56,7 @@ export function useAnnouncementColumns(
   ];
 }
 
-/** 新增/修改公告的表单 */
+/** 公告新增/修改的表单 */
 export function useAnnouncementFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -95,7 +94,6 @@ export function useAnnouncementFormSchema(): VbenFormSchema[] {
       componentProps: {
         accept: ['doc', 'xls', 'ppt', 'txt', 'pdf'],
         maxNumber: 5,
-        multiple: true,
         maxSize: 5,
       },
       rules: z.array(z.string()).default([]),
@@ -111,7 +109,7 @@ export interface PmsWorkItemConfiguration {
   description: string;
 }
 
-/** 列表的字段 */
+/** 协作配置列表的字段 */
 export function useCollaborationConfigColumns(): VxeTableGridOptions<PmsWorkItemConfiguration>['columns'] {
   return [
     {
@@ -140,7 +138,7 @@ export function useCollaborationConfigColumns(): VxeTableGridOptions<PmsWorkItem
   ];
 }
 
-/** 新增/修改成员的表单 */
+/** 成员新增/修改的表单 */
 export function useProjectMemberFormSchema(
   getDisabledUserIds: () => number[],
 ): VbenFormSchema[] {
@@ -189,10 +187,9 @@ export function useProjectMemberFormSchema(
       label: '权限级别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.PMS_PROJECT_MEMBER_LEVEL,
-          'number',
-        ).filter((option) => option.value !== PmsProjectMemberLevel.OWNER),
+        options: getIntDictOptions(DICT_TYPE.PMS_PROJECT_MEMBER_LEVEL).filter(
+          (option) => option.value !== PmsProjectMemberLevel.OWNER,
+        ),
         placeholder: '请选择权限级别',
       },
       defaultValue: PmsProjectMemberLevel.WRITE,
@@ -204,7 +201,7 @@ export function useProjectMemberFormSchema(
 /** 成员列表的字段 */
 export function useProjectMemberGridColumns(
   showAction: boolean,
-): VxeTableGridOptions<PmsProjectMemberApi.ProjectMember>['columns'] {
+): VxeTableGridOptions<PmsProjectMemberRespVO>['columns'] {
   return [
     {
       field: 'nickname',

@@ -23,9 +23,13 @@ const defaultTaskForm = ref({
 const scriptTaskForm = ref<any>({});
 const bpmnElement = ref();
 
-const bpmnInstances = () => (window as any)?.bpmnInstances;
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
 
-const resetTaskForm = () => {
+/** 加载脚本任务配置 */
+function resetTaskForm() {
   for (const key in defaultTaskForm.value) {
     scriptTaskForm.value[key] =
       bpmnElement.value?.businessObject[
@@ -35,8 +39,10 @@ const resetTaskForm = () => {
   scriptTaskForm.value.scriptType = scriptTaskForm.value.script
     ? 'inline'
     : 'external';
-};
-const updateElementTask = () => {
+}
+
+/** 更新脚本任务属性 */
+function updateElementTask() {
   const taskAttr = Object.create(null);
   taskAttr.scriptFormat = scriptTaskForm.value.scriptFormat || null;
   taskAttr.resultVariable = scriptTaskForm.value.resultVariable || null;
@@ -48,11 +54,7 @@ const updateElementTask = () => {
     taskAttr.script = null;
   }
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), taskAttr);
-};
-
-onBeforeUnmount(() => {
-  bpmnElement.value = null;
-});
+}
 
 watch(
   () => props.id,
@@ -64,6 +66,11 @@ watch(
   },
   { immediate: true },
 );
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  bpmnElement.value = null;
+});
 </script>
 
 <template>

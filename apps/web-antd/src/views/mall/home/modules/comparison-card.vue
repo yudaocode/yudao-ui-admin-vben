@@ -1,11 +1,12 @@
+<!-- 交易对照卡片 -->
 <script lang="ts" setup>
 import { computed } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
+import { formatDecimal, formatPercent } from '@vben/utils';
 
 import { Card, Tag } from 'ant-design-vue';
 
-/** 交易对照卡片 */
 defineOptions({ name: 'ComparisonCard' });
 
 const props = withDefaults(defineProps<Props>(), {
@@ -26,25 +27,22 @@ interface Props {
   decimals?: number;
 }
 
-/** 计算环比百分比 */
 const percent = computed(() => {
   const refValue = Number(props.reference);
   const curValue = Number(props.value);
-  if (!refValue || refValue === 0) return 0;
+  if (!refValue || refValue === 0) {
+    return 0;
+  }
   return ((curValue - refValue) / refValue) * 100;
-});
+}); // 环比百分比
 
-/** 格式化今日数据 */
-const formattedValue = computed(() => {
-  const numValue = Number(props.value);
-  return numValue.toFixed(props.decimals);
-});
+const formattedValue = computed(() =>
+  formatDecimal(props.value, props.decimals),
+); // 今日数据
 
-/** 格式化昨日数据 */
-const formattedReference = computed(() => {
-  const numValue = Number(props.reference);
-  return numValue.toFixed(props.decimals);
-});
+const formattedReference = computed(() =>
+  formatDecimal(props.reference, props.decimals),
+); // 昨日数据
 </script>
 
 <template>
@@ -60,7 +58,7 @@ const formattedReference = computed(() => {
           :class="percent > 0 ? 'text-red-500' : 'text-green-500'"
           class="flex items-center gap-0.5"
         >
-          {{ Math.abs(percent).toFixed(2) }}%
+          {{ formatPercent(Math.abs(percent)) }}%
           <IconifyIcon
             :icon="percent > 0 ? 'ep:caret-top' : 'ep:caret-bottom'"
             class="text-sm"

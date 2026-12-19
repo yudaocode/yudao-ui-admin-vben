@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FmsAuxiliaryTypeApi } from '#/api/fms/config/auxiliary/type';
+import type { FmsAuxiliaryTypeRespVO } from '#/api/fms/config/auxiliary/type';
 
 import { computed, ref, watch } from 'vue';
 
@@ -7,7 +7,7 @@ import { isIdType, parseId } from '@vben/utils';
 
 import { Select } from 'ant-design-vue';
 
-import { getAuxiliaryTypeSimpleList } from '#/api/fms/config/auxiliary/type';
+import { getSimpleAuxiliaryTypeList } from '#/api/fms/config/auxiliary/type';
 import { useFmsStore } from '#/views/fms/store/fms';
 
 defineOptions({ name: 'FmsAuxiliaryTypeSelect' });
@@ -33,14 +33,14 @@ withDefaults(
 
 const emit = defineEmits<{
   change: [value: number | number[] | undefined];
-  loaded: [list: FmsAuxiliaryTypeApi.AuxiliaryTypeOption[]];
+  loaded: [list: FmsAuxiliaryTypeRespVO[]];
   'update:modelValue': [value: number | number[] | undefined];
 }>();
 
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const loading = ref(false); // 辅助核算类别列表的加载中
-const auxiliaryTypeList = ref<FmsAuxiliaryTypeApi.AuxiliaryTypeOption[]>([]); // 辅助核算类别列表
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const loading = ref(false);
+const auxiliaryTypeList = ref<FmsAuxiliaryTypeRespVO[]>([]);
 
 /** 选中变化 */
 function handleChange(value: unknown) {
@@ -63,7 +63,7 @@ async function getAuxiliaryTypeList() {
   }
   loading.value = true;
   try {
-    auxiliaryTypeList.value = await getAuxiliaryTypeSimpleList(
+    auxiliaryTypeList.value = await getSimpleAuxiliaryTypeList(
       accountSetId.value,
     );
     emit('loaded', auxiliaryTypeList.value);
@@ -72,7 +72,6 @@ async function getAuxiliaryTypeList() {
   }
 }
 
-/** 初始化并监听账套切换 */
 watch(accountSetId, getAuxiliaryTypeList, { immediate: true });
 </script>
 

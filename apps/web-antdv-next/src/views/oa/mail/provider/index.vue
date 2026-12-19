@@ -1,6 +1,7 @@
+<!-- 邮箱服务列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaMailProviderApi } from '#/api/oa/mail/provider';
+import type { OaMailProviderRespVO } from '#/api/oa/mail/provider';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -28,18 +29,13 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建邮箱服务 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑邮箱服务 */
-function handleEdit(row: OaMailProviderApi.MailProvider) {
-  formModalApi.setData(row).open();
+/** 新增或编辑邮箱服务 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除邮箱服务 */
-async function handleDelete(row: OaMailProviderApi.MailProvider) {
+async function handleDelete(row: OaMailProviderRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -89,7 +85,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaMailProviderApi.MailProvider>,
+  } as VxeTableGridOptions<OaMailProviderRespVO>,
 });
 </script>
 
@@ -112,7 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:mail-provider:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -131,7 +127,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['oa:mail-provider:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

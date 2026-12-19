@@ -19,12 +19,9 @@ import NodeHandler from './node-handler.vue';
 
 defineOptions({ name: 'UserTaskNode' });
 
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true,
-  },
-});
+const props = defineProps<{
+  flowNode: SimpleFlowNode;
+}>();
 
 const emits = defineEmits<{
   findParentNode: [nodeList: SimpleFlowNode[], nodeType: BpmNodeTypeEnum];
@@ -37,18 +34,19 @@ const tasks = inject<Ref<any[]>>('tasks', ref([]));
 // 监控节点变化
 const currentNode = useWatchNode(props);
 // 节点名称编辑
-// @ts-expect-error: composable typing does not preserve this node schema exactly
+// @ts-expect-error inputRef 只由模板 ref="inputRef" 绑定，供 useNodeName2 显示输入框后聚焦；vue-tsc 不把字符串 ref 计为读取
 const { showInput, changeNodeName, clickTitle, inputRef } = useNodeName2(
   currentNode,
   BpmNodeTypeEnum.USER_TASK_NODE,
 );
-const nodeSetting = ref();
+const nodeSetting = ref<InstanceType<typeof UserTaskNodeConfig>>();
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: TaskListModal,
   destroyOnClose: true,
 });
 
+/** 只读时查看任务，编辑时打开节点配置 */
 function nodeClick() {
   if (readonly) {
     if (tasks && tasks.value) {
@@ -64,14 +62,16 @@ function nodeClick() {
     }
   } else {
     // 编辑模式，打开节点配置、把当前节点传递给配置组件
-    nodeSetting.value.showUserTaskNodeConfig(currentNode.value);
+    nodeSetting.value?.showUserTaskNodeConfig(currentNode.value);
   }
 }
 
+/** 删除当前节点 */
 function deleteNode() {
   emits('update:flowNode', currentNode.value.childNode);
 }
-// 查找可以驳回用户节点
+
+/** 查找可以驳回用户节点 */
 function findReturnTaskNodes(
   matchNodeList: SimpleFlowNode[], // 匹配的节点
 ) {

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeContactApi } from '#/api/hrm/employee/contact';
+import type { HrmEmployeeContactRespVO } from '#/api/hrm/employee/contact';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -25,12 +25,16 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-function openForm(row?: HrmEmployeeContactApi.EmployeeContact) {
+/** 新增或编辑联系人 */
+function handleForm(row?: HrmEmployeeContactRespVO) {
   formModalApi.setData({ employeeId: props.employeeId, row }).open();
 }
 
-async function handleDelete(row: HrmEmployeeContactApi.EmployeeContact) {
-  if (!row.id) return;
+/** 删除联系人 */
+async function handleDelete(row: HrmEmployeeContactRespVO) {
+  if (!row.id) {
+    return;
+  }
   await deleteEmployeeContact(row.id);
   ElMessage.success($t('ui.actionMessage.deleteSuccess'));
   await gridApi.query();
@@ -48,7 +52,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmEmployeeContactApi.EmployeeContact>,
+  } as VxeTableGridOptions<HrmEmployeeContactRespVO>,
 });
 </script>
 
@@ -63,7 +67,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:employee:update'],
-              onClick: () => openForm(),
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -77,7 +81,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:employee:update'],
-              onClick: () => openForm(row),
+              onClick: () => handleForm(row),
             },
             {
               label: '删除',

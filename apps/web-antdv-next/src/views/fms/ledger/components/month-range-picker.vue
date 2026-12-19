@@ -1,0 +1,55 @@
+<script lang="ts" setup>
+import type { Dayjs } from 'dayjs';
+
+import { computed } from 'vue';
+
+import { DateRangePicker as RangePicker } from 'antdv-next';
+import dayjs from 'dayjs';
+
+import { useFmsStore } from '#/views/fms/store/fms';
+
+defineOptions({ name: 'FmsLedgerMonthRangePicker' });
+
+const emit = defineEmits<{ change: [value: string[] | undefined] }>();
+
+const monthRange = defineModel<string[]>({ required: true });
+
+const fmsStore = useFmsStore();
+const accountSetStartMonth = computed(() => {
+  const accountSet = fmsStore.getAccountSetList.find(
+    (item) => item.id === fmsStore.getAccountSetId,
+  );
+  return accountSet?.startTime
+    ? dayjs(accountSet.startTime).format('YYYY-MM')
+    : undefined;
+});
+
+const rangePickerValue = computed(() => monthRange.value as [string, string]);
+
+/** 禁用账套启用月份之前的日期 */
+function disabledDate(date: Dayjs) {
+  return Boolean(
+    accountSetStartMonth.value &&
+    date.format('YYYY-MM') < accountSetStartMonth.value,
+  );
+}
+
+/** 期间变化 */
+function handleChange(_value: Dayjs[] | null, range: [string, string]) {
+  monthRange.value = range;
+  emit('change', range);
+}
+</script>
+
+<template>
+  <RangePicker
+    :allow-clear="false"
+    :disabled-date="disabledDate"
+    picker="month"
+    :placeholder="['开始月份', '结束月份']"
+    :value="rangePickerValue"
+    value-format="YYYY-MM"
+    class="w-60"
+    @change="handleChange"
+  />
+</template>

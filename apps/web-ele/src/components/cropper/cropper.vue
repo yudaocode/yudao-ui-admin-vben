@@ -1,128 +1,205 @@
 <script lang="ts" setup>
 import type { CSSProperties } from 'vue';
 
-import type { CropperProps } from './typing';
+import type { CropendResult, CropperImageProps } from './types';
 
-import { computed, onMounted, onUnmounted, ref, unref, useAttrs } from 'vue';
+import { computed, onMounted, onUnmounted, ref, shallowRef } from 'vue';
 
 import { useDebounceFn } from '@vueuse/core';
 import Cropper from 'cropperjs';
 
-import { defaultOptions } from './typing';
-
-import 'cropperjs/dist/cropper.css';
-
 defineOptions({ name: 'CropperImage' });
 
-const props = withDefaults(defineProps<CropperProps>(), {
+const props = withDefaults(defineProps<CropperImageProps>(), {
   src: '',
   alt: '',
   circled: false,
   realTimePreview: true,
+  coordinatesOnly: false,
+  aspectRatio: 1,
+  transformable: true,
   height: '360px',
   crossorigin: undefined,
-  imageStyle: () => ({}),
   options: () => ({}),
 });
 
-const emit = defineEmits(['cropend', 'ready', 'cropendError']);
-const attrs = useAttrs();
+const emit = defineEmits<{
+  cropend: [result: CropendResult];
+  cropendError: [];
+  ready: [cropper: Cropper];
+}>();
 
-type ElRef<T extends HTMLElement = HTMLDivElement> = null | T;
-const imgElRef = ref<ElRef<HTMLImageElement>>();
-const cropper = ref<Cropper | null>();
-const isReady = ref(false);
+const imgElRef = ref<HTMLImageElement>();
+const containerRef = ref<HTMLElement>();
+const cropper = shallowRef<Cropper>(); // 不做深层代理，保持实例原样以便比较和调用 DOM 方法
 
 const debounceRealTimeCropped = useDebounceFn(realTimeCropped, 80);
 
-const getImageStyle = computed((): CSSProperties => {
-  return {
-    height: props.height,
-    maxWidth: '100%',
-    ...props.imageStyle,
-  };
-});
+const getWrapperStyle = computed((): CSSProperties => ({
+  height: `${`${props.height}`.replace(/px/, '')}px`,
+}));
 
-const getClass = computed(() => {
-  return [
-    attrs.class,
-    {
-      'cropper-image--circled': props.circled,
-    },
-  ];
-});
-
-const getWrapperStyle = computed((): CSSProperties => {
-  return { height: `${`${props.height}`.replace(/px/, '')}px` };
-});
-
-onMounted(init);
-
-onUnmounted(() => {
-  cropper.value?.destroy();
-});
-
+/** 初始化裁剪器，图片加载完成后发出 ready */
 async function init() {
-  const imgEl = unref(imgElRef);
-  if (!imgEl) {
+  const imgEl = imgElRef.value;
+  const containerEl = containerRef.value;
+  if (!imgEl || !containerEl) {
     return;
   }
-  cropper.value = new Cropper(imgEl, {
-    ...defaultOptions,
-    ready: () => {
-      isReady.value = true;
-      realTimeCropped();
-      emit('ready', cropper.value);
-    },
-    crop() {
-      debounceRealTimeCropped();
-    },
-    zoom() {
-      debounceRealTimeCropped();
-    },
-    cropmove() {
-      debounceRealTimeCropped();
-    },
+
+  const instance = new Cropper(imgEl, {
+    container: containerEl,
     ...props.options,
   });
-}
-
-// Real-time display preview
-function realTimeCropped() {
-  // oxlint-disable-next-line no-unused-expressions
-  props.realTimePreview && cropped();
-}
-
-// event: return base64 and width and height information after cropping
-function cropped() {
-  if (!cropper.value) {
+  cropper.value = instance;
+  const cropperCanvas = instance.getCropperCanvas();
+  const cropperSelection = instance.getCropperSelection();
+  const cropperImage = instance.getCropperImage();
+  if (!cropperCanvas || !cropperSelection || !cropperImage) {
     return;
   }
-  const imgInfo = cropper.value.getData();
-  const canvas = props.circled
-    ? getRoundedCanvas()
-    : cropper.value.getCroppedCanvas();
+  // 自定义元素在 Shadow DOM 外层，直接设置高度铺满容器
+  cropperCanvas.style.height = '100%';
+
+  cropperSelection.initialCoverage = 0.5;
+  cropperSelection.aspectRatio = props.aspectRatio;
+  cropperSelection.movable = true;
+  cropperSelection.resizable = true;
+  cropperSelection.addEventListener('change', debounceRealTimeCropped);
+
+  cropperImage.rotatable = props.transformable;
+  cropperImage.scalable = props.transformable;
+  cropperImage.skewable = props.transformable;
+  cropperImage.translatable = props.transformable;
+  cropperImage.addEventListener('transform', debounceRealTimeCropped);
+
+  // load 事件只发生在 Shadow DOM 内部的 img 上，不会冒泡到宿主元素，用 $ready 等待加载结果
+  try {
+    await cropperImage.$ready();
+  } catch {
+    emit('cropendError');
+    return;
+  }
+  // 等待期间组件已卸载或重新初始化时，不再发出旧实例的事件
+  if (cropper.value !== instance) {
+    return;
+  }
+  emit('ready', instance);
+  realTimeCropped();
+}
+
+/** 实时预览 */
+function realTimeCropped() {
+  if (props.realTimePreview) {
+    cropped();
+  }
+}
+
+/** 导出裁剪结果：PNG dataURL 和原图坐标 */
+async function cropped() {
+  const selection = cropper.value?.getCropperSelection();
+  if (!selection) {
+    return;
+  }
+
+  const imgInfo = getSourceImageCoordinates(selection);
+  if (props.coordinatesOnly) {
+    emit('cropend', { imgBase64: '', imgInfo });
+    return;
+  }
+
+  let canvas: HTMLCanvasElement;
+  try {
+    canvas = await selection.$toCanvas();
+  } catch {
+    // 跨域图片污染画布等导出失败时，保持上一次的预览
+    return;
+  }
+  // 弹窗关闭等导致选区为 0 尺寸时，没有可导出的内容
+  if (!canvas.width || !canvas.height) {
+    return;
+  }
+  if (props.circled) {
+    canvas = getRoundedCanvas(canvas);
+  }
   canvas.toBlob((blob) => {
     if (!blob) {
       return;
     }
-    const fileReader: FileReader = new FileReader();
-    fileReader.readAsDataURL(blob);
-    fileReader.onloadend = (e) => {
+    const fileReader = new FileReader();
+    fileReader.addEventListener('loadend', (e) => {
       emit('cropend', {
-        imgBase64: e.target?.result ?? '',
+        imgBase64: (e.target?.result as string) ?? '',
         imgInfo,
       });
-    };
-    fileReader.addEventListener('error', () => {
-      emit('cropendError');
     });
+    fileReader.addEventListener('error', () => emit('cropendError'));
+    fileReader.readAsDataURL(blob);
   }, 'image/png');
 }
 
-// Get a circular picture canvas
-function getRoundedCanvas() {
-  const sourceCanvas = cropper.value!.getCroppedCanvas();
+/**
+ * 将选区坐标转换为原图坐标：取选区与图片的交集，无交集时返回空区域
+ *
+ * 按图片显示区域等比换算，适用于未旋转、未斜切的图片（缩放、平移不影响）
+ */
+function getSourceImageCoordinates(selection: HTMLElement) {
+  const cropperImage = cropper.value?.getCropperImage();
+  if (!cropperImage) {
+    return { x: 0, y: 0, width: 0, height: 0 };
+  }
+  const selectionRect = selection.getBoundingClientRect();
+  const imageRect = cropperImage.getBoundingClientRect();
+  const naturalWidth = cropperImage.$image.naturalWidth;
+  const naturalHeight = cropperImage.$image.naturalHeight;
+  if (
+    !imageRect.width ||
+    !imageRect.height ||
+    !naturalWidth ||
+    !naturalHeight
+  ) {
+    return { x: 0, y: 0, width: 0, height: 0 };
+  }
+  const scaleX = naturalWidth / imageRect.width;
+  const scaleY = naturalHeight / imageRect.height;
+  // 选区与图片显示区域的交集，四个方向都裁剪
+  const left = Math.max(selectionRect.left, imageRect.left);
+  const top = Math.max(selectionRect.top, imageRect.top);
+  const right = Math.min(
+    selectionRect.left + selectionRect.width,
+    imageRect.left + imageRect.width,
+  );
+  const bottom = Math.min(
+    selectionRect.top + selectionRect.height,
+    imageRect.top + imageRect.height,
+  );
+  if (right <= left || bottom <= top) {
+    return { x: 0, y: 0, width: 0, height: 0 };
+  }
+  const x = Math.min(
+    naturalWidth - 1,
+    Math.round((left - imageRect.left) * scaleX),
+  );
+  const y = Math.min(
+    naturalHeight - 1,
+    Math.round((top - imageRect.top) * scaleY),
+  );
+  return {
+    x,
+    y,
+    width: Math.min(
+      naturalWidth - x,
+      Math.max(1, Math.round((right - left) * scaleX)),
+    ),
+    height: Math.min(
+      naturalHeight - y,
+      Math.max(1, Math.round((bottom - top) * scaleY)),
+    ),
+  };
+}
+
+/** 生成圆形图片画布 */
+function getRoundedCanvas(sourceCanvas: HTMLCanvasElement) {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d')!;
   const width = sourceCanvas.width;
@@ -145,33 +222,24 @@ function getRoundedCanvas() {
   return canvas;
 }
 
-function handleImageError() {
-  emit('cropendError');
-}
+/** 初始化 */
+onMounted(init);
+
+/** 卸载 */
+onUnmounted(() => {
+  cropper.value?.destroy();
+  cropper.value = undefined;
+});
 </script>
 
 <template>
-  <div :class="getClass" :style="getWrapperStyle">
+  <div ref="containerRef" :style="getWrapperStyle">
     <img
-      v-show="isReady"
+      v-show="false"
       ref="imgElRef"
       :alt="alt"
       :crossorigin="crossorigin"
       :src="src"
-      :style="getImageStyle"
-      @error="handleImageError"
-      class="h-auto max-w-full"
     />
   </div>
 </template>
-
-<style lang="scss">
-.cropper-image {
-  &--circled {
-    .cropper-view-box,
-    .cropper-face {
-      border-radius: 50%;
-    }
-  }
-}
-</style>

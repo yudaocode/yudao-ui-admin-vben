@@ -1,10 +1,13 @@
+<!-- 入库单新增和编辑表单 -->
 <script lang="ts" setup>
-import type { FormType } from '../data';
-
 import type { VxeTableInstance } from '#/adapter/vxe-table';
-import type { WmsItemSkuApi } from '#/api/wms/md/item/sku';
-import type { WmsReceiptOrderApi } from '#/api/wms/order/receipt';
-import type { WmsReceiptOrderDetailApi } from '#/api/wms/order/receipt/detail';
+import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
+import type {
+  WmsReceiptOrderDetailSaveReqVO,
+  WmsReceiptOrderRespVO,
+  WmsReceiptOrderSaveReqVO,
+} from '#/api/wms/order/receipt';
+import type { WmsReceiptOrderDetailRespVO } from '#/api/wms/order/receipt/detail';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -21,59 +24,49 @@ import {
   completeReceiptOrder,
   createReceiptOrder,
   getReceiptOrder,
-  getReceiptOrderDetailListByOrderId,
   updateReceiptOrder,
 } from '#/api/wms/order/receipt';
+import { getReceiptOrderDetailListByOrderId } from '#/api/wms/order/receipt/detail';
 import { $t } from '#/locales';
 import { WmsItemSkuSelect } from '#/views/wms/md/item/sku/components';
 import {
   dividePrice,
+  generateOrderNo,
   multiplyPrice,
   PRICE_PRECISION,
   QUANTITY_PRECISION,
-} from '#/views/wms/utils/format';
-import { generateOrderNo } from '#/views/wms/utils/order';
+} from '#/views/wms/utils';
 
 import { getDetailFooter, useFormSchema } from '../data';
 
-interface DetailRow extends WmsReceiptOrderDetailApi.ReceiptOrderDetail {
+interface DetailRow extends Partial<WmsReceiptOrderDetailRespVO> {
   seq: number;
 }
 
 defineOptions({ name: 'WmsReceiptOrderForm' });
 
-const emit = defineEmits<{
-  success: [];
-}>();
+const emit = defineEmits<{ success: [] }>();
 
-const formData = ref<WmsReceiptOrderApi.ReceiptOrder>({});
-const formType = ref<FormType>('create');
-const originalSubmitData = ref<WmsReceiptOrderApi.ReceiptOrder>();
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}入库单`);
+const formData = ref<Partial<WmsReceiptOrderRespVO>>({});
+const originalSubmitData = ref<WmsReceiptOrderSaveReqVO>();
 const details = ref<DetailRow[]>([]);
 const detailTableRef = ref<VxeTableInstance>();
 const skuSelectRef = ref<InstanceType<typeof WmsItemSkuSelect>>();
 let detailSeq = 0; // 明细行可能还没有后端 id，使用本地序号作为 VXE 行操作的稳定标识
 
-const getTitle = computed(() => {
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['入库单'])
-    : $t('ui.actionTitle.create', ['入库单']);
-});
-
-const isPrepareOrder = computed(() => {
-  return (
+const isPrepareOrder = computed(
+  () =>
     !formData.value?.id ||
     (formData.value.status !== undefined &&
-      OrderUpdateStatusList.includes(formData.value.status))
-  );
-});
-const isSavedPrepareOrder = computed(() => {
-  return (
+      OrderUpdateStatusList.includes(formData.value.status)),
+);
+const isSavedPrepareOrder = computed(
+  () =>
     !!formData.value?.id &&
     formData.value.status !== undefined &&
-    OrderUpdateStatusList.includes(formData.value.status)
-  );
-});
+    OrderUpdateStatusList.includes(formData.value.status),
+);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -90,7 +83,7 @@ const [Form, formApi] = useVbenForm({
 
 /** 标准化明细行，补齐本地序号和金额 */
 function normalizeDetail(
-  detail: WmsReceiptOrderDetailApi.ReceiptOrderDetail,
+  detail: Partial<WmsReceiptOrderDetailRespVO>,
 ): DetailRow {
   detailSeq += 1;
   return {
@@ -102,7 +95,7 @@ function normalizeDetail(
 }
 
 /** 根据商品 SKU 构建新的入库明细 */
-function buildDetail(sku: WmsItemSkuApi.ItemSku): DetailRow {
+function buildDetail(sku: WmsItemSkuRespVO): DetailRow {
   return normalizeDetail({
     id: undefined,
     itemCode: sku.itemCode,
@@ -119,7 +112,7 @@ function buildDetail(sku: WmsItemSkuApi.ItemSku): DetailRow {
 }
 
 /** 设置入库明细 */
-function setDetails(list?: WmsReceiptOrderDetailApi.ReceiptOrderDetail[]) {
+function setDetails(list?: WmsReceiptOrderDetailRespVO[]) {
   detailSeq = 0;
   details.value = (list || []).map((detail) => normalizeDetail(detail));
   void refreshDetailFooter();
@@ -138,9 +131,9 @@ function getSelectedSkuIds() {
     .filter((id): id is number => !!id);
 }
 
-/** 添加商品明细 */
-async function handleAddDetail() {
-  const values = (await formApi.getValues()) as WmsReceiptOrderApi.ReceiptOrder;
+/** 添加入库明细 */
+async function handleAdd() {
+  const values = (await formApi.getValues()) as WmsReceiptOrderSaveReqVO;
   if (!values.warehouseId) {
     ElMessage.warning('请先选择仓库');
     return;
@@ -149,7 +142,7 @@ async function handleAddDetail() {
 }
 
 /** 选择商品 SKU */
-function handleSelectSku(skus: WmsItemSkuApi.ItemSku[]) {
+function handleSelectSku(skus: WmsItemSkuRespVO[]) {
   if (skus.length === 0) {
     return;
   }
@@ -168,8 +161,8 @@ function handleSelectSku(skus: WmsItemSkuApi.ItemSku[]) {
   }
 }
 
-/** 删除商品明细 */
-function handleDeleteDetail(row: DetailRow) {
+/** 移除入库明细 */
+function handleRemove(row: DetailRow) {
   const index = details.value.findIndex((detail) => detail.seq === row.seq);
   if (index !== -1) {
     details.value.splice(index, 1);
@@ -227,13 +220,13 @@ function validateDetails(required = false) {
 function buildSubmitDetails() {
   return details.value.map((row) => {
     const { seq: _seq, ...detail } = row;
-    return detail;
+    return detail as WmsReceiptOrderDetailSaveReqVO; // 提交前已校验规格和数量
   });
 }
 
 /** 构建提交用的单据数据 */
-async function buildSubmitData(): Promise<WmsReceiptOrderApi.ReceiptOrder> {
-  const values = (await formApi.getValues()) as WmsReceiptOrderApi.ReceiptOrder;
+async function buildSubmitData(): Promise<WmsReceiptOrderSaveReqVO> {
+  const values = (await formApi.getValues()) as WmsReceiptOrderSaveReqVO;
   const {
     details: _details,
     totalPrice: _totalPrice,
@@ -248,7 +241,7 @@ async function buildSubmitData(): Promise<WmsReceiptOrderApi.ReceiptOrder> {
 }
 
 /** 完成入库 */
-async function handleFormComplete() {
+async function handleComplete() {
   const { valid } = await formApi.validate();
   if (!valid || !validateDetails(true) || !formData.value?.id) {
     return;
@@ -274,7 +267,7 @@ async function handleFormComplete() {
 }
 
 /** 作废入库单 */
-async function handleFormCancel() {
+async function handleCancel() {
   if (!formData.value?.id) {
     return;
   }
@@ -294,21 +287,22 @@ async function handleFormCancel() {
   }
 }
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid || !validateDetails(false) || !isPrepareOrder.value) {
       return;
     }
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     try {
       const data = await buildSubmitData();
-      await (formType.value === 'update'
+      await (formData.value.id
         ? updateReceiptOrder(data)
         : createReceiptOrder(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -322,21 +316,22 @@ const [Modal, modalApi] = useVbenModal({
       setDetails([]);
       return;
     }
-    const data = modalApi.getData() as { formType: FormType; id?: number };
-    formType.value = data.formType;
+    const data = modalApi.getData();
     if (data?.id) {
+      formData.value = { id: data.id };
       modalApi.lock();
       try {
-        // 加载数据
         const order = await getReceiptOrder(data.id);
         const orderDetails =
           order.details || (await getReceiptOrderDetailListByOrderId(data.id));
         formData.value = { ...order, details: orderDetails };
         setDetails(orderDetails);
-        // 设置到 values
         await formApi.setValues(formData.value);
         await nextTick();
         originalSubmitData.value = await buildSubmitData();
+      } catch (error) {
+        await modalApi.close();
+        throw error;
       } finally {
         modalApi.unlock();
       }
@@ -357,7 +352,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/4" :show-confirm-button="isPrepareOrder">
+  <Modal :title="title" class="w-3/4" :show-confirm-button="isPrepareOrder">
     <div class="mx-4">
       <Form />
       <div class="mt-4">
@@ -367,7 +362,7 @@ const [Modal, modalApi] = useVbenModal({
             :actions="[
               {
                 label: '添加商品',
-                onClick: handleAddDetail,
+                onClick: handleAdd,
                 type: 'primary',
               },
             ]"
@@ -385,7 +380,7 @@ const [Modal, modalApi] = useVbenModal({
         >
           <VxeColumn title="商品信息" min-width="220">
             <template #default="{ row }">
-              <div>{{ row.itemName || '-' }}</div>
+              <div>{{ row.itemName }}</div>
               <div v-if="row.itemCode" class="text-xs text-gray-500">
                 商品编号：{{ row.itemCode }}
               </div>
@@ -393,7 +388,7 @@ const [Modal, modalApi] = useVbenModal({
           </VxeColumn>
           <VxeColumn title="规格信息" min-width="220">
             <template #default="{ row }">
-              <div>{{ row.skuName || '-' }}</div>
+              <div>{{ row.skuName }}</div>
               <div v-if="row.skuCode" class="text-xs text-gray-500">
                 规格编号：{{ row.skuCode }}
               </div>
@@ -446,7 +441,7 @@ const [Modal, modalApi] = useVbenModal({
                     label: '删除',
                     type: 'danger',
                     link: true,
-                    onClick: handleDeleteDetail.bind(null, row),
+                    onClick: handleRemove.bind(null, row),
                   },
                 ]"
               />
@@ -463,13 +458,13 @@ const [Modal, modalApi] = useVbenModal({
               label: '完成入库',
               type: 'primary',
               auth: ['wms:receipt-order:complete'],
-              onClick: handleFormComplete,
+              onClick: handleComplete,
             },
             {
               label: '作废',
               type: 'danger',
               auth: ['wms:receipt-order:cancel'],
-              onClick: handleFormCancel,
+              onClick: handleCancel,
             },
           ]"
         />

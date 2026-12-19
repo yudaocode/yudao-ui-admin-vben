@@ -1,10 +1,10 @@
 <script lang="ts" setup>
-import type { OaDiscussionApi } from '#/api/oa/discussion';
-import type { OaDiscussionVoteApi } from '#/api/oa/discussion/vote';
+import type { OaDiscussionRespVO } from '#/api/oa/discussion';
+import type { OaVoteOptionRespVO } from '#/api/oa/discussion/vote';
 
 import { computed, ref, toRef, watch } from 'vue';
 
-import { formatDate } from '@vben/utils';
+import { formatDate, formatRatioAsPercent } from '@vben/utils';
 
 import {
   Button,
@@ -20,12 +20,14 @@ import {
 } from 'ant-design-vue';
 
 import { voteDiscussion } from '#/api/oa/discussion/vote';
-import { getDiscussionVoteModeName } from '#/views/oa/utils/format';
+import { getDiscussionVoteModeName } from '#/views/oa/utils';
 
 defineOptions({ name: 'OaDiscussionVote' });
 
-const props = defineProps<{ detail: OaDiscussionApi.Discussion }>();
-const emit = defineEmits(['success']); // 投票成功
+const props = defineProps<{ detail: OaDiscussionRespVO }>();
+const emit = defineEmits<{
+  success: [];
+}>(); // 投票成功
 const detail = toRef(props, 'detail'); // 讨论详情
 
 const selectedOptionIds = ref<number[]>([]); // 多选选项
@@ -50,11 +52,15 @@ const voteStatus = computed<string>(() => {
   return now > endTime ? 'ended' : 'ongoing';
 }); // 投票状态
 const voteStatusText = computed(() => {
-  if (voteStatus.value === 'notStarted') return '未开始';
+  if (voteStatus.value === 'notStarted') {
+    return '未开始';
+  }
   return voteStatus.value === 'ended' ? '已结束' : '进行中';
 }); // 投票状态文本
 const voteStatusTagColor = computed(() => {
-  if (voteStatus.value === 'ongoing') return 'success';
+  if (voteStatus.value === 'ongoing') {
+    return 'success';
+  }
   return voteStatus.value === 'ended' ? 'default' : 'warning';
 }); // 投票状态标签颜色
 const voteDisabled = computed(() => {
@@ -73,10 +79,10 @@ const voteCount = computed(() =>
 ); // 投票总票数
 
 /** 获得投票选项百分比 */
-function getVotePercentage(option: OaDiscussionVoteApi.VoteOption) {
-  return voteCount.value > 0
-    ? Math.round(((option.voteCount || 0) / voteCount.value) * 100)
-    : 0;
+function getVotePercentage(option: OaVoteOptionRespVO) {
+  return Number(
+    formatRatioAsPercent(option.voteCount || 0, voteCount.value, 0),
+  );
 }
 
 /** 提交投票 */
@@ -109,7 +115,6 @@ async function submitVote() {
   }
 }
 
-/** 回显已提交的选项 */
 watch(
   () => props.detail,
   (discussion) => {

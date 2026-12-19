@@ -1,8 +1,8 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcTemplateApi } from '#/api/mes/qc/template';
-import type { MesQcTemplateIndicatorApi } from '#/api/mes/qc/template/indicator';
-import type { MesQcTemplateItemApi } from '#/api/mes/qc/template/item';
+import type { MesQcTemplateRespVO } from '#/api/mes/qc/template';
+import type { MesQcTemplateIndicatorRespVO } from '#/api/mes/qc/template/indicator';
+import type { MesQcTemplateItemRespVO } from '#/api/mes/qc/template/item';
 
 import { h, markRaw } from 'vue';
 
@@ -11,14 +11,14 @@ import {
   DICT_TYPE,
   MesAutoCodeRuleCode,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { MdItemSelect } from '#/views/mes/md/item/components';
-import { MdUnitMeasureSelect } from '#/views/mes/md/unitmeasure/components';
+import { MdUnitMeasureSelect } from '#/views/mes/md/unit-measure/components';
 import { QcIndicatorSelect } from '#/views/mes/qc/indicator/components';
 
 /** 表单类型 */
@@ -72,7 +72,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
@@ -85,7 +85,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       componentProps: {
         clearable: true,
         multiple: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_TYPE),
         placeholder: '请选择检测种类',
       },
       rules: z.array(z.number()).min(1, '检测种类不能为空'),
@@ -130,7 +130,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_TYPE),
         placeholder: '请选择检测种类',
       },
     },
@@ -140,7 +140,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
       },
     },
@@ -148,7 +148,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesQcTemplateApi.Template>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesQcTemplateRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -197,7 +197,7 @@ export function useGridColumns(): VxeTableGridOptions<MesQcTemplateApi.Template>
 }
 
 /** 检测指标项子表的字段 */
-export function useIndicatorGridColumns(): VxeTableGridOptions<MesQcTemplateIndicatorApi.TemplateIndicator>['columns'] {
+export function useIndicatorGridColumns(): VxeTableGridOptions<MesQcTemplateIndicatorRespVO>['columns'] {
   return [
     {
       field: 'indicatorCode',
@@ -352,7 +352,7 @@ export function useIndicatorFormSchema(): VbenFormSchema[] {
 }
 
 /** 产品关联子表的字段 */
-export function useItemGridColumns(): VxeTableGridOptions<MesQcTemplateItemApi.TemplateItem>['columns'] {
+export function useItemGridColumns(): VxeTableGridOptions<MesQcTemplateItemRespVO>['columns'] {
   return [
     {
       field: 'itemCode',

@@ -79,7 +79,7 @@ export function useFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 搜索表单配置 */
+/** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -94,7 +94,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 表格列配置 */
+/** 列表的字段 */
 export function useGridColumns(): VxeGridPropTypes.Columns {
   return [
     {
@@ -117,9 +117,8 @@ export function useGridColumns(): VxeGridPropTypes.Columns {
       field: 'utl',
       minWidth: 360,
       slots: {
-        default: ({ row }) => {
-          return `http://服务端地址/admin-api/mp/open/${row.appId}`;
-        },
+        default: ({ row }) =>
+          `http://服务端地址/admin-api/mp/open/${row.appId}`,
       },
     },
     {

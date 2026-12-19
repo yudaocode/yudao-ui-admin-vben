@@ -1,22 +1,24 @@
+<!-- 商品新增、编辑和详情页 -->
 <script lang="ts" setup>
-import type { MallSpuApi } from '#/api/mall/product/spu';
+import type { ProductSpuSaveReqVO } from '#/api/mall/product/spu';
 import type {
   PropertyAndValues,
   RuleConfig,
 } from '#/views/mall/product/spu/components';
 
 import { nextTick, onMounted, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 import { useTabs } from '@vben/hooks';
-import { convertToInteger, formatToFraction } from '@vben/utils';
+import { fenToYuan, parseId, yuanToFen } from '@vben/utils';
 
 import { ElButton, ElCard, ElMessage, ElTabPane, ElTabs } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
-import { createSpu, getSpu, updateSpu } from '#/api/mall/product/spu';
-import { getPropertyList, SkuList } from '#/views/mall/product/spu/components';
+import { createSpu, getSpuDetail, updateSpu } from '#/api/mall/product/spu';
+import { SkuList } from '#/views/mall/product/spu/components';
+import { getPropertyList } from '#/views/mall/utils';
 
 import {
   useDeliveryFormSchema,
@@ -30,14 +32,15 @@ import ProductPropertyAddForm from './modules/product-property-add-form.vue';
 
 const spuId = ref<number>();
 const { params, name } = useRoute();
+const { currentRoute } = useRouter();
 const { closeCurrentTab } = useTabs();
 const activeTabName = ref('info');
-const formLoading = ref(false); // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+const formLoading = ref(false);
 const isDetail = ref(name === 'ProductSpuDetail'); // 是否查看详情
 const initializingForm = ref(false); // 详情回填时不触发 SKU 重置逻辑
-const skuListRef = ref(); // 商品属性列表 Ref
+const skuListRef = ref<InstanceType<typeof SkuList>>(); // 商品属性列表 Ref
 
-const formData = ref<MallSpuApi.Spu>({
+const formData = ref<Partial<ProductSpuSaveReqVO>>({
   name: '',
   categoryId: undefined,
   keyword: '',
@@ -178,7 +181,7 @@ const [OtherForm, otherFormApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-/** tab 切换 */
+/** 切换页签 */
 function handleTabChange(key: number | string) {
   activeTabName.value = key as string;
 }
@@ -186,6 +189,10 @@ function handleTabChange(key: number | string) {
 /** 提交表单 */
 async function handleSubmit() {
   if (formLoading.value) {
+    return;
+  }
+  // 编辑时商品详情未加载成功，不提交
+  if (spuId.value && !formData.value.id) {
     return;
   }
   const forms = [
@@ -202,7 +209,7 @@ async function handleSubmit() {
       return;
     }
   }
-  const values: MallSpuApi.Spu = Object.assign(
+  const values: ProductSpuSaveReqVO = Object.assign(
     {},
     ...(await Promise.all(forms.map(([, api]) => api.getValues()))),
   );
@@ -213,6 +220,9 @@ async function handleSubmit() {
   }
   try {
     // 校验 sku
+    if (!skuListRef.value) {
+      throw new Error('库存价格表单未加载');
+    }
     skuListRef.value.validateSku();
   } catch {
     activeTabName.value = 'sku';
@@ -223,11 +233,11 @@ async function handleSubmit() {
   values.skus = formData.value.skus!.map((item) => ({
     ...item,
     name: values.name,
-    price: convertToInteger(item.price),
-    marketPrice: convertToInteger(item.marketPrice),
-    costPrice: convertToInteger(item.costPrice),
-    firstBrokeragePrice: convertToInteger(item.firstBrokeragePrice),
-    secondBrokeragePrice: convertToInteger(item.secondBrokeragePrice),
+    price: yuanToFen(item.price),
+    marketPrice: yuanToFen(item.marketPrice),
+    costPrice: yuanToFen(item.costPrice),
+    firstBrokeragePrice: yuanToFen(item.firstBrokeragePrice),
+    secondBrokeragePrice: yuanToFen(item.secondBrokeragePrice),
   }));
   // 处理轮播图列表：上传组件可能返回对象或字符串，统一处理成字符串数组
   const newSliderPicUrls: any[] = [];
@@ -250,7 +260,7 @@ async function handleSubmit() {
   }
 }
 
-/** 获得详情 */
+/** 加载商品详情 */
 async function getDetail() {
   if (isDetail.value) {
     isDetail.value = true;
@@ -262,17 +272,18 @@ async function getDetail() {
   }
   // 将 SKU 的属性，整理成 PropertyAndValues 数组
   propertyList.value = getPropertyList(formData.value);
+  const tab = currentRoute.value; // 发起加载的商品页，失败时只关闭它
   formLoading.value = true;
   try {
-    const res = await getSpu(spuId.value!);
+    const res = await getSpuDetail(spuId.value!);
     // 金额转换：分转元
     res.skus = res.skus?.map((item) => ({
       ...item,
-      price: Number(formatToFraction(item.price)),
-      marketPrice: Number(formatToFraction(item.marketPrice)),
-      costPrice: Number(formatToFraction(item.costPrice)),
-      firstBrokeragePrice: Number(formatToFraction(item.firstBrokeragePrice)),
-      secondBrokeragePrice: Number(formatToFraction(item.secondBrokeragePrice)),
+      price: fenToYuan(item.price),
+      marketPrice: fenToYuan(item.marketPrice),
+      costPrice: fenToYuan(item.costPrice),
+      firstBrokeragePrice: fenToYuan(item.firstBrokeragePrice),
+      secondBrokeragePrice: fenToYuan(item.secondBrokeragePrice),
     }));
     initializingForm.value = true;
     formData.value = res;
@@ -286,6 +297,9 @@ async function getDetail() {
     void otherFormApi.setValues(res);
     await nextTick();
     await nextTick();
+  } catch (error) {
+    await closeCurrentTab(tab);
+    throw error;
   } finally {
     initializingForm.value = false;
     formLoading.value = false;
@@ -299,12 +313,12 @@ function openPropertyAddForm() {
   productPropertyAddFormApi.open();
 }
 
-/** 调用 SkuList generateTableData 方法*/
+/** 按属性生成 SKU 表格数据 */
 function generateSkus(propertyList: PropertyAndValues[]) {
-  skuListRef.value.generateTableData(propertyList);
+  skuListRef.value?.generateTableData(propertyList);
 }
 
-/** 分销类型 */
+/** 切换分销类型 */
 function handleChangeSubCommissionType() {
   // 默认为零，类型切换后也要重置为零
   for (const item of formData.value.skus!) {
@@ -313,7 +327,7 @@ function handleChangeSubCommissionType() {
   }
 }
 
-/** 选择规格 */
+/** 切换商品规格 */
 function handleChangeSpec() {
   // 重置商品属性列表
   propertyList.value = [];
@@ -335,7 +349,6 @@ function handleChangeSpec() {
   ];
 }
 
-/** 监听 sku form schema 变化，更新表单 */
 watch(
   propertyList,
   () => {
@@ -348,9 +361,12 @@ watch(
 
 /** 初始化 */
 onMounted(async () => {
-  spuId.value = params.id as unknown as number;
-  if (!spuId.value) {
+  if (params.id === undefined) {
     return;
+  }
+  spuId.value = parseId(params.id);
+  if (!spuId.value) {
+    return closeCurrentTab();
   }
   await getDetail();
 });

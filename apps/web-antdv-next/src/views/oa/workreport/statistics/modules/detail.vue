@@ -1,10 +1,13 @@
 <script lang="ts" setup>
-import type { OaWorkReportApi } from '#/api/oa/workreport';
+import type {
+  OaWorkReportStatisticsReqVO,
+  OaWorkReportUserStatistics,
+} from '#/api/oa/workreport';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OA_WORK_REPORT_TYPE } from '@vben/constants';
 import { formatDate, formatDateTime } from '@vben/utils';
 
 import { Table, TabPane, Tabs } from 'antdv-next';
@@ -12,19 +15,15 @@ import dayjs from 'dayjs';
 
 import { useDescription } from '#/components/description';
 import { DictTag } from '#/components/dict-tag';
-import {
-  OA_WEEKDAY_NAMES,
-  OA_WORK_REPORT_TYPE,
-} from '#/views/oa/utils/constants';
-import { getWorkReportWeekStart } from '#/views/oa/utils/format';
+import { getWorkReportWeekStart, OA_WEEKDAY_NAMES } from '#/views/oa/utils';
 
 import WorkReportForm from '../../modules/form.vue';
 
 defineOptions({ name: 'OaWorkReportStatisticsDetail' });
 
-const currentUser = ref<OaWorkReportApi.UserStatistics>(); // 当前查看的员工
+const currentUser = ref<OaWorkReportUserStatistics>(); // 当前查看的员工
 const detailTab = ref('submitted'); // 汇报明细当前 Tab
-const queryParams = ref<OaWorkReportApi.StatisticsReq>({
+const queryParams = ref<OaWorkReportStatisticsReqVO>({
   type: OA_WORK_REPORT_TYPE.DAILY,
   startTime: '',
   endTime: '',
@@ -36,7 +35,6 @@ const getTitle = computed(
   () => `${currentUser.value?.userName || ''}的汇报明细`,
 );
 
-/** 未填明细，逾期从统计范围内的周期起始日期计算 */
 const missingRows = computed(() =>
   (currentUser.value?.missingPeriodKeys || []).map((periodKey) => {
     const periodStartTime =
@@ -63,16 +61,14 @@ const missingRows = computed(() =>
       ),
     };
   }),
-);
+); // 未填明细，逾期从统计范围内的周期起始日期计算
 
-/** 员工统计信息 */
 const detailData = computed(() => ({
   userName: currentUser.value?.userName,
   deptName: currentUser.value?.deptName,
-  period: `${formatDate(queryParams.value.startTime, 'YYYY-MM-DD')} ~ ${formatDate(queryParams.value.endTime, 'YYYY-MM-DD')}`,
-}));
+  period: `${formatDate(queryParams.value.startTime, 'YYYY-MM-DD')} 至 ${formatDate(queryParams.value.endTime, 'YYYY-MM-DD')}`,
+})); // 员工统计信息
 
-/** 已填汇报的表格列 */
 const submittedColumns: any[] = [
   {
     key: 'startTime',
@@ -90,9 +86,8 @@ const submittedColumns: any[] = [
     width: 170,
     customRender: ({ text }: any) => formatDateTime(text),
   },
-];
+]; // 已填汇报的表格列
 
-/** 未填明细的表格列 */
 const missingColumns = computed(() => {
   const columns: any[] = [{ key: 'index', title: '序号', width: 60 }];
   if (queryParams.value.type !== OA_WORK_REPORT_TYPE.DAILY) {
@@ -128,7 +123,7 @@ const missingColumns = computed(() => {
     width: 110,
   });
   return columns;
-});
+}); // 未填明细的表格列
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -153,9 +148,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 回填员工及统计条件
     const data = modalApi.getData() as {
-      queryParams: OaWorkReportApi.StatisticsReq;
+      queryParams: OaWorkReportStatisticsReqVO;
       tab: string;
-      user: OaWorkReportApi.UserStatistics;
+      user: OaWorkReportUserStatistics;
     };
     currentUser.value = data.user;
     detailTab.value = data.tab;

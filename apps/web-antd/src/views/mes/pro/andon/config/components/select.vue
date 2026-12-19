@@ -1,5 +1,6 @@
+<!-- MES 安灯配置选择器：纯下拉，前端按 reason 过滤 -->
 <script lang="ts" setup>
-import type { MesProAndonConfigApi } from '#/api/mes/pro/andon/config';
+import type { MesProAndonConfigRespVO } from '#/api/mes/pro/andon/config';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -9,9 +10,8 @@ import { parseId } from '@vben/utils';
 import { Select } from 'ant-design-vue';
 
 import { getAndonConfigList } from '#/api/mes/pro/andon/config';
-import DictTag from '#/components/dict-tag/dict-tag.vue';
+import { DictTag } from '#/components/dict-tag';
 
-/** MES 安灯配置选择器：纯下拉，前端按 reason 过滤 */
 defineOptions({ name: 'AndonConfigSelect', inheritAttrs: false });
 
 const props = withDefaults(
@@ -30,11 +30,11 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesProAndonConfigApi.AndonConfig | undefined];
+  change: [item: MesProAndonConfigRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-const allList = ref<MesProAndonConfigApi.AndonConfig[]>([]);
+const allList = ref<MesProAndonConfigRespVO[]>([]);
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -46,7 +46,7 @@ const selectValue = computed({
 /** 前端过滤：按 reason 模糊匹配 */
 function handleFilter(input: string, option: any) {
   const keyword = input.toLowerCase();
-  const item = option?.item as MesProAndonConfigApi.AndonConfig | undefined;
+  const item = option?.item as MesProAndonConfigRespVO | undefined;
   return Boolean(item?.reason?.toLowerCase().includes(keyword));
 }
 
@@ -57,6 +57,7 @@ function handleChange(value: any) {
   emit('change', item);
 }
 
+/** 初始化 */
 onMounted(async () => {
   allList.value = (await getAndonConfigList()) || [];
 });

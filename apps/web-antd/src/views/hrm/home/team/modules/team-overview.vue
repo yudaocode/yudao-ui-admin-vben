@@ -1,25 +1,23 @@
 <script lang="ts" setup>
-import type { HrmHomeApi } from '#/api/hrm/home';
-import type { HrmEmployeeSurveyTypeValue } from '#/views/hrm/utils/constants';
+import type { HrmEmployeeSurveyTypeValue } from '@vben/constants';
+
+import type { HrmTeamHomeStatisticsTeamOverview } from '#/api/hrm/home';
 
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
+import { HrmEmployeeStatusTab, HrmEmployeeSurveyType } from '@vben/constants';
+import { formatDateWithPattern } from '@vben/utils';
 
 import { Card } from 'ant-design-vue';
 import dayjs from 'dayjs';
-
-import {
-  HrmEmployeeStatusTab,
-  HrmEmployeeSurveyType,
-} from '#/views/hrm/utils/constants';
 
 defineOptions({ name: 'HrmTeamHomeOverview' });
 
 const props = defineProps<{
   leaderEmployeeId?: number;
-  overview?: HrmHomeApi.TeamHomeOverview;
+  overview?: HrmTeamHomeStatisticsTeamOverview;
 }>();
 
 const router = useRouter();
@@ -27,9 +25,10 @@ const { hasAccessByCodes } = useAccess();
 const canOpenEmployeeList = computed(
   () => !!props.leaderEmployeeId && hasAccessByCodes(['hrm:employee:query']),
 );
-const currentMonthRange = `${dayjs().startOf('month').format('YYYY.MM.DD')}-${dayjs()
-  .endOf('month')
-  .format('YYYY.MM.DD')}`;
+const currentMonthRange = `${formatDateWithPattern(dayjs().startOf('month'), 'YYYY.MM.DD')} 至 ${formatDateWithPattern(
+  dayjs().endOf('month'),
+  'YYYY.MM.DD',
+)}`;
 
 const overviewItems = computed(() => [
   {

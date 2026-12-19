@@ -1,14 +1,16 @@
-import type { HrmPerformanceAssessmentTemplateApi } from '#/api/hrm/performance/config/assessment-template';
+import type {
+  HrmPerformanceAssessmentTemplateConfig,
+  HrmPerformanceAssessmentTemplateDimension,
+} from '#/api/hrm/performance/config/assessment-template';
 
 import {
   HrmPerformanceQuotaScoreType,
   HrmPerformanceScoreCalculation,
   HrmPerformanceUpperLimitType,
-} from '#/views/hrm/utils/constants';
+} from '@vben/constants';
 
-type AssessmentConfigVO = HrmPerformanceAssessmentTemplateApi.AssessmentConfig;
-type AssessmentDimensionVO =
-  HrmPerformanceAssessmentTemplateApi.AssessmentDimension;
+type AssessmentConfigVO = HrmPerformanceAssessmentTemplateConfig;
+type AssessmentDimensionVO = HrmPerformanceAssessmentTemplateDimension;
 
 /** 创建默认考核配置 */
 export function createDefaultAssessmentConfig(): AssessmentConfigVO {
@@ -163,12 +165,14 @@ function isPlainNumber(value?: string) {
   return /^\d+(?:\.\d+)?$/.test(value?.trim() || '');
 }
 
+/** 判断权重是否在 0 到 100 之间 */
 function isValidWeight(weight?: number) {
   return (
     weight !== undefined && weight !== null && weight >= 0 && weight <= 100
   );
 }
 
+/** 判断数值是否最多两位小数 */
 function hasAtMostTwoDecimals(value: number) {
   return isSameNumber(value * 100, Math.round(value * 100));
 }

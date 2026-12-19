@@ -19,33 +19,29 @@ const props = defineProps<{
   flowNode: SimpleFlowNode;
 }>();
 
-/** 定义事件，更新父组件 */
 const emits = defineEmits<{
   'update:flowNode': [node: SimpleFlowNode | undefined];
 }>();
 
-// 是否只读
-const readonly = inject<boolean>('readonly');
+const readonly = inject<boolean>('readonly'); // 是否只读
 
-/** 监控节点的变化 */
-const currentNode = useWatchNode(props);
+const currentNode = useWatchNode(props); // 监控节点的变化
 
 /** 节点名称编辑 */
-// @ts-expect-error: composable typing does not preserve this node schema exactly
+// @ts-expect-error inputRef 只由模板 ref="inputRef" 绑定，供 useNodeName2 显示输入框后聚焦；vue-tsc 不把字符串 ref 计为读取
 const { showInput, changeNodeName, clickTitle, inputRef } = useNodeName2(
   currentNode,
   BpmNodeTypeEnum.CHILD_PROCESS_NODE,
 );
 
-// 节点配置 Ref
-const nodeConfigRef = ref();
+const nodeConfigRef = ref<InstanceType<typeof ChildProcessNodeConfig>>();
 
 /** 打开节点配置 */
 function openNodeConfig() {
   if (readonly) {
     return;
   }
-  nodeConfigRef.value.showChildProcessNodeConfig(currentNode.value);
+  nodeConfigRef.value?.showChildProcessNodeConfig(currentNode.value);
 }
 
 /** 删除节点。更新当前节点为孩子节点 */

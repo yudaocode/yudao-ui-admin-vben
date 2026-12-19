@@ -1,12 +1,13 @@
 <script lang="ts" setup>
-import type { HrmSalaryOptionApi } from '#/api/hrm/salary/config/option';
+import type { HrmSalaryOptionRespVO } from '#/api/hrm/salary/config/option';
 
 import { computed, ref } from 'vue';
+
+import { HrmSalaryOptionCategoryCode } from '@vben/constants';
 
 import { Select } from 'ant-design-vue';
 
 import { getSalaryOptionSimpleList } from '#/api/hrm/salary/config/option';
-import { HrmSalaryOptionCategoryCode } from '#/views/hrm/utils/constants';
 
 defineOptions({ name: 'HrmSalaryOptionSelect' });
 
@@ -31,7 +32,7 @@ const emit = defineEmits<{
 }>();
 
 const loading = ref(false);
-const optionList = ref<HrmSalaryOptionApi.SalaryOption[]>([]);
+const optionList = ref<HrmSalaryOptionRespVO[]>([]);
 const selectableOptionList = computed(() =>
   optionList.value.filter(
     (option) => option.parentCode !== HrmSalaryOptionCategoryCode.ROOT,
@@ -45,6 +46,7 @@ const selectedCodes = computed({
   },
 });
 
+/** 加载薪资项选项 */
 async function init() {
   if (optionList.value.length === 0) {
     loading.value = true;

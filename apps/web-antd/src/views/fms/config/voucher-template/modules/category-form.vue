@@ -1,5 +1,9 @@
+<!-- 凭证模板分类新增和编辑表单 -->
 <script lang="ts" setup>
-import type { FmsVoucherTemplateCategoryApi } from '#/api/fms/config/voucher-template-category';
+import type {
+  FmsVoucherTemplateCategoryRespVO,
+  FmsVoucherTemplateCategorySaveReqVO,
+} from '#/api/fms/config/voucher-template-category';
 
 import { computed, ref } from 'vue';
 
@@ -18,16 +22,15 @@ import { useCategoryFormSchema } from '../data';
 /** 弹窗数据 */
 interface CategoryFormData {
   accountSetId: number; // 账套编号
-  row?: FmsVoucherTemplateCategoryApi.VoucherTemplateCategory; // 编辑的分类
+  row?: FmsVoucherTemplateCategoryRespVO; // 编辑的分类
 }
 
-const emit = defineEmits(['success']);
-const formData = ref<CategoryFormData>();
-const getTitle = computed(() =>
-  formData.value?.row?.id
-    ? $t('ui.actionTitle.edit', ['凭证模板分类'])
-    : $t('ui.actionTitle.create', ['凭证模板分类']),
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(
+  () => `${formData.value?.row?.id ? '编辑' : '新增'}凭证模板分类`,
 );
+const formData = ref<CategoryFormData>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -48,13 +51,13 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: FmsVoucherTemplateCategoryApi.VoucherTemplateCategory = {
-      id: values.id,
-      accountSetId: formData.value!.accountSetId,
-      name: values.name,
-    };
     try {
+      const values = await formApi.getValues();
+      const data: FmsVoucherTemplateCategorySaveReqVO = {
+        id: values.id,
+        accountSetId: formData.value!.accountSetId,
+        name: values.name,
+      };
       await (formData.value?.row?.id
         ? updateVoucherTemplateCategory(data)
         : createVoucherTemplateCategory(data));
@@ -80,7 +83,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[520px]">
+  <Modal :title="title" class="w-[520px]">
     <Form class="mx-4" />
   </Modal>
 </template>

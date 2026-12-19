@@ -1,26 +1,27 @@
-<script setup lang="ts">
-import type { CrmReceivableApi } from '#/api/crm/receivable';
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
+<!-- 回款详情页 -->
+<script lang="ts" setup>
+import type { CrmOperateLogRespVO } from '#/api/crm/operate-log';
+import type { CrmReceivableRespVO } from '#/api/crm/receivable';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
+import { BizTypeEnum, CrmAuditStatusEnum } from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { parseId } from '@vben/utils';
 
 import { Card, TabPane, Tabs } from 'antdv-next';
 
-import { getOperateLogPage } from '#/api/crm/operateLog';
-import { BizTypeEnum } from '#/api/crm/permission';
+import { getOperateLogPage } from '#/api/crm/operate-log';
 import { getReceivable } from '#/api/crm/receivable';
 import { useDescription } from '#/components/description';
 import { OperateLog } from '#/components/operate-log';
 import { ACTION_ICON, TableAction } from '#/components/table-action';
 import { $t } from '#/locales';
-import { PermissionList } from '#/views/crm/permission';
+import { PermissionList } from '#/views/crm/permission/components';
 
-import ReceivableForm from '../modules/form.vue';
+import { ReceivableForm } from '../components';
 import { useDetailSchema } from './data';
 import Info from './modules/info.vue';
 
@@ -30,13 +31,11 @@ const route = useRoute();
 const router = useRouter();
 const tabs = useTabs();
 
-const loading = ref(false); // 加载中
-const receivableId = ref(0); // 回款编号
-const receivable = ref<CrmReceivableApi.Receivable>(
-  {} as CrmReceivableApi.Receivable,
-); // 回款详情
-const logList = ref<SystemOperateLogApi.OperateLog[]>([]); // 操作日志
-const permissionListRef = ref<InstanceType<typeof PermissionList>>(); // 团队成员列表 Ref
+const loading = ref(false);
+const receivableId = ref(0);
+const detailData = ref<CrmReceivableRespVO>({} as CrmReceivableRespVO);
+const logList = ref<CrmOperateLogRespVO[]>([]);
+const permissionListRef = ref<InstanceType<typeof PermissionList>>();
 
 const [Descriptions] = useDescription({
   bordered: false,
@@ -50,11 +49,11 @@ const [FormModal, formModalApi] = useVbenModal({
 });
 
 /** 加载回款详情 */
-async function loadReceivableDetail() {
+async function getReceivableDetail() {
   loading.value = true;
   try {
-    receivable.value = await getReceivable(receivableId.value);
-    // 操作日志
+    detailData.value = await getReceivable(receivableId.value);
+    // 加载操作日志
     const res = await getOperateLogPage({
       bizType: BizTypeEnum.CRM_RECEIVABLE,
       bizId: receivableId.value,
@@ -71,21 +70,25 @@ function handleBack() {
   router.push({ name: 'CrmReceivable' });
 }
 
-/** 编辑收款 */
+/** 编辑回款 */
 function handleEdit() {
   formModalApi.setData({ receivable: { id: receivableId.value } }).open();
 }
 
-/** 加载数据 */
+/** 初始化 */
 onMounted(() => {
-  receivableId.value = parseId(props.id || route.params.id) as number;
-  loadReceivableDetail();
+  const id = parseId(props.id || route.params.id);
+  if (!id) {
+    return;
+  }
+  receivableId.value = id;
+  getReceivableDetail();
 });
 </script>
 
 <template>
-  <Page auto-content-height :title="receivable?.no" :loading="loading">
-    <FormModal @success="loadReceivableDetail" />
+  <Page auto-content-height :title="detailData?.no" :loading="loading">
+    <FormModal @success="getReceivableDetail" />
     <template #extra>
       <TableAction
         :actions="[
@@ -100,24 +103,26 @@ onMounted(() => {
             type: 'primary',
             icon: ACTION_ICON.EDIT,
             auth: ['crm:receivable:update'],
-            ifShow: permissionListRef?.validateWrite,
+            ifShow:
+              detailData.auditStatus === CrmAuditStatusEnum.DRAFT &&
+              !!permissionListRef?.validateWrite,
             onClick: handleEdit,
           },
         ]"
       />
     </template>
     <Card class="min-h-[10%]">
-      <Descriptions :data="receivable" />
+      <Descriptions :data="detailData" />
     </Card>
     <Card class="mt-4 min-h-[60%]">
       <Tabs>
         <TabPane tab="详细资料" key="1" :force-render="true">
-          <Info :receivable="receivable" />
+          <Info :receivable="detailData" />
         </TabPane>
         <TabPane tab="操作日志" key="2" :force-render="true">
-          <OperateLog :log-list="logList" />
+          <OperateLog :loading="loading" :log-list="logList" />
         </TabPane>
-        <TabPane tab="团队成员" key="3" :force-render="true">
+        <TabPane tab="团队成员" key="3" :force-render.camel="true">
           <PermissionList
             ref="permissionListRef"
             :biz-id="receivableId"

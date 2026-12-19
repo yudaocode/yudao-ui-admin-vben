@@ -1,20 +1,19 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemSmsChannelApi } from '#/api/system/sms/channel';
+import type { SmsChannelSimpleRespVO } from '#/api/system/sms/channel';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { getSimpleSmsChannelList } from '#/api/system/sms/channel';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
 
-/** 关联数据 */
-let channelList: SystemSmsChannelApi.SmsChannel[] = [];
+let channelList: SmsChannelSimpleRespVO[] = []; // 关联数据
 
 /** 刷新列表关联数据 */
 export async function refreshGridRelatedData() {
@@ -59,7 +58,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '发送状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_SMS_SEND_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_SMS_SEND_STATUS),
         allowClear: true,
         placeholder: '请选择发送状态',
       },
@@ -78,7 +77,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '接收状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_SMS_RECEIVE_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_SMS_RECEIVE_STATUS),
         allowClear: true,
         placeholder: '请选择接收状态',
       },
@@ -167,7 +166,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
         channelList.find((channel) => channel.id === cellValue)?.signature ??
         channelList.find((channel) => channel.code === row.channelCode)
           ?.signature ??
-        '-',
+        '',
     },
     {
       field: 'templateId',
@@ -229,12 +228,11 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'templateType',
       label: '模板类型',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.SYSTEM_SMS_TEMPLATE_TYPE,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'templateContent',
@@ -243,12 +241,11 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'sendStatus',
       label: '发送状态',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.SYSTEM_SMS_SEND_STATUS,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'sendTime',
@@ -266,12 +263,11 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'receiveStatus',
       label: '接收状态',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.SYSTEM_SMS_RECEIVE_STATUS,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'receiveTime',

@@ -1,6 +1,6 @@
+<!-- IM 聊天主页 -->
 <script lang="ts">
-// 模块级单例协调前后两个 IM 页面实例
-let activeImShellOwner: null | object = null;
+let activeImShellOwner: null | object = null; // 模块级单例协调前后两个 IM 页面实例
 </script>
 
 <script lang="ts" setup>
@@ -9,28 +9,33 @@ import type { Conversation } from './types';
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
+import { ImConversationType } from '@vben/constants';
 import { preferences } from '@vben/preferences';
 
-import { ImConversationType } from '../utils/constants';
-import { closeDb, initDb, StorageKeys } from '../utils/db';
-import { clearMessageSyncState } from '../utils/messageSync';
-import { clearResourceRequests } from '../utils/resourceRequest';
-import { ContextMenu, ToolBar } from './components';
+import {
+  clearMessageSyncState,
+  clearResourceRequests,
+  closeDb,
+  initDb,
+  StorageKeys,
+} from '../utils';
 import { GroupInfoCard } from './components/group';
 import { RtcCallContainer } from './components/rtc';
 import { UserInfoCard } from './components/user';
-import { useMessagePuller } from './composables/useMessagePuller';
-import { useMessageSender } from './composables/useMessageSender';
-import { useVoicePlayer } from './composables/useVoicePlayer';
-import { useChannelStore } from './store/channelStore';
-import { useConversationStore } from './store/conversationStore';
-import { useFaceStore } from './store/faceStore';
-import { useFriendStore } from './store/friendStore';
-import { useGroupRequestStore } from './store/groupRequestStore';
-import { useGroupStore } from './store/groupStore';
-import { useMessageStore } from './store/messageStore';
-import { useRtcStore } from './store/rtcStore';
-import { useImWebSocketStore } from './store/websocketStore';
+import { useMessagePuller } from './composables/use-message-puller';
+import { useMessageSender } from './composables/use-message-sender';
+import { useVoicePlayer } from './composables/use-voice-player';
+import ContextMenu from './modules/context-menu.vue';
+import ToolBar from './modules/tool-bar.vue';
+import { useChannelStore } from './store/channel-store';
+import { useConversationStore } from './store/conversation-store';
+import { useFaceStore } from './store/face-store';
+import { useFriendStore } from './store/friend-store';
+import { useGroupRequestStore } from './store/group-request-store';
+import { useGroupStore } from './store/group-store';
+import { useMessageStore } from './store/message-store';
+import { useRtcStore } from './store/rtc-store';
+import { useImWebSocketStore } from './store/websocket-store';
 
 defineOptions({ name: 'ImIndex' });
 
@@ -56,6 +61,78 @@ let disposed = false; // 当前 IM 主壳是否已经卸载
 function isInitializationActive() {
   return !disposed;
 }
+
+/**
+ * 选首屏自动激活的会话；置顶分组折叠时跳过被折叠隐藏的置顶项，避免激活后被自动顶上来
+ *
+ * 折叠态判定只看用户开关；非置顶 / 有未读的置顶项始终可见，全是可折叠置顶时回退到 sorted[0] 兜底
+ */
+function pickFirstVisibleConversation(
+  sorted: Conversation[],
+): Conversation | undefined {
+  if (sorted.length === 0) {
+    return undefined;
+  }
+  const pinnedExpanded =
+    localStorage.getItem(
+      StorageKeys.localStorage.conversationPinnedExpanded,
+    ) === 'true';
+  if (pinnedExpanded) {
+    return sorted[0];
+  }
+  return (
+    sorted.find((c) => !c.top || (!c.silent && (c.unreadCount || 0) > 0)) ??
+    sorted[0]
+  );
+}
+
+/** 标签关闭前 flush 草稿队列；debounce 默认 trail-edge 触发，最后一次输入可能还压在队列里 */
+function onBeforeUnload() {
+  void conversationStore.flushConversationDraftSave();
+}
+window.addEventListener('beforeunload', onBeforeUnload);
+
+/**
+ * 当前会话切换：本地清零未读 + 上报后端已读 + 私聊补"对方已读到哪条"
+ *
+ * type+targetId 一起监听：私聊与群聊 id 同号时切换也能触发；其它会话已读状态由 WebSocket
+ * READ / RECEIPT 事件被动同步。私聊补一次拉对方已读位置，弥补离线 / 多端漏掉的 RECEIPT 推送
+ */
+watch(
+  () => [
+    conversationStore.activeConversation?.type,
+    conversationStore.activeConversation?.targetId,
+  ],
+  async ([type, targetId]) => {
+    if (!targetId) {
+      return;
+    }
+    // 本地清零未读 + 上报后端已读，让其它端 / 对方 UI 同步
+    await readActive();
+    // 私聊补一次"对方已读到哪条"，弥补离线 / 多端漏掉的 RECEIPT 推送
+    if (type === ImConversationType.PRIVATE) {
+      void syncPrivateReadStatus(targetId);
+    }
+  },
+);
+
+/**
+ * 浏览器标签 title 拼上未读数前缀；例：(63条未读)芋道源码
+ *
+ * 路由切换时 router.afterEach 会调 useTitle 重置 title；用 nextTick 排在它之后再覆盖
+ * 一并监听 route.fullPath，IM 子路由切换（消息 / 通讯录）也能重新加上前缀
+ */
+watch(
+  [() => conversationStore.getTotalUnreadCount, () => route.fullPath],
+  ([count]) => {
+    nextTick(() => {
+      const base = preferences.app.name;
+      document.title =
+        count > 0 ? `(${count > 99 ? '99+' : count}条未读)${base}` : base;
+    });
+  },
+  { immediate: true },
+);
 
 /** 初始化：先吃本地缓存让首屏立即渲染，再远端刷新最新数据，最后建实时通信拉离线消息 */
 onMounted(async () => {
@@ -169,36 +246,6 @@ onMounted(async () => {
   }
 });
 
-/**
- * 选首屏自动激活的会话；置顶分组折叠时跳过被折叠隐藏的置顶项，避免激活后被自动顶上来
- *
- * 折叠态判定只看用户开关；非置顶 / 有未读的置顶项始终可见，全是可折叠置顶时回退到 sorted[0] 兜底
- */
-function pickFirstVisibleConversation(
-  sorted: Conversation[],
-): Conversation | undefined {
-  if (sorted.length === 0) {
-    return undefined;
-  }
-  const pinnedExpanded =
-    localStorage.getItem(
-      StorageKeys.localStorage.conversationPinnedExpanded,
-    ) === 'true';
-  if (pinnedExpanded) {
-    return sorted[0];
-  }
-  return (
-    sorted.find((c) => !c.top || (!c.silent && (c.unreadCount || 0) > 0)) ??
-    sorted[0]
-  );
-}
-
-/** 标签关闭前 flush 草稿队列；debounce 默认 trail-edge 触发，最后一次输入可能还压在队列里 */
-function onBeforeUnload() {
-  void conversationStore.flushConversationDraftSave();
-}
-window.addEventListener('beforeunload', onBeforeUnload);
-
 /** 离开 IM 主壳：取消拉取、断开实时资源、保存草稿并关闭本地库 */
 onUnmounted(async () => {
   disposed = true;
@@ -236,55 +283,13 @@ onUnmounted(async () => {
   groupRequestStore.clear();
   faceStore.clear();
 });
-
-/**
- * 当前会话切换：本地清零未读 + 上报后端已读 + 私聊补"对方已读到哪条"
- *
- * type+targetId 一起监听：私聊与群聊 id 同号时切换也能触发；其它会话已读状态由 WebSocket
- * READ / RECEIPT 事件被动同步。私聊补一次拉对方已读位置，弥补离线 / 多端漏掉的 RECEIPT 推送
- */
-watch(
-  () => [
-    conversationStore.activeConversation?.type,
-    conversationStore.activeConversation?.targetId,
-  ],
-  async ([type, targetId]) => {
-    if (!targetId) {
-      return;
-    }
-    // 本地清零未读 + 上报后端已读，让其它端 / 对方 UI 同步
-    await readActive();
-    // 私聊补一次"对方已读到哪条"，弥补离线 / 多端漏掉的 RECEIPT 推送
-    if (type === ImConversationType.PRIVATE) {
-      void syncPrivateReadStatus(targetId);
-    }
-  },
-);
-
-/**
- * 浏览器标签 title 拼上未读数前缀；例：(63条未读)芋道源码
- *
- * 路由切换时 router.afterEach 会调 useTitle 重置 title；用 nextTick 排在它之后再覆盖
- * 一并监听 route.fullPath，IM 子路由切换（消息 / 通讯录）也能重新加上前缀
- */
-watch(
-  [() => conversationStore.getTotalUnreadCount, () => route.fullPath],
-  ([count]) => {
-    nextTick(() => {
-      const base = preferences.app.name;
-      document.title =
-        count > 0 ? `(${count > 99 ? '99+' : count}条未读)${base}` : base;
-    });
-  },
-  { immediate: true },
-);
 </script>
 
 <template>
   <!--
     IM 外层容器：聊天模块的全屏沉浸式壳
-    - 左侧 ToolBar：头像 + 三 Tab（消息/好友/群聊）+ 底部设置
-    - 右侧 <router-view>：按路由渲染 MessagePage / FriendPage / GroupPage
+    - 左侧 ToolBar：头像 + 两个 Tab（消息/通讯录）+ 底部设置
+    - 右侧 <router-view>：按路由渲染消息页 / 通讯录页
     - 挂载全局弹层：UserInfoCard / GroupInfoCard / ContextMenu
   -->
   <div
@@ -335,7 +340,7 @@ watch(
 
   /*
    * fill 系列：浅色下用 Element Plus 风格的「冷调浅灰实色」而非半透明深色，
-   * 否则面板（会话列表 / 消息面板等）叠在灰底上会显脏发暗，和 Vue3+EP 的干净白差距明显。
+   * 否则面板（会话列表 / 消息面板等）叠在灰底上会显脏发暗。
    * 取值依组件实际用法：secondary 多用于面板底（取最浅，对齐 EP --el-bg-color-page #f5f7fa），
    * tertiary 多用于 hover / 图标块（比面板略深，保证 hover 可见）。深色在 .dark 里另行覆盖。
    */

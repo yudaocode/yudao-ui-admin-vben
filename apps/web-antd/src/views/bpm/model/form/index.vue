@@ -1,9 +1,10 @@
+<!-- 流程模型新增和编辑页 -->
 <script setup lang="ts">
-import type { BpmCategoryApi } from '#/api/bpm/category';
-import type { BpmProcessDefinitionApi } from '#/api/bpm/definition';
-import type { BpmFormApi } from '#/api/bpm/form';
-import type { SystemDeptApi } from '#/api/system/dept';
-import type { SystemUserApi } from '#/api/system/user';
+import type { BpmCategoryRespVO } from '#/api/bpm/category';
+import type { BpmProcessDefinitionRespVO } from '#/api/bpm/definition';
+import type { BpmFormRespVO } from '#/api/bpm/form';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -20,9 +21,9 @@ import { useUserStore } from '@vben/stores';
 
 import { Button, Card, message } from 'ant-design-vue';
 
-import { getCategorySimpleList } from '#/api/bpm/category';
+import { getSimpleCategoryList } from '#/api/bpm/category';
 import { getProcessDefinition } from '#/api/bpm/definition';
-import { getFormSimpleList } from '#/api/bpm/form';
+import { getSimpleFormList } from '#/api/bpm/form';
 import {
   createModel,
   deployModel,
@@ -40,7 +41,7 @@ import ProcessDesign from './modules/process-design.vue';
 defineOptions({ name: 'BpmModelCreate' });
 
 type BpmProcessDefinitionType = Omit<
-  BpmProcessDefinitionApi.ProcessDefinition,
+  BpmProcessDefinitionRespVO,
   'modelId' | 'modelType'
 > & {
   id?: string;
@@ -52,13 +53,15 @@ const route = useRoute();
 const userStore = useUserStore();
 const tabs = useTabs();
 
-const basicInfoRef = ref<InstanceType<typeof BasicInfo>>(); // 基础信息组件引用
-const formDesignRef = ref<InstanceType<typeof FormDesign>>(); // 表单设计组件引用
-const processDesignRef = ref<InstanceType<typeof ProcessDesign>>(); // 流程设计组件引用
-const extraSettingRef = ref<InstanceType<typeof ExtraSetting>>(); // 更多设置组件引用
+const basicInfoRef = ref<InstanceType<typeof BasicInfo>>();
+const formDesignRef = ref<InstanceType<typeof FormDesign>>();
+const processDesignRef = ref<InstanceType<typeof ProcessDesign>>();
+const extraSettingRef = ref<InstanceType<typeof ExtraSetting>>();
+const saveLoading = ref<boolean>(false);
+const deployLoading = ref<boolean>(false);
 
 const actionType = route.params.type as string; // 操作类型：create、copy、update
-const currentStep = ref(-1); // 步骤控制。-1 用于，一开始全部不展示等当前页面数据初始化完成
+const currentStep = ref(-1); // 当前步骤，-1 表示数据初始化完成前不展示任何步骤
 const steps = [
   { title: '基本信息', validator: validateBasic },
   { title: '表单设计', validator: validateForm },
@@ -101,18 +104,18 @@ const formData: any = ref({
     summary: [],
   },
   allowWithdrawTask: false,
-}); // 表单数据
-const processData = ref<any>(); // 流程数据
+});
+const processData = ref<any>();
 
-const formList = ref<BpmFormApi.Form[]>([]);
-const categoryList = ref<BpmCategoryApi.Category[]>([]);
-const userList = ref<SystemUserApi.User[]>([]);
-const deptList = ref<SystemDeptApi.Dept[]>([]);
+const formList = ref<BpmFormRespVO[]>([]);
+const categoryList = ref<BpmCategoryRespVO[]>([]);
+const userList = ref<UserSimpleRespVO[]>([]);
+const deptList = ref<DeptSimpleRespVO[]>([]);
 
 provide('processData', processData);
 provide('modelData', formData);
 
-/** 步骤校验函数 */
+/** 基本信息校验 */
 async function validateBasic() {
   await basicInfoRef.value?.validate();
 }
@@ -122,9 +125,15 @@ async function validateForm() {
   await formDesignRef.value?.validate();
 }
 
-/** 流程设计校验 */
+/** 流程设计校验，设计器只在第三步挂载，未挂载时检查已有的流程数据 */
 async function validateProcess() {
-  await processDesignRef.value?.validate();
+  if (processDesignRef.value) {
+    await processDesignRef.value.validate();
+    return;
+  }
+  if (!processData.value) {
+    throw new Error('请设计流程');
+  }
 }
 
 /** 更多设置校验 */
@@ -191,12 +200,12 @@ async function initData() {
     formData.value.managerUserIds.push(userStore.userInfo?.id);
   }
 
-  // 获取表单列表
-  formList.value = await getFormSimpleList();
-  categoryList.value = await getCategorySimpleList();
-  // 获取用户列表
+  // 加载表单列表、流程分类列表
+  formList.value = await getSimpleFormList();
+  categoryList.value = await getSimpleCategoryList();
+  // 加载用户列表
   userList.value = await getSimpleUserList();
-  // 获取部门列表
+  // 加载部门列表
   deptList.value = await getSimpleDeptList();
 
   // 最终，设置 currentStep 切换到第一步
@@ -205,7 +214,6 @@ async function initData() {
   extraSettingRef.value?.initData();
 }
 
-/** 根据类型切换流程数据 */
 watch(
   async () => formData.value.type,
   () => {
@@ -260,8 +268,7 @@ async function validateAllSteps() {
   return true;
 }
 
-const saveLoading = ref<boolean>(false);
-/** 保存操作 */
+/** 保存流程模型 */
 async function handleSave() {
   try {
     saveLoading.value = true;
@@ -316,9 +323,8 @@ async function handleSave() {
     saveLoading.value = false;
   }
 }
-// 发布加载中状态
-const deployLoading = ref<boolean>(false);
-/** 发布操作 */
+
+/** 发布流程模型 */
 async function handleDeploy() {
   try {
     // 1.1 修改场景下直接发布，新增场景下需要先确认
@@ -349,7 +355,6 @@ async function handleDeploy() {
     await router.push({ name: 'BpmModel' });
   } catch (error: any) {
     console.error('发布失败:', error);
-    message.warning(error.message || '发布失败');
   } finally {
     deployLoading.value = false;
   }
@@ -358,14 +363,9 @@ async function handleDeploy() {
 /** 步骤切换处理 */
 async function handleStepClick(index: number) {
   try {
-    if (index !== 0) {
-      await validateBasic();
-    }
-    if (index !== 1) {
-      await validateForm();
-    }
-    if (index !== 2) {
-      await validateProcess();
+    // 校验当前步骤和常驻挂载的更多设置，其余步骤在保存时统一校验
+    if (index !== currentStep.value && currentStep.value !== 3) {
+      await steps[currentStep.value]?.validator();
     }
     if (index !== 3) {
       await validateExtra();
@@ -387,13 +387,11 @@ function handleBack() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await initData();
-});
+onMounted(initData);
 
-/** 添加组件卸载前的清理 */
+/** 卸载 */
 onBeforeUnmount(() => {
-  // 清理所有的引用
+  // 清理组件引用
   basicInfoRef.value = undefined;
   formDesignRef.value = undefined;
   processDesignRef.value = undefined;
@@ -459,11 +457,17 @@ onBeforeUnmount(() => {
             v-if="actionType === 'update'"
             type="primary"
             :loading="deployLoading"
+            :disabled="currentStep < 0"
             @click="handleDeploy"
           >
             发 布
           </Button>
-          <Button type="primary" @click="handleSave" :loading="saveLoading">
+          <Button
+            type="primary"
+            @click="handleSave"
+            :loading="saveLoading"
+            :disabled="currentStep < 0"
+          >
             <span v-if="actionType === 'definition'">恢 复</span>
             <span v-else>保 存</span>
           </Button>
@@ -472,24 +476,27 @@ onBeforeUnmount(() => {
       <!-- 主体内容 -->
       <Card :body-style="{ padding: '10px' }" class="mb-4">
         <div class="mt-12">
-          <!-- 第一步：基本信息 -->
-          <div v-if="currentStep === 0" class="mx-auto w-4/6">
-            <BasicInfo
-              v-model="formData"
-              :category-list="categoryList"
-              :user-list="userList"
-              :dept-list="deptList"
-              ref="basicInfoRef"
-            />
-          </div>
-          <!-- 第二步：表单设计  -->
-          <div v-if="currentStep === 1" class="mx-auto w-4/6">
-            <FormDesign
-              v-model="formData"
-              :form-list="formList"
-              ref="formDesignRef"
-            />
-          </div>
+          <!-- 第一、二步在数据初始化后常驻挂载，保存时没打开过的步骤也能校验 -->
+          <template v-if="currentStep >= 0">
+            <!-- 第一步：基本信息 -->
+            <div v-show="currentStep === 0" class="mx-auto w-4/6">
+              <BasicInfo
+                v-model="formData"
+                :category-list="categoryList"
+                :user-list="userList"
+                :dept-list="deptList"
+                ref="basicInfoRef"
+              />
+            </div>
+            <!-- 第二步：表单设计  -->
+            <div v-show="currentStep === 1" class="mx-auto w-4/6">
+              <FormDesign
+                v-model="formData"
+                :form-list="formList"
+                ref="formDesignRef"
+              />
+            </div>
+          </template>
 
           <!-- 第三步：流程设计 -->
           <ProcessDesign

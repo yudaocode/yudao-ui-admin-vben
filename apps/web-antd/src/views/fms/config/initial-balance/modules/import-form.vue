@@ -5,7 +5,7 @@ import type { FileType } from 'ant-design-vue/es/upload/interface';
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message, Result, Upload } from 'ant-design-vue';
 
@@ -16,14 +16,14 @@ import {
 
 defineOptions({ name: 'FmsInitialBalanceImportForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
-const formLoading = ref(false); // 导入的加载中
-const templateLoading = ref(false); // 模板下载的加载中
-const accountSetId = ref(0); // 账套编号
-const file = ref<File>(); // 待导入的文件
-const fileList = ref<UploadFile[]>([]); // 上传组件的文件列表
-const result = ref<number>(); // 导入数量
+const formLoading = ref(false);
+const templateLoading = ref(false);
+const accountSetId = ref(0);
+const file = ref<File>();
+const fileList = ref<UploadFile[]>([]);
+const result = ref<number>(); // 导入的末级科目数量
 
 const [Modal, modalApi] = useVbenModal({
   showCancelButton: false,
@@ -61,10 +61,7 @@ async function downloadTemplate() {
   templateLoading.value = true;
   try {
     const data = await getInitialBalanceImportTemplate(accountSetId.value);
-    downloadFileFromBlobPart({
-      fileName: '财务初始余额导入模板.xlsx',
-      source: data,
-    });
+    download.excel(data, '财务初始余额导入模板.xlsx');
   } finally {
     templateLoading.value = false;
   }

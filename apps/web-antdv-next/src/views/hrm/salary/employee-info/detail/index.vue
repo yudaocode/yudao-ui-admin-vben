@@ -1,7 +1,8 @@
+<!-- 薪资档案详情页 -->
 <script lang="ts" setup>
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
-import type { HrmSalaryChangeRecordApi } from '#/api/hrm/salary/change-record';
-import type { HrmSalaryEmployeeInfoApi } from '#/api/hrm/salary/employee-info';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
+import type { HrmSalaryChangeRecordRespVO } from '#/api/hrm/salary/change-record';
+import type { HrmSalaryEmployeeInfoRespVO } from '#/api/hrm/salary/employee-info';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -14,7 +15,7 @@ import { Button, message, Spin, TabPane, Tabs } from 'antdv-next';
 
 import { getEmployee } from '#/api/hrm/employee';
 import { getSalaryEmployeeInfo } from '#/api/hrm/salary/employee-info';
-import Header from '#/views/hrm/employee/detail/modules/header.vue';
+import { EmployeeDetailHeader } from '#/views/hrm/employee/components';
 
 import Form from '../modules/form.vue';
 import ChangeRecordList from './modules/change-record-list.vue';
@@ -29,19 +30,21 @@ const tabs = useTabs();
 const employeeId = parseId(route.params.id) as number;
 const loading = ref(false);
 const activeTab = ref('salaryEmployee');
-const employee = ref({} as HrmEmployeeApi.Employee);
-const salaryEmployee = ref<HrmSalaryEmployeeInfoApi.SalaryEmployeeInfo>({});
+const employee = ref({} as HrmEmployeeRespVO);
+const salaryEmployee = ref<HrmSalaryEmployeeInfoRespVO>({});
 const changeRecordListRef = ref<InstanceType<typeof ChangeRecordList>>();
 const [EmployeeInfoModal, employeeInfoModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
 
+/** 关闭当前页并返回员工薪资档案列表 */
 function close() {
   tabs.closeCurrentTab();
   router.push({ name: 'HrmSalaryEmployeeInfo' });
 }
 
+/** 加载员工薪资档案 */
 async function getData() {
   loading.value = true;
   try {
@@ -61,15 +64,18 @@ async function getData() {
   }
 }
 
-function openSetSalary(record?: HrmSalaryChangeRecordApi.SalaryChangeRecord) {
+/** 打开定薪调薪弹窗 */
+function openSetSalary(record?: HrmSalaryChangeRecordRespVO) {
   employeeInfoModalApi.setData({ employeeId, recordId: record?.id }).open();
 }
 
+/** 定薪调薪成功后刷新 */
 async function handleSalaryUpdated() {
   await getData();
   await changeRecordListRef.value?.getList();
 }
 
+/** 初始化 */
 async function init() {
   if (!isPositiveId(employeeId)) {
     message.warning('参数错误，员工不能为空！');
@@ -79,9 +85,8 @@ async function init() {
   await getData();
 }
 
-onMounted(() => {
-  init();
-});
+/** 初始化 */
+onMounted(init);
 </script>
 
 <template>
@@ -93,7 +98,7 @@ onMounted(() => {
       <span class="text-lg font-medium">薪资档案详情</span>
     </div>
 
-    <Header :employee="employee" :loading="loading">
+    <EmployeeDetailHeader :employee="employee" :loading="loading">
       <Button
         v-access:code="['hrm:salary:employee-info:update']"
         :disabled="!employee.id"
@@ -102,7 +107,7 @@ onMounted(() => {
       >
         {{ salaryEmployee.id ? '调薪' : '定薪' }}
       </Button>
-    </Header>
+    </EmployeeDetailHeader>
 
     <Spin :spinning="loading">
       <Tabs v-model:active-key="activeTab" class="mt-4">

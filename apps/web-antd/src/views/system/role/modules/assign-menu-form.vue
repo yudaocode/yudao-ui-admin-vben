@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { Recordable } from '@vben/types';
 
-import type { SystemMenuApi } from '#/api/system/menu';
-import type { SystemRoleApi } from '#/api/system/role';
+import type { MenuSimpleRespVO } from '#/api/system/menu';
+import type { RoleRespVO } from '#/api/system/role';
 
 import { nextTick, ref } from 'vue';
 
@@ -17,19 +17,19 @@ import {
 import { Checkbox, message, Spin } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import { getSimpleMenusList } from '#/api/system/menu';
+import { getSimpleMenuList } from '#/api/system/menu';
 import { assignRoleMenu, getRoleMenuList } from '#/api/system/permission';
 import { $t } from '#/locales';
 
 import { useAssignMenuFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
-const menuTree = ref<SystemMenuApi.Menu[]>([]); // 菜单树
-const menuLoading = ref(false); // 加载菜单列表
-const isAllSelected = ref(false); // 全选状态
-const isExpanded = ref(false); // 展开状态
-const menuTreeRef = ref<InstanceType<typeof Tree>>(); // 菜单树引用
+const menuTree = ref<MenuSimpleRespVO[]>([]);
+const menuLoading = ref(false);
+const isAllSelected = ref(false);
+const isExpanded = ref(false);
+const menuTreeRef = ref<InstanceType<typeof Tree>>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -44,16 +44,17 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<RoleRespVO>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = await formApi.getValues();
     try {
+      // 提交请求
+      const data = await formApi.getValues();
       await assignRoleMenu({
         roleId: data.id,
         menuIds: getTreeValuesWithAncestors(
@@ -62,8 +63,8 @@ const [Modal, modalApi] = useVbenModal({
           (menu) => menu.id,
         ),
       });
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -74,15 +75,13 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    // 加载菜单列表
     await loadMenuTree();
-    const data = modalApi.getData() as SystemRoleApi.Role;
-    if (!data || !data.id) {
+    const data = modalApi.getData();
+    if (!data?.id) {
       return;
     }
     modalApi.lock();
     try {
-      // 加载角色菜单
       const menuIds = await getRoleMenuList(data.id);
       await formApi.setFieldValue(
         'menuIds',
@@ -90,6 +89,9 @@ const [Modal, modalApi] = useVbenModal({
       );
 
       await formApi.setValues(data);
+    } catch (error) {
+      await modalApi.close();
+      throw error;
     } finally {
       await nextTick(); // 菜单过多，渲染较慢，需要等下一次事件循环
       modalApi.unlock();
@@ -101,8 +103,8 @@ const [Modal, modalApi] = useVbenModal({
 async function loadMenuTree() {
   menuLoading.value = true;
   try {
-    const data = await getSimpleMenusList();
-    menuTree.value = handleTree(data) as SystemMenuApi.Menu[];
+    const data = await getSimpleMenuList();
+    menuTree.value = handleTree(data) as MenuSimpleRespVO[];
     isExpanded.value = false;
     await nextTick();
     menuTreeRef.value?.collapseAll();
@@ -132,7 +134,7 @@ function handleExpandAll() {
   }
 }
 
-/** 递归获取所有节点 ID */
+/** 递归获取所有节点编号 */
 function getAllNodeIds(nodes: any[], ids: number[] = []): number[] {
   nodes.forEach((node: any) => {
     ids.push(node.id);
@@ -143,6 +145,7 @@ function getAllNodeIds(nodes: any[], ids: number[] = []): number[] {
   return ids;
 }
 
+/** 菜单树节点样式：按钮横向排列 */
 function getNodeClass(node: Recordable<any>) {
   const classes: string[] = [];
   if (node.value?.type === SystemMenuTypeEnum.BUTTON) {

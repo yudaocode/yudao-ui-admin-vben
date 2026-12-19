@@ -1,5 +1,9 @@
+<!-- 商品品牌新增和编辑表单 -->
 <script lang="ts" setup>
-import type { WmsItemBrandApi } from '#/api/wms/md/item/brand';
+import type {
+  WmsItemBrandRespVO,
+  WmsItemBrandSaveReqVO,
+} from '#/api/wms/md/item/brand';
 
 import { computed, ref } from 'vue';
 
@@ -19,13 +23,10 @@ import { useFormSchema } from '../data';
 
 defineOptions({ name: 'WmsItemBrandForm' });
 
-const emit = defineEmits(['success']);
-const formData = ref<WmsItemBrandApi.ItemBrand>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['商品品牌'])
-    : $t('ui.actionTitle.create', ['商品品牌']);
-});
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}商品品牌`);
+const formData = ref<Partial<WmsItemBrandRespVO>>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -39,15 +40,17 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    const data = (await formApi.getValues()) as WmsItemBrandApi.ItemBrand;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as WmsItemBrandSaveReqVO;
       await (formData.value?.id
         ? updateItemBrand(data)
         : createItemBrand(data));
@@ -64,14 +67,16 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     formApi.setState({ schema: useFormSchema(formApi) });
-    const data = modalApi.getData() as WmsItemBrandApi.ItemBrand;
-    if (!data || !data.id) {
+    const data = modalApi.getData();
+    if (!data?.id) {
       return;
     }
     modalApi.lock();
     try {
       formData.value = await getItemBrand(data.id);
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -80,7 +85,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/3">
+  <Modal :title="title" class="w-1/3">
     <Form class="mx-4" />
   </Modal>
 </template>

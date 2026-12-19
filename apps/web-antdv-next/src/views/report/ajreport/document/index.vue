@@ -1,5 +1,6 @@
+<!-- 数据报表（Excel、Word、PDF）列表页：基本信息、可见范围的增删改，设计、预览在新窗口打开 -->
 <script lang="ts" setup>
-import type { ReportAjReportApi } from '#/api/report/ajreport/report';
+import type { AjReportRespVO } from '#/api/report/ajreport/report';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -20,15 +21,14 @@ import {
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
 
-import ReportCard from '../components/report-card.vue';
+import { ReportCard } from '../components';
 import { useReportPage } from '../components/report-page';
 import { useReportCardList } from '../components/use-card-list';
-import ShareForm from '../share/modules/share-form.vue';
+import { ShareForm } from '../share/components';
 import { DOCUMENT_TYPE_ICONS, useGridFormSchema } from './data';
 import CopyForm from './modules/copy-form.vue';
 import Form from './modules/form.vue';
 
-/** 数据报表（Excel、Word、PDF）列表：基本信息、可见范围的增删改，设计、预览在新窗口打开 */
 defineOptions({ name: 'ReportAjDocument' });
 
 const [FormModal, formModalApi] = useVbenModal({
@@ -69,9 +69,9 @@ const [QueryForm, queryFormApi] = useVbenForm({
 });
 
 const {
-  getList,
   handlePageChange,
   handleQuery,
+  handleRefresh,
   list,
   loading,
   pageNo,
@@ -80,10 +80,9 @@ const {
   total,
 } = useReportCardList(getDocumentPage, () => queryFormApi.getValues());
 
-/** 勾选（批量删除）：有删除权限时才有勾选；只保留还在当前页的勾选 */
 const canDelete = computed(() =>
   hasAccessByCodes([AJ_PERMISSION.DOCUMENT.delete]),
-);
+); // 勾选（批量删除）：有删除权限时才有勾选；只保留还在当前页的勾选
 const checkedIds = ref<number[]>([]); // 勾选的报表编号，只含当前页的
 const allChecked = computed(
   () =>
@@ -97,33 +96,30 @@ watch(list, (rows) => {
   );
 });
 
+/** 勾选或取消勾选报表 */
 function handleCheck(id: number, checked: boolean) {
   checkedIds.value = checked
     ? [...checkedIds.value, id]
     : checkedIds.value.filter((item) => item !== id);
 }
 
+/** 全选或取消全选 */
 function handleCheckAll(checked: boolean) {
   checkedIds.value = checked ? list.value.map((row) => row.id!) : [];
 }
 
-/** 创建报表 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑报表 */
-function handleEdit(row: ReportAjReportApi.Report) {
-  formModalApi.setData(row).open();
+/** 新增或编辑报表 */
+function handleForm(row?: AjReportRespVO) {
+  formModalApi.setData(row ?? null).open();
 }
 
 /** 复制报表 */
-function handleCopy(row: ReportAjReportApi.Report) {
+function handleCopy(row: AjReportRespVO) {
   copyFormModalApi.setData(row).open();
 }
 
 /** 分享报表 */
-function handleShare(row: ReportAjReportApi.Report) {
+function handleShare(row: AjReportRespVO) {
   shareFormModalApi
     .setData({
       reportCode: row.code,
@@ -137,7 +133,7 @@ const DELETE_CONFIRM =
   '删除报表会同时删除报表内容，并同时撤销该报表的全部分享，是否确认删除？';
 
 /** 删除报表：后端会连带删除报表内容，并同时撤销该报表的全部分享 */
-async function handleDelete(row: ReportAjReportApi.Report) {
+async function handleDelete(row: AjReportRespVO) {
   await confirm(DELETE_CONFIRM);
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
@@ -171,22 +167,20 @@ async function handleDeleteBatch() {
 }
 
 /** 打开预览、设计页 */
-function handleOpenPage(
-  row: ReportAjReportApi.Report,
-  page: 'designer' | 'viewer',
-) {
+function handleOpenPage(row: AjReportRespVO, page: 'designer' | 'viewer') {
   openReportPage(row.type, page, { reportCode: row.code });
 }
 
+/** 初始化 */
 onMounted(() => {
-  getList();
+  handleRefresh();
 });
 </script>
 
 <template>
   <Page>
-    <FormModal @success="getList" />
-    <CopyFormModal @success="getList" />
+    <FormModal @success="handleRefresh" />
+    <CopyFormModal @success="handleRefresh" />
     <ShareFormModal />
 
     <Card :styles="{ body: { padding: '16px 16px 0' } }" class="!mb-2">
@@ -202,7 +196,7 @@ onMounted(() => {
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: [AJ_PERMISSION.DOCUMENT.create],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.deleteBatch'),
@@ -285,7 +279,7 @@ onMounted(() => {
                     label: $t('common.edit'),
                     type: 'link',
                     auth: [AJ_PERMISSION.DOCUMENT.update],
-                    onClick: handleEdit.bind(null, item),
+                    onClick: handleForm.bind(null, item),
                   },
                   {
                     label: '复制',

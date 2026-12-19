@@ -1,17 +1,18 @@
 <script lang="ts" setup>
 import type { Reply } from './types';
 
-import type { UploadRawFile } from '#/views/mp/hooks/useUpload';
+import type { UploadRawFile } from '#/views/mp/hooks/use-upload';
 
 import { computed, reactive, ref } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
-import { useAccessStore } from '@vben/stores';
 
 import { Button, Col, message, Modal, Row, Upload } from 'antdv-next';
 
-import { WxMaterialSelect, WxVoicePlayer } from '#/views/mp/components';
-import { UploadType, useBeforeUpload } from '#/views/mp/hooks/useUpload';
+import { uploadTemporaryMaterial } from '#/api/mp/material';
+import WxMaterialSelect from '#/views/mp/components/wx-material-select/wx-material-select.vue';
+import WxVoicePlayer from '#/views/mp/components/wx-voice-play/wx-voice-play.vue';
+import { UploadType, useBeforeUpload } from '#/views/mp/hooks/use-upload';
 
 defineOptions({ name: 'TabVoice' });
 
@@ -20,14 +21,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', v: Reply): void;
+  'update:modelValue': [value: Reply];
 }>();
-
-const accessStore = useAccessStore();
-const UPLOAD_URL = `${import.meta.env.VITE_BASE_URL}/admin-api/mp/material/upload-temporary`;
-const HEADERS = computed(() => ({
-  Authorization: `Bearer ${accessStore.accessToken}`,
-}));
 
 const reply = computed<Reply>({
   get: () => props.modelValue,
@@ -45,35 +40,15 @@ const uploadData = reactive({
 
 /** 语音上传前校验 */
 function beforeVoiceUpload(rawFile: UploadRawFile) {
-  return useBeforeUpload(UploadType.Voice, 10)(rawFile);
+  return useBeforeUpload(UploadType.Voice, 2)(rawFile);
 }
 
 /** 自定义上传请求 */
 async function customRequest(options: any) {
   const { file, onSuccess, onError } = options;
 
-  const formData = new FormData();
-  formData.append('file', file);
-  formData.append('accountId', String(uploadData.accountId));
-  formData.append('type', uploadData.type);
-  formData.append('title', uploadData.title);
-  formData.append('introduction', uploadData.introduction);
-
   try {
-    const response = await fetch(UPLOAD_URL, {
-      method: 'POST',
-      headers: HEADERS.value,
-      body: formData,
-    });
-
-    const result = await response.json();
-
-    if (result?.code !== 0) {
-      fileList.value = [];
-      message.error(result?.msg || '上传失败');
-      onError(new Error(result?.msg || '上传失败'));
-      return;
-    }
+    const result = await uploadTemporaryMaterial(file, uploadData);
 
     // 清空上传时的各种数据
     fileList.value = [];
@@ -81,12 +56,11 @@ async function customRequest(options: any) {
     uploadData.introduction = '';
 
     // 上传好的文件，本质是个素材，所以可以进行选中
-    selectMaterial(result.data);
+    selectMaterial(result);
     message.success('上传成功');
     onSuccess(result, file);
   } catch (error) {
     fileList.value = [];
-    message.error('上传失败，请重试');
     onError(error);
   }
 }
@@ -99,7 +73,7 @@ function onDelete() {
 }
 
 /** 选择素材 */
-function selectMaterial(item: Reply) {
+function selectMaterial(item: Pick<Reply, 'mediaId' | 'name' | 'url'>) {
   showDialog.value = false;
   reply.value.mediaId = item.mediaId;
   reply.value.url = item.url;

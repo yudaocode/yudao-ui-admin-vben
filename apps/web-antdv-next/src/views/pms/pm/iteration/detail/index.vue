@@ -1,18 +1,29 @@
+<!-- 迭代详情页 -->
 <script lang="ts" setup>
 import type { EChartsOption, EchartsUIType } from '@vben/plugins/echarts';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsIterationApi } from '#/api/pms/pm/iteration';
-import type { PmsProjectApi } from '#/api/pms/pm/project';
-import type { PmsWorkItemApi } from '#/api/pms/pm/workitem';
+import type {
+  PmsIterationOverviewRespVO,
+  PmsIterationRespVO,
+} from '#/api/pms/pm/iteration';
+import type { PmsProjectRespVO } from '#/api/pms/pm/project';
+import type { PmsWorkItemRespVO } from '#/api/pms/pm/workitem';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { confirm, Page, Spinner, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
+import {
+  DICT_TYPE,
+  PmsIterationStatus,
+  PmsProjectStatus,
+  PmsProjectType,
+  PmsWorkItemStatusType,
+  PmsWorkItemType,
+} from '@vben/constants';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 import { formatDateTime, getAllPageItems, parseId } from '@vben/utils';
@@ -44,22 +55,19 @@ import {
 } from '#/api/pms/pm/iteration';
 import { getProject } from '#/api/pms/pm/project';
 import { getWorkItemPage } from '#/api/pms/pm/workitem';
-import IterationForm from '#/views/pms/pm/iteration/list/modules/form.vue';
-import IterationStartForm from '#/views/pms/pm/iteration/list/modules/start-form.vue';
 import {
-  PmsIterationOverviewCardOptions,
-  PmsIterationStatus,
-  PmsProjectStatus,
-  PmsProjectType,
-  PmsWorkItemStatusType,
-  PmsWorkItemType,
-} from '#/views/pms/pm/utils/constants';
+  IterationForm,
+  IterationStartForm,
+} from '#/views/pms/pm/iteration/components';
 import {
   formatPmsDate,
   getIterationStatusTagType,
-} from '#/views/pms/pm/utils/format';
-import WorkItemAllList from '#/views/pms/pm/workitem/list/work-item-all-list.vue';
-import WorkItemList from '#/views/pms/pm/workitem/list/work-item-list.vue';
+  PmsIterationOverviewCardOptions,
+} from '#/views/pms/pm/utils';
+import {
+  WorkItemAllList,
+  WorkItemList,
+} from '#/views/pms/pm/workitem/list/components';
 
 import {
   getDistributionChartOptions,
@@ -70,21 +78,21 @@ import {
 defineOptions({ name: 'PmsIterationDetail' });
 
 const { hasAccessByCodes } = useAccess();
-const { push } = useRouter(); // 路由操作
-const route = useRoute(); // 当前路由
-const loading = ref(false); // 数据加载中
-const activeTab = ref<'items' | 'overview'>('overview'); // 当前详情页签
-const activeWorkItemTab = ref<'all' | 'defect' | 'requirement' | 'task'>('all'); // 当前事项类型页签
-const iteration = ref<PmsIterationApi.Iteration>(); // 当前迭代
-const project = ref<PmsProjectApi.Project>(); // 所属项目
-const workItemList = ref<PmsWorkItemApi.WorkItem[]>([]); // 迭代事项列表
+const { push } = useRouter();
+const route = useRoute();
+const loading = ref(false);
+const activeTab = ref<'items' | 'overview'>('overview');
+const activeWorkItemTab = ref<'all' | 'defect' | 'requirement' | 'task'>('all');
+const iteration = ref<PmsIterationRespVO>();
+const project = ref<PmsProjectRespVO>();
+const workItemList = ref<PmsWorkItemRespVO[]>([]);
 const editable = computed(() =>
   Boolean(
     project.value?.writeStatus &&
     project.value.status === PmsProjectStatus.ACTIVE,
   ),
 ); // 是否允许编辑迭代
-const overview = ref<PmsIterationApi.IterationOverview>({
+const overview = ref<PmsIterationOverviewRespVO>({
   totalCount: 0,
   pendingCount: 0,
   processingCount: 0,
@@ -95,23 +103,22 @@ const overview = ref<PmsIterationApi.IterationOverview>({
   statusTrends: [],
   burnDowns: [],
   recentActivities: [],
-}); // 迭代概览
+});
 const cards = computed(() =>
   PmsIterationOverviewCardOptions.map((option) => ({
     label: option.label,
-    value:
-      overview.value[option.field as keyof PmsIterationApi.IterationOverview],
+    value: overview.value[option.field as keyof PmsIterationOverviewRespVO],
   })),
 ); // 状态统计卡片
 const typeDistribution = computed(() =>
-  getDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE, 'number').map((option) => ({
+  getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE).map((option) => ({
     type: option.value,
     name: option.label,
     count: overview.value.typeCountMap[option.value] || 0,
   })),
 ); // 事项类型分布
-const distributionChartRef = ref<EchartsUIType>(); // 事项分布图
-const statusTrendChartRef = ref<EchartsUIType>(); // 事项状态趋势图
+const distributionChartRef = ref<EchartsUIType>();
+const statusTrendChartRef = ref<EchartsUIType>();
 const { renderEcharts: renderDistributionChart } =
   useEcharts(distributionChartRef);
 const { renderEcharts: renderStatusTrendChart } =
@@ -129,7 +136,7 @@ const statusDistribution = computed(() => {
     [PmsWorkItemStatusType.PROCESSING]: overview.value.processingCount,
     [PmsWorkItemStatusType.COMPLETED]: overview.value.completedCount,
   };
-  return getDictOptions(DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE, 'number').map(
+  return getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE).map(
     (option) => ({
       name: option.label,
       count: statusCountMap[option.value] ?? 0,
@@ -139,17 +146,19 @@ const statusDistribution = computed(() => {
           : undefined,
     }),
   );
-}); // 当前状态分布
+});
 const teamNames = computed(() => {
   const names = new Set<string>();
   workItemList.value.forEach((item) => {
-    if (item.assigneeUserName) names.add(item.assigneeUserName);
+    if (item.assigneeUserName) {
+      names.add(item.assigneeUserName);
+    }
     item.memberUserNames?.forEach((name) => names.add(name));
   });
   return [...names];
 }); // 迭代参与成员
 
-type BurnDown = PmsIterationApi.IterationOverview['burnDowns'][number];
+type BurnDown = PmsIterationOverviewRespVO['burnDowns'][number];
 
 const [BurnDownGrid, burnDownGridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -185,7 +194,7 @@ async function loadData() {
     // 并行加载页面所需数据
     const [currentOverview, currentWorkItems] = await Promise.all([
       getIterationOverview(currentIteration.id!),
-      getAllPageItems<PmsWorkItemApi.WorkItem>((pageNo, pageSize) =>
+      getAllPageItems<PmsWorkItemRespVO>((pageNo, pageSize) =>
         getWorkItemPage({
           pageNo,
           pageSize,
@@ -227,7 +236,6 @@ function handleIterationCommand(command: 'delete' | 'edit') {
   if (command === 'edit') {
     iterationFormModalApi
       .setData({
-        formType: 'update',
         id: iteration.value.id,
         projectId: iteration.value.projectId,
       })
@@ -284,23 +292,28 @@ function close() {
   });
 }
 
-/** 初始化 */
 watch(distributionChartOptions, (options) => renderDistributionChart(options));
 
 watch(statusTrendChartOptions, (options) => renderStatusTrendChart(options));
 
+/** 初始化 */
 onMounted(() => {
   renderDistributionChart(distributionChartOptions.value);
   renderStatusTrendChart(statusTrendChartOptions.value);
 });
 
+/** 初始化 */
 onMounted(async () => {
+  const id = parseId(route.params.id);
+  if (!id) {
+    return;
+  }
   loading.value = true;
   try {
-    // 1. 查询迭代及所属项目
-    iteration.value = await getIteration(parseId(route.params.id) as number);
+    // 加载迭代和所属项目
+    iteration.value = await getIteration(id);
     project.value = await getProject(iteration.value.projectId);
-    // 2. 加载迭代统计和事项
+    // 加载迭代统计和事项
     await loadData();
   } finally {
     loading.value = false;
@@ -327,10 +340,7 @@ onMounted(async () => {
                 :color="getIterationStatusTagType(iteration.status)"
               >
                 {{
-                  getDictLabel(
-                    DICT_TYPE.PMS_ITERATION_STATUS,
-                    iteration.status,
-                  ) || '-'
+                  getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status)
                 }}
               </Tag>
             </div>
@@ -423,25 +433,17 @@ onMounted(async () => {
                         getDictLabel(
                           DICT_TYPE.PMS_ITERATION_STATUS,
                           iteration?.status,
-                        ) || '-'
+                        )
                       }}
                     </DescriptionsItem>
                     <DescriptionsItem label="负责人">
                       {{ iteration?.ownerUserName || '未设置' }}
                     </DescriptionsItem>
                     <DescriptionsItem label="开始时间">
-                      {{
-                        iteration?.startTime
-                          ? formatPmsDate(iteration.startTime)
-                          : '--'
-                      }}
+                      {{ formatPmsDate(iteration?.startTime) }}
                     </DescriptionsItem>
                     <DescriptionsItem label="结束时间">
-                      {{
-                        iteration?.endTime
-                          ? formatPmsDate(iteration.endTime)
-                          : '--'
-                      }}
+                      {{ formatPmsDate(iteration?.endTime) }}
                     </DescriptionsItem>
                     <DescriptionsItem label="迭代目标" :span="2">
                       {{ iteration?.target || '未设置' }}
@@ -506,9 +508,9 @@ onMounted(async () => {
                       :key="activity.id"
                     >
                       <div>
-                        <strong>{{
-                          activity.operatorUserName || '系统'
-                        }}</strong>
+                        <strong>
+                          {{ activity.operatorUserName || '系统' }}
+                        </strong>
                         {{ activity.content }}
                       </div>
                       <div class="mt-1 text-xs text-muted-foreground">

@@ -1,11 +1,15 @@
 <script lang="ts" setup>
-import type { FmsClosingSchemeApi } from '#/api/fms/closing/scheme';
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
-import type { FmsVoucherWordApi } from '#/api/fms/config/voucher-word';
+import type {
+  FmsClosingSchemeRespVO,
+  FmsSpecialClosingSettingsSaveReqVO,
+} from '#/api/fms/closing/scheme';
+import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
+import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { FMS_CLOSING_TYPE, FMS_DEBIT_CREDIT_DIRECTION } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -21,34 +25,29 @@ import {
 
 import { useVbenForm } from '#/adapter/form';
 import { updateSpecialClosingSettings } from '#/api/fms/closing/scheme';
-import FmsSubjectSelect from '#/views/fms/config/subject/components/subject-select.vue';
-import {
-  FMS_CLOSING_TYPE,
-  FMS_DEBIT_CREDIT_DIRECTION,
-} from '#/views/fms/utils/constants';
+import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
 
 import { useSpecialClosingSettingsFormSchema } from '../data';
 
 defineOptions({ name: 'FmsSpecialClosingSettingsForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 /** 弹窗数据 */
 interface SpecialClosingSettingsFormData {
   accountSetId: number; // 账套编号
-  subjects: FmsSubjectApi.Subject[]; // 末级科目列表
-  voucherWords: FmsVoucherWordApi.VoucherWord[]; // 凭证字列表
-  scheme: FmsClosingSchemeApi.ClosingScheme; // 专用结转方案
+  subjects: FmsSubjectRespVO[]; // 末级科目列表
+  voucherWords: FmsVoucherWordRespVO[]; // 凭证字列表
+  scheme: FmsClosingSchemeRespVO; // 专用结转方案
 }
 
 const modalData = ref<SpecialClosingSettingsFormData>(); // 弹窗数据
-const subjectRules = ref<FmsClosingSchemeApi.SubjectRule[]>([]); // 凭证分录规则
+const subjectRules = ref<FmsClosingSchemeRespVO['subjects']>([]); // 凭证分录规则
 
-const getTitle = computed(
+const title = computed(
   () => `编辑${modalData.value?.scheme.name ?? '专用结转'}`,
 );
 
-// 金额比例校验提示
 const ratioTip = computed(() =>
   modalData.value?.scheme.type === FMS_CLOSING_TYPE.UNPAID_VAT
     ? '转出未交增值税的借方和贷方比例必须分别等于 100%'
@@ -70,17 +69,20 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid || !modalData.value) return;
+    if (!valid || !modalData.value) {
+      return;
+    }
     const ruleError = validateSubjectRules();
     if (ruleError) {
       ElMessage.warning(ruleError);
       return;
     }
     const values = await formApi.getValues();
-    const data: FmsClosingSchemeApi.SpecialClosingSettings = {
+    const data: FmsSpecialClosingSettingsSaveReqVO = {
       id: modalData.value.scheme.id,
       accountSetId: modalData.value.accountSetId,
       voucherWordId: values.voucherWordId,
+      // 分录规则已通过 validateSubjectRules 校验，科目均已选择
       subjects: subjectRules.value.map(
         ({ digest, direction, amountRatio, subjectId, subjectCode }) => ({
           digest,
@@ -89,7 +91,7 @@ const [Modal, modalApi] = useVbenModal({
           subjectId,
           subjectCode,
         }),
-      ),
+      ) as FmsSpecialClosingSettingsSaveReqVO['subjects'],
     };
     modalApi.lock();
     try {
@@ -108,7 +110,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as SpecialClosingSettingsFormData;
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     modalData.value = data;
     subjectRules.value = data.scheme.subjects.map((item) => ({ ...item }));
     await formApi.setState({
@@ -121,8 +125,10 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 添加凭证分录规则 */
-function addSubjectRule(direction: number = FMS_DEBIT_CREDIT_DIRECTION.DEBIT) {
-  if (!modalData.value) return;
+function handleAdd(direction: number = FMS_DEBIT_CREDIT_DIRECTION.DEBIT) {
+  if (!modalData.value) {
+    return;
+  }
   subjectRules.value.push({
     subjectId: undefined,
     digest: modalData.value.scheme.name,
@@ -130,6 +136,11 @@ function addSubjectRule(direction: number = FMS_DEBIT_CREDIT_DIRECTION.DEBIT) {
     amountRatio:
       modalData.value.scheme.type === FMS_CLOSING_TYPE.UNPAID_VAT ? 100 : 1,
   });
+}
+
+/** 移除凭证分录规则 */
+function handleRemove(index: number) {
+  subjectRules.value.splice(index, 1);
 }
 
 /** 校验凭证分录规则，返回错误提示 */
@@ -160,13 +171,13 @@ function validateSubjectRules() {
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[880px]">
+  <Modal :title="title" class="w-[880px]">
     <Form class="mx-4" />
 
     <!-- 凭证分录规则 -->
     <div class="mb-2.5 flex items-center justify-between">
       <span class="font-semibold">凭证分录规则</span>
-      <ElButton link type="primary" @click="addSubjectRule()">
+      <ElButton link type="primary" @click="handleAdd()">
         <IconifyIcon class="mr-1" icon="lucide:plus" />添加分录
       </ElButton>
     </div>
@@ -207,7 +218,7 @@ function validateSubjectRules() {
       </ElTableColumn>
       <ElTableColumn align="center" label="操作" width="70">
         <template #default="{ $index }">
-          <ElButton link type="danger" @click="subjectRules.splice($index, 1)">
+          <ElButton link type="danger" @click="handleRemove($index)">
             删除
           </ElButton>
         </template>

@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceStatisticsApi } from '#/api/hrm/attendance/statistics';
+import type { HrmAttendanceMonthDailyOverviewRespVO } from '#/api/hrm/attendance/statistics';
 
 import { ref } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, formatDate } from '@vben/utils';
+import { download, formatDate } from '@vben/utils';
 
 import { ElButton } from 'element-plus';
 
@@ -14,7 +14,7 @@ import {
   exportAttendanceMonthDailyOverview,
   getAttendanceMonthDailyOverviewPage,
 } from '#/api/hrm/attendance/statistics';
-import { getHrmOverviewTextClass } from '#/views/hrm/utils/format';
+import { getHrmOverviewTextClass } from '#/views/hrm/utils';
 
 import {
   buildOverviewGridColumns,
@@ -32,6 +32,7 @@ const [DailyDetailModal, dailyDetailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 查询打卡概况分页 */
 async function queryOverview(
   { page }: { page: { currentPage: number; pageSize: number } },
   formValues: Record<string, unknown>,
@@ -56,9 +57,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: { ajax: { query: queryOverview } },
     rowConfig: { keyField: 'employeeId', isHover: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmAttendanceStatisticsApi.MonthDailyOverview>,
+  } as VxeTableGridOptions<HrmAttendanceMonthDailyOverviewRespVO>,
 });
 
+/** 导出打卡概况 */
 async function handleExport() {
   try {
     await confirm({
@@ -73,24 +75,23 @@ async function handleExport() {
     const data = await exportAttendanceMonthDailyOverview(
       buildOverviewQueryParams(await gridApi.formApi.getValues()),
     );
-    downloadFileFromBlobPart({
-      fileName: '员工月度打卡概况.xls',
-      source: data,
-    });
+    download.excel(data, '员工月度打卡概况.xls');
   } finally {
     exportLoading.value = false;
   }
 }
 
+/** 获取指定日期的打卡概况 */
 function getDailyOverview(
-  row: HrmAttendanceStatisticsApi.MonthDailyOverview,
+  row: HrmAttendanceMonthDailyOverviewRespVO,
   field: number | string,
 ) {
   return row.dailyClockMap?.[String(field)];
 }
 
+/** 打开每日打卡详情弹窗 */
 function openDailyDetail(
-  row: HrmAttendanceStatisticsApi.MonthDailyOverview,
+  row: HrmAttendanceMonthDailyOverviewRespVO,
   field: number | string,
 ) {
   dailyDetailModalApi
@@ -149,7 +150,6 @@ function openDailyDetail(
             </span>
           </span>
         </ElButton>
-        <span v-else class="text-muted-foreground">-</span>
       </template>
     </Grid>
   </div>

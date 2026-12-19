@@ -1,5 +1,9 @@
+<!-- 招聘渠道新增和编辑表单 -->
 <script lang="ts" setup>
-import type { HrmRecruitChannelApi } from '#/api/hrm/recruit/channel';
+import type {
+  HrmRecruitChannelRespVO,
+  HrmRecruitChannelSaveReqVO,
+} from '#/api/hrm/recruit/channel';
 
 import { computed, ref } from 'vue';
 
@@ -16,13 +20,11 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<HrmRecruitChannelApi.RecruitChannel>();
-const getTitle = computed(() =>
-  formData.value?.id
-    ? $t('ui.actionTitle.edit', ['招聘渠道'])
-    : $t('ui.actionTitle.create', ['招聘渠道']),
-);
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}招聘渠道`);
+const formData = ref<HrmRecruitChannelRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -43,14 +45,8 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: HrmRecruitChannelApi.RecruitChannel = {
-      id: values.id,
-      name: values.name,
-      sort: values.sort,
-      remark: values.remark,
-    };
     try {
+      const data = await formApi.getValues<HrmRecruitChannelSaveReqVO>();
       await (formData.value?.id
         ? updateRecruitChannel(data)
         : createRecruitChannel(data));
@@ -66,7 +62,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as HrmRecruitChannelApi.RecruitChannel;
+    const data = modalApi.getData() as HrmRecruitChannelRespVO;
     if (!data?.id) {
       await formApi.setValues({
         name: '',
@@ -80,6 +76,8 @@ const [Modal, modalApi] = useVbenModal({
     try {
       formData.value = await getRecruitChannel(data.id);
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -88,7 +86,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[620px]">
+  <Modal :title="title" class="w-[620px]">
     <Form class="mx-4" />
   </Modal>
 </template>

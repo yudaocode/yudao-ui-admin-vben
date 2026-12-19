@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
+
 import { reactive, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
@@ -8,11 +10,11 @@ import { Alert, Form, Input, message, Upload } from 'ant-design-vue';
 
 import { importModel } from '#/api/bpm/model';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const file = ref<File>();
 const fileList = ref<any[]>([]);
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formData = reactive({ key: '', name: '' });
 
 const [Modal, modalApi] = useVbenModal({
@@ -33,10 +35,13 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   onOpenChange(isOpen) {
-    if (!isOpen) resetForm();
+    if (!isOpen) {
+      resetForm();
+    }
   },
 });
 
+/** 校验并解析流程模型 JSON 文件 */
 async function beforeUpload(uploadFile: File) {
   if (!uploadFile.name.toLowerCase().endsWith('.json')) {
     message.error('仅支持上传 JSON 格式的流程模型文件');
@@ -56,6 +61,7 @@ async function beforeUpload(uploadFile: File) {
   }
 }
 
+/** 重置导入表单 */
 function resetForm() {
   file.value = undefined;
   fileList.value = [];

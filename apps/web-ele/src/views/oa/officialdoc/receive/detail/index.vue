@@ -1,5 +1,6 @@
+<!-- 公文收文详情页 -->
 <script lang="ts" setup>
-import type { OaOfficialDocReceiveApi } from '#/api/oa/officialdoc/receive';
+import type { OaOfficialDocReceiveRespVO } from '#/api/oa/officialdoc/receive';
 
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -22,7 +23,7 @@ defineOptions({ name: 'OaOfficialDocReceiveBusinessDetail' });
 const props = defineProps<{ id?: number | string }>();
 const route = useRoute();
 const loading = ref(false); // 详情加载状态
-const detail = ref<OaOfficialDocReceiveApi.OfficialDocReceive>({}); // 公文详情
+const detail = ref<OaOfficialDocReceiveRespVO>({}); // 公文详情
 
 const [Descriptions] = useDescription({
   border: true,
@@ -51,7 +52,6 @@ async function getInfo() {
   }
 }
 
-/** 初始化及切换公文 */
 watch(
   () => props.id || route.query.id,
   () => {
@@ -69,9 +69,7 @@ watch(
           v-if="data?.fileUrls?.length"
           :model-value="data.fileUrls"
           disabled
-          multiple
         />
-        <span v-else>-</span>
       </template>
       <template #formalFileUrl="{ data }">
         <FileUpload
@@ -79,7 +77,6 @@ watch(
           :model-value="data.formalFileUrl"
           disabled
         />
-        <span v-else>-</span>
       </template>
       <template #sendDoc>
         <ElButton type="primary" link @click="openSendDetail">

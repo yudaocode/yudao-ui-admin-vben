@@ -1,5 +1,6 @@
+<!-- 打印模板列表页 -->
 <script lang="ts" setup>
-import type { ReportAjReportApi } from '#/api/report/ajreport/report';
+import type { AjReportRespVO } from '#/api/report/ajreport/report';
 
 import { onMounted } from 'vue';
 
@@ -14,10 +15,10 @@ import { ACTION_ICON, TableAction } from '#/adapter/vxe-table';
 import { deletePrint, getPrintPage } from '#/api/report/ajreport/print';
 import { $t } from '#/locales';
 
-import ReportCard from '../components/report-card.vue';
+import { ReportCard } from '../components';
 import { useReportPage } from '../components/report-page';
 import { useReportCardList } from '../components/use-card-list';
-import ShareForm from '../share/modules/share-form.vue';
+import { ShareForm } from '../share/components';
 import { useGridFormSchema } from './data';
 import CopyForm from './modules/copy-form.vue';
 import Form from './modules/form.vue';
@@ -65,9 +66,9 @@ const [QueryForm, queryFormApi] = useVbenForm({
 });
 
 const {
-  getList,
   handlePageChange,
   handleQuery,
+  handleRefresh,
   list,
   loading,
   pageNo,
@@ -76,23 +77,18 @@ const {
   total,
 } = useReportCardList(getPrintPage, () => queryFormApi.getValues());
 
-/** 创建打印模板 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑打印模板 */
-function handleEdit(row: ReportAjReportApi.Report) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑打印模板 */
+function handleForm(row?: AjReportRespVO) {
+  formModalApi.setData(row ? { id: row.id } : null).open();
 }
 
 /** 复制打印模板 */
-function handleCopy(row: ReportAjReportApi.Report) {
+function handleCopy(row: AjReportRespVO) {
   copyFormModalApi.setData(row).open();
 }
 
 /** 分享：打印模板的编码、类型传给分享弹窗（需 report:aj:print:share） */
-function handleShare(row: ReportAjReportApi.Report) {
+function handleShare(row: AjReportRespVO) {
   shareFormModalApi
     .setData({
       reportCode: row.code,
@@ -103,7 +99,7 @@ function handleShare(row: ReportAjReportApi.Report) {
 }
 
 /** 删除打印模板 */
-async function handleDelete(row: ReportAjReportApi.Report) {
+async function handleDelete(row: AjReportRespVO) {
   await confirm(`是否确认删除打印模板「${row.name}」？`);
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
@@ -119,22 +115,20 @@ async function handleDelete(row: ReportAjReportApi.Report) {
 }
 
 /** 在新窗口打开设计器、预览打印页：打印模板用 id 作查询参数 */
-function handleOpenPage(
-  row: ReportAjReportApi.Report,
-  page: 'designer' | 'viewer',
-) {
+function handleOpenPage(row: AjReportRespVO, page: 'designer' | 'viewer') {
   openReportPage(AJ_REPORT_TYPE.PRINT, page, { id: row.id });
 }
 
+/** 初始化 */
 onMounted(() => {
-  getList();
+  handleRefresh();
 });
 </script>
 
 <template>
   <Page>
-    <FormModal @success="getList" />
-    <CopyFormModal @success="getList" />
+    <FormModal @success="handleRefresh" />
+    <CopyFormModal @success="handleRefresh" />
     <ShareFormModal />
 
     <Card :body-style="{ padding: '16px 16px 0' }" class="!mb-2">
@@ -150,7 +144,7 @@ onMounted(() => {
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: [AJ_PERMISSION.PRINT.create],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -204,7 +198,7 @@ onMounted(() => {
                     label: $t('common.edit'),
                     type: 'link',
                     auth: [AJ_PERMISSION.PRINT.update],
-                    onClick: handleEdit.bind(null, item),
+                    onClick: handleForm.bind(null, item),
                   },
                   {
                     label: '复制',

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { InfraSseApi } from '#/api/infra/sse';
-import type { SystemNoticeApi } from '#/api/system/notice';
+import type { SseConfigRespVO } from '#/api/infra/sse';
+import type { NoticeRespVO } from '#/api/system/notice';
 
 import { computed, ref } from 'vue';
 
@@ -16,7 +16,6 @@ const PUSH_MODE_KEY = 'yudao.push.mode'; // 记住上次选择的推送方式
 
 type PushTransport = 'SSE' | 'WEBSOCKET';
 
-/** 推送方式 */
 const PUSH_MODES: {
   description: string;
   docText: string;
@@ -47,14 +46,12 @@ function parsePushTransport(value: null | string): PushTransport | undefined {
   return value === 'WEBSOCKET' || value === 'SSE' ? value : undefined;
 }
 
-const notice = ref<SystemNoticeApi.Notice>();
+const notice = ref<NoticeRespVO>();
 const transport = ref<PushTransport>('WEBSOCKET');
-const getTitle = computed(() => `推送公告：${notice.value?.title ?? ''}`);
+const title = computed(() => `推送公告：${notice.value?.title ?? ''}`);
 
 /** 计算默认推送方式：优先上次选择的方式；该方式未开启、另一种已开启时，改为另一种 */
-function resolveDefaultTransport(
-  config?: InfraSseApi.SseConfig,
-): PushTransport {
+function resolveDefaultTransport(config?: SseConfigRespVO): PushTransport {
   const last =
     parsePushTransport(localStorage.getItem(PUSH_MODE_KEY)) || 'WEBSOCKET';
   const other = last === 'SSE' ? 'WEBSOCKET' : 'SSE';
@@ -65,7 +62,7 @@ function resolveDefaultTransport(
   return !enabled[last] && enabled[other] ? other : last;
 }
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<NoticeRespVO>({
   async onConfirm() {
     if (!notice.value?.id) {
       return;
@@ -88,11 +85,11 @@ const [Modal, modalApi] = useVbenModal({
       notice.value = undefined;
       return;
     }
-    notice.value = modalApi.getData() as SystemNoticeApi.Notice;
+    notice.value = modalApi.getData();
     modalApi.lock();
     try {
       // 配置只用于选择默认推送方式；读取失败时由 requestClient 统一提示
-      let config: InfraSseApi.SseConfig | undefined;
+      let config: SseConfigRespVO | undefined;
       try {
         config = await getSseConfig();
       } catch (error) {
@@ -107,7 +104,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[520px]">
+  <Modal :title="title" class="w-[520px]">
     <div class="mx-4 mb-3 mt-2 text-sm text-gray-500">
       推送方式只影响本次通知的接收通道，客户端需要已建立对应协议的连接。
     </div>

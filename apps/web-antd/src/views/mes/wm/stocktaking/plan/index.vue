@@ -1,10 +1,11 @@
+<!-- 盘点方案列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmStockTakingPlanApi } from '#/api/mes/wm/stocktaking/plan';
+import type { MesWmStockTakingPlanRespVO } from '#/api/mes/wm/stocktaking/plan';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'ant-design-vue';
 
@@ -25,30 +26,25 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建盘点方案 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑盘点方案 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看盘点方案 */
-function handleDetail(row: MesWmStockTakingPlanApi.StockTakingPlan) {
+function handleDetail(row: MesWmStockTakingPlanRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
-}
-
-/** 编辑盘点方案 */
-function handleEdit(row: MesWmStockTakingPlanApi.StockTakingPlan) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 更新盘点方案状态 */
 async function handleStatusChange(
   newStatus: number,
-  row: MesWmStockTakingPlanApi.StockTakingPlan,
+  row: MesWmStockTakingPlanRespVO,
 ): Promise<boolean | undefined> {
   try {
     await confirm(
@@ -57,30 +53,33 @@ async function handleStatusChange(
   } catch {
     return false;
   }
-  await updateStockTakingPlanStatus(row.id!, newStatus);
+  await updateStockTakingPlanStatus(row.id, newStatus);
   message.success($t('ui.actionMessage.operationSuccess'));
   return true;
 }
 
 /** 删除盘点方案 */
-async function handleDelete(row: MesWmStockTakingPlanApi.StockTakingPlan) {
+async function handleDelete(row: MesWmStockTakingPlanRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
-    await deleteStockTakingPlan(row.id!);
+    // 发起删除
+    await deleteStockTakingPlan(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 导出表格 */
+/** 导出盘点方案 */
 async function handleExport() {
+  // 发起导出
   const data = await exportStockTakingPlan(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '盘点方案.xls', source: data });
+  download.excel(data, '盘点方案.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -93,13 +92,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getStockTakingPlanPage({
+        query: async ({ page }, formValues) =>
+          getStockTakingPlanPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -110,7 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmStockTakingPlanApi.StockTakingPlan>,
+  } as VxeTableGridOptions<MesWmStockTakingPlanRespVO>,
 });
 
 const StatusEnum = CommonStatusEnum;
@@ -125,8 +123,6 @@ const StatusEnum = CommonStatusEnum;
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
-
     <Grid table-title="盘点方案列表">
       <template #toolbar-tools>
         <TableAction
@@ -136,7 +132,7 @@ const StatusEnum = CommonStatusEnum;
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-stock-taking-plan:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -162,7 +158,7 @@ const StatusEnum = CommonStatusEnum;
               icon: ACTION_ICON.EDIT,
               auth: ['mes:wm-stock-taking-plan:update'],
               disabled: row.status !== StatusEnum.DISABLE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -180,5 +176,8 @@ const StatusEnum = CommonStatusEnum;
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

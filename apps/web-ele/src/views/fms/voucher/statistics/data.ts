@@ -1,12 +1,15 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsVoucherStatisticsApi } from '#/api/fms/voucher/statistics';
+import type { FmsVoucherStatisticsRespVO } from '#/api/fms/voucher/statistics';
 
 import { markRaw } from 'vue';
 
 import { NumberRangeInput } from '#/components/number-range-input';
-import FmsVoucherWordSelect from '#/views/fms/config/voucher-word/components/voucher-word-select.vue';
-import { formatMoney } from '#/views/fms/utils/format';
+import { FmsVoucherWordSelect } from '#/views/fms/config/voucher-word/components';
+import {
+  fmsEntryAmountColumnFormatter,
+  formatFmsAmount,
+} from '#/views/fms/utils';
 
 /** 拆分数字区间到最小/最大查询字段 */
 function splitNumberRange(minFieldName: string, maxFieldName: string) {
@@ -74,7 +77,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<FmsVoucherStatisticsApi.Statistics>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<FmsVoucherStatisticsRespVO>['columns'] {
   return [
     {
       field: 'subjectCode',
@@ -88,14 +91,14 @@ export function useGridColumns(): VxeTableGridOptions<FmsVoucherStatisticsApi.St
       title: '借方金额',
       minWidth: 180,
       align: 'right',
-      formatter: ({ cellValue }) => formatMoney(cellValue),
+      formatter: fmsEntryAmountColumnFormatter,
     },
     {
       field: 'creditAmount',
       title: '贷方金额',
       minWidth: 180,
       align: 'right',
-      formatter: ({ cellValue }) => formatMoney(cellValue),
+      formatter: fmsEntryAmountColumnFormatter,
     },
   ];
 }
@@ -107,14 +110,16 @@ export function buildFooterMethod(getMinLevel: () => number | undefined) {
     data,
   }: {
     columns: Array<{ field?: string }>;
-    data: FmsVoucherStatisticsApi.Statistics[];
+    data: FmsVoucherStatisticsRespVO[];
   }) => {
     const totalRows = (data || []).filter(
       (item) => item.level === getMinLevel(),
     );
     return [
       columns.map((column, index) => {
-        if (index === 0) return '总计';
+        if (index === 0) {
+          return '总计';
+        }
         if (column.field !== 'debitAmount' && column.field !== 'creditAmount') {
           return '';
         }
@@ -123,7 +128,7 @@ export function buildFooterMethod(getMinLevel: () => number | undefined) {
             sum + (item[column.field as 'creditAmount' | 'debitAmount'] || 0),
           0,
         );
-        return formatMoney(total);
+        return formatFmsAmount(total);
       }),
     ];
   };

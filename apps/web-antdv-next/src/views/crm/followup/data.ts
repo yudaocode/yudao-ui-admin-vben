@@ -1,25 +1,17 @@
-import type { Ref } from 'vue';
-
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { BizTypeEnum, DICT_TYPE } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { Image } from 'antdv-next';
 
-import { getBusinessPageByCustomer } from '#/api/crm/business';
-import { getContactPageByCustomer } from '#/api/crm/contact';
-import { BizTypeEnum } from '#/api/crm/permission';
-
 /** 新增/修改的表单 */
-export function useFormSchema(
-  bizId: Ref<number | undefined>,
-): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema[] {
   return [
     {
       component: 'Input',
@@ -42,7 +34,7 @@ export function useFormSchema(
       label: '跟进类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.CRM_FOLLOW_UP_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_FOLLOW_UP_TYPE),
       },
       rules: 'required',
     },
@@ -79,57 +71,24 @@ export function useFormSchema(
       component: 'FileUpload',
       componentProps: {
         maxNumber: 5,
-        multiple: true,
       },
     },
     {
       fieldName: 'contactIds',
       label: '关联联系人',
-      component: 'ApiSelect',
+      component: 'Input',
       dependencies: {
         triggerFields: ['bizType'],
         if: (values) => values.bizType === BizTypeEnum.CRM_CUSTOMER,
-      },
-      componentProps: {
-        api: async () => {
-          if (!bizId.value) {
-            return [];
-          }
-          const res = await getContactPageByCustomer({
-            pageNo: 1,
-            pageSize: 100,
-            customerId: bizId.value,
-          });
-          return res.list;
-        },
-        labelField: 'name',
-        valueField: 'id',
-        mode: 'multiple',
       },
     },
     {
       fieldName: 'businessIds',
       label: '关联商机',
-      component: 'ApiSelect',
+      component: 'Input',
       dependencies: {
         triggerFields: ['bizType'],
         if: (values) => values.bizType === BizTypeEnum.CRM_CUSTOMER,
-      },
-      componentProps: {
-        api: async () => {
-          if (!bizId.value) {
-            return [];
-          }
-          const res = await getBusinessPageByCustomer({
-            pageNo: 1,
-            pageSize: 100,
-            customerId: bizId.value,
-          });
-          return res.list;
-        },
-        labelField: 'name',
-        valueField: 'id',
-        mode: 'multiple',
       },
     },
   ];

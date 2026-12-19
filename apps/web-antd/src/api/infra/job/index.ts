@@ -2,63 +2,81 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace InfraJobApi {
-  /** 任务信息 */
-  export interface Job {
-    id?: number;
-    name: string;
-    status: number;
-    handlerName: string;
-    handlerParam: string;
-    cronExpression: string;
-    retryCount: number;
-    retryInterval: number;
-    monitorTimeout: number;
-    createTime?: Date;
-    nextTimes?: Date[];
-  }
+/** 定时任务分页 Request VO */
+export interface JobPageReqVO extends PageParam {
+  name?: string; // 任务名称，模糊匹配
+  status?: number; // 任务状态，参见 JobStatusEnum 枚举
+  handlerName?: string; // 处理器的名字，模糊匹配
 }
 
-/** 查询任务列表 */
-export function getJobPage(params: PageParam) {
-  return requestClient.get<PageResult<InfraJobApi.Job>>('/infra/job/page', {
+/** 定时任务创建/修改 Request VO */
+export interface JobSaveReqVO {
+  id?: number; // 任务编号
+  name: string; // 任务名称
+  handlerName: string; // 处理器的名字
+  handlerParam?: string; // 处理器的参数
+  cronExpression: string; // CRON 表达式
+  retryCount: number; // 重试次数
+  retryInterval: number; // 重试间隔
+  monitorTimeout?: number; // 监控超时时间
+}
+
+/** 定时任务 Response VO */
+export interface JobRespVO {
+  id: number; // 任务编号
+  name: string; // 任务名称
+  status: number; // 任务状态
+  handlerName: string; // 处理器的名字
+  handlerParam?: string; // 处理器的参数
+  cronExpression: string; // CRON 表达式
+  retryCount: number; // 重试次数
+  retryInterval: number; // 重试间隔
+  monitorTimeout?: number; // 监控超时时间
+  createTime: Date; // 创建时间
+}
+
+/** 查询定时任务分页 */
+export function getJobPage(params: JobPageReqVO) {
+  return requestClient.get<PageResult<JobRespVO>>('/infra/job/page', {
     params,
   });
 }
 
-/** 查询任务详情 */
+/** 查询定时任务 */
 export function getJob(id: number) {
-  return requestClient.get<InfraJobApi.Job>(`/infra/job/get?id=${id}`);
+  return requestClient.get<JobRespVO>(`/infra/job/get?id=${id}`);
 }
 
-/** 新增任务 */
-export function createJob(data: InfraJobApi.Job) {
-  return requestClient.post('/infra/job/create', data);
+/** 新增定时任务 */
+export function createJob(data: JobSaveReqVO) {
+  return requestClient.post<number>('/infra/job/create', data);
 }
 
-/** 修改定时任务调度 */
-export function updateJob(data: InfraJobApi.Job) {
-  return requestClient.put('/infra/job/update', data);
+/** 更新定时任务 */
+export function updateJob(data: JobSaveReqVO) {
+  return requestClient.put<boolean>('/infra/job/update', data);
 }
 
-/** 删除定时任务调度 */
+/** 删除定时任务 */
 export function deleteJob(id: number) {
-  return requestClient.delete(`/infra/job/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/infra/job/delete?id=${id}`);
 }
 
-/** 批量删除定时任务调度 */
+/** 批量删除定时任务 */
 export function deleteJobList(ids: number[]) {
-  return requestClient.delete(`/infra/job/delete-list?ids=${ids.join(',')}`);
+  return requestClient.delete<boolean>(
+    `/infra/job/delete-list?ids=${ids.join(',')}`,
+  );
 }
 
-/** 导出定时任务调度 */
-export function exportJob(params: any) {
+/** 导出定时任务 Excel */
+export function exportJob(params: JobPageReqVO) {
   return requestClient.download('/infra/job/export-excel', { params });
 }
 
-/** 任务状态修改 */
+/** 更新定时任务的状态 */
 export function updateJobStatus(id: number, status: number) {
-  return requestClient.put('/infra/job/update-status', undefined, {
+  return requestClient.put<boolean>('/infra/job/update-status', undefined, {
     params: {
       id,
       status,
@@ -66,17 +84,17 @@ export function updateJobStatus(id: number, status: number) {
   });
 }
 
-/** 定时任务立即执行一次 */
-export function runJob(id: number) {
-  return requestClient.put(`/infra/job/trigger?id=${id}`);
+/** 触发定时任务（立即执行一次） */
+export function triggerJob(id: number) {
+  return requestClient.put<boolean>(`/infra/job/trigger?id=${id}`);
 }
 
-/** 获得定时任务的下 n 次执行时间 */
+/** 查询定时任务的下 n 次执行时间 */
 export function getJobNextTimes(id: number) {
-  return requestClient.get(`/infra/job/get_next_times?id=${id}`);
+  return requestClient.get<Date[]>(`/infra/job/get_next_times?id=${id}`);
 }
 
 /** 同步定时任务到 Quartz */
 export function syncJob() {
-  return requestClient.post('/infra/job/sync');
+  return requestClient.post<boolean>('/infra/job/sync');
 }

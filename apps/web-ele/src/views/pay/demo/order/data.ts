@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { DICT_TYPE } from '@vben/constants';
 import { formatDateTime } from '@vben/utils';
 
-/** 新增/修改的表单 */
+/** 新增的表单 */
 export function useFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -57,13 +57,13 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'price',
       title: '支付价格',
       minWidth: 100,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'refundPrice',
       title: '退款金额',
       minWidth: 100,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'createTime',

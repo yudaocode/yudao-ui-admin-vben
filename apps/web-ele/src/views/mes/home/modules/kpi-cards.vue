@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesHomeApi } from '#/api/mes/home';
+import type { MesHomeSummaryRespVO } from '#/api/mes/home';
 
 import { computed } from 'vue';
 
@@ -11,22 +11,20 @@ import { ElCard, ElCol, ElDivider, ElRow } from 'element-plus';
 defineOptions({ name: 'MesHomeKpiCards' });
 
 const props = defineProps<{
-  summary: MesHomeApi.Summary;
+  summary: MesHomeSummaryRespVO;
 }>();
 
 const emit = defineEmits<{
   navigate: [name: string];
 }>();
 
-/** 是否有质量数据（合格品 + 不良品 > 0） */
 const hasQualityData = computed(
   () =>
     props.summary.todayQualifiedQuantity +
       props.summary.todayUnqualifiedQuantity >
     0,
-);
+); // 是否有质量数据（合格品 + 不良品 > 0）
 
-/** 质量合格率 = 合格品 / (合格品 + 不良品) * 100，无数据时为 0 */
 const qualityRate = computed(() => {
   const total =
     props.summary.todayQualifiedQuantity +
@@ -35,7 +33,7 @@ const qualityRate = computed(() => {
     return 0;
   }
   return (props.summary.todayQualifiedQuantity / total) * 100;
-});
+}); // 质量合格率 = 合格品 / (合格品 + 不良品) * 100，无数据时为 0
 </script>
 
 <template>

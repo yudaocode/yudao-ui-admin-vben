@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Tag } from 'antdv-next';
 
@@ -27,7 +27,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择业务类型',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MEMBER_POINT_BIZ_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MEMBER_POINT_BIZ_TYPE),
       },
     },
     {
@@ -66,15 +66,14 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '获得积分',
       minWidth: 120,
       slots: {
-        default: ({ row }) => {
-          return h(
+        default: ({ row }) =>
+          h(
             Tag,
             {
               color: row.point > 0 ? 'blue' : 'red',
             },
             () => (row.point > 0 ? `+${row.point}` : row.point),
-          );
-        },
+          ),
       },
     },
     {

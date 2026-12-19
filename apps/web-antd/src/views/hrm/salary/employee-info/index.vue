@@ -1,11 +1,14 @@
+<!-- 薪资档案列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryEmployeeInfoApi } from '#/api/hrm/salary/employee-info';
+import type { HrmEmployeeStatusCountRespVO } from '#/api/hrm/employee';
+import type { HrmSalaryEmployeeInfoRespVO } from '#/api/hrm/salary/employee-info';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { HrmEmployeeStatusTab } from '@vben/constants';
 
 import { Button, Tabs } from 'ant-design-vue';
 
@@ -14,7 +17,6 @@ import {
   getSalaryEmployeeInfoPage,
   getSalaryEmployeeInfoStatusCount,
 } from '#/api/hrm/salary/employee-info';
-import { HrmEmployeeStatusTab } from '#/views/hrm/utils/constants';
 
 import {
   getSalaryEmployeeStatusTabItems,
@@ -30,7 +32,7 @@ defineOptions({ name: 'HrmSalaryEmployeeInfo' });
 const router = useRouter();
 
 const activeStatus = ref(String(HrmEmployeeStatusTab.ACTIVE));
-const statusCounts = ref<HrmSalaryEmployeeInfoApi.StatusCount[]>([]);
+const statusCounts = ref<HrmEmployeeStatusCountRespVO[]>([]);
 const checkedEmployeeIds = ref<number[]>([]);
 
 const statusCategory = computed(() => Number(activeStatus.value));
@@ -58,7 +60,9 @@ const [ImportModal, importModalApi] = useVbenModal({
   connectedComponent: ImportForm,
   destroyOnClose: true,
 });
+const importType = ref<'change' | 'fix'>('fix'); // 导入类型：fix 定薪，change 调薪
 
+/** 加载各状态员工数 */
 async function getStatusCounts() {
   const formValues = await gridApi.formApi.getValues();
   statusCounts.value = await getSalaryEmployeeInfoStatusCount({
@@ -67,11 +71,13 @@ async function getStatusCounts() {
   });
 }
 
+/** 刷新列表和状态统计 */
 async function handleRefresh() {
   checkedEmployeeIds.value = [];
   await Promise.all([gridApi.query(), getStatusCounts()]);
 }
 
+/** 切换状态页签 */
 function handleStatusTabChange(key: number | string) {
   activeStatus.value = String(key);
   gridApi.reload();
@@ -79,6 +85,7 @@ function handleStatusTabChange(key: number | string) {
   checkedEmployeeIds.value = [];
 }
 
+/** 查看员工薪资档案 */
 function openDetail(employeeId?: number) {
   if (!employeeId) {
     return;
@@ -89,22 +96,27 @@ function openDetail(employeeId?: number) {
   });
 }
 
-function openSalaryForm(row: HrmSalaryEmployeeInfoApi.SalaryEmployeeInfo) {
+/** 打开定薪调薪弹窗 */
+function openSalaryForm(row: HrmSalaryEmployeeInfoRespVO) {
   employeeInfoModalApi.setData({ employeeId: row.employeeId }).open();
 }
 
+/** 打开批量调薪弹窗 */
 function openBatchForm() {
   batchModalApi.setData([...checkedEmployeeIds.value]).open();
 }
 
+/** 打开定薪调薪导入弹窗 */
 function openImportForm(type: 'change' | 'fix') {
-  importModalApi.setData({ type }).open();
+  importType.value = type;
+  importModalApi.open();
 }
 
+/** 处理行勾选 */
 function handleRowCheckboxChange({
   records,
 }: {
-  records: HrmSalaryEmployeeInfoApi.SalaryEmployeeInfo[];
+  records: HrmSalaryEmployeeInfoRespVO[];
 }) {
   checkedEmployeeIds.value = records
     .map((item) => item.employeeId)
@@ -132,14 +144,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSalaryEmployeeInfoPage({
+        query: async ({ page }, formValues) =>
+          getSalaryEmployeeInfoPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             statusCategory: statusCategory.value,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -153,16 +164,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
     checkboxConfig: {
       highlight: true,
     },
-  } as VxeTableGridOptions<HrmSalaryEmployeeInfoApi.SalaryEmployeeInfo>,
+  } as VxeTableGridOptions<HrmSalaryEmployeeInfoRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,
   },
 });
 
-onMounted(() => {
-  getStatusCounts();
-});
+/** 初始化 */
+onMounted(getStatusCounts);
 </script>
 
 <template>
@@ -175,7 +185,7 @@ onMounted(() => {
     </template>
     <EmployeeInfoModal @success="handleRefresh" />
     <BatchModal @success="handleRefresh" />
-    <ImportModal @success="handleRefresh" />
+    <ImportModal :import-type="importType" @success="handleRefresh" />
 
     <Grid table-title="薪资档案">
       <template #toolbar-actions>
@@ -220,7 +230,7 @@ onMounted(() => {
       </template>
       <template #employeeName="{ row }">
         <Button type="link" @click="openDetail(row.employeeId)">
-          {{ row.employeeName || '-' }}
+          {{ row.employeeName }}
         </Button>
       </template>
       <template #actions="{ row }">

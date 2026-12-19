@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmPackageApi } from '#/api/mes/wm/packages';
-import type { MesWmPackageLineApi } from '#/api/mes/wm/packages/line';
+import type { MesWmPackageRespVO } from '#/api/mes/wm/packages';
+import type { MesWmPackageLineRespVO } from '#/api/mes/wm/packages/line';
 
 import { h, markRaw } from 'vue';
 
@@ -13,12 +13,12 @@ import {
 
 import { ElButton } from 'element-plus';
 
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { getSimpleUserList } from '#/api/system/user';
 import { MdClientSelect } from '#/views/mes/md/client/components';
 import { MdItemSelect } from '#/views/mes/md/item/components';
-import { MdUnitMeasureSelect } from '#/views/mes/md/unitmeasure/components';
-import { ProWorkOrderSelect } from '#/views/mes/pro/workorder/components';
+import { MdUnitMeasureSelect } from '#/views/mes/md/unit-measure/components';
+import { ProWorkOrderSelect } from '#/views/mes/pro/work-order/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
@@ -253,7 +253,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmPackageApi.Package>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmPackageRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -348,7 +348,7 @@ export function useGridColumns(): VxeTableGridOptions<MesWmPackageApi.Package>['
 }
 
 /** 子箱列表的字段 */
-export function useSubPackageGridColumns(): VxeTableGridOptions<MesWmPackageApi.Package>['columns'] {
+export function useSubPackageGridColumns(): VxeTableGridOptions<MesWmPackageRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -480,7 +480,7 @@ export function useLineFormSchema(): VbenFormSchema[] {
 }
 
 /** 装箱明细列表的字段 */
-export function useLineGridColumns(): VxeTableGridOptions<MesWmPackageLineApi.PackageLine>['columns'] {
+export function useLineGridColumns(): VxeTableGridOptions<MesWmPackageLineRespVO>['columns'] {
   return [
     {
       field: 'itemCode',
@@ -579,7 +579,7 @@ export function useSelectGridFormSchema(): VbenFormSchema[] {
 /** 选择弹窗的字段 */
 export function useSelectGridColumns(
   multiple = true,
-): VxeTableGridOptions<MesWmPackageApi.Package>['columns'] {
+): VxeTableGridOptions<MesWmPackageRespVO>['columns'] {
   return [
     {
       type: multiple ? 'checkbox' : 'radio',

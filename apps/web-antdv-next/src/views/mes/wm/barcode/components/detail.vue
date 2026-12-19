@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type Barcode from './barcode.vue';
 
-import type { MesWmBarcodeApi } from '#/api/mes/wm/barcode';
+import type { MesWmBarcodeRespVO } from '#/api/mes/wm/barcode';
 
 import { ref } from 'vue';
 
@@ -9,7 +9,7 @@ import { Button, Empty, message, Modal, Tooltip } from 'antdv-next';
 
 import { createBarcode, getBarcodeByBusiness } from '#/api/mes/wm/barcode';
 import { useDescription } from '#/components/description';
-import BizPrintDialog from '#/views/report/ajreport/print/components/biz-print-dialog.vue';
+import { BizPrintDialog } from '#/views/report/ajreport/print/components';
 
 import { useBarcodeDetailSchema } from '../data';
 import MesWmBarcode from './barcode.vue';
@@ -19,7 +19,7 @@ defineOptions({ name: 'MesWmBarcodeDetail' });
 
 const open = ref(false);
 const barcodeRef = ref<InstanceType<typeof Barcode>>();
-const barcodeData = ref<Partial<MesWmBarcodeApi.Barcode>>({});
+const barcodeData = ref<Partial<MesWmBarcodeRespVO>>({});
 const templatePrintRef = ref<InstanceType<typeof BizPrintDialog>>();
 
 const [Descriptions] = useDescription({
@@ -29,11 +29,13 @@ const [Descriptions] = useDescription({
   useCard: false,
 });
 
-function openModal(row: Partial<MesWmBarcodeApi.Barcode>) {
+/** 打开条码弹窗 */
+function openModal(row: Partial<MesWmBarcodeRespVO>) {
   open.value = true;
   barcodeData.value = { ...row };
 }
 
+/** 按业务对象加载条码并打开弹窗 */
 async function openByBusiness(
   bizId: number,
   bizType: number,
@@ -55,12 +57,10 @@ async function openByBusiness(
     }
   } catch {
     barcodeData.value = { bizCode, bizId, bizName, bizType, content: '' };
-    message.error('加载条码数据失败');
   }
 }
 
-defineExpose({ open: openModal, openByBusiness });
-
+/** 转义 HTML 特殊字符 */
 function escapeHtml(value: string) {
   return value
     .replaceAll('&', '&amp;')
@@ -110,6 +110,7 @@ function handlePrint() {
   });
 }
 
+/** 下载条码图片 */
 function handleDownload() {
   const base64 = barcodeRef.value?.getImageBase64();
   if (!base64) {
@@ -123,6 +124,7 @@ function handleDownload() {
   message.success('下载成功');
 }
 
+/** 生成条码 */
 async function handleGenerate() {
   const { bizCode, bizId, bizName, bizType } = barcodeData.value;
   if (!bizType || !bizId) {
@@ -141,6 +143,8 @@ async function handleGenerate() {
     barcodeData.value = { ...data };
   }
 }
+
+defineExpose({ open: openModal, openByBusiness });
 </script>
 
 <template>

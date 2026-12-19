@@ -1,3 +1,4 @@
+<!-- Excel 报表查看器，也供匿名分享页复用 -->
 <script lang="ts" setup>
 import type { PropType } from 'vue';
 
@@ -43,7 +44,7 @@ import {
   AjUniverSheet as UniverSheet,
   XLSX_IO_MODE,
 } from '@vben/plugins/ajreport/runtime';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import {
   Button,
@@ -64,7 +65,7 @@ import {
 } from '#/api/report/ajreport/document';
 import { shareAccessApi } from '#/api/report/ajreport/share/access';
 
-import QueryParamField from '../components/query-param-field.vue';
+import QueryParamField from './modules/query-param-field.vue';
 
 /**
  * Excel 报表查看器（移植自 AJ-Report excelreport/viewer），也供匿名分享页复用：
@@ -97,16 +98,13 @@ const props = defineProps({
   },
 });
 
-/** 浏览器处理导出 xlsx 的文件类型 */
 const XLSX_MIME_TYPE =
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'; // 浏览器处理导出 xlsx 的文件类型
 
-/** 分页条的每页行数选项：从小到大排列（AJ_EXCEL_PAGE_SIZES 的第一个是默认值，不是最小值） */
 const PAGE_SIZE_TEXT_OPTIONS = AJ_EXCEL_PAGE_SIZES.toSorted(
   (a, b) => a - b,
-).map(String);
-/** 展示分页的默认每页行数 */
-const DEFAULT_PAGE_SIZE = AJ_EXCEL_PAGE_SIZES[0] ?? 50;
+).map(String); // 分页条的每页行数选项，从小到大；源数组首项是默认值
+const DEFAULT_PAGE_SIZE = AJ_EXCEL_PAGE_SIZES[0] ?? 50; // 展示分页的默认每页行数
 
 /** 查询表单的一组：数据集编码及其参数；config 是设计器「查看设置」里该参数的显示设置 */
 interface ParamGroup {
@@ -116,7 +114,7 @@ interface ParamGroup {
 
 type SetParam = Record<string, null | Record<string, any>>;
 
-/** 预览、读模板返回的内容：管理端（DocumentDesign）与匿名（AjShareDocumentVO）都满足 */
+/** 预览、读模板返回的内容：管理端（DocumentDesign）与匿名（AjShareDocumentRespVO）都满足 */
 interface DocumentContent {
   content?: string;
   reportType?: string;
@@ -148,8 +146,7 @@ let currentSnapshot: null | Record<string, any> = null;
 let currentViewConfig: AjExcelViewConfig | undefined;
 // 上面这份快照所属的报表（见 viewIdentity）；换报表时清空，与当前不一致时重建只销毁旧表格，不再显示、翻页
 let currentIdentity = '';
-// 查看者在分页条改过每页行数后，重新查询时沿用，不再回到查看设置里的行数
-let pageSizeChosen = false;
+let pageSizeChosen = false; // 查看者在分页条改过每页行数后，重新查询时沿用，不再回到查看设置里的行数
 // 表格重建串行执行：正在重建时又翻页，等这次完成后只按最新的页码再建一次；结果为最后一次重建是否成功
 let rendering: null | Promise<boolean> = null;
 let renderAgain = false;
@@ -158,8 +155,7 @@ const sheetReady = ref(false);
 // 打开页面时的查询参数（JSON 字符串），「重置」回到它：URL 初值合并后的模板参数，或首次预览实际使用的参数；
 // 首次加载完成前为 null
 let initialSetParamText: null | string = null;
-// 查询表单最近一次使用的查看设置：重置时按它重新渲染表单
-let formViewConfig: AjExcelViewConfig | undefined;
+let formViewConfig: AjExcelViewConfig | undefined; // 查询表单最近一次使用的查看设置：重置时按它重新渲染表单
 // 查询表单对应的查询参数 { 数据集编码: { 参数名: 值 } }：预览成功时取服务端返回的，读模板时取模板保存的（或合并 URL 初值）；
 // 保存的分组可能是 null
 let setParamObject: SetParam = {};
@@ -176,20 +172,17 @@ let reloadPending = false;
 let viewAbort = new AbortController();
 // 点击“查询”时提交的查询参数（JSON 字符串），首次预览为空，由后端按保存的默认值取数
 let setParamText = '';
-// 打印用的隐藏 iframe 及其 PDF 地址：下次打印或离开页面时移除、释放
-let printFrame: HTMLIFrameElement | null = null;
+let printFrame: HTMLIFrameElement | null = null; // 打印用的隐藏 iframe 及其 PDF 地址：下次打印或离开页面时移除、释放
 let printUrl = '';
-// 页面已离开：打印请求返回后不再创建 iframe 与 PDF 地址
-let unmounted = false;
+let unmounted = false; // 页面已离开：打印请求返回后不再创建 iframe 与 PDF 地址
 
 const currentReportCode = computed(
   () =>
     props.reportCode || (route.query.reportCode as string | undefined) || '',
 );
-// 分享场景由令牌决定报表，没有 reportCode，也要显示导出按钮
 const canExport = computed(
   () => !!props.shareToken || !!currentReportCode.value,
-);
+); // 分享场景由令牌决定报表，没有 reportCode，也要显示导出按钮
 // 当前查看的报表：管理端为报表编码；匿名分享的报表由分享页按分享编码决定，同一查看器内不变，
 // 访问令牌续期（换新令牌）不算换报表，不清导出依据
 const viewIdentity = computed(() =>
@@ -210,15 +203,13 @@ const hasViewPermission = computed(
       AJ_PERMISSION.DOCUMENT.design,
     ]),
 );
-// 有查询参数时才显示查询条件区及其开关
 const hasParams = computed(() =>
   paramGroups.value.some((group) => group.children.length > 0),
-);
-// 不止一个数据集有参数时，在每组前标出数据集编码，区分同名参数
+); // 有查询参数时才显示查询条件区及其开关
 const showGroupName = computed(
   () =>
     paramGroups.value.filter((group) => group.children.length > 0).length > 1,
-);
+); // 不止一个数据集有参数时，在每组前标出数据集编码，区分同名参数
 
 /**
  * 管理端接口的错误已由全局拦截器提示；匿名接口与本地错误需要页面自己提示。
@@ -760,10 +751,7 @@ async function handleExport(
       ? await encodeBrowserXlsx()
       : { blob: await fetchExportFile(exportType), warnings: [] as string[] };
     if (result) {
-      downloadFileFromBlobPart({
-        fileName,
-        source: new Blob([result.blob], { type: mimeType }),
-      });
+      download.file(result.blob, fileName, mimeType);
       if (result.warnings.length > 0) {
         notification.warning({
           message: `文件已导出，但以下内容可能没有保留：${result.warnings.join('；')}`,
@@ -829,7 +817,10 @@ async function handlePrint() {
         frame.contentWindow!.focus();
         frame.contentWindow!.print();
       } catch {
-        window.open(url, '_blank');
+        // 未传 noopener，返回 null 即新窗口被浏览器拦截
+        if (!window.open(url, '_blank')) {
+          message.warning('浏览器阻止了新窗口，请允许弹出窗口后重试');
+        }
       }
     });
     frame.src = printUrl;
@@ -915,12 +906,14 @@ watch(viewIdentity, () => {
   }
 });
 
+/** 初始化 */
 onMounted(() => {
   if (hasViewPermission.value) {
     void loadInitial();
   }
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   unmounted = true;
   viewAbort.abort();

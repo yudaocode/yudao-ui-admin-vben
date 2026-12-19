@@ -1,13 +1,13 @@
 /**
  * AJ 大屏运行时与宿主界面之间的合同：业务界面边界上由宿主应用（web-antd、web-antdv-next、web-ele）用各自的组件库实现。
  *
- * 分层同 Vue3 源（views/report/ajreport/dashboard）：画布引擎、渲染组件的取数与联动、图表、快照与保存都在运行时里共用一份；
+ * 分层：画布引擎、渲染组件的取数与联动、图表、快照与保存都在运行时里共用一份；
  * 运行时不依赖任何组件库，用到组件库的界面按业务边界交给宿主：
  * - 渲染组件里的交互控件（按钮、输入框、下拉、日期范围、表格分页与导出弹窗）：运行时的渲染组件算好取数、联动、样式，
  *   宿主的界面只按属性显示、把操作作为事件发回（见下面各 Props / 事件说明）；
  * - 整页状态（无权限）、图表点击动作的详情弹窗、通知组件的弹出通知、图片组件的点击预览；
  * - 设计器的左侧栏、顶部按钮区、右侧配置面板（含各配置项编辑器）、快捷键帮助（AjDashboardDesignerUi）。
- * 不做跨组件库的通用按钮、输入框：各宿主按自己的组件库写这些业务界面，目录、职责、交互与 Vue3 源对应。
+ * 不做跨组件库的通用按钮、输入框：各宿主按自己的组件库写这些业务界面。
  */
 import type { Component, CSSProperties } from 'vue';
 
@@ -135,8 +135,7 @@ export interface AjDashboardNotifyOptions {
   /** 停留时间（毫秒），0 表示不自动关闭 */
   duration: number;
   message: string;
-  /** 用户关闭或到时自动关闭后调用 */
-  onClose: () => void;
+  onClose: () => void; // 用户关闭或到时自动关闭后调用
   position: 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right';
   title: string;
   type: 'error' | 'info' | 'success' | 'warning';
@@ -161,10 +160,8 @@ export interface AjDashboardUi {
    * 属性：url（为空时关闭）；事件：update:url（关闭时为 ''）
    */
   ClickActionDialog: Component;
-  /** 图片组件的点击预览；返回关闭方法（组件卸载、再次预览时调用） */
-  previewImage: (options: AjDashboardImagePreviewOptions) => () => void;
-  /** 通知组件弹出一条通知 */
-  notify: (options: AjDashboardNotifyOptions) => AjDashboardNotifyHandle;
+  previewImage: (options: AjDashboardImagePreviewOptions) => () => void; // 图片组件的点击预览；返回关闭方法（组件卸载、再次预览时调用）
+  notify: (options: AjDashboardNotifyOptions) => AjDashboardNotifyHandle; // 通知组件弹出一条通知
   /** 整页状态提示，属性见 AjDashboardResultProps */
   Result: Component;
   widgets: AjDashboardWidgetViews;

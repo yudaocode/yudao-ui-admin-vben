@@ -1,11 +1,16 @@
+<!-- 公文收文列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaOfficialDocReceiveApi } from '#/api/oa/officialdoc/receive';
+import type { OaOfficialDocReceiveRespVO } from '#/api/oa/officialdoc/receive';
 
 import { useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
+import {
+  BpmProcessInstanceStatus,
+  DICT_TYPE,
+  OaOfficialDocHandleStatus,
+} from '@vben/constants';
 import { useUserStore } from '@vben/stores';
 
 import { ElLoading, ElMessage, ElTag } from 'element-plus';
@@ -20,7 +25,6 @@ import {
 } from '#/api/oa/officialdoc/receive';
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
-import { OaOfficialDocHandleStatus } from '#/views/oa/utils/constants';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Detail from './modules/detail.vue';
@@ -46,23 +50,18 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建公文收文 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑公文收文 */
-function handleEdit(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑公文收文 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看公文收文详情 */
-function handleDetail(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
+function handleDetail(row: OaOfficialDocReceiveRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除公文收文 */
-async function handleDelete(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
+async function handleDelete(row: OaOfficialDocReceiveRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -76,7 +75,7 @@ async function handleDelete(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
 }
 
 /** 提交审批 */
-async function handleSubmit(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
+async function handleSubmit(row: OaOfficialDocReceiveRespVO) {
   try {
     await confirm('确认提交当前公文？');
   } catch {
@@ -88,7 +87,7 @@ async function handleSubmit(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
 }
 
 /** 撤销审批 */
-async function handleCancel(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
+async function handleCancel(row: OaOfficialDocReceiveRespVO) {
   try {
     await confirm('确认撤销审批吗？');
   } catch {
@@ -100,14 +99,14 @@ async function handleCancel(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
 }
 
 /** 签收公文 */
-async function handleClaim(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
+async function handleClaim(row: OaOfficialDocReceiveRespVO) {
   await claimOfficialDocReceive(row.id!);
   ElMessage.success('签收成功');
   handleRefresh();
 }
 
 /** 查看审批进度 */
-function handleProcessDetail(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
+function handleProcessDetail(row: OaOfficialDocReceiveRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
@@ -115,7 +114,7 @@ function handleProcessDetail(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
 }
 
 /** 是否为本人登记的未提交收文，可提交、修改 */
-function isEditableRow(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
+function isEditableRow(row: OaOfficialDocReceiveRespVO) {
   return (
     row.status === BpmProcessInstanceStatus.NOT_START &&
     row.receiveType === 0 &&
@@ -124,7 +123,7 @@ function isEditableRow(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
 }
 
 /** 是否为本人登记的未提交、已驳回或已取消收文，可删除 */
-function isDeletableRow(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
+function isDeletableRow(row: OaOfficialDocReceiveRespVO) {
   return (
     [
       BpmProcessInstanceStatus.CANCEL,
@@ -135,7 +134,7 @@ function isDeletableRow(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
 }
 
 /** 是否为本人提交且审批中的收文，可撤销 */
-function isCancelableRow(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
+function isCancelableRow(row: OaOfficialDocReceiveRespVO) {
   return (
     row.status === BpmProcessInstanceStatus.RUNNING &&
     row.creator === String(userStore.userInfo?.id)
@@ -143,7 +142,7 @@ function isCancelableRow(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
 }
 
 /** 是否为待签收的发文转收文 */
-function isClaimableRow(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
+function isClaimableRow(row: OaOfficialDocReceiveRespVO) {
   return (
     !!row.sendId &&
     !row.creator &&
@@ -152,7 +151,7 @@ function isClaimableRow(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
 }
 
 /** 是否为已签收的发文转收文 */
-function isClaimedRow(row: OaOfficialDocReceiveApi.OfficialDocReceive) {
+function isClaimedRow(row: OaOfficialDocReceiveRespVO) {
   return (
     !!row.sendId &&
     !!row.creator &&
@@ -170,13 +169,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getOfficialDocReceivePage({
+        query: async ({ page }, formValues) =>
+          getOfficialDocReceivePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -187,7 +185,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaOfficialDocReceiveApi.OfficialDocReceive>,
+  } as VxeTableGridOptions<OaOfficialDocReceiveRespVO>,
 });
 </script>
 
@@ -212,7 +210,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:officialdoc-receive:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -279,7 +277,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['oa:officialdoc-receive:update'],
               ifShow: isEditableRow(row),
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '撤销',

@@ -3,12 +3,12 @@ import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
+import { OA_NOTE_TYPE, OA_PRIORITY } from '@vben/constants';
 import { formatDate } from '@vben/utils';
 
 import { ElButton, ElEmpty, ElInput, ElMessage } from 'element-plus';
 
 import { createNote, getMyNotePage } from '#/api/oa/note';
-import { OA_NOTE_TYPE, OA_PRIORITY } from '#/views/oa/utils/constants';
 
 import OaHomePanel from './panel.vue';
 
@@ -26,7 +26,9 @@ const saving = ref(false); // 笔记保存中
 
 /** 查询当前区块数据 */
 async function getList() {
-  if (loading.value) return;
+  if (loading.value) {
+    return;
+  }
   loading.value = true;
   loadError.value = false;
   try {
@@ -41,7 +43,9 @@ async function getList() {
 
 /** 新增快捷笔记 */
 async function createQuickNote() {
-  if (saving.value) return;
+  if (saving.value) {
+    return;
+  }
   const content = quickNote.value.trim();
   if (!content) {
     ElMessage.warning('请输入笔记内容');
@@ -69,15 +73,13 @@ async function createQuickNote() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList();
-});
+onMounted(getList);
 </script>
 
 <template>
   <OaHomePanel v-loading="loading" title="我的笔记">
     <template #actions>
-      <ElButton link type="primary" @click="push('/oa/note')">更多</ElButton>
+      <ElButton link type="primary" @click="push({ name: 'OaNote' })">更多</ElButton>
     </template>
     <div v-if="loadError" class="mb-3 text-[13px] text-destructive">
       加载失败，

@@ -1,80 +1,96 @@
 import type { PageParam, PageResult } from '@vben/request';
 
+import type { ProductSkuSavePropertyReqVO } from '#/api/mall/product/spu';
+
 import { requestClient } from '#/api/request';
 
-export namespace MallCommentApi {
-  /** 商品评论 */
-  export interface Comment {
-    id: number; // 评论编号
-    userId: number; // 用户编号
-    userNickname: string; // 用户昵称
-    userAvatar: string; // 用户头像
-    anonymous: boolean; // 是否匿名
-    orderId: number; // 订单编号
-    orderItemId: number; // 订单项编号
-    spuId: number; // 商品SPU编号
-    spuName: string; // 商品名称
-    skuId: number; // 商品SKU编号
-    visible: boolean; // 是否可见
-    scores: number; // 总评分
-    descriptionScores: number; // 描述评分
-    benefitScores: number; // 服务评分
-    content: string; // 评论内容
-    picUrls: string[]; // 评论图片
-    replyStatus: boolean; // 是否回复
-    replyUserId: number; // 回复人编号
-    replyContent: string; // 回复内容
-    replyTime: Date; // 回复时间
-    createTime: Date; // 创建时间
-    skuProperties: {
-      propertyId: number; // 属性 ID
-      propertyName: string; // 属性名称
-      valueId: number; // 属性值 ID
-      valueName: string; // 属性值名称
-    }[]; // SKU 属性数组
-  }
-
-  /** 评论可见性更新请求 */
-  export interface CommentVisibleUpdateReqVO {
-    id: number; // 评论编号
-    visible: boolean; // 是否可见
-  }
-
-  /** 评论回复请求 */
-  export interface CommentReplyReqVO {
-    id: number; // 评论编号
-    replyContent: string; // 回复内容
-  }
+/** 商品评价分页 Request VO */
+export interface ProductCommentPageReqVO extends PageParam {
+  userNickname?: string; // 评价人名称
+  orderId?: number; // 交易订单编号
+  spuId?: number; // 商品SPU编号
+  spuName?: string; // 商品SPU名称
+  scores?: number; // 评分星级 1-5 分
+  replyStatus?: boolean; // 商家是否回复
+  createTime?: string[]; // 创建时间
 }
 
-/** 查询商品评论列表 */
-export function getCommentPage(params: PageParam) {
-  return requestClient.get<PageResult<MallCommentApi.Comment>>(
+/** 商品评价 Response VO */
+export interface ProductCommentRespVO {
+  id: number; // 订单项编号
+  userId: number; // 评价人
+  userNickname: string; // 评价人名称
+  userAvatar: string; // 评价人头像
+  anonymous: boolean; // 是否匿名
+  orderId: number; // 交易订单编号
+  orderItemId: number; // 评价订单项
+  spuId: number; // 商品 SPU 编号
+  skuId: number; // 商品 SKU 编号
+  spuName: string; // 商品 SPU 名称
+  skuPicUrl?: string; // 商品 SKU 图片地址
+  skuProperties?: ProductSkuSavePropertyReqVO[]; // 商品 SKU 规格值数组
+  visible: boolean; // 是否可见
+  scores: number; // 评分星级 1-5 分
+  descriptionScores: number; // 描述星级 1-5 分
+  benefitScores: number; // 服务星级 1-5 分
+  content: string; // 评论内容
+  picUrls: string[]; // 评论图片地址数组，以逗号分隔最多上传 9 张
+  replyStatus: boolean; // 商家是否回复
+  replyUserId?: number; // 回复管理员编号
+  replyContent?: string; // 商家回复内容
+  replyTime?: Date; // 商家回复时间
+  createTime: Date; // 创建时间
+}
+
+/** 商品评价创建 Request VO */
+export interface ProductCommentCreateReqVO {
+  userNickname: string; // 评价人名称
+  userAvatar: string; // 评价人头像
+  skuId: number; // 商品 SKU 编号
+  descriptionScores: number; // 描述星级 1-5 分
+  benefitScores: number; // 服务星级 1-5 分
+  content: string; // 评论内容
+  picUrls?: string[]; // 评论图片地址数组，以逗号分隔最多上传 9 张
+}
+
+/** 商品评价可见修改 Request VO */
+export interface ProductCommentUpdateVisibleReqVO {
+  id: number; // 评价编号
+  visible: boolean; // 是否可见
+}
+
+/** 商品评价的商家回复 Request VO */
+export interface ProductCommentReplyReqVO {
+  id: number; // 评价编号
+  replyContent: string; // 商家回复内容
+}
+
+/** 查询商品评价分页 */
+export function getCommentPage(params: ProductCommentPageReqVO) {
+  return requestClient.get<PageResult<ProductCommentRespVO>>(
     '/product/comment/page',
     { params },
   );
 }
 
-/** 查询商品评论详情 */
+/** 查询商品评价 */
 export function getComment(id: number) {
-  return requestClient.get<MallCommentApi.Comment>(
+  return requestClient.get<ProductCommentRespVO>(
     `/product/comment/get?id=${id}`,
   );
 }
 
-/** 添加自评 */
-export function createComment(data: MallCommentApi.Comment) {
-  return requestClient.post('/product/comment/create', data);
+/** 新增虚拟评价 */
+export function createComment(data: ProductCommentCreateReqVO) {
+  return requestClient.post<boolean>('/product/comment/create', data);
 }
 
-/** 显示 / 隐藏评论 */
-export function updateCommentVisible(
-  data: MallCommentApi.CommentVisibleUpdateReqVO,
-) {
-  return requestClient.put('/product/comment/update-visible', data);
+/** 更新商品评价可见性 */
+export function updateCommentVisible(data: ProductCommentUpdateVisibleReqVO) {
+  return requestClient.put<boolean>('/product/comment/update-visible', data);
 }
 
-/** 商家回复 */
-export function replyComment(data: MallCommentApi.CommentReplyReqVO) {
-  return requestClient.put('/product/comment/reply', data);
+/** 回复商品评价 */
+export function replyComment(data: ProductCommentReplyReqVO) {
+  return requestClient.put<boolean>('/product/comment/reply', data);
 }

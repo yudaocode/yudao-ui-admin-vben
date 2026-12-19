@@ -2,52 +2,62 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace HrmPerformanceAssessmentTemplateApi {
-  /** AssessmentQuota */
-  export interface AssessmentQuota {
-    name?: string; // 指标名称
-    illustrate?: string; // 指标说明
-    standard?: string; // 标准值
-    weight?: number; // 指标权重
-    scoreType?: number; // 分数类型
-    targetValue?: string; // 默认目标值
-  }
+/** AssessmentQuota */
+export interface HrmPerformanceAssessmentTemplateQuota {
+  name?: string; // 指标名称
+  illustrate?: string; // 指标说明
+  standard?: string; // 评分标准
+  weight?: number; // 指标权重
+  scoreType?: number; // 评分类型，参见 HrmPerformanceQuotaScoreTypeEnum 枚举
+  targetValue?: string; // 默认目标值
+}
 
-  /** AssessmentDimension */
-  export interface AssessmentDimension {
-    name?: string; // 维度名称
-    quotaType?: number; // 指标类型
-    weight?: number; // 指标权重
-    remark?: string; // 备注
-    allowEdit?: boolean; // 是否允许编辑
-    quotas?: AssessmentQuota[]; // 指标列表
-  }
+/** AssessmentDimension */
+export interface HrmPerformanceAssessmentTemplateDimension {
+  name?: string; // 维度名称
+  quotaType?: number; // 指标类型
+  weight?: number; // 指标权重
+  remark?: string; // 备注
+  allowEdit?: boolean; // 是否允许编辑
+  quotas?: HrmPerformanceAssessmentTemplateQuota[]; // 指标列表
+}
 
-  /** AssessmentConfig */
-  export interface AssessmentConfig {
-    name: string; // 模板名称
-    scoreCalculation: number; // 计分方式
-    upperLimitType: number; // 分数上限类型
-    upperLimitScore: number; // 分数上限
-    dimensions?: AssessmentDimension[]; // 考核维度列表
-  }
+/** AssessmentConfig */
+export interface HrmPerformanceAssessmentTemplateConfig {
+  name: string; // 模板名称
+  scoreCalculation: number; // 计分方式
+  upperLimitType: number; // 分数上限类型
+  upperLimitScore: number; // 分数上限
+  dimensions?: HrmPerformanceAssessmentTemplateDimension[]; // 考核维度列表
+}
 
-  /** 考核指标模板 */
-  export interface PerformanceAssessmentTemplate extends AssessmentConfig {
-    id?: number;
-    illustrate?: string;
-    dimensionCount?: number;
-    quotaCount?: number;
-    creator?: string;
-    creatorName?: string;
-    createTime?: Date;
-    updateTime?: Date;
-  }
+/** 考核指标模板 */
+export interface HrmPerformanceAssessmentTemplateRespVO extends HrmPerformanceAssessmentTemplateConfig {
+  id?: number;
+  illustrate?: string;
+  dimensionCount?: number;
+  quotaCount?: number;
+  status?: number; // 状态，参见 CommonStatusEnum 枚举
+  creator?: string;
+  creatorName?: string;
+  createTime?: Date;
+  updateTime?: Date;
+}
+
+/** HRM 绩效考核模板保存 Request VO */
+export interface HrmPerformanceAssessmentTemplateSaveReqVO extends HrmPerformanceAssessmentTemplateConfig {
+  id?: number;
+  illustrate?: string;
+}
+
+/** HRM 绩效考核模板分页 Request VO */
+export interface HrmPerformanceAssessmentTemplatePageReqVO extends PageParam {
+  name?: string; // 模板名称，模糊匹配
 }
 
 /** 新增考核指标模板 */
 export function createPerformanceAssessmentTemplate(
-  data: HrmPerformanceAssessmentTemplateApi.PerformanceAssessmentTemplate,
+  data: HrmPerformanceAssessmentTemplateSaveReqVO,
 ) {
   return requestClient.post<number>(
     '/hrm/performance/assessment-template/create',
@@ -57,7 +67,7 @@ export function createPerformanceAssessmentTemplate(
 
 /** 修改考核指标模板 */
 export function updatePerformanceAssessmentTemplate(
-  data: HrmPerformanceAssessmentTemplateApi.PerformanceAssessmentTemplate,
+  data: HrmPerformanceAssessmentTemplateSaveReqVO,
 ) {
   return requestClient.put<boolean>(
     '/hrm/performance/assessment-template/update',
@@ -82,21 +92,24 @@ export function deletePerformanceAssessmentTemplateList(ids: number[]) {
 
 /** 查询考核指标模板 */
 export function getPerformanceAssessmentTemplate(id: number) {
-  return requestClient.get<HrmPerformanceAssessmentTemplateApi.PerformanceAssessmentTemplate>(
+  return requestClient.get<HrmPerformanceAssessmentTemplateRespVO>(
     `/hrm/performance/assessment-template/get?id=${id}`,
   );
 }
 
 /** 查询考核指标模板分页 */
-export function getPerformanceAssessmentTemplatePage(params: PageParam) {
-  return requestClient.get<
-    PageResult<HrmPerformanceAssessmentTemplateApi.PerformanceAssessmentTemplate>
-  >('/hrm/performance/assessment-template/page', { params });
+export function getPerformanceAssessmentTemplatePage(
+  params: HrmPerformanceAssessmentTemplatePageReqVO,
+) {
+  return requestClient.get<PageResult<HrmPerformanceAssessmentTemplateRespVO>>(
+    '/hrm/performance/assessment-template/page',
+    { params },
+  );
 }
 
 /** 查询考核指标模板精简列表 */
 export function getPerformanceAssessmentTemplateSimpleList() {
-  return requestClient.get<
-    HrmPerformanceAssessmentTemplateApi.PerformanceAssessmentTemplate[]
-  >('/hrm/performance/assessment-template/simple-list');
+  return requestClient.get<HrmPerformanceAssessmentTemplateRespVO[]>(
+    '/hrm/performance/assessment-template/simple-list',
+  );
 }

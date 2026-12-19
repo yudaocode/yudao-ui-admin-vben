@@ -1,14 +1,15 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
 
 import { useRouter } from 'vue-router';
+
+import { HrmEmployeeStatusTab } from '@vben/constants';
 
 import { Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getEmployeePage } from '#/api/hrm/employee';
-import { HrmEmployeeStatusTab } from '#/views/hrm/utils/constants';
 
 import { useEmployeeGridColumns, useEmployeeGridFormSchema } from '../data';
 
@@ -35,15 +36,14 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getEmployeePage({
+        query: async ({ page }, formValues) =>
+          getEmployeePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             deptId: props.deptId,
             statusCategory: HrmEmployeeStatusTab.ACTIVE,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -54,7 +54,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<HrmEmployeeApi.Employee>,
+  } as VxeTableGridOptions<HrmEmployeeRespVO>,
 });
 </script>
 

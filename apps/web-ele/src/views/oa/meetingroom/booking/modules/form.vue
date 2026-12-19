@@ -1,6 +1,7 @@
+<!-- 会议室预定新增和编辑表单 -->
 <script lang="ts" setup>
-import type { OaMeetingRoomBookingApi } from '#/api/oa/meetingroom/booking';
-import type { OaMeetingRoomApi } from '#/api/oa/meetingroom/room';
+import type { OaMeetingRoomBookingRespVO } from '#/api/oa/meetingroom/booking';
+import type { OaMeetingRoomRespVO } from '#/api/oa/meetingroom/room';
 
 import { computed, ref } from 'vue';
 
@@ -17,18 +18,18 @@ import {
 } from '#/api/oa/meetingroom/booking';
 import { $t } from '#/locales';
 
-import RoomSelectDialog from '../../room/components/select-dialog.vue';
+import { RoomSelectDialog } from '../../room/components';
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<OaMeetingRoomBookingApi.MeetingRoomBooking>();
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(
+  () => `${formData.value?.id ? '编辑' : '新增'}会议室预定`,
+);
+const formData = ref<OaMeetingRoomBookingRespVO>();
 const roomName = ref(''); // 当前选择的会议室名称
 const roomSelectDialogRef = ref<InstanceType<typeof RoomSelectDialog>>(); // 会议室选择弹窗
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['会议室预定'])
-    : $t('ui.actionTitle.create', ['会议室预定']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -44,7 +45,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 选择会议室，回显名称和位置 */
-function handleRoomSelect(rows: OaMeetingRoomApi.MeetingRoom[]) {
+function handleRoomSelect(rows: OaMeetingRoomRespVO[]) {
   const room = rows[0];
   if (!room) {
     return;
@@ -64,10 +65,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data =
-      (await formApi.getValues()) as OaMeetingRoomBookingApi.MeetingRoomBooking;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaMeetingRoomBookingRespVO;
       await (formData.value?.id
         ? updateMeetingRoomBooking(data)
         : createMeetingRoomBooking(data));
@@ -85,9 +85,7 @@ const [Modal, modalApi] = useVbenModal({
       roomName.value = '';
       return;
     }
-    // 加载数据
-    const data =
-      modalApi.getData() as OaMeetingRoomBookingApi.MeetingRoomBooking;
+    const data = modalApi.getData() as OaMeetingRoomBookingRespVO;
     if (!data || !data.id) {
       return;
     }
@@ -97,6 +95,8 @@ const [Modal, modalApi] = useVbenModal({
       roomName.value = formData.value.roomName || '';
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -105,7 +105,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/3">
+  <Modal :title="title" class="w-2/3">
     <Form class="mx-4">
       <template #roomId="slotProps">
         <ElInput

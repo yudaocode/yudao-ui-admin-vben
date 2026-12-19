@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MpUserApi } from '#/api/mp/user/index';
+import type { MpUserRespVO } from '#/api/mp/user';
 
 import { preferences } from '@vben/preferences';
 import { formatDateTime } from '@vben/utils';
@@ -11,20 +11,22 @@ defineOptions({ name: 'MsgList' });
 const props = defineProps<{
   accountId: number;
   list: any[];
-  user: Partial<MpUserApi.User>;
+  user: Partial<MpUserRespVO> & { avatar?: string };
 }>();
 
 const SendFrom = {
   MpBot: 2,
   User: 1,
-} as const; // 发送来源
+} as const;
 
+/** 获取发送方头像 */
 function getAvatar(sendFrom: number) {
   return sendFrom === SendFrom.User
     ? props.user.avatar
     : preferences.app.defaultAvatar;
 }
 
+/** 获取发送方昵称 */
 function getNickname(sendFrom: number) {
   return sendFrom === SendFrom.User ? props.user.nickname : '公众号';
 }

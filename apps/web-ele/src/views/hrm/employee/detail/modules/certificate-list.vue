@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeCertificateApi } from '#/api/hrm/employee/certificate';
+import type { HrmEmployeeCertificateRespVO } from '#/api/hrm/employee/certificate';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -25,14 +25,16 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-function openForm(row?: HrmEmployeeCertificateApi.EmployeeCertificate) {
+/** 新增或编辑证书 */
+function handleForm(row?: HrmEmployeeCertificateRespVO) {
   formModalApi.setData({ employeeId: props.employeeId, row }).open();
 }
 
-async function handleDelete(
-  row: HrmEmployeeCertificateApi.EmployeeCertificate,
-) {
-  if (!row.id) return;
+/** 删除证书 */
+async function handleDelete(row: HrmEmployeeCertificateRespVO) {
+  if (!row.id) {
+    return;
+  }
   await deleteEmployeeCertificate(row.id);
   ElMessage.success($t('ui.actionMessage.deleteSuccess'));
   await gridApi.query();
@@ -50,7 +52,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmEmployeeCertificateApi.EmployeeCertificate>,
+  } as VxeTableGridOptions<HrmEmployeeCertificateRespVO>,
 });
 </script>
 
@@ -65,7 +67,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:employee:update'],
-              onClick: () => openForm(),
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -79,7 +81,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:employee:update'],
-              onClick: () => openForm(row),
+              onClick: () => handleForm(row),
             },
             {
               label: '删除',

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesWmBatchApi } from '#/api/mes/wm/batch';
+import type { MesWmBatchRespVO } from '#/api/mes/wm/batch';
 
 import { ref } from 'vue';
 
@@ -10,7 +10,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const detailData = ref<MesWmBatchApi.Batch>(); // 当前批次详情
+const detailData = ref<MesWmBatchRespVO>(); // 当前批次详情
 
 const [Descriptions] = useDescription({
   bordered: true,

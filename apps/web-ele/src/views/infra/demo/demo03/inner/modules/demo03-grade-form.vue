@@ -1,49 +1,38 @@
 <script lang="ts" setup>
-import { nextTick, watch } from 'vue';
+import type { Demo03Grade } from '#/api/infra/demo/demo03/inner';
 
 import { useVbenForm } from '#/adapter/form';
 import { getDemo03GradeByStudentId } from '#/api/infra/demo/demo03/inner';
 
 import { useDemo03GradeFormSchema } from '../data';
 
-const props = defineProps<{
-  studentId?: number; // 学生编号（主表的关联字段）
-}>();
-
-const [Form, formApi] = useVbenForm({
+const [Form, formApi] = useVbenForm<Demo03Grade>({
   commonConfig: {
     componentProps: {
       class: 'w-full',
     },
     formItemClass: 'col-span-2',
-    labelWidth: 80,
   },
   layout: 'horizontal',
   schema: useDemo03GradeFormSchema(),
   showDefaultActions: false,
 });
 
-/** 暴露出表单校验方法和表单值获取方法 */
-defineExpose({
-  validate: async () => {
-    const { valid } = await formApi.validate();
-    return valid;
-  },
-  getValues: formApi.getValues,
-});
+/** 加载学生班级 */
+async function load(studentId: number) {
+  const data = await getDemo03GradeByStudentId(studentId);
+  if (data) {
+    await formApi.setValues(data);
+  }
+}
 
-/** 监听主表的关联字段的变化，加载对应的子表数据 */
-watch(
-  () => props.studentId,
-  async (val) => {
-    if (!val) {
-      return;
-    }
-    await nextTick();
-    await formApi.setValues(await getDemo03GradeByStudentId(props.studentId!));
-  },
-  { immediate: true },
-);
+/** 校验学生班级 */
+async function validate() {
+  const { valid } = await formApi.validate();
+  return valid;
+}
+
+defineExpose({ getValues: formApi.getValues, load, validate });
 </script>
 
 <template>

@@ -1,11 +1,12 @@
+<!-- 点检保养方案列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvCheckPlanApi } from '#/api/mes/dv/checkplan';
+import type { MesDvCheckPlanRespVO } from '#/api/mes/dv/check-plan';
 import type { ActionItem } from '#/components/table-action/typing';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesDvCheckPlanStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'antdv-next';
 
@@ -16,7 +17,7 @@ import {
   enableCheckPlan,
   exportCheckPlan,
   getCheckPlanPage,
-} from '#/api/mes/dv/checkplan';
+} from '#/api/mes/dv/check-plan';
 import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
@@ -27,63 +28,61 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建点检计划 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑点检保养方案 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
-/** 查看点检计划 */
-function handleDetail(row: MesDvCheckPlanApi.CheckPlan) {
+/** 查看点检保养方案详情 */
+function handleDetail(row: MesDvCheckPlanRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
-/** 编辑点检计划 */
-function handleEdit(row: MesDvCheckPlanApi.CheckPlan) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
-}
-
-/** 删除点检计划 */
-async function handleDelete(row: MesDvCheckPlanApi.CheckPlan) {
+/** 删除点检保养方案 */
+async function handleDelete(row: MesDvCheckPlanRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
-    await deleteCheckPlan(row.id!);
+    // 发起删除
+    await deleteCheckPlan(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 导出点检计划 */
+/** 导出点检保养方案 */
 async function handleExport() {
+  // 发起导出
   const data = await exportCheckPlan(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '点检保养方案.xls', source: data });
+  download.excel(data, '点检保养方案.xls');
 }
 
-/** 启用点检计划 */
-async function handleEnable(row: MesDvCheckPlanApi.CheckPlan) {
-  await enableCheckPlan(row.id!);
+/** 启用点检保养方案 */
+async function handleEnable(row: MesDvCheckPlanRespVO) {
+  await enableCheckPlan(row.id);
   message.success($t('ui.actionMessage.operationSuccess'));
   handleRefresh();
 }
 
-/** 停用点检计划 */
-async function handleDisable(row: MesDvCheckPlanApi.CheckPlan) {
-  await disableCheckPlan(row.id!);
+/** 停用点检保养方案 */
+async function handleDisable(row: MesDvCheckPlanRespVO) {
+  await disableCheckPlan(row.id);
   message.success($t('ui.actionMessage.operationSuccess'));
   handleRefresh();
 }
 
 /** 获取行操作按钮 */
-function getTableActions(row: MesDvCheckPlanApi.CheckPlan): ActionItem[] {
+function getTableActions(row: MesDvCheckPlanRespVO): ActionItem[] {
   const actions: ActionItem[] = [];
   if (row.status === MesDvCheckPlanStatusEnum.PREPARE) {
     actions.push(
@@ -92,7 +91,7 @@ function getTableActions(row: MesDvCheckPlanApi.CheckPlan): ActionItem[] {
         type: 'link',
         icon: ACTION_ICON.EDIT,
         auth: ['mes:dv-check-plan:update'],
-        onClick: handleEdit.bind(null, row),
+        onClick: () => handleForm(row.id),
       },
       {
         label: $t('common.delete'),
@@ -157,9 +156,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesDvCheckPlanApi.CheckPlan>,
+  } as VxeTableGridOptions<MesDvCheckPlanRespVO>,
 });
 </script>
+
 <template>
   <Page auto-content-height>
     <template #doc>
@@ -168,7 +168,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/dv/check-plan/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
+
     <Grid table-title="点检保养方案列表">
       <template #toolbar-tools>
         <TableAction
@@ -178,7 +178,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:dv-check-plan:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -197,5 +197,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         <TableAction :actions="getTableActions(row)" />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

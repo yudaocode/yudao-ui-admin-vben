@@ -1,23 +1,21 @@
+<!-- 助力列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallBargainHelpApi } from '#/api/mall/promotion/bargain/bargainHelp';
+import type { BargainHelpRespVO } from '#/api/mall/promotion/bargain/bargain-help';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getBargainHelpPage } from '#/api/mall/promotion/bargain/bargainHelp';
+import { getBargainHelpPage } from '#/api/mall/promotion/bargain/bargain-help';
 
 import { useHelpGridColumns } from '../data';
 
-/** 助力列表 */
 defineOptions({ name: 'BargainRecordListDialog' });
 
 const recordId = ref<number>();
-const getTitle = computed(() => {
-  return `助力列表 - 记录${recordId.value || ''}`;
-});
+const title = computed(() => `助力列表 - 记录${recordId.value || ''}`);
 
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
@@ -40,13 +38,12 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }) => {
-          return await getBargainHelpPage({
+        query: async ({ page }) =>
+          getBargainHelpPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             recordId: recordId.value,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -56,12 +53,12 @@ const [Grid] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MallBargainHelpApi.BargainHelp>,
+  } as VxeTableGridOptions<BargainHelpRespVO>,
 });
 </script>
 
 <template>
-  <Modal class="w-2/5" :title="getTitle">
+  <Modal class="w-2/5" :title="title">
     <Grid class="mx-4" />
   </Modal>
 </template>

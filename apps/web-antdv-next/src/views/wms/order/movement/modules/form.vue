@@ -1,10 +1,13 @@
+<!-- 移库单新增和编辑表单 -->
 <script lang="ts" setup>
-import type { FormType } from '../data';
-
 import type { VxeTableInstance } from '#/adapter/vxe-table';
-import type { WmsWarehouseApi } from '#/api/wms/md/warehouse';
-import type { WmsMovementOrderApi } from '#/api/wms/order/movement';
-import type { WmsMovementOrderDetailApi } from '#/api/wms/order/movement/detail';
+import type { WmsWarehouseRespVO } from '#/api/wms/md/warehouse';
+import type {
+  WmsMovementOrderDetailSaveReqVO,
+  WmsMovementOrderRespVO,
+  WmsMovementOrderSaveReqVO,
+} from '#/api/wms/order/movement';
+import type { WmsMovementOrderDetailRespVO } from '#/api/wms/order/movement/detail';
 import type { InventorySelectRow } from '#/views/wms/inventory/components';
 
 import { computed, nextTick, ref } from 'vue';
@@ -22,60 +25,51 @@ import {
   completeMovementOrder,
   createMovementOrder,
   getMovementOrder,
-  getMovementOrderDetailListByOrderId,
   updateMovementOrder,
 } from '#/api/wms/order/movement';
+import { getMovementOrderDetailListByOrderId } from '#/api/wms/order/movement/detail';
 import { $t } from '#/locales';
 import { WmsInventorySelect } from '#/views/wms/inventory/components';
 import {
   dividePrice,
   formatQuantity,
+  generateOrderNo,
   multiplyPrice,
   PRICE_PRECISION,
   QUANTITY_PRECISION,
-} from '#/views/wms/utils/format';
-import { generateOrderNo } from '#/views/wms/utils/order';
+} from '#/views/wms/utils';
 
 import { getDetailFooter, useFormSchema } from '../data';
 
-interface DetailRow extends WmsMovementOrderDetailApi.MovementOrderDetail {
+interface DetailRow extends Partial<WmsMovementOrderDetailRespVO> {
+  availableQuantity?: number;
   seq: number;
 }
 
 defineOptions({ name: 'WmsMovementOrderForm' });
 
-const emit = defineEmits<{
-  success: [];
-}>();
+const emit = defineEmits<{ success: [] }>();
 
-const formData = ref<WmsMovementOrderApi.MovementOrder>({});
-const formType = ref<FormType>('create');
-const originalSubmitData = ref<WmsMovementOrderApi.MovementOrder>();
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}移库单`);
+const formData = ref<Partial<WmsMovementOrderRespVO>>({});
+const originalSubmitData = ref<WmsMovementOrderSaveReqVO>();
 const details = ref<DetailRow[]>([]);
 const detailTableRef = ref<VxeTableInstance>();
 const inventorySelectRef = ref<InstanceType<typeof WmsInventorySelect>>();
 let detailSeq = 0; // 明细行可能还没有后端 id，使用本地序号作为 VXE 行操作的稳定标识
 
-const getTitle = computed(() => {
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['移库单'])
-    : $t('ui.actionTitle.create', ['移库单']);
-});
-
-const isPrepareOrder = computed(() => {
-  return (
+const isPrepareOrder = computed(
+  () =>
     !formData.value?.id ||
     (formData.value.status !== undefined &&
-      OrderUpdateStatusList.includes(formData.value.status))
-  );
-});
-const isSavedPrepareOrder = computed(() => {
-  return (
+      OrderUpdateStatusList.includes(formData.value.status)),
+);
+const isSavedPrepareOrder = computed(
+  () =>
     !!formData.value?.id &&
     formData.value.status !== undefined &&
-    OrderUpdateStatusList.includes(formData.value.status)
-  );
-});
+    OrderUpdateStatusList.includes(formData.value.status),
+);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -94,9 +88,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 标准化明细行，补齐本地序号和金额 */
-function normalizeDetail(
-  detail: WmsMovementOrderDetailApi.MovementOrderDetail,
-): DetailRow {
+function normalizeDetail(detail: Omit<DetailRow, 'seq'>): DetailRow {
   detailSeq += 1;
   return {
     ...detail,
@@ -129,7 +121,7 @@ function buildDetail(inventory: InventorySelectRow): DetailRow {
 }
 
 /** 设置移库明细 */
-function setDetails(list?: WmsMovementOrderDetailApi.MovementOrderDetail[]) {
+function setDetails(list?: WmsMovementOrderDetailRespVO[]) {
   detailSeq = 0;
   details.value = (list || []).map((detail) => normalizeDetail(detail));
   void refreshDetailFooter();
@@ -141,10 +133,9 @@ async function refreshDetailFooter() {
   await detailTableRef.value?.updateFooter();
 }
 
-/** 添加商品明细 */
-async function handleAddDetail() {
-  const values =
-    (await formApi.getValues()) as WmsMovementOrderApi.MovementOrder;
+/** 添加移库明细 */
+async function handleAdd() {
+  const values = (await formApi.getValues()) as WmsMovementOrderSaveReqVO;
   if (!values.sourceWarehouseId || !values.targetWarehouseId) {
     message.warning('请先选择来源仓库和目标仓库');
     return;
@@ -174,12 +165,11 @@ function handleSelectInventory(inventories: InventorySelectRow[]) {
 
 /** 判断库存是否已选择 */
 function isInventorySelected(inventory: InventorySelectRow) {
-  return details.value.some((detail) => {
-    return (
+  return details.value.some(
+    (detail) =>
       detail.skuId === inventory.skuId &&
-      detail.sourceWarehouseId === inventory.warehouseId
-    );
-  });
+      detail.sourceWarehouseId === inventory.warehouseId,
+  );
 }
 
 /** 获得已选择的库存标识 */
@@ -193,8 +183,8 @@ function getSelectedInventoryKeys() {
     .filter((key): key is string => !!key);
 }
 
-/** 删除商品明细 */
-function handleDeleteDetail(row: DetailRow) {
+/** 移除移库明细 */
+function handleRemove(row: DetailRow) {
   const index = details.value.findIndex((detail) => detail.seq === row.seq);
   if (index !== -1) {
     details.value.splice(index, 1);
@@ -203,18 +193,18 @@ function handleDeleteDetail(row: DetailRow) {
 }
 
 /** 来源仓库变化时清空移库明细 */
-function handleSourceWarehouseChange(warehouse?: WmsWarehouseApi.Warehouse) {
+function handleSourceWarehouseChange(warehouse?: WmsWarehouseRespVO) {
   formData.value.sourceWarehouseId = warehouse?.id;
   formData.value.sourceWarehouseName = warehouse?.name;
   setDetails([]);
 }
 
 /** 目标仓库变化时同步到移库明细 */
-function handleTargetWarehouseChange(warehouse?: WmsWarehouseApi.Warehouse) {
+function handleTargetWarehouseChange(warehouse?: WmsWarehouseRespVO) {
   formData.value.targetWarehouseId = warehouse?.id;
   formData.value.targetWarehouseName = warehouse?.name;
   for (const detail of details.value) {
-    detail.targetWarehouseId = warehouse?.id;
+    detail.targetWarehouseId = warehouse?.id as number;
     detail.targetWarehouseName = warehouse?.name;
   }
 }
@@ -244,8 +234,7 @@ function handleDetailTotalPriceChange(detail: DetailRow) {
 
 /** 校验商品明细 */
 async function validateDetails(required = false) {
-  const values =
-    (await formApi.getValues()) as WmsMovementOrderApi.MovementOrder;
+  const values = (await formApi.getValues()) as WmsMovementOrderSaveReqVO;
   if (values.sourceWarehouseId === values.targetWarehouseId) {
     message.error('来源仓库和目标仓库不能相同');
     return false;
@@ -282,14 +271,13 @@ async function validateDetails(required = false) {
 function buildSubmitDetails() {
   return details.value.map((row) => {
     const { seq: _seq, ...detail } = row;
-    return detail;
+    return detail as WmsMovementOrderDetailSaveReqVO; // 提交前已校验规格和数量
   });
 }
 
 /** 构建提交用的单据数据 */
-async function buildSubmitData(): Promise<WmsMovementOrderApi.MovementOrder> {
-  const values =
-    (await formApi.getValues()) as WmsMovementOrderApi.MovementOrder;
+async function buildSubmitData(): Promise<WmsMovementOrderSaveReqVO> {
+  const values = (await formApi.getValues()) as WmsMovementOrderSaveReqVO;
   const {
     details: _details,
     totalPrice: _totalPrice,
@@ -304,7 +292,7 @@ async function buildSubmitData(): Promise<WmsMovementOrderApi.MovementOrder> {
 }
 
 /** 完成移库 */
-async function handleFormComplete() {
+async function handleComplete() {
   const { valid } = await formApi.validate();
   if (!valid || !(await validateDetails(true)) || !formData.value?.id) {
     return;
@@ -330,7 +318,7 @@ async function handleFormComplete() {
 }
 
 /** 作废移库单 */
-async function handleFormCancel() {
+async function handleCancel() {
   if (!formData.value?.id) {
     return;
   }
@@ -350,21 +338,22 @@ async function handleFormCancel() {
   }
 }
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid || !(await validateDetails(false)) || !isPrepareOrder.value) {
       return;
     }
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     try {
       const data = await buildSubmitData();
-      await (formType.value === 'update'
+      await (formData.value.id
         ? updateMovementOrder(data)
         : createMovementOrder(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -378,21 +367,22 @@ const [Modal, modalApi] = useVbenModal({
       setDetails([]);
       return;
     }
-    const data = modalApi.getData() as { formType: FormType; id?: number };
-    formType.value = data.formType;
+    const data = modalApi.getData();
     if (data?.id) {
+      formData.value = { id: data.id };
       modalApi.lock();
       try {
-        // 加载数据
         const order = await getMovementOrder(data.id);
         const orderDetails =
           order.details || (await getMovementOrderDetailListByOrderId(data.id));
         formData.value = { ...order, details: orderDetails };
         setDetails(orderDetails);
-        // 设置到 values
         await formApi.setValues(formData.value);
         await nextTick();
         originalSubmitData.value = await buildSubmitData();
+      } catch (error) {
+        await modalApi.close();
+        throw error;
       } finally {
         modalApi.unlock();
       }
@@ -413,7 +403,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/4" :show-confirm-button="isPrepareOrder">
+  <Modal :title="title" class="w-3/4" :show-confirm-button="isPrepareOrder">
     <div class="mx-4">
       <Form />
       <div class="mt-4">
@@ -423,7 +413,7 @@ const [Modal, modalApi] = useVbenModal({
             :actions="[
               {
                 label: '添加商品',
-                onClick: handleAddDetail,
+                onClick: handleAdd,
                 type: 'primary',
               },
             ]"
@@ -441,7 +431,7 @@ const [Modal, modalApi] = useVbenModal({
         >
           <VxeColumn title="商品信息" min-width="210">
             <template #default="{ row }">
-              <div>{{ row.itemName || '-' }}</div>
+              <div>{{ row.itemName }}</div>
               <div v-if="row.itemCode" class="text-xs text-gray-500">
                 商品编号：{{ row.itemCode }}
               </div>
@@ -449,7 +439,7 @@ const [Modal, modalApi] = useVbenModal({
           </VxeColumn>
           <VxeColumn title="规格信息" min-width="210">
             <template #default="{ row }">
-              <div>{{ row.skuName || '-' }}</div>
+              <div>{{ row.skuName }}</div>
               <div v-if="row.skuCode" class="text-xs text-gray-500">
                 规格编号：{{ row.skuCode }}
               </div>
@@ -462,7 +452,7 @@ const [Modal, modalApi] = useVbenModal({
             width="120"
           >
             <template #default="{ row }">
-              {{ formatQuantity(row.availableQuantity) || '-' }}
+              {{ formatQuantity(row.availableQuantity) }}
             </template>
           </VxeColumn>
           <VxeColumn field="quantity" title="移库数量" width="150">
@@ -512,7 +502,7 @@ const [Modal, modalApi] = useVbenModal({
                     label: '删除',
                     type: 'link',
                     danger: true,
-                    onClick: handleDeleteDetail.bind(null, row),
+                    onClick: handleRemove.bind(null, row),
                   },
                 ]"
               />
@@ -529,14 +519,14 @@ const [Modal, modalApi] = useVbenModal({
               label: '完成移库',
               type: 'primary',
               auth: ['wms:movement-order:complete'],
-              onClick: handleFormComplete,
+              onClick: handleComplete,
             },
             {
               label: '作废',
               type: 'primary',
               danger: true,
               auth: ['wms:movement-order:cancel'],
-              onClick: handleFormCancel,
+              onClick: handleCancel,
             },
           ]"
         />

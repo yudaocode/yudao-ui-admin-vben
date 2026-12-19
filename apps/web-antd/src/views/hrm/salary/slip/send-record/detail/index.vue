@@ -1,5 +1,6 @@
+<!-- 工资条发放详情页 -->
 <script lang="ts" setup>
-import type { HrmSalarySlipSendRecordApi } from '#/api/hrm/salary/slip/send-record';
+import type { HrmSalarySlipSendRecordRespVO } from '#/api/hrm/salary/slip/send-record';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -11,7 +12,7 @@ import { parseId } from '@vben/utils';
 import { Button, Spin } from 'ant-design-vue';
 
 import { getSalarySlipSendRecord } from '#/api/hrm/salary/slip/send-record';
-import { formatHrmYearMonth } from '#/views/hrm/utils/format';
+import { formatHrmYearMonth } from '#/views/hrm/utils';
 
 import SlipList from './modules/slip-list.vue';
 
@@ -23,13 +24,15 @@ const tabs = useTabs();
 
 const recordId = parseId(route.params.id) as number;
 const loading = ref(false);
-const record = ref<HrmSalarySlipSendRecordApi.SalarySlipSendRecord>({});
+const record = ref<HrmSalarySlipSendRecordRespVO>({});
 
+/** 关闭当前页并返回发放记录列表 */
 function close() {
   tabs.closeCurrentTab();
   router.push({ name: 'HrmSalarySlipSendRecord' });
 }
 
+/** 加载发放记录 */
 async function getRecord() {
   loading.value = true;
   try {
@@ -39,7 +42,11 @@ async function getRecord() {
   }
 }
 
+/** 初始化 */
 onMounted(() => {
+  if (!recordId) {
+    return;
+  }
   getRecord();
 });
 </script>

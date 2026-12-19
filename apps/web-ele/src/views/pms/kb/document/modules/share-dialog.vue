@@ -1,7 +1,8 @@
 <script lang="ts" setup>
-import type { PmsKnowledgeDocumentShareApi } from '#/api/pms/kb/interaction/share';
+import type { PmsKnowledgeDocumentShareRespVO } from '#/api/pms/kb/interaction/share';
 
 import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -24,19 +25,24 @@ import { UserSelect } from '#/views/system/user/components';
 
 defineOptions({ name: 'PmsKnowledgeDocumentShareDialog' });
 
-const documentId = ref<number>(); // 文档编号
-const share = ref<PmsKnowledgeDocumentShareApi.KnowledgeDocumentShare>(); // 文档分享信息
+const documentId = ref<number>();
+const share = ref<PmsKnowledgeDocumentShareRespVO>();
 const shareUserIds = ref<number[]>([]); // 分享成员用户编号
 const qrCodeDataUrl = ref(''); // 分享二维码图片数据
+const router = useRouter();
 
 const shareUrl = computed(() => {
   if (!share.value) {
     return '';
   }
-  return `${window.location.origin}/pms/kb/document/share/${share.value.token}`;
-}); // 文档分享地址
+  const { href } = router.resolve({
+    name: 'PmsKnowledgeDocumentShare',
+    params: { token: share.value.token },
+  });
+  return new URL(href, window.location.href).href;
+});
 
-/** 创建文档分享 */
+/** 开启文档分享，已开启时更新分享成员 */
 async function submitShare() {
   if (!documentId.value) {
     return;

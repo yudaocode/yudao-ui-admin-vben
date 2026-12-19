@@ -1,9 +1,10 @@
 <script lang="ts" setup>
-import type { OaFileNodeApi } from '#/api/oa/file/node';
+import type { OaFileNodeRespVO } from '#/api/oa/file/node';
 
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { openSafeUrl } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -28,7 +29,7 @@ async function handleDownload() {
     message.warning('当前文件不可下载');
     return;
   }
-  window.open(data.url, '_blank', 'noopener,noreferrer');
+  openSafeUrl(data.url);
 }
 
 const [Modal, modalApi] = useVbenModal({
@@ -42,7 +43,7 @@ const [Modal, modalApi] = useVbenModal({
       fileUrl.value = '';
       return;
     }
-    const row = modalApi.getData() as OaFileNodeApi.FileNode;
+    const row = modalApi.getData() as OaFileNodeRespVO;
     fileId.value = row.id;
     fileName.value = row.name;
     fileType.value = row.extension || '';

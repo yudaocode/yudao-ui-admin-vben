@@ -2,19 +2,23 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { MallCategoryApi } from '#/api/mall/product/category';
-import type { MallSeckillActivityApi } from '#/api/mall/promotion/seckill/seckillActivity';
+import type { ProductCategoryRespVO } from '#/api/mall/product/category';
+import type {
+  SeckillActivityRespVO,
+  SeckillProductRespVO,
+} from '#/api/mall/promotion/seckill/seckill-activity';
 
 import { computed, onMounted, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { fenToYuan, formatDate, handleTree } from '@vben/utils';
+import { getIntDictOptions } from '@vben/hooks';
+import { formatFenToYuan, handleTree } from '@vben/utils';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getCategoryList } from '#/api/mall/product/category';
-import { getSeckillActivityPage } from '#/api/mall/promotion/seckill/seckillActivity';
+import { getSeckillActivityPage } from '#/api/mall/promotion/seckill/seckill-activity';
+import { formatTimeRange } from '#/views/mall/utils';
 
 interface SeckillTableSelectProps {
   multiple?: boolean; // 是否多选：true - checkbox；false - radio
@@ -25,20 +29,15 @@ const props = withDefaults(defineProps<SeckillTableSelectProps>(), {
 });
 
 const emit = defineEmits<{
-  change: [
-    activity:
-      | MallSeckillActivityApi.SeckillActivity
-      | MallSeckillActivityApi.SeckillActivity[],
-  ];
+  change: [activity: SeckillActivityRespVO | SeckillActivityRespVO[]];
 }>();
 
-const categoryList = ref<MallCategoryApi.Category[]>([]); // 分类列表
-const categoryTreeList = ref<any[]>([]); // 分类树
+const categoryList = ref<ProductCategoryRespVO[]>([]);
+const categoryTreeList = ref<any[]>([]);
 
 /** 单选：处理选中变化 */
 function handleRadioChange() {
-  const selectedRow =
-    gridApi.grid.getRadioRecord() as MallSeckillActivityApi.SeckillActivity;
+  const selectedRow = gridApi.grid.getRadioRecord() as SeckillActivityRespVO;
   if (selectedRow) {
     emit('change', selectedRow);
     modalApi.close();
@@ -49,17 +48,16 @@ function handleRadioChange() {
  * 格式化秒杀价格
  * @param products
  */
-const formatSeckillPrice = (
-  products: MallSeckillActivityApi.SeckillProduct[],
-) => {
-  if (!products || products.length === 0) return '-';
+function formatSeckillPrice(products: SeckillProductRespVO[]) {
+  if (!products || products.length === 0) {
+    return '-';
+  }
   const seckillPrice = Math.min(
     ...products.map((item) => item.seckillPrice || 0),
   );
-  return `￥${fenToYuan(seckillPrice)}`;
-};
+  return `￥${formatFenToYuan(seckillPrice)}`;
+}
 
-/** 搜索表单 Schema */
 const formSchema = computed<VbenFormSchema[]>(() => [
   {
     fieldName: 'name',
@@ -77,12 +75,11 @@ const formSchema = computed<VbenFormSchema[]>(() => [
     componentProps: {
       placeholder: '请选择活动状态',
       clearable: true,
-      options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+      options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
     },
   },
-]);
+]); // 搜索表单 Schema
 
-/** 表格列配置 */
 const gridColumns = computed<VxeGridProps['columns']>(() => {
   const columns: VxeGridProps['columns'] = [];
   if (props.multiple) {
@@ -106,9 +103,7 @@ const gridColumns = computed<VxeGridProps['columns']>(() => {
       field: 'activityTime',
       title: '活动时间',
       minWidth: 210,
-      formatter: ({ row }) => {
-        return `${formatDate(row.startTime, 'YYYY-MM-DD')} ~ ${formatDate(row.endTime, 'YYYY-MM-DD')}`;
-      },
+      formatter: ({ row }) => formatTimeRange(row.startTime, row.endTime),
     },
     {
       field: 'picUrl',
@@ -129,18 +124,15 @@ const gridColumns = computed<VxeGridProps['columns']>(() => {
       title: '原价',
       minWidth: 100,
       align: 'center',
-      formatter: ({ cellValue }) => {
-        return cellValue ? `￥${fenToYuan(cellValue)}` : '-';
-      },
+      formatter: ({ cellValue }) =>
+        cellValue ? `￥${formatFenToYuan(cellValue)}` : '-',
     },
     {
       field: 'products',
       title: '秒杀价',
       minWidth: 100,
       align: 'center',
-      formatter: ({ cellValue }) => {
-        return formatSeckillPrice(cellValue);
-      },
+      formatter: ({ cellValue }) => formatSeckillPrice(cellValue),
     },
     {
       field: 'status',
@@ -210,7 +202,7 @@ const [Modal, modalApi] = useVbenModal({
     const selectedRows = [
       ...gridApi.grid.getCheckboxReserveRecords(),
       ...gridApi.grid.getCheckboxRecords(),
-    ] as MallSeckillActivityApi.SeckillActivity[];
+    ] as SeckillActivityRespVO[];
     emit('change', selectedRows);
     modalApi.close();
   },
@@ -226,16 +218,13 @@ const [Modal, modalApi] = useVbenModal({
     await gridApi.query();
     // 2. 设置已选中行
     const data = modalApi.getData() as
-      | MallSeckillActivityApi.SeckillActivity
-      | MallSeckillActivityApi.SeckillActivity[];
+      | SeckillActivityRespVO
+      | SeckillActivityRespVO[];
     if (props.multiple && Array.isArray(data) && data.length > 0) {
       setTimeout(() => {
         const tableData = gridApi.grid.getTableData().fullData;
         data.forEach((activity) => {
-          const row = tableData.find(
-            (item: MallSeckillActivityApi.SeckillActivity) =>
-              item.id === activity.id,
-          );
+          const row = tableData.find((item) => item.id === activity.id);
           if (row) {
             gridApi.grid.setCheckboxRow(row, true);
           }
@@ -244,9 +233,7 @@ const [Modal, modalApi] = useVbenModal({
     } else if (!props.multiple && data && !Array.isArray(data)) {
       setTimeout(() => {
         const tableData = gridApi.grid.getTableData().fullData;
-        const row = tableData.find(
-          (item: MallSeckillActivityApi.SeckillActivity) => item.id === data.id,
-        );
+        const row = tableData.find((item) => item.id === data.id);
         if (row) {
           gridApi.grid.setRadioRow(row);
         }
@@ -255,21 +242,16 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 对外暴露的方法 */
-defineExpose({
-  open: (
-    data?:
-      | MallSeckillActivityApi.SeckillActivity
-      | MallSeckillActivityApi.SeckillActivity[],
-  ) => {
-    modalApi.setData(data).open();
-  },
-});
-
-/** 初始化分类数据 */
+/** 初始化 */
 onMounted(async () => {
   categoryList.value = await getCategoryList({});
   categoryTreeList.value = handleTree(categoryList.value, 'id', 'parentId');
+});
+
+defineExpose({
+  open: (data?: SeckillActivityRespVO | SeckillActivityRespVO[]) => {
+    modalApi.setData(data).open();
+  },
 });
 </script>
 

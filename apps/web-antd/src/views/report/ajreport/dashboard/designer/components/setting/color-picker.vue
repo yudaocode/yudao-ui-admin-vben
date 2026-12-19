@@ -14,15 +14,19 @@ import { ColorPicker as NativeColorPicker } from '#/components/color-picker';
 
 defineOptions({ name: 'ColorPicker' });
 
-const props = defineProps({
-  value: {
-    type: [String],
-    default: '',
+const props = withDefaults(
+  defineProps<{
+    value?: string;
+  }>(),
+  {
+    value: '',
   },
-});
-const emit = defineEmits(['update:value', 'change']);
+);
+const emit = defineEmits<{
+  'update:value': [colorValue: string];
+  change: [colorValue: string];
+}>();
 
-/** 预设色（同源 ElColorPicker 的 predefine） */
 const predefineColors = [
   '#ff4500',
   '#ff8c00',
@@ -31,7 +35,7 @@ const predefineColors = [
   '#00ced1',
   '#1e90ff',
   '#c71585',
-];
+]; // 预设色（同源 ElColorPicker 的 predefine）
 
 const colorValue = ref(props.value || '');
 
@@ -49,23 +53,30 @@ interface Rgba {
   a: number;
 }
 
+let parseContext: CanvasRenderingContext2D | null | undefined;
+
 /**
  * 解析颜色字符串（hex、rgb、rgba、transparent、颜色名等）：借浏览器的 canvas 规范化，
  * 不认识的值返回 null。规范化结果是 #rrggbb 或 rgba(r, g, b, a)
  */
-let parseContext: CanvasRenderingContext2D | null | undefined;
-const parseColor = (value: string): null | Rgba => {
+function parseColor(value: string): null | Rgba {
   const text = value?.trim();
-  if (!text) return null;
+  if (!text) {
+    return null;
+  }
   if (parseContext === undefined) {
     parseContext = document.createElement('canvas').getContext('2d');
   }
-  if (!parseContext) return null;
+  if (!parseContext) {
+    return null;
+  }
   // 先放一个哨兵，赋值不合法时 fillStyle 保持哨兵不变
   parseContext.fillStyle = '#010203';
   parseContext.fillStyle = text;
   const normalized = String(parseContext.fillStyle);
-  if (normalized === '#010203' && !/^#010203$/i.test(text)) return null;
+  if (normalized === '#010203' && !/^#010203$/i.test(text)) {
+    return null;
+  }
   const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(normalized);
   if (hex) {
     return {
@@ -76,35 +87,36 @@ const parseColor = (value: string): null | Rgba => {
     };
   }
   const rgba = /^rgba?\(([^)]+)\)$/i.exec(normalized);
-  if (!rgba) return null;
+  if (!rgba) {
+    return null;
+  }
   const [r = 0, g = 0, b = 0, a = 1] = rgba[1]!
     .split(',')
     .map((part) => Number(part.trim()));
   return { r, g, b, a };
-};
+}
 
-const toHex = (n: number) => Math.round(n).toString(16).padStart(2, '0');
+function toHex(n: number) {
+  return Math.round(n).toString(16).padStart(2, '0');
+}
 
-/** 当前颜色：解析不了时按黑色、不透明显示 */
 const current = computed<Rgba>(
   () => parseColor(colorValue.value) ?? { r: 0, g: 0, b: 0, a: 1 },
-);
-/** 原生取色器只认六位 hex，取当前颜色的 RGB 部分 */
+); // 当前颜色：解析不了时按黑色、不透明显示
 const swatchHex = computed(
   () =>
     `#${toHex(current.value.r)}${toHex(current.value.g)}${toHex(current.value.b)}`,
-);
+); // 原生取色器只认六位 hex，取当前颜色的 RGB 部分
 /** 输出格式同源 ElColorPicker show-alpha：rgba(r, g, b, a) */
-const formatRgba = ({ r, g, b, a }: Rgba) =>
-  `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${Number(a.toFixed(2))})`;
+function formatRgba({ r, g, b, a }: Rgba) {
+  return `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${Number(a.toFixed(2))})`;
+}
 
-/** 色块按实际颜色（含透明度）显示 */
 const swatchStyle = computed(() => ({
   backgroundColor: colorValue.value ? formatRgba(current.value) : 'transparent',
-}));
+})); // 色块按实际颜色（含透明度）显示
 
-/** 透明度百分比：拖动时只改滑块，松手后回传；颜色变化时同步 */
-const alphaPercent = ref(100);
+const alphaPercent = ref(100); // 透明度百分比：拖动时只改滑块，松手后回传；颜色变化时同步
 watch(
   () => current.value.a,
   (a) => {
@@ -114,37 +126,41 @@ watch(
 );
 
 /** 输入框回车或失焦、取色面板选定后回传 */
-const changeColor = (val?: null | string) => {
+function changeColor(val?: null | string) {
   colorValue.value = val || '';
   emit('update:value', colorValue.value);
   emit('change', colorValue.value);
-};
+}
 
 /** 改 RGB 时保留原透明度 */
-const handlePickRgb = (hex: string) => {
+function handlePickRgb(hex: string) {
   const picked = parseColor(hex);
-  if (!picked) return;
+  if (!picked) {
+    return;
+  }
   changeColor(formatRgba({ ...picked, a: current.value.a }));
-};
+}
 
 /** 调整透明度，RGB 不变 */
-const handleAlphaChange = (value: [number, number] | number) => {
+function handleAlphaChange(value: [number, number] | number) {
   const percent = Array.isArray(value) ? value[0] : value;
   changeColor(formatRgba({ ...current.value, a: percent / 100 }));
-};
+}
 
 /** 预设色（不透明） */
-const handlePreset = (hex: string) => {
+function handlePreset(hex: string) {
   const picked = parseColor(hex);
-  if (picked) changeColor(formatRgba(picked));
-};
+  if (picked) {
+    changeColor(formatRgba(picked));
+  }
+}
 
-/** 输入过程中不回传；点清除图标（事件类型为 click）时立即回传空值，与源 clearable 行为一致 */
-const handleInputChange = (event: Event) => {
+/** 输入过程中不回传；点清除图标（事件类型为 click）时立即回传空值 */
+function handleInputChange(event: Event) {
   if (event.type === 'click' && !colorValue.value) {
     changeColor('');
   }
-};
+}
 </script>
 
 <template>

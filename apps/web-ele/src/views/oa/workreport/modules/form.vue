@@ -1,9 +1,15 @@
+<!-- 工作汇报新增和编辑表单 -->
 <script lang="ts" setup>
-import type { OaWorkReportApi } from '#/api/oa/workreport';
+import type {
+  OaWorkReportPlanItem,
+  OaWorkReportSaveReqVO,
+  OaWorkReportWorkItem,
+} from '#/api/oa/workreport';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { OA_WORK_REPORT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import dayjs from 'dayjs';
@@ -27,33 +33,33 @@ import {
   updateWorkReport,
 } from '#/api/oa/workreport';
 import { $t } from '#/locales';
-import { OA_WORK_REPORT_TYPE } from '#/views/oa/utils/constants';
 import {
   formatWorkReportWeek,
+  getWorkReportSaveTime,
   getWorkReportWeekOptions,
   getWorkReportWeekStart,
-} from '#/views/oa/utils/format';
+} from '#/views/oa/utils';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const formType = ref('create'); // 表单类型：create - 新增；update - 修改；detail - 详情
 const reportType = ref<number>(OA_WORK_REPORT_TYPE.DAILY); // 当前汇报类型
 const reportWeek = ref(''); // 当前汇报周次
 const weekOptions = ref(getWorkReportWeekOptions(dayjs().year())); // 周次选项
 const periodValue = ref<number | string>(); // 当前选择的汇报月份时间戳
-const workItems = ref<OaWorkReportApi.WorkItem[]>([]); // 已完成工作项
-const planItems = ref<OaWorkReportApi.PlanItem[]>([]); // 工作计划项
+const workItems = ref<OaWorkReportWorkItem[]>([]); // 已完成工作项
+const planItems = ref<OaWorkReportPlanItem[]>([]); // 工作计划项
 
 const readonly = computed(() => formType.value === 'detail'); // 是否只读
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
     return '工作汇报详情';
   }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['工作汇报'])
-    : $t('ui.actionTitle.create', ['工作汇报']);
+  return `${formType.value === 'update' ? '编辑' : '新增'}工作汇报`;
 });
 
 const [Form, formApi] = useVbenForm({
@@ -75,7 +81,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-    const values = (await formApi.getValues()) as OaWorkReportApi.WorkReport;
+    const values = (await formApi.getValues()) as OaWorkReportSaveReqVO;
     // 过滤空白行，工作总结、计划说明与工作明细至少填写一项
     const items = workItems.value.filter((item) => item.content);
     const plans = planItems.value.filter((item) => item.content);
@@ -90,11 +96,10 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      // 统一日期边界为自然日起止，提交由列表单独操作
+      // 统一日期边界，提交由列表单独操作
       const data = {
         ...values,
-        startTime: dayjs(Number(values.startTime)).startOf('day').valueOf(),
-        endTime: dayjs(Number(values.endTime)).endOf('day').valueOf(),
+        ...getWorkReportSaveTime(values.startTime, values.endTime),
         workItems: items,
         planItems: plans,
       };
@@ -153,15 +158,14 @@ const [Modal, modalApi] = useVbenModal({
       reportType.value = detail.type;
       workItems.value = detail.workItems || [];
       planItems.value = detail.planItems || [];
-      // 日期控件使用时间戳格式，回填时转换日期值
-      const startTime = dayjs(detail.startTime).valueOf();
-      const endTime = dayjs(detail.endTime).valueOf();
-      periodValue.value = startTime;
-      reportWeek.value = formatWorkReportWeek(startTime);
+      periodValue.value = Number(detail.startTime);
+      reportWeek.value = formatWorkReportWeek(periodValue.value);
       weekOptions.value = getWorkReportWeekOptions(
         Number(reportWeek.value.split('-')[0]),
       );
-      await formApi.setValues({ ...detail, startTime, endTime });
+      await formApi.setValues(detail);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -233,7 +237,7 @@ function removePlanItem(index: number) {
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[1080px]" :show-confirm-button="!readonly">
+  <Modal :title="title" class="w-[1080px]" :show-confirm-button="!readonly">
     <div class="max-h-[70vh] overflow-y-auto px-4">
       <!-- 汇报周期 -->
       <div

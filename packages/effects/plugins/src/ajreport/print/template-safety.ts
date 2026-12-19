@@ -58,7 +58,6 @@ const TABLE_TEXT_TYPES = new Set([
 ]);
 const FIELD_PATTERN = /^[A-Za-z0-9_一-龥.-]+$/;
 
-/** 交给引擎的面板属性（设计器属性面板按这份清单覆盖） */
 export const PANEL_KEYS = new Set([
   'evenPaperFooter',
   'firstPaperFooter',
@@ -88,9 +87,8 @@ export const PANEL_KEYS = new Set([
   'topOffset',
   'watermarkOptions',
   'width',
-]);
+]); // 交给引擎的面板属性（设计器属性面板按这份清单覆盖）
 
-/** 交给引擎的元素属性（按 0.0.62 hiprint.config.js 的选项名，去掉函数类与 html 内容；设计器属性面板按这份清单覆盖） */
 export const OPTION_KEYS = new Set([
   'align',
   'autoCompletion',
@@ -184,9 +182,8 @@ export const OPTION_KEYS = new Set([
   'vCenter',
   'width',
   'zIndex',
-]);
+]); // 交给引擎的元素属性（按 0.0.62 hiprint.config.js 的选项名，去掉函数类与 html 内容；设计器属性面板按这份清单覆盖）
 
-/** 交给引擎的表格列属性（设计器属性面板按这份清单覆盖） */
 export const COLUMN_KEYS = new Set([
   'align',
   'checked',
@@ -213,7 +210,7 @@ export const COLUMN_KEYS = new Set([
   'upperCase',
   'vAlign',
   'width',
-]);
+]); // 交给引擎的表格列属性（设计器属性面板按这份清单覆盖）
 
 const isPlainObject = (value: unknown): value is Record<string, any> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -266,7 +263,7 @@ const checkScriptKeys = (value: Record<string, any>, path: string) => {
   }
 };
 
-/** 字段可不写；写了就不能为空（同后端 AjPrintContentValidator） */
+/** 字段可不写；写了就不能为空 */
 const checkField = (value: unknown, path: string) => {
   if (value === undefined || value === null) return;
   if (typeof value !== 'string' || !FIELD_PATTERN.test(value)) {
@@ -452,15 +449,12 @@ export interface PreparedPrint {
   template: { panels: any[] };
   /** 被丢弃（未交给引擎）的属性位置，供提示 */
   droppedKeys: string[];
-  /** 按同一份计划准备数据：单条传对象，批量传数组（每条一份，页码续排） */
-  prepareData: (data: Record<string, any> | Record<string, any>[]) => any;
-  /** 模板与已准备数据引用的图片地址（不含 data URL），下载 PDF 前转 data URL 用 */
-  imageSources: (prepared: any) => string[];
-  /** 按映射替换模板与已准备数据里的图片地址（映射里没有的保持原样），返回新的模板与数据，原对象不改 */
+  prepareData: (data: Record<string, any> | Record<string, any>[]) => any; // 按同一份计划准备数据：单条传对象，批量传数组（每条一份，页码续排）
+  imageSources: (prepared: any) => string[]; // 模板与已准备数据引用的图片地址（不含 data URL），下载 PDF 前转 data URL 用
   replaceImages: (
     prepared: any,
     images: Map<string, string>,
-  ) => { template: { panels: any[] }; data: any };
+  ) => { template: { panels: any[] }; data: any }; // 按映射替换模板与已准备数据里的图片地址（映射里没有的保持原样），返回新的模板与数据，原对象不改
 }
 
 const pickKeys = (

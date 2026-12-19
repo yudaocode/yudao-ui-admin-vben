@@ -1,6 +1,7 @@
+<!-- 文章分类列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallArticleCategoryApi } from '#/api/mall/promotion/article/category';
+import type { ArticleCategoryRespVO } from '#/api/mall/promotion/article/category';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -21,30 +22,27 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建分类 */
-function handleCreate() {
-  formModalApi.setData(null).open();
+/** 新增或编辑文章分类 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-/** 编辑分类 */
-function handleEdit(row: MallArticleCategoryApi.ArticleCategory) {
-  formModalApi.setData(row).open();
-}
-
-/** 删除分类 */
-async function handleDelete(row: MallArticleCategoryApi.ArticleCategory) {
+/** 删除文章分类 */
+async function handleDelete(row: ArticleCategoryRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
+    // 发起删除
     await deleteArticleCategory(row.id!);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -61,13 +59,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getArticleCategoryPage({
+        query: async ({ page }, formValues) =>
+          getArticleCategoryPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -78,7 +75,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallArticleCategoryApi.ArticleCategory>,
+  } as VxeTableGridOptions<ArticleCategoryRespVO>,
 });
 </script>
 
@@ -101,7 +98,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['promotion:article-category:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -114,7 +111,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['promotion:article-category:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

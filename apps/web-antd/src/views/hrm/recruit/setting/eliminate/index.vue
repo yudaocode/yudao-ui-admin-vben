@@ -1,3 +1,4 @@
+<!-- 原因列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
@@ -84,6 +85,7 @@ async function handleSave() {
   }
 }
 
+/** 初始化 */
 onMounted(getReasonList);
 </script>
 

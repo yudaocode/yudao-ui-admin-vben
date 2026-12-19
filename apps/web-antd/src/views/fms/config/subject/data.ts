@@ -1,10 +1,10 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
+import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
 
 import { DICT_TYPE } from '@vben/constants';
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<FmsSubjectApi.Subject>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<FmsSubjectRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 48 },
     { field: 'code', title: '编码', minWidth: 130, treeNode: true },

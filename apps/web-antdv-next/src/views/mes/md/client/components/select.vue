@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesMdClientApi } from '#/api/mes/md/client';
+import type { MesMdClientRespVO } from '#/api/mes/md/client';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -28,13 +28,13 @@ const props = withDefaults(
   },
 );
 const emit = defineEmits<{
-  change: [item: MesMdClientApi.Client | undefined];
+  change: [item: MesMdClientRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
-const attrs = useAttrs(); // 透传属性
+const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof MdClientSelectDialog>>(); // 客户选择弹窗
-const hovering = ref(false); // 是否悬停
-const selectedItem = ref<MesMdClientApi.Client>(); // 当前选中客户
+const hovering = ref(false);
+const selectedItem = ref<MesMdClientRespVO>(); // 当前选中客户
 
 const displayLabel = computed(() => selectedItem.value?.name ?? ''); // 选择器展示名称
 const showClear = computed(
@@ -93,7 +93,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 回填选中的客户 */
-function handleSelected(rows: MesMdClientApi.Client[]) {
+function handleSelected(rows: MesMdClientRespVO[]) {
   const item = rows[0];
   if (!item) {
     return;
@@ -116,10 +116,10 @@ function handleSelected(rows: MesMdClientApi.Client[]) {
     <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
       <template #title>
         <div v-if="selectedItem" class="leading-6">
-          <div>编码：{{ selectedItem.code || '-' }}</div>
-          <div>名称：{{ selectedItem.name || '-' }}</div>
-          <div>简称：{{ selectedItem.nickname || '-' }}</div>
-          <div>电话：{{ selectedItem.telephone || '-' }}</div>
+          <div>编码：{{ selectedItem.code }}</div>
+          <div>名称：{{ selectedItem.name }}</div>
+          <div>简称：{{ selectedItem.nickname }}</div>
+          <div>电话：{{ selectedItem.telephone }}</div>
         </div>
       </template>
       <Input

@@ -1,7 +1,7 @@
 <!-- 设备属性管理 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IotDeviceApi } from '#/api/iot/device/device';
+import type { IotDevicePropertyDetailRespVO } from '#/api/iot/device/device';
 
 import {
   nextTick,
@@ -35,18 +35,18 @@ import DeviceDetailsThingModelPropertyHistory from './thing-model-property-histo
 
 const props = defineProps<{ deviceId: number }>();
 
-const loading = ref(true); // 列表的加载中
-const list = ref<IotDeviceApi.DevicePropertyDetail[]>([]); // 显示的列表数据
-const filterList = ref<IotDeviceApi.DevicePropertyDetail[]>([]); // 完整的数据列表
+const loading = ref(true);
+const list = ref<IotDevicePropertyDetailRespVO[]>([]); // 显示的列表数据
+const filterList = ref<IotDevicePropertyDetailRespVO[]>([]); // 完整的数据列表
 const queryParams = reactive({
   keyword: '' as string,
-}); // 查询参数
-const autoRefresh = ref(false); // 自动刷新开关
-let autoRefreshTimer: any = null; // 定时器
-const viewMode = ref<'card' | 'list'>('card'); // 视图模式状态
+});
+const autoRefresh = ref(false);
+let autoRefreshTimer: any = null;
+const viewMode = ref<'card' | 'list'>('card');
 
 /** Grid 列定义 */
-function useGridColumns(): VxeTableGridOptions<IotDeviceApi.DevicePropertyDetail>['columns'] {
+function useGridColumns(): VxeTableGridOptions<IotDevicePropertyDetailRespVO>['columns'] {
   return [
     {
       field: 'identifier',
@@ -80,7 +80,6 @@ function useGridColumns(): VxeTableGridOptions<IotDeviceApi.DevicePropertyDetail
   ];
 }
 
-/** 创建 Grid 实例 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useGridColumns(),
@@ -105,7 +104,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           if (queryParams.keyword.trim()) {
             const keyword = queryParams.keyword.toLowerCase();
             filteredData = data.filter(
-              (item: IotDeviceApi.DevicePropertyDetail) =>
+              (item: IotDevicePropertyDetailRespVO) =>
                 item.identifier?.toLowerCase().includes(keyword) ||
                 item.name?.toLowerCase().includes(keyword),
             );
@@ -127,7 +126,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<IotDeviceApi.DevicePropertyDetail>,
+  } as VxeTableGridOptions<IotDevicePropertyDetailRespVO>,
 });
 
 // 包装 gridApi.query() 方法，统一列表视图和卡片视图的查询接口
@@ -147,7 +146,7 @@ gridApi.query = async () => {
     if (queryParams.keyword.trim()) {
       const keyword = queryParams.keyword.toLowerCase();
       filteredData = dataArray.filter(
-        (item: IotDeviceApi.DevicePropertyDetail) =>
+        (item: IotDevicePropertyDetailRespVO) =>
           item.identifier?.toLowerCase().includes(keyword) ||
           item.name?.toLowerCase().includes(keyword),
       );
@@ -190,7 +189,7 @@ function handleFilter() {
   if (queryParams.keyword.trim()) {
     const keyword = queryParams.keyword.toLowerCase();
     list.value = filterList.value.filter(
-      (item: IotDeviceApi.DevicePropertyDetail) =>
+      (item: IotDevicePropertyDetailRespVO) =>
         item.identifier?.toLowerCase().includes(keyword) ||
         item.name?.toLowerCase().includes(keyword),
     );
@@ -199,7 +198,7 @@ function handleFilter() {
   }
 }
 
-/** 搜索按钮操作 */
+/** 搜索属性列表 */
 function handleQuery() {
   if (viewMode.value === 'list') {
     gridApi.query();
@@ -208,7 +207,7 @@ function handleQuery() {
   }
 }
 
-/** 视图切换 */
+/** 切换卡片或列表视图 */
 async function handleViewModeChange(mode: 'card' | 'list') {
   if (viewMode.value === mode) {
     return;
@@ -218,14 +217,16 @@ async function handleViewModeChange(mode: 'card' | 'list') {
   gridApi.query();
 }
 
-/** 历史操作 */
-const historyRef = ref();
+const historyRef =
+  ref<InstanceType<typeof DeviceDetailsThingModelPropertyHistory>>();
+
+/** 打开属性历史数据弹窗 */
 function openHistory(deviceId: number, identifier: string, dataType: string) {
-  historyRef.value.open(deviceId, identifier, dataType);
+  historyRef.value?.open(deviceId, identifier, dataType);
 }
 
 /** 格式化属性值和单位 */
-function formatValueWithUnit(item: IotDeviceApi.DevicePropertyDetail) {
+function formatValueWithUnit(item: IotDevicePropertyDetailRespVO) {
   if (item.value === null || item.value === undefined || item.value === '') {
     return '-';
   }
@@ -233,7 +234,6 @@ function formatValueWithUnit(item: IotDeviceApi.DevicePropertyDetail) {
   return unitName ? `${item.value} ${unitName}` : item.value;
 }
 
-/** 监听自动刷新 */
 watch(autoRefresh, (newValue) => {
   if (newValue) {
     autoRefreshTimer = setInterval(() => {
@@ -245,7 +245,6 @@ watch(autoRefresh, (newValue) => {
   }
 });
 
-/** 监听设备标识变化 */
 watch(
   () => props.deviceId,
   (newValue) => {
@@ -378,9 +377,7 @@ onBeforeUnmount(() => {
                 <div class="mb-2.5 last:mb-0">
                   <span class="mr-2.5 text-muted-foreground">更新时间</span>
                   <span class="text-sm text-foreground">
-                    {{
-                      item.updateTime ? formatDateTime(item.updateTime) : '-'
-                    }}
+                    {{ formatDateTime(item.updateTime) }}
                   </span>
                 </div>
               </div>
@@ -396,7 +393,7 @@ onBeforeUnmount(() => {
         {{ formatValueWithUnit(row) }}
       </template>
       <template #updateTime="{ row }">
-        {{ row.updateTime ? formatDateTime(row.updateTime) : '-' }}
+        {{ formatDateTime(row.updateTime) }}
       </template>
       <template #actions="{ row }">
         <ElButton
@@ -409,7 +406,7 @@ onBeforeUnmount(() => {
       </template>
     </Grid>
 
-    <!-- 表单弹窗：添加/修改 -->
+    <!-- 弹窗：属性历史 -->
     <DeviceDetailsThingModelPropertyHistory
       ref="historyRef"
       :device-id="props.deviceId"

@@ -1,11 +1,12 @@
+<!-- 积分记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MemberPointRecordApi } from '#/api/member/point/record';
+import type { MemberPointRecordRespVO } from '#/api/member/point/record';
 
 import { DocAlert, Page } from '@vben/common-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getRecordPage } from '#/api/member/point/record';
+import { getPointRecordPage } from '#/api/member/point/record';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
@@ -19,13 +20,12 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getRecordPage({
+        query: async ({ page }, formValues) =>
+          getPointRecordPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -36,7 +36,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MemberPointRecordApi.Record>,
+  } as VxeTableGridOptions<MemberPointRecordRespVO>,
 });
 </script>
 

@@ -1,10 +1,11 @@
+<!-- 考勤节假日列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceHolidayApi } from '#/api/hrm/attendance/holiday';
+import type { HrmAttendanceHolidayRespVO } from '#/api/hrm/attendance/holiday';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { message } from 'ant-design-vue';
 
@@ -21,6 +22,7 @@ import Form from './modules/form.vue';
 
 defineOptions({ name: 'HrmAttendanceHoliday' });
 
+/** 构建节假日日期查询范围 */
 function buildHolidayDateRange(date?: string[]) {
   if (!date?.length) {
     return undefined;
@@ -33,19 +35,18 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-function handleCreate() {
-  formModalApi.setData({ type: 'create' }).open();
+/** 新增或编辑节假日 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-function handleEdit(row: HrmAttendanceHolidayApi.AttendanceHoliday) {
-  formModalApi.setData({ type: 'update', id: row.id }).open();
-}
-
-async function handleDelete(row: HrmAttendanceHolidayApi.AttendanceHoliday) {
+/** 删除节假日 */
+async function handleDelete(row: HrmAttendanceHolidayRespVO) {
   await confirm('确认删除该节假日吗？');
   await deleteAttendanceHoliday(row.id!);
   message.success($t('ui.actionMessage.operationSuccess'));
@@ -60,10 +61,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             ...item,
             componentProps: {
               ...item.componentProps,
-              options: getDictOptions(
-                DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE,
-                'number',
-              ),
+              options: getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE),
             },
           }
         : item,
@@ -87,7 +85,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmAttendanceHolidayApi.AttendanceHoliday>,
+  } as VxeTableGridOptions<HrmAttendanceHolidayRespVO>,
 });
 </script>
 
@@ -109,7 +107,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:attendance:holiday:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -127,7 +125,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('common.edit'),
               type: 'link',
               auth: ['hrm:attendance:holiday:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

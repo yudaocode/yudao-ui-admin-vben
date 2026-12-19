@@ -1,6 +1,7 @@
+<!-- ERP 首页 -->
 <script lang="ts" setup>
-import type { ErpPurchaseStatisticsApi } from '#/api/erp/statistics/purchase';
-import type { ErpSaleStatisticsApi } from '#/api/erp/statistics/sale';
+import type { ErpPurchaseSummaryRespVO } from '#/api/erp/statistics/purchase';
+import type { ErpSaleSummaryRespVO } from '#/api/erp/statistics/sale';
 
 import { onMounted, ref } from 'vue';
 
@@ -14,13 +15,13 @@ import { getSaleSummary } from '#/api/erp/statistics/sale';
 import SummaryCard from './modules/summary-card.vue';
 import TimeSummaryChart from './modules/time-summary-chart.vue';
 
-/** ERP 首页 */
 defineOptions({ name: 'ErpHome' });
 
-const loading = ref(false); // 加载中
-const saleSummary = ref<ErpSaleStatisticsApi.SaleSummaryRespVO>();
-const purchaseSummary = ref<ErpPurchaseStatisticsApi.PurchaseSummaryRespVO>();
+const loading = ref(false);
+const saleSummary = ref<ErpSaleSummaryRespVO>();
+const purchaseSummary = ref<ErpPurchaseSummaryRespVO>();
 
+/** 初始化 */
 onMounted(async () => {
   loading.value = true;
   try {
@@ -52,11 +53,9 @@ onMounted(async () => {
 
       <!-- 销售/采购的时段统计 -->
       <ElRow :gutter="16">
-        <!-- 销售统计 -->
         <ElCol :md="12" :sm="12" :xs="24">
           <TimeSummaryChart title="销售统计" type="sale" />
         </ElCol>
-        <!-- 采购统计 -->
         <ElCol :md="12" :sm="12" :xs="24">
           <TimeSummaryChart title="采购统计" type="purchase" />
         </ElCol>

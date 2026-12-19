@@ -1,6 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router';
 
-/** PMS 知识文档公开分享页：不含布局、免登录访问 */
 const routes: RouteRecordRaw[] = [
   {
     path: '/pms/kb/document/share/:token',
@@ -12,6 +11,6 @@ const routes: RouteRecordRaw[] = [
       ignoreAccess: true,
     },
   },
-];
+]; // PMS 知识文档公开分享页：不含布局、免登录访问
 
 export default routes;

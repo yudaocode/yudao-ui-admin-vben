@@ -1,13 +1,13 @@
 <script lang="ts" setup>
-import type { OaNoteCategoryApi } from '#/api/oa/note/category';
+import type { OaNoteCategoryRespVO } from '#/api/oa/note/category';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 defineOptions({ name: 'OaNoteSidebar' });
 
 defineProps<{
-  categories: OaNoteCategoryApi.NoteCategory[]; // 本人的目录列表
+  categories: OaNoteCategoryRespVO[]; // 本人的目录列表
   categoryId?: number; // 当前目录编号
   type?: number; // 当前笔记类型
 }>();
@@ -68,7 +68,7 @@ const emit = defineEmits<{
       全部类型
     </div>
     <div
-      v-for="dict in getDictOptions(DICT_TYPE.OA_NOTE_TYPE, 'number')"
+      v-for="dict in getIntDictOptions(DICT_TYPE.OA_NOTE_TYPE)"
       :key="dict.value"
       class="flex h-10 cursor-pointer items-center rounded px-3 hover:bg-accent"
       :class="{

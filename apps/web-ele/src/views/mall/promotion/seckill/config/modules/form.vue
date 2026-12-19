@@ -1,5 +1,9 @@
+<!-- 秒杀时段新增和编辑表单 -->
 <script lang="ts" setup>
-import type { MallSeckillConfigApi } from '#/api/mall/promotion/seckill/seckillConfig';
+import type {
+  SeckillConfigRespVO,
+  SeckillConfigSaveReqVO,
+} from '#/api/mall/promotion/seckill/seckill-config';
 
 import { computed, ref } from 'vue';
 
@@ -12,19 +16,15 @@ import {
   createSeckillConfig,
   getSeckillConfig,
   updateSeckillConfig,
-} from '#/api/mall/promotion/seckill/seckillConfig';
+} from '#/api/mall/promotion/seckill/seckill-config';
 import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
-const formData = ref<MallSeckillConfigApi.SeckillConfig>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['秒杀时段'])
-    : $t('ui.actionTitle.create', ['秒杀时段']);
-});
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}秒杀时段`);
+const formData = ref<SeckillConfigRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -41,19 +41,18 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data =
-      (await formApi.getValues()) as MallSeckillConfigApi.SeckillConfig;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as SeckillConfigSaveReqVO;
       await (formData.value?.id
         ? updateSeckillConfig(data)
         : createSeckillConfig(data));
-      // 关闭并提示
       await modalApi.close();
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
@@ -66,16 +65,16 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as MallSeckillConfigApi.SeckillConfig;
+    const data = modalApi.getData() as SeckillConfigRespVO;
     if (!data || !data.id) {
       return;
     }
     modalApi.lock();
     try {
       formData.value = await getSeckillConfig(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -84,7 +83,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal class="w-2/5" :title="getTitle">
+  <Modal class="w-2/5" :title="title">
     <Form class="mx-4" />
   </Modal>
 </template>

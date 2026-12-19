@@ -1,19 +1,19 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryChangeRecordApi } from '#/api/hrm/salary/change-record';
-import type { HrmSalaryEmployeeInfoApi } from '#/api/hrm/salary/employee-info';
+import type { HrmSalaryChangeRecordRespVO } from '#/api/hrm/salary/change-record';
+import type { HrmSalaryEmployeeInfoRespVO } from '#/api/hrm/salary/employee-info';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
-import { handleTree } from '@vben/utils';
-
-import { getSimpleDeptList } from '#/api/system/dept';
 import {
+  DICT_TYPE,
   HrmEmployeeStatus,
   HrmEmployeeStatusTab,
   HrmSalaryRecordType,
-} from '#/views/hrm/utils/constants';
-import { formatHrmDate, formatHrmMoney } from '#/views/hrm/utils/format';
+} from '@vben/constants';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
+import { handleTree } from '@vben/utils';
+
+import { getSimpleDeptList } from '#/api/system/dept';
+import { formatHrmDate, formatHrmMoney } from '#/views/hrm/utils';
 
 /** 薪资档案状态页签 */
 export function getSalaryEmployeeStatusTabItems() {
@@ -121,7 +121,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.HRM_SALARY_CHANGE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_SALARY_CHANGE_TYPE),
         placeholder: '请选择档案状态',
       },
     },
@@ -129,16 +129,14 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 获得员工当前工资合计 */
-export function getSalaryEmployeeTotal(
-  row: HrmSalaryEmployeeInfoApi.SalaryEmployeeInfo,
-) {
+export function getSalaryEmployeeTotal(row: HrmSalaryEmployeeInfoRespVO) {
   return row.status === HrmEmployeeStatus.PROBATION
     ? row.probationSalary
     : row.regularSalary;
 }
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<HrmSalaryEmployeeInfoApi.SalaryEmployeeInfo>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmSalaryEmployeeInfoRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 50, fixed: 'left' },
     {
@@ -226,7 +224,7 @@ export function useGridColumns(): VxeTableGridOptions<HrmSalaryEmployeeInfoApi.S
 }
 
 /** 员工调薪记录列表字段 */
-export function useChangeRecordGridColumns(): VxeTableGridOptions<HrmSalaryChangeRecordApi.SalaryChangeRecord>['columns'] {
+export function useChangeRecordGridColumns(): VxeTableGridOptions<HrmSalaryChangeRecordRespVO>['columns'] {
   return [
     {
       field: 'recordType',

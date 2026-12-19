@@ -1,10 +1,11 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeGroupApi } from '#/api/pms/kb/library/group';
+import type { PmsKnowledgeGroupRespVO } from '#/api/pms/kb/library/group';
 
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { PmsKnowledgeGroupType } from '@vben/constants';
 
 import { ElButton, ElMessage } from 'element-plus';
 
@@ -14,14 +15,13 @@ import {
   getKnowledgeGroupList,
   updateKnowledgeGroupSort,
 } from '#/api/pms/kb/library/group';
-import { PmsKnowledgeGroupType } from '#/views/pms/kb/utils/constants';
 
 import { useKnowledgeGroupGridColumns } from '../data';
 import KnowledgeGroupForm from './group-form.vue';
 
 defineOptions({ name: 'PmsKnowledgeGroupManageDialog' });
 
-const emit = defineEmits(['success']); // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
 const saving = ref(false); // 保存排序中
 
@@ -53,12 +53,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<PmsKnowledgeGroupApi.KnowledgeGroup>,
+  } as VxeTableGridOptions<PmsKnowledgeGroupRespVO>,
 });
 
-/** 编辑知识库分组 */
-function handleEdit(row: PmsKnowledgeGroupApi.KnowledgeGroup) {
-  knowledgeGroupFormModalApi.setData({ formType: 'update', id: row.id }).open();
+/** 新增或编辑知识库分组 */
+function handleForm(id?: number) {
+  knowledgeGroupFormModalApi.setData({ id }).open();
 }
 
 /** 保存分组排序 */
@@ -67,9 +67,10 @@ async function handleSaveSort() {
   saving.value = true;
   try {
     await updateKnowledgeGroupSort(
-      (fullData as PmsKnowledgeGroupApi.KnowledgeGroup[]).map(
-        (group, index) => ({ id: group.id!, sort: index }),
-      ),
+      (fullData as PmsKnowledgeGroupRespVO[]).map((group, index) => ({
+        id: group.id!,
+        sort: index,
+      })),
     );
     ElMessage.success('排序保存成功');
     // 发送操作成功的事件
@@ -81,7 +82,7 @@ async function handleSaveSort() {
 }
 
 /** 删除知识库分组 */
-async function handleDelete(row: PmsKnowledgeGroupApi.KnowledgeGroup) {
+async function handleDelete(row: PmsKnowledgeGroupRespVO) {
   // 发起删除
   await deleteKnowledgeGroup(row.id!);
   ElMessage.success('删除成功');
@@ -90,8 +91,8 @@ async function handleDelete(row: PmsKnowledgeGroupApi.KnowledgeGroup) {
   await gridApi.query();
 }
 
-/** 处理分组数据变化 */
-async function handleGroupChanged() {
+/** 分组表单提交成功 */
+async function handleFormSuccess() {
   emit('success');
   await gridApi.query();
 }
@@ -117,9 +118,7 @@ const [Modal] = useVbenModal({
       <ElButton
         v-access:code="['pms:kb:library:create']"
         type="primary"
-        @click="
-          knowledgeGroupFormModalApi.setData({ formType: 'create' }).open()
-        "
+        @click="handleForm()"
       >
         新增分组
       </ElButton>
@@ -136,7 +135,7 @@ const [Modal] = useVbenModal({
               icon: ACTION_ICON.EDIT,
               auth: ['pms:kb:library:update'],
               ifShow: row.type === PmsKnowledgeGroupType.CUSTOM,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '删除',
@@ -165,7 +164,7 @@ const [Modal] = useVbenModal({
       </ElButton>
     </div>
 
-    <!-- 新增或修改知识库分组 -->
-    <KnowledgeGroupFormModal @success="handleGroupChanged" />
+    <!-- 表单弹窗 -->
+    <KnowledgeGroupFormModal @success="handleFormSuccess" />
   </Modal>
 </template>

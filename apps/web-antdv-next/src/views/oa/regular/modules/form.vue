@@ -1,5 +1,9 @@
+<!-- 转正申请新增和编辑表单 -->
 <script lang="ts" setup>
-import type { OaRegularApplyApi } from '#/api/oa/regular';
+import type {
+  OaRegularApplyRespVO,
+  OaRegularApplySaveReqVO,
+} from '#/api/oa/regular';
 
 import { computed, ref } from 'vue';
 
@@ -18,16 +22,13 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<OaRegularApplyApi.RegularApply>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['转正申请'])
-    : $t('ui.actionTitle.create', ['转正申请']);
-});
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}转正申请`);
+const formData = ref<OaRegularApplyRespVO>();
 
-const rangeTimes = ref<{ endTime?: string; startTime?: string }>({}); // 起止时间，用于计算天数
-/** 按起止时间差计算天数，不足一天向上取整（时间戳单位为毫秒） */
+const rangeTimes = ref<{ endTime?: Date; startTime?: Date }>({}); // 起止时间，用于计算天数
 const days = computed(() => {
   if (!rangeTimes.value.startTime || !rangeTimes.value.endTime) {
     return undefined;
@@ -38,7 +39,7 @@ const days = computed(() => {
     true,
   );
   return Math.ceil(value);
-});
+}); // 按起止时间差计算天数，不足一天向上取整（时间戳单位为毫秒）
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -65,9 +66,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaRegularApplyApi.RegularApply;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaRegularApplySaveReqVO;
       await (formData.value?.id
         ? updateRegularApply(data)
         : createRegularApply(data));
@@ -85,8 +86,7 @@ const [Modal, modalApi] = useVbenModal({
       rangeTimes.value = {};
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as OaRegularApplyApi.RegularApply;
+    const data = modalApi.getData() as OaRegularApplyRespVO;
     if (!data || !data.id) {
       return;
     }
@@ -99,6 +99,8 @@ const [Modal, modalApi] = useVbenModal({
       };
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -107,7 +109,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[800px]">
+  <Modal :title="title" class="w-[800px]">
     <Form class="mx-4">
       <template #days>
         <Input :value="days" disabled class="w-full" />

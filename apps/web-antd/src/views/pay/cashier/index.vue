@@ -1,5 +1,10 @@
+<!-- 支付收银台页 -->
 <script setup lang="ts">
-import type { PayOrderApi } from '#/api/pay/order';
+import type {
+  PayOrderRespVO,
+  PayOrderSubmitReqVO,
+  PayOrderSubmitRespVO,
+} from '#/api/pay/order';
 
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -11,7 +16,7 @@ import {
   PayOrderStatusEnum,
 } from '@vben/constants';
 import { useTabs } from '@vben/hooks';
-import { fenToYuan, formatDate } from '@vben/utils';
+import { formatDate, formatFenToYuan } from '@vben/utils';
 
 import {
   Button,
@@ -35,8 +40,9 @@ const { closeCurrentTab } = useTabs();
 const id = ref(); // 支付单号
 const title = ref('支付订单');
 const returnUrl = ref<string>(); // 支付完的回调地址
-const payOrder = ref<PayOrderApi.Order>();
+const payOrder = ref<PayOrderRespVO>();
 const interval = ref<any>(undefined); // 定时任务，轮询是否完成支付
+const submitLoading = ref(false); // 提交支付中，防止重复提交
 
 const [Modal, modalApi] = useVbenModal({
   showConfirmButton: false,
@@ -59,20 +65,18 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 展示形式：二维码 */
 const qrCode = ref({
   url: '',
   visible: false,
-});
+}); // 展示形式：二维码
 
-/** 展示形式：条形码 */
 const barCode = ref({
   channelCode: '',
   value: '',
   visible: false,
-});
+}); // 展示形式：条形码
 
-/** 获得支付信息 */
+/** 加载支付订单 */
 async function getDetail() {
   // 1. 获取路由参数
   id.value = route.query.id;
@@ -148,6 +152,10 @@ function handlePay(channelCode: string) {
 
 /** 提交支付 */
 async function submit(channelCode: string) {
+  if (submitLoading.value) {
+    return;
+  }
+  submitLoading.value = true;
   try {
     const submitParam = {
       id: id.value,
@@ -155,7 +163,7 @@ async function submit(channelCode: string) {
       returnUrl: location.href, // 支付成功后，支付渠道跳转回当前页；再由当前页，跳转回 {@link returnUrl} 对应的地址
       ...buildSubmitParam(channelCode),
     };
-    const data = await submitOrder(submitParam);
+    const data = await submitOrder(submitParam as PayOrderSubmitReqVO);
     // 直接返回已支付的情况，例如说扫码支付
     if (data.status === PayOrderStatusEnum.SUCCESS.status) {
       clearQueryInterval();
@@ -184,7 +192,7 @@ async function submit(channelCode: string) {
     // 打开轮询任务
     createQueryInterval();
   } finally {
-    //
+    submitLoading.value = false;
   }
 }
 
@@ -210,12 +218,12 @@ function buildSubmitParam(channelCode: string) {
 }
 
 /** 提交支付后，URL 的展示形式 */
-function displayUrl(data: any) {
+function displayUrl(data: PayOrderSubmitRespVO) {
   location.href = data.displayContent;
 }
 
 /** 提交支付后（扫码支付） */
-function displayQrCode(channelCode: string, data: any) {
+function displayQrCode(channelCode: string, data: PayOrderSubmitRespVO) {
   title.value = '请使用手机浏览器“扫一扫”';
   if (channelCode === PayChannelEnum.ALIPAY_WAP.code) {
     // 考虑到 WAP 测试，所以引导手机浏览器搞
@@ -310,15 +318,11 @@ function goReturnUrl(payResult: string) {
   }
 }
 
-/** 页面加载时，获取支付信息 */
-onMounted(async () => {
-  await getDetail();
-});
+/** 初始化 */
+onMounted(getDetail);
 
-/** 页面卸载时，清理定时任务 */
-onBeforeUnmount(() => {
-  clearQueryInterval();
-});
+/** 卸载 */
+onBeforeUnmount(clearQueryInterval);
 </script>
 <template>
   <Page auto-content-height>
@@ -334,7 +338,7 @@ onBeforeUnmount(() => {
           {{ payOrder?.body }}
         </Descriptions.Item>
         <Descriptions.Item label="支付金额">
-          {{ `￥${fenToYuan(payOrder?.price || 0)}` }}
+          {{ `￥${formatFenToYuan(payOrder?.price || 0)}` }}
         </Descriptions.Item>
         <Descriptions.Item label="创建时间">
           {{ formatDate(payOrder?.createTime) }}
@@ -344,7 +348,7 @@ onBeforeUnmount(() => {
         </Descriptions.Item>
       </Descriptions>
     </Card>
-    <Card title="选择支付宝支付" class="mt-4">
+    <Card title="选择支付宝支付" class="mt-4" v-loading="submitLoading">
       <div class="flex">
         <div
           class="mr-4 w-40 cursor-pointer items-center border-2 border-gray-200 pb-1 pt-4 text-center hover:border-blue-500"
@@ -359,7 +363,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </Card>
-    <Card title="选择微信支付" class="mt-4">
+    <Card title="选择微信支付" class="mt-4" v-loading="submitLoading">
       <div class="flex">
         <div
           class="mr-4 w-40 cursor-pointer items-center border-2 border-gray-200 pb-1 pt-4 text-center hover:border-blue-500"
@@ -374,7 +378,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </Card>
-    <Card title="选择其它支付" class="mt-4">
+    <Card title="选择其它支付" class="mt-4" v-loading="submitLoading">
       <div class="flex">
         <div
           class="mr-4 w-40 cursor-pointer items-center border-2 border-gray-200 pb-1 pt-4 text-center hover:border-blue-500"

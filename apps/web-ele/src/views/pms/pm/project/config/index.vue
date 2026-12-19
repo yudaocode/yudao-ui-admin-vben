@@ -1,33 +1,34 @@
+<!-- 项目设置页 -->
 <script lang="ts" setup>
-import type { PmsProjectApi } from '#/api/pms/pm/project';
+import type { PmsProjectRespVO } from '#/api/pms/pm/project';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
+import { PmsProjectStatus } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { parseId } from '@vben/utils';
 
 import { ElMessage, ElTabPane, ElTabs } from 'element-plus';
 
 import { getProject } from '#/api/pms/pm/project';
-import { PmsProjectStatus } from '#/views/pms/pm/utils/constants';
 
-import ProjectAnnouncementList from './project-announcement-list.vue';
-import ProjectBasicInfo from './project-basic-info.vue';
-import ProjectCollaborationConfig from './project-collaboration-config.vue';
-import ProjectMemberList from './project-member-list.vue';
+import ProjectAnnouncementList from './modules/announcement-list.vue';
+import ProjectBasicInfo from './modules/basic-info.vue';
+import ProjectCollaborationConfig from './modules/collaboration-config.vue';
+import ProjectMemberList from './modules/member-list.vue';
 
 defineOptions({ name: 'PmsProjectConfig' });
 
 type ProjectConfigTab = 'announcement' | 'basic' | 'configuration' | 'member';
 
-const route = useRoute(); // 当前路由
-const { push, replace } = useRouter(); // 路由操作
-const loading = ref(false); // 项目设置加载中
-const project = ref<PmsProjectApi.Project>({} as PmsProjectApi.Project); // 项目详情
-const activeTab = ref<ProjectConfigTab>('basic'); // 当前配置页签
-const projectId = computed(() => parseId(route.params.id) as number); // 当前项目编号
+const route = useRoute();
+const { push, replace } = useRouter();
+const loading = ref(false);
+const project = ref<PmsProjectRespVO>({} as PmsProjectRespVO);
+const activeTab = ref<ProjectConfigTab>('basic');
+const projectId = computed(() => parseId(route.params.id) as number);
 const editable = computed(
   () =>
     project.value.writeStatus &&
@@ -64,6 +65,12 @@ function close() {
   push({ name: 'PmsProjectDetail', params: { id: projectId.value } });
 }
 
+/** 同步浏览器前进、后退触发的页签变化 */
+watch(
+  () => route.query.tabs,
+  () => initActiveTab(),
+);
+
 /** 初始化 */
 onMounted(() => {
   if (!projectId.value || parseId(projectId.value) === undefined) {
@@ -71,17 +78,9 @@ onMounted(() => {
     close();
     return;
   }
-  // 初始化路由指定页签
   initActiveTab();
-  // 查询项目设置基础数据
   getProjectDetail();
 });
-
-/** 同步浏览器前进、后退触发的页签变化 */
-watch(
-  () => route.query.tabs,
-  () => initActiveTab(),
-);
 </script>
 
 <template>

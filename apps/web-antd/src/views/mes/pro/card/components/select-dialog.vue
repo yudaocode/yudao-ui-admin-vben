@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProCardApi } from '#/api/mes/pro/card';
+import type { MesProCardRespVO } from '#/api/mes/pro/card';
 
 import { nextTick, ref } from 'vue';
 
@@ -12,21 +12,21 @@ import { getCardPage } from '#/api/mes/pro/card';
 import { useCardSelectGridColumns, useCardSelectGridFormSchema } from '../data';
 
 const emit = defineEmits<{
-  selected: [rows: MesProCardApi.Card[]];
+  selected: [rows: MesProCardRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
+const open = ref(false);
 const multiple = ref(false); // 是否多选；默认按单选选择器使用
-const selectedRows = ref<MesProCardApi.Card[]>([]); // 已选流转卡列表
+const selectedRows = ref<MesProCardRespVO[]>([]); // 已选流转卡列表
 const preSelectedIds = ref<number[]>([]); // 预选流转卡编号列表
 
 /** 获取多选记录，包含 VXE reserve 跨页记录 */
 function getMultipleSelectedRows() {
-  const selectedMap = new Map<number, MesProCardApi.Card>();
+  const selectedMap = new Map<number, MesProCardRespVO>();
   const records = [
     ...(gridApi.grid.getCheckboxReserveRecords?.() ?? []),
     ...(gridApi.grid.getCheckboxRecords?.() ?? []),
-  ] as MesProCardApi.Card[];
+  ] as MesProCardRespVO[];
   records.forEach((row) => {
     const rowId = row.id;
     if (rowId !== undefined) {
@@ -42,19 +42,19 @@ function handleCheckboxSelectChange() {
 }
 
 /** 处理单选切换 */
-function handleRadioChange(row: MesProCardApi.Card) {
+function handleRadioChange(row: MesProCardRespVO) {
   selectedRows.value = [row];
 }
 
 /** 多选模式下切换行勾选 */
-async function toggleMultipleRow(row: MesProCardApi.Card) {
+async function toggleMultipleRow(row: MesProCardRespVO) {
   const selected = gridApi.grid.isCheckedByCheckboxRow(row);
   await gridApi.grid.setCheckboxRow(row, !selected);
   selectedRows.value = getMultipleSelectedRows();
 }
 
 /** 处理行双击：单选直接确认，多选切换勾选 */
-async function handleCellDblclick({ row }: { row: MesProCardApi.Card }) {
+async function handleCellDblclick({ row }: { row: MesProCardRespVO }) {
   if (multiple.value) {
     await toggleMultipleRow(row);
     return;
@@ -69,7 +69,7 @@ async function applyPreSelection() {
   if (preSelectedIds.value.length === 0) {
     return;
   }
-  const rows = gridApi.grid.getData() as MesProCardApi.Card[];
+  const rows = gridApi.grid.getData() as MesProCardRespVO[];
   for (const row of rows) {
     if (
       row.id === undefined ||
@@ -111,13 +111,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       autoLoad: false,
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getCardPage({
+        query: async ({ page }, formValues) =>
+          getCardPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -128,12 +127,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesProCardApi.Card>,
+  } as VxeTableGridOptions<MesProCardRespVO>,
   gridEvents: {
     cellDblclick: handleCellDblclick,
     checkboxAll: handleCheckboxSelectChange,
     checkboxChange: handleCheckboxSelectChange,
-    radioChange: ({ row }: { row: MesProCardApi.Card }) => {
+    radioChange: ({ row }: { row: MesProCardRespVO }) => {
       handleRadioChange(row);
     },
   },
@@ -185,6 +184,7 @@ function handleConfirm() {
   open.value = false;
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open: openModal });
 </script>
 

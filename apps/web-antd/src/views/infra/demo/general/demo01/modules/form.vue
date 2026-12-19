@@ -1,13 +1,15 @@
+<!-- 示例联系人新增和编辑表单 -->
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
 
-import type { Demo01ContactApi } from '#/api/infra/demo/demo01';
+import type { Demo01ContactSaveReqVO } from '#/api/infra/demo/demo01';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import {
   DatePicker,
@@ -27,10 +29,13 @@ import { Tinymce as RichTextarea } from '#/components/tinymce';
 import { ImageUpload } from '#/components/upload';
 import { $t } from '#/locales';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
-const formRef = ref();
-const formData = ref<Partial<Demo01ContactApi.Demo01Contact>>({
+const title = computed(
+  () => `${formData.value?.id ? '编辑' : '新增'}示例联系人`,
+);
+const formRef = ref<FormInstance>();
+const formData = ref<Partial<Demo01ContactSaveReqVO>>({
   id: undefined,
   name: undefined,
   sex: undefined,
@@ -44,11 +49,6 @@ const rules: Record<string, Rule[]> = {
   birthday: [{ required: true, message: '出生年不能为空', trigger: 'blur' }],
   description: [{ required: true, message: '简介不能为空', trigger: 'blur' }],
 };
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['示例联系人'])
-    : $t('ui.actionTitle.create', ['示例联系人']);
-});
 
 /** 重置表单 */
 function resetForm() {
@@ -63,18 +63,19 @@ function resetForm() {
   formRef.value?.resetFields();
 }
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     await formRef.value?.validate();
     modalApi.lock();
-    // 提交表单
-    const data = formData.value as Demo01ContactApi.Demo01Contact;
     try {
+      // 提交请求
+      const data = formData.value as Demo01ContactSaveReqVO;
       await (formData.value?.id
         ? updateDemo01Contact(data)
         : createDemo01Contact(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -86,26 +87,26 @@ const [Modal, modalApi] = useVbenModal({
       resetForm();
       return;
     }
-    // 加载数据
-    let data = modalApi.getData() as Demo01ContactApi.Demo01Contact;
-    if (!data) {
+    const data = modalApi.getData();
+    if (!data?.id) {
       return;
     }
-    if (data.id) {
-      modalApi.lock();
-      try {
-        data = await getDemo01Contact(data.id);
-      } finally {
-        modalApi.unlock();
-      }
+    formData.value = { id: data.id };
+    modalApi.lock();
+    try {
+      formData.value = await getDemo01Contact(data.id);
+    } catch (error) {
+      await modalApi.close();
+      throw error;
+    } finally {
+      modalApi.unlock();
     }
-    formData.value = data;
   },
 });
 </script>
 
 <template>
-  <Modal :title="getTitle">
+  <Modal :title="title">
     <Form
       ref="formRef"
       :model="formData"
@@ -119,7 +120,7 @@ const [Modal, modalApi] = useVbenModal({
       <Form.Item label="性别" name="sex">
         <RadioGroup v-model:value="formData.sex">
           <Radio
-            v-for="dict in getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number')"
+            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"
             :key="dict.value.toString()"
             :value="dict.value"
           >

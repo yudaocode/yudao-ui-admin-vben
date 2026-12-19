@@ -1,6 +1,7 @@
+<!-- 商品评价列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallCommentApi } from '#/api/mall/product/comment';
+import type { ProductCommentRespVO } from '#/api/mall/product/comment';
 
 import { confirm, DocAlert, Page, prompt, useVbenModal } from '@vben/common-ui';
 
@@ -22,18 +23,18 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建评价 */
-function handleCreate() {
+/** 新增虚拟评论 */
+function handleForm() {
   formModalApi.setData(null).open();
 }
 
-/** 回复评价 */
-async function handleReply(row: MallCommentApi.Comment) {
+/** 回复评论 */
+async function handleReply(row: ProductCommentRespVO) {
   let val: string | undefined;
   try {
     val = await prompt<string>({
@@ -48,15 +49,17 @@ async function handleReply(row: MallCommentApi.Comment) {
   } catch {
     return;
   }
-  if (!val) return;
+  if (!val) {
+    return;
+  }
   await replyComment({ id: row.id!, replyContent: val });
   handleRefresh();
 }
 
-/** 更新状态 */
+/** 更新评论展示状态 */
 async function handleStatusChange(
   newStatus: boolean,
-  row: MallCommentApi.Comment,
+  row: ProductCommentRespVO,
 ): Promise<boolean | undefined> {
   const text = newStatus ? '展示' : '隐藏';
   try {
@@ -84,13 +87,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getCommentPage({
+        query: async ({ page }, formValues) =>
+          getCommentPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -101,7 +103,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallCommentApi.Comment>,
+  } as VxeTableGridOptions<ProductCommentRespVO>,
 });
 </script>
 
@@ -129,7 +131,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['product:comment:create'],
-              onClick: handleCreate,
+              onClick: handleForm,
             },
           ]"
         />

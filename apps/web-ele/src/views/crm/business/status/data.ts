@@ -83,7 +83,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-/** 商机状态阶段列表列配置 */
+/** 商机阶段编辑表格的字段 */
 export function useFormColumns(): VxeTableGridOptions['columns'] {
   return [
     {

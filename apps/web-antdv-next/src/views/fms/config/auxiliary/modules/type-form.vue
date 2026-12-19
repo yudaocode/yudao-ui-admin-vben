@@ -1,5 +1,9 @@
+<!-- 辅助核算类别新增和编辑表单 -->
 <script lang="ts" setup>
-import type { FmsAuxiliaryTypeApi } from '#/api/fms/config/auxiliary/type';
+import type {
+  FmsAuxiliaryTypeRespVO,
+  FmsAuxiliaryTypeSaveReqVO,
+} from '#/api/fms/config/auxiliary/type';
 
 import { computed, ref } from 'vue';
 
@@ -18,12 +22,12 @@ import { useTypeFormSchema } from '../data';
 
 defineOptions({ name: 'FmsAuxiliaryTypeForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const fmsStore = useFmsStore();
 
-const formData = ref<FmsAuxiliaryTypeApi.AuxiliaryType>(); // 编辑时的类别
-const getTitle = computed(() => (formData.value?.id ? '编辑类别' : '新增类别'));
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}类别`);
+const formData = ref<FmsAuxiliaryTypeRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -48,11 +52,11 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: FmsAuxiliaryTypeApi.AuxiliaryType = formData.value?.id
-      ? { ...formData.value, name: values.name }
-      : { accountSetId, name: values.name };
     try {
+      const values = await formApi.getValues();
+      const data: FmsAuxiliaryTypeSaveReqVO = formData.value?.id
+        ? { ...formData.value, name: values.name }
+        : { accountSetId, name: values.name };
       await (formData.value?.id
         ? updateAuxiliaryType(data)
         : createAuxiliaryType(data));
@@ -74,7 +78,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as FmsAuxiliaryTypeApi.AuxiliaryType;
+    const data = modalApi.getData() as FmsAuxiliaryTypeRespVO;
     formData.value = data?.id ? data : undefined;
     await formApi.setValues({ name: data?.name ?? '' });
   },
@@ -82,7 +86,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[420px]">
+  <Modal :title="title" class="w-[420px]">
     <Form class="mx-4" />
   </Modal>
 </template>

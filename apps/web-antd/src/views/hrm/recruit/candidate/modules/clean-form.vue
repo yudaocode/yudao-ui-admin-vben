@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 
 import { confirm, useVbenForm, useVbenModal } from '@vben/common-ui';
+import { HrmRecruitCandidateStatus } from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 
@@ -9,12 +10,13 @@ import {
   eliminateRecruitCandidate,
   getCleanRecruitCandidateIdList,
 } from '#/api/hrm/recruit/candidate';
-import { executeBatch } from '#/views/hrm/utils/batch';
-import { HrmRecruitCandidateStatus } from '#/views/hrm/utils/constants';
+import { executeBatch } from '#/views/hrm/utils';
 
 import { useCleanFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const getTitle = computed(() => '一键清理候选人');
 const cleanStatuses = [
   HrmRecruitCandidateStatus.NEW,
@@ -43,9 +45,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const values = await formApi.getValues();
     try {
+      // 提交表单
+      const values = await formApi.getValues();
       const ids = await getCleanRecruitCandidateIdList(
         values.statuses,
         values.days,

@@ -1,11 +1,18 @@
 <script lang="ts" setup>
-import type { HrmPerformanceAssessmentTemplateApi } from '#/api/hrm/performance/config/assessment-template';
+import type {
+  HrmPerformanceAssessmentTemplateConfig,
+  HrmPerformanceAssessmentTemplateDimension,
+} from '#/api/hrm/performance/config/assessment-template';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import {
+  DICT_TYPE,
+  HrmPerformanceQuotaType,
+  HrmPerformanceUpperLimitType,
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 
 import {
   Alert,
@@ -20,14 +27,10 @@ import {
 } from 'antdv-next';
 
 import {
-  HrmPerformanceQuotaType,
-  HrmPerformanceUpperLimitType,
-} from '#/views/hrm/utils/constants';
-import {
   getQuotaWeightTotal,
   isHundred,
   validateAssessmentConfig,
-} from '#/views/hrm/utils/performance';
+} from '#/views/hrm/utils';
 
 import DimensionForm from '../modules/dimension-form.vue';
 import QuotaGrid from './quota-grid.vue';
@@ -49,11 +52,9 @@ const props = withDefaults(
   },
 );
 
-const model = defineModel<HrmPerformanceAssessmentTemplateApi.AssessmentConfig>(
-  {
-    required: true,
-  },
-);
+const model = defineModel<HrmPerformanceAssessmentTemplateConfig>({
+  required: true,
+});
 
 const currentDimensionIndex = ref<number>();
 const [DimensionModal, dimensionModalApi] = useVbenModal({
@@ -68,11 +69,11 @@ const dimensionWeightTotal = computed(() =>
   ),
 );
 
-const scoreCalculationOptions = getDictOptions(
+const scoreCalculationOptions = getIntDictOptions(
   DICT_TYPE.HRM_PERFORMANCE_SCORE_CALCULATION,
-  'number',
 );
 
+/** 校验考核配置 */
 function validate() {
   const errorMessage = validateAssessmentConfig(model.value);
   if (errorMessage) {
@@ -82,12 +83,14 @@ function validate() {
   return true;
 }
 
+/** 格式化指标类型 */
 function formatQuotaType(quotaType?: number) {
   return quotaType === HrmPerformanceQuotaType.BEHAVIOR
     ? '行为态度指标'
     : '业绩指标';
 }
 
+/** 打开考核维度表单弹窗 */
 function openDimensionForm(index?: number) {
   currentDimensionIndex.value = index;
   dimensionModalApi
@@ -95,8 +98,9 @@ function openDimensionForm(index?: number) {
     .open();
 }
 
+/** 保存考核维度 */
 function handleDimensionConfirm(
-  dimension: HrmPerformanceAssessmentTemplateApi.AssessmentDimension,
+  dimension: HrmPerformanceAssessmentTemplateDimension,
 ) {
   model.value.dimensions ||= [];
   if (currentDimensionIndex.value === undefined) {
@@ -106,6 +110,7 @@ function handleDimensionConfirm(
   model.value.dimensions.splice(currentDimensionIndex.value, 1, dimension);
 }
 
+/** 删除考核维度 */
 function removeDimension(index: number) {
   model.value.dimensions?.splice(index, 1);
 }
@@ -185,7 +190,7 @@ defineExpose({ validate });
                   : 'text-red-500'
             "
           >
-            {{ model.dimensions?.length ? `${dimensionWeightTotal}%` : '--' }}
+            {{ model.dimensions?.length ? `${dimensionWeightTotal}%` : '' }}
           </span>
         </span>
       </div>

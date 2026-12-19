@@ -4,14 +4,13 @@ import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { DICT_TYPE, OA_PRIORITY, OA_SCHEDULE_TYPE } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
-import { OA_PRIORITY, OA_SCHEDULE_TYPE } from '#/views/oa/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
@@ -30,7 +29,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '日程类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SCHEDULE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SCHEDULE_TYPE),
         placeholder: '请选择日程类型',
       },
       rules: z.number().default(OA_SCHEDULE_TYPE.REMINDER),
@@ -40,7 +39,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '优先级',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_PRIORITY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_PRIORITY),
         placeholder: '请选择优先级',
       },
       rules: z.number().default(OA_PRIORITY.NORMAL),
@@ -158,7 +157,7 @@ export function useGridFormSchema(
       label: '日程类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SCHEDULE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SCHEDULE_TYPE),
         clearable: true,
         placeholder: '请选择日程类型',
       },
@@ -168,7 +167,7 @@ export function useGridFormSchema(
       label: '优先级',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_PRIORITY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_PRIORITY),
         clearable: true,
         placeholder: '请选择优先级',
       },
@@ -228,7 +227,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'participantUserNames',
       title: '参与人',
       minWidth: 150,
-      formatter: ({ row }) => row.participantUserNames?.join('、') || '-',
+      formatter: ({ row }) => row.participantUserNames?.join('、') ?? '',
     },
     {
       field: 'creatorName',
@@ -290,12 +289,12 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'startTime',
       label: '开始时间',
-      render: (value) => formatDateTime(value) || '-',
+      render: (value) => formatDateTime(value),
     },
     {
       field: 'endTime',
       label: '结束时间',
-      render: (value) => formatDateTime(value) || '-',
+      render: (value) => formatDateTime(value),
     },
     {
       field: 'remind',
@@ -307,7 +306,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       field: 'description',
       label: '日程描述',
       render: (value) =>
-        h('div', { class: 'whitespace-pre-wrap break-words' }, value || '-'),
+        h('div', { class: 'whitespace-pre-wrap break-words' }, value),
     },
   ];
 }

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmEmployeeSalaryCardApi } from '#/api/hrm/employee/salary-card';
+import type { HrmEmployeeSalaryCardRespVO } from '#/api/hrm/employee/salary-card';
 
 import { onMounted, ref } from 'vue';
 
@@ -22,13 +22,14 @@ import SalaryCardForm from './salary-card-form.vue';
 
 const props = defineProps<{ employeeId: number }>();
 const loading = ref(false);
-const salaryCard = ref<HrmEmployeeSalaryCardApi.EmployeeSalaryCard>();
+const salaryCard = ref<HrmEmployeeSalaryCardRespVO>();
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: SalaryCardForm,
   destroyOnClose: true,
 });
 
+/** 加载工资卡 */
 async function load() {
   loading.value = true;
   try {
@@ -38,18 +39,21 @@ async function load() {
   }
 }
 
+/** 编辑工资卡 */
 function openForm() {
   formModalApi
     .setData({ employeeId: props.employeeId, row: salaryCard.value })
     .open();
 }
 
+/** 删除工资卡 */
 async function handleDelete() {
   await deleteEmployeeSalaryCard(props.employeeId);
   ElMessage.success('工资卡删除成功');
   await load();
 }
 
+/** 初始化 */
 onMounted(load);
 </script>
 
@@ -86,16 +90,16 @@ onMounted(load);
     </template>
     <ElDescriptions border :column="3" size="small">
       <ElDescriptionsItem label="银行卡号">
-        {{ salaryCard?.bankCardNumber || '-' }}
+        {{ salaryCard?.bankCardNumber }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="开户地区">
-        {{ salaryCard?.bankAreaName || '-' }}
+        {{ salaryCard?.bankAreaName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="银行名称">
-        {{ salaryCard?.bankName || '-' }}
+        {{ salaryCard?.bankName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="开户支行" :span="3">
-        {{ salaryCard?.bankBranchName || '-' }}
+        {{ salaryCard?.bankBranchName }}
       </ElDescriptionsItem>
     </ElDescriptions>
     <FormModal @success="load" />

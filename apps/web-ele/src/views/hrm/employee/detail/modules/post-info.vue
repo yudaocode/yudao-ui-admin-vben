@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
 
 import { ref } from 'vue';
 
@@ -8,12 +8,12 @@ import { DICT_TYPE } from '@vben/constants';
 import { ElCard, ElDescriptions, ElDescriptionsItem } from 'element-plus';
 
 import { DictTag } from '#/components/dict-tag';
-import { formatHrmDateTime } from '#/views/hrm/utils/format';
+import { formatHrmDateTime } from '#/views/hrm/utils';
 
 import ChangeRecordList from './change-record-list.vue';
 import QuitInfo from './quit-info.vue';
 
-defineProps<{ employee: HrmEmployeeApi.Employee; employeeId: number }>();
+defineProps<{ employee: HrmEmployeeRespVO; employeeId: number }>();
 const emit = defineEmits<{ editQuit: []; refresh: [] }>();
 const changeRecordListRef = ref<InstanceType<typeof ChangeRecordList>>();
 const quitInfoRef = ref<InstanceType<typeof QuitInfo>>();
@@ -24,23 +24,23 @@ defineExpose({
 });
 </script>
 <template>
-  <!-- 对齐源 ContentWrap：首块无标题，块间距 15px -->
+  <!-- 首块无标题，块间距 15px -->
   <ElCard :style="{ marginBottom: '15px' }">
     <ElDescriptions border :column="3" size="small">
       <ElDescriptionsItem label="工号">
-        {{ employee.jobNumber || '-' }}
+        {{ employee.jobNumber }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="所属部门">
-        {{ employee.deptName || '-' }}
+        {{ employee.deptName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="岗位">
-        {{ employee.postName || '-' }}
+        {{ employee.postName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="岗位职级">
-        {{ employee.postLevel || '-' }}
+        {{ employee.postLevel }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="直属上级">
-        {{ employee.leaderEmployeeName || '-' }}
+        {{ employee.leaderEmployeeName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="入职状态">
         <DictTag
@@ -67,7 +67,7 @@ defineExpose({
         {{ formatHrmDateTime(employee.entryTime) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="试用期">
-        {{ employee.probation != null ? `${employee.probation} 个月` : '-' }}
+        {{ employee.probation != null ? `${employee.probation} 个月` : '' }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="转正时间">
         {{ formatHrmDateTime(employee.regularTime) }}
@@ -76,22 +76,22 @@ defineExpose({
         {{ formatHrmDateTime(employee.leaveTime) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="工作城市">
-        {{ employee.workCity || '-' }}
+        {{ employee.workCity }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="工作地点">
-        {{ employee.workAddress || '-' }}
+        {{ employee.workAddress }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="详细地址" :span="2">
-        {{ employee.workDetailAddress || '-' }}
+        {{ employee.workDetailAddress }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="招聘渠道">
-        {{ employee.channelName || '-' }}
+        {{ employee.channelName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="司龄起算">
         {{ formatHrmDateTime(employee.companyAgeStartTime) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="司龄">
-        {{ employee.companyAge != null ? `${employee.companyAge} 年` : '-' }}
+        {{ employee.companyAge != null ? `${employee.companyAge} 年` : '' }}
       </ElDescriptionsItem>
     </ElDescriptions>
   </ElCard>

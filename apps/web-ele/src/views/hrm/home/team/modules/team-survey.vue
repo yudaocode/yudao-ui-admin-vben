@@ -1,27 +1,27 @@
 <script lang="ts" setup>
-import type { HrmHomeApi } from '#/api/hrm/home';
+import type { HrmTeamHomeStatisticsTeamSurvey } from '#/api/hrm/home';
 
 import { computed } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HrmTeamHomeAgeRangeType,
+  HrmTeamHomeCompanyAgeRangeType,
+} from '@vben/constants';
 
 import { ElCard } from 'element-plus';
 
 import {
-  HrmTeamHomeAgeRangeType,
-  HrmTeamHomeCompanyAgeRangeType,
-} from '#/views/hrm/utils/constants';
-import {
   formatHrmAnalysisDictType,
   formatHrmAnalysisRangeType,
-} from '#/views/hrm/utils/format';
+} from '#/views/hrm/utils';
 
 import TeamSurveyChart from './team-survey-chart.vue';
 
 defineOptions({ name: 'HrmTeamHomeSurvey' });
 
 const props = defineProps<{
-  survey?: HrmHomeApi.TeamHomeSurvey;
+  survey?: HrmTeamHomeStatisticsTeamSurvey;
 }>();
 
 const ageRangeNames: Record<number, string> = {

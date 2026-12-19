@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmPackageApi } from '#/api/mes/wm/packages';
+import type { MesWmPackageRespVO } from '#/api/mes/wm/packages';
 
 import { ref } from 'vue';
 
@@ -24,9 +24,9 @@ const props = defineProps<{
 
 const dialogRef = ref<InstanceType<typeof WmPackageSelectDialog>>();
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 打开装箱单选择弹窗添加子箱 */
@@ -35,7 +35,7 @@ function handleAddChild() {
 }
 
 /** 选中回调：将选中的装箱单添加为子箱 */
-async function handleSelected(rows: MesWmPackageApi.Package[]) {
+async function handleSelected(rows: MesWmPackageRespVO[]) {
   const child = rows[0];
   if (!child?.id) {
     return;
@@ -46,8 +46,8 @@ async function handleSelected(rows: MesWmPackageApi.Package[]) {
 }
 
 /** 移除子箱：将子箱的父箱编号清空 */
-async function handleRemoveChild(row: MesWmPackageApi.Package) {
-  await removeChildPackage(row.id!);
+async function handleRemoveChild(row: MesWmPackageRespVO) {
+  await removeChildPackage(row.id);
   ElMessage.success('移除成功');
   handleRefresh();
 }
@@ -78,7 +78,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmPackageApi.Package>,
+  } as VxeTableGridOptions<MesWmPackageRespVO>,
 });
 </script>
 

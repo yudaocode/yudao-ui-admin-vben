@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpPurchaseInApi } from '#/api/erp/purchase/in';
+import type { ErpPurchaseInRespVO } from '#/api/erp/purchase/in';
 
 import { nextTick, ref } from 'vue';
 
@@ -12,14 +12,13 @@ import { getPurchaseInPage } from '#/api/erp/purchase/in';
 import { usePurchaseInGridColumns, usePurchaseInGridFormSchema } from '../data';
 
 const emit = defineEmits<{
-  success: [rows: ErpPurchaseInApi.PurchaseIn[]];
+  success: [rows: ErpPurchaseInRespVO[]];
 }>();
 
-const supplierId = ref<number>(); // 供应商 ID
-const open = ref<boolean>(false); // 弹窗是否打开
-const selectedRows = ref<ErpPurchaseInApi.PurchaseIn[]>([]); // 选中的行
+const supplierId = ref<number>();
+const open = ref<boolean>(false);
+const selectedRows = ref<ErpPurchaseInRespVO[]>([]);
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: usePurchaseInGridFormSchema(),
@@ -54,16 +53,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpPurchaseInApi.PurchaseIn>,
+  } as VxeTableGridOptions<ErpPurchaseInRespVO>,
   gridEvents: {
-    checkboxChange: ({
-      records,
-    }: {
-      records: ErpPurchaseInApi.PurchaseIn[];
-    }) => {
+    checkboxChange: ({ records }: { records: ErpPurchaseInRespVO[] }) => {
       selectedRows.value = records;
     },
-    checkboxAll: ({ records }: { records: ErpPurchaseInApi.PurchaseIn[] }) => {
+    checkboxAll: ({ records }: { records: ErpPurchaseInRespVO[] }) => {
       selectedRows.value = records;
     },
   },
@@ -93,6 +88,7 @@ function handleOk() {
   open.value = false;
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open: openModal });
 </script>
 

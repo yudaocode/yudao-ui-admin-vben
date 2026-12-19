@@ -30,14 +30,16 @@ const props = defineProps({
     default: undefined,
   },
 });
-const emit = defineEmits(['update:formData', 'change']);
+const emit = defineEmits<{
+  'update:formData': [formData: any[] | undefined];
+  change: [formData: any[] | undefined];
+}>();
 
-/** 列的对齐方式（保存为列的 align）；不选（清空）时跟随全局的文字位置 */
 const COLUMN_ALIGN_OPTIONS = [
   { label: '左对齐', value: 'left' },
   { label: '居中', value: 'center' },
   { label: '右对齐', value: 'right' },
-];
+]; // 列的对齐方式：保存为列的 align，清空时跟随全局的文字位置
 
 const dialogVisible = ref(false);
 const rowFormData = ref<Record<string, any>>({
@@ -49,20 +51,20 @@ const flag = ref(true); // true 新增， false 编辑
 const indexEditor = ref(-1); // 编辑第几个数据
 
 /** 回传修改后的数组 */
-const emitFormData = () => {
+function emitFormData() {
   emit('update:formData', props.formData);
   emit('change', props.formData);
-};
+}
 
 /** 新增 */
-const handleAddClick = () => {
+function handleAddClick() {
   rowFormData.value = { displayType: AJ_TABLE_COLUMN_DISPLAY_TYPE.TEXT };
   flag.value = true;
   dialogVisible.value = true;
-};
+}
 
 /** 编辑：原有的列没有显示方式字段，按纯文本显示在下拉里 */
-const handleEditorClick = (index: number, row: any) => {
+function handleEditorClick(index: number, row: any) {
   flag.value = false;
   rowFormData.value = {
     displayType: AJ_TABLE_COLUMN_DISPLAY_TYPE.TEXT,
@@ -70,10 +72,10 @@ const handleEditorClick = (index: number, row: any) => {
   };
   indexEditor.value = index;
   dialogVisible.value = true;
-};
+}
 
 /** 新增一条条件规则：默认「大于」，颜色留空待选 */
-const handleAddRule = () => {
+function handleAddRule() {
   if (!Array.isArray(rowFormData.value.conditions)) {
     rowFormData.value.conditions = [];
   }
@@ -83,20 +85,20 @@ const handleAddRule = () => {
     color: '',
     backgroundColor: '',
   });
-};
+}
 
 /** 删除一条条件规则 */
-const handleDeleteRule = (index: number) => {
+function handleDeleteRule(index: number) {
   rowFormData.value.conditions.splice(index, 1);
-};
+}
 
 /** 关闭 */
-const handleClose = () => {
+function handleClose() {
   dialogVisible.value = false;
-};
+}
 
 /** 保存 */
-const handleSaveClick = () => {
+function handleSaveClick() {
   if (flag.value) {
     // 新增
     props.formData!.push(rowFormData.value);
@@ -106,13 +108,13 @@ const handleSaveClick = () => {
   }
   dialogVisible.value = false;
   emitFormData();
-};
+}
 
 /** 删除 */
-const handleDeleteClick = (index: number) => {
+function handleDeleteClick(index: number) {
   props.formData!.splice(index, 1);
   emitFormData();
-};
+}
 </script>
 <template>
   <div>

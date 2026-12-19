@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemNotifyTemplateApi } from '#/api/system/notify/template';
+import type { NotifyTemplateSimpleRespVO } from '#/api/system/notify/template';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -25,12 +25,12 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [template: SystemNotifyTemplateApi.NotifyTemplateSimple | undefined];
+  change: [template: NotifyTemplateSimpleRespVO | undefined];
   'update:modelValue': [value: string | undefined];
 }>();
 
 const loading = ref(false);
-const templateList = ref<SystemNotifyTemplateApi.NotifyTemplateSimple[]>([]);
+const templateList = ref<NotifyTemplateSimpleRespVO[]>([]);
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -47,19 +47,18 @@ function handleChange(value: string | undefined) {
   );
 }
 
-/** 查询站内信模板精简列表 */
+/** 加载站内信模板精简列表 */
 async function getList() {
+  loading.value = true;
   try {
-    loading.value = true;
     templateList.value = await getSimpleNotifyTemplateList();
   } finally {
     loading.value = false;
   }
 }
 
-onMounted(() => {
-  getList();
-});
+/** 初始化 */
+onMounted(getList);
 </script>
 
 <template>

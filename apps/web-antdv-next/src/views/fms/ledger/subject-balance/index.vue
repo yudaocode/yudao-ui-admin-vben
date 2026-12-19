@@ -1,15 +1,20 @@
+<!-- 科目余额表页 -->
 <script lang="ts" setup>
 import type { SubjectBalanceRow } from './data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsLedgerApi } from '#/api/fms/ledger';
+import type { FmsLedgerListReqVO } from '#/api/fms/ledger';
 
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import {
+  FMS_SUBJECT_BALANCE_NODE_TYPE,
+  FMS_SUBJECT_LEVEL_MAX,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart, formatDate } from '@vben/utils';
+import { download, formatDate } from '@vben/utils';
 
 import { Button, Card } from 'antdv-next';
 
@@ -18,31 +23,27 @@ import {
   exportLedgerSubjectBalance,
   getLedgerSubjectBalanceList,
 } from '#/api/fms/ledger';
-import FmsLedgerSearchBar from '#/views/fms/ledger/components/ledger-search-bar.vue';
+import { FmsLedgerSearchBar } from '#/views/fms/ledger/components';
 import { useFmsStore } from '#/views/fms/store/fms';
-import {
-  FMS_SUBJECT_BALANCE_NODE_TYPE,
-  FMS_SUBJECT_LEVEL_MAX,
-} from '#/views/fms/utils/constants';
-import { buildPeriodFilename } from '#/views/fms/utils/format';
+import { buildPeriodFilename } from '#/views/fms/utils';
 
 import { flattenSubjectBalanceTree, useGridColumns } from './data';
 
 defineOptions({ name: 'FmsSubjectBalance' });
 
 const router = useRouter();
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const isExpandAll = ref(false); // 是否展开所有级次
-const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
-const queryParams = reactive<FmsLedgerApi.ListReq>({
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const isExpandAll = ref(false);
+const currentMonth = formatDate(new Date(), 'YYYY-MM');
+const queryParams = reactive<FmsLedgerListReqVO>({
   accountSetId: 0,
   startMonth: currentMonth,
   endMonth: currentMonth,
   minLevel: 1,
   maxLevel: FMS_SUBJECT_LEVEL_MAX,
 });
-const exportLoading = ref(false); // 导出的加载中
+const exportLoading = ref(false);
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -91,13 +92,13 @@ async function init() {
 }
 
 /** 处理查询条件变化 */
-function handleQuery(value: Omit<FmsLedgerApi.ListReq, 'accountSetId'>) {
+function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
   Object.assign(queryParams, value, { accountSetId: accountSetId.value || 0 });
   gridApi.reload();
 }
 
 /** 展开或折叠全部科目 */
-async function toggleExpandAll() {
+async function handleToggleExpandAll() {
   isExpandAll.value = !isExpandAll.value;
   await gridApi.grid?.setAllTreeExpand(isExpandAll.value);
 }
@@ -125,23 +126,21 @@ async function handleExport() {
   exportLoading.value = true;
   try {
     const data = await exportLedgerSubjectBalance(queryParams);
-    downloadFileFromBlobPart({
-      fileName: buildPeriodFilename(
+    download.excel(
+      data,
+      buildPeriodFilename(
         '科目余额表',
         queryParams.startMonth,
         queryParams.endMonth,
       ),
-      source: data,
-    });
+    );
   } finally {
     exportLoading.value = false;
   }
 }
 
 /** 初始化 */
-onMounted(() => {
-  init();
-});
+onMounted(init);
 </script>
 
 <template>
@@ -168,7 +167,7 @@ onMounted(() => {
           @search="handleQuery"
         >
           <template #actions>
-            <Button danger @click="toggleExpandAll">
+            <Button danger @click="handleToggleExpandAll">
               <template #icon>
                 <IconifyIcon icon="lucide:chevrons-up-down" />
               </template>

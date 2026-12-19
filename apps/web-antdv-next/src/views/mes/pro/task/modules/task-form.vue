@@ -1,5 +1,6 @@
+<!-- 生产任务新增和编辑表单 -->
 <script lang="ts" setup>
-import type { MesProTaskApi } from '#/api/mes/pro/task';
+import type { MesProTaskRespVO, MesProTaskSaveReqVO } from '#/api/mes/pro/task';
 
 import { computed, ref } from 'vue';
 
@@ -13,8 +14,10 @@ import { $t } from '#/locales';
 
 import { useTaskFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<MesProTaskApi.Task>();
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}生产任务`);
+const formData = ref<Partial<MesProTaskRespVO>>();
 const context = ref<{
   colorCode?: string;
   itemId?: number;
@@ -22,12 +25,6 @@ const context = ref<{
   routeId?: number;
   workOrderId?: number;
 }>({}); // 新增任务时的工单 / 工序上下文
-
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['生产任务'])
-    : $t('ui.actionTitle.create', ['生产任务']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -45,19 +42,20 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as MesProTaskApi.Task;
     try {
+      const data = (await formApi.getValues()) as MesProTaskSaveReqVO;
+      // 提交请求
       await (formData.value?.id
         ? updateTask({ ...formData.value, ...data })
         : createTask({ ...context.value, ...data }));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -71,7 +69,6 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     formApi.setState({ schema: useTaskFormSchema(formApi) });
-    // 加载数据
     const data = modalApi.getData() as {
       colorCode?: string;
       id?: number;
@@ -84,8 +81,9 @@ const [Modal, modalApi] = useVbenModal({
       modalApi.lock();
       try {
         formData.value = await getTask(data.id);
-        // 设置到 values
         await formApi.setValues(formData.value);
+      } catch {
+        await modalApi.close();
       } finally {
         modalApi.unlock();
       }
@@ -107,7 +105,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <Form class="mx-4" />
   </Modal>
 </template>

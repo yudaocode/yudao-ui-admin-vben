@@ -1,5 +1,9 @@
+<!-- 装箱明细新增和编辑表单 -->
 <script lang="ts" setup>
-import type { MesWmPackageLineApi } from '#/api/mes/wm/packages/line';
+import type {
+  MesWmPackageLineRespVO,
+  MesWmPackageLineSaveReqVO,
+} from '#/api/mes/wm/packages/line';
 
 import { computed, ref } from 'vue';
 
@@ -17,14 +21,11 @@ import { $t } from '#/locales';
 
 import { useLineFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<MesWmPackageLineApi.PackageLine>();
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}装箱明细`);
+const formData = ref<MesWmPackageLineRespVO>();
 const packageId = ref<number>(); // 所属装箱单编号
-const getTitle = computed(() =>
-  formData.value?.id
-    ? $t('ui.actionTitle.edit', ['装箱明细'])
-    : $t('ui.actionTitle.create', ['装箱明细']),
-);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -42,20 +43,21 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as MesWmPackageLineApi.PackageLine;
-    data.packageId = packageId.value;
     try {
+      const data = (await formApi.getValues()) as MesWmPackageLineSaveReqVO;
+      data.packageId = packageId.value as number;
+      // 提交请求
       await (formData.value?.id
         ? updatePackageLine({ ...data, id: formData.value.id })
         : createPackageLine(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -67,7 +69,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { id?: number; packageId: number };
     packageId.value = data.packageId;
     if (!data.id) {
@@ -76,8 +77,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getPackageLine(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -86,7 +88,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/5">
+  <Modal :title="title" class="w-2/5">
     <Form />
   </Modal>
 </template>

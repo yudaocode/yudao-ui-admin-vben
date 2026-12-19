@@ -1,6 +1,7 @@
+<!-- 已办任务列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BpmTaskApi } from '#/api/bpm/task';
+import type { BpmTaskRespVO } from '#/api/bpm/task';
 
 import { DocAlert, Page } from '@vben/common-ui';
 
@@ -14,8 +15,8 @@ import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'BpmDoneTask' });
 
-/** 查看历史 */
-function handleHistory(row: BpmTaskApi.Task) {
+/** 查看已办任务的流程详情 */
+function handleHistory(row: BpmTaskRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: {
@@ -26,7 +27,7 @@ function handleHistory(row: BpmTaskApi.Task) {
 }
 
 /** 撤回任务 */
-async function handleWithdraw(row: BpmTaskApi.Task) {
+async function handleWithdraw(row: BpmTaskRespVO) {
   const hideLoading = message.loading({
     content: '正在撤回中...',
     duration: 0,
@@ -50,13 +51,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getTaskDonePage({
+        query: async ({ page }, formValues) =>
+          getTaskDonePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -67,7 +67,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<BpmTaskApi.Task>,
+  } as VxeTableGridOptions<BpmTaskRespVO>,
 });
 </script>
 

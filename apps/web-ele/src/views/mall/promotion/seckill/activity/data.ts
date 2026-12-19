@@ -2,10 +2,11 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
+import { formatFenToYuan } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getSimpleSeckillConfigList } from '#/api/mall/promotion/seckill/seckillConfig';
+import { getSeckillConfigList } from '#/api/mall/promotion/seckill/seckill-config';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -26,13 +27,13 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择活动状态',
         clearable: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
     },
   ];
 }
 
-/** 新增/编辑的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -86,7 +87,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择秒杀时段',
         multiple: true,
-        api: getSimpleSeckillConfigList,
+        api: getSeckillConfigList,
         labelField: 'name',
         valueField: 'id',
         class: 'w-full',
@@ -188,7 +189,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'marketPrice',
       title: '原价',
       minWidth: 100,
-      formatter: ({ row }) => `￥${(row.marketPrice / 100).toFixed(2)}`,
+      formatter: ({ row }) => `￥${formatFenToYuan(row.marketPrice)}`,
     },
     {
       field: 'seckillPrice',
@@ -201,7 +202,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
         const seckillPrice = Math.min(
           ...row.products.map((item: any) => item.seckillPrice),
         );
-        return `￥${(seckillPrice / 100).toFixed(2)}`;
+        return `￥${formatFenToYuan(seckillPrice)}`;
       },
     },
     {

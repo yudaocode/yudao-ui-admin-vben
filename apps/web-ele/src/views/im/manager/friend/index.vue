@@ -1,6 +1,7 @@
+<!-- 好友关系列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ImManagerFriendApi } from '#/api/im/manager/friend';
+import type { ImFriendManagerRespVO } from '#/api/im/manager/friend';
 
 import { useRouter } from 'vue-router';
 
@@ -8,7 +9,7 @@ import { Page } from '@vben/common-ui';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getManagerFriendPage } from '#/api/im/manager/friend';
-import { formatUserLabel } from '#/views/im/manager/utils/format';
+import { formatUserLabel } from '#/views/im/utils';
 
 import { useFriendGridColumns, useFriendGridFormSchema } from './data';
 
@@ -17,7 +18,7 @@ defineOptions({ name: 'ImManagerFriend' });
 const router = useRouter();
 
 /** 查看私聊消息 */
-function handleConversation(row: ImManagerFriendApi.Friend) {
+function handleConversation(row: ImFriendManagerRespVO) {
   router.push({
     name: 'ImPrivateMessage',
     query: {
@@ -37,13 +38,12 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getManagerFriendPage({
+        query: async ({ page }, formValues) =>
+          getManagerFriendPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -54,7 +54,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ImManagerFriendApi.Friend>,
+  } as VxeTableGridOptions<ImFriendManagerRespVO>,
 });
 </script>
 

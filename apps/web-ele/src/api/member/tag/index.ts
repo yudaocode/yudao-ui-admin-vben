@@ -2,42 +2,53 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace MemberTagApi {
-  /** 会员标签信息 */
-  export interface Tag {
-    id?: number;
-    name: string;
-  }
+/** 会员标签分页 Request VO */
+export interface MemberTagPageReqVO extends PageParam {
+  name?: string; // 标签名称
+  createTime?: string[]; // 创建时间
 }
 
-/** 查询会员标签列表 */
-export function getMemberTagPage(params: PageParam) {
-  return requestClient.get<PageResult<MemberTagApi.Tag>>('/member/tag/page', {
-    params,
-  });
+/** 会员标签创建/修改 Request VO */
+export interface MemberTagSaveReqVO {
+  id?: number; // 编号
+  name: string; // 标签名称
 }
 
-/** 查询会员标签详情 */
-export function getMemberTag(id: number) {
-  return requestClient.get<MemberTagApi.Tag>(`/member/tag/get?id=${id}`);
-}
-
-/** 查询会员标签 - 精简信息列表 */
-export function getSimpleTagList() {
-  return requestClient.get<MemberTagApi.Tag[]>('/member/tag/list-all-simple');
+/** 会员标签 Response VO */
+export interface MemberTagRespVO {
+  id: number; // 编号
+  name: string; // 标签名称
+  createTime: Date; // 创建时间
 }
 
 /** 新增会员标签 */
-export function createMemberTag(data: MemberTagApi.Tag) {
-  return requestClient.post('/member/tag/create', data);
+export function createTag(data: MemberTagSaveReqVO) {
+  return requestClient.post<number>('/member/tag/create', data);
 }
 
-/** 修改会员标签 */
-export function updateMemberTag(data: MemberTagApi.Tag) {
-  return requestClient.put('/member/tag/update', data);
+/** 更新会员标签 */
+export function updateTag(data: MemberTagSaveReqVO) {
+  return requestClient.put<boolean>('/member/tag/update', data);
 }
 
 /** 删除会员标签 */
-export function deleteMemberTag(id: number) {
-  return requestClient.delete(`/member/tag/delete?id=${id}`);
+export function deleteTag(id: number) {
+  return requestClient.delete<boolean>(`/member/tag/delete?id=${id}`);
+}
+
+/** 查询会员标签 */
+export function getMemberTag(id: number) {
+  return requestClient.get<MemberTagRespVO>(`/member/tag/get?id=${id}`);
+}
+
+/** 查询会员标签精简列表 */
+export function getSimpleTagList() {
+  return requestClient.get<MemberTagRespVO[]>('/member/tag/list-all-simple');
+}
+
+/** 查询会员标签分页 */
+export function getTagPage(params: MemberTagPageReqVO) {
+  return requestClient.get<PageResult<MemberTagRespVO>>('/member/tag/page', {
+    params,
+  });
 }

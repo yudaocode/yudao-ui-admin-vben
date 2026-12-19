@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmStockTakingPlanApi } from '#/api/mes/wm/stocktaking/plan';
+import type { MesWmStockTakingPlanRespVO } from '#/api/mes/wm/stocktaking/plan';
 
 import { nextTick, ref } from 'vue';
 
@@ -14,24 +14,21 @@ import { getStockTakingPlanPage } from '#/api/mes/wm/stocktaking/plan';
 import { useSelectGridColumns, useSelectGridFormSchema } from '../data';
 
 const emit = defineEmits<{
-  selected: [rows: MesWmStockTakingPlanApi.StockTakingPlan[]];
+  selected: [rows: MesWmStockTakingPlanRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
-const multiple = ref(true); // 是否多选
-const selectedRows = ref<MesWmStockTakingPlanApi.StockTakingPlan[]>([]); // 已选盘点方案
+const open = ref(false);
+const multiple = ref(true);
+const selectedRows = ref<MesWmStockTakingPlanRespVO[]>([]); // 已选盘点方案
 const preSelectedIds = ref<number[]>([]); // 预选盘点方案编号
 
 /** 获取多选记录，包含 VXE reserve 跨页记录 */
 function getMultipleSelectedRows() {
-  const selectedMap = new Map<
-    number,
-    MesWmStockTakingPlanApi.StockTakingPlan
-  >();
+  const selectedMap = new Map<number, MesWmStockTakingPlanRespVO>();
   const records = [
     ...(gridApi.grid.getCheckboxReserveRecords?.() ?? []),
     ...(gridApi.grid.getCheckboxRecords?.() ?? []),
-  ] as MesWmStockTakingPlanApi.StockTakingPlan[];
+  ] as MesWmStockTakingPlanRespVO[];
   records.forEach((row) => {
     if (row.id !== undefined && row.id !== null) {
       selectedMap.set(row.id, row);
@@ -46,12 +43,12 @@ function handleCheckboxSelectChange() {
 }
 
 /** 处理单选变化 */
-function handleRadioChange(row: MesWmStockTakingPlanApi.StockTakingPlan) {
+function handleRadioChange(row: MesWmStockTakingPlanRespVO) {
   selectedRows.value = [row];
 }
 
 /** 多选模式下切换行勾选 */
-async function toggleMultipleRow(row: MesWmStockTakingPlanApi.StockTakingPlan) {
+async function toggleMultipleRow(row: MesWmStockTakingPlanRespVO) {
   const selected = gridApi.grid.isCheckedByCheckboxRow(row);
   await gridApi.grid.setCheckboxRow(row, !selected);
   selectedRows.value = getMultipleSelectedRows();
@@ -61,7 +58,7 @@ async function toggleMultipleRow(row: MesWmStockTakingPlanApi.StockTakingPlan) {
 async function handleCellDblclick({
   row,
 }: {
-  row: MesWmStockTakingPlanApi.StockTakingPlan;
+  row: MesWmStockTakingPlanRespVO;
 }) {
   if (multiple.value) {
     await toggleMultipleRow(row);
@@ -77,8 +74,7 @@ async function applyPreSelection() {
   if (preSelectedIds.value.length === 0) {
     return;
   }
-  const rows =
-    gridApi.grid.getData() as MesWmStockTakingPlanApi.StockTakingPlan[];
+  const rows = gridApi.grid.getData() as MesWmStockTakingPlanRespVO[];
   for (const row of rows) {
     if (
       row.id === undefined ||
@@ -139,16 +135,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmStockTakingPlanApi.StockTakingPlan>,
+  } as VxeTableGridOptions<MesWmStockTakingPlanRespVO>,
   gridEvents: {
     cellDblclick: handleCellDblclick,
     checkboxAll: handleCheckboxSelectChange,
     checkboxChange: handleCheckboxSelectChange,
-    radioChange: ({
-      row,
-    }: {
-      row: MesWmStockTakingPlanApi.StockTakingPlan;
-    }) => {
+    radioChange: ({ row }: { row: MesWmStockTakingPlanRespVO }) => {
       handleRadioChange(row);
     },
   },
@@ -200,6 +192,7 @@ function handleConfirm() {
   open.value = false;
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open: openModal });
 </script>
 

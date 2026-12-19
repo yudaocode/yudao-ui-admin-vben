@@ -1,135 +1,122 @@
-import type { Dayjs } from 'dayjs';
+import type { DataComparisonRespVO } from '#/api/mall/statistics/common';
 
-import type { DataComparisonRespVO } from './common';
-
-import { formatDateTime } from '@vben/utils';
+import { formatDateWithPattern } from '@vben/utils';
 
 import { requestClient } from '#/api/request';
 
-export namespace MallMemberStatisticsApi {
-  /** 会员分析 Request */
-  export interface MemberAnalyseReqVO {
-    times: Date[] | Dayjs[]; // 时间范围
-  }
-
-  /** 会员分析 Response */
-  export interface AnalyseRespVO {
-    visitUserCount: number; // 访问用户数
-    orderUserCount: number; // 下单用户数
-    payUserCount: number; // 支付用户数
-    atv: number; // 平均客单价
-    comparison: DataComparisonRespVO<AnalyseDataRespVO>; // 对照数据
-  }
-
-  /** 会员分析对照数据 Response */
-  export interface AnalyseDataRespVO {
-    registerUserCount: number; // 注册用户数
-    visitUserCount: number; // 访问用户数
-    rechargeUserCount: number; // 充值用户数
-  }
-
-  /** 会员地区统计 Response */
-  export interface AreaStatisticsRespVO {
-    areaId: number; // 地区ID
-    areaName: string; // 地区名称
-    userCount: number; // 用户数
-    orderCreateUserCount: number; // 下单用户数
-    orderPayUserCount: number; // 支付用户数
-    orderPayPrice: number; // 支付金额
-  }
-
-  /** 会员性别统计 Response */
-  export interface SexStatisticsRespVO {
-    sex: number; // 性别
-    userCount: number; // 用户数
-  }
-
-  /** 会员统计 Response */
-  export interface SummaryRespVO {
-    userCount: number; // 用户数
-    rechargeUserCount: number; // 充值用户数
-    rechargePrice: number; // 充值金额
-    expensePrice: number; // 消费金额
-  }
-
-  /** 会员终端统计 Response */
-  export interface TerminalStatisticsRespVO {
-    terminal: number; // 终端
-    userCount: number; // 用户数
-  }
-
-  /** 会员数量统计 Response */
-  export interface MemberCountRespVO {
-    visitUserCount: string; // 用户访问量
-    registerUserCount: number; // 注册用户数量
-  }
-
-  /** 会员注册数量 Response */
-  export interface RegisterCountRespVO {
-    date: string; // 日期
-    count: number; // 数量
-  }
+/** 会员统计 Response VO */
+export interface MemberSummaryRespVO {
+  userCount: number; // 会员数量
+  rechargeUserCount: number; // 充值会员数量
+  rechargePrice: number; // 充值金额，单位：分
+  expensePrice: number; // 支出金额，单位：分
 }
 
-/** 查询会员统计 */
+/** 会员分析 Request VO */
+export interface MemberAnalyseReqVO {
+  times?: string[]; // 时间范围
+}
+
+/** 会员分析 Response VO */
+export interface MemberAnalyseRespVO {
+  visitUserCount: number; // 访客数量
+  orderUserCount: number; // 下单用户数量
+  payUserCount: number; // 成交用户数量
+  atv: number; // 客单价，单位：分
+  comparison: DataComparisonRespVO<MemberAnalyseDataRespVO>; // 对照数据
+}
+
+/** 会员分析数据 Response VO */
+export interface MemberAnalyseDataRespVO {
+  registerUserCount: number; // 会员数量
+  visitUserCount: number; // 活跃用户数量
+  rechargeUserCount: number; // 充值会员数量
+}
+
+/** 会员地区统计 Response VO */
+export interface MemberAreaStatisticsRespVO {
+  areaId: number; // 省份编号
+  areaName: string; // 省份名称
+  userCount: number; // 会员数量
+  orderCreateUserCount: number; // 下单的会员数量
+  orderPayUserCount: number; // 支付订单的会员数量
+  orderPayPrice: number; // 订单支付金额，单位：分
+}
+
+/** 会员性别统计 Response VO */
+export interface MemberSexStatisticsRespVO {
+  sex: number; // 性别
+  userCount: number; // 会员数量
+}
+
+/** 会员终端统计 Response VO */
+export interface MemberTerminalStatisticsRespVO {
+  terminal: number; // 终端
+  userCount: number; // 会员数量
+}
+
+/** 会员数量统计 Response VO */
+export interface MemberCountRespVO {
+  visitUserCount: number; // 用户访问量
+  registerUserCount: number; // 注册用户数量
+}
+
+/** 会员注册数量 Response VO */
+export interface MemberRegisterCountRespVO {
+  date: string; // 日期
+  count: number; // 数量
+}
+
+/** 查询会员统计（实时统计） */
 export function getMemberSummary() {
-  return requestClient.get<MallMemberStatisticsApi.SummaryRespVO>(
-    '/statistics/member/summary',
-  );
+  return requestClient.get<MemberSummaryRespVO>('/statistics/member/summary');
 }
 
 /** 查询会员分析数据 */
-export function getMemberAnalyse(
-  params: MallMemberStatisticsApi.MemberAnalyseReqVO,
-) {
-  return requestClient.get<MallMemberStatisticsApi.AnalyseRespVO>(
-    '/statistics/member/analyse',
-    {
-      params: {
-        times: [
-          formatDateTime(params.times[0]),
-          formatDateTime(params.times[1]),
-        ],
-      },
-    },
-  );
+export function getMemberAnalyse(params: MemberAnalyseReqVO) {
+  return requestClient.get<MemberAnalyseRespVO>('/statistics/member/analyse', {
+    params,
+  });
 }
 
-/** 按照省份，查询会员统计列表 */
+/** 查询会员统计列表（按省份） */
 export function getMemberAreaStatisticsList() {
-  return requestClient.get<MallMemberStatisticsApi.AreaStatisticsRespVO[]>(
+  return requestClient.get<MemberAreaStatisticsRespVO[]>(
     '/statistics/member/area-statistics-list',
   );
 }
 
-/** 按照性别，查询会员统计列表 */
+/** 查询会员统计列表（按性别） */
 export function getMemberSexStatisticsList() {
-  return requestClient.get<MallMemberStatisticsApi.SexStatisticsRespVO[]>(
+  return requestClient.get<MemberSexStatisticsRespVO[]>(
     '/statistics/member/sex-statistics-list',
   );
 }
 
-/** 按照终端，查询会员统计列表 */
+/** 查询会员统计列表（按终端） */
 export function getMemberTerminalStatisticsList() {
-  return requestClient.get<MallMemberStatisticsApi.TerminalStatisticsRespVO[]>(
+  return requestClient.get<MemberTerminalStatisticsRespVO[]>(
     '/statistics/member/terminal-statistics-list',
   );
 }
 
-/** 获得用户数量量对照 */
+/** 查询会员数量对照 */
 export function getUserCountComparison() {
-  return requestClient.get<
-    DataComparisonRespVO<MallMemberStatisticsApi.MemberCountRespVO>
-  >('/statistics/member/user-count-comparison');
+  return requestClient.get<DataComparisonRespVO<MemberCountRespVO>>(
+    '/statistics/member/user-count-comparison',
+  );
 }
 
-/** 获得会员注册数量列表 */
+/** 查询会员注册数量列表 */
 export function getMemberRegisterCountList(beginTime: Date, endTime: Date) {
-  return requestClient.get<MallMemberStatisticsApi.RegisterCountRespVO[]>(
+  return requestClient.get<MemberRegisterCountRespVO[]>(
     '/statistics/member/register-count-list',
     {
       params: {
-        times: [formatDateTime(beginTime), formatDateTime(endTime)],
+        times: [
+          formatDateWithPattern(beginTime),
+          formatDateWithPattern(endTime),
+        ],
       },
     },
   );

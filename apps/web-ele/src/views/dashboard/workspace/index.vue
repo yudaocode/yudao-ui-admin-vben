@@ -1,3 +1,4 @@
+<!-- 工作台页 -->
 <script lang="ts" setup>
 import type {
   WorkbenchProjectItem,
@@ -106,7 +107,7 @@ const quickNavItems: WorkbenchQuickNavItem[] = [
     color: '#7c3aed',
     icon: 'tabler:ai',
     title: 'AI 大模型',
-    url: '/ai1',
+    url: '/ai',
   },
   {
     color: '#3fb27f',
@@ -213,8 +214,7 @@ const trendItems: WorkbenchTrendItem[] = [
 
 const router = useRouter();
 
-// 这是一个示例方法，实际项目中需要根据实际情况进行调整
-// This is a sample method, adjust according to the actual project requirements
+/** 打开工作台导航链接 */
 function navTo(nav: WorkbenchProjectItem | WorkbenchQuickNavItem) {
   if (nav.url?.startsWith('http')) {
     openWindow(nav.url);

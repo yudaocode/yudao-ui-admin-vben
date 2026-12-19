@@ -1,9 +1,9 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmStockTakingPlanApi } from '#/api/mes/wm/stocktaking/plan';
-import type { MesWmStockTakingTaskApi } from '#/api/mes/wm/stocktaking/task';
-import type { MesWmStockTakingTaskLineApi } from '#/api/mes/wm/stocktaking/task/line';
-import type { MesWmStockTakingResultApi } from '#/api/mes/wm/stocktaking/task/result';
+import type { MesWmStockTakingPlanRespVO } from '#/api/mes/wm/stocktaking/plan';
+import type { MesWmStockTakingTaskRespVO } from '#/api/mes/wm/stocktaking/task';
+import type { MesWmStockTakingTaskLineRespVO } from '#/api/mes/wm/stocktaking/task/line';
+import type { MesWmStockTakingTaskResultRespVO } from '#/api/mes/wm/stocktaking/task/result';
 
 import { h, markRaw } from 'vue';
 
@@ -12,12 +12,12 @@ import {
   MesAutoCodeRuleCode,
   MesWmStockTakingTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'antdv-next';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 import { MdItemSelect } from '#/views/mes/md/item/components';
@@ -102,14 +102,14 @@ export function useFormSchema(
       component: markRaw(StockTakingPlanSelect),
       componentProps: {
         // 选择盘点方案后，自动带出名称、类型、起止时间和盲盘/冻结配置
-        onChange: async (plan?: MesWmStockTakingPlanApi.StockTakingPlan) => {
+        onChange: async (plan?: MesWmStockTakingPlanRespVO) => {
           if (!plan) {
             return;
           }
           await formApi?.setValues({
-            blindFlag: !!plan.blindFlag,
+            blindFlag: plan.blindFlag ?? false,
             endTime: plan.endTime,
-            frozen: !!plan.frozen,
+            frozen: plan.frozen ?? false,
             name: plan.name,
             startTime: plan.startTime,
             type: plan.type,
@@ -123,7 +123,7 @@ export function useFormSchema(
       label: '盘点类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE),
         placeholder: '请选择盘点类型',
       },
       rules: 'selectRequired',
@@ -163,7 +163,7 @@ export function useFormSchema(
       componentProps: {
         format: 'YYYY-MM-DD',
         placeholder: '请选择盘点日期',
-        valueFormat: 'YYYY-MM-DD',
+        valueFormat: 'x',
       },
       rules: 'required',
     },
@@ -222,7 +222,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE),
         placeholder: '请选择盘点类型',
       },
     },
@@ -259,10 +259,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(
-          DICT_TYPE.MES_WM_STOCK_TAKING_TASK_STATUS,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TASK_STATUS),
         placeholder: '请选择单据状态',
       },
     },
@@ -270,7 +267,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmStockTakingTaskApi.StockTakingTask>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmStockTakingTaskRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -329,7 +326,7 @@ export function useGridColumns(): VxeTableGridOptions<MesWmStockTakingTaskApi.St
 /** 盘点任务行列表的字段 */
 export function useLineGridColumns(
   editable = true,
-): VxeTableGridOptions<MesWmStockTakingTaskLineApi.StockTakingTaskLine>['columns'] {
+): VxeTableGridOptions<MesWmStockTakingTaskLineRespVO>['columns'] {
   return [
     {
       field: 'itemCode',
@@ -401,7 +398,7 @@ export function useLineGridColumns(
 /** 盘点结果列表的字段 */
 export function useResultGridColumns(
   editable = true,
-): VxeTableGridOptions<MesWmStockTakingResultApi.StockTakingResult>['columns'] {
+): VxeTableGridOptions<MesWmStockTakingTaskResultRespVO>['columns'] {
   return [
     {
       field: 'itemCode',
@@ -464,7 +461,7 @@ export function useResultGridColumns(
 /** 盘点结果新增/修改的表单 */
 export function useResultFormSchema(
   formApi?: VbenFormApi,
-  taskLines: MesWmStockTakingTaskLineApi.StockTakingTaskLine[] = [],
+  taskLines: MesWmStockTakingTaskLineRespVO[] = [],
   isExecute = false,
 ): VbenFormSchema[] {
   return [

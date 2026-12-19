@@ -1,18 +1,17 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
 import type { SelectValue } from 'ant-design-vue/es/select';
 
-import type { PropType } from 'vue';
-
-import type { BpmCategoryApi } from '#/api/bpm/category';
-import type { SystemDeptApi } from '#/api/system/dept';
-import type { SystemUserApi } from '#/api/system/user';
+import type { BpmCategoryRespVO } from '#/api/bpm/category';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -29,20 +28,11 @@ import { ImageUpload } from '#/components/upload';
 import { DeptSelectModal } from '#/views/system/dept/components';
 import { UserSelectModal } from '#/views/system/user/components';
 
-const props = defineProps({
-  categoryList: {
-    type: Array as PropType<BpmCategoryApi.Category[]>,
-    required: true,
-  },
-  userList: {
-    type: Array as PropType<SystemUserApi.User[]>,
-    required: true,
-  },
-  deptList: {
-    type: Array as PropType<SystemDeptApi.Dept[]>,
-    required: true,
-  },
-});
+const props = defineProps<{
+  categoryList: BpmCategoryRespVO[];
+  userList: UserSimpleRespVO[];
+  deptList: DeptSimpleRespVO[];
+}>();
 
 const [UserSelectModalComp, userSelectModalApi] = useVbenModal({
   connectedComponent: UserSelectModal,
@@ -54,15 +44,14 @@ const [DeptSelectModalComp, deptSelectModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const formRef = ref(); // 表单引用
-const modelData = defineModel<any>(); // 创建本地数据副本
+const formRef = ref<FormInstance>();
+const modelData = defineModel<any>();
 
-const selectedStartUsers = ref<SystemUserApi.User[]>([]); // 选中的发起人
-const selectedStartDepts = ref<SystemDeptApi.Dept[]>([]); // 选中的发起部门
+const selectedStartUsers = ref<UserSimpleRespVO[]>([]);
+const selectedStartDepts = ref<DeptSimpleRespVO[]>([]);
 
-const selectedManagerUsers = ref<SystemUserApi.User[]>([]); // 选中的流程管理员
+const selectedManagerUsers = ref<UserSimpleRespVO[]>([]);
 const currentSelectType = ref<'manager' | 'start'>('start');
-const selectedUsers = ref<number[]>(); // 选中的用户
 const rules: Record<string, Rule[]> = {
   name: [{ required: true, message: '流程名称不能为空', trigger: 'blur' }],
   key: [
@@ -92,24 +81,23 @@ const rules: Record<string, Rule[]> = {
   ],
 };
 
-/** 初始化选中的用户 */
 watch(
   () => modelData.value,
   (newVal) => {
     selectedStartUsers.value = newVal.startUserIds?.length
-      ? (props.userList.filter((user: SystemUserApi.User) =>
+      ? (props.userList.filter((user: UserSimpleRespVO) =>
           newVal.startUserIds.includes(user.id),
-        ) as SystemUserApi.User[])
+        ) as UserSimpleRespVO[])
       : [];
     selectedStartDepts.value = newVal.startDeptIds?.length
-      ? (props.deptList.filter((dept: SystemDeptApi.Dept) =>
+      ? (props.deptList.filter((dept: DeptSimpleRespVO) =>
           newVal.startDeptIds.includes(dept.id),
-        ) as SystemDeptApi.Dept[])
+        ) as DeptSimpleRespVO[])
       : [];
     selectedManagerUsers.value = newVal.managerUserIds?.length
-      ? (props.userList.filter((user: SystemUserApi.User) =>
+      ? (props.userList.filter((user: UserSimpleRespVO) =>
           newVal.managerUserIds.includes(user.id),
-        ) as SystemUserApi.User[])
+        ) as UserSimpleRespVO[])
       : [];
   },
   {
@@ -120,19 +108,18 @@ watch(
 /** 打开发起人选择 */
 function openStartUserSelect() {
   currentSelectType.value = 'start';
-  selectedUsers.value = selectedStartUsers.value.map(
-    (user) => user.id,
-  ) as number[];
-  userSelectModalApi.setData({ userIds: selectedUsers.value }).open();
+  userSelectModalApi
+    .setData({ userIds: selectedStartUsers.value.map((user) => user.id) })
+    .open();
 }
 
 /** 打开部门选择 */
 function openStartDeptSelect() {
-  deptSelectModalApi.setData({ selectedList: selectedStartDepts.value }).open();
+  deptSelectModalApi.setData({ deptIds: modelData.value.startDeptIds }).open();
 }
 
 /** 处理部门选择确认 */
-function handleDeptSelectConfirm(depts: SystemDeptApi.Dept[]) {
+function handleDeptSelectConfirm(depts: DeptSimpleRespVO[]) {
   modelData.value = {
     ...modelData.value,
     startDeptIds: depts.map((d) => d.id),
@@ -142,14 +129,13 @@ function handleDeptSelectConfirm(depts: SystemDeptApi.Dept[]) {
 /** 打开管理员选择 */
 function openManagerUserSelect() {
   currentSelectType.value = 'manager';
-  selectedUsers.value = selectedManagerUsers.value.map(
-    (user) => user.id,
-  ) as number[];
-  userSelectModalApi.setData({ userIds: selectedUsers.value }).open();
+  userSelectModalApi
+    .setData({ userIds: selectedManagerUsers.value.map((user) => user.id) })
+    .open();
 }
 
 /** 处理用户选择确认 */
-function handleUserSelectConfirm(userList: SystemUserApi.User[]) {
+function handleUserSelectConfirm(userList: UserSimpleRespVO[]) {
   modelData.value =
     currentSelectType.value === 'start'
       ? {
@@ -160,16 +146,6 @@ function handleUserSelectConfirm(userList: SystemUserApi.User[]) {
           ...modelData.value,
           managerUserIds: userList.map((u) => u.id),
         };
-}
-
-/** 用户选择弹窗关闭 */
-function handleUserSelectClosed() {
-  selectedUsers.value = [];
-}
-
-/** 用户选择弹窗取消 */
-function handleUserSelectCancel() {
-  selectedUsers.value = [];
 }
 
 /** 处理发起人类型变化 */
@@ -202,7 +178,7 @@ function handleStartUserTypeChange(value: SelectValue) {
 }
 
 /** 移除发起人 */
-function handleRemoveStartUser(user: SystemUserApi.User) {
+function handleRemoveStartUser(user: UserSimpleRespVO) {
   modelData.value = {
     ...modelData.value,
     startUserIds: modelData.value.startUserIds.filter(
@@ -212,7 +188,7 @@ function handleRemoveStartUser(user: SystemUserApi.User) {
 }
 
 /** 移除部门 */
-function handleRemoveStartDept(dept: SystemDeptApi.Dept) {
+function handleRemoveStartDept(dept: DeptSimpleRespVO) {
   modelData.value = {
     ...modelData.value,
     startDeptIds: modelData.value.startDeptIds.filter(
@@ -222,7 +198,7 @@ function handleRemoveStartDept(dept: SystemDeptApi.Dept) {
 }
 
 /** 移除管理员 */
-function handleRemoveManagerUser(user: SystemUserApi.User) {
+function handleRemoveManagerUser(user: UserSimpleRespVO) {
   modelData.value = {
     ...modelData.value,
     managerUserIds: modelData.value.managerUserIds.filter(
@@ -299,7 +275,7 @@ defineExpose({ validate });
       <Form.Item label="流程类型" name="type">
         <Radio.Group v-model:value="modelData.type">
           <Radio
-            v-for="dict in getDictOptions(DICT_TYPE.BPM_MODEL_TYPE, 'number')"
+            v-for="dict in getIntDictOptions(DICT_TYPE.BPM_MODEL_TYPE)"
             :key="dict.value as number"
             :value="dict.value"
           >
@@ -310,10 +286,7 @@ defineExpose({ validate });
       <Form.Item label="是否可见" name="visible">
         <Radio.Group v-model:value="modelData.visible">
           <Radio
-            v-for="dict in getDictOptions(
-              DICT_TYPE.INFRA_BOOLEAN_STRING,
-              'boolean',
-            )"
+            v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
             :key="dict.label"
             :value="dict.value"
           >
@@ -430,19 +403,8 @@ defineExpose({ validate });
     </Form>
 
     <!-- 用户选择弹窗 -->
-    <UserSelectModalComp
-      class="w-3/5"
-      v-model:value="selectedUsers"
-      :multiple="true"
-      @confirm="handleUserSelectConfirm"
-      @closed="handleUserSelectClosed"
-      @cancel="handleUserSelectCancel"
-    />
+    <UserSelectModalComp class="w-3/5" @confirm="handleUserSelectConfirm" />
     <!-- 部门选择对话框 -->
-    <DeptSelectModalComp
-      class="w-3/5"
-      :check-strictly="true"
-      @confirm="handleDeptSelectConfirm"
-    />
+    <DeptSelectModalComp class="w-3/5" @confirm="handleDeptSelectConfirm" />
   </div>
 </template>

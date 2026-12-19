@@ -8,12 +8,12 @@ import { IconifyIcon as Icon } from '@vben/icons';
 import { ElMessage, ElPopover } from 'element-plus';
 
 import { getActiveCall, joinCall, leaveCall } from '#/api/im/rtc';
-import { getCurrentUserId } from '#/views/im/utils/auth';
+import { getCurrentUserId } from '#/views/im/utils';
 
-import { useGroupCallMembers } from '../../composables/useGroupCallMembers';
-import { useGroupStore } from '../../store/groupStore';
-import { useRtcStore } from '../../store/rtcStore';
-import { UserAvatar } from '../user';
+import { useGroupCallMembers } from '../../composables/use-group-call-members';
+import { useGroupStore } from '../../store/group-store';
+import { useRtcStore } from '../../store/rtc-store';
+import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImRtcGroupCallBanner' });
 
@@ -27,10 +27,8 @@ const groupStore = useGroupStore();
 const popoverVisible = ref(false);
 const joining = ref(false);
 
-/** 当前群的活跃通话；rtcStore 维护，参与者加入 / 离开通知增删 joinedUserIds，通话结束移除 */
-const activeCall = computed(() => rtcStore.getGroupCall(props.groupId));
+const activeCall = computed(() => rtcStore.getGroupCall(props.groupId)); // 当前群的活跃通话；rtcStore 维护，参与者加入 / 离开通知增删 joinedUserIds，通话结束移除
 
-/** 胶囊条文案；有成员（已加入 + 接入中）则带人数，初始 0 人时只显示媒体类型 */
 const pillText = computed(() => {
   const media = getDictLabel(
     DICT_TYPE.IM_RTC_CALL_MEDIA_TYPE,
@@ -38,7 +36,7 @@ const pillText = computed(() => {
   );
   const count = memberList.value.length;
   return count > 0 ? `正在${media}通话（${count} 人）` : `正在${media}通话`;
-});
+}); // 胶囊条文案；有成员（已加入 + 接入中）则带人数，初始 0 人时只显示媒体类型
 
 /**
  * 切到群 / 通话 room 变化时拉一次最新参与者列表；
@@ -117,13 +115,11 @@ watch(
   { immediate: true },
 );
 
-/** 在通话中的成员（已加入）+ 接入中的成员（已邀请未接通） */
-const memberList = useGroupCallMembers(computed(() => props.groupId));
+const memberList = useGroupCallMembers(computed(() => props.groupId)); // 在通话中的成员（已加入）+ 接入中的成员（已邀请未接通）
 
-/** 本端是否正在该房间通话（处于 INVITING / RUNNING） */
 const isInThisCall = computed(
   () => rtcStore.isActive && rtcStore.call?.room === activeCall.value?.room,
-);
+); // 本端是否正在该房间通话（处于 INVITING / RUNNING）
 
 /**
  * 服务端是否记录我已加入；刷新后 LiveKit 连接已断但 webhook 还没把 status 标为 LEFT 时仍为 true；
@@ -134,16 +130,20 @@ const serverSaysJoined = computed(() => {
   return activeCall.value?.joinedUserIds?.includes(myId) ?? false;
 });
 
-/** 加入按钮禁用：仅在本端实际持有 LiveKit 连接时禁用 */
-const joinDisabled = computed(() => isInThisCall.value || joining.value);
+const joinDisabled = computed(() => isInThisCall.value || joining.value); // 加入按钮禁用：仅在本端实际持有 LiveKit 连接时禁用
 
-/** 加入按钮文案；本端连着 → 已在通话中；服务端还残留我但本端断了 → 重新加入；其它 → 加入 */
 const joinLabel = computed(() => {
-  if (joining.value) return '加入中...';
-  if (isInThisCall.value) return '已在通话中';
-  if (serverSaysJoined.value) return '重新加入';
+  if (joining.value) {
+    return '加入中...';
+  }
+  if (isInThisCall.value) {
+    return '已在通话中';
+  }
+  if (serverSaysJoined.value) {
+    return '重新加入';
+  }
   return '加入';
-});
+}); // 加入按钮文案；本端连着 → 已在通话中；服务端还残留我但本端断了 → 重新加入；其它 → 加入
 
 /** 主动加入：调 invite 命中已有 call 拿 token；rtcStore 按 status 自动进 RUNNING */
 async function handleJoin() {

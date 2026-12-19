@@ -2,66 +2,77 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace OaFileNodeApi {
-  /** OA 云盘文件节点 */
-  export interface FileNode {
-    id?: number; // 节点编号
-    parentId: number; // 父目录编号
-    type: number; // 类型：0 目录、1 文件
-    name: string; // 名称
-    url?: string; // 上传文件地址；详情返回授权后的临时地址，列表不返回
-    extension?: string; // 扩展名
-    category?: number; // 分类
-    size?: number; // 文件大小
-    status?: number; // 回收状态
-    creator?: string; // 创建人
-    createTime?: string; // 创建时间
-    updateTime?: string; // 更新时间
-    level?: number; // 当前权限
-    favorite?: boolean; // 是否收藏
-  }
+/** OA 云盘文件节点 */
+export interface OaFileNodeRespVO {
+  id?: number; // 节点编号
+  parentId: number; // 父目录编号
+  type: number; // 类型：0 目录、1 文件
+  name: string; // 名称
+  url?: string; // 上传文件地址；详情返回授权后的临时地址，列表不返回
+  extension?: string; // 扩展名
+  category?: number; // 分类
+  size?: number; // 文件大小
+  status?: number; // 回收状态
+  creator?: string; // 创建人
+  createTime?: Date; // 创建时间
+  updateTime?: Date; // 更新时间
+  level?: number; // 当前权限
+  favorite?: boolean; // 是否收藏
+}
 
-  /** OA 云盘概览 */
-  export interface FileStorage {
-    usedSize: number; // 已用容量（字节）
-    totalSize: number; // 总容量（字节）
-    fileCount: number; // 我的文件数量
-    sharedCount: number; // 我共享的节点数量
-    receivedCount: number; // 共享给我的入口数量
-  }
+/** 云盘文件新增 Request VO */
+export interface OaFileNodeSaveReqVO {
+  parentId: number; // 父目录编号
+  type: number; // 类型：0 目录、1 文件
+  name: string; // 名称
+  url?: string; // 上传文件地址；详情返回授权后的临时地址，列表不返回
+  size?: number; // 文件大小
+}
+
+/** OA 云盘概览 */
+export interface OaFileStorageRespVO {
+  usedSize: number; // 已用容量（字节）
+  totalSize: number; // 总容量（字节）
+  fileCount: number; // 我的文件数量
+  sharedCount: number; // 我共享的节点数量
+  receivedCount: number; // 共享给我的入口数量
+}
+
+/** 云盘文件分页 Request VO */
+export interface OaFileNodePageReqVO extends PageParam {
+  scope?: string; // 列表范围：my、shared、favorite、recycle
+  parentId?: number; // 父目录编号，不传时查询范围内全部文件
+  name?: string; // 名称
+  category?: number; // 文件分类
+  createTime?: string[]; // 创建时间范围
 }
 
 /** 查询本人云盘概览 */
 export function getFileStorage() {
-  return requestClient.get<OaFileNodeApi.FileStorage>(
-    '/oa/file-node/get-storage',
-  );
+  return requestClient.get<OaFileStorageRespVO>('/oa/file-node/get-storage');
 }
 
 /** 查询文件分页 */
-export function getFileNodePage(params: PageParam) {
-  return requestClient.get<PageResult<OaFileNodeApi.FileNode>>(
-    '/oa/file-node/page',
-    { params },
-  );
+export function getFileNodePage(params: OaFileNodePageReqVO) {
+  return requestClient.get<PageResult<OaFileNodeRespVO>>('/oa/file-node/page', {
+    params,
+  });
 }
 
 /** 查询本人可用目录 */
 export function getFileDirectoryList() {
-  return requestClient.get<OaFileNodeApi.FileNode[]>(
-    '/oa/file-node/directory-list',
-  );
+  return requestClient.get<OaFileNodeRespVO[]>('/oa/file-node/directory-list');
 }
 
 /** 查询文件详情 */
 export function getFileNode(id: number) {
-  return requestClient.get<OaFileNodeApi.FileNode>('/oa/file-node/get', {
+  return requestClient.get<OaFileNodeRespVO>('/oa/file-node/get', {
     params: { id },
   });
 }
 
 /** 新增文件或目录 */
-export function createFileNode(data: Partial<OaFileNodeApi.FileNode>) {
+export function createFileNode(data: OaFileNodeSaveReqVO) {
   return requestClient.post<number>('/oa/file-node/create', data);
 }
 

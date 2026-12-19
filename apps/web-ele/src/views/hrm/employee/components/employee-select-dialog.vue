@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
 
 import { nextTick, ref } from 'vue';
 
@@ -25,7 +25,7 @@ import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
 
 const emit = defineEmits<{
-  selected: [rows: HrmEmployeeApi.Employee[]];
+  selected: [rows: HrmEmployeeRespVO[]];
 }>();
 
 const open = ref(false);
@@ -33,10 +33,11 @@ const multiple = ref(false);
 const entryStatus = ref<number>();
 const disabledIds = ref<number[]>([]);
 const enabledIds = ref<number[] | undefined>(undefined);
-const selectedRowMap = ref(new Map<number, HrmEmployeeApi.Employee>());
+const selectedRowMap = ref(new Map<number, HrmEmployeeRespVO>());
 const selectedRadioId = ref<number>();
-const selectedRadioRow = ref<HrmEmployeeApi.Employee>();
+const selectedRadioRow = ref<HrmEmployeeRespVO>();
 
+/** 列表的搜索表单 */
 function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -70,9 +71,10 @@ function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
+/** 列表的字段 */
 function useGridColumns(
   isMulti: boolean,
-): VxeTableGridOptions<HrmEmployeeApi.Employee>['columns'] {
+): VxeTableGridOptions<HrmEmployeeRespVO>['columns'] {
   return [
     {
       type: isMulti ? 'checkbox' : undefined,
@@ -92,7 +94,8 @@ function useGridColumns(
   ];
 }
 
-function isRowDisabled(row: HrmEmployeeApi.Employee) {
+/** 是否禁止选择该员工 */
+function isRowDisabled(row: HrmEmployeeRespVO) {
   if (!row.id || disabledIds.value.includes(row.id)) {
     return true;
   }
@@ -108,6 +111,33 @@ function isRowDisabled(row: HrmEmployeeApi.Employee) {
   return false;
 }
 
+/** 处理多选变化：只替换当前页的选中行，保留其他页已选员工 */
+function handleCheckboxChange({ records }: { records: HrmEmployeeRespVO[] }) {
+  for (const row of gridApi.grid?.getData() || []) {
+    if (row.id) {
+      selectedRowMap.value.delete(row.id);
+    }
+  }
+  for (const row of records) {
+    if (row.id) {
+      selectedRowMap.value.set(row.id, row);
+    }
+  }
+}
+
+/** 回显当前页的选中状态 */
+async function applyCurrentPageSelection() {
+  if (!multiple.value || !gridApi.grid) {
+    return;
+  }
+  await nextTick();
+  const rows = (gridApi.grid.getData() as HrmEmployeeRespVO[]).filter(
+    (row) => row.id && selectedRowMap.value.has(row.id),
+  );
+  await gridApi.grid.clearCheckboxRow();
+  await gridApi.grid.setCheckboxRow(rows, true);
+}
+
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: { schema: useGridFormSchema() },
   gridOptions: {
@@ -119,44 +149,25 @@ const [Grid, gridApi] = useVbenVxeGrid({
         query: async (
           { page }: { page: { currentPage: number; pageSize: number } },
           formValues: Record<string, unknown>,
-        ) => {
-          return await getEmployeeSimplePage({
+        ) =>
+          getEmployeeSimplePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             entryStatus: entryStatus.value,
             ...formValues,
-          });
-        },
+          }),
+        querySuccess: applyCurrentPageSelection,
       },
     },
     rowConfig: { keyField: 'id', isHover: true },
     checkboxConfig: {
-      checkMethod: ({ row }: { row: HrmEmployeeApi.Employee }) =>
-        !isRowDisabled(row),
+      checkMethod: ({ row }: { row: HrmEmployeeRespVO }) => !isRowDisabled(row),
     },
   },
   gridEvents: {
-    checkboxChange: ({ records }: { records: HrmEmployeeApi.Employee[] }) => {
-      for (const row of gridApi.grid?.getData() || []) {
-        if (row.id) {
-          selectedRowMap.value.delete(row.id);
-        }
-      }
-      for (const row of records) {
-        if (row.id) {
-          selectedRowMap.value.set(row.id, row);
-        }
-      }
-    },
-    checkboxAll: ({ records }: { records: HrmEmployeeApi.Employee[] }) => {
-      selectedRowMap.value.clear();
-      for (const row of records) {
-        if (row.id) {
-          selectedRowMap.value.set(row.id, row);
-        }
-      }
-    },
-    cellClick: ({ row }: { row: HrmEmployeeApi.Employee }) => {
+    checkboxChange: handleCheckboxChange,
+    checkboxAll: handleCheckboxChange,
+    cellClick: ({ row }: { row: HrmEmployeeRespVO }) => {
       if (multiple.value || isRowDisabled(row) || !row.id) {
         return;
       }
@@ -166,6 +177,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
+/** 打开员工选择弹窗 */
 async function handleOpen(options: {
   disabledIds?: number[];
   enabledIds?: number[];
@@ -206,6 +218,7 @@ async function handleOpen(options: {
   await gridApi.reload(formValues);
 }
 
+/** 确认选择员工 */
 function handleConfirm() {
   const singleSelection = selectedRadioRow.value
     ? [selectedRadioRow.value]
@@ -221,6 +234,7 @@ function handleConfirm() {
   open.value = false;
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open: handleOpen });
 </script>
 
@@ -236,10 +250,10 @@ defineExpose({ open: handleOpen });
       <template #radio="{ row }">
         <ElRadioGroup v-model="selectedRadioId">
           <ElRadio
-            :disabled="isRowDisabled(row as HrmEmployeeApi.Employee)"
+            :disabled="isRowDisabled(row as HrmEmployeeRespVO)"
             :value="row.id"
             @click.stop
-            @change="selectedRadioRow = row as HrmEmployeeApi.Employee"
+            @change="selectedRadioRow = row as HrmEmployeeRespVO"
           />
         </ElRadioGroup>
       </template>

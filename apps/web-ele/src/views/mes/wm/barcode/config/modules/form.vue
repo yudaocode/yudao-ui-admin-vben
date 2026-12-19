@@ -1,5 +1,9 @@
+<!-- 条码配置新增和编辑表单 -->
 <script lang="ts" setup>
-import type { MesWmBarcodeConfigApi } from '#/api/mes/wm/barcode/config';
+import type {
+  MesWmBarcodeConfigRespVO,
+  MesWmBarcodeConfigSaveReqVO,
+} from '#/api/mes/wm/barcode/config';
 
 import { computed, ref } from 'vue';
 
@@ -17,13 +21,10 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<MesWmBarcodeConfigApi.BarcodeConfig>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['条码配置'])
-    : $t('ui.actionTitle.create', ['条码配置']);
-});
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}条码配置`);
+const formData = ref<Partial<MesWmBarcodeConfigRespVO>>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -38,22 +39,22 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data =
-      (await formApi.getValues()) as MesWmBarcodeConfigApi.BarcodeConfig;
     try {
+      const data = (await formApi.getValues()) as MesWmBarcodeConfigSaveReqVO;
+      // 提交请求
       await (formData.value?.id
         ? updateBarcodeConfig(data)
         : createBarcodeConfig(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -65,16 +66,16 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as MesWmBarcodeConfigApi.BarcodeConfig;
-    if (!data || !data.id) {
+    const data = modalApi.getData();
+    if (!data?.id) {
       return;
     }
     modalApi.lock();
     try {
       formData.value = await getBarcodeConfig(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -83,7 +84,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/5">
+  <Modal :title="title" class="w-2/5">
     <Form class="mx-4" />
   </Modal>
 </template>

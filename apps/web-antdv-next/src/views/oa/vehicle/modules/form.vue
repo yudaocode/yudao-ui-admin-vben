@@ -1,5 +1,6 @@
+<!-- 车辆新增和编辑表单 -->
 <script lang="ts" setup>
-import type { OaVehicleApi } from '#/api/oa/vehicle';
+import type { OaVehicleRespVO, OaVehicleSaveReqVO } from '#/api/oa/vehicle';
 
 import { computed, ref } from 'vue';
 
@@ -13,13 +14,11 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<OaVehicleApi.Vehicle>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['车辆'])
-    : $t('ui.actionTitle.create', ['车辆']);
-});
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}车辆`);
+const formData = ref<OaVehicleRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -41,9 +40,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaVehicleApi.Vehicle;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaVehicleSaveReqVO;
       await (formData.value?.id ? updateVehicle(data) : createVehicle(data));
       // 关闭并提示
       await modalApi.close();
@@ -58,7 +57,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { id?: number };
     if (!data?.id) {
       return;
@@ -68,6 +66,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = await getVehicle(data.id);
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -76,7 +76,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/3">
+  <Modal :title="title" class="w-2/3">
     <Form class="mx-4" />
   </Modal>
 </template>

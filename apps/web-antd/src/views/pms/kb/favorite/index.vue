@@ -1,12 +1,15 @@
+<!-- 知识库关注列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeInteractionApi } from '#/api/pms/kb/interaction/types';
+import type { PmsKnowledgeInteractionItemRespVO } from '#/api/pms/kb/interaction/types';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page } from '@vben/common-ui';
+import { PmsKnowledgeObjectType } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
+import { formatFileSize } from '@vben/utils';
 
 import { Button, message, Tabs } from 'ant-design-vue';
 
@@ -15,18 +18,14 @@ import {
   deleteKnowledgeFavorite,
   getKnowledgeFavoritePage,
 } from '#/api/pms/kb/interaction/favorite';
-import { PmsKnowledgeObjectType } from '#/views/pms/kb/utils/constants';
-import {
-  formatKnowledgeFileSize,
-  getKnowledgeObjectIcon,
-} from '#/views/pms/kb/utils/format';
+import { getKnowledgeObjectIcon } from '#/views/pms/kb/utils';
 
 import { useGridColumns } from './data';
 
 defineOptions({ name: 'PmsKnowledgeFavorite' });
 
-const router = useRouter(); // 路由
-const activeType = ref('all'); // 当前对象类型
+const router = useRouter();
+const activeType = ref('all');
 
 /** 切换关注类型 */
 function handleTypeChange() {
@@ -34,28 +33,31 @@ function handleTypeChange() {
 }
 
 /** 打开内容详情 */
-function openItem(item: PmsKnowledgeInteractionApi.KnowledgeInteractionItem) {
+function openItem(item: PmsKnowledgeInteractionItemRespVO) {
   if (item.type === PmsKnowledgeObjectType.LIBRARY) {
-    router.push(`/pms/kb/library/${item.libraryId}`);
+    router.push({
+      name: 'PmsKnowledgeLibraryDetail',
+      params: { libraryId: item.libraryId },
+    });
     return;
   }
   if (item.documentId) {
     router.push({
-      path: `/pms/kb/library/${item.libraryId}`,
+      name: 'PmsKnowledgeLibraryDetail',
+      params: { libraryId: item.libraryId },
       query: { documentId: String(item.documentId) },
     });
     return;
   }
   router.push({
-    path: `/pms/kb/library/${item.libraryId}`,
+    name: 'PmsKnowledgeLibraryDetail',
+    params: { libraryId: item.libraryId },
     query: { folderId: String(item.folderId) },
   });
 }
 
 /** 取消关注并刷新列表 */
-async function removeFavorite(
-  item: PmsKnowledgeInteractionApi.KnowledgeInteractionItem,
-) {
+async function removeFavorite(item: PmsKnowledgeInteractionItemRespVO) {
   await deleteKnowledgeFavorite(item.type, item.entityId);
   message.success('已取消关注');
   await gridApi.reload();
@@ -64,9 +66,11 @@ async function removeFavorite(
 /** 切换关注状态，取消确认时保持原值 */
 async function handleCancelFavorite(
   newStatus: boolean,
-  item: PmsKnowledgeInteractionApi.KnowledgeInteractionItem,
+  item: PmsKnowledgeInteractionItemRespVO,
 ): Promise<boolean> {
-  if (newStatus) return false;
+  if (newStatus) {
+    return false;
+  }
   try {
     await confirm(`确认取消关注“${item.name}”吗？`);
     await removeFavorite(item);
@@ -106,7 +110,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<PmsKnowledgeInteractionApi.KnowledgeInteractionItem>,
+  } as VxeTableGridOptions<PmsKnowledgeInteractionItemRespVO>,
 });
 </script>
 
@@ -152,7 +156,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           <span v-if="row.fileType">{{ row.fileType.toUpperCase() }}</span>
           <span v-if="row.fileType && row.fileSize != null"> · </span>
           <span v-if="row.fileSize != null">
-            {{ formatKnowledgeFileSize(row.fileSize) }}
+            {{ formatFileSize(row.fileSize) }}
           </span>
         </div>
       </template>

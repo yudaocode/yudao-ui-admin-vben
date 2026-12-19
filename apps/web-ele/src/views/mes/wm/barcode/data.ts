@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmBarcodeApi } from '#/api/mes/wm/barcode';
-import type { MesWmBarcodeConfigApi } from '#/api/mes/wm/barcode/config';
+import type { MesWmBarcodeRespVO } from '#/api/mes/wm/barcode';
+import type { MesWmBarcodeConfigRespVO } from '#/api/mes/wm/barcode/config';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
@@ -12,7 +12,7 @@ import {
   DICT_TYPE,
   MesProWorkOrderStatusEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { z } from '#/adapter/form';
@@ -22,17 +22,15 @@ import { DvMachinerySelect } from '#/views/mes/dv/machinery/components';
 import { MdClientSelect } from '#/views/mes/md/client/components';
 import { MdItemSelect } from '#/views/mes/md/item/components';
 import { MdVendorSelect } from '#/views/mes/md/vendor/components';
-import {
-  MdWorkshopSelect,
-  MdWorkstationSelect,
-} from '#/views/mes/md/workstation/components';
+import { MdWorkstationSelect } from '#/views/mes/md/workstation/components';
+import { MdWorkshopSelect } from '#/views/mes/md/workstation/workshop/components';
 import { ProCardSelect } from '#/views/mes/pro/card/components';
-import { ProWorkOrderSelect } from '#/views/mes/pro/workorder/components';
+import { ProWorkOrderSelect } from '#/views/mes/pro/work-order/components';
 import { TmToolSelect } from '#/views/mes/tm/tool/components';
 import { WmBatchSelect } from '#/views/mes/wm/batch/components';
 import { UserSelect } from '#/views/system/user/components';
 
-import { WmMaterialStockSelect } from '../materialstock/components';
+import { WmMaterialStockSelect } from '../material-stock/components';
 import { WmPackageSelect } from '../packages/components';
 import {
   WmWarehouseAreaSelect,
@@ -111,12 +109,12 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
             areaWarehouseId: undefined,
             areaLocationId: undefined,
           }),
-        options: getDictOptions(DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE),
         placeholder: '请选择业务类型',
       },
       rules: 'required',
     },
-    // ==================== 业务对象选择器（按 bizType 切换） ====================
+    // 业务对象选择器（按 bizType 切换）
     {
       fieldName: 'bizId',
       label: '仓库',
@@ -458,7 +456,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -483,7 +481,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE),
         placeholder: '请选择业务类型',
       },
     },
@@ -518,7 +516,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmBarcodeApi.Barcode>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmBarcodeRespVO>['columns'] {
   return [
     {
       type: 'checkbox',
@@ -590,7 +588,7 @@ export function useConfigGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_WM_BARCODE_FORMAT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_BARCODE_FORMAT),
         placeholder: '请选择条码格式',
       },
     },
@@ -600,7 +598,7 @@ export function useConfigGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE),
         placeholder: '请选择业务类型',
       },
     },
@@ -611,9 +609,9 @@ export function useConfigGridFormSchema(): VbenFormSchema[] {
 export function useConfigGridColumns(
   onAutoGenerateChange: (
     newValue: boolean,
-    row: MesWmBarcodeConfigApi.BarcodeConfig,
+    row: MesWmBarcodeConfigRespVO,
   ) => Promise<boolean>,
-): VxeTableGridOptions<MesWmBarcodeConfigApi.BarcodeConfig>['columns'] {
+): VxeTableGridOptions<MesWmBarcodeConfigRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -714,12 +712,10 @@ export function useBarcodeDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'bizCode',
       label: '业务编码',
-      render: (value) => value || '-',
     },
     {
       field: 'bizName',
       label: '业务名称',
-      render: (value) => value || '-',
     },
     {
       field: 'status',
@@ -732,7 +728,7 @@ export function useBarcodeDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'createTime',
       label: '创建时间',
-      render: (value) => formatDateTime(value) || '-',
+      render: (value) => formatDateTime(value),
     },
   ];
 }

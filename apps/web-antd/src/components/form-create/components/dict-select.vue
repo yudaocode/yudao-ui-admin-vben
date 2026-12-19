@@ -1,10 +1,14 @@
 <!-- 数据字典 Select 选择器 -->
 <script lang="ts" setup>
-import type { DictSelectProps } from '../typing';
+import type { DictSelectProps } from '../types';
 
 import { computed, useAttrs } from 'vue';
 
-import { getDictOptions } from '@vben/hooks';
+import {
+  getBoolDictOptions,
+  getIntDictOptions,
+  getStringDictOptions,
+} from '@vben/hooks';
 
 import {
   Checkbox,
@@ -24,23 +28,22 @@ const props = withDefaults(defineProps<DictSelectProps>(), {
 
 const attrs = useAttrs();
 
-/** 获得字典配置 */
 const getDictOption = computed(() => {
   switch (props.valueType) {
     case 'bool': {
-      return getDictOptions(props.dictType, 'boolean');
+      return getBoolDictOptions(props.dictType);
     }
     case 'int': {
-      return getDictOptions(props.dictType, 'number');
+      return getIntDictOptions(props.dictType);
     }
     case 'str': {
-      return getDictOptions(props.dictType, 'string');
+      return getStringDictOptions(props.dictType);
     }
     default: {
       return [];
     }
   }
-});
+}); // 获得字典配置
 </script>
 
 <template>

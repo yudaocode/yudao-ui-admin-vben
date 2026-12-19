@@ -11,7 +11,7 @@ import { getRangePickerDefaultProps } from '#/utils';
 
 const userStore = useUserStore();
 
-export const customerSummaryTabs = [
+export const portraitTabs = [
   {
     tab: '城市分布分析',
     key: 'area',
@@ -28,7 +28,7 @@ export const customerSummaryTabs = [
     tab: '客户行业分析',
     key: 'industry',
   },
-];
+]; // 客户画像统计的页签
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -67,11 +67,24 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '员工',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleUserList,
+        api: async ({ deptId }: { deptId?: number }) => {
+          if (!deptId) {
+            return [];
+          }
+          const list = await getSimpleUserList();
+          return list.filter((user) => user.deptId === deptId);
+        },
         labelField: 'nickname',
         valueField: 'id',
         placeholder: '请选择员工',
         allowClear: true,
+      },
+      dependencies: {
+        triggerFields: ['deptId'],
+        componentProps: (values) => ({ params: { deptId: values.deptId } }),
+        trigger(_values, form) {
+          void form.setFieldValue('userId', undefined);
+        },
       },
     },
   ];
@@ -145,8 +158,8 @@ export function useGridColumns(
           minWidth: 200,
         },
         {
-          field: 'industryPortion',
-          title: '行业占比(%)',
+          field: 'levelPortion',
+          title: '级别占比(%)',
           minWidth: 200,
         },
         {
@@ -182,8 +195,8 @@ export function useGridColumns(
           minWidth: 200,
         },
         {
-          field: 'industryPortion',
-          title: '行业占比(%)',
+          field: 'sourcePortion',
+          title: '来源占比(%)',
           minWidth: 200,
         },
         {

@@ -1,6 +1,7 @@
+<!-- 文件列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { InfraFileApi } from '#/api/infra/file';
+import type { FileRespVO } from '#/api/infra/file';
 
 import { ref } from 'vue';
 
@@ -28,9 +29,12 @@ const [PreviewModal, previewModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+const { copy } = useClipboard({ legacy: true });
+const checkedIds = ref<number[]>([]);
+
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 上传文件 */
@@ -39,43 +43,29 @@ function handleUpload() {
 }
 
 /** 预览文件：图片与其他文件统一在 FileViewer 弹窗中预览 */
-function handlePreview(row: InfraFileApi.File) {
+function handlePreview(row: FileRespVO) {
   previewModalApi
     .setData({
       downloadable: true,
       fileName: row.name,
       fileType: row.type,
-      url: row.url!,
+      url: row.url,
     })
     .open();
 }
 
-/** 复制链接到剪贴板 */
-const { copy } = useClipboard({ legacy: true });
-async function handleCopyUrl(row: InfraFileApi.File) {
-  if (!row.url) {
-    ElMessage.error('文件 URL 为空');
-    return;
-  }
-
-  try {
-    await copy(row.url);
-    ElMessage.success('复制成功');
-  } catch {
-    ElMessage.error('复制失败');
-  }
-}
-
 /** 删除文件 */
-async function handleDelete(row: InfraFileApi.File) {
+async function handleDelete(row: FileRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name || row.path]),
   });
   try {
-    await deleteFile(row.id!);
+    // 发起删除
+    await deleteFile(row.id);
     ElMessage.success(
       $t('ui.actionMessage.deleteSuccess', [row.name || row.path]),
     );
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -89,22 +79,34 @@ async function handleDeleteBatch() {
     text: $t('ui.actionMessage.deletingBatch'),
   });
   try {
+    // 发起批量删除
     await deleteFileList(checkedIds.value);
     checkedIds.value = [];
     ElMessage.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: InfraFileApi.File[];
-}) {
-  checkedIds.value = records.map((item) => item.id!);
+/** 记录勾选的文件编号 */
+function handleRowCheckboxChange({ records }: { records: FileRespVO[] }) {
+  checkedIds.value = records.map((item) => item.id);
+}
+
+/** 复制链接到剪贴板 */
+async function handleCopyUrl(row: FileRespVO) {
+  if (!row.url) {
+    ElMessage.error('文件 URL 为空');
+    return;
+  }
+  try {
+    await copy(row.url);
+    ElMessage.success('复制成功');
+  } catch {
+    ElMessage.error('复制失败');
+  }
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -117,13 +119,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getFilePage({
+        query: async ({ page }, formValues) =>
+          getFilePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -134,7 +135,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<InfraFileApi.File>,
+  } as VxeTableGridOptions<FileRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,
@@ -144,8 +145,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
-    <FormModal @success="handleRefresh" />
-    <PreviewModal />
     <Grid table-title="文件列表">
       <template #toolbar-tools>
         <TableAction
@@ -208,5 +207,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 上传弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <!-- 预览弹窗 -->
+    <PreviewModal />
   </Page>
 </template>

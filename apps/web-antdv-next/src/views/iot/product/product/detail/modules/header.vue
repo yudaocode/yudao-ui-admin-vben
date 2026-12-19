@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { useRouter } from 'vue-router';
 
@@ -21,10 +21,10 @@ import {
   updateProductStatus,
 } from '#/api/iot/product/product';
 
-import Form from '../../modules/form.vue';
+import { ProductForm } from '../../components';
 
 interface Props {
-  product: IotProductApi.Product;
+  product: IotProductRespVO;
   loading?: boolean;
 }
 
@@ -40,7 +40,7 @@ const router = useRouter();
 const { hasAccessByCodes } = useAccess();
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: ProductForm,
   destroyOnClose: true,
 });
 
@@ -62,27 +62,27 @@ function goToDeviceList(productId: number) {
   });
 }
 
-/** 打开编辑表单 */
-function openEditForm(row: IotProductApi.Product) {
+/** 编辑产品 */
+function handleForm(row: IotProductRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 发布产品 */
-async function handlePublish(product: IotProductApi.Product) {
+async function handlePublish(product: IotProductRespVO) {
   await updateProductStatus(product.id!, ProductStatusEnum.PUBLISHED);
   message.success('发布成功');
   emit('refresh');
 }
 
 /** 撤销发布 */
-async function handleUnpublish(product: IotProductApi.Product) {
+async function handleUnpublish(product: IotProductRespVO) {
   await updateProductStatus(product.id!, ProductStatusEnum.UNPUBLISHED);
   message.success('撤销发布成功');
   emit('refresh');
 }
 
 /** 同步物模型超级表结构 */
-async function handleSyncPropertyTable(product: IotProductApi.Product) {
+async function handleSyncPropertyTable(product: IotProductRespVO) {
   await syncProductPropertyTable(product.id!);
   message.success('同步成功');
 }
@@ -100,7 +100,7 @@ async function handleSyncPropertyTable(product: IotProductApi.Product) {
         <Button
           v-if="hasAccessByCodes(['iot:product:update'])"
           :disabled="product.status === ProductStatusEnum.PUBLISHED"
-          @click="openEditForm(product)"
+          @click="handleForm(product)"
         >
           编辑
         </Button>

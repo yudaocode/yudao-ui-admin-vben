@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallCouponTemplateApi } from '#/api/mall/promotion/coupon/couponTemplate';
+import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/coupon-template';
 
 import {
   CommonStatusEnum,
@@ -10,17 +10,16 @@ import {
   PromotionDiscountTypeEnum,
   PromotionProductScopeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
-
 import {
   discountFormat,
   remainedCountFormat,
   takeLimitCountFormat,
   totalCountFormat,
   validityTypeFormat,
-} from '../formatter';
+} from '#/views/mall/utils';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -55,7 +54,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '优惠劵类型',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.PROMOTION_PRODUCT_SCOPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PROMOTION_PRODUCT_SCOPE),
       },
       rules: 'required',
       defaultValue: PromotionProductScopeEnum.ALL.scope,
@@ -87,7 +86,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '优惠类型',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.PROMOTION_DISCOUNT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PROMOTION_DISCOUNT_TYPE),
       },
       rules: 'required',
       defaultValue: PromotionDiscountTypeEnum.PRICE.type,
@@ -165,7 +164,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '领取方式',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.PROMOTION_COUPON_TAKE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PROMOTION_COUPON_TAKE_TYPE),
       },
       rules: 'required',
       defaultValue: CouponTemplateTakeTypeEnum.USER.type,
@@ -208,9 +207,8 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '有效期类型',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(
+        options: getIntDictOptions(
           DICT_TYPE.PROMOTION_COUPON_TEMPLATE_VALIDITY_TYPE,
-          'number',
         ),
       },
       defaultValue: CouponTemplateValidityTypeEnum.DATE.type,
@@ -314,7 +312,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择优惠类型',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.PROMOTION_DISCOUNT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PROMOTION_DISCOUNT_TYPE),
       },
     },
     {
@@ -324,7 +322,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择优惠券状态',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
     },
     {
@@ -343,7 +341,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onStatusChange?: (
     newStatus: number,
-    row: MallCouponTemplateApi.CouponTemplate,
+    row: CouponTemplateRespVO,
   ) => PromiseLike<boolean | undefined>,
 ): VxeTableGridOptions['columns'] {
   return [
@@ -374,9 +372,7 @@ export function useGridColumns(
       field: 'discountPrice',
       title: '优惠力度',
       minWidth: 110,
-      formatter: ({ row }) => {
-        return discountFormat(row);
-      },
+      formatter: ({ row }) => discountFormat(row),
     },
     {
       field: 'takeType',
@@ -391,33 +387,25 @@ export function useGridColumns(
       field: 'validityType',
       title: '使用时间',
       minWidth: 180,
-      formatter: ({ row }) => {
-        return validityTypeFormat(row);
-      },
+      formatter: ({ row }) => validityTypeFormat(row),
     },
     {
       field: 'totalCount',
       title: '发放数量',
       minWidth: 100,
-      formatter: ({ row }) => {
-        return totalCountFormat(row);
-      },
+      formatter: ({ row }) => totalCountFormat(row),
     },
     {
       field: 'remainedCount',
       title: '剩余数量',
       minWidth: 100,
-      formatter: ({ row }) => {
-        return remainedCountFormat(row);
-      },
+      formatter: ({ row }) => remainedCountFormat(row),
     },
     {
       field: 'takeLimitCount',
       title: '领取上限',
       minWidth: 100,
-      formatter: ({ row }) => {
-        return takeLimitCountFormat(row);
-      },
+      formatter: ({ row }) => takeLimitCountFormat(row),
     },
     {
       field: 'status',

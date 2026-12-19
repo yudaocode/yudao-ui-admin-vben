@@ -1,15 +1,16 @@
+<!-- 辅助核算列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsAuxiliaryItemApi } from '#/api/fms/config/auxiliary/item';
-import type { FmsAuxiliaryTypeApi } from '#/api/fms/config/auxiliary/type';
+import type { FmsAuxiliaryItemRespVO } from '#/api/fms/config/auxiliary/item';
+import type { FmsAuxiliaryTypeRespVO } from '#/api/fms/config/auxiliary/type';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { CommonStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart, isEmpty, parseId } from '@vben/utils';
+import { CommonStatusEnum, FMS_AUXILIARY_TYPE } from '@vben/constants';
+import { download, isEmpty, parseId } from '@vben/utils';
 
 import { ElCard, ElEmpty, ElMessage, ElSwitch, ElTag } from 'element-plus';
 
@@ -26,11 +27,10 @@ import {
 } from '#/api/fms/config/auxiliary/type';
 import { $t } from '#/locales';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { FMS_AUXILIARY_TYPE } from '#/views/fms/utils/constants';
 
+import { FmsAuxiliaryItemForm as ItemForm } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
-import ImportForm from './modules/import-form.vue';
-import ItemForm from './modules/item-form.vue';
+import ImportForm from './modules/item-import-form.vue';
 import TypeForm from './modules/type-form.vue';
 
 defineOptions({ name: 'FmsAuxiliary' });
@@ -39,30 +39,28 @@ const route = useRoute();
 const { hasAccessByCodes } = useAccess();
 const fmsStore = useFmsStore();
 
-const typeLoading = ref(false); // 类别列表的加载中
-const typeList = ref<FmsAuxiliaryTypeApi.AuxiliaryType[]>([]); // 辅助核算类别列表
-const currentAuxiliaryType = ref<FmsAuxiliaryTypeApi.AuxiliaryType>(); // 当前辅助核算类别
-const checkedIds = ref<number[]>([]); // 选中的项目编号数组
-const exportLoading = ref(false); // 导出的加载中
+const typeLoading = ref(false);
+const typeList = ref<FmsAuxiliaryTypeRespVO[]>([]);
+const currentAuxiliaryType = ref<FmsAuxiliaryTypeRespVO>();
+const checkedIds = ref<number[]>([]);
+const exportLoading = ref(false);
 const gridMounted = ref(false); // 表格是否已挂载，避免挂载前触发查询
 
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
+const accountSetId = computed(() => fmsStore.getAccountSetId);
 const isInventory = computed(
   () => currentAuxiliaryType.value?.type === FMS_AUXILIARY_TYPE.INVENTORY,
-); // 是否存货类别
-// 只读账套或无删除权限时，隐藏多选列
+);
 const showCheckbox = computed(
   () =>
     fmsStore.isAccountSetWritable &&
     hasAccessByCodes(['fms:config:auxiliary:delete']),
-);
-// 只读账套或无写权限时，隐藏操作列
+); // 只读账套或无删除权限时，隐藏多选列
 const showActions = computed(
   () =>
     fmsStore.isAccountSetWritable &&
     (hasAccessByCodes(['fms:config:auxiliary:update']) ||
       hasAccessByCodes(['fms:config:auxiliary:delete'])),
-);
+); // 只读账套或无写权限时，隐藏操作列
 
 const [TypeFormModal, typeFormModalApi] = useVbenModal({
   connectedComponent: TypeForm,
@@ -77,7 +75,7 @@ const [ImportFormModal, importFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新项目表格 */
+/** 刷新列表 */
 function handleRefresh() {
   checkedIds.value = [];
   if (gridMounted.value) {
@@ -97,7 +95,7 @@ function refreshColumns() {
 }
 
 /** 切换辅助核算类别 */
-async function handleTypeChange(row?: FmsAuxiliaryTypeApi.AuxiliaryType) {
+async function handleTypeChange(row?: FmsAuxiliaryTypeRespVO) {
   const typeChanged = currentAuxiliaryType.value?.id !== row?.id;
   currentAuxiliaryType.value = row;
   if (typeChanged) {
@@ -107,7 +105,7 @@ async function handleTypeChange(row?: FmsAuxiliaryTypeApi.AuxiliaryType) {
   handleRefresh();
 }
 
-/** 查询辅助核算类别列表 */
+/** 加载辅助核算类别列表 */
 async function getTypeList() {
   if (!accountSetId.value) {
     typeList.value = [];
@@ -131,14 +129,16 @@ async function getTypeList() {
   }
 }
 
-/** 打开类别表单 */
-function openTypeForm(row?: FmsAuxiliaryTypeApi.AuxiliaryType) {
+/** 新增或编辑辅助核算类别 */
+function handleTypeForm(row?: FmsAuxiliaryTypeRespVO) {
   typeFormModalApi.setData(row ?? null).open();
 }
 
 /** 删除辅助核算类别 */
-async function handleDeleteType(row: FmsAuxiliaryTypeApi.AuxiliaryType) {
-  if (!accountSetId.value) return;
+async function handleDeleteType(row: FmsAuxiliaryTypeRespVO) {
+  if (!accountSetId.value) {
+    return;
+  }
   try {
     await deleteAuxiliaryType(accountSetId.value, row.id!);
     ElMessage.success($t('ui.actionMessage.deleteSuccess'));
@@ -146,17 +146,11 @@ async function handleDeleteType(row: FmsAuxiliaryTypeApi.AuxiliaryType) {
   } catch {}
 }
 
-/** 新增项目 */
-function handleCreateItem() {
-  if (!currentAuxiliaryType.value) return;
-  itemFormModalApi
-    .setData({ auxiliaryType: currentAuxiliaryType.value })
-    .open();
-}
-
-/** 编辑项目 */
-function handleEdit(row: FmsAuxiliaryItemApi.AuxiliaryItem) {
-  if (!currentAuxiliaryType.value) return;
+/** 新增或编辑辅助核算项目 */
+function handleItemForm(row?: FmsAuxiliaryItemRespVO) {
+  if (!currentAuxiliaryType.value) {
+    return;
+  }
   itemFormModalApi
     .setData({ auxiliaryType: currentAuxiliaryType.value, row })
     .open();
@@ -165,7 +159,7 @@ function handleEdit(row: FmsAuxiliaryItemApi.AuxiliaryItem) {
 /** 修改辅助核算项目状态 */
 async function handleStatusChange(
   checked: boolean | number | string,
-  row: FmsAuxiliaryItemApi.AuxiliaryItem,
+  row: FmsAuxiliaryItemRespVO,
 ) {
   const newStatus = checked
     ? CommonStatusEnum.ENABLE
@@ -181,8 +175,8 @@ async function handleStatusChange(
   handleRefresh();
 }
 
-/** 删除项目 */
-async function handleDelete(row: FmsAuxiliaryItemApi.AuxiliaryItem) {
+/** 删除辅助核算项目 */
+async function handleDelete(row: FmsAuxiliaryItemRespVO) {
   try {
     await deleteAuxiliaryItemList(row.accountSetId!, [row.id!]);
     ElMessage.success($t('ui.actionMessage.deleteSuccess'));
@@ -190,9 +184,11 @@ async function handleDelete(row: FmsAuxiliaryItemApi.AuxiliaryItem) {
   } catch {}
 }
 
-/** 批量删除项目 */
+/** 批量删除辅助核算项目 */
 async function handleDeleteBatch() {
-  if (!accountSetId.value || checkedIds.value.length === 0) return;
+  if (!accountSetId.value || checkedIds.value.length === 0) {
+    return;
+  }
   try {
     await confirm(
       `确认删除选中的 ${checkedIds.value.length} 个辅助核算项目吗？`,
@@ -204,9 +200,11 @@ async function handleDeleteBatch() {
   } catch {}
 }
 
-/** 打开导入弹窗 */
+/** 导入辅助核算项目 */
 function handleImport() {
-  if (!accountSetId.value || !currentAuxiliaryType.value) return;
+  if (!accountSetId.value || !currentAuxiliaryType.value) {
+    return;
+  }
   importFormModalApi
     .setData({
       accountSetId: accountSetId.value,
@@ -215,9 +213,11 @@ function handleImport() {
     .open();
 }
 
-/** 导出项目 */
+/** 导出辅助核算项目 */
 async function handleExport() {
-  if (!accountSetId.value || !currentAuxiliaryType.value?.id) return;
+  if (!accountSetId.value || !currentAuxiliaryType.value?.id) {
+    return;
+  }
   try {
     await confirm('是否确认导出辅助核算项目数据？');
   } catch {
@@ -227,26 +227,21 @@ async function handleExport() {
   try {
     const formValues = await gridApi.formApi.getValues();
     const data = await exportAuxiliaryItem({
-      pageNo: 1,
-      pageSize: 10,
       accountSetId: accountSetId.value,
       auxiliaryTypeId: currentAuxiliaryType.value.id,
       ...formValues,
     });
-    downloadFileFromBlobPart({
-      fileName: `${currentAuxiliaryType.value.name}.xlsx`,
-      source: data,
-    });
+    download.excel(data, `${currentAuxiliaryType.value.name}.xlsx`);
   } finally {
     exportLoading.value = false;
   }
 }
 
-/** 选中项目 */
+/** 记录勾选的辅助核算项目编号 */
 function handleRowCheckboxChange({
   records,
 }: {
-  records: FmsAuxiliaryItemApi.AuxiliaryItem[];
+  records: FmsAuxiliaryItemRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -287,14 +282,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<FmsAuxiliaryItemApi.AuxiliaryItem>,
+  } as VxeTableGridOptions<FmsAuxiliaryItemRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,
   },
 });
 
-/** 初始化并监听账套切换 */
 watch(
   accountSetId,
   async () => {
@@ -309,6 +303,7 @@ watch(
 /** 账套写权限变化时，刷新多选列和操作列 */
 watch([showCheckbox, showActions], refreshColumns);
 
+/** 初始化 */
 onMounted(() => {
   gridMounted.value = true;
   refreshColumns();
@@ -343,7 +338,7 @@ onMounted(() => {
                 icon: ACTION_ICON.ADD,
                 auth: ['fms:config:auxiliary:create'],
                 ifShow: fmsStore.isAccountSetWritable,
-                onClick: openTypeForm.bind(null, undefined),
+                onClick: () => handleTypeForm(),
               },
             ]"
           />
@@ -375,7 +370,7 @@ onMounted(() => {
                     link: true,
                     tooltip: '编辑',
                     auth: ['fms:config:auxiliary:update'],
-                    onClick: () => openTypeForm(item),
+                    onClick: () => handleTypeForm(item),
                   },
                   {
                     icon: ACTION_ICON.DELETE,
@@ -412,7 +407,7 @@ onMounted(() => {
                   auth: ['fms:config:auxiliary:create'],
                   disabled: !currentAuxiliaryType,
                   ifShow: fmsStore.isAccountSetWritable,
-                  onClick: handleCreateItem,
+                  onClick: () => handleItemForm(),
                 },
                 {
                   label: '导入',
@@ -463,7 +458,7 @@ onMounted(() => {
                   link: true,
                   icon: ACTION_ICON.EDIT,
                   auth: ['fms:config:auxiliary:update'],
-                  onClick: handleEdit.bind(null, row),
+                  onClick: () => handleItemForm(row),
                 },
                 {
                   label: $t('common.delete'),

@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import type { MesWmWarehouseAreaApi } from '#/api/mes/wm/warehouse/area';
+import type { MesWmWarehouseAreaRespVO } from '#/api/mes/wm/warehouse/area';
 
 import { computed, ref, useAttrs, watch, watchEffect } from 'vue';
 
 import { ElOption, ElSelect, ElTag, ElTooltip } from 'element-plus';
 
-import { getWarehouseAreaSimpleList } from '#/api/mes/wm/warehouse/area';
+import { getSimpleWarehouseAreaList } from '#/api/mes/wm/warehouse/area';
 
 defineOptions({ name: 'WmWarehouseAreaSelect', inheritAttrs: false });
 
@@ -27,14 +27,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesWmWarehouseAreaApi.WarehouseArea | undefined];
+  change: [item: MesWmWarehouseAreaRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs();
-const allList = ref<MesWmWarehouseAreaApi.WarehouseArea[]>([]);
-const filteredList = ref<MesWmWarehouseAreaApi.WarehouseArea[]>([]);
-const selectedItem = ref<MesWmWarehouseAreaApi.WarehouseArea>(); // 当前选中的库位对象
+const allList = ref<MesWmWarehouseAreaRespVO[]>([]);
+const filteredList = ref<MesWmWarehouseAreaRespVO[]>([]);
+const selectedItem = ref<MesWmWarehouseAreaRespVO>(); // 当前选中的库位对象
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -74,7 +74,7 @@ watch(
 );
 
 watchEffect(async () => {
-  allList.value = await getWarehouseAreaSimpleList(props.locationId);
+  allList.value = await getSimpleWarehouseAreaList(props.locationId);
   filteredList.value = allList.value;
   if (props.modelValue !== null && props.modelValue !== undefined) {
     selectedItem.value = allList.value.find((o) => o.id === props.modelValue);
@@ -86,10 +86,10 @@ watchEffect(async () => {
   <ElTooltip :disabled="!selectedItem" placement="top" :show-after="500">
     <template #content>
       <div v-if="selectedItem" class="leading-6">
-        <div>编码：{{ selectedItem.code || '-' }}</div>
-        <div>名称：{{ selectedItem.name || '-' }}</div>
-        <div>所属仓库：{{ selectedItem.warehouseName || '-' }}</div>
-        <div>所属库区：{{ selectedItem.locationName || '-' }}</div>
+        <div>编码：{{ selectedItem.code }}</div>
+        <div>名称：{{ selectedItem.name }}</div>
+        <div>所属仓库：{{ selectedItem.warehouseName }}</div>
+        <div>所属库区：{{ selectedItem.locationName }}</div>
       </div>
     </template>
     <ElSelect

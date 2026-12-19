@@ -1,13 +1,13 @@
+<!-- 邮箱账号选择 -->
 <script lang="ts" setup>
-import type { OaMailAccountApi } from '#/api/oa/mail/account';
+import type { OaMailAccountRespVO } from '#/api/oa/mail/account';
 
 import { ElOption, ElSelect } from 'element-plus';
 
-/** 邮箱账号选择 */
 defineOptions({ name: 'OaMailAccountSelect' });
 
 defineProps<{
-  accounts: OaMailAccountApi.MailAccount[];
+  accounts: OaMailAccountRespVO[];
   disabled?: boolean;
 }>();
 

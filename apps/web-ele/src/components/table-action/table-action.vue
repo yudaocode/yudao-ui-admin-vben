@@ -1,8 +1,6 @@
 <!-- add by 星语：参考 vben2 的方式，增加 TableAction 组件 -->
 <script setup lang="ts">
 // TODO @xingyu：要不要和 apps/web-antd/src/components/table-action/table-action.vue 代码风格，进一步风格对齐？现在每个方法，会有一些差异
-import type { PropType } from 'vue';
-
 import type { ActionItem, PopConfirm } from './typing';
 
 import { computed, toRaw } from 'vue';
@@ -23,24 +21,18 @@ import {
   ElTooltip,
 } from 'element-plus';
 
-const props = defineProps({
-  actions: {
-    type: Array as PropType<ActionItem[]>,
-    default() {
-      return [];
-    },
+const props = withDefaults(
+  defineProps<{
+    actions?: ActionItem[];
+    divider?: boolean;
+    dropDownActions?: ActionItem[];
+  }>(),
+  {
+    actions: () => [],
+    divider: true,
+    dropDownActions: () => [],
   },
-  dropDownActions: {
-    type: Array as PropType<ActionItem[]>,
-    default() {
-      return [];
-    },
-  },
-  divider: {
-    type: Boolean,
-    default: true,
-  },
-});
+);
 
 const { hasAccessByCodes } = useAccess();
 
@@ -55,22 +47,15 @@ function isIfShow(action: ActionItem): boolean {
     isIfShow = ifShow(action);
   }
   if (isIfShow) {
-    isIfShow =
-      hasAccessByCodes(action.auth || []) || (action.auth || []).length === 0;
+    // 未配置 auth 时不做权限判断；配置了就按有效权限码判断，[]、空串等无效值不显示
+    isIfShow = action.auth === undefined || hasAccessByCodes(action.auth);
   }
   return isIfShow;
 }
 
-/** 处理按钮 actions */
 const getActions = computed(() => {
   return (toRaw(props.actions) || [])
-    .filter((action) => {
-      return (
-        (hasAccessByCodes(action.auth || []) ||
-          (action.auth || []).length === 0) &&
-        isIfShow(action)
-      );
-    })
+    .filter((action) => isIfShow(action))
     .map((action) => {
       const { popConfirm } = action;
       return {
@@ -82,17 +67,11 @@ const getActions = computed(() => {
         enable: !!popConfirm,
       };
     });
-});
+}); // 处理按钮 actions
 
 const getDropdownList = computed((): any[] => {
   return (toRaw(props.dropDownActions) || [])
-    .filter((action) => {
-      return (
-        (hasAccessByCodes(action.auth || []) ||
-          (action.auth || []).length === 0) &&
-        isIfShow(action)
-      );
-    })
+    .filter((action) => isIfShow(action))
     .map((action, index) => {
       const { label, popConfirm } = action;
       return {
@@ -107,6 +86,7 @@ const getDropdownList = computed((): any[] => {
     });
 });
 
+/** 转换气泡确认框属性 */
 function getPopConfirmProps(attrs: PopConfirm) {
   const originAttrs: any = attrs;
   delete originAttrs.icon;
@@ -121,6 +101,7 @@ function getPopConfirmProps(attrs: PopConfirm) {
   return originAttrs;
 }
 
+/** 获取按钮属性 */
 function getButtonProps(action: ActionItem) {
   const res = {
     type: action.type || 'primary',
@@ -130,6 +111,7 @@ function getButtonProps(action: ActionItem) {
   return res;
 }
 
+/** 处理下拉菜单点击 */
 async function handleMenuClick(command: any) {
   const action = getDropdownList.value[command];
   // 下拉菜单点击后会收起，其中的 ElPopconfirm 会失去定位元素，因此改用确认框
@@ -144,14 +126,12 @@ async function handleMenuClick(command: any) {
         cancelText: action.popConfirm.cancelText,
       });
     } catch {
-      action.popConfirm.cancel?.();
-      return;
+      return action.popConfirm.cancel?.();
     }
-    action.popConfirm.confirm?.();
-    return;
+    return action.popConfirm.confirm?.();
   }
   if (action.onClick && isFunction(action.onClick)) {
-    action.onClick();
+    return action.onClick();
   }
 }
 </script>

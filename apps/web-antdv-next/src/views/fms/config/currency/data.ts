@@ -1,14 +1,14 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsCurrencyApi } from '#/api/fms/config/currency';
+import type { FmsCurrencyRespVO } from '#/api/fms/config/currency';
 
 import { DICT_TYPE } from '@vben/constants';
 
 import { z } from '#/adapter/form';
-import { formatExchangeRate } from '#/views/fms/utils/format';
+import { formatExchangeRate } from '#/views/fms/utils';
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<FmsCurrencyApi.Currency>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<FmsCurrencyRespVO>['columns'] {
   return [
     { field: 'code', title: '币别编码', minWidth: 160 },
     { field: 'name', title: '币别名称', minWidth: 220 },
@@ -113,7 +113,7 @@ export function useFormSchema(
       rules: z
         .number({ message: '汇率不能为空' })
         .min(0.000001, { message: '汇率不能小于 0.000001' })
-        .max(1_000_000_000_000, {
+        .lt(1_000_000_000_000, {
           message: '汇率不能大于 999999999999.999999',
         })
         .default(1),

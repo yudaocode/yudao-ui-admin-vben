@@ -1,14 +1,16 @@
+<!-- 采购退货新增和编辑表单 -->
 <script lang="ts" setup>
-// oxlint-disable unicorn/no-nested-ternary
-import type { FormType } from '../data';
+import type { FormType, PurchaseReturnItemRow } from '../data';
 
-import type { ErpPurchaseOrderApi } from '#/api/erp/purchase/order';
-import type { ErpPurchaseReturnApi } from '#/api/erp/purchase/return';
+import type { ErpPurchaseOrderRespVO } from '#/api/erp/purchase/order';
+import type {
+  ErpPurchaseReturnRespVO,
+  ErpPurchaseReturnSaveReqVO,
+} from '#/api/erp/purchase/return';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { $t } from '@vben/locales';
 
 import { ElMessage } from 'element-plus';
 
@@ -19,18 +21,30 @@ import {
   getPurchaseReturn,
   updatePurchaseReturn,
 } from '#/api/erp/purchase/return';
+import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 import ItemForm from './item-form.vue';
 import PurchaseOrderSelect from './purchase-order-select.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => {
+  if (formType.value === 'create') {
+    return '新增采购退货';
+  }
+  if (formType.value === 'edit') {
+    return '编辑采购退货';
+  }
+  return '采购退货详情';
+});
 const formData = ref<
-  ErpPurchaseReturnApi.PurchaseReturn & {
+  Omit<Partial<ErpPurchaseReturnRespVO>, 'items'> & {
+    items?: PurchaseReturnItemRow[];
     accountId?: number;
     discountPercent?: number;
     fileUrl?: string;
-    order?: ErpPurchaseOrderApi.PurchaseOrder;
+    order?: ErpPurchaseOrderRespVO;
     orderId?: number;
     orderNo?: string;
     supplierId?: number;
@@ -49,16 +63,8 @@ const formData = ref<
   otherPrice: 0,
   items: [],
 });
-const formType = ref<FormType>('create'); // 表单类型：'create' | 'edit' | 'detail'
+const formType = ref<FormType>('create');
 const itemFormRef = ref<InstanceType<typeof ItemForm>>();
-
-const getTitle = computed(() =>
-  formType.value === 'create'
-    ? $t('ui.actionTitle.create', ['采购退货'])
-    : formType.value === 'edit'
-      ? $t('ui.actionTitle.edit', ['采购退货'])
-      : '采购退货详情',
-);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -85,7 +91,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 更新采购退货项 */
-function handleUpdateItems(items: ErpPurchaseReturnApi.PurchaseReturnItem[]) {
+function handleUpdateItems(items: PurchaseReturnItemRow[]) {
   formData.value.items = items;
   formApi.setValues({
     items,
@@ -100,7 +106,7 @@ function handleUpdateOtherPrice(otherPrice: number) {
 }
 
 /** 更新优惠金额 */
-function handleUpdateDiscountPrice(discountPrice: number) {
+function handleUpdateDiscountPrice(discountPrice: number | undefined) {
   formApi.setValues({
     discountPrice,
   });
@@ -114,13 +120,15 @@ function handleUpdateTotalPrice(totalPrice: number) {
 }
 
 /** 选择采购订单 */
-function handleUpdateOrder(order: ErpPurchaseOrderApi.PurchaseOrder) {
+async function handleUpdateOrder(order: ErpPurchaseOrderRespVO) {
+  // 订单未设置结算账户时，保留当前选择
+  const { accountId } = await formApi.getValues();
   formData.value = {
     ...formData.value,
     orderId: order.id,
     orderNo: order.no!,
     supplierId: order.supplierId!,
-    accountId: order.accountId!,
+    accountId: order.accountId ?? accountId,
     remark: order.remark!,
     discountPercent: order.discountPercent!,
     fileUrl: order.fileUrl!,
@@ -134,37 +142,40 @@ function handleUpdateOrder(order: ErpPurchaseOrderApi.PurchaseOrder) {
   });
   formData.value.items = order.items!.filter(
     (item) => item.count && item.count > 0,
-  ) as ErpPurchaseReturnApi.PurchaseReturnItem[];
+  ) as PurchaseReturnItemRow[];
   formApi.setValues(formData.value, false);
 }
 
-/** 创建或更新采购退货 */
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ formType: FormType; id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
-    const itemFormInstance = Array.isArray(itemFormRef.value)
-      ? itemFormRef.value[0]
-      : itemFormRef.value;
+    if (!itemFormRef.value) {
+      return;
+    }
     try {
-      itemFormInstance.validate();
-    } catch (error: any) {
+      itemFormRef.value.validate();
+    } catch (error) {
+      // 只拦截明细校验抛出的提示，其它程序异常继续抛出
+      if (!(error instanceof Error) || error.name !== 'Error') {
+        throw error;
+      }
       ElMessage.error(error.message || '子表单验证失败');
       return;
     }
 
     modalApi.lock();
-    // 提交表单
-    const data =
-      (await formApi.getValues()) as ErpPurchaseReturnApi.PurchaseReturn;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as ErpPurchaseReturnSaveReqVO;
       await (formType.value === 'create'
         ? createPurchaseReturn(data)
         : updatePurchaseReturn(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -173,15 +184,14 @@ const [Modal, modalApi] = useVbenModal({
   },
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = {} as ErpPurchaseReturnApi.PurchaseReturn;
+      formData.value = {};
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as { formType: FormType; id?: number };
+    const data = modalApi.getData()!;
     formType.value = data.formType;
     formApi.setDisabled(formType.value === 'detail');
     formApi.updateSchema(useFormSchema(formType.value));
-    if (!data || !data.id) {
+    if (!data.id) {
       // 新增时，默认选中账户
       const accountList = await getAccountSimpleList();
       const defaultAccount = accountList.find((item) => item.defaultStatus);
@@ -193,8 +203,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getPurchaseReturn(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value, false);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -204,7 +215,7 @@ const [Modal, modalApi] = useVbenModal({
 
 <template>
   <Modal
-    :title="getTitle"
+    :title="title"
     class="w-3/4"
     :close-on-click-modal="false"
     :show-confirm-button="formType !== 'detail'"

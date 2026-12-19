@@ -9,13 +9,12 @@ import { Button, message, Modal } from 'ant-design-vue';
 
 import { transferGroupOwner } from '#/api/im/group';
 
-import { GroupMemberPickerPanel } from '../picker';
+import GroupMemberPickerPanel from '../picker/group-member-picker-panel.vue';
 
 defineOptions({ name: 'ImGroupOwnerTransferDialog' });
 
 const emit = defineEmits<{
-  /** 转让成功；父侧通常用来 reload 群数据 */
-  reload: [];
+  reload: []; // 转让成功；父侧通常用来 reload 群数据
 }>();
 
 const visible = ref(false);
@@ -25,30 +24,12 @@ const members = ref<GroupMemberLite[]>([]);
 const hideIds = ref<number[]>([]);
 const selectedIds = ref<number[]>([]);
 
-defineExpose({
-  /** 打开转让群主弹窗：reset → 灌参 → visible=true */
-  open(opts: {
-    groupId: number;
-    /** 隐藏 userId：当前用户（不能转给自己） */
-    hideIds?: number[];
-    members: GroupMemberLite[];
-  }) {
-    groupId.value = opts.groupId;
-    members.value = opts.members;
-    hideIds.value = opts.hideIds ? [...opts.hideIds] : [];
-    selectedIds.value = [];
-    submitting.value = false;
-    visible.value = true;
-  },
-});
-
-/** 选中的新群主对象（取数组首项） */
 const newOwner = computed<GroupMemberLite | undefined>(() => {
   if (selectedIds.value.length === 0) {
     return undefined;
   }
   return members.value.find((member) => member.userId === selectedIds.value[0]);
-});
+}); // 选中的新群主对象（取数组首项）
 
 /** 二次确认转让：转让后旧群主降为普通成员，无法撤销 */
 async function handleOk() {
@@ -81,6 +62,22 @@ async function handleOk() {
     submitting.value = false;
   }
 }
+
+defineExpose({
+  /** 打开转让群主弹窗：reset → 灌参 → visible=true */
+  open(opts: {
+    groupId: number;
+    hideIds?: number[]; // 隐藏 userId：当前用户（不能转给自己）
+    members: GroupMemberLite[];
+  }) {
+    groupId.value = opts.groupId;
+    members.value = opts.members;
+    hideIds.value = opts.hideIds ? [...opts.hideIds] : [];
+    selectedIds.value = [];
+    submitting.value = false;
+    visible.value = true;
+  },
+});
 </script>
 
 <template>

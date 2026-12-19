@@ -1,12 +1,4 @@
-import dayjs from 'dayjs';
-
-/** 时间范围类型枚举 */
-export enum TimeRangeTypeEnum {
-  DAY30 = 1,
-  WEEK = 7,
-  MONTH = 30,
-  YEAR = 365,
-}
+import { formatDateWithPattern } from '@vben/utils';
 
 /** 会员统计图表配置 */
 export function getMemberStatisticsChartOptions(list: any[]): any {
@@ -52,7 +44,7 @@ export function getMemberStatisticsChartOptions(list: any[]): any {
         show: false,
       },
       axisLabel: {
-        formatter: (date: string) => dayjs(date).format('MM-DD'),
+        formatter: (date: string) => formatDateWithPattern(date, 'MM-DD'),
       },
     },
     yAxis: {

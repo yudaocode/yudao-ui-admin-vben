@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmStockTakingPlanApi } from '#/api/mes/wm/stocktaking/plan';
-import type { MesWmStockTakingPlanParamApi } from '#/api/mes/wm/stocktaking/plan/param';
+import type { MesWmStockTakingPlanRespVO } from '#/api/mes/wm/stocktaking/plan';
+import type { MesWmStockTakingPlanParamRespVO } from '#/api/mes/wm/stocktaking/plan/param';
 
 import { h, markRaw } from 'vue';
 
@@ -11,12 +11,12 @@ import {
   MesAutoCodeRuleCode,
   MesWmStockTakingTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'ant-design-vue';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 
 import { StockTakingPlanConditionValueInput } from './components';
 
@@ -78,7 +78,7 @@ export function useFormSchema(
       label: '盘点类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE),
         placeholder: '请选择盘点类型',
       },
       rules: 'selectRequired',
@@ -96,6 +96,7 @@ export function useFormSchema(
         triggerFields: ['type'],
         show: (values) => values.type === MesWmStockTakingTypeEnum.DYNAMIC,
       },
+      rules: 'required',
     },
     {
       fieldName: 'endTime',
@@ -110,6 +111,7 @@ export function useFormSchema(
         triggerFields: ['type'],
         show: (values) => values.type === MesWmStockTakingTypeEnum.DYNAMIC,
       },
+      rules: 'required',
     },
     {
       fieldName: 'blindFlag',
@@ -171,7 +173,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE),
         placeholder: '请选择盘点类型',
       },
     },
@@ -182,9 +184,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onStatusChange?: (
     newStatus: number,
-    row: MesWmStockTakingPlanApi.StockTakingPlan,
+    row: MesWmStockTakingPlanRespVO,
   ) => Promise<boolean | undefined>,
-): VxeTableGridOptions<MesWmStockTakingPlanApi.StockTakingPlan>['columns'] {
+): VxeTableGridOptions<MesWmStockTakingPlanRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -261,7 +263,7 @@ export function useGridColumns(
 /** 盘点方案条件列表的字段 */
 export function useParamGridColumns(
   editable = true,
-): VxeTableGridOptions<MesWmStockTakingPlanParamApi.StockTakingPlanParam>['columns'] {
+): VxeTableGridOptions<MesWmStockTakingPlanParamRespVO>['columns'] {
   return [
     {
       field: 'type',
@@ -303,9 +305,8 @@ export function useParamFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       label: '条件类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(
+        options: getIntDictOptions(
           DICT_TYPE.MES_WM_STOCK_TAKING_PLAN_PARAM_TYPE,
-          'number',
         ),
         placeholder: '请选择条件类型',
         // 条件类型变化：清空已选条件值，避免残留旧类型的条件值
@@ -402,7 +403,7 @@ export function useSelectGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE),
         placeholder: '请选择盘点类型',
       },
     },
@@ -412,7 +413,7 @@ export function useSelectGridFormSchema(): VbenFormSchema[] {
 /** 选择弹窗的字段 */
 export function useSelectGridColumns(
   multiple = true,
-): VxeTableGridOptions<MesWmStockTakingPlanApi.StockTakingPlan>['columns'] {
+): VxeTableGridOptions<MesWmStockTakingPlanRespVO>['columns'] {
   return [
     {
       type: multiple ? 'checkbox' : 'radio',

@@ -1,15 +1,15 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcDefectApi } from '#/api/mes/qc/defect';
+import type { MesQcDefectRespVO } from '#/api/mes/qc/defect';
 
 import { h } from 'vue';
 
 import { DICT_TYPE, MesAutoCodeRuleCode } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'antdv-next';
 
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 
 /** 新增/修改的表单 */
 export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
@@ -62,7 +62,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_INDICATOR_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_INDICATOR_TYPE),
         placeholder: '请选择检测项类型',
       },
       rules: 'required',
@@ -73,7 +73,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_DEFECT_LEVEL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DEFECT_LEVEL),
         placeholder: '请选择缺陷等级',
       },
       rules: 'required',
@@ -117,7 +117,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_INDICATOR_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_INDICATOR_TYPE),
         placeholder: '请选择检测项类型',
       },
     },
@@ -127,7 +127,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_DEFECT_LEVEL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DEFECT_LEVEL),
         placeholder: '请选择缺陷等级',
       },
     },
@@ -135,7 +135,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesQcDefectApi.Defect>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesQcDefectRespVO>['columns'] {
   return [
     {
       field: 'code',

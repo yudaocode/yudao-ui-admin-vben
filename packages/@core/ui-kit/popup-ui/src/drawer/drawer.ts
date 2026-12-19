@@ -165,19 +165,13 @@ export interface DrawerApiOptions<
    * @returns
    */
   onBeforeClose?: () => MaybePromise<boolean | undefined>;
-  /**
-   * 点击取消按钮的回调
-   */
-  onCancel?: () => void;
+  onCancel?: () => void; // 点击取消按钮的回调
   /**
    * 弹窗关闭动画结束的回调
    * @returns
    */
   onClosed?: () => void;
-  /**
-   * 点击确定按钮的回调
-   */
-  onConfirm?: () => void;
+  onConfirm?: () => void; // 点击确定按钮的回调
   /**
    * 弹窗状态变化回调
    * @param isOpen

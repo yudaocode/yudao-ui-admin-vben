@@ -1,11 +1,11 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallBrokerageUserApi } from '#/api/mall/trade/brokerage/user';
+import type { BrokerageUserRespVO } from '#/api/mall/trade/brokerage/user';
 
 import { useAccess } from '@vben/access';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { fenToYuan } from '@vben/utils';
+import { getIntDictOptions } from '@vben/hooks';
+import { formatFenToYuan } from '@vben/utils';
 
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -51,7 +51,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onBrokerageEnabledChange?: (
     newEnabled: boolean,
-    row: MallBrokerageUserApi.BrokerageUser,
+    row: BrokerageUserRespVO,
   ) => PromiseLike<boolean | undefined>,
 ): VxeTableGridOptions['columns'] {
   const { hasAccessByCodes } = useAccess();
@@ -88,13 +88,13 @@ export function useGridColumns(
       field: 'brokerageOrderPrice',
       title: '推广订单金额',
       minWidth: 110,
-      formatter: ({ row }) => `￥${fenToYuan(row.brokerageOrderPrice)}`,
+      formatter: ({ row }) => `￥${formatFenToYuan(row.brokerageOrderPrice)}`,
     },
     {
       field: 'withdrawPrice',
       title: '已提现金额',
       minWidth: 100,
-      formatter: ({ row }) => `￥${fenToYuan(row.withdrawPrice)}`,
+      formatter: ({ row }) => `￥${formatFenToYuan(row.withdrawPrice)}`,
     },
     {
       field: 'withdrawCount',
@@ -105,13 +105,13 @@ export function useGridColumns(
       field: 'price',
       title: '未提现金额',
       minWidth: 100,
-      formatter: ({ row }) => `￥${fenToYuan(row.price)}`,
+      formatter: ({ row }) => `￥${formatFenToYuan(row.price)}`,
     },
     {
       field: 'frozenPrice',
       title: '冻结中佣金',
       minWidth: 100,
-      formatter: ({ row }) => `￥${fenToYuan(row.frozenPrice)}`,
+      formatter: ({ row }) => `￥${formatFenToYuan(row.frozenPrice)}`,
     },
     {
       field: 'brokerageEnabled',
@@ -302,7 +302,7 @@ export function useOrderListFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择状态',
         clearable: true,
-        options: getDictOptions(DICT_TYPE.BROKERAGE_RECORD_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.BROKERAGE_RECORD_STATUS),
       },
     },
     {
@@ -351,7 +351,7 @@ export function useOrderListColumns(): VxeTableGridOptions['columns'] {
       field: 'price',
       title: '佣金',
       minWidth: 100,
-      formatter: ({ row }) => `￥${fenToYuan(row.price)}`,
+      formatter: ({ row }) => `￥${formatFenToYuan(row.price)}`,
     },
     {
       field: 'status',

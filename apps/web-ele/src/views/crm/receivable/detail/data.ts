@@ -3,11 +3,11 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
+import { formatDateTime, formatYuan } from '@vben/utils';
 
 import { DictTag } from '#/components/dict-tag';
 
-/** 详情页的字段 */
+/** 详情头部的字段 */
 export function useDetailSchema(): DescriptionItemSchema[] {
   return [
     {
@@ -17,8 +17,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'totalPrice',
       label: '合同金额（元）',
-      render: (val, data) =>
-        erpPriceInputFormatter(val ?? data?.contract?.totalPrice ?? 0),
+      render: (val, data) => formatYuan(val ?? data?.contract?.totalPrice ?? 0),
     },
     {
       field: 'returnTime',
@@ -28,7 +27,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'price',
       label: '回款金额（元）',
-      render: (val) => erpPriceInputFormatter(val),
+      render: (val) => formatYuan(val),
     },
     {
       field: 'ownerUserName',
@@ -37,7 +36,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
   ];
 }
 
-/** 详情页的基础字段 */
+/** 详情基本信息的字段 */
 export function useDetailBaseSchema(): DescriptionItemSchema[] {
   return [
     {
@@ -62,7 +61,7 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
     {
       field: 'price',
       label: '回款金额',
-      render: (val) => erpPriceInputFormatter(val),
+      render: (val) => formatYuan(val),
     },
     {
       field: 'returnType',

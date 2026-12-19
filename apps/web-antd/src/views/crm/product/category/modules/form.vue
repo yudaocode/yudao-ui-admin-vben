@@ -1,5 +1,9 @@
+<!-- 产品分类新增和编辑表单 -->
 <script lang="ts" setup>
-import type { CrmProductCategoryApi } from '#/api/crm/product/category';
+import type {
+  CrmProductCategoryCreateReqVO,
+  CrmProductCategoryRespVO,
+} from '#/api/crm/product/category';
 
 import { computed, ref } from 'vue';
 
@@ -17,13 +21,10 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<CrmProductCategoryApi.ProductCategory>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['产品分类'])
-    : $t('ui.actionTitle.create', ['产品分类']);
-});
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}产品分类`);
+const formData = ref<CrmProductCategoryRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -40,19 +41,18 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data =
-      (await formApi.getValues()) as CrmProductCategoryApi.ProductCategory;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as CrmProductCategoryCreateReqVO;
       await (formData.value?.id
         ? updateProductCategory(data)
         : createProductCategory(data));
-      // 关闭并提示
       await modalApi.close();
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
@@ -65,10 +65,9 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    let data = modalApi.getData() as CrmProductCategoryApi.ProductCategory;
+    let data = modalApi.getData() as CrmProductCategoryRespVO;
     if (!data || !data.id) {
-      // 设置上级
+      // 新增时带入上级分类
       await formApi.setValues(data);
       return;
     }
@@ -77,7 +76,6 @@ const [Modal, modalApi] = useVbenModal({
       if (data.id) {
         data = await getProductCategory(data.id);
       }
-      // 设置到 values
       formData.value = data;
       await formApi.setValues(data);
     } finally {
@@ -88,7 +86,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal class="w-2/5" :title="getTitle">
+  <Modal class="w-2/5" :title="title">
     <Form class="mx-4" />
   </Modal>
 </template>

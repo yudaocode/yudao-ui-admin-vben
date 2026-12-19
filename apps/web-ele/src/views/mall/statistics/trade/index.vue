@@ -1,45 +1,43 @@
+<!-- 交易统计页 -->
 <script lang="ts" setup>
 import type { DataComparisonRespVO } from '#/api/mall/statistics/common';
-import type { MallTradeStatisticsApi } from '#/api/mall/statistics/trade';
+import type { TradeSummaryRespVO } from '#/api/mall/statistics/trade';
 
 import { onMounted, ref } from 'vue';
 
 import { DocAlert, Page, StatisticCard } from '@vben/common-ui';
-import { fenToYuan } from '@vben/utils';
+import { fenToYuan, formatRatioAsPercent } from '@vben/utils';
 
 import { ElCol, ElRow } from 'element-plus';
 
-import { getTradeStatisticsSummary } from '#/api/mall/statistics/trade';
+import { getTradeSummaryComparison } from '#/api/mall/statistics/trade';
 
 import TradeTrendCard from './modules/trend-card.vue';
 
-/** 交易统计 */
 defineOptions({ name: 'TradeStatistics' });
 
-const loading = ref(true); // 加载中
-const summary =
-  ref<DataComparisonRespVO<MallTradeStatisticsApi.TradeSummaryRespVO>>(); // 交易统计数据
+const loading = ref(true);
+const summary = ref<DataComparisonRespVO<TradeSummaryRespVO>>(); // 交易统计数据
 
 /** 计算环比百分比 */
 function calculateRelativeRate(value?: number, reference?: number): string {
   const refValue = Number(reference || 0);
-  const curValue = Number(value || 0);
-  if (!refValue || refValue === 0) {
-    return '0.00';
-  }
-  return (((curValue - refValue) / refValue) * 100).toFixed(2);
+  return formatRatioAsPercent(Number(value || 0) - refValue, refValue);
 }
 
 /** 查询交易统计 */
 async function loadTradeStatisticsSummary() {
-  summary.value = await getTradeStatisticsSummary();
+  summary.value = await getTradeSummaryComparison();
 }
 
 /** 初始化 */
 onMounted(async () => {
   loading.value = true;
-  await loadTradeStatisticsSummary();
-  loading.value = false;
+  try {
+    await loadTradeStatisticsSummary();
+  } finally {
+    loading.value = false;
+  }
 });
 </script>
 
@@ -87,7 +85,7 @@ onMounted(async () => {
             title="昨日支付金额"
             prefix="￥"
             :decimals="2"
-            :value="Number(fenToYuan(summary?.value?.yesterdayPayPrice || 0))"
+            :value="fenToYuan(summary?.value?.yesterdayPayPrice || 0)"
             :percent="
               calculateRelativeRate(
                 summary?.value?.yesterdayPayPrice,
@@ -102,7 +100,7 @@ onMounted(async () => {
             title="本月支付金额"
             prefix="￥"
             :decimals="2"
-            :value="Number(fenToYuan(summary?.value?.monthPayPrice || 0))"
+            :value="fenToYuan(summary?.value?.monthPayPrice || 0)"
             :percent="
               calculateRelativeRate(
                 summary?.value?.monthPayPrice,

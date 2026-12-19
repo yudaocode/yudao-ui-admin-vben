@@ -2,13 +2,14 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { MallPointActivityApi } from '#/api/mall/promotion/point';
+import type { PointActivityRespVO } from '#/api/mall/promotion/point';
 
 import { computed } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
+import { formatFenToYuan } from '@vben/utils';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getPointActivityPage } from '#/api/mall/promotion/point';
@@ -22,17 +23,12 @@ const props = withDefaults(defineProps<PointTableSelectProps>(), {
 });
 
 const emit = defineEmits<{
-  change: [
-    activity:
-      | MallPointActivityApi.PointActivity
-      | MallPointActivityApi.PointActivity[],
-  ];
+  change: [activity: PointActivityRespVO | PointActivityRespVO[]];
 }>();
 
 /** 单选：处理选中变化 */
 function handleRadioChange() {
-  const selectedRow =
-    gridApi.grid.getRadioRecord() as MallPointActivityApi.PointActivity;
+  const selectedRow = gridApi.grid.getRadioRecord() as PointActivityRespVO;
   if (selectedRow) {
     emit('change', selectedRow);
     modalApi.close();
@@ -40,24 +36,23 @@ function handleRadioChange() {
 }
 
 /** 计算已兑换数量 */
-const getRedeemedQuantity = (row: MallPointActivityApi.PointActivity) =>
-  (row.totalStock || 0) - (row.stock || 0);
+function getRedeemedQuantity(row: PointActivityRespVO) {
+  return (row.totalStock || 0) - (row.stock || 0);
+}
 
-/** 搜索表单 Schema */
 const formSchema = computed<VbenFormSchema[]>(() => [
   {
     fieldName: 'status',
     label: '活动状态',
     component: 'Select',
     componentProps: {
-      options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+      options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       placeholder: '请选择活动状态',
       allowClear: true,
     },
   },
-]);
+]); // 搜索表单 Schema
 
-/** 表格列配置 */
 const gridColumns = computed<VxeGridProps['columns']>(() => {
   const columns: VxeGridProps['columns'] = [];
   if (props.multiple) {
@@ -91,9 +86,7 @@ const gridColumns = computed<VxeGridProps['columns']>(() => {
       title: '原价',
       minWidth: 100,
       align: 'center',
-      formatter: ({ cellValue }) => {
-        return `¥${(cellValue / 100).toFixed(2)}`;
-      },
+      formatter: ({ cellValue }) => `¥${formatFenToYuan(cellValue)}`,
     },
     {
       field: 'status',
@@ -180,7 +173,7 @@ const [Modal, modalApi] = useVbenModal({
     const selectedRows = [
       ...gridApi.grid.getCheckboxReserveRecords(),
       ...gridApi.grid.getCheckboxRecords(),
-    ] as MallPointActivityApi.PointActivity[];
+    ] as PointActivityRespVO[];
     emit('change', selectedRows);
     modalApi.close();
   },
@@ -196,12 +189,12 @@ const [Modal, modalApi] = useVbenModal({
     await gridApi.query();
     // 2. 设置已选中行
     const data = modalApi.getData() as
-      | MallPointActivityApi.PointActivity
-      | MallPointActivityApi.PointActivity[];
+      | PointActivityRespVO
+      | PointActivityRespVO[];
     if (props.multiple && Array.isArray(data) && data.length > 0) {
       setTimeout(() => {
         const tableData = gridApi.grid.getTableData()
-          .fullData as MallPointActivityApi.PointActivity[];
+          .fullData as PointActivityRespVO[];
         data.forEach((activity) => {
           const row = tableData.find((item) => item.id === activity.id);
           if (row) {
@@ -212,7 +205,7 @@ const [Modal, modalApi] = useVbenModal({
     } else if (!props.multiple && data && !Array.isArray(data)) {
       setTimeout(() => {
         const tableData = gridApi.grid.getTableData()
-          .fullData as MallPointActivityApi.PointActivity[];
+          .fullData as PointActivityRespVO[];
         const row = tableData.find((item) => item.id === data.id);
         if (row) {
           gridApi.grid.setRadioRow(row);
@@ -222,13 +215,8 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 对外暴露的方法 */
 defineExpose({
-  open: (
-    data?:
-      | MallPointActivityApi.PointActivity
-      | MallPointActivityApi.PointActivity[],
-  ) => {
+  open: (data?: PointActivityRespVO | PointActivityRespVO[]) => {
     modalApi.setData(data).open();
   },
 });

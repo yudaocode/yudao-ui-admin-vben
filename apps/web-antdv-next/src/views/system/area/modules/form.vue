@@ -1,3 +1,4 @@
+<!-- 地区 IP 查询表单 -->
 <script lang="ts" setup>
 import { useVbenModal } from '@vben/common-ui';
 
@@ -24,16 +25,17 @@ const [Form, { setFieldValue, validate, getValues }] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = await getValues();
     try {
+      // 提交请求
+      const data = await getValues();
       const result = await getAreaByIp(data.ip);
-      // 设置结果
+      // 回填查询结果
       await setFieldValue('result', result);
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {

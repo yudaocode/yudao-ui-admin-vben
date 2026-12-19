@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmSalaryEmployeeInfoApi } from '#/api/hrm/salary/employee-info';
+import type { HrmSalaryEmployeeInfoRespVO } from '#/api/hrm/salary/employee-info';
 
 import { onMounted, ref } from 'vue';
 
@@ -9,11 +9,12 @@ import { Card, Descriptions, DescriptionsItem, Empty } from 'antdv-next';
 
 import { getSalaryEmployeeInfo } from '#/api/hrm/salary/employee-info';
 import { DictTag } from '#/components/dict-tag';
-import { formatHrmDate, formatHrmMoney } from '#/views/hrm/utils/format';
+import { formatHrmDate, formatHrmMoney } from '#/views/hrm/utils';
 const props = defineProps<{ employeeId: number }>();
 const loading = ref(false);
-const salaryInfo = ref<HrmSalaryEmployeeInfoApi.SalaryEmployeeInfo>();
+const salaryInfo = ref<HrmSalaryEmployeeInfoRespVO>();
 
+/** 初始化 */
 onMounted(async () => {
   loading.value = true;
   try {
@@ -60,7 +61,7 @@ onMounted(async () => {
         />
       </DescriptionsItem>
       <DescriptionsItem label="备注">
-        {{ salaryInfo.remark || '-' }}
+        {{ salaryInfo.remark }}
       </DescriptionsItem>
     </Descriptions>
     <Empty v-else description="暂无薪资档案" />

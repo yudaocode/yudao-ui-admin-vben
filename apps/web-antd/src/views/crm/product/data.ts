@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
 import { handleTree } from '@vben/utils';
 
@@ -79,7 +79,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '产品单位',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.CRM_PRODUCT_UNIT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_PRODUCT_UNIT),
         placeholder: '请选择产品单位',
         allowClear: true,
       },
@@ -111,7 +111,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '上架状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.CRM_PRODUCT_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_PRODUCT_STATUS),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -139,7 +139,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         allowClear: true,
         placeholder: '请选择上架状态',
-        options: getDictOptions(DICT_TYPE.CRM_PRODUCT_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_PRODUCT_STATUS),
       },
     },
   ];
@@ -181,7 +181,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'price',
       title: '价格（元）',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {

@@ -8,7 +8,7 @@ import { ref } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
-import { dataURLtoBlob, isFunction, isNumber } from '@vben/utils';
+import { dataUrlToBlob, isFunction, isNumber } from '@vben/utils';
 
 import { Avatar, Button, Space, Tooltip, Upload } from 'tdesign-vue-next';
 
@@ -31,8 +31,6 @@ let filename = '';
 const src = ref(props.src || '');
 const previewSource = ref('');
 const cropper = ref<CropperType>();
-let scaleX = 1;
-let scaleY = 1;
 
 const [Modal, modalApi] = useVbenModal({
   onConfirm: handleOk,
@@ -60,7 +58,7 @@ function modalLoading(loading: boolean) {
   modalApi.setState({ confirmLoading: loading, loading });
 }
 
-// Block upload
+/** 选择图片：只在本地读取，不上传 */
 function handleBeforeUpload(file: UploadFile) {
   if (
     file &&
@@ -93,13 +91,37 @@ function handleReady(cropperInstance: CropperType) {
 }
 
 function handlerToolbar(event: string, arg?: number) {
-  if (event === 'scaleX') {
-    scaleX = arg = scaleX === -1 ? 1 : -1;
+  if (!cropper.value) {
+    return;
   }
-  if (event === 'scaleY') {
-    scaleY = arg = scaleY === -1 ? 1 : -1;
+  const cropperImage = cropper.value.getCropperImage();
+  const cropperSelection = cropper.value.getCropperSelection();
+  switch (event) {
+    case 'reset': {
+      cropperImage?.$resetTransform();
+      // 重置变换后图片贴在左上角，重新居中
+      cropperImage?.$center('contain');
+      cropperSelection?.$reset();
+      break;
+    }
+    case 'rotate': {
+      cropperImage?.$rotate(`${arg}deg`);
+      break;
+    }
+    case 'scaleX': {
+      // 2.x 的 $scale 与当前矩阵相乘，每次传 -1 就是翻转一次
+      cropperImage?.$scale(-1, 1);
+      break;
+    }
+    case 'scaleY': {
+      cropperImage?.$scale(1, -1);
+      break;
+    }
+    case 'zoom': {
+      cropperImage?.$zoom(arg!);
+      break;
+    }
   }
-  (cropper?.value as any)?.[event]?.(arg);
 }
 
 async function handleOk() {
@@ -109,7 +131,7 @@ async function handleOk() {
       message.warning('未选择图片');
       return;
     }
-    const blob = dataURLtoBlob(previewSource.value);
+    const blob = dataUrlToBlob(previewSource.value);
     // 裁剪结果固定为 PNG（见 cropper.vue 中 canvas.toBlob 的 image/png），文件名后缀必须与内容一致，
     // 否则后端会报不支持的文件类型；直接裁剪已有图片（未重新选择文件）时 filename 为空，使用默认名
     const dotIndex = filename.lastIndexOf('.');

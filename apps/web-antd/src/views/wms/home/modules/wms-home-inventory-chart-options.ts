@@ -1,13 +1,18 @@
 import type { EChartsOption } from '@vben/plugins/echarts';
 
-import type { WmsHomeStatisticsApi } from '#/api/wms/home';
+import type { WmsHomeInventorySummaryRespVO } from '#/api/wms/home';
 
-import { formatQuantity } from '#/views/wms/utils/format';
+import { formatQuantity } from '#/views/wms/utils';
 
 export interface InventoryChartItem {
   name: string;
   value: number;
 }
+
+/** 库存排行项，商品排行和仓库排行的结构相同 */
+type InventoryRankItem = NonNullable<
+  WmsHomeInventorySummaryRespVO['goodsShareList']
+>[number];
 
 /** 格式化库存数量展示文本 */
 export function formatQuantityText(value?: number) {
@@ -16,7 +21,7 @@ export function formatQuantityText(value?: number) {
 
 /** 转换库存排行接口数据为 ECharts 可消费的 name/value 数据 */
 export function buildInventoryChartItemList(
-  list: undefined | WmsHomeStatisticsApi.InventoryRankItem[],
+  list: InventoryRankItem[] | undefined,
   emptyName: string,
 ) {
   return (list || [])
@@ -98,7 +103,7 @@ export function getWarehouseDistributionChartOptions(
           name?: string;
           value?: number;
         };
-        return `${item.name || '-'}<br/>库存：${formatQuantityText(item.value)}`;
+        return `${item.name ?? ''}<br/>库存：${formatQuantityText(item.value)}`;
       },
       trigger: 'axis',
     },

@@ -1,14 +1,18 @@
+<!-- 数量金额明细账页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
-import type { FmsLedgerApi } from '#/api/fms/ledger';
+import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
+import type {
+  FmsLedgerListReqVO,
+  FmsLedgerQuantityDetailRespVO,
+} from '#/api/fms/ledger';
 
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
 import {
-  downloadFileFromBlobPart,
+  download,
   formatDate,
   handleTree,
   traverseTreeValues,
@@ -17,14 +21,14 @@ import {
 import { ElButton, ElCard } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getSubjectSimpleList } from '#/api/fms/config/subject';
+import { getSimpleSubjectList } from '#/api/fms/config/subject';
 import {
   exportLedgerQuantityDetail,
   getLedgerQuantityDetailList,
 } from '#/api/fms/ledger';
-import FmsLedgerSearchBar from '#/views/fms/ledger/components/ledger-search-bar.vue';
+import { FmsLedgerSearchBar } from '#/views/fms/ledger/components';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { buildPeriodFilename } from '#/views/fms/utils/format';
+import { buildPeriodFilename } from '#/views/fms/utils';
 
 import {
   filterQuantitySubjects,
@@ -35,16 +39,16 @@ import {
 defineOptions({ name: 'FmsQuantityDetailLedger' });
 
 const router = useRouter();
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const quantitySubjects = ref<FmsSubjectApi.Subject[]>([]); // 数量核算科目树
-const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
-const queryParams = reactive<FmsLedgerApi.ListReq>({
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const quantitySubjects = ref<FmsSubjectRespVO[]>([]);
+const currentMonth = formatDate(new Date(), 'YYYY-MM');
+const queryParams = reactive<FmsLedgerListReqVO>({
   accountSetId: 0,
   startMonth: currentMonth,
   endMonth: currentMonth,
 });
-const exportLoading = ref(false); // 导出的加载中
+const exportLoading = ref(false);
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -64,7 +68,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowClassName: getLedgerRowClassName,
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<FmsLedgerApi.Detail>,
+  } as VxeTableGridOptions<FmsLedgerQuantityDetailRespVO>,
 });
 
 watch(accountSetId, () => init());
@@ -78,7 +82,7 @@ async function init() {
   }
   queryParams.accountSetId = accountSetId.value;
   const [subjectList, accountingMonth] = await Promise.all([
-    getSubjectSimpleList(accountSetId.value),
+    getSimpleSubjectList({ accountSetId: accountSetId.value }),
     fmsStore.loadCurrentMonth(),
   ]);
   quantitySubjects.value = filterQuantitySubjects(handleTree(subjectList));
@@ -94,13 +98,13 @@ async function init() {
 }
 
 /** 处理查询条件变化 */
-function handleQuery(value: Omit<FmsLedgerApi.ListReq, 'accountSetId'>) {
+function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
   Object.assign(queryParams, value, { accountSetId: accountSetId.value || 0 });
   gridApi.reload();
 }
 
 /** 打开凭证详情 */
-function openVoucher(row: FmsLedgerApi.Detail) {
+function openVoucher(row: FmsLedgerQuantityDetailRespVO) {
   router.push({ path: '/fms/voucher/create', query: { id: row.voucherId } });
 }
 
@@ -109,23 +113,21 @@ async function handleExport() {
   exportLoading.value = true;
   try {
     const data = await exportLedgerQuantityDetail(queryParams);
-    downloadFileFromBlobPart({
-      fileName: buildPeriodFilename(
+    download.excel(
+      data,
+      buildPeriodFilename(
         '数量金额明细账',
         queryParams.startMonth,
         queryParams.endMonth,
       ),
-      source: data,
-    });
+    );
   } finally {
     exportLoading.value = false;
   }
 }
 
 /** 初始化 */
-onMounted(() => {
-  init();
-});
+onMounted(init);
 </script>
 
 <template>

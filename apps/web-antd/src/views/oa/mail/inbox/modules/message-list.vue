@@ -1,5 +1,6 @@
+<!-- 邮件列表 -->
 <script lang="ts" setup>
-import type { OaMailMessageApi } from '#/api/oa/mail/message';
+import type { OaMailMessageRespVO } from '#/api/oa/mail/message';
 
 import { formatDate } from '@vben/utils';
 
@@ -13,13 +14,12 @@ import {
   Spin,
 } from 'ant-design-vue';
 
-/** 邮件列表 */
 defineOptions({ name: 'OaMailMessageList' });
 
 defineProps<{
   disabled: boolean;
   emptyText: string;
-  list: OaMailMessageApi.MailMessage[];
+  list: OaMailMessageRespVO[];
   listError: string;
   loading: boolean;
   selectedId?: number;
@@ -29,7 +29,7 @@ defineProps<{
 const emit = defineEmits<{
   pageChange: [];
   query: [];
-  select: [mail: OaMailMessageApi.MailMessage];
+  select: [mail: OaMailMessageRespVO];
 }>();
 const keyword = defineModel<string>('keyword', { required: true }); // 搜索关键字
 const filter = defineModel<string>('filter', { required: true }); // 邮件筛选

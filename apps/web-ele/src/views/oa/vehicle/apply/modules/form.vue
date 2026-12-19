@@ -1,6 +1,10 @@
+<!-- 用车申请新增和编辑表单 -->
 <script lang="ts" setup>
-import type { OaVehicleApi } from '#/api/oa/vehicle';
-import type { OaVehicleApplyApi } from '#/api/oa/vehicle/apply';
+import type { OaVehicleRespVO } from '#/api/oa/vehicle';
+import type {
+  OaVehicleApplyRespVO,
+  OaVehicleApplySaveReqVO,
+} from '#/api/oa/vehicle/apply';
 
 import { computed, ref } from 'vue';
 
@@ -16,18 +20,15 @@ import {
 } from '#/api/oa/vehicle/apply';
 import { $t } from '#/locales';
 
-import OaVehicleSelect from '../../components/select.vue';
+import { OaVehicleSelect } from '../../components';
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<OaVehicleApplyApi.VehicleApply>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['用车申请'])
-    : $t('ui.actionTitle.create', ['用车申请']);
-});
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}用车申请`);
+const formData = ref<OaVehicleApplyRespVO>();
 
-/** 编辑时回显的车辆 */
 const selectedVehicle = computed(() => {
   if (formData.value?.vehicleId === undefined) {
     return undefined;
@@ -36,7 +37,7 @@ const selectedVehicle = computed(() => {
     id: formData.value.vehicleId,
     no: formData.value.vehicleNo,
   };
-});
+}); // 编辑时回显的车辆
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -58,8 +59,8 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 校验预计回车时间晚于出车时间
-    const data = (await formApi.getValues()) as OaVehicleApplyApi.VehicleApply;
-    if (data.startTime! >= data.endTime!) {
+    const data = (await formApi.getValues()) as OaVehicleApplySaveReqVO;
+    if (Number(data.startTime) >= Number(data.endTime)) {
       ElMessage.warning('预计回车时间必须晚于预计出车时间');
       return;
     }
@@ -82,7 +83,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { id?: number };
     if (!data?.id) {
       return;
@@ -92,6 +92,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = await getVehicleApply(data.id);
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -99,7 +101,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 回填选中的车牌号 */
-function handleVehicleSelected(vehicle?: OaVehicleApi.Vehicle) {
+function handleVehicleSelected(vehicle?: OaVehicleRespVO) {
   if (formData.value) {
     formData.value.vehicleNo = vehicle?.no;
   }
@@ -107,7 +109,7 @@ function handleVehicleSelected(vehicle?: OaVehicleApi.Vehicle) {
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/3">
+  <Modal :title="title" class="w-2/3">
     <Form class="mx-4">
       <template #vehicleId="slotProps">
         <OaVehicleSelect

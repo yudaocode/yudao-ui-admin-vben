@@ -1,20 +1,21 @@
+<!-- 流程任务管理列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BpmTaskApi } from '#/api/bpm/task';
+import type { BpmTaskRespVO } from '#/api/bpm/task';
 
 import { DocAlert, Page } from '@vben/common-ui';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getTaskManagerPage } from '#/api/bpm/task';
 import { router } from '#/router';
-import TaskEvidence from '#/views/bpm/processInstance/detail/modules/task-evidence.vue';
+import { TaskEvidence } from '#/views/bpm/task/components';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'BpmManagerTask' });
 
-/** 查看历史 */
-function handleHistory(row: BpmTaskApi.Task) {
+/** 查看任务的流程详情 */
+function handleHistory(row: BpmTaskRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: {
@@ -33,13 +34,12 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getTaskManagerPage({
+        query: async ({ page }, formValues) =>
+          getTaskManagerPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -50,7 +50,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<BpmTaskApi.Task>,
+  } as VxeTableGridOptions<BpmTaskRespVO>,
 });
 </script>
 

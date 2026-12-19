@@ -1,7 +1,11 @@
+<!-- 生产报工新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesProFeedbackApi } from '#/api/mes/pro/feedback';
+import type {
+  MesProFeedbackRespVO,
+  MesProFeedbackSaveReqVO,
+} from '#/api/mes/pro/feedback';
 
 import { computed, ref } from 'vue';
 
@@ -12,7 +16,7 @@ import { useUserStore } from '@vben/stores';
 import { Button, message, Popconfirm, Tabs } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import {
   approveFeedback,
   createFeedback,
@@ -28,9 +32,13 @@ import { useFormSchema } from '../data';
 import ItemConsumeList from './item-consume-list.vue';
 import ProductProduceList from './product-produce-list.vue';
 
-const emit = defineEmits(['success']);
+/** 表单值：后端 SaveReqVO + 工序是否需检验（隐藏字段，用于数量对齐） */
+type FeedbackFormValues = MesProFeedbackSaveReqVO &
+  Pick<MesProFeedbackRespVO, 'checkFlag'>;
+
+const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
-const formData = ref<MesProFeedbackApi.Feedback>();
+const formData = ref<MesProFeedbackRespVO>();
 const userStore = useUserStore();
 const subTabsName = ref('itemConsume');
 const originalSnapshot = ref(''); // 表单原始数据快照，用于 submit 时跳过未变更的保存请求
@@ -54,9 +62,9 @@ const feedbackTabItems = [
   { key: 'itemConsume', label: 'BOM 物资消耗' },
   { key: 'productProduce', label: '产品产出' },
 ];
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
-    return $t('ui.actionTitle.view', ['生产报工']);
+    return '查看生产报工';
   }
   if (formType.value === 'approve') {
     return '审批生产报工';
@@ -64,9 +72,7 @@ const getTitle = computed(() => {
   if (formType.value === 'submit') {
     return '提交生产报工';
   }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['生产报工'])
-    : $t('ui.actionTitle.create', ['生产报工']);
+  return `${formType.value === 'update' ? '编辑' : '新增'}生产报工`;
 });
 
 const [Form, formApi] = useVbenForm({
@@ -84,7 +90,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 提交前对齐数量：根据 checkFlag 决定 uncheck/合格/不良归零策略 */
-function alignQuantity(data: MesProFeedbackApi.Feedback) {
+function alignQuantity(data: FeedbackFormValues) {
   if (data.checkFlag) {
     data.uncheckQuantity = data.feedbackQuantity;
     data.qualifiedQuantity = 0;
@@ -100,8 +106,8 @@ function alignQuantity(data: MesProFeedbackApi.Feedback) {
 }
 
 /** 读取并按提交规则对齐后的表单数据，用于快照和保存 */
-async function getAlignedData(): Promise<MesProFeedbackApi.Feedback> {
-  const data = (await formApi.getValues()) as MesProFeedbackApi.Feedback;
+async function getAlignedData(): Promise<FeedbackFormValues> {
+  const data = (await formApi.getValues()) as FeedbackFormValues;
   alignQuantity(data);
   return data;
 }
@@ -121,18 +127,22 @@ async function handleSave() {
       formData.value = {
         ...data,
         status: MesProFeedbackStatusEnum.PREPARE,
-      };
+      } as MesProFeedbackRespVO;
       formType.value = 'update';
       formApi.setState({ schema: useFormSchema(formType.value, formApi) });
       await formApi.setFieldValue('id', id);
       message.success($t('ui.actionMessage.operationSuccess'));
     } else {
       await updateFeedback(data);
-      formData.value = { ...formData.value, ...data };
+      formData.value = {
+        ...formData.value,
+        ...data,
+      } as MesProFeedbackRespVO;
       message.success($t('ui.actionMessage.operationSuccess'));
     }
     // 刷新快照（已对齐数量并补 id），后续 submit 用于判断是否需要再保存
     originalSnapshot.value = JSON.stringify(data);
+    // 发送操作成功的事件
     emit('success');
   } finally {
     modalApi.unlock();
@@ -155,6 +165,7 @@ async function handleSubmit() {
     }
     await submitFeedback(formData.value!.id!);
     await modalApi.close();
+    // 发送操作成功的事件
     emit('success');
     message.success('报工单已提交');
   } finally {
@@ -171,6 +182,7 @@ async function handleApprove() {
   try {
     const finished = await approveFeedback(formData.value.id);
     await modalApi.close();
+    // 发送操作成功的事件
     emit('success');
     message.success(
       finished ? '报工单已审批完成' : '报工成功，请等待质量检验完成！',
@@ -189,6 +201,7 @@ async function handleReject() {
   try {
     await rejectFeedback(formData.value.id);
     await modalApi.close();
+    // 发送操作成功的事件
     emit('success');
     message.success('报工单已驳回');
   } finally {
@@ -227,7 +240,6 @@ const [Modal, modalApi] = useVbenModal({
       originalSnapshot.value = '';
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(formType.value, formApi) });
@@ -260,10 +272,11 @@ const [Modal, modalApi] = useVbenModal({
         formData.value.routeId,
         formData.value.processId,
       );
-      // 设置到 values
       await formApi.setValues({ ...formData.value, checkFlag });
       // 记录初始快照（含数量对齐结果），submit 时用于跳过无变更的保存请求
       originalSnapshot.value = JSON.stringify(await getAlignedData());
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -272,7 +285,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <Form class="mx-4" />
     <Tabs
       v-if="showSubTabs"

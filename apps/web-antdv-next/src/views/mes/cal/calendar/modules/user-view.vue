@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { onMounted, ref } from 'vue';
 
@@ -9,7 +9,8 @@ import { Button, Form, FormItem, Select } from 'antdv-next';
 
 import { getSimpleUserList } from '#/api/system/user';
 
-import { CalendarPanel, useCalendar } from '../components';
+import CalendarPanel from './panel.vue';
+import { useCalendar } from './use-calendar';
 
 const {
   calendarDayMap,
@@ -22,7 +23,7 @@ const {
 } = useCalendar();
 
 const userId = ref<number>();
-const userOptions = ref<SystemUserApi.User[]>([]);
+const userOptions = ref<UserSimpleRespVO[]>([]);
 
 /** 查询当前月份的排班日历，按选中人员过滤 */
 function doFetch() {
@@ -44,6 +45,7 @@ watchMonth(() => {
   }
 });
 
+/** 初始化 */
 onMounted(async () => {
   // 假期列表与人员列表并行加载，避免假期接口无权限或异常时阻断人员排班查询
   void loadHolidays();

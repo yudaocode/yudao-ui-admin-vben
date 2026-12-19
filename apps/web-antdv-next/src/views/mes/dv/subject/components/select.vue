@@ -1,16 +1,16 @@
 <script lang="ts" setup>
 import type { SelectValue } from 'antdv-next';
 
-import type { MesDvSubjectApi } from '#/api/mes/dv/subject';
+import type { MesDvSubjectRespVO } from '#/api/mes/dv/subject';
 
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 
 import { CommonStatusEnum } from '@vben/constants';
 import { parseId } from '@vben/utils';
 
 import { Select } from 'antdv-next';
 
-import { getSubjectSimpleList } from '#/api/mes/dv/subject';
+import { getSubject, getSubjectPage } from '#/api/mes/dv/subject';
 
 defineOptions({ name: 'DvSubjectSelect' });
 
@@ -31,61 +31,121 @@ const props = withDefaults(
   },
 );
 const emit = defineEmits<{
-  change: [row?: MesDvSubjectApi.Subject];
+  change: [row?: MesDvSubjectRespVO];
   'update:modelValue': [value?: number];
 }>();
-const list = ref<MesDvSubjectApi.Subject[]>([]); // 项目列表
-const filteredList = computed(() => {
-  // 仅展示启用且类型匹配的项目，避免新建时带出禁用项目
-  const result: Array<MesDvSubjectApi.Subject & { disabled?: boolean }> =
-    list.value.filter(
-      (item) =>
-        item.status === CommonStatusEnum.ENABLE &&
-        (!props.type || item.type === props.type),
-    );
-  // 历史数据可能绑定已禁用或其它类型的项目，补充当前选中项用于回显，并禁止重新选择
-  if (
-    props.modelValue !== null &&
-    props.modelValue !== undefined &&
-    !result.some((item) => item.id === props.modelValue)
-  ) {
-    const current = list.value.find((item) => item.id === props.modelValue);
-    if (current) {
-      result.push({ ...current, disabled: true });
-    }
+const list = ref<MesDvSubjectRespVO[]>([]); // 项目搜索结果
+const total = ref(0);
+const loading = ref(false);
+const pageNo = ref(1);
+const keyword = ref<string>(); // 搜索的项目名称
+const selectedItem = ref<MesDvSubjectRespVO>(); // 当前选中项目
+const options = computed(() => {
+  const result: Array<MesDvSubjectRespVO & { disabled?: boolean }> = [
+    ...list.value,
+  ];
+  // 当前选中项不在搜索结果中时补充回显；历史数据绑定的已禁用或其它类型项目禁止重新选择
+  const current = selectedItem.value;
+  if (current && !result.some((item) => item.id === current.id)) {
+    result.push({
+      ...current,
+      disabled:
+        current.status !== CommonStatusEnum.ENABLE ||
+        (!!props.type && current.type !== props.type),
+    });
   }
-  return result;
+  // 同名项目用编码区分
+  return result.map((item) => ({
+    ...item,
+    label: item.name ? `${item.name}（${item.code}）` : item.code,
+  }));
 });
 
-/** 加载项目列表 */
+/** 加载启用且类型匹配的项目分页，第一页替换列表，后续页追加 */
 async function getList() {
-  list.value = await getSubjectSimpleList();
+  loading.value = true;
+  try {
+    const data = await getSubjectPage({
+      pageNo: pageNo.value,
+      pageSize: 20,
+      name: keyword.value,
+      type: props.type,
+      status: CommonStatusEnum.ENABLE,
+    });
+    list.value = pageNo.value === 1 ? data.list : [...list.value, ...data.list];
+    total.value = data.total;
+  } finally {
+    loading.value = false;
+  }
 }
+
+/** 按名称搜索项目 */
+function handleSearch(name?: string) {
+  keyword.value = name;
+  pageNo.value = 1;
+  getList();
+}
+
+/** 下拉滚动到底部时加载下一页 */
+function handlePopupScroll(event: Event) {
+  const { clientHeight, scrollHeight, scrollTop } = event.target as HTMLElement;
+  if (
+    loading.value ||
+    list.value.length >= total.value ||
+    scrollTop + clientHeight < scrollHeight - 10
+  ) {
+    return;
+  }
+  pageNo.value++;
+  getList();
+}
+
+/** 根据项目编号回显选择器 */
+async function resolveItemById(id: number | undefined) {
+  if (!id) {
+    selectedItem.value = undefined;
+    return;
+  }
+  if (selectedItem.value?.id === id) {
+    return;
+  }
+  selectedItem.value = await getSubject(id);
+}
+
+watch(
+  () => props.modelValue,
+  (value) => {
+    resolveItemById(value);
+  },
+  { immediate: true },
+);
 
 /** 处理选择变化 */
 function handleChange(value: SelectValue) {
   const subjectId = parseId(value);
+  selectedItem.value = options.value.find((item) => item.id === subjectId);
   emit('update:modelValue', subjectId);
-  emit(
-    'change',
-    list.value.find((item) => item.id === subjectId),
-  );
+  emit('change', selectedItem.value);
 }
 
-onMounted(getList);
+/** 初始化 */
+onMounted(() => handleSearch());
 </script>
 
 <template>
   <Select
     :allow-clear="allowClear"
     :disabled="disabled"
-    :field-names="{ label: 'name', value: 'id' }"
-    :options="filteredList"
+    :field-names="{ value: 'id' }"
+    :filter-option="false"
+    :loading="loading"
+    :options="options"
     :placeholder="placeholder"
     :value="modelValue"
     class="w-full"
-    option-filter-prop="name"
     show-search
     @change="handleChange"
+    @popup-scroll="handlePopupScroll"
+    @search="handleSearch"
   />
 </template>

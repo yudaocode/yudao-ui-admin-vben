@@ -1,6 +1,7 @@
+<!-- 我的社保记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPortalInsuranceRecordApi } from '#/api/hrm/portal/insurance/record';
+import type { HrmPortalInsuranceRecordRespVO } from '#/api/hrm/portal/insurance/record';
 
 import { nextTick, onActivated, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -13,7 +14,7 @@ import dayjs from 'dayjs';
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getInsuranceRecordList } from '#/api/hrm/portal/insurance/record';
 import { DictTag } from '#/components/dict-tag';
-import { checkHrmPortalAccess } from '#/views/hrm/utils/employee';
+import { checkHrmPortalAccess } from '#/views/hrm/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import InsuranceRecordDetail from './modules/insurance-record-detail.vue';
@@ -25,6 +26,7 @@ const accessible = ref(false);
 const initialized = ref(false);
 const firstYear = ref<number>();
 
+/** 是否禁用该年份 */
 function isYearDisabled(value: unknown) {
   return (
     firstYear.value !== undefined &&
@@ -55,9 +57,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmPortalInsuranceRecordApi.PortalInsuranceRecord>,
+  } as VxeTableGridOptions<HrmPortalInsuranceRecordRespVO>,
 });
 
+/** 查看社保明细 */
 function openDetail(record: any) {
   detailModalApi.setData({ id: record.id, month: record.month }).open();
 }
@@ -116,7 +119,7 @@ onActivated(async () => {
 
     <Grid table-title="社保管理">
       <template #schemeName="{ row }">
-        <div>{{ row.schemeName || '-' }}</div>
+        <div>{{ row.schemeName }}</div>
         <div v-if="row.schemeCity" class="text-muted-foreground mt-1 text-xs">
           {{ row.schemeCity }}
         </div>
@@ -127,7 +130,6 @@ onActivated(async () => {
           :type="DICT_TYPE.HRM_INSURANCE_SCHEME_TYPE"
           :value="row.schemeType"
         />
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

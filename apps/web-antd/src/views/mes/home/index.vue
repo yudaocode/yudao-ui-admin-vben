@@ -1,5 +1,6 @@
+<!-- 首页看板 -->
 <script lang="ts" setup>
-import type { MesHomeApi } from '#/api/mes/home';
+import type { MesHomeSummaryRespVO } from '#/api/mes/home';
 
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -18,7 +19,7 @@ import Shortcuts from './modules/shortcuts.vue';
 import WorkOrderChart from './modules/work-order-chart.vue';
 
 const router = useRouter();
-const summary = ref<MesHomeApi.Summary>(defaultSummary); // 首页汇总统计
+const summary = ref<MesHomeSummaryRespVO>(defaultSummary); // 首页汇总统计
 
 /** 跳转到目标页面（按路由 name） */
 function handleNavigate(name: string) {
@@ -30,9 +31,8 @@ async function loadSummary() {
   summary.value = await getHomeSummary();
 }
 
-onMounted(() => {
-  loadSummary();
-});
+/** 初始化 */
+onMounted(loadSummary);
 </script>
 
 <template>

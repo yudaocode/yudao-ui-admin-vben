@@ -9,7 +9,7 @@ import { $t } from '#/locales';
 
 import { useDistributeFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -26,16 +26,16 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal<{ id: number; ownerUserId?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = await formApi.getValues();
     try {
+      // 提交请求
+      const data = await formApi.getValues();
       await distributeCustomer([data.id], data.ownerUserId);
-      // 关闭并提示
       await modalApi.close();
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
@@ -47,7 +47,6 @@ const [Modal, modalApi] = useVbenModal<{ id: number; ownerUserId?: number }>({
     if (!isOpen) {
       return;
     }
-    // 加载数据
     const data = modalApi.getData();
     if (!data || !data.id) {
       return;

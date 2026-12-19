@@ -1,5 +1,9 @@
+<!-- 用户组新增和编辑表单 -->
 <script lang="ts" setup>
-import type { BpmUserGroupApi } from '#/api/bpm/userGroup';
+import type {
+  BpmUserGroupRespVO,
+  BpmUserGroupSaveReqVO,
+} from '#/api/bpm/user-group';
 
 import { computed, ref } from 'vue';
 
@@ -12,20 +16,17 @@ import {
   createUserGroup,
   getUserGroup,
   updateUserGroup,
-} from '#/api/bpm/userGroup';
+} from '#/api/bpm/user-group';
 import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<BpmUserGroupApi.UserGroup>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['用户分组'])
-    : $t('ui.actionTitle.create', ['用户分组']);
-});
+const emit = defineEmits<{ success: [] }>();
 
-const [Form, formApi] = useVbenForm({
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}用户分组`);
+const formData = ref<Partial<BpmUserGroupRespVO>>();
+
+const [Form, formApi] = useVbenForm<BpmUserGroupSaveReqVO>({
   commonConfig: {
     componentProps: {
       class: 'w-full',
@@ -38,21 +39,22 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as BpmUserGroupApi.UserGroup;
     try {
+      // 提交请求
+      const data = await formApi.getValues();
       await (formData.value?.id
         ? updateUserGroup(data)
         : createUserGroup(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -64,16 +66,16 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as BpmUserGroupApi.UserGroup;
-    if (!data || !data.id) {
+    const data = modalApi.getData();
+    if (!data?.id) {
       return;
     }
     modalApi.lock();
     try {
       formData.value = await getUserGroup(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -82,7 +84,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/5">
+  <Modal :title="title" class="w-2/5">
     <Form class="mx-4" />
   </Modal>
 </template>

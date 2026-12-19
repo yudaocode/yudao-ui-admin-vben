@@ -17,8 +17,8 @@ interface HeaderItem {
 
 const headerList = ref<HeaderItem[]>([]);
 
-// 解析请求头字符串为列表
-const parseHeaders = (headersStr: string): HeaderItem[] => {
+/** 解析请求头字符串为列表 */
+function parseHeaders(headersStr: string): HeaderItem[] {
   if (!headersStr || !headersStr.trim()) {
     return [{ key: '', value: '' }];
   }
@@ -36,37 +36,37 @@ const parseHeaders = (headersStr: string): HeaderItem[] => {
   });
 
   return parsed.length > 0 ? parsed : [{ key: '', value: '' }];
-};
+}
 
-// 将列表转换为请求头字符串
-const stringifyHeaders = (headers: HeaderItem[]): string => {
+/** 将列表转换为请求头字符串 */
+function stringifyHeaders(headers: HeaderItem[]): string {
   return headers
     .filter((item) => item.key.trim())
     .map((item) => `${item.key}: ${item.value}`)
     .join('\n');
-};
+}
 
-// 添加请求头
-const addHeader = () => {
+/** 添加请求头 */
+function addHeader() {
   headerList.value.push({ key: '', value: '' });
-};
+}
 
-// 移除请求头
-const removeHeader = (index: number) => {
+/** 移除请求头 */
+function removeHeader(index: number) {
   if (headerList.value.length === 1) {
     // 至少保留一行
     headerList.value = [{ key: '', value: '' }];
   } else {
     headerList.value.splice(index, 1);
   }
-};
+}
 
-// 保存
-const handleSave = () => {
+/** 保存 */
+function handleSave() {
   const headersStr = stringifyHeaders(headerList.value);
   emit('save', headersStr);
   modalApi.close();
-};
+}
 
 const [Modal, modalApi] = useVbenModal<{ headers: string }>({
   destroyOnClose: true,

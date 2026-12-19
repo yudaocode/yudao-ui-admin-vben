@@ -1,5 +1,6 @@
+<!-- SSE 实时推送页 -->
 <script lang="ts" setup>
-import type { InfraSseApi } from '#/api/infra/sse';
+import type { SseConfigRespVO } from '#/api/infra/sse';
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
@@ -64,7 +65,7 @@ function getClientId() {
   return id;
 }
 
-const sseConfig = ref<InfraSseApi.SseConfig>();
+const sseConfig = ref<SseConfigRespVO>();
 const ssePath = computed(() => sseConfig.value?.ssePath || '/infra/sse');
 const clientId = getClientId();
 const connectionId = ref('');
@@ -73,6 +74,8 @@ const events = ref<SseEvent[]>([]);
 const recentEventIds: string[] = [];
 let eventSeq = 0;
 let source: EventSource | undefined;
+const sendText = ref('');
+const sending = ref(false);
 
 const isActive = computed(() => status.value !== 'closed');
 const statusMeta = computed<{ level: StatusLevel; text: string }>(() => {
@@ -109,13 +112,12 @@ const statusHint = computed(() => {
   }
 }); // 连接操作区的状态说明
 
-/** 展示用的服务地址，token 只显示首尾 4 位 */
 const serverUrl = computed(() => {
   const token = (accessStore.refreshToken as string) || '';
   const masked =
     token.length > 8 ? `${token.slice(0, 4)}****${token.slice(-4)}` : '****';
   return `${import.meta.env.VITE_BASE_URL}${ssePath.value}/connect?clientId=${clientId}&token=${masked}`;
-});
+}); // 展示用的服务地址，token 只显示首尾 4 位
 
 /** 追加事件，最新在前 */
 function pushEvent(type: string, text: string, duplicate = false) {
@@ -131,6 +133,7 @@ function pushEvent(type: string, text: string, duplicate = false) {
   }
 }
 
+/** 解析事件数据的 JSON，失败返回 undefined */
 function safeParse<T = any>(text?: string): T | undefined {
   try {
     return text ? (JSON.parse(text) as T) : undefined;
@@ -282,8 +285,6 @@ async function handleClose() {
 }
 
 /** 发送测试事件 */
-const sendText = ref('');
-const sending = ref(false);
 async function handleSend() {
   const text = sendText.value.trim();
   if (!text) {
@@ -305,6 +306,7 @@ function handleClear() {
   events.value = [];
 }
 
+/** 初始化 */
 onMounted(async () => {
   try {
     sseConfig.value = await getSseConfig();
@@ -313,6 +315,7 @@ onMounted(async () => {
   }
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   source?.close();
   source = undefined;

@@ -1,10 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsWorkItemWorkLogApi } from '#/api/pms/pm/workitem/worklog';
+import type { PmsWorkItemWorkLogRespVO } from '#/api/pms/pm/workitem/worklog';
 
-import { formatWorkHours } from '#/views/pms/pm/utils/format';
+import { formatWorkHours } from '#/views/pms/pm/utils';
 
-/** 登记/编辑工时的表单 */
+/** 登记/修改工时的表单 */
 export function useWorkLogFormSchema(
   onActualHoursChange: (actualHours?: number) => void,
 ): VbenFormSchema[] {
@@ -47,7 +47,7 @@ export function useWorkLogFormSchema(
 /** 工时记录列表的字段 */
 export function useColumns(
   editable: boolean,
-): VxeTableGridOptions<PmsWorkItemWorkLogApi.WorkItemWorkLog>['columns'] {
+): VxeTableGridOptions<PmsWorkItemWorkLogRespVO>['columns'] {
   return [
     {
       field: 'actualHours',

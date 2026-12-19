@@ -1,12 +1,13 @@
+<!-- 安灯呼叫记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProAndonRecordApi } from '#/api/mes/pro/andon/record';
+import type { MesProAndonRecordRespVO } from '#/api/mes/pro/andon/record';
 
 import { ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesProAndonStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -18,7 +19,7 @@ import {
 } from '#/api/mes/pro/andon/record';
 import { $t } from '#/locales';
 
-import ConfigList from '../config/modules/list.vue';
+import { AndonConfigList } from '../config/components';
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
@@ -27,49 +28,52 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const configModalRef = ref<InstanceType<typeof ConfigList>>();
+const configModalRef = ref<InstanceType<typeof AndonConfigList>>();
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 新增记录 */
-function handleCreate() {
+/** 新增安灯呼叫 */
+function handleForm() {
   formModalApi.setData({ formType: 'create' }).open();
 }
 
-/** 处置记录 */
-function handleHandle(row: MesProAndonRecordApi.AndonRecord) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
-}
-
-/** 详情 */
-function handleDetail(row: MesProAndonRecordApi.AndonRecord) {
+/** 查看安灯呼叫详情 */
+function handleDetail(row: MesProAndonRecordRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
-/** 删除 */
-async function handleDelete(row: MesProAndonRecordApi.AndonRecord) {
+/** 删除安灯呼叫 */
+async function handleDelete(row: MesProAndonRecordRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.workstationName]),
     duration: 0,
   });
   try {
-    await deleteAndonRecord(row.id!);
+    // 发起删除
+    await deleteAndonRecord(row.id);
     message.success(
       $t('ui.actionMessage.deleteSuccess', [row.workstationName]),
     );
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 导出 */
+/** 导出安灯呼叫 */
 async function handleExport() {
+  // 发起导出
   const data = await exportAndonRecord(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '安灯呼叫记录.xls', source: data });
+  download.excel(data, '安灯呼叫记录.xls');
+}
+
+/** 处置安灯呼叫 */
+function handleHandle(row: MesProAndonRecordRespVO) {
+  formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 打开安灯设置弹窗 */
@@ -85,18 +89,17 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getAndonRecordPage({
+        query: async ({ page }, formValues) =>
+          getAndonRecordPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: { isHover: true, keyField: 'id' },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<MesProAndonRecordApi.AndonRecord>,
+  } as VxeTableGridOptions<MesProAndonRecordRespVO>,
 });
 </script>
 
@@ -108,8 +111,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/pro/andon/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
-    <ConfigList ref="configModalRef" />
+    <AndonConfigList ref="configModalRef" />
     <Grid table-title="安灯呼叫记录">
       <template #toolbar-tools>
         <TableAction
@@ -119,7 +121,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:pro-andon-record:create'],
-              onClick: handleCreate,
+              onClick: handleForm,
             },
             {
               label: '安灯设置',
@@ -170,5 +172,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

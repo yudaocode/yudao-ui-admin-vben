@@ -1,6 +1,7 @@
+<!-- 通话记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ImManagerRtcApi } from '#/api/im/manager/rtc';
+import type { ImRtcCallManagerRespVO } from '#/api/im/manager/rtc';
 
 import { ref } from 'vue';
 
@@ -13,8 +14,8 @@ import { DictTag } from '#/components/dict-tag';
 import {
   formatGroupLabel,
   formatUserLabel,
-} from '#/views/im/manager/utils/format';
-import { resolveCallDuration } from '#/views/im/utils/time';
+  resolveCallDuration,
+} from '#/views/im/utils';
 
 import { useRtcGridColumns, useRtcGridFormSchema } from './data';
 import Detail from './modules/detail.vue';
@@ -23,8 +24,8 @@ defineOptions({ name: 'ImManagerRtcCall' });
 
 const detailRef = ref<InstanceType<typeof Detail>>();
 
-/** 打开详情 */
-function handleDetail(row: ImManagerRtcApi.RtcCall) {
+/** 查看通话记录详情 */
+function handleDetail(row: ImRtcCallManagerRespVO) {
   detailRef.value?.open(row);
 }
 
@@ -38,13 +39,12 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getManagerRtcCallPage({
+        query: async ({ page }, formValues) =>
+          getManagerRtcCallPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -55,7 +55,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ImManagerRtcApi.RtcCall>,
+  } as VxeTableGridOptions<ImRtcCallManagerRespVO>,
 });
 </script>
 
@@ -75,7 +75,6 @@ const [Grid] = useVbenVxeGrid({
           :type="DICT_TYPE.IM_RTC_CALL_END_REASON"
           :value="row.endReason"
         />
-        <span v-else>-</span>
       </template>
       <template #duration="{ row }">
         {{ resolveCallDuration(row.acceptTime, row.endTime) }}

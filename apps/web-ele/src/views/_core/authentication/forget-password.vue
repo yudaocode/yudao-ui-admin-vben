@@ -2,7 +2,7 @@
 import type { VbenFormSchema } from '@vben/common-ui';
 import type { Recordable } from '@vben/types';
 
-import type { AuthApi } from '#/api';
+import type { TenantRespVO } from '#/api/system/tenant';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -26,10 +26,11 @@ const tenantEnable = isTenantEnable();
 
 const loading = ref(false);
 const CODE_LENGTH = 4;
-const forgetPasswordRef = ref();
+const forgetPasswordRef =
+  ref<InstanceType<typeof AuthenticationForgetPassword>>();
 
+const tenantList = ref<TenantRespVO[]>([]); // 租户列表
 /** 获取租户列表，并默认选中 */
-const tenantList = ref<AuthApi.TenantResult[]>([]); // 租户列表
 async function fetchTenantList() {
   if (!tenantEnable) {
     return;
@@ -61,17 +62,12 @@ async function fetchTenantList() {
     // 设置选中的租户编号
     accessStore.setTenantId(tenantId);
     forgetPasswordRef.value
-      .getFormApi()
+      ?.getFormApi()
       .setFieldValue('tenantId', tenantId?.toString());
   } catch (error) {
     console.error('获取租户列表失败:', error);
   }
 }
-
-/** 组件挂载时获取租户信息 */
-onMounted(() => {
-  fetchTenantList();
-});
 
 const formSchema = computed((): VbenFormSchema[] => {
   return [
@@ -223,6 +219,9 @@ async function handleSubmit(values: Recordable<any>) {
     loading.value = false;
   }
 }
+
+/** 初始化 */
+onMounted(fetchTenantList);
 </script>
 
 <template>

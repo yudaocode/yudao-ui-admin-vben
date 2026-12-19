@@ -2,8 +2,9 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { formatDate } from '@vben/utils';
+import { getIntDictOptions } from '@vben/hooks';
+
+import { formatTimeRange } from '#/views/mall/utils';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -32,7 +33,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'DatePicker',
       componentProps: {
         format: 'YYYY-MM-DD HH:mm:ss',
-        valueFormat: 'YYYY-MM-DD HH:mm:ss',
+        valueFormat: 'x',
         showTime: true,
         placeholder: '请选择开始时间',
       },
@@ -44,7 +45,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'DatePicker',
       componentProps: {
         format: 'YYYY-MM-DD HH:mm:ss',
-        valueFormat: 'YYYY-MM-DD HH:mm:ss',
+        valueFormat: 'x',
         showTime: true,
         placeholder: '请选择结束时间',
       },
@@ -96,6 +97,7 @@ export function useFormSchema(): VbenFormSchema[] {
         step: 0.01,
         placeholder: '用户每次砍价的最小金额',
       },
+      rules: 'required',
     },
     {
       fieldName: 'randomMaxPrice',
@@ -108,6 +110,7 @@ export function useFormSchema(): VbenFormSchema[] {
         step: 0.01,
         placeholder: '用户每次砍价的最大金额',
       },
+      rules: 'required',
     },
     {
       fieldName: 'spuId',
@@ -138,7 +141,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择活动状态',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
     },
   ];
@@ -161,10 +164,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'activityTime',
       title: '活动时间',
       minWidth: 210,
-      formatter: ({ row }) => {
-        if (!row.startTime || !row.endTime) return '';
-        return `${formatDate(row.startTime, 'YYYY-MM-DD')} ~ ${formatDate(row.endTime, 'YYYY-MM-DD')}`;
-      },
+      formatter: ({ row }) => formatTimeRange(row.startTime, row.endTime),
     },
     {
       field: 'picUrl',
@@ -187,13 +187,13 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'bargainFirstPrice',
       title: '起始价格',
       minWidth: 100,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'bargainMinPrice',
       title: '砍价底价',
       minWidth: 100,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'recordUserCount',

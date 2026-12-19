@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcIpqcApi } from '#/api/mes/qc/ipqc';
-import type { MesQcIpqcLineApi } from '#/api/mes/qc/ipqc/line';
+import type { MesQcIpqcRespVO } from '#/api/mes/qc/ipqc';
+import type { MesQcIpqcLineRespVO } from '#/api/mes/qc/ipqc/line';
 
 import { h, markRaw } from 'vue';
 
@@ -11,16 +11,16 @@ import {
   MesProTaskStatusEnum,
   MesProWorkOrderStatusEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'antdv-next';
 
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { getSimpleUserList } from '#/api/system/user';
 import { MdItemSelect } from '#/views/mes/md/item/components';
 import { MdWorkstationSelect } from '#/views/mes/md/workstation/components';
 import { ProTaskSelect } from '#/views/mes/pro/task/components';
-import { ProWorkOrderSelect } from '#/views/mes/pro/workorder/components';
+import { ProWorkOrderSelect } from '#/views/mes/pro/work-order/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
@@ -118,7 +118,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_IPQC_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_IPQC_TYPE),
         placeholder: '请选择检验类型',
       },
       rules: 'selectRequired',
@@ -129,7 +129,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         disabled: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_SOURCE_DOC_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_SOURCE_DOC_TYPE),
         placeholder: '来源单据类型',
       },
       dependencies: {
@@ -339,7 +339,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT),
         placeholder: '请选择检测结果',
       },
     },
@@ -374,7 +374,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_IPQC_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_IPQC_TYPE),
         placeholder: '请选择检验类型',
       },
     },
@@ -400,7 +400,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT),
         placeholder: '请选择检测结果',
       },
     },
@@ -408,7 +408,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesQcIpqcApi.Ipqc>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesQcIpqcRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -499,7 +499,7 @@ export function useGridColumns(): VxeTableGridOptions<MesQcIpqcApi.Ipqc>['column
 }
 
 /** 过程检验单行子表的字段 */
-export function useLineGridColumns(): VxeTableGridOptions<MesQcIpqcLineApi.IpqcLine>['columns'] {
+export function useLineGridColumns(): VxeTableGridOptions<MesQcIpqcLineRespVO>['columns'] {
   return [
     {
       field: 'indicatorName',

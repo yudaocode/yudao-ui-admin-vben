@@ -1,5 +1,6 @@
+<!-- 用车申请详情页 -->
 <script lang="ts" setup>
-import type { OaVehicleApplyApi } from '#/api/oa/vehicle/apply';
+import type { OaVehicleApplyRespVO } from '#/api/oa/vehicle/apply';
 
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -18,7 +19,7 @@ const props = defineProps<{ id?: number | string }>();
 
 const { query } = useRoute(); // 查询参数
 const detailLoading = ref(false); // 详情加载中
-const detailData = ref<OaVehicleApplyApi.VehicleApply>({ fileUrls: [] }); // 申请详情
+const detailData = ref<OaVehicleApplyRespVO>({ fileUrls: [] }); // 申请详情
 
 const [Descriptions] = useDescription({
   border: true,
@@ -42,7 +43,6 @@ async function getInfo() {
   }
 }
 
-/** 初始化及切换申请 */
 watch(
   () => props.id || query.id,
   () => {

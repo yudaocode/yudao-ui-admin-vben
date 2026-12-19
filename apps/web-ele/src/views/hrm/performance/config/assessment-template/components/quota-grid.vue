@@ -1,8 +1,10 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceAssessmentTemplateApi } from '#/api/hrm/performance/config/assessment-template';
+import type { HrmPerformanceAssessmentTemplateQuota } from '#/api/hrm/performance/config/assessment-template';
 
 import { nextTick, watch } from 'vue';
+
+import { HrmPerformanceQuotaScoreType } from '@vben/constants';
 
 import {
   ElButton,
@@ -13,8 +15,7 @@ import {
 } from 'element-plus';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { HrmPerformanceQuotaScoreType } from '#/views/hrm/utils/constants';
-import { isCompletionRateQuota } from '#/views/hrm/utils/performance';
+import { isCompletionRateQuota } from '#/views/hrm/utils';
 
 import { useQuotaGridColumns } from '../data';
 
@@ -26,9 +27,9 @@ const props = withDefaults(
     targetValueReadonly: false,
   },
 );
-const modelValue = defineModel<
-  HrmPerformanceAssessmentTemplateApi.AssessmentQuota[]
->({ default: () => [] });
+const modelValue = defineModel<HrmPerformanceAssessmentTemplateQuota[]>({
+  default: () => [],
+});
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     border: true,
@@ -37,7 +38,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmPerformanceAssessmentTemplateApi.AssessmentQuota>,
+  } as VxeTableGridOptions<HrmPerformanceAssessmentTemplateQuota>,
 });
 
 watch(
@@ -49,6 +50,7 @@ watch(
   { immediate: true },
 );
 
+/** 添加考核指标 */
 function addQuota() {
   modelValue.value = [
     ...modelValue.value,
@@ -62,7 +64,9 @@ function addQuota() {
     },
   ];
 }
-function removeQuota(row: HrmPerformanceAssessmentTemplateApi.AssessmentQuota) {
+
+/** 删除考核指标 */
+function removeQuota(row: HrmPerformanceAssessmentTemplateQuota) {
   modelValue.value = modelValue.value.filter((item) => item !== row);
 }
 </script>
@@ -133,9 +137,7 @@ function removeQuota(row: HrmPerformanceAssessmentTemplateApi.AssessmentQuota) {
         </ElSelect>
       </template>
       <template #targetValue="{ row }">
-        <span v-if="props.targetValueReadonly">{{
-          row.targetValue || '-'
-        }}</span>
+        <span v-if="props.targetValueReadonly">{{ row.targetValue }}</span>
         <ElInput
           v-else
           v-model="row.targetValue"

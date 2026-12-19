@@ -1,7 +1,8 @@
 /**
  * 文件预览纯工具：预览参数类型、文件类型与文件名解析、错误脱敏、受限格式、提示文案
  *
- * 引擎加载（注入脚本、超时重试、Promise 缓存）有副作用，单独放在 file-viewer.ts
+ * 引擎加载（注入脚本、超时重试、Promise 缓存）有副作用，单独放在 file-viewer.ts；
+ * 组件内的挂载、清理、加载状态与 viewer 配置放在 use-file-viewer.ts
  */
 
 // ========== 错误脱敏 ==========
@@ -158,7 +159,6 @@ export function resolveFileName(
 
 // ========== 提示文案 ==========
 
-/** 预览组件自身的提示文案，跟随偏好设置语言（zh-CN / en-US） */
 export const FILE_PREVIEW_MESSAGES = {
   'en-US': {
     dialogTitle: 'File Preview',
@@ -197,7 +197,7 @@ export const FILE_PREVIEW_MESSAGES = {
     unsupportedNoPermission: '当前账号没有下载权限',
     unsupportedTitle: '当前文件格式暂不支持在线预览',
   },
-};
+}; // 预览组件自身的提示文案，跟随偏好设置语言（zh-CN / en-US）
 
 export type FilePreviewMessages = (typeof FILE_PREVIEW_MESSAGES)['zh-CN'];
 

@@ -1,10 +1,11 @@
 import type { VbenFormSchema } from '#/adapter/form';
 
-import { z } from '#/adapter/form';
 import {
   HrmSalarySocialSecurityMonthType,
   HrmSalarySocialSecurityMonthTypeOptions,
-} from '#/views/hrm/utils/constants';
+} from '@vben/constants';
+
+import { z } from '#/adapter/form';
 
 /** 计薪设置表单 */
 export function useFormSchema(initialized: boolean): VbenFormSchema[] {

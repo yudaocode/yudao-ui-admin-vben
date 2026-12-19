@@ -1,5 +1,9 @@
+<!-- 币别新增和编辑表单 -->
 <script lang="ts" setup>
-import type { FmsCurrencyApi } from '#/api/fms/config/currency';
+import type {
+  FmsCurrencyRespVO,
+  FmsCurrencySaveReqVO,
+} from '#/api/fms/config/currency';
 
 import { computed, ref } from 'vue';
 
@@ -12,13 +16,15 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<FmsCurrencyApi.Currency>();
-const getTitle = computed(() =>
-  formData.value?.id
-    ? $t('ui.actionTitle.edit', ['币别'])
-    : $t('ui.actionTitle.create', ['币别']),
-);
+const emit = defineEmits<{ success: [] }>();
+
+/** 币别保存参数，额外携带本位币标识 */
+type CurrencySavePayload = {
+  standard?: boolean; // 是否本位币
+} & FmsCurrencySaveReqVO;
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}币别`);
+const formData = ref<FmsCurrencyRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -39,16 +45,16 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: FmsCurrencyApi.Currency = {
-      id: values.id,
-      accountSetId: values.accountSetId,
-      code: values.code.toUpperCase(),
-      name: values.name,
-      exchangeRate: values.exchangeRate,
-      standard: values.standard,
-    };
     try {
+      const values = await formApi.getValues();
+      const data: CurrencySavePayload = {
+        id: values.id,
+        accountSetId: values.accountSetId,
+        code: values.code.toUpperCase(),
+        name: values.name,
+        exchangeRate: values.exchangeRate,
+        standard: values.standard,
+      };
       await (formData.value?.id ? updateCurrency(data) : createCurrency(data));
       await modalApi.close();
       emit('success');
@@ -62,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as FmsCurrencyApi.Currency;
+    const data = modalApi.getData() as FmsCurrencyRespVO;
     if (!data?.id) {
       await formApi.setValues({
         accountSetId: data?.accountSetId,
@@ -80,7 +86,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[520px]">
+  <Modal :title="title" class="w-[520px]">
     <Form class="mx-4" />
   </Modal>
 </template>

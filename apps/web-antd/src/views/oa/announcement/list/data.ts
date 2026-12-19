@@ -4,14 +4,13 @@ import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { DICT_TYPE, OA_ANNOUNCEMENT_TYPE, OA_PRIORITY } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
-import { OA_ANNOUNCEMENT_TYPE, OA_PRIORITY } from '#/views/oa/utils/constants';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -29,7 +28,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '公告类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_ANNOUNCEMENT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_ANNOUNCEMENT_TYPE),
         placeholder: '请选择公告类型',
       },
       rules: z.number().default(OA_ANNOUNCEMENT_TYPE.ANNOUNCEMENT),
@@ -39,7 +38,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '优先级',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_PRIORITY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_PRIORITY),
         placeholder: '请选择优先级',
       },
       rules: z.number().default(OA_PRIORITY.NORMAL),
@@ -101,7 +100,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '公告类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_ANNOUNCEMENT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_ANNOUNCEMENT_TYPE),
         allowClear: true,
         placeholder: '请选择公告类型',
       },
@@ -111,7 +110,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '优先级',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_PRIORITY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_PRIORITY),
         allowClear: true,
         placeholder: '请选择优先级',
       },
@@ -201,7 +200,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'createTime',
       label: '发布时间',
-      render: (value) => formatDateTime(value) || '-',
+      render: (value) => formatDateTime(value),
     },
     {
       field: 'publisherDeptName',

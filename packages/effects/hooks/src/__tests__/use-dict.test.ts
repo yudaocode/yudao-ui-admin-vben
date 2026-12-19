@@ -71,13 +71,21 @@ describe('use-dict compatibility layer', () => {
     await dict.preloadDicts();
 
     expect(dict.getDictOptions('system_user_sex', 'number')).toEqual([
-      { label: '男', value: 1 },
-      { label: '女', value: 2 },
+      { colorType: 'primary', cssClass: 'gender-male', label: '男', value: 1 },
+      { colorType: 'danger', cssClass: '', label: '女', value: 2 },
     ]);
     expect(dict.getDictOptions('system_user_sex')).toEqual([
-      { label: '男', value: '1' },
-      { label: '女', value: '2' },
+      {
+        colorType: 'primary',
+        cssClass: 'gender-male',
+        label: '男',
+        value: '1',
+      },
+      { colorType: 'danger', cssClass: '', label: '女', value: '2' },
     ]);
+    expect(dict.getDictOptions('system_user_sex', 'string')).toEqual(
+      dict.getDictOptions('system_user_sex'),
+    );
     expect(dict.getDictOptions('infra_boolean_string', 'boolean')).toEqual([
       { label: '是', value: true },
       { label: '否', value: false },
@@ -99,6 +107,53 @@ describe('use-dict compatibility layer', () => {
     });
     expect(dict.getDictObj('system_user_sex', 9)).toBeNull();
     expect(dict.getDictObj('system_user_sex', null)).toBeNull();
+  });
+
+  it('provides named option getters with the same values and color metadata', async () => {
+    const { dict } = await setup();
+    dict.setupDictHandler(async () => [
+      ...GENDER,
+      { dictType: 'system_user_sex', label: '未知', value: '0' },
+    ]);
+    await dict.preloadDicts();
+
+    expect(dict.getIntDictOptions('system_user_sex')).toEqual([
+      { colorType: 'primary', cssClass: 'gender-male', label: '男', value: 1 },
+      { colorType: 'danger', cssClass: '', label: '女', value: 2 },
+      { label: '未知', value: 0 },
+    ]);
+    expect(dict.getStringDictOptions('system_user_sex')).toEqual([
+      {
+        colorType: 'primary',
+        cssClass: 'gender-male',
+        label: '男',
+        value: '1',
+      },
+      { colorType: 'danger', cssClass: '', label: '女', value: '2' },
+      { label: '未知', value: '0' },
+    ]);
+    expect(dict.getBoolDictOptions('infra_boolean_string')).toEqual([
+      { label: '是', value: true },
+      { label: '否', value: false },
+    ]);
+    expect(dict.getIntDictOptions('unknown_type')).toEqual([]);
+    expect(dict.getStringDictOptions('unknown_type')).toEqual([]);
+    expect(dict.getBoolDictOptions('unknown_type')).toEqual([]);
+
+    // getDictOptions(type, valueType) 与具名方法逐项一致，含 colorType、cssClass 与顺序
+    for (const type of ['system_user_sex', 'infra_boolean_string']) {
+      expect(dict.getDictOptions(type, 'number')).toStrictEqual(
+        dict.getIntDictOptions(type),
+      );
+      expect(dict.getDictOptions(type)).toStrictEqual(
+        dict.getStringDictOptions(type),
+      );
+      expect(dict.getDictOptions(type, 'boolean')).toStrictEqual(
+        dict.getBoolDictOptions(type),
+      );
+    }
+    const numberOptions = dict.getDictOptions('system_user_sex', 'number');
+    expect(numberOptions.map((item) => item.value)).toEqual([1, 2, 0]);
   });
 
   it('waits for the first load when there is no cache', async () => {
@@ -318,7 +373,7 @@ describe('use-dict compatibility layer', () => {
     // Grid 成功回调后，destroyOnClose 重建的表单 setup 立即捕获 options
     const refresh = dict.refreshDicts({ preserveCache: true });
     const schemaOptions = dict.getDictOptions('system_user_sex', 'number');
-    expect(schemaOptions).toEqual([
+    expect(schemaOptions).toMatchObject([
       { label: '男', value: 1 },
       { label: '女', value: 2 },
     ]);
@@ -420,7 +475,7 @@ describe('use-dict compatibility layer', () => {
     crud.resolve(GENDER);
     await tenantRefresh;
     const schemaOptions = dict.getDictOptions('system_user_sex', 'number');
-    expect(schemaOptions).toEqual([
+    expect(schemaOptions).toMatchObject([
       { label: '男', value: 1 },
       { label: '女', value: 2 },
     ]);

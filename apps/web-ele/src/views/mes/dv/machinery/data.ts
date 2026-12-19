@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvMachineryApi } from '#/api/mes/dv/machinery';
+import type { MesDvMachineryRespVO } from '#/api/mes/dv/machinery';
 
 import { h, markRaw } from 'vue';
 
@@ -9,13 +9,13 @@ import {
   MesAutoCodeRuleCode,
   MesDvMachineryStatusEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
-import { MdWorkshopSelect } from '#/views/mes/md/workstation/components';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
+import { MdWorkshopSelect } from '#/views/mes/md/workstation/workshop/components';
 
 import { DvMachineryTypeSelect } from './type/components';
 
@@ -106,7 +106,7 @@ export function useFormSchema(
       label: '设备状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.MES_DV_MACHINERY_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_MACHINERY_STATUS),
       },
       rules: z.number().default(MesDvMachineryStatusEnum.STOP),
     },
@@ -199,7 +199,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_DV_MACHINERY_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_MACHINERY_STATUS),
         placeholder: '请选择设备状态',
       },
     },
@@ -207,7 +207,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesDvMachineryApi.Machinery>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesDvMachineryRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -260,30 +260,6 @@ export function useGridColumns(): VxeTableGridOptions<MesDvMachineryApi.Machiner
   ];
 }
 
-/** 导入表单 */
-export function useImportFormSchema(): VbenFormSchema[] {
-  return [
-    {
-      fieldName: 'file',
-      label: '设备数据',
-      component: 'Upload',
-      rules: 'required',
-      help: '仅允许导入 xls、xlsx 格式文件',
-    },
-    {
-      fieldName: 'updateSupport',
-      label: '是否覆盖',
-      component: 'Switch',
-      componentProps: {
-        activeText: '是',
-        inactiveText: '否',
-      },
-      rules: z.boolean().default(false),
-      help: '是否更新已经存在的设备数据',
-    },
-  ];
-}
-
 /** 设备选择弹窗的搜索表单 */
 export function useMachinerySelectGridFormSchema(): VbenFormSchema[] {
   return [
@@ -320,7 +296,7 @@ export function useMachinerySelectGridFormSchema(): VbenFormSchema[] {
 /** 设备选择弹窗的字段 */
 export function useMachinerySelectGridColumns(
   multiple = false,
-): VxeTableGridOptions<MesDvMachineryApi.Machinery>['columns'] {
+): VxeTableGridOptions<MesDvMachineryRespVO>['columns'] {
   return [
     { type: multiple ? 'checkbox' : 'radio', width: 50 },
     { field: 'code', title: '设备编码', width: 120 },

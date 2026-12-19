@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '@vben/common-ui';
 
-import type { AuthApi } from '#/api/core/auth';
+import type { TenantRespVO } from '#/api/system/tenant';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -13,8 +13,8 @@ import { $t } from '@vben/locales';
 import { useAccessStore } from '@vben/stores';
 import {
   clearSocialCallback,
+  getQueryParam,
   getSocialCallback,
-  getUrlValue,
   isPositiveId,
   parseId,
 } from '@vben/utils';
@@ -36,13 +36,13 @@ const router = useRouter();
 const tenantEnable = isTenantEnable();
 const captchaEnable = isCaptchaEnable();
 
-const loginRef = ref();
-const verifyRef = ref();
+const loginRef = ref<InstanceType<typeof AuthenticationLogin>>();
+const verifyRef = ref<InstanceType<typeof Verification>>();
 
-const captchaType = 'blockPuzzle'; // 验证码类型：'blockPuzzle' | 'clickWord'
+const captchaType = 'blockPuzzle'; // 验证码类型：'blockPuzzle' | 'clickWord' | 'pictureWord'
 
+const tenantList = ref<TenantRespVO[]>([]); // 租户列表
 /** 获取租户列表，并默认选中 */
-const tenantList = ref<AuthApi.TenantResult[]>([]); // 租户列表
 async function fetchTenantList() {
   if (!tenantEnable) {
     return;
@@ -74,16 +74,18 @@ async function fetchTenantList() {
 
     // 设置选中的租户编号
     accessStore.setTenantId(tenantId);
-    loginRef.value.getFormApi().setFieldValue('tenantId', tenantId?.toString());
+    loginRef.value
+      ?.getFormApi()
+      .setFieldValue('tenantId', tenantId?.toString());
   } catch (error) {
     console.error('获取租户列表失败:', error);
   }
 }
 
-/** 尝试登录：当账号已经绑定，socialLogin 会直接获得 token */
-const socialType = Number(getUrlValue('type'));
-const redirect = (route.query.redirect as string) || getUrlValue('redirect');
+const socialType = Number(getQueryParam('type'));
+const redirect = (route.query.redirect as string) || getQueryParam('redirect');
 const { code: socialCode, state: socialState } = getSocialCallback();
+/** 尝试登录：当账号已经绑定，socialLogin 会直接获得 token */
 async function tryLogin() {
   // 尝试登录
   await authStore.authLogin('social', {
@@ -97,7 +99,7 @@ async function tryLogin() {
 async function handleLogin(values: any) {
   // 如果开启验证码，则先验证验证码
   if (captchaEnable) {
-    verifyRef.value.show();
+    verifyRef.value?.show();
     return;
   }
 
@@ -112,6 +114,9 @@ async function handleLogin(values: any) {
 
 /** 验证码通过，执行登录 */
 async function handleVerifySuccess({ captchaVerification }: any) {
+  if (!loginRef.value) {
+    return;
+  }
   try {
     await authStore.authLogin('username', {
       ...(await loginRef.value.getFormApi().getValues()),
@@ -124,31 +129,6 @@ async function handleVerifySuccess({ captchaVerification }: any) {
     console.error('Error in handleLogin:', error);
   }
 }
-
-/** 组件挂载时获取租户信息 */
-onMounted(async () => {
-  // 缺少回调参数（例如说，清理地址栏后刷新、直接访问），无法社交登录，退回登录页，并保留 redirect
-  if (!socialType || !socialCode || !socialState) {
-    clearSocialCallback(router.options.history);
-    await router.replace({
-      path: LOGIN_PATH,
-      query: redirect ? { redirect } : {},
-    });
-    return;
-  }
-  // 用于登录后，基于 redirect 的重定向：回填到路由的 query，由路由守卫 decode 后跳转
-  // 注意：认证布局以 fullPath 作为组件 key，回填后会重建本组件，由新的组件继续登录
-  if (redirect && route.query.redirect !== redirect) {
-    await router.replace({ query: { ...route.query, redirect } });
-    return;
-  }
-  // 清理地址栏中的回调参数，避免 code 泄露或重复使用
-  clearSocialCallback(router.options.history);
-
-  await fetchTenantList();
-
-  await tryLogin();
-});
 
 const formSchema = computed((): VbenFormSchema[] => {
   return [
@@ -202,6 +182,31 @@ const formSchema = computed((): VbenFormSchema[] => {
         .default(import.meta.env.VITE_APP_DEFAULT_PASSWORD),
     },
   ];
+});
+
+/** 组件挂载时获取租户信息 */
+onMounted(async () => {
+  // 缺少回调参数（例如说，清理地址栏后刷新、直接访问），无法社交登录，退回登录页，并保留 redirect
+  if (!socialType || !socialCode || !socialState) {
+    clearSocialCallback(router.options.history);
+    await router.replace({
+      path: LOGIN_PATH,
+      query: redirect ? { redirect } : {},
+    });
+    return;
+  }
+  // 用于登录后，基于 redirect 的重定向：回填到路由的 query，由路由守卫 decode 后跳转
+  // 注意：认证布局以 fullPath 作为组件 key，回填后会重建本组件，由新的组件继续登录
+  if (redirect && route.query.redirect !== redirect) {
+    await router.replace({ query: { ...route.query, redirect } });
+    return;
+  }
+  // 清理地址栏中的回调参数，避免 code 泄露或重复使用
+  clearSocialCallback(router.options.history);
+
+  await fetchTenantList();
+
+  await tryLogin();
 });
 </script>
 

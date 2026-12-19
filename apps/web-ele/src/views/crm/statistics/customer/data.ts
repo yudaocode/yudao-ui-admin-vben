@@ -2,13 +2,14 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
 import {
   beginOfDay,
   endOfDay,
-  erpCalculatePercentage,
   formatDateTime,
+  formatRatioAsPercent,
+  formatYuan,
   handleTree,
 } from '@vben/utils';
 
@@ -18,7 +19,7 @@ import { getRangePickerDefaultProps } from '#/utils';
 
 const userStore = useUserStore();
 
-export const customerSummaryTabs = [
+export const customerTabs = [
   {
     tab: '客户总量分析',
     key: 'customerSummary',
@@ -51,7 +52,7 @@ export const customerSummaryTabs = [
     tab: '产品客户成交周期分析',
     key: 'dealCycleByProduct',
   },
-];
+]; // 客户统计的页签
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -75,7 +76,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         clearable: true,
         placeholder: '请选择时间间隔',
-        options: getDictOptions(DICT_TYPE.DATE_INTERVAL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.DATE_INTERVAL),
       },
       defaultValue: 2,
     },
@@ -102,11 +103,24 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '员工',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleUserList,
+        api: async ({ deptId }: { deptId?: number }) => {
+          if (!deptId) {
+            return [];
+          }
+          const list = await getSimpleUserList();
+          return list.filter((user) => user.deptId === deptId);
+        },
         labelField: 'nickname',
         valueField: 'id',
         placeholder: '请选择员工',
         clearable: true,
+      },
+      dependencies: {
+        triggerFields: ['deptId'],
+        componentProps: (values) => ({ params: { deptId: values.deptId } }),
+        trigger(_values, form) {
+          void form.setFieldValue('userId', undefined);
+        },
       },
     },
   ];
@@ -137,13 +151,13 @@ export function useGridColumns(
           field: 'totalPrice',
           title: '合同总金额',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
         {
           field: 'receivablePrice',
           title: '回款金额',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
         {
           field: 'source',
@@ -212,45 +226,36 @@ export function useGridColumns(
           field: 'customerDealRate',
           title: '客户成交率(%)',
           minWidth: 200,
-          formatter: ({ row }) => {
-            return erpCalculatePercentage(
+          formatter: ({ row }) =>
+            formatRatioAsPercent(
               row.customerDealCount,
               row.customerCreateCount,
-            );
-          },
+            ),
         },
         {
           field: 'contractPrice',
           title: '合同总金额',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
         {
           field: 'receivablePrice',
           title: '回款金额',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
         {
           field: 'creceivablePrice',
           title: '未回款金额',
           minWidth: 200,
-          formatter: ({ row }) => {
-            return erpCalculatePercentage(
-              row.receivablePrice,
-              row.contractPrice,
-            );
-          },
+          formatter: ({ row }) =>
+            formatYuan(row.contractPrice - row.receivablePrice),
         },
         {
           field: 'ccreceivablePrice',
           title: '回款完成率(%)',
-          formatter: ({ row }) => {
-            return erpCalculatePercentage(
-              row.receivablePrice,
-              row.contractPrice,
-            );
-          },
+          formatter: ({ row }) =>
+            formatRatioAsPercent(row.receivablePrice, row.contractPrice),
         },
       ];
     }

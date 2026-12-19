@@ -1,11 +1,13 @@
+<!-- 群聊消息列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ImManagerGroupMessageApi } from '#/api/im/manager/message/group';
+import type { ImGroupMessageManagerRespVO } from '#/api/im/manager/message/group';
 
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
+import { IM_AT_ALL_USER_ID } from '@vben/constants';
 import { parseId } from '@vben/utils';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -13,14 +15,11 @@ import { getManagerGroupMessagePage } from '#/api/im/manager/message/group';
 import {
   formatGroupLabel,
   formatUserLabel,
-} from '#/views/im/manager/utils/format';
-import { MESSAGE_GROUP_READ_ENABLED } from '#/views/im/utils/config';
-import {
   IM_AT_ALL_NICKNAME,
-  IM_AT_ALL_USER_ID,
-} from '#/views/im/utils/constants';
+  MESSAGE_GROUP_READ_ENABLED,
+} from '#/views/im/utils';
 
-import { MessageContentPreview } from '..';
+import { MessageContentPreview } from '../components';
 import { useGroupGridColumns, useGroupGridFormSchema } from '../data';
 import Detail from './modules/detail.vue';
 
@@ -29,8 +28,8 @@ defineOptions({ name: 'ImGroupMessage' });
 const route = useRoute();
 const detailRef = ref<InstanceType<typeof Detail>>();
 
-/** 打开详情 */
-function handleDetail(row: ImManagerGroupMessageApi.GroupMessage) {
+/** 查看群聊消息详情 */
+function handleDetail(row: ImGroupMessageManagerRespVO) {
   detailRef.value?.open(row);
 }
 
@@ -45,13 +44,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       autoLoad: false,
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getManagerGroupMessagePage({
+        query: async ({ page }, formValues) =>
+          getManagerGroupMessagePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -62,9 +60,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ImManagerGroupMessageApi.GroupMessage>,
+  } as VxeTableGridOptions<ImGroupMessageManagerRespVO>,
 });
 
+/** 初始化 */
 onMounted(async () => {
   await gridApi.formApi.setValues({
     groupId: route.query.groupId ? parseId(route.query.groupId) : undefined,
@@ -95,7 +94,6 @@ onMounted(async () => {
             </template>
           </span>
         </template>
-        <span v-else>-</span>
       </template>
       <template #content="{ row }">
         <MessageContentPreview

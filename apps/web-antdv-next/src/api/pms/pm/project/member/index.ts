@@ -1,34 +1,38 @@
 import { requestClient } from '#/api/request';
 
-export namespace PmsProjectMemberApi {
-  /** PMS 项目成员 */
-  export interface ProjectMember {
-    userId: number; // 后台用户编号
-    nickname: string; // 用户昵称
-    avatar?: string; // 用户头像
-    level: number; // 成员权限级别
-    creatorStatus: boolean; // 是否项目创建人
-  }
+/** 项目成员保存项 Request VO */
+export interface PmsProjectMemberSaveMemberReqVO {
+  userId: number; // 后台用户编号
+  level: number; // 成员权限级别，参见 PmsProjectMemberLevelEnum 枚举
+}
 
-  /** PMS 项目成员项 */
-  export interface ProjectMemberItemReq {
-    userId: number; // 后台用户编号
-    level: number; // 成员权限级别
-  }
+/** 项目成员保存 Request VO */
+export interface PmsProjectMemberSaveReqVO {
+  projectId: number; // 项目编号
+  members: PmsProjectMemberSaveMemberReqVO[]; // 项目成员列表
+}
+
+/** 项目成员 Response VO */
+export interface PmsProjectMemberRespVO {
+  userId: number; // 后台用户编号
+  nickname: string; // 用户昵称
+  avatar?: string; // 用户头像
+  level: number; // 成员权限级别，参见 PmsProjectMemberLevelEnum 枚举
+  creatorStatus?: boolean; // 是否项目创建人
 }
 
 /** 查询项目成员列表 */
 export function getProjectMemberList(projectId: number) {
-  return requestClient.get<PmsProjectMemberApi.ProjectMember[]>(
+  return requestClient.get<PmsProjectMemberRespVO[]>(
     '/pms/pm/project-member/list',
     { params: { projectId } },
   );
 }
 
-/** 修改项目成员列表 */
+/** 更新项目成员列表 */
 export function updateProjectMemberList(
   projectId: number,
-  members: PmsProjectMemberApi.ProjectMemberItemReq[],
+  members: PmsProjectMemberSaveMemberReqVO[],
 ) {
   return requestClient.put<boolean>('/pms/pm/project-member/update-list', {
     projectId,

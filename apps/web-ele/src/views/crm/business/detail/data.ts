@@ -1,17 +1,17 @@
 import type { Ref } from 'vue';
 
 import type { VbenFormSchema } from '#/adapter/form';
-import type { CrmBusinessApi } from '#/api/crm/business';
+import type { CrmBusinessRespVO } from '#/api/crm/business';
 import type { DescriptionItemSchema } from '#/components/description';
 
-import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
+import { formatDateTime, formatYuan } from '@vben/utils';
 
 import {
   DEFAULT_STATUSES,
-  getBusinessStatusSimpleList,
+  getSimpleBusinessStatusList,
 } from '#/api/crm/business/status';
 
-/** 详情页的字段 */
+/** 详情头部的字段 */
 export function useDetailSchema(): DescriptionItemSchema[] {
   return [
     {
@@ -21,7 +21,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'totalPrice',
       label: '商机金额（元）',
-      render: (val) => erpPriceInputFormatter(val),
+      render: (val) => formatYuan(val),
     },
     {
       field: 'statusTypeName',
@@ -39,7 +39,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
   ];
 }
 
-/** 详情页的基础字段 */
+/** 详情基本信息的字段 */
 export function useDetailBaseSchema(): DescriptionItemSchema[] {
   return [
     {
@@ -53,7 +53,7 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
     {
       field: 'totalPrice',
       label: '商机金额（元）',
-      render: (val) => erpPriceInputFormatter(val),
+      render: (val) => formatYuan(val),
     },
     {
       field: 'dealTime',
@@ -80,9 +80,9 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
   ];
 }
 
-/** 商机状态更新表单 */
+/** 变更商机状态的表单 */
 export function useStatusFormSchema(
-  formData: Ref<CrmBusinessApi.Business | undefined>,
+  formData: Ref<CrmBusinessRespVO | undefined>,
 ): VbenFormSchema[] {
   return [
     {
@@ -118,7 +118,7 @@ export function useStatusFormSchema(
       dependencies: {
         triggerFields: [''],
         async componentProps() {
-          const statusList = await getBusinessStatusSimpleList(
+          const statusList = await getSimpleBusinessStatusList(
             formData.value?.statusTypeId ?? 0,
           );
           const statusOptions = statusList.map((item) => ({

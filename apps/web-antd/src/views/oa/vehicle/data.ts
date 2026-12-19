@@ -1,14 +1,13 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { DICT_TYPE, OA_VEHICLE_STATUS } from '@vben/constants';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getRangePickerDefaultProps } from '#/utils';
-import { OA_VEHICLE_STATUS } from '#/views/oa/utils/constants';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -61,7 +60,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_VEHICLE_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_VEHICLE_STATUS),
         placeholder: '请选择状态',
       },
       rules: z.number().default(OA_VEHICLE_STATUS.IDLE),
@@ -80,7 +79,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '车辆分类',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_VEHICLE_CATEGORY, 'string'),
+        options: getStringDictOptions(DICT_TYPE.OA_VEHICLE_CATEGORY),
         placeholder: '请选择车辆分类',
         allowClear: true,
       },
@@ -220,7 +219,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '分类',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_VEHICLE_CATEGORY, 'string'),
+        options: getStringDictOptions(DICT_TYPE.OA_VEHICLE_CATEGORY),
         allowClear: true,
         placeholder: '请选择分类',
       },
@@ -230,7 +229,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_VEHICLE_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_VEHICLE_STATUS),
         allowClear: true,
         placeholder: '请选择状态',
       },

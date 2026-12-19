@@ -1,17 +1,18 @@
+<!-- Druid 数据库监控页 -->
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue';
 
 import { DocAlert, IFrame, Page } from '@vben/common-ui';
 
-import { getConfigKey } from '#/api/infra/config';
+import { getConfigValueByKey } from '#/api/infra/config';
 
-const loading = ref(true); // 是否加载中
+const loading = ref(true);
 const src = ref(`${import.meta.env.VITE_BASE_URL}/druid/index.html`);
 
 /** 初始化 */
 onMounted(async () => {
   try {
-    const data = await getConfigKey('url.druid');
+    const data = await getConfigValueByKey('url.druid');
     if (data && data.length > 0) {
       src.value = data;
     }

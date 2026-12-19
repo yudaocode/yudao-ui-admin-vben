@@ -1,9 +1,10 @@
+<!-- 退款订单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PayRefundApi } from '#/api/pay/refund';
+import type { PayRefundPageItemRespVO } from '#/api/pay/refund';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Tag } from 'antdv-next';
 
@@ -19,20 +20,20 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
+}
+
+/** 查看退款订单详情 */
+function handleDetail(row: PayRefundPageItemRespVO) {
+  detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 导出退款订单 */
 async function handleExport() {
   const data = await exportRefund(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '退款订单.xls', source: data });
-}
-
-/** 查看详情 */
-function handleDetail(row: PayRefundApi.Refund) {
-  detailModalApi.setData(row).open();
+  download.excel(data, '退款订单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -48,13 +49,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getRefundPage({
+        query: async ({ page }, formValues) =>
+          getRefundPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -65,7 +65,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PayRefundApi.Refund>,
+  } as VxeTableGridOptions<PayRefundPageItemRespVO>,
 });
 </script>
 <template>

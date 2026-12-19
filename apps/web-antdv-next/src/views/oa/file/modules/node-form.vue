@@ -1,9 +1,10 @@
 <script lang="ts" setup>
-import type { OaFileNodeApi } from '#/api/oa/file/node';
+import type { OaFileNodeRespVO } from '#/api/oa/file/node';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { OA_FILE_NODE_TYPE, OA_FILE_PARENT_ID_ROOT } from '@vben/constants';
 import { handleTree } from '@vben/utils';
 
 import { message } from 'antdv-next';
@@ -17,18 +18,16 @@ import {
   updateFileNodeParent,
 } from '#/api/oa/file/node';
 import { $t } from '#/locales';
-import {
-  OA_FILE_NODE_TYPE,
-  OA_FILE_PARENT_ID_ROOT,
-} from '#/views/oa/utils/constants';
 
 import { useNodeFormSchema } from '../data';
 
 defineOptions({ name: 'OaFileNodeForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
-interface DirectoryNode extends OaFileNodeApi.FileNode {
+interface DirectoryNode extends OaFileNodeRespVO {
   children?: DirectoryNode[];
 }
 
@@ -81,8 +80,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 2. 提交请求
     modalApi.lock();
-    const values = await formApi.getValues();
     try {
+      const values = await formApi.getValues();
       if (formType.value === 'create') {
         await createFileNode({
           name: values.name,
@@ -115,7 +114,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = modalApi.getData() as {
       formType: string;
       parentId: number;
-      row?: OaFileNodeApi.FileNode;
+      row?: OaFileNodeRespVO;
     };
     formType.value = data.formType;
     parentId.value = data.parentId;

@@ -1,7 +1,12 @@
 <script lang="ts" setup>
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type { HrmPerformancePlanRespVO } from '#/api/hrm/performance/plan';
 
 import { computed } from 'vue';
+
+import {
+  HrmPerformanceCycleType,
+  HrmPerformanceCycleTypeOptions,
+} from '@vben/constants';
 
 import {
   ElCol,
@@ -13,16 +18,11 @@ import {
   ElSelect,
 } from 'element-plus';
 
-import {
-  HrmPerformanceCycleType,
-  HrmPerformanceCycleTypeOptions,
-} from '#/views/hrm/utils/constants';
-
 import ScopeForm from './scope-form.vue';
 
 defineOptions({ name: 'HrmPerformancePlanBasicForm' });
 
-const model = defineModel<HrmPerformancePlanApi.PerformancePlan>({
+const model = defineModel<HrmPerformancePlanRespVO>({
   required: true,
 });
 const customDateRange = defineModel<string[]>('customDateRange', {
@@ -36,6 +36,7 @@ const scopes = computed({
   },
 });
 
+/** 切换考核周期类型 */
 function handleCycleTypeChange() {
   model.value.cycle = '';
   model.value.quarter =

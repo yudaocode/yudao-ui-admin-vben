@@ -6,9 +6,10 @@ import {
   getReportPagePath,
   getReportPageRouteName,
 } from '@vben/plugins/ajreport';
+import { openWindow } from '@vben/utils';
 
 /**
- * 预览、设计页面的入口（新窗口打开，与 Vue3 源一致）。
+ * 预览、设计页面的入口（新窗口打开）。
  * 只在该页面的路由已注册（已迁移）时显示入口，不发布打不开的按钮
  */
 export function useReportPage() {
@@ -29,7 +30,7 @@ export function useReportPage() {
       path: getReportPagePath(reportType, page),
       query,
     });
-    window.open(route.href, '_blank');
+    openWindow(route.href);
   }
 
   return { hasReportPage, openReportPage };

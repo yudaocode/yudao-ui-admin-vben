@@ -23,21 +23,24 @@ import {
 
 defineOptions({ name: 'ImageSelect' });
 
-const props = defineProps({
-  value: {
-    type: String,
-    default: '',
+const props = withDefaults(
+  defineProps<{
+    value?: string;
+    // 同一表单里有多个图片位（如轮播图）时为 true：可勾选多张，提交时发出 select-multiple（按勾选顺序的地址列表），
+    // 由表单从当前图片位起依次填入；单图参数为 false，仍只选一张
+    multiple?: boolean;
+  }>(),
+  {
+    value: '',
+    multiple: false,
   },
-  // 同一表单里有多个图片位（如轮播图）时为 true：可勾选多张，提交时发出 select-multiple（按勾选顺序的地址列表），
-  // 由表单从当前图片位起依次填入；单图参数为 false，仍只选一张
-  multiple: {
-    type: Boolean,
-    default: false,
-  },
-});
-const emit = defineEmits(['update:value', 'change', 'selectMultiple']);
+);
+const emit = defineEmits<{
+  'update:value': [url: string];
+  change: [url: string];
+  selectMultiple: [value: any[]];
+}>();
 
-/** 表格列：图片缩略图（id 列不显示） */
 const columns = [
   {
     label: '',
@@ -50,7 +53,7 @@ const columns = [
     field: 'url', // 字段名，必填
     columnType: 'imgPreview', // 图片     不设置默认text
   },
-];
+]; // 表格列：图片缩略图（id 列不显示）
 
 const message = useMessage();
 const imgUrl = ref('');
@@ -74,31 +77,32 @@ watch(
 );
 
 /** 回传选中的地址 */
-const emitValue = (url: string) => {
+function emitValue(url: string) {
   emit('update:value', url);
   emit('change', url);
-};
+}
 
-const openFileDialog = () => {
+/** 打开图片选择弹窗 */
+function openFileDialog() {
   isShow.value = true;
   handleQueryPageList();
-};
+}
 
 /** 页码改变 */
-const handleCurrentChange = (pageNo: number) => {
+function handleCurrentChange(pageNo: number) {
   queryParams.pageNo = pageNo;
   handleQueryPageList();
-};
+}
 
 /** 每页size改变时 */
-const handleSizeChange = (val: number) => {
+function handleSizeChange(val: number) {
   queryParams.pageNo = 1;
   queryParams.pageSize = val;
   handleQueryPageList();
-};
+}
 
 /** 列表查询：宿主文件服务的图片分页 */
-const handleQueryPageList = async () => {
+async function handleQueryPageList() {
   let data;
   try {
     data = await FileApi.getFilePage({
@@ -111,17 +115,16 @@ const handleQueryPageList = async () => {
   }
   records.value = data.list;
   total.value = data.total;
-};
+}
 
 /** el-upload 的 http-request：上传走宿主文件服务，成功后刷新列表 */
-const handleUploadRequest = async (options: UploadRequestOptions) => {
+async function handleUploadRequest(options: UploadRequestOptions) {
   let uploaded = false;
   try {
     // 上传后马上刷新文件列表：前端直连上传时要等文件登记完成，否则新图还不在列表里
-    await useUpload(undefined, { waitForFileRecord: true }).httpRequest({
-      file: options.file,
-      filename: options.file.name,
-    } as UploadRequestOptions);
+    await useUpload(undefined, { waitForFileRecord: true }).httpRequest(
+      options.file,
+    );
     uploaded = true;
   } catch (error: any) {
     message.error(error?.message || '上传失败！');
@@ -132,24 +135,26 @@ const handleUploadRequest = async (options: UploadRequestOptions) => {
     // 触发查询按钮
     handleQueryPageList();
   }
-};
+}
 
-const handleCurrentRowChange = (row: any) => {
+/** 记录当前行 */
+function handleCurrentRowChange(row: any) {
   currentRow.value = row;
-};
+}
 
-const handleSelectionChange = (rows: any[]) => {
+/** 记录勾选的图片 */
+function handleSelectionChange(rows: any[]) {
   checkedRows.value = rows;
-};
+}
 
 /** 双击：只选这一张填入当前图片位（多图位时也不带上已勾选的） */
-const handleSelectionDblclick = (row: any) => {
+function handleSelectionDblclick(row: any) {
   currentRow.value = row;
   submitCurrentRow();
-};
+}
 
 /** 提交：多图位且勾选了图片时按勾选顺序整体回传，否则按当前行选一张 */
-const submitSelect = () => {
+function submitSelect() {
   if (props.multiple && checkedRows.value.length > 0) {
     emit(
       'selectMultiple',
@@ -159,10 +164,10 @@ const submitSelect = () => {
     return;
   }
   submitCurrentRow();
-};
+}
 
 /** 选当前行这一张，填入当前图片位 */
-const submitCurrentRow = () => {
+function submitCurrentRow() {
   if (!currentRow.value) {
     message.warning('请选择图片');
     return;
@@ -170,27 +175,28 @@ const submitCurrentRow = () => {
   imgUrl.value = currentRow.value.url;
   emitValue(currentRow.value.url);
   closeDialog();
-};
+}
 
 /** 输入过程中：去掉首尾空格（同原来的 v-model.trim），只更新表单值，不触发 change（组件在提交时才刷新） */
-const inputUrl = (val: string) => {
+function inputUrl(val: string) {
   imgUrl.value = (val || '').trim();
   emit('update:value', imgUrl.value);
-};
+}
 
-const changeInput = (val: string) => {
+/** 提交输入的图片地址 */
+function changeInput(val: string) {
   imgUrl.value = (val || '').trim();
   emitValue(imgUrl.value);
-};
+}
 
 /** 弹窗关闭之前需要执行的逻辑 */
-const closeDialog = () => {
+function closeDialog() {
   records.value = [];
   total.value = 0;
   isShow.value = false;
   currentRow.value = null;
   checkedRows.value = [];
-};
+}
 </script>
 
 <template>

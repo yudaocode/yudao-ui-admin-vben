@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmWarehouseAreaApi } from '#/api/mes/wm/warehouse/area';
+import type { MesWmWarehouseAreaRespVO } from '#/api/mes/wm/warehouse/area';
 
 import { h } from 'vue';
 
@@ -9,14 +9,14 @@ import {
   DICT_TYPE,
   MesAutoCodeRuleCode,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
-import { getWarehouseSimpleList } from '#/api/mes/wm/warehouse';
-import { getWarehouseLocationSimpleList } from '#/api/mes/wm/warehouse/location';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
+import { getSimpleWarehouseList } from '#/api/mes/wm/warehouse';
+import { getSimpleWarehouseLocationList } from '#/api/mes/wm/warehouse/location';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
@@ -40,7 +40,7 @@ export function useFormSchema(
       label: '所属仓库',
       component: 'ApiSelect',
       componentProps: {
-        api: getWarehouseSimpleList,
+        api: getSimpleWarehouseList,
         clearable: true,
         labelField: 'name',
         // 仓库变更时清空所属库区
@@ -57,7 +57,7 @@ export function useFormSchema(
         triggerFields: ['warehouseId'],
         componentProps: (values) => ({
           api: () =>
-            getWarehouseLocationSimpleList(values.warehouseId as number),
+            getSimpleWarehouseLocationList(values.warehouseId as number),
           clearable: true,
           disabled: !values.warehouseId,
           labelField: 'name',
@@ -166,7 +166,7 @@ export function useFormSchema(
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择',
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
@@ -275,7 +275,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmWarehouseAreaApi.WarehouseArea>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmWarehouseAreaRespVO>['columns'] {
   return [
     {
       field: 'code',

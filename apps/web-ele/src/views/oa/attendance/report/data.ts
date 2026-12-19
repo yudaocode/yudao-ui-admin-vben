@@ -1,16 +1,15 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaAttendanceApi } from '#/api/oa/attendance';
+import type { OaAttendanceWeekReportRespVO } from '#/api/oa/attendance';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OA_ATTENDANCE_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
-import { formatDate } from '@vben/utils';
+import { formatDate, formatDateWithPattern } from '@vben/utils';
 
 import dayjs from 'dayjs';
 
-import { OA_ATTENDANCE_TYPE } from '#/views/oa/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
 /** 获得日期所在周的周一 */
@@ -26,7 +25,7 @@ export function getWeekDayIndex(field: string) {
 /** 获得打卡展示文案 */
 export function getClockText(
   attendance:
-    | OaAttendanceApi.AttendanceWeekReport['dailyAttendances'][number]
+    | OaAttendanceWeekReportRespVO['dailyAttendances'][number]
     | undefined,
   attendanceType: number,
 ) {
@@ -40,7 +39,7 @@ export function getClockText(
   const status = isClockIn
     ? attendance?.clockInStatus
     : attendance?.clockOutStatus;
-  return `${dayjs(attendanceTime).format('HH:mm:ss')} ${getDictLabel(DICT_TYPE.OA_ATTENDANCE_STATUS, status)}`;
+  return `${formatDateWithPattern(attendanceTime, 'HH:mm:ss')} ${getDictLabel(DICT_TYPE.OA_ATTENDANCE_STATUS, status)}`;
 }
 
 /** 周报的搜索表单 */

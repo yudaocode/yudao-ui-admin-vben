@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmItemConsumeLineApi } from '#/api/mes/wm/itemconsume/line';
+import type { MesWmItemConsumeLineRespVO } from '#/api/mes/wm/item-consume/line';
 
 import { watch } from 'vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getItemConsumeLinePage } from '#/api/mes/wm/itemconsume/line';
+import { getItemConsumeLinePage } from '#/api/mes/wm/item-consume/line';
 
 const props = defineProps<{
   feedbackId: number;
@@ -45,7 +45,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: false,
       search: false,
     },
-  } as VxeTableGridOptions<MesWmItemConsumeLineApi.ItemConsumeLine>,
+  } as VxeTableGridOptions<MesWmItemConsumeLineRespVO>,
 });
 
 watch(

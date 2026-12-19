@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { CrmClueApi } from '#/api/crm/clue';
+import type { CrmClueRespVO } from '#/api/crm/clue';
 
 import { Divider } from 'antdv-next';
 
@@ -9,7 +9,7 @@ import { useFollowUpDetailSchema } from '#/views/crm/followup/data';
 import { useDetailBaseSchema } from '../data';
 
 defineProps<{
-  clue: CrmClueApi.Clue;
+  clue: CrmClueRespVO;
 }>();
 
 const [BaseDescriptions] = useDescription({

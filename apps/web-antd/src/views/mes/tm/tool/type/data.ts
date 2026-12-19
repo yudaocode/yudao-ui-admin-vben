@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesTmToolTypeApi } from '#/api/mes/tm/tool/type';
+import type { MesTmToolTypeRespVO } from '#/api/mes/tm/tool/type';
 
 import { h } from 'vue';
 
@@ -9,17 +9,17 @@ import {
   MesAutoCodeRuleCode,
   MesMaintenTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'ant-design-vue';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
 
-/** 新增/修改工具类型的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(
   formType: FormType,
   formApi?: VbenFormApi,
@@ -76,7 +76,7 @@ export function useFormSchema(
       componentProps: {
         buttonStyle: 'solid',
         optionType: 'button',
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
       },
       rules: z.boolean().default(true),
     },
@@ -86,7 +86,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_TM_MAINTEN_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_TM_MAINTEN_TYPE),
         placeholder: '请选择保养维护类型',
       },
       dependencies: {
@@ -154,7 +154,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_TM_MAINTEN_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_TM_MAINTEN_TYPE),
         placeholder: '请选择保养维护类型',
       },
     },
@@ -162,7 +162,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesTmToolTypeApi.ToolType>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesTmToolTypeRespVO>['columns'] {
   return [
     {
       field: 'code',

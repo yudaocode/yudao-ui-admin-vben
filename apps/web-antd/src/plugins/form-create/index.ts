@@ -34,12 +34,14 @@ import {
 } from 'ant-design-vue';
 
 // ======================= 自定义组件 =======================
-import { useApiSelect } from '#/components/form-create';
-import AreaSelect from '#/components/form-create/components/area-select.vue';
-import DeptSelect from '#/components/form-create/components/dept-select.vue';
-import DictSelect from '#/components/form-create/components/dict-select.vue';
-import IframeComponent from '#/components/form-create/components/iframe.vue';
-import { useImagesUpload } from '#/components/form-create/components/use-images-upload';
+import {
+  AreaSelect,
+  DeptSelect,
+  DictSelect,
+  IframeComponent,
+  useApiSelect,
+} from '#/components/form-create';
+import { useFormCreateComponent } from '#/components/form-create/components/use-form-create-component';
 import { Tinymce } from '#/components/tinymce';
 import { FileUpload, ImageUpload } from '#/components/upload';
 
@@ -55,7 +57,36 @@ const UserSelect = useApiSelect({
 const ApiSelect = useApiSelect({
   name: 'ApiSelect',
 });
-const ImagesUpload = useImagesUpload();
+const IMAGE_ACCEPT = ['image/jpeg', 'image/png', 'image/gif']; // 设计器中图片类型的默认值
+// 上传组件：设计器保存表单时不写入属性的默认值，未配置的属性使用设计器的默认值（见 rules/use-upload-*-rule.ts），
+// 否则会使用上传组件自身的默认值（单个文件、2MB）
+const FcFileUpload = useFormCreateComponent(
+  'FileUpload',
+  FileUpload,
+  (attrs) => ({
+    accept: ['doc', 'xls', 'ppt', 'txt', 'pdf'],
+    maxNumber: 5,
+    maxSize: 5,
+    showDescription: true,
+    ...attrs,
+  }),
+);
+const FcImageUpload = useFormCreateComponent(
+  'ImageUpload',
+  ImageUpload,
+  (attrs) => ({ accept: IMAGE_ACCEPT, maxSize: 5, ...attrs }),
+);
+const ImagesUpload = useFormCreateComponent(
+  'ImagesUpload',
+  ImageUpload,
+  (attrs) => ({
+    accept: IMAGE_ACCEPT,
+    maxNumber: 5,
+    maxSize: 5,
+    multiple: true,
+    ...attrs,
+  }),
+);
 
 const components = [
   Alert,
@@ -87,9 +118,9 @@ const components = [
   ApiSelect,
   ImagesUpload,
   DictSelect,
-  Tinymce,
-  ImageUpload,
-  FileUpload,
+  Tinymce, // 字段只读权限、表单禁用传 disabled，设计器的「是否只读」传 readonly
+  FcImageUpload,
+  FcFileUpload,
   IframeComponent,
   AreaSelect,
 ];
@@ -98,7 +129,7 @@ formCreate.use(install);
 
 const installedApps = new WeakSet<App>(); // 已安装 form-create 的应用
 
-// 参考 https://www.form-create.com/v3/ant-design-vue/auto-import 文档
+/** 参考 https://www.form-create.com/v3/ant-design-vue/auto-import 文档 */
 export function setupFormCreate(app: App) {
   if (installedApps.has(app)) {
     return;

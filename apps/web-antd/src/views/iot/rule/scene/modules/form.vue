@@ -1,5 +1,13 @@
+<!-- 场景联动新增和编辑表单 -->
 <script lang="ts" setup>
-import type { RuleSceneApi } from '#/api/iot/rule/scene';
+import type { FormInstance } from 'ant-design-vue';
+
+import type {
+  IotSceneRuleAction,
+  IotSceneRuleRespVO,
+  IotSceneRuleSaveReqVO,
+  IotSceneRuleTrigger,
+} from '#/api/iot/rule/scene';
 
 import { computed, nextTick, reactive, ref } from 'vue';
 
@@ -17,27 +25,23 @@ import { $t } from '#/locales';
 import {
   validateSceneRuleActions,
   validateSceneRuleTriggers,
-} from '#/views/iot/utils/scene-rule';
+} from '#/views/iot/utils';
 
-import ActionSection from '../form/sections/action-section.vue';
-import BasicInfoSection from '../form/sections/basic-info-section.vue';
-import TriggerSection from '../form/sections/trigger-section.vue';
+import ActionSection from './sections/action-section.vue';
+import BasicInfoSection from './sections/basic-info-section.vue';
+import TriggerSection from './sections/trigger-section.vue';
 
 defineOptions({ name: 'IoTRuleSceneForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
-const formRef = ref();
-const formData = ref<RuleSceneApi.SceneRule>(buildEmptyFormData());
-
-const getTitle = computed(() =>
-  formData.value.id
-    ? $t('ui.actionTitle.edit', ['场景规则'])
-    : $t('ui.actionTitle.create', ['场景规则']),
-);
+const formRef = ref<FormInstance>();
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}场景联动`);
+const formData = ref<IotSceneRuleSaveReqVO>(buildEmptyFormData());
 
 const [Drawer, drawerApi] = useVbenDrawer({
   async onConfirm() {
+    // 校验表单
     try {
       await formRef.value?.validate();
     } catch {
@@ -55,9 +59,11 @@ const [Drawer, drawerApi] = useVbenDrawer({
     }
     drawerApi.lock();
     try {
-      const data = { ...formData.value } as RuleSceneApi.SceneRule;
+      // 提交请求
+      const data = { ...formData.value } as IotSceneRuleSaveReqVO;
       await (data.id ? updateSceneRule(data) : createSceneRule(data));
       await drawerApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -68,7 +74,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
     if (!isOpen) {
       return;
     }
-    const data = drawerApi.getData() as RuleSceneApi.SceneRule;
+    const data = drawerApi.getData() as IotSceneRuleRespVO;
     // 先用列表传入的数据立即回填，避免 await 期间表单显示空白
     formData.value = data?.id ? normalizeFormData(data) : buildEmptyFormData();
     await nextTick();
@@ -87,7 +93,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
 });
 
 /** 构造空白表单数据 */
-function buildEmptyFormData(): RuleSceneApi.SceneRule {
+function buildEmptyFormData(): IotSceneRuleSaveReqVO {
   return {
     name: '',
     description: '',
@@ -109,11 +115,11 @@ function buildEmptyFormData(): RuleSceneApi.SceneRule {
 }
 
 /** 回显时兜底，保证触发器/执行器数组不为空 */
-function normalizeFormData(result: any): RuleSceneApi.SceneRule {
-  const triggers: RuleSceneApi.Trigger[] = result.triggers?.length
+function normalizeFormData(result: any): IotSceneRuleSaveReqVO {
+  const triggers: IotSceneRuleTrigger[] = result.triggers?.length
     ? result.triggers
     : buildEmptyFormData().triggers!;
-  const actions: RuleSceneApi.Action[] = result.actions || [];
+  const actions: IotSceneRuleAction[] = result.actions || [];
   return {
     ...result,
     triggers,
@@ -167,7 +173,7 @@ const formRules = reactive({
 </script>
 
 <template>
-  <Drawer :title="getTitle" class="w-4/5">
+  <Drawer :title="title" class="w-4/5">
     <Form
       ref="formRef"
       :model="formData"

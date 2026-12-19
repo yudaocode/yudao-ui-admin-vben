@@ -4,21 +4,21 @@ import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import {
+  DICT_TYPE,
+  OA_NOTE_SCENE_TYPE,
+  OA_NOTE_TYPE,
+  OA_PRIORITY,
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
-import {
-  OA_NOTE_SCENE_TYPE,
-  OA_NOTE_TYPE,
-  OA_PRIORITY,
-} from '#/views/oa/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
-import OaNoteCategorySelect from './components/category-select.vue';
+import { OaNoteCategorySelect } from './components';
 
 /** 新增/修改笔记的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -36,7 +36,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '笔记类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_NOTE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_NOTE_TYPE),
         placeholder: '请选择笔记类型',
       },
       rules: z.number().default(OA_NOTE_TYPE.MINE),
@@ -47,7 +47,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         // 笔记优先级只开放一般和重要
-        options: getDictOptions(DICT_TYPE.OA_PRIORITY, 'number').filter(
+        options: getIntDictOptions(DICT_TYPE.OA_PRIORITY).filter(
           (item) => item.value <= OA_PRIORITY.IMPORTANT,
         ),
         placeholder: '请选择优先级',
@@ -104,7 +104,6 @@ export function useFormSchema(): VbenFormSchema[] {
       defaultValue: [],
       componentProps: {
         maxNumber: 5,
-        multiple: true,
       },
       formItemClass: 'col-span-3',
     },
@@ -225,7 +224,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         // 笔记优先级只开放一般和重要
-        options: getDictOptions(DICT_TYPE.OA_PRIORITY, 'number').filter(
+        options: getIntDictOptions(DICT_TYPE.OA_PRIORITY).filter(
           (item) => item.value <= OA_PRIORITY.IMPORTANT,
         ),
         allowClear: true,
@@ -338,7 +337,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'createTime',
       label: '创建时间',
-      render: (value) => formatDateTime(value) || '-',
+      render: (value) => formatDateTime(value),
     },
     {
       field: 'categoryName',

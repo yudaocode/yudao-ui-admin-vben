@@ -1,71 +1,92 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { getDictObj } from '@vben/hooks';
+import { getDictObj, getStringDictOptions } from '@vben/hooks';
 import { isValidColor, TinyColor } from '@vben/utils';
 
 import { Tag } from 'ant-design-vue';
 
 interface DictTagProps {
   type: string; // 字典类型
-  value: any; // 字典值
+  value: any; // 字典值：string、number、boolean 或它们的数组
+  separator?: string; // 字符串分隔符，仅 value 为字符串时生效
+  gutter?: string; // 标签间距
   icon?: string; // 图标
 }
 
-const props = defineProps<DictTagProps>();
+const props = withDefaults(defineProps<DictTagProps>(), {
+  separator: ',',
+  gutter: '5px',
+  icon: undefined,
+});
 
-/** 获取字典标签 */
-const dictTag = computed(() => {
-  // 校验参数有效性
-  if (!props.type || props.value === undefined || props.value === null) {
-    return null;
+const dictValues = computed<string[]>(() => {
+  const value = props.value;
+  if (Array.isArray(value)) {
+    return value.map(String);
   }
-
-  // 获取字典对象
-  const dict = getDictObj(props.type, String(props.value));
-  if (!dict) {
-    return null;
+  if (typeof value === 'string') {
+    return value === '' ? [] : value.split(props.separator);
   }
+  if (typeof value === 'number' || typeof value === 'boolean') {
+    return [String(value)];
+  }
+  return [];
+}); // 字典值统一为字符串数组，与字典值比较
 
-  // 处理颜色类型
-  let colorType = dict.colorType;
+/** 获取标签颜色 */
+function getTagColor(colorType?: string, cssClass?: string): string {
+  if (isValidColor(cssClass)) {
+    return new TinyColor(cssClass).toHexString();
+  }
   switch (colorType) {
     case 'danger': {
-      colorType = 'error';
-      break;
+      return 'error';
     }
     case 'info': {
-      colorType = 'default';
-      break;
+      return 'default';
     }
     case 'primary': {
-      colorType = 'processing';
-      break;
+      return 'processing';
     }
     default: {
-      if (!colorType) {
-        colorType = 'default';
-      }
+      return colorType || 'default';
     }
   }
+}
 
-  if (isValidColor(dict.cssClass)) {
-    colorType = new TinyColor(dict.cssClass).toHexString();
+const dictTags = computed(() => {
+  if (!props.type || dictValues.value.length === 0) {
+    return [];
   }
-
-  return {
-    label: dict.label || '',
-    colorType,
-    cssClass: dict.cssClass,
-  };
-});
+  const values = new Set(dictValues.value);
+  return getStringDictOptions(props.type)
+    .filter((option) => values.has(option.value))
+    .map((option) => {
+      const dict = getDictObj(props.type, option.value);
+      return {
+        color: getTagColor(dict?.colorType, dict?.cssClass),
+        label: option.label || '',
+        value: option.value,
+      };
+    });
+}); // 获取字典标签，按字典选项顺序排列
 </script>
 
 <template>
-  <Tag
-    v-if="dictTag"
-    :color="dictTag.colorType ? dictTag.colorType : dictTag.cssClass"
+  <div
+    v-if="dictTags.length > 0"
+    class="inline-flex items-center justify-center"
+    :style="{ gap: gutter }"
   >
-    {{ dictTag.label }}
-  </Tag>
+    <!-- 标签间距只由 gap 控制，最后一个标签保留组件默认外边距 -->
+    <Tag
+      v-for="(tag, index) in dictTags"
+      :key="tag.value"
+      :color="tag.color"
+      :style="index < dictTags.length - 1 ? { marginInlineEnd: 0 } : undefined"
+    >
+      {{ tag.label }}
+    </Tag>
+  </div>
 </template>

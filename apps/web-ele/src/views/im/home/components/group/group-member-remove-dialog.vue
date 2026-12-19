@@ -7,13 +7,12 @@ import { ElButton, ElDialog, ElMessage } from 'element-plus';
 
 import { removeGroupMember } from '#/api/im/group/member';
 
-import { GroupMemberPickerPanel } from '../picker';
+import GroupMemberPickerPanel from '../picker/group-member-picker-panel.vue';
 
 defineOptions({ name: 'ImGroupMemberRemoveDialog' });
 
 const emit = defineEmits<{
-  /** 移出成功；父侧通常用来 reload 群数据 */
-  reload: [];
+  reload: []; // 移出成功；父侧通常用来 reload 群数据
 }>();
 
 const visible = ref(false);
@@ -22,23 +21,6 @@ const groupId = ref(0);
 const members = ref<GroupMemberLite[]>([]);
 const hideIds = ref<number[]>([]);
 const selectedIds = ref<number[]>([]);
-
-defineExpose({
-  /** 打开移除群成员弹窗：reset → 灌参 → visible=true */
-  open(opts: {
-    groupId: number;
-    /** 隐藏 userId：群主始终隐藏；管理员视角额外隐藏其它管理员 */
-    hideIds?: number[];
-    members: GroupMemberLite[];
-  }) {
-    groupId.value = opts.groupId;
-    members.value = opts.members;
-    hideIds.value = opts.hideIds ? [...opts.hideIds] : [];
-    selectedIds.value = [];
-    submitting.value = false;
-    visible.value = true;
-  },
-});
 
 /** 一次性批量踢人：选中成员 userId 数组传给后端，比循环调 N 次接口省往返 */
 async function handleOk() {
@@ -56,6 +38,22 @@ async function handleOk() {
     submitting.value = false;
   }
 }
+
+defineExpose({
+  /** 打开移除群成员弹窗：reset → 灌参 → visible=true */
+  open(opts: {
+    groupId: number;
+    hideIds?: number[]; // 隐藏 userId：群主始终隐藏；管理员视角额外隐藏其它管理员
+    members: GroupMemberLite[];
+  }) {
+    groupId.value = opts.groupId;
+    members.value = opts.members;
+    hideIds.value = opts.hideIds ? [...opts.hideIds] : [];
+    selectedIds.value = [];
+    submitting.value = false;
+    visible.value = true;
+  },
+});
 </script>
 
 <template>

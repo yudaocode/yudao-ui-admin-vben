@@ -1,37 +1,39 @@
 <script lang="ts" setup>
-import type { CrmBusinessApi } from '#/api/crm/business';
-import type { CrmContractApi } from '#/api/crm/contract';
-import type { CrmProductApi } from '#/api/crm/product';
+import type { CrmBusinessProductRespVO } from '#/api/crm/business';
+import type { CrmContractProductRespVO } from '#/api/crm/contract';
+import type { CrmProductRespVO } from '#/api/crm/product';
 
 import { nextTick, onMounted, ref, watch } from 'vue';
 
-import { buildShortUUID, erpPriceMultiply } from '@vben/utils';
+import { BizTypeEnum } from '@vben/constants';
+import { buildShortId, multiplyAmount } from '@vben/utils';
 
 import { ElInputNumber, ElOption, ElSelect } from 'element-plus';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { BizTypeEnum } from '#/api/crm/permission';
-import { getProductSimpleList } from '#/api/crm/product';
+import { getSimpleProductList } from '#/api/crm/product';
 import { $t } from '#/locales';
 
 import { useProductEditTableColumns } from './data';
 
 const props = defineProps<{
   bizType: BizTypeEnum;
-  products?:
-    | CrmBusinessApi.BusinessProduct[]
-    | CrmContractApi.ContractProduct[];
+  products?: CrmBusinessProductRespVO[] | CrmContractProductRespVO[];
 }>();
 
-const emit = defineEmits(['update:products']);
+const emit = defineEmits<{
+  'update:products': [
+    products: CrmBusinessProductRespVO[] | CrmContractProductRespVO[],
+  ];
+}>();
 
-/** 表格内部数据 */
 const tableData = ref<any[]>([]);
+const productOptions = ref<CrmProductRespVO[]>([]);
 
-/** 添加产品行 */
+/** 添加产品 */
 async function handleAdd() {
   const row = {
-    id: buildShortUUID('crm-product'),
+    id: buildShortId('crm-product'),
     count: 1,
   };
   const { row: insertedRow } = await gridApi.grid.insertAt(row, -1);
@@ -39,8 +41,8 @@ async function handleAdd() {
   emit('update:products', [...tableData.value]);
 }
 
-/** 删除产品行 */
-async function handleDelete(row: any) {
+/** 移除产品 */
+async function handleRemove(row: any) {
   await gridApi.grid.remove(row);
   tableData.value = tableData.value.filter(
     (item) => item !== row && !(row.id && item.id === row.id),
@@ -60,13 +62,13 @@ function handleProductChange(productId: any, row: any) {
   row.productPrice = product.price;
   row.sellingPrice = product.price;
   row.count = 1;
-  row.totalPrice = erpPriceMultiply(row.sellingPrice, row.count) ?? 0;
+  row.totalPrice = multiplyAmount(row.sellingPrice, row.count) ?? 0;
   handleUpdateValue(row);
 }
 
 /** 金额变动时重新计算合计 */
 function handlePriceChange(row: any) {
-  row.totalPrice = erpPriceMultiply(row.sellingPrice, row.count) ?? 0;
+  row.totalPrice = multiplyAmount(row.sellingPrice, row.count) ?? 0;
   handleUpdateValue(row);
 }
 
@@ -79,7 +81,7 @@ function handleUpdateValue(row: any) {
     row.contractPrice = row.sellingPrice;
   }
   if (index === -1) {
-    row.id = buildShortUUID('crm-product');
+    row.id = buildShortId('crm-product');
     tableData.value.push(row);
   } else {
     tableData.value[index] = row;
@@ -87,7 +89,7 @@ function handleUpdateValue(row: any) {
   emit('update:products', [...tableData.value]);
 }
 
-/** 产品明细校验 */
+/** 校验产品明细 */
 function validate() {
   const fields = [
     { field: 'productId', label: '产品' },
@@ -106,8 +108,6 @@ function validate() {
     }
   }
 }
-
-defineExpose({ validate });
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -134,7 +134,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 监听外部传入的列数据 */
 watch(
   () => props.products,
   async (products) => {
@@ -160,11 +159,11 @@ watch(
 );
 
 /** 初始化 */
-const productOptions = ref<CrmProductApi.Product[]>([]); // 产品下拉选项
-
 onMounted(async () => {
-  productOptions.value = await getProductSimpleList();
+  productOptions.value = await getSimpleProductList();
 });
+
+defineExpose({ validate });
 </script>
 
 <template>
@@ -225,7 +224,7 @@ onMounted(async () => {
             link: true,
             popConfirm: {
               title: $t('ui.actionMessage.deleteConfirm', [row.productName]),
-              confirm: handleDelete.bind(null, row),
+              confirm: handleRemove.bind(null, row),
             },
           },
         ]"

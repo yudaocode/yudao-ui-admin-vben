@@ -1,5 +1,5 @@
+<!-- 微信消息 - 图文 -->
 <script lang="ts" setup>
-/** 微信消息 - 图文 */
 defineOptions({ name: 'WxNews' });
 
 const props = withDefaults(

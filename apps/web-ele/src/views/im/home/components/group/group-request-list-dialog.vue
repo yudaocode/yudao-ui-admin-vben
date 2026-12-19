@@ -1,17 +1,17 @@
 <script lang="ts" setup>
-import type { ImGroupRequestApi } from '#/api/im/group/request';
+import type { ImGroupRequestRespVO } from '#/api/im/group/request';
 
 import { computed, ref, watch } from 'vue';
 
 import { prompt } from '@vben/common-ui';
+import { ImGroupRequestHandleResult } from '@vben/constants';
 
 import { ElDialog, ElEmpty, ElInput, ElMessage } from 'element-plus';
 
 import { getGroupRequestListByGroupId } from '#/api/im/group/request';
-import { ImGroupRequestHandleResult } from '#/views/im/utils/constants';
 
-import { useGroupRequestStore } from '../../store/groupRequestStore';
-import { UserAvatar } from '../user';
+import { useGroupRequestStore } from '../../store/group-request-store';
+import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImGroupRequestListDialog' });
 
@@ -20,27 +20,15 @@ const groupRequestStore = useGroupRequestStore();
 const visible = ref(false);
 const groupId = ref<number | undefined>(); // 当前展示的群编号；undefined 时走全局未处理列表（store.unhandledList）
 const loading = ref(false);
-const groupList = ref<ImGroupRequestApi.GroupRequestRespVO[]>([]);
+const groupList = ref<ImGroupRequestRespVO[]>([]);
 const actingId = ref<null | number>(null);
 
-defineExpose({
-  /** 打开进群申请弹窗：reset → 灌参 → visible=true；不传 groupId 走全局未处理列表 */
-  open(opts?: { groupId?: number }) {
-    groupId.value = opts?.groupId;
-    actingId.value = null;
-    visible.value = true;
-  },
-});
-
-/** 数据源：单群模式用 fetch 回来的 groupList；全局模式直接读 store.unhandledList，处理后 store 自动 reactive 同步 */
-const list = computed<ImGroupRequestApi.GroupRequestRespVO[]>(() =>
+const list = computed<ImGroupRequestRespVO[]>(() =>
   groupId.value ? groupList.value : groupRequestStore.unhandledList,
-);
+); // 数据源：单群模式用 fetch 回来的 groupList；全局模式直接读 store.unhandledList，处理后 store 自动 reactive 同步
 
-/** 顶部卡片：最新一条；空数组时为 null */
-const latest = computed(() => list.value[0] || null);
-/** 历史列表：除最新一条外的其余 */
-const histories = computed(() => list.value.slice(1));
+const latest = computed(() => list.value[0] || null); // 顶部卡片：最新一条；空数组时为 null
+const histories = computed(() => list.value.slice(1)); // 历史列表：除最新一条外的其余
 
 /** 打开 dialog 时拉数据：单群拉 API；全局直接读 store；关闭时清掉单群缓存 */
 watch(
@@ -85,28 +73,25 @@ watch(
   },
 );
 
-let fetchSeq = 0; // 单调递增请求序号；同群也会因为 WS 1503 推送触发额外 fetch，乱序返回时旧响应不能覆盖新数据
+/** 加载入群申请列表 */
 async function fetchList(targetGroupId: number) {
-  const seq = ++fetchSeq;
   loading.value = true;
   try {
     const data = (await getGroupRequestListByGroupId(targetGroupId)) || [];
-    // 期间切群 / 关弹窗 / 又触发更新 fetch：丢响应
-    if (seq !== fetchSeq || !visible.value || groupId.value !== targetGroupId) {
+    if (!visible.value) {
       return;
     }
     groupList.value = data;
   } finally {
-    // 旧请求 finally 命中时新请求仍在跑，跳过避免提前关 loading
-    if (seq === fetchSeq) {
-      loading.value = false;
-    }
+    loading.value = false;
   }
 }
 
 /** 同意：走 store 同步全局未处理列表 + 本地更新 handleResult 让按钮变灰 */
-async function handleAgree(item: ImGroupRequestApi.GroupRequestRespVO) {
-  if (actingId.value !== null) return;
+async function handleAgree(item: ImGroupRequestRespVO) {
+  if (actingId.value !== null) {
+    return;
+  }
   actingId.value = item.id;
   try {
     await groupRequestStore.agreeGroupRequest(item.id);
@@ -118,8 +103,10 @@ async function handleAgree(item: ImGroupRequestApi.GroupRequestRespVO) {
 }
 
 /** 拒绝：弹理由输入框；为空则不带 handleContent */
-async function handleRefuse(item: ImGroupRequestApi.GroupRequestRespVO) {
-  if (actingId.value !== null) return;
+async function handleRefuse(item: ImGroupRequestRespVO) {
+  if (actingId.value !== null) {
+    return;
+  }
   let handleContent: string;
   try {
     const result = await prompt<string>({
@@ -156,6 +143,15 @@ function updateLocalResult(id: number, handleResult: number) {
     target.handleResult = handleResult;
   }
 }
+
+defineExpose({
+  /** 打开进群申请弹窗：reset → 灌参 → visible=true；不传 groupId 走全局未处理列表 */
+  open(opts?: { groupId?: number }) {
+    groupId.value = opts?.groupId;
+    actingId.value = null;
+    visible.value = true;
+  },
+});
 </script>
 
 <template>

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmRecruitPostApi } from '#/api/hrm/recruit/post';
+import type { HrmRecruitPostRespVO } from '#/api/hrm/recruit/post';
 
 import { computed, ref } from 'vue';
 
@@ -10,7 +10,7 @@ import { useDescription } from '#/components/description';
 import { useBasicInfoSchema } from '../../data';
 
 const props = defineProps<{
-  post: HrmRecruitPostApi.RecruitPost;
+  post: HrmRecruitPostRespVO;
 }>();
 
 const infoData = computed(() => props.post);
@@ -30,7 +30,7 @@ const [BasicDescriptions] = useDescription({
     </CollapsePanel>
     <CollapsePanel key="description" header="职位描述">
       <div class="min-h-8 whitespace-pre-wrap break-words">
-        {{ post.description || '-' }}
+        {{ post.description }}
       </div>
     </CollapsePanel>
   </Collapse>

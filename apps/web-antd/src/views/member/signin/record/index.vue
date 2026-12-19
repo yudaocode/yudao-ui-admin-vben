@@ -1,6 +1,7 @@
+<!-- 签到记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MemberSignInRecordApi } from '#/api/member/signin/record';
+import type { MemberSignInRecordRespVO } from '#/api/member/signin/record';
 
 import { DocAlert, Page } from '@vben/common-ui';
 
@@ -19,13 +20,12 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSignInRecordPage({
+        query: async ({ page }, formValues) =>
+          getSignInRecordPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -36,7 +36,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MemberSignInRecordApi.SignInRecord>,
+  } as VxeTableGridOptions<MemberSignInRecordRespVO>,
 });
 </script>
 

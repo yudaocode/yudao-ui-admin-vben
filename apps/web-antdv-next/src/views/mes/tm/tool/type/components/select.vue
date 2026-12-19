@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { SelectValue } from 'antdv-next';
 
-import type { MesTmToolTypeApi } from '#/api/mes/tm/tool/type';
+import type { MesTmToolTypeRespVO } from '#/api/mes/tm/tool/type';
 
 import { onMounted, ref } from 'vue';
 
@@ -9,7 +9,7 @@ import { parseId } from '@vben/utils';
 
 import { Select } from 'antdv-next';
 
-import { getToolTypeSimpleList } from '#/api/mes/tm/tool/type';
+import { getSimpleToolTypeList } from '#/api/mes/tm/tool/type';
 
 withDefaults(
   defineProps<{
@@ -26,14 +26,14 @@ withDefaults(
   },
 );
 const emit = defineEmits<{
-  change: [row?: MesTmToolTypeApi.ToolType];
+  change: [row?: MesTmToolTypeRespVO];
   'update:modelValue': [value?: number];
 }>();
-const list = ref<MesTmToolTypeApi.ToolType[]>([]); // 工具类型列表
+const list = ref<MesTmToolTypeRespVO[]>([]); // 工具类型列表
 
 /** 加载工具类型列表 */
 async function getList() {
-  list.value = await getToolTypeSimpleList();
+  list.value = await getSimpleToolTypeList();
 }
 
 /** 处理工具类型选择变化 */
@@ -46,6 +46,7 @@ function handleChange(value: SelectValue) {
   );
 }
 
+/** 初始化 */
 onMounted(getList);
 </script>
 

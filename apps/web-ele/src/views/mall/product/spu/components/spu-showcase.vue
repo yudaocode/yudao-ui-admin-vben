@@ -1,6 +1,6 @@
 <!-- 商品橱窗组件：用于展示和选择商品 SPU -->
 <script lang="ts" setup>
-import type { MallSpuApi } from '#/api/mall/product/spu';
+import type { ProductSpuRespVO } from '#/api/mall/product/spu';
 
 import { computed, ref, watch } from 'vue';
 
@@ -9,7 +9,7 @@ import { isUndefined } from '@vben/utils';
 
 import { ElImage, ElTooltip } from 'element-plus';
 
-import { getSpuDetailList } from '#/api/mall/product/spu';
+import { getSpuList } from '#/api/mall/product/spu';
 
 import SpuTableSelect from './spu-table-select.vue';
 
@@ -27,11 +27,10 @@ const props = withDefaults(defineProps<SpuShowcaseProps>(), {
 
 const emit = defineEmits(['update:modelValue', 'change']);
 
-const productSpus = ref<MallSpuApi.Spu[]>([]); // 已选择的商品列表
+const productSpus = ref<ProductSpuRespVO[]>([]); // 已选择的商品列表
 const spuTableSelectRef = ref<InstanceType<typeof SpuTableSelect>>(); // 商品选择表格组件引用
-const isMultiple = computed(() => props.limit !== 1); // 是否为多选模式
+const isMultiple = computed(() => props.limit !== 1);
 
-/** 计算是否可以添加 */
 const canAdd = computed(() => {
   if (props.disabled) {
     return false;
@@ -42,7 +41,6 @@ const canAdd = computed(() => {
   return productSpus.value.length < props.limit;
 });
 
-/** 监听 modelValue 变化，加载商品详情 */
 watch(
   () => props.modelValue,
   async (newValue) => {
@@ -63,7 +61,7 @@ watch(
         (spu) => isUndefined(spu.id) || !ids.includes(spu.id),
       )
     ) {
-      productSpus.value = await getSpuDetailList(ids);
+      productSpus.value = await getSpuList(ids);
     }
   },
   { immediate: true },
@@ -75,7 +73,7 @@ function handleOpenSpuSelect() {
 }
 
 /** 选择商品后触发 */
-function handleSpuSelected(spus: MallSpuApi.Spu | MallSpuApi.Spu[]) {
+function handleSpuSelected(spus: ProductSpuRespVO | ProductSpuRespVO[]) {
   productSpus.value = Array.isArray(spus) ? spus : [spus];
   emitSpuChange();
 }

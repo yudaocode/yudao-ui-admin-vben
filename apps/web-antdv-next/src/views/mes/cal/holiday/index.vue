@@ -1,3 +1,4 @@
+<!-- 节假日设置页 -->
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
@@ -6,6 +7,7 @@ import { onMounted, ref, watch } from 'vue';
 import { useAccess } from '@vben/access';
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { HolidayType } from '@vben/constants';
+import { formatDateWithPattern } from '@vben/utils';
 
 import { Button, Calendar, message, Tag } from 'antdv-next';
 import dayjs from 'dayjs';
@@ -29,8 +31,8 @@ const [HolidayFormModal, holidayFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 加载假期列表（按当前日历可见范围过滤） */
-async function getList() {
+/** 刷新列表（按当前日历可见范围过滤） */
+async function handleRefresh() {
   const current = currentDate.value;
   const startDay = current
     .subtract(1, 'month')
@@ -132,15 +134,15 @@ function hasFestival(day: string) {
   return !!(info.solarFestival || info.lunarFestival || info.termName);
 }
 
-/** 监听月份切换，重新加载可见范围内的数据 */
 watch(currentDate, (newDate) => {
   const newMonth = newDate.format('YYYY-MM');
   if (newMonth !== lastFetchedMonth.value) {
-    getList();
+    handleRefresh();
   }
 });
 
-onMounted(getList);
+/** 初始化 */
+onMounted(handleRefresh);
 </script>
 
 <template>
@@ -151,13 +153,13 @@ onMounted(getList);
         url="https://doc.iocoder.cn/mes/cal/team/"
       />
     </template>
-    <HolidayFormModal @success="getList" />
+
     <div class="bg-card overflow-hidden rounded-md">
       <Calendar v-model:value="currentDate" class="mes-holiday-calendar">
         <template #headerRender>
           <div class="flex items-center justify-between p-3">
             <div class="text-base font-medium">
-              {{ currentDate.format('YYYY 年 MM 月') }}
+              {{ formatDateWithPattern(currentDate, 'YYYY 年 MM 月') }}
             </div>
             <div class="flex items-center gap-2">
               <Button @click="handlePrevMonth">上月</Button>
@@ -180,7 +182,7 @@ onMounted(getList);
                     date.isSame(currentDate, 'month'),
                 }"
               >
-                {{ date.format('DD') }}
+                {{ formatDateWithPattern(date as Dayjs, 'DD') }}
               </span>
               <Tag
                 v-if="
@@ -209,6 +211,9 @@ onMounted(getList);
         </template>
       </Calendar>
     </div>
+
+    <!-- 表单弹窗 -->
+    <HolidayFormModal @success="handleRefresh" />
   </Page>
 </template>
 

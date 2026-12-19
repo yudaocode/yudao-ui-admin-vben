@@ -1,5 +1,6 @@
+<!-- 支付应用新增和编辑表单 -->
 <script lang="ts" setup>
-import type { PayAppApi } from '#/api/pay/app';
+import type { PayAppRespVO, PayAppSaveReqVO } from '#/api/pay/app';
 
 import { computed, ref } from 'vue';
 
@@ -13,13 +14,10 @@ import { createApp, getApp, updateApp } from '#/api/pay/app';
 
 import { useAppFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<PayAppApi.App>();
-const title = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['应用'])
-    : $t('ui.actionTitle.create', ['应用']);
-});
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}支付应用`);
+const formData = ref<Partial<PayAppRespVO>>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -36,17 +34,18 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as PayAppApi.App;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as PayAppSaveReqVO;
       await (formData.value?.id ? updateApp(data) : createApp(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -60,7 +59,6 @@ const [Modal, modalApi] = useVbenModal({
     }
     await formApi.reset();
     formData.value = undefined;
-    // 加载数据
     const data = modalApi.getData() as { id?: number };
     if (!data?.id) {
       return;
@@ -68,8 +66,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getApp(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

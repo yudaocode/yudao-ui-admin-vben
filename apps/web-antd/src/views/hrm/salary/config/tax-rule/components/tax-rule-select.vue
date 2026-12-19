@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmSalaryTaxRuleApi } from '#/api/hrm/salary/config/tax-rule';
+import type { HrmSalaryTaxRuleRespVO } from '#/api/hrm/salary/config/tax-rule';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -25,24 +25,25 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [rule: HrmSalaryTaxRuleApi.SalaryTaxRule | undefined];
+  change: [rule: HrmSalaryTaxRuleRespVO | undefined];
   'update:modelValue': [value?: number];
 }>();
 
 const loading = ref(false);
-const options = ref<(HrmSalaryTaxRuleApi.SalaryTaxRule & { id: number })[]>([]);
+const options = ref<(HrmSalaryTaxRuleRespVO & { id: number })[]>([]);
 
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value),
 });
 
+/** 加载个税方案选项 */
 async function loadOptions() {
   loading.value = true;
   try {
     const data = await getSalaryTaxRuleList();
     options.value = data.filter(
-      (item): item is HrmSalaryTaxRuleApi.SalaryTaxRule & { id: number } =>
+      (item): item is HrmSalaryTaxRuleRespVO & { id: number } =>
         item.id !== undefined,
     );
   } finally {
@@ -50,6 +51,7 @@ async function loadOptions() {
   }
 }
 
+/** 通知选中的个税方案 */
 function handleChange(value: unknown) {
   emit(
     'change',
@@ -57,6 +59,7 @@ function handleChange(value: unknown) {
   );
 }
 
+/** 初始化 */
 onMounted(loadOptions);
 </script>
 

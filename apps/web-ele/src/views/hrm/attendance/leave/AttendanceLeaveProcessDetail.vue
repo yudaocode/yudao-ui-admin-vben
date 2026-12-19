@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmAttendanceLeaveApi } from '#/api/hrm/attendance/leave';
+import type { HrmAttendanceLeaveRespVO } from '#/api/hrm/attendance/leave';
 
 import { ref, watch } from 'vue';
 
@@ -16,8 +16,9 @@ defineOptions({ name: 'HrmAttendanceLeaveProcessDetail' });
 const props = defineProps<{ id: string }>();
 
 const loading = ref(false);
-const leave = ref<HrmAttendanceLeaveApi.AttendanceLeave>();
+const leave = ref<HrmAttendanceLeaveRespVO>();
 
+/** 加载请假详情 */
 async function loadLeave() {
   const id = parseId(props.id);
   if (!id) {
@@ -39,7 +40,7 @@ watch(() => props.id, loadLeave, { immediate: true });
     <div class="mb-3 text-base font-semibold">员工请假申请</div>
     <ElDescriptions v-if="leave" :column="2" border size="small">
       <ElDescriptionsItem label="员工姓名">
-        {{ leave.employeeName || '-' }}
+        {{ leave.employeeName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="请假类型">
         <DictTag
@@ -48,10 +49,10 @@ watch(() => props.id, loadLeave, { immediate: true });
         />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="开始时间">
-        {{ formatDate(leave.startTime) || '-' }}
+        {{ formatDate(leave.startTime) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="结束时间">
-        {{ formatDate(leave.endTime) || '-' }}
+        {{ formatDate(leave.endTime) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="请假天数">
         {{ leave.day }} 天
@@ -62,13 +63,12 @@ watch(() => props.id, loadLeave, { immediate: true });
           :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS"
           :value="leave.approvalStatus"
         />
-        <span v-else>-</span>
       </ElDescriptionsItem>
       <ElDescriptionsItem label="请假事由" :span="2">
-        {{ leave.reason || '-' }}
+        {{ leave.reason }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="备注" :span="2">
-        {{ leave.remark || '-' }}
+        {{ leave.remark }}
       </ElDescriptionsItem>
     </ElDescriptions>
   </div>

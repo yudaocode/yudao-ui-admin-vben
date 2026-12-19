@@ -1,6 +1,7 @@
+<!-- 公众号账号列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MpAccountApi } from '#/api/mp/account';
+import type { MpAccountRespVO } from '#/api/mp/account';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
 
@@ -23,38 +24,35 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建账号 */
-function handleCreate() {
-  formModalApi.setData(null).open();
+/** 新增或编辑公众号账号 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-/** 编辑账号 */
-function handleEdit(row: MpAccountApi.Account) {
-  formModalApi.setData(row).open();
-}
-
-/** 删除账号 */
-async function handleDelete(row: MpAccountApi.Account) {
+/** 删除公众号账号 */
+async function handleDelete(row: MpAccountRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
-    await deleteAccount(row.id!);
+    // 发起删除
+    await deleteAccount(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 生成二维码 */
-async function handleGenerateQrCode(row: MpAccountApi.Account) {
+/** 生成公众号二维码 */
+async function handleGenerateQrCode(row: MpAccountRespVO) {
   try {
     await confirm('是否确认生成公众号二维码？');
   } catch {
@@ -65,7 +63,7 @@ async function handleGenerateQrCode(row: MpAccountApi.Account) {
     duration: 0,
   });
   try {
-    await generateAccountQrCode(row.id!);
+    await generateAccountQrCode(row.id);
     message.success($t('ui.actionMessage.operationSuccess'));
     handleRefresh();
   } finally {
@@ -73,14 +71,14 @@ async function handleGenerateQrCode(row: MpAccountApi.Account) {
   }
 }
 
-/** 清空 API 配额 */
-async function handleCleanQuota(row: MpAccountApi.Account) {
+/** 清空公众号 API 配额 */
+async function handleCleanQuota(row: MpAccountRespVO) {
   const hideLoading = message.loading({
     content: '正在清空 API 配额',
     duration: 0,
   });
   try {
-    await clearAccountQuota(row.id!);
+    await clearAccountQuota(row.id);
     message.success($t('ui.actionMessage.operationSuccess'));
   } finally {
     hideLoading();
@@ -97,13 +95,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getAccountPage({
+        query: async ({ page }, formValues) =>
+          getAccountPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -114,7 +111,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MpAccountApi.Account>,
+  } as VxeTableGridOptions<MpAccountRespVO>,
 });
 </script>
 
@@ -130,7 +127,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mp:account:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -143,7 +140,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['mp:account:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

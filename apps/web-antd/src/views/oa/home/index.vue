@@ -1,3 +1,4 @@
+<!-- OA 工作台 -->
 <script lang="ts" setup>
 import { useAccess } from '@vben/access';
 import { DocAlert, Page } from '@vben/common-ui';

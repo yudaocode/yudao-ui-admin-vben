@@ -1,16 +1,16 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProAndonConfigApi } from '#/api/mes/pro/andon/config';
+import type { MesProAndonConfigRespVO } from '#/api/mes/pro/andon/config';
 
 import { DICT_TYPE, MesProAndonLevelEnum } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getSimpleRoleList } from '#/api/system/role';
 import { getSimpleUserList } from '#/api/system/user';
 
 /** 安灯配置列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesProAndonConfigApi.AndonConfig>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesProAndonConfigRespVO>['columns'] {
   return [
     { field: 'reason', title: '呼叫原因', minWidth: 200 },
     {
@@ -58,7 +58,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '级别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.MES_PRO_ANDON_LEVEL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_ANDON_LEVEL),
         placeholder: '请选择级别',
       },
       defaultValue: MesProAndonLevelEnum.LEVEL3,

@@ -1,10 +1,15 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/performance/assessment';
+import type { HrmPerformanceAssessmentRespVO } from '#/api/hrm/performance/assessment';
+import type { HrmPortalPerformanceHandleStageReqVO } from '#/api/hrm/portal/performance/assessment';
 
 import { computed, nextTick, ref } from 'vue';
 
 import { confirm, useVbenForm, useVbenModal } from '@vben/common-ui';
+import {
+  HrmPerformanceAssessmentStageStatus,
+  HrmPerformanceConfirmationResult,
+} from '@vben/constants';
 import { getFileNameFromUrl, openWindow } from '@vben/utils';
 
 import { ElButton, ElMessage as message } from 'element-plus';
@@ -15,11 +20,7 @@ import {
   handlePerformanceAssessmentAppeal,
   handlePerformanceAssessmentResultAudit,
 } from '#/api/hrm/portal/performance/assessment';
-import {
-  HrmPerformanceAssessmentStageStatus,
-  HrmPerformanceConfirmationResult,
-} from '#/views/hrm/utils/constants';
-import { formatHrmDateTime, formatHrmScore } from '#/views/hrm/utils/format';
+import { formatHrmDateTime, formatHrmScore } from '#/views/hrm/utils';
 
 import { useHandleFormSchema, useHandleQuotaGridColumns } from '../data';
 
@@ -27,11 +28,10 @@ defineOptions({ name: 'HrmPortalPerformanceHandleForm' });
 
 const props = defineProps<{ mode: 'appeal' | 'result-audit' }>();
 const emit = defineEmits<{ success: [] }>();
-const detail =
-  ref<HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment>({});
+const detail = ref<HrmPerformanceAssessmentRespVO>({});
 
 type PerformanceQuota = NonNullable<
-  HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment['quotas']
+  HrmPerformanceAssessmentRespVO['quotas']
 >[number];
 
 const title = computed(() =>
@@ -80,7 +80,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
 const [Modal, modalApi] = useVbenModal({
   footer: false,
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const { assessmentId, stageId } = modalApi.getData() as {
       assessmentId?: number;
       stageId?: number;
@@ -120,7 +122,9 @@ const [Modal, modalApi] = useVbenModal({
 
 /** 处理当前绩效阶段 */
 async function submitForm(pass: boolean) {
-  if (!detail.value.id || !detail.value.currentStage?.id) return;
+  if (!detail.value.id || !detail.value.currentStage?.id) {
+    return;
+  }
   const values = await formApi.getValues();
   const reviewStageIds = (values.reviewStageIds || []) as number[];
   if (!pass && props.mode === 'result-audit' && reviewStageIds.length === 0) {
@@ -134,7 +138,7 @@ async function submitForm(pass: boolean) {
   }
   modalApi.lock();
   try {
-    const data: HrmPortalPerformanceAssessmentApi.HandleStageReq = {
+    const data: HrmPortalPerformanceHandleStageReqVO = {
       assessmentId: detail.value.id,
       stageId: detail.value.currentStage.id,
       pass: pass
@@ -160,26 +164,26 @@ async function submitForm(pass: boolean) {
   <Modal :title="title" class="w-[900px]">
     <ElDescriptions border class="mb-4" :column="3" size="small">
       <ElDescriptionsItem label="考核名称">
-        {{ detail.name || '-' }}
+        {{ detail.name }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="被考核人">
-        {{ detail.employeeName || '-' }}
+        {{ detail.employeeName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="工号">
-        {{ detail.jobNumber || '-' }}
+        {{ detail.jobNumber }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="当前节点">
-        {{ detail.currentStage?.name || '-' }}
+        {{ detail.currentStage?.name }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="绩效得分">
         {{ formatHrmScore(detail.score) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="绩效等级">
-        {{ detail.resultLevel || '-' }}
+        {{ detail.resultLevel }}
       </ElDescriptionsItem>
       <template v-if="mode === 'appeal'">
         <ElDescriptionsItem label="申诉原因" :span="3">
-          {{ detail.appealReason || '-' }}
+          {{ detail.appealReason }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="申诉时间">
           {{ formatHrmDateTime(detail.appealSubmitTime) }}
@@ -198,7 +202,6 @@ async function submitForm(pass: boolean) {
               {{ getFileNameFromUrl(url) }}
             </ElButton>
           </div>
-          <span v-else>-</span>
         </ElDescriptionsItem>
       </template>
     </ElDescriptions>
@@ -209,7 +212,7 @@ async function submitForm(pass: boolean) {
     </Grid>
     <div v-if="mode === 'appeal'" class="mb-4 flex gap-4 px-4 text-sm">
       <span class="w-[110px] shrink-0 text-right">申诉评分节点</span>
-      <span>{{ appealReviewStageNames || '-' }}</span>
+      <span>{{ appealReviewStageNames }}</span>
     </div>
     <Form class="mx-4" />
     <template #footer>

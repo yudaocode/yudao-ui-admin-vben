@@ -1,7 +1,11 @@
+<!-- 客户新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesMdClientApi } from '#/api/mes/md/client';
+import type {
+  MesMdClientRespVO,
+  MesMdClientSaveReqVO,
+} from '#/api/mes/md/client';
 
 import { computed, ref } from 'vue';
 
@@ -17,18 +21,18 @@ import { useFormSchema } from '../data';
 import ClientProductSalesLineList from './product-sales-line-list.vue';
 import ClientProductSalesList from './product-sales-list.vue';
 
-const emit = defineEmits(['success']);
-const formType = ref<FormType>('create'); // 表单模式
-const subTabsName = ref('productSalesLine'); // 当前子表页签
-const formData = ref<MesMdClientApi.Client>();
+const emit = defineEmits<{ success: [] }>();
 
+const formType = ref<FormType>('create');
+const subTabsName = ref('productSalesLine'); // 当前子表页签
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看客户';
   }
-  return formType.value === 'update' ? '修改客户' : '新增客户';
+  return formType.value === 'update' ? '编辑客户' : '新增客户';
 });
+const formData = ref<Partial<MesMdClientRespVO>>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -50,17 +54,18 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as MesMdClientApi.Client;
     try {
+      const data = (await formApi.getValues()) as MesMdClientSaveReqVO;
+      // 提交请求
       await (formData.value?.id ? updateClient(data) : createClient(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -73,7 +78,6 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     subTabsName.value = 'productSalesLine';
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(data.formType, formApi) });
@@ -85,8 +89,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getClient(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -95,7 +100,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-4/5">
+  <Modal :title="title" class="w-4/5">
     <Form class="mx-4" />
     <ElTabs
       v-if="formType !== 'create' && formData?.id"

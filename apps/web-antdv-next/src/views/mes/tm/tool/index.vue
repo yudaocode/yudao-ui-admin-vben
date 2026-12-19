@@ -1,12 +1,13 @@
+<!-- 工具列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesTmToolApi } from '#/api/mes/tm/tool';
-import type { MesTmToolTypeApi } from '#/api/mes/tm/tool/type';
+import type { MesTmToolRespVO } from '#/api/mes/tm/tool';
+import type { MesTmToolTypeRespVO } from '#/api/mes/tm/tool/type';
 
 import { ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, Card, message } from 'antdv-next';
 
@@ -25,35 +26,32 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建工具 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑工具 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
-/** 查看工具 */
-function handleDetail(row: MesTmToolApi.Tool) {
+/** 查看工具详情 */
+function handleDetail(row: MesTmToolRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
-/** 编辑工具 */
-function handleEdit(row: MesTmToolApi.Tool) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
-}
-
 /** 删除工具 */
-async function handleDelete(row: MesTmToolApi.Tool) {
+async function handleDelete(row: MesTmToolRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
-    await deleteTool(row.id!);
+    // 发起删除
+    await deleteTool(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -62,15 +60,16 @@ async function handleDelete(row: MesTmToolApi.Tool) {
 
 /** 导出工具 */
 async function handleExport() {
+  // 发起导出
   const data = await exportTool({
     ...(await gridApi.formApi.getValues()),
     toolTypeId: selectedToolTypeId.value,
   });
-  downloadFileFromBlobPart({ fileName: '工具.xls', source: data });
+  download.excel(data, '工具.xls');
 }
 
 /** 工具类型选中变化 */
-function handleToolTypeSelect(row: MesTmToolTypeApi.ToolType | undefined) {
+function handleToolTypeSelect(row: MesTmToolTypeRespVO | undefined) {
   selectedToolTypeId.value = row?.id;
   handleRefresh();
 }
@@ -85,14 +84,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getToolPage({
+        query: async ({ page }, formValues) =>
+          getToolPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
             toolTypeId: selectedToolTypeId.value,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -103,7 +101,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesTmToolApi.Tool>,
+  } as VxeTableGridOptions<MesTmToolRespVO>,
 });
 </script>
 
@@ -116,7 +114,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <div class="flex h-full w-full">
       <Card class="mr-4 h-full w-1/6">
         <TmToolTypeList @select="handleToolTypeSelect" />
@@ -131,7 +128,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   type: 'primary',
                   icon: ACTION_ICON.ADD,
                   auth: ['mes:tm-tool:create'],
-                  onClick: handleCreate,
+                  onClick: () => handleForm(),
                 },
                 {
                   label: $t('ui.actionTitle.export'),
@@ -156,7 +153,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   type: 'link',
                   icon: ACTION_ICON.EDIT,
                   auth: ['mes:tm-tool:update'],
-                  onClick: handleEdit.bind(null, row),
+                  onClick: () => handleForm(row.id),
                 },
                 {
                   label: $t('common.delete'),
@@ -175,5 +172,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </Grid>
       </div>
     </div>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

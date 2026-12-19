@@ -1,8 +1,12 @@
 <script lang="ts" setup>
 import type { FormInstance, FormProps } from 'antdv-next';
 
-import type { FmsVoucherTemplateApi } from '#/api/fms/config/voucher-template';
-import type { FmsVoucherTemplateCategoryApi } from '#/api/fms/config/voucher-template-category';
+import type {
+  FmsVoucherTemplateEntryVO,
+  FmsVoucherTemplateRespVO,
+  FmsVoucherTemplateSaveReqVO,
+} from '#/api/fms/config/voucher-template';
+import type { FmsVoucherTemplateCategoryRespVO } from '#/api/fms/config/voucher-template-category';
 
 import { reactive, ref } from 'vue';
 
@@ -16,8 +20,11 @@ import {
   Modal,
 } from 'antdv-next';
 
-import { createVoucherTemplate } from '#/api/fms/config/voucher-template';
-import { getVoucherTemplateCategorySimpleList } from '#/api/fms/config/voucher-template-category';
+import {
+  createVoucherTemplate,
+  updateVoucherTemplate,
+} from '#/api/fms/config/voucher-template';
+import { getSimpleVoucherTemplateCategoryList } from '#/api/fms/config/voucher-template-category';
 
 import CategorySelect from './category-select.vue';
 
@@ -25,16 +32,15 @@ defineOptions({ name: 'FmsVoucherTemplateSaveForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-const dialogVisible = ref(false); // 弹窗的是否展示
-const submitting = ref(false); // 表单提交的加载中
-const accountSetId = ref<number>(); // 当前账套编号
-const sourceEntries = ref<FmsVoucherTemplateApi.VoucherTemplateEntry[]>([]); // 来源凭证分录数组
-const categories = ref<FmsVoucherTemplateCategoryApi.VoucherTemplateCategory[]>(
-  [],
-); // 模板分类列表
+const dialogVisible = ref(false);
+const submitting = ref(false);
+const accountSetId = ref<number>();
+const sourceEntries = ref<FmsVoucherTemplateEntryVO[]>([]);
+const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]);
 const saveMoney = ref(false); // 是否保存数量、单价和借贷金额
-const formRef = ref<FormInstance>(); // 表单 Ref
+const formRef = ref<FormInstance>();
 const formData = reactive({
+  id: undefined as number | undefined,
   categoryId: undefined as number | undefined,
   name: '',
 });
@@ -48,37 +54,41 @@ const formRules: FormProps['rules'] = {
 /** 打开弹窗 */
 async function open(
   id: number,
-  entries: FmsVoucherTemplateApi.VoucherTemplateEntry[],
+  entries: FmsVoucherTemplateEntryVO[],
+  template?: FmsVoucherTemplateRespVO,
 ) {
   // 1. 保存账套和来源凭证分录
   accountSetId.value = id;
   sourceEntries.value = entries.map((entry) => ({
     ...entry,
-    auxiliaries: entry.auxiliaries.map((item) => ({ ...item })),
+    auxiliaries: (entry.auxiliaries ?? []).map((item) => ({ ...item })),
   }));
 
-  // 2. 重置模板和分类表单
-  formData.categoryId = undefined;
-  formData.name = '';
-  saveMoney.value = false;
+  // 2. 重置模板和分类表单，编辑时回显模板并保留金额
+  formData.id = template?.id;
+  formData.categoryId = template?.categoryId;
+  formData.name = template?.name || '';
+  saveMoney.value = Boolean(template);
 
-  // 3. 查询模板分类并默认选择首个分类
+  // 3. 查询模板分类，新增时默认选择首个分类
   await getCategoryList();
-  formData.categoryId = categories.value[0]?.id;
+  formData.categoryId ??= categories.value[0]?.id;
   dialogVisible.value = true;
 }
 
-/** 查询模板分类列表 */
+/** 加载模板分类列表 */
 async function getCategoryList() {
-  if (!accountSetId.value) return;
-  categories.value = await getVoucherTemplateCategorySimpleList(
+  if (!accountSetId.value) {
+    return;
+  }
+  categories.value = await getSimpleVoucherTemplateCategoryList(
     accountSetId.value,
   );
 }
 
 /** 同步模板分类列表，并清理已删除的当前选项 */
 function handleCategoryChange(
-  nextCategories: FmsVoucherTemplateCategoryApi.VoucherTemplateCategory[],
+  nextCategories: FmsVoucherTemplateCategoryRespVO[],
 ) {
   categories.value = nextCategories;
   if (
@@ -92,18 +102,23 @@ function handleCategoryChange(
 /** 提交表单 */
 async function submitForm() {
   // 1. 校验模板表单
-  if (!formRef.value) return;
+  if (!formRef.value) {
+    return;
+  }
   try {
     await formRef.value.validate();
   } catch {
     return;
   }
-  if (!accountSetId.value || !formData.categoryId) return;
+  if (!accountSetId.value || !formData.categoryId) {
+    return;
+  }
 
   // 2. 保存凭证模板
   submitting.value = true;
   try {
-    await createVoucherTemplate({
+    const data: FmsVoucherTemplateSaveReqVO = {
+      id: formData.id,
       accountSetId: accountSetId.value,
       categoryId: formData.categoryId,
       name: formData.name,
@@ -113,12 +128,15 @@ async function submitForm() {
         unitPrice: saveMoney.value ? entry.unitPrice : undefined,
         debitAmount: saveMoney.value ? entry.debitAmount : undefined,
         creditAmount: saveMoney.value ? entry.creditAmount : undefined,
-        auxiliaries: entry.auxiliaries.map((item) => ({
+        auxiliaries: (entry.auxiliaries ?? []).map((item) => ({
           typeId: item.typeId,
           itemId: item.itemId,
         })),
       })),
-    });
+    };
+    await (formData.id
+      ? updateVoucherTemplate(data)
+      : createVoucherTemplate(data));
     message.success('保存成功');
     dialogVisible.value = false;
     emit('success');
@@ -127,13 +145,14 @@ async function submitForm() {
   }
 }
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open });
 </script>
 
 <template>
   <Modal
     v-model:open="dialogVisible"
-    title="新增凭证模板"
+    :title="formData.id ? '编辑凭证模板' : '新增凭证模板'"
     width="480px"
     destroy-on-hidden
   >

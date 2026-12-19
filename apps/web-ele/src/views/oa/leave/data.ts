@@ -5,7 +5,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { DictTag } from '#/components/dict-tag';
@@ -37,7 +37,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '紧急程度',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_APPLY_URGENCY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_APPLY_URGENCY),
         placeholder: '请选择紧急程度',
       },
       rules: 'required',
@@ -47,7 +47,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '请假类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_LEAVE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_LEAVE_TYPE),
         placeholder: '请选择请假类型',
       },
       rules: 'required',
@@ -94,7 +94,6 @@ export function useFormSchema(): VbenFormSchema[] {
       defaultValue: [],
       componentProps: {
         maxNumber: 5,
-        multiple: true,
         showDescription: false,
       },
     },
@@ -128,10 +127,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         options: [
           { label: '未提交', value: BpmProcessInstanceStatus.NOT_START },
-          ...getDictOptions(
-            DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS,
-            'number',
-          ).filter((item) => item.value !== BpmProcessInstanceStatus.NOT_START),
+          ...getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS).filter(
+            (item) => item.value !== BpmProcessInstanceStatus.NOT_START,
+          ),
         ],
         clearable: true,
         placeholder: '请选择审批状态',
@@ -207,12 +205,12 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'startTime',
       label: '开始时间',
-      render: (value) => formatDateTime(value) || '-',
+      render: (value) => formatDateTime(value),
     },
     {
       field: 'endTime',
       label: '结束时间',
-      render: (value) => formatDateTime(value) || '-',
+      render: (value) => formatDateTime(value),
     },
     {
       field: 'reason',
@@ -239,7 +237,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'createTime',
       label: '申请时间',
-      render: (value) => formatDateTime(value) || '-',
+      render: (value) => formatDateTime(value),
     },
     {
       field: 'status',

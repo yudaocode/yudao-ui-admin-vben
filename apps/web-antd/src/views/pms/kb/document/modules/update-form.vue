@@ -2,6 +2,10 @@
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import {
+  PmsKnowledgeDocumentType,
+  PmsKnowledgeUploadFileSize,
+} from '@vben/constants';
 
 import { Button, message } from 'ant-design-vue';
 
@@ -12,16 +16,12 @@ import {
 } from '#/api/pms/kb/content/document';
 import { Tinymce as RichTextarea } from '#/components/tinymce';
 import { FileUpload } from '#/components/upload';
-import {
-  PmsKnowledgeDocumentType,
-  PmsKnowledgeUploadFileSize,
-} from '#/views/pms/kb/utils/constants';
 
 import { useUpdateFormSchema } from '../data';
 
 defineOptions({ name: 'PmsKnowledgeDocumentUpdateForm' });
 
-const emit = defineEmits(['success']); // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
 const previewing = ref(false); // 富文本只读预览
 const documentType = ref<number>(PmsKnowledgeDocumentType.RICH_TEXT); // 文档类型，决定内容编辑方式
@@ -40,6 +40,7 @@ const [Form, formApi] = useVbenForm({
 
 /** 提交表单 */
 async function submitForm() {
+  // 校验表单
   const { valid } = await formApi.validate();
   if (!valid) {
     return;
@@ -58,6 +59,7 @@ async function submitForm() {
     });
     message.success('更新成功');
     await modalApi.close();
+    // 发送操作成功的事件
     emit('success');
   } finally {
     modalApi.unlock();
@@ -72,14 +74,15 @@ function handleFileSizeChange(value?: number) {
 /** 文件替换后更新文档内容，并同步扩展名元数据 */
 function handleFileChange(
   updateContent: (value: string) => void,
-  value: string,
+  value: string | string[],
 ) {
-  updateContent(value);
-  if (!value) {
+  const url = Array.isArray(value) ? (value[0] ?? '') : value; // 单文件上传只取唯一地址，清空时为空串
+  updateContent(url);
+  if (!url) {
     return;
   }
   const fileName = decodeURIComponent(
-    value.split('?')[0]!.split('/').pop() || '',
+    url.split('?')[0]!.split('/').pop() || '',
   );
   formApi.setFieldValue(
     'fileType',
@@ -101,10 +104,8 @@ const [Modal, modalApi] = useVbenModal({
     previewing.value = false;
     modalApi.lock();
     try {
-      // 1. 查询文档详情
       const document = await getKnowledgeDocument(data.id);
       documentType.value = document.type;
-      // 2. 初始化文档表单
       await formApi.setValues({
         id: document.id,
         title: document.title,
@@ -157,7 +158,6 @@ const [Modal, modalApi] = useVbenModal({
           v-else
           :model-value="slotProps.componentField.modelValue"
           :accept="['doc', 'xls', 'ppt', 'txt', 'pdf']"
-          :max-number="1"
           :max-size="PmsKnowledgeUploadFileSize"
           @update:file-size="handleFileSizeChange"
           @update:model-value="

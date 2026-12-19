@@ -1,12 +1,12 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsWorkItemLabelApi } from '#/api/pms/pm/workitem/label';
+import type { PmsWorkItemLabelRespVO } from '#/api/pms/pm/workitem/label';
 
 import { markRaw } from 'vue';
 
 import { ColorPicker } from '#/components/color-picker';
 
-/** 新增/编辑工作项标签的表单 */
+/** 新增/修改的表单 */
 export function useLabelFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -29,8 +29,8 @@ export function useLabelFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 标签列表的字段 */
-export function useLabelGridColumns(): VxeTableGridOptions<PmsWorkItemLabelApi.WorkItemLabel>['columns'] {
+/** 列表的字段 */
+export function useLabelGridColumns(): VxeTableGridOptions<PmsWorkItemLabelRespVO>['columns'] {
   return [
     {
       field: 'name',

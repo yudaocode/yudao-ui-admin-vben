@@ -1,8 +1,8 @@
 <!-- 右侧信息：会员信息 + 最近浏览 + 交易订单 -->
 <script lang="ts" setup>
-import type { MallKefuConversationApi } from '#/api/mall/promotion/kefu/conversation';
-import type { MemberUserApi } from '#/api/member/user';
-import type { PayWalletApi } from '#/api/pay/wallet/balance';
+import type { KeFuConversationRespVO } from '#/api/mall/promotion/kefu/conversation';
+import type { MemberUserRespVO } from '#/api/member/user';
+import type { PayWalletRespVO } from '#/api/pay/wallet/balance';
 
 import { computed, nextTick, ref, toRefs, watch } from 'vue';
 
@@ -13,8 +13,7 @@ import { ElEmpty, ElMessage } from 'element-plus';
 
 import { getUser } from '#/api/member/user';
 import { getWallet } from '#/api/pay/wallet/balance';
-import AccountInfo from '#/views/member/user/detail/modules/account-info.vue';
-import BasicInfo from '#/views/member/user/detail/modules/basic-info.vue';
+import { AccountInfo, BasicInfo } from '#/views/member/user/components';
 
 import OrderBrowsingHistory from './order-browsing-history.vue';
 import ProductBrowsingHistory from './product-browsing-history.vue';
@@ -23,11 +22,12 @@ const activeTab = ref<string>('会员信息');
 
 const tabActivation = computed(() => (tab: string) => activeTab.value === tab);
 
-/** tab 切换 */
 const productBrowsingHistoryRef =
-  ref<InstanceType<typeof ProductBrowsingHistory>>();
+  ref<InstanceType<typeof ProductBrowsingHistory>>(); // tab 切换
 const orderBrowsingHistoryRef =
   ref<InstanceType<typeof OrderBrowsingHistory>>();
+
+/** 切换标签页并加载对应记录 */
 async function handleClick(tab: string) {
   activeTab.value = tab;
   await nextTick();
@@ -76,19 +76,16 @@ async function loadMore() {
   }
 }
 
-/** 浏览历史初始化 */
-const conversation = ref<MallKefuConversationApi.Conversation>(
-  {} as MallKefuConversationApi.Conversation,
-); // 用户会话
-async function initHistory(val: MallKefuConversationApi.Conversation) {
+const conversation = ref<KeFuConversationRespVO>({} as KeFuConversationRespVO); // 用户会话
+
+/** 打开会话时加载会员历史记录 */
+async function initHistory(val: KeFuConversationRespVO) {
   activeTab.value = '会员信息';
   conversation.value = val;
   await nextTick();
   await getHistoryList();
 }
-defineExpose({ initHistory });
 
-/** 处理消息列表滚动事件(debounce 限流) */
 const scrollbarRef = ref<InstanceType<any>>();
 const { arrivedState } = useScroll(scrollbarRef);
 const { bottom } = toRefs(arrivedState);
@@ -102,14 +99,14 @@ watch(
   },
 );
 
-/** 查询用户钱包信息 */
 const WALLET_INIT_DATA = {
   balance: 0,
   totalExpense: 0,
   totalRecharge: 0,
-} as PayWalletApi.Wallet; // 钱包初始化数据
-const wallet = ref<PayWalletApi.Wallet>(WALLET_INIT_DATA); // 钱包信息
+} as PayWalletRespVO;
+const wallet = ref<PayWalletRespVO>(WALLET_INIT_DATA);
 
+/** 加载会员钱包 */
 async function getUserWallet() {
   if (!conversation.value.userId) {
     wallet.value = WALLET_INIT_DATA;
@@ -120,9 +117,10 @@ async function getUserWallet() {
     WALLET_INIT_DATA;
 }
 
-/** 获得用户 */
-const loading = ref(true); // 加载中
-const user = ref<MemberUserApi.User>({} as MemberUserApi.User);
+const loading = ref(true);
+const user = ref<MemberUserRespVO>({} as MemberUserRespVO);
+
+/** 加载会员信息 */
 async function getUserData() {
   loading.value = true;
   try {
@@ -130,13 +128,15 @@ async function getUserData() {
     if (res) {
       user.value = res;
     } else {
-      user.value = {} as MemberUserApi.User;
+      user.value = {} as MemberUserRespVO;
       ElMessage.error('会员不存在！');
     }
   } finally {
     loading.value = false;
   }
 }
+
+defineExpose({ initHistory });
 </script>
 
 <template>

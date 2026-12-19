@@ -1,7 +1,7 @@
 <!-- 商品发布 - 库存价格 - 添加属性 -->
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
-import type { MallPropertyApi } from '#/api/mall/product/property';
+import type { ProductPropertyRespVO } from '#/api/mall/product/property';
 
 import { ref, watch } from 'vue';
 
@@ -12,25 +12,27 @@ import { ElMessage } from 'element-plus';
 import { useVbenForm } from '#/adapter/form';
 import {
   createProperty,
-  getPropertySimpleList,
+  getSimplePropertyList,
 } from '#/api/mall/product/property';
 import { $t } from '#/locales';
 
 defineOptions({ name: 'ProductPropertyAddForm' });
 
-const props = defineProps({
-  propertyList: {
-    type: Array,
-    default: () => [],
+const props = withDefaults(
+  defineProps<{
+    propertyList?: unknown[];
+  }>(),
+  {
+    propertyList: () => [],
   },
-});
+);
 
 const emit = defineEmits<{
   success: [];
 }>();
 
 const attributeList = ref<any[]>([]); // 商品属性列表
-const attributeOptions = ref<MallPropertyApi.Property[]>([]); // 商品属性名称下拉框
+const attributeOptions = ref<ProductPropertyRespVO[]>([]); // 商品属性名称下拉框
 
 watch(
   () => props.propertyList,
@@ -53,9 +55,9 @@ const formSchema: VbenFormSchema[] = [
     component: 'ApiSelect',
     componentProps: {
       api: async () => {
-        const data = await getPropertySimpleList();
+        const data = await getSimplePropertyList();
         attributeOptions.value = data;
-        return data.map((item: MallPropertyApi.Property) => ({
+        return data.map((item: ProductPropertyRespVO) => ({
           label: item.name,
           value: item.name,
         }));
@@ -86,6 +88,7 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   destroyOnClose: true,
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
@@ -107,7 +110,7 @@ const [Modal, modalApi] = useVbenModal({
     try {
       for (const name of names) {
         const existProperty = attributeOptions.value.find(
-          (item: MallPropertyApi.Property) => item.name === name,
+          (item: ProductPropertyRespVO) => item.name === name,
         );
         if (existProperty) {
           // 情况一：如果属性已存在，则直接使用并结束

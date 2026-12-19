@@ -1,7 +1,12 @@
+<!-- 安灯呼叫新增、处置和详情表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesProAndonRecordApi } from '#/api/mes/pro/andon/record';
+import type {
+  MesProAndonRecordCreateReqVO,
+  MesProAndonRecordRespVO,
+  MesProAndonRecordUpdateReqVO,
+} from '#/api/mes/pro/andon/record';
 
 import { computed, ref } from 'vue';
 
@@ -21,19 +26,17 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create'); // 表单模式：新增 / 处置 / 详情
-const formData = ref<MesProAndonRecordApi.AndonRecord>();
+const formData = ref<MesProAndonRecordRespVO>();
 const userStore = useUserStore();
 
 const isUpdate = computed(() => formType.value === 'update'); // 是否处置模式
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
-    return $t('ui.actionTitle.view', ['安灯呼叫']);
+    return '查看安灯呼叫';
   }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['安灯呼叫'])
-    : $t('ui.actionTitle.create', ['安灯呼叫']);
+  return `${formType.value === 'update' ? '编辑' : '新增'}安灯呼叫`;
 });
 
 const [Form, formApi] = useVbenForm({
@@ -53,16 +56,16 @@ const [Form, formApi] = useVbenForm({
 async function handleSave() {
   modalApi.lock();
   try {
-    const values =
-      (await formApi.getValues()) as MesProAndonRecordApi.AndonRecord;
+    const values = (await formApi.getValues()) as MesProAndonRecordUpdateReqVO;
     await updateAndonRecord({
       handlerUserId: values.handlerUserId,
       handleTime: values.handleTime,
-      id: formData.value?.id,
+      id: formData.value?.id as number,
       remark: values.remark,
       status: MesProAndonStatusEnum.ACTIVE,
     });
     await modalApi.close();
+    // 发送操作成功的事件
     emit('success');
     ElMessage.success('保存成功');
   } finally {
@@ -72,8 +75,7 @@ async function handleSave() {
 
 /** 处置：标记已处置（状态变为 HANDLED） */
 async function handleFinish() {
-  const values =
-    (await formApi.getValues()) as MesProAndonRecordApi.AndonRecord;
+  const values = (await formApi.getValues()) as MesProAndonRecordUpdateReqVO;
   if (!values.handleTime) {
     ElMessage.warning('标记已处置时，处置时间不能为空');
     return;
@@ -87,11 +89,12 @@ async function handleFinish() {
     await updateAndonRecord({
       handlerUserId: values.handlerUserId,
       handleTime: values.handleTime,
-      id: formData.value?.id,
+      id: formData.value?.id as number,
       remark: values.remark,
       status: MesProAndonStatusEnum.HANDLED,
     });
     await modalApi.close();
+    // 发送操作成功的事件
     emit('success');
     ElMessage.success('处置成功');
   } finally {
@@ -105,18 +108,18 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data =
-      (await formApi.getValues()) as MesProAndonRecordApi.AndonRecord;
     try {
+      const data = (await formApi.getValues()) as MesProAndonRecordCreateReqVO;
+      // 提交请求
       await createAndonRecord(data);
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -128,7 +131,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(formType.value, formApi) });
@@ -144,18 +146,20 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getAndonRecord(data.id);
-      const initial: MesProAndonRecordApi.AndonRecord = { ...formData.value };
+      const initial: MesProAndonRecordRespVO = { ...formData.value };
       // 处置模式下，默认填充处置时间和处置人，方便快速保存
-      if (isUpdate.value) {
-        if (!initial.handleTime) {
-          initial.handleTime = Date.now();
-        }
-        if (!initial.handlerUserId) {
-          initial.handlerUserId = userStore.userInfo?.id;
-        }
+      if (isUpdate.value && !initial.handlerUserId) {
+        initial.handlerUserId = userStore.userInfo?.id;
       }
-      // 设置到 values
-      await formApi.setValues(initial);
+      await formApi.setValues({
+        ...initial,
+        handleTime:
+          isUpdate.value && !initial.handleTime
+            ? Date.now()
+            : initial.handleTime,
+      });
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -164,7 +168,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/2">
+  <Modal :title="title" class="w-1/2">
     <Form class="mx-4" />
     <template #prepend-footer>
       <div

@@ -1,11 +1,17 @@
 <script lang="ts" setup>
-import type { OaReimbursementApi } from '#/api/oa/reimbursement';
+import type { OaReimbursementItem } from '#/api/oa/reimbursement';
 
 import { computed, nextTick, ref, watch } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { cloneDeep, formatDateTime, isEqual } from '@vben/utils';
+import { getIntDictOptions } from '@vben/hooks';
+import {
+  cloneDeep,
+  formatDateTime,
+  formatFenToYuan,
+  isEqual,
+  yuanToFen,
+} from '@vben/utils';
 
 import {
   ElButton,
@@ -24,7 +30,7 @@ import { useFormItemColumns } from '../data';
 const props = withDefaults(
   defineProps<{
     disabled?: boolean;
-    modelValue?: OaReimbursementApi.ReimbursementItem[];
+    modelValue?: OaReimbursementItem[];
   }>(),
   {
     disabled: false,
@@ -33,27 +39,25 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  'update:modelValue': [value: OaReimbursementApi.ReimbursementItem[]];
+  'update:modelValue': [value: OaReimbursementItem[]];
 }>();
 
-const tableData = ref<OaReimbursementApi.ReimbursementItem[]>([]); // 报销明细数据
-const expenseTypeOptions = getDictOptions(DICT_TYPE.OA_EXPENSE_TYPE, 'number'); // 费用类型选项
+const tableData = ref<OaReimbursementItem[]>([]); // 报销明细数据
+const expenseTypeOptions = getIntDictOptions(DICT_TYPE.OA_EXPENSE_TYPE); // 费用类型选项
 // 报销金额上限 9999999999999999.99，超出双精度安全整数，取运行时可精确表示的值
 const maxPrice = 10_000_000_000_000_000;
 
-/** 票据总数 */
 const totalInvoiceCount = computed(() =>
   tableData.value.reduce((total, item) => total + (item.invoiceCount || 0), 0),
-);
+); // 票据总数
 
-/** 报销总金额 */
-const totalPrice = computed(
-  () =>
-    tableData.value.reduce(
-      (total, item) => total + Math.round((item.price || 0) * 100),
-      0,
-    ) / 100,
-);
+const totalPrice = computed(() => {
+  const totalFen = tableData.value.reduce(
+    (total, item) => total + yuanToFen(item.price ?? 0),
+    0,
+  );
+  return formatFenToYuan(totalFen);
+}); // 报销总金额
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -129,7 +133,7 @@ async function handleDelete(index: number) {
           class="!w-full"
         />
         <span v-else>
-          {{ row.expenseTime ? formatDateTime(Number(row.expenseTime)) : '-' }}
+          {{ row.expenseTime ? formatDateTime(Number(row.expenseTime)) : '' }}
         </span>
       </template>
       <template #expenseType="{ row }">
@@ -158,7 +162,7 @@ async function handleDelete(index: number) {
           v-model="row.description"
           placeholder="请输入费用说明"
         />
-        <span v-else>{{ row.description || '-' }}</span>
+        <span v-else>{{ row.description }}</span>
       </template>
       <template #invoiceCount="{ row }">
         <ElInputNumber
@@ -170,7 +174,7 @@ async function handleDelete(index: number) {
           controls-position="right"
           class="!w-full"
         />
-        <span v-else>{{ row.invoiceCount ?? '-' }}</span>
+        <span v-else>{{ row.invoiceCount }}</span>
       </template>
       <template #price="{ row }">
         <ElInputNumber
@@ -182,7 +186,7 @@ async function handleDelete(index: number) {
           controls-position="right"
           class="!w-full"
         />
-        <span v-else>{{ row.price ?? '-' }}</span>
+        <span v-else>{{ row.price }}</span>
       </template>
       <template #actions="{ $rowIndex }">
         <TableAction

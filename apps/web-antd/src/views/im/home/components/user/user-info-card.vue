@@ -4,13 +4,13 @@ import type { UserInfoRelation } from './user-info.vue';
 import { computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { getCurrentUserId } from '#/views/im/utils/auth';
+import { ImConversationType } from '@vben/constants';
 
-import { ImConversationType } from '../../../utils/constants';
-import { getFriendDisplayName } from '../../../utils/user';
-import { useConversationStore } from '../../store/conversationStore';
-import { useFriendStore } from '../../store/friendStore';
-import { useImUiStore } from '../../store/uiStore';
+import { getCurrentUserId, getFriendDisplayName } from '#/views/im/utils';
+
+import { useConversationStore } from '../../store/conversation-store';
+import { useFriendStore } from '../../store/friend-store';
+import { useImUiStore } from '../../store/ui-store';
 import UserInfo from './user-info.vue';
 
 defineOptions({ name: 'ImUserInfoCard' });
@@ -65,10 +65,6 @@ function handleKeydown(e: KeyboardEvent) {
   }
 }
 
-onMounted(() => window.addEventListener('keydown', handleKeydown));
-
-onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
-
 /** 发消息：UserInfo 抛上来的"发消息"，由本组件接力做 openConversation + 跳消息 Tab + 关浮层 */
 function handleSendMessage() {
   if (!user.value) {
@@ -92,6 +88,12 @@ function handleSendMessage() {
   }
   uiStore.closeUserInfoCard();
 }
+
+/** 初始化 */
+onMounted(() => window.addEventListener('keydown', handleKeydown));
+
+/** 卸载 */
+onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
 </script>
 
 <template>

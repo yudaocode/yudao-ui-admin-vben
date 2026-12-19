@@ -2,63 +2,79 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace PayAppApi {
-  /** 支付应用信息 */
-  export interface App {
-    id?: number;
-    appKey: string;
-    name: string;
-    status: number;
-    remark: string;
-    payNotifyUrl: string;
-    refundNotifyUrl: string;
-    transferNotifyUrl: string;
-    merchantId: number;
-    merchantName: string;
-    createTime?: Date;
-    channelCodes?: string[];
-  }
-
-  /** 更新状态请求 */
-  export interface AppUpdateStatusReqVO {
-    id: number;
-    status: number;
-  }
+/** 支付应用信息分页 Request VO */
+export interface PayAppPageReqVO extends PageParam {
+  name?: string; // 应用名
+  appKey?: string; // 应用标识
+  status?: number; // 开启状态，参见 CommonStatusEnum 枚举
+  createTime?: string[]; // 创建时间
 }
 
-/** 查询支付应用列表 */
-export function getAppPage(params: PageParam) {
-  return requestClient.get<PageResult<PayAppApi.App>>('/pay/app/page', {
+/** 支付应用信息创建/修改 Request VO */
+export interface PayAppSaveReqVO {
+  id?: number; // 应用编号
+  appKey: string; // 应用标识
+  name: string; // 应用名
+  status: number; // 开启状态，参见 CommonStatusEnum 枚举
+  remark?: string; // 备注
+  orderNotifyUrl: string; // 支付结果的回调地址
+  refundNotifyUrl: string; // 退款结果的回调地址
+  transferNotifyUrl?: string; // 转账结果的回调地址
+}
+
+/** 应用更新状态 Request VO */
+export interface PayAppUpdateStatusReqVO {
+  id: number; // 应用编号
+  status: number; // 状态，参见 CommonStatusEnum 枚举
+}
+
+/** 支付应用信息 Response VO */
+export interface PayAppRespVO {
+  id: number; // 应用编号
+  appKey: string; // 应用标识
+  name: string; // 应用名
+  status: number; // 开启状态，参见 CommonStatusEnum 枚举
+  remark?: string; // 备注
+  orderNotifyUrl: string; // 支付结果的回调地址
+  refundNotifyUrl: string; // 退款结果的回调地址
+  transferNotifyUrl?: string; // 转账结果的回调地址
+  createTime: Date; // 创建时间
+  channelCodes?: string[]; // 已配置的支付渠道编码，仅分页返回
+}
+
+/** 查询支付应用分页 */
+export function getAppPage(params: PayAppPageReqVO) {
+  return requestClient.get<PageResult<PayAppRespVO>>('/pay/app/page', {
     params,
   });
 }
 
-/** 查询支付应用详情 */
+/** 查询支付应用 */
 export function getApp(id: number) {
-  return requestClient.get<PayAppApi.App>(`/pay/app/get?id=${id}`);
+  return requestClient.get<PayAppRespVO>(`/pay/app/get?id=${id}`);
 }
 
 /** 新增支付应用 */
-export function createApp(data: PayAppApi.App) {
-  return requestClient.post('/pay/app/create', data);
+export function createApp(data: PayAppSaveReqVO) {
+  return requestClient.post<number>('/pay/app/create', data);
 }
 
-/** 修改支付应用 */
-export function updateApp(data: PayAppApi.App) {
-  return requestClient.put('/pay/app/update', data);
+/** 更新支付应用 */
+export function updateApp(data: PayAppSaveReqVO) {
+  return requestClient.put<boolean>('/pay/app/update', data);
 }
 
-/** 修改支付应用状态 */
-export function updateAppStatus(data: PayAppApi.AppUpdateStatusReqVO) {
-  return requestClient.put('/pay/app/update-status', data);
+/** 更新支付应用状态 */
+export function updateAppStatus(data: PayAppUpdateStatusReqVO) {
+  return requestClient.put<boolean>('/pay/app/update-status', data);
 }
 
 /** 删除支付应用 */
 export function deleteApp(id: number) {
-  return requestClient.delete(`/pay/app/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/pay/app/delete?id=${id}`);
 }
 
-/** 获取支付应用列表 */
+/** 查询支付应用列表 */
 export function getAppList() {
-  return requestClient.get<PayAppApi.App[]>('/pay/app/list');
+  return requestClient.get<PayAppRespVO[]>('/pay/app/list');
 }

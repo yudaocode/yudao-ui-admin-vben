@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
-import type { HrmEmployeePersonalNoteApi } from '#/api/hrm/employee/personal-note';
+import type { HrmEmployeePersonalNoteCreateReqVO } from '#/api/hrm/employee/personal-note';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -66,10 +66,10 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const values =
-      (await formApi.getValues()) as HrmEmployeePersonalNoteApi.EmployeePersonalNote;
     try {
+      // 提交表单
+      const values =
+        (await formApi.getValues()) as HrmEmployeePersonalNoteCreateReqVO;
       await createEmployeePersonalNote({
         content: values.content,
         reminderTime: Number(values.reminderTime),
@@ -86,7 +86,6 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { date?: string };
     const date = data?.date || dayjs().format('YYYY-MM-DD');
     await formApi.reset();

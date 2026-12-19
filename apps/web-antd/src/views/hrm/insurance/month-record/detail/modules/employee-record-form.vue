@@ -1,10 +1,15 @@
 <script lang="ts" setup>
-import type { HrmInsuranceMonthEmployeeRecordApi } from '#/api/hrm/insurance/month-record/employee';
-import type { HrmInsuranceSchemeApi } from '#/api/hrm/insurance/scheme';
+import type {
+  HrmInsuranceMonthEmployeeProjectRespVO,
+  HrmInsuranceMonthEmployeeProjectUpdateReqVO,
+  HrmInsuranceMonthEmployeeRecordRespVO,
+} from '#/api/hrm/insurance/month-record/employee';
+import type { HrmInsuranceSchemeRespVO } from '#/api/hrm/insurance/scheme';
 
 import { computed, ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { HrmInsuranceSchemeType } from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 
@@ -13,21 +18,21 @@ import {
   updateInsuranceMonthEmployeeRecord,
 } from '#/api/hrm/insurance/month-record/employee';
 import { getInsuranceScheme } from '#/api/hrm/insurance/scheme';
-import { HrmInsuranceSchemeType } from '#/views/hrm/utils/constants';
 
 import { useEmployeeRecordFormSchema } from '../data';
 import ProjectGrid from './project-grid.vue';
 
 defineOptions({ name: 'HrmInsuranceEmployeeRecordForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
-const formData =
-  ref<HrmInsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecord>({
-    socialSecurityProjectList: [],
-    providentFundProjectList: [],
-  });
-const projectList = ref<HrmInsuranceMonthEmployeeRecordApi.Project[]>([]);
+const formData = ref<HrmInsuranceMonthEmployeeRecordRespVO>({
+  socialSecurityProjectList: [],
+  providentFundProjectList: [],
+});
+const projectList = ref<HrmInsuranceMonthEmployeeProjectRespVO[]>([]);
 
 const isProportionScheme = computed(
   () => formData.value.schemeType === HrmInsuranceSchemeType.PROPORTION,
@@ -43,7 +48,8 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-function buildProjectUpdateList(): HrmInsuranceMonthEmployeeRecordApi.ProjectUpdateReq[] {
+/** 构建参保项目更新列表 */
+function buildProjectUpdateList(): HrmInsuranceMonthEmployeeProjectUpdateReqVO[] {
   return projectList.value.map((project) => ({
     schemeProjectId: project.schemeProjectId!,
     ...(isProportionScheme.value
@@ -55,9 +61,8 @@ function buildProjectUpdateList(): HrmInsuranceMonthEmployeeRecordApi.ProjectUpd
   }));
 }
 
-async function handleSchemeChange(
-  scheme?: HrmInsuranceSchemeApi.InsuranceScheme,
-) {
+/** 切换参保方案 */
+async function handleSchemeChange(scheme?: HrmInsuranceSchemeRespVO) {
   formData.value.schemeId = scheme?.id;
   if (!scheme?.id) {
     projectList.value = [];
@@ -96,8 +101,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    const row =
-      modalApi.getData() as HrmInsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecord;
+    const row = modalApi.getData() as HrmInsuranceMonthEmployeeRecordRespVO;
     if (!row?.id) {
       return;
     }

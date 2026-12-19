@@ -31,6 +31,7 @@ const commonFormat = computed<BarcodeFormat>(
   () => (props.format || BarcodeFormatEnum.QR_CODE) as BarcodeFormat,
 );
 
+/** 获取条码图片的 base64 */
 function getImageBase64() {
   return barcodeRef.value?.getImageBase64() || '';
 }

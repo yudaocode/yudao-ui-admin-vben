@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import type { MesWmWarehouseAreaApi } from '#/api/mes/wm/warehouse/area';
+import type { MesWmWarehouseAreaRespVO } from '#/api/mes/wm/warehouse/area';
 
 import { computed, ref, useAttrs, watch, watchEffect } from 'vue';
 
 import { Select, SelectOption, Tag, Tooltip } from 'ant-design-vue';
 
-import { getWarehouseAreaSimpleList } from '#/api/mes/wm/warehouse/area';
+import { getSimpleWarehouseAreaList } from '#/api/mes/wm/warehouse/area';
 
 defineOptions({ name: 'WmWarehouseAreaSelect', inheritAttrs: false });
 
@@ -27,13 +27,13 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesWmWarehouseAreaApi.WarehouseArea | undefined];
+  change: [item: MesWmWarehouseAreaRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs();
-const allList = ref<MesWmWarehouseAreaApi.WarehouseArea[]>([]);
-const selectedItem = ref<MesWmWarehouseAreaApi.WarehouseArea>();
+const allList = ref<MesWmWarehouseAreaRespVO[]>([]);
+const selectedItem = ref<MesWmWarehouseAreaRespVO>();
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -73,9 +73,8 @@ watch(
   },
 );
 
-/** 库区变更或初始化时重新加载库位列表 */
 watchEffect(async () => {
-  allList.value = await getWarehouseAreaSimpleList(props.locationId);
+  allList.value = await getSimpleWarehouseAreaList(props.locationId);
   if (props.modelValue !== null && props.modelValue !== undefined) {
     selectedItem.value = allList.value.find((o) => o.id === props.modelValue);
   }
@@ -86,10 +85,10 @@ watchEffect(async () => {
   <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
     <template #title>
       <div v-if="selectedItem" class="leading-6">
-        <div>编码：{{ selectedItem.code || '-' }}</div>
-        <div>名称：{{ selectedItem.name || '-' }}</div>
-        <div>所属仓库：{{ selectedItem.warehouseName || '-' }}</div>
-        <div>所属库区：{{ selectedItem.locationName || '-' }}</div>
+        <div>编码：{{ selectedItem.code }}</div>
+        <div>名称：{{ selectedItem.name }}</div>
+        <div>所属仓库：{{ selectedItem.warehouseName }}</div>
+        <div>所属库区：{{ selectedItem.locationName }}</div>
       </div>
     </template>
     <Select

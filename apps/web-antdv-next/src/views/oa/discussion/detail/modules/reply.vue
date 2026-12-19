@@ -1,6 +1,8 @@
 <script lang="ts" setup>
-import type { OaDiscussionApi } from '#/api/oa/discussion';
-import type { OaDiscussionReplyApi } from '#/api/oa/discussion/reply';
+import type { TextAreaRef } from 'antdv-next';
+
+import type { OaDiscussionRespVO } from '#/api/oa/discussion';
+import type { OaDiscussionReplyRespVO } from '#/api/oa/discussion/reply';
 
 import { nextTick, onMounted, reactive, ref, toRef } from 'vue';
 
@@ -36,8 +38,10 @@ import { $t } from '#/locales';
 
 defineOptions({ name: 'OaDiscussionReply' });
 
-const props = defineProps<{ detail: OaDiscussionApi.Discussion }>();
-const emit = defineEmits(['success']); // 回复操作成功
+const props = defineProps<{ detail: OaDiscussionRespVO }>();
+const emit = defineEmits<{
+  success: [];
+}>(); // 回复操作成功
 const detail = toRef(props, 'detail'); // 讨论详情
 
 const userStore = useUserStore(); // 用户信息 Store
@@ -46,14 +50,14 @@ const isSuperAdmin = !!userStore.userRoles?.includes('super_admin'); // 是否�
 const inlineContent = ref(''); // 楼层内回复内容
 const submitLoading = ref(false); // 回复提交中
 const replyLoading = ref(false); // 回复加载中
-const replyList = ref<OaDiscussionReplyApi.DiscussionReply[]>([]); // 回复列表
+const replyList = ref<OaDiscussionReplyRespVO[]>([]); // 回复列表
 const replyTotal = ref(0); // 主回复总数，用于楼层分页
 const replyContent = ref(''); // 回复内容
 const replyVisible = ref(false); // 主回复输入框是否显示
-const replyInputRef = ref(); // 主回复输入框
+const replyInputRef = ref<TextAreaRef>(); // 主回复输入框
 const replyRootId = ref<number>(); // 被回复对象所属楼层
 const expandedReplies = reactive<Record<number, boolean>>({}); // 楼层评论展开状态，默认收起
-const replyTarget = ref<OaDiscussionReplyApi.DiscussionReply>(); // 被回复对象
+const replyTarget = ref<OaDiscussionReplyRespVO>(); // 被回复对象
 const replyScope = ref('all'); // 回复查看范围
 const replySortOrder = ref('asc'); // 回复时间排序
 const replyQueryParams = reactive({
@@ -69,13 +73,12 @@ async function focusReply() {
   handleCancelReply();
   replyVisible.value = true;
   await nextTick();
-  replyInputRef.value?.$el.scrollIntoView({
+  replyInputRef.value?.nativeElement?.scrollIntoView({
     behavior: 'smooth',
     block: 'center',
   });
   replyInputRef.value?.focus();
 }
-defineExpose({ focusReply }); // 提供正文区回复入口
 
 /** 取消回复，收起输入框并清空内容 */
 function handleCancelReply() {
@@ -128,7 +131,7 @@ function handleReplySortChange() {
 }
 
 /** 点赞回复 */
-async function handleReplyLike(reply: OaDiscussionReplyApi.DiscussionReply) {
+async function handleReplyLike(reply: OaDiscussionReplyRespVO) {
   // 发起点赞或取消点赞
   await (reply.liked
     ? deleteDiscussionLike(undefined, reply.id)
@@ -138,10 +141,7 @@ async function handleReplyLike(reply: OaDiscussionReplyApi.DiscussionReply) {
 }
 
 /** 设置回复对象 */
-function handleReply(
-  reply: OaDiscussionReplyApi.DiscussionReply,
-  rootId: number,
-) {
+function handleReply(reply: OaDiscussionReplyRespVO, rootId: number) {
   handleCancelReply();
   replyRootId.value = rootId;
   inlineContent.value = '';
@@ -150,8 +150,8 @@ function handleReply(
 
 /** 获得楼层内的回复，保持父子关系顺序 */
 function getChildReplies(
-  reply: OaDiscussionReplyApi.DiscussionReply,
-): OaDiscussionReplyApi.DiscussionReply[] {
+  reply: OaDiscussionReplyRespVO,
+): OaDiscussionReplyRespVO[] {
   return (reply.children || []).flatMap((child) => [
     child,
     ...getChildReplies(child),
@@ -159,7 +159,7 @@ function getChildReplies(
 }
 
 /** 发表主回复或楼层内回复 */
-async function submitReply(target?: OaDiscussionReplyApi.DiscussionReply) {
+async function submitReply(target?: OaDiscussionReplyRespVO) {
   if (submitLoading.value) {
     return;
   }
@@ -193,7 +193,6 @@ async function submitReply(target?: OaDiscussionReplyApi.DiscussionReply) {
 /** 删除回复及其子回复 */
 async function handleDeleteReply(id: number) {
   try {
-    // 删除的二次确认
     await confirm($t('ui.actionMessage.deleteConfirm', [id]));
     await deleteDiscussionReply(id);
     message.success($t('ui.actionMessage.deleteSuccess', [id]));
@@ -215,6 +214,9 @@ onMounted(() => {
   replyQueryParams.discussionId = detail.value.id;
   getReplyList();
 });
+
+/** 提供正文区回复入口 */
+defineExpose({ focusReply });
 </script>
 
 <template>

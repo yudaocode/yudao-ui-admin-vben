@@ -1,7 +1,9 @@
+<!-- 计薪设置页 -->
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import { HrmSalarySocialSecurityMonthType } from '@vben/constants';
 
 import { Alert, Button, message } from 'antdv-next';
 
@@ -12,7 +14,6 @@ import {
   updateSalaryConfig,
 } from '#/api/hrm/salary/config/config';
 import { $t } from '#/locales';
-import { HrmSalarySocialSecurityMonthType } from '#/views/hrm/utils/constants';
 
 import { useFormSchema } from './data';
 
@@ -37,6 +38,7 @@ const [Form, formApi] = useVbenForm({
   },
 });
 
+/** 加载薪资设置 */
 async function loadConfig() {
   loading.value = true;
   try {
@@ -61,9 +63,12 @@ async function loadConfig() {
   }
 }
 
+/** 保存薪资设置 */
 async function submitForm() {
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   loading.value = true;
   try {
     const values = await formApi.getValues();
@@ -89,6 +94,7 @@ async function submitForm() {
   }
 }
 
+/** 初始化 */
 onMounted(loadConfig);
 </script>
 

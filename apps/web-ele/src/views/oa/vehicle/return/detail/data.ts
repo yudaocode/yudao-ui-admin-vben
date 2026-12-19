@@ -27,7 +27,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'actualStartTime',
       label: '实际出车时间',
-      render: (value) => formatDateTime(value) || '-',
+      render: (value) => formatDateTime(value),
     },
     {
       field: 'startLocation',
@@ -44,7 +44,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'actualReturnTime',
       label: '实际回车时间',
-      render: (value) => formatDateTime(value) || '-',
+      render: (value) => formatDateTime(value),
     },
     {
       field: 'returnLocation',

@@ -1,13 +1,14 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { PostRespVO, PostSaveReqVO } from '#/api/system/post';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<PostSaveReqVO>[] {
   return [
     {
       component: 'Input',
@@ -49,19 +50,19 @@ export function useFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'status',
-      label: '岗位状态',
+      label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
     {
       fieldName: 'remark',
-      label: '岗位备注',
+      label: '备注',
       component: 'Textarea',
       componentProps: {
-        placeholder: '请输入岗位备注',
+        placeholder: '请输入备注',
       },
     },
   ];
@@ -90,11 +91,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'status',
-      label: '岗位状态',
+      label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
-        placeholder: '请选择岗位状态',
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
+        placeholder: '请选择状态',
         clearable: true,
       },
     },
@@ -102,7 +103,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<PostRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {
@@ -127,12 +128,12 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     },
     {
       field: 'remark',
-      title: '岗位备注',
+      title: '备注',
       minWidth: 200,
     },
     {
       field: 'status',
-      title: '岗位状态',
+      title: '状态',
       minWidth: 100,
       cellRender: {
         name: 'CellDict',

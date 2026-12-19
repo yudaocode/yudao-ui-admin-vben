@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import { getSimpleDeptList } from '#/api/system/dept';
@@ -12,7 +12,7 @@ import { getRangePickerDefaultProps } from '#/utils';
 export function getStatusOptions() {
   return [
     { label: '未提交', value: -1 },
-    ...getDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS, 'number').filter(
+    ...getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS).filter(
       (item) => item.value !== -1,
     ),
   ];
@@ -69,7 +69,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '报销状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_REIMBURSE_STATUS, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.OA_REIMBURSE_STATUS),
         clearable: true,
         placeholder: '请选择报销状态',
       },
@@ -288,7 +288,7 @@ export function useApplySelectGridFormSchema(): VbenFormSchema[] {
       label: '报销状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_REIMBURSE_STATUS, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.OA_REIMBURSE_STATUS),
         clearable: true,
         placeholder: '请选择报销状态',
       },

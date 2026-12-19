@@ -2,9 +2,9 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesCalPlanTeamApi } from '#/api/mes/cal/plan/team';
-import type { MesCalTeamApi } from '#/api/mes/cal/team';
-import type { MesCalTeamMemberApi } from '#/api/mes/cal/team/member';
+import type { MesCalPlanTeamRespVO } from '#/api/mes/cal/plan/team';
+import type { MesCalTeamRespVO } from '#/api/mes/cal/team';
+import type { MesCalTeamMemberRespVO } from '#/api/mes/cal/team/member';
 
 import { computed, ref, watch } from 'vue';
 
@@ -26,9 +26,9 @@ const props = withDefaults(
     formType: 'update',
   },
 );
-const isEditable = computed(() => props.formType !== 'detail'); // 是否可编辑
-const list = ref<MesCalPlanTeamApi.PlanTeam[]>([]); // 计划班组列表
-const memberList = ref<MesCalTeamMemberApi.TeamMember[]>([]); // 班组成员列表
+const isEditable = computed(() => props.formType !== 'detail');
+const list = ref<MesCalPlanTeamRespVO[]>([]);
+const memberList = ref<MesCalTeamMemberRespVO[]>([]); // 班组成员列表
 const selectedTeamId = ref<number>(); // 选中班组编号
 const selectedTeamName = ref(''); // 选中班组名称
 const teamDialogRef = ref<InstanceType<typeof CalTeamSelectDialog>>(); // 班组选择弹窗
@@ -66,9 +66,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesCalPlanTeamApi.PlanTeam>,
+  } as VxeTableGridOptions<MesCalPlanTeamRespVO>,
   gridEvents: {
-    cellClick: ({ row }: { row: MesCalPlanTeamApi.PlanTeam }) =>
+    cellClick: ({ row }: { row: MesCalPlanTeamRespVO }) =>
       handleTeamSelect(row),
   },
 });
@@ -95,11 +95,11 @@ const [MemberGrid, memberGridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesCalTeamMemberApi.TeamMember>,
+  } as VxeTableGridOptions<MesCalTeamMemberRespVO>,
 });
 
-/** 加载计划班组列表 */
-async function getList() {
+/** 刷新计划班组列表 */
+async function handleRefresh() {
   gridApi.setLoading(true);
   try {
     list.value = await getPlanTeamListByPlan(props.planId);
@@ -110,7 +110,7 @@ async function getList() {
 }
 
 /** 选择班组后加载成员 */
-async function handleTeamSelect(row?: MesCalPlanTeamApi.PlanTeam) {
+async function handleTeamSelect(row?: MesCalPlanTeamRespVO) {
   if (!row?.teamId) {
     selectedTeamId.value = undefined;
     selectedTeamName.value = '';
@@ -137,7 +137,7 @@ function openTeamSelect() {
 }
 
 /** 处理班组选择 */
-async function handleTeamsSelected(rows: MesCalTeamApi.Team[]) {
+async function handleTeamsSelected(rows: MesCalTeamRespVO[]) {
   const existingTeamIds = new Set(list.value.map((item) => item.teamId));
   const newTeams = rows.filter(
     (team) => team.id && !existingTeamIds.has(team.id),
@@ -152,27 +152,28 @@ async function handleTeamsSelected(rows: MesCalTeamApi.Team[]) {
       await createPlanTeam({ planId: props.planId, teamId: team.id });
     }
     message.success(`成功添加 ${newTeams.length} 个班组`);
-    await getList();
+    await handleRefresh();
   } finally {
     gridApi.setLoading(false);
   }
 }
 
 /** 删除计划班组 */
-async function handleDelete(row: MesCalPlanTeamApi.PlanTeam) {
-  await deletePlanTeam(row.id!);
+async function handleDelete(row: MesCalPlanTeamRespVO) {
+  // 发起删除
+  await deletePlanTeam(row.id);
   message.success($t('ui.actionMessage.deleteSuccess', [row.teamName]));
   if (row.teamId === selectedTeamId.value) {
     await handleTeamSelect(undefined);
   }
-  await getList();
+  await handleRefresh();
 }
 
 watch(
   () => props.planId,
   (value) => {
     if (value) {
-      getList();
+      handleRefresh();
     }
   },
   { immediate: true },
@@ -211,9 +212,7 @@ watch(
       <div class="col-span-2">
         <Card class="h-full" size="small">
           <template #title>
-            {{
-              selectedTeamName ? `「${selectedTeamName}」班组成员` : '班组成员'
-            }}
+            {{ selectedTeamName ? `「${selectedTeamName}」班组成员` : '班组成员' }}
           </template>
           <div v-if="!selectedTeamId">
             <div class="py-8 text-center text-gray-400">

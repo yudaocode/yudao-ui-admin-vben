@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmStockTakingPlanParamApi } from '#/api/mes/wm/stocktaking/plan/param';
+import type { MesWmStockTakingPlanParamRespVO } from '#/api/mes/wm/stocktaking/plan/param';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -26,32 +26,27 @@ const [ParamFormModal, paramFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 添加条件 */
-function handleCreate() {
-  paramFormModalApi.setData({ planId: props.planId }).open();
-}
-
-/** 编辑条件 */
-function handleEdit(row: MesWmStockTakingPlanParamApi.StockTakingPlanParam) {
-  paramFormModalApi.setData({ id: row.id, planId: props.planId }).open();
+/** 新增或编辑条件 */
+function handleForm(id?: number) {
+  paramFormModalApi.setData({ id, planId: props.planId }).open();
 }
 
 /** 删除条件 */
-async function handleDelete(
-  row: MesWmStockTakingPlanParamApi.StockTakingPlanParam,
-) {
+async function handleDelete(row: MesWmStockTakingPlanParamRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.valueName]),
     duration: 0,
   });
   try {
-    await deleteStockTakingPlanParam(row.id!);
+    // 发起删除
+    await deleteStockTakingPlanParam(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.valueName]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -84,7 +79,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmStockTakingPlanParamApi.StockTakingPlanParam>,
+  } as VxeTableGridOptions<MesWmStockTakingPlanParamRespVO>,
 });
 </script>
 
@@ -99,7 +94,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '添加条件',
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -111,7 +106,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('common.edit'),
               type: 'link',
               icon: ACTION_ICON.EDIT,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

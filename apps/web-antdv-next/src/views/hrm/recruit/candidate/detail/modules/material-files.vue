@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmRecruitCandidateApi } from '#/api/hrm/recruit/candidate';
+import type { HrmRecruitCandidateRespVO } from '#/api/hrm/recruit/candidate';
 
 import { computed } from 'vue';
 
@@ -12,7 +12,7 @@ import {
 import { Button, Empty } from 'antdv-next';
 
 const props = defineProps<{
-  candidate: HrmRecruitCandidateApi.RecruitCandidate;
+  candidate: HrmRecruitCandidateRespVO;
 }>();
 
 const resumeUrls = computed(() => props.candidate.resumeUrls || []);

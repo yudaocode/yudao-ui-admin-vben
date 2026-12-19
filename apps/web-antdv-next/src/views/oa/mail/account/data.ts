@@ -4,11 +4,11 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { markRaw } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 
-import MailProviderSelect from '../provider/components/select.vue';
+import { MailProviderSelect } from '../provider/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -27,7 +27,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         allowClear: true,
         placeholder: '请选择状态',
       },
@@ -149,11 +149,7 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'defaultStatus',
       label: '设为默认',
       component: 'Checkbox',
-      renderComponentContent: () => {
-        return {
-          default: () => ['默认账号'],
-        };
-      },
+      renderComponentContent: () => ({ default: () => ['默认账号'] }),
       rules: z.boolean().default(false),
     },
     {
@@ -161,7 +157,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         buttonStyle: 'solid',
         optionType: 'button',
       },

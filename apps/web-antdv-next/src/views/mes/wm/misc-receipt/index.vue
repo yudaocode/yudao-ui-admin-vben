@@ -1,0 +1,194 @@
+<!-- 杂项入库单列表页 -->
+<script lang="ts" setup>
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { MesWmMiscReceiptRespVO } from '#/api/mes/wm/misc-receipt';
+
+import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { MesWmMiscReceiptStatusEnum } from '@vben/constants';
+import { download } from '@vben/utils';
+
+import { Button, message } from 'antdv-next';
+
+import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
+import {
+  cancelMiscReceipt,
+  deleteMiscReceipt,
+  exportMiscReceipt,
+  getMiscReceiptPage,
+} from '#/api/mes/wm/misc-receipt';
+import { $t } from '#/locales';
+
+import { useGridColumns, useGridFormSchema } from './data';
+import Form from './modules/form.vue';
+
+const [FormModal, formModalApi] = useVbenModal({
+  connectedComponent: Form,
+  destroyOnClose: true,
+});
+
+/** 刷新列表 */
+function handleRefresh() {
+  return gridApi.query();
+}
+
+/** 新增或编辑杂项入库单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
+}
+
+/** 查看杂项入库单 */
+function handleDetail(row: MesWmMiscReceiptRespVO) {
+  formModalApi.setData({ formType: 'detail', id: row.id }).open();
+}
+
+/** 删除杂项入库单 */
+async function handleDelete(row: MesWmMiscReceiptRespVO) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.code]),
+    duration: 0,
+  });
+  try {
+    // 发起删除
+    await deleteMiscReceipt(row.id);
+    message.success($t('ui.actionMessage.deleteSuccess', [row.code]));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 导出杂项入库单 */
+async function handleExport() {
+  // 发起导出
+  const data = await exportMiscReceipt(await gridApi.formApi.getValues());
+  download.excel(data, '杂项入库单.xls');
+}
+
+/** 执行入库 */
+function handleFinish(row: MesWmMiscReceiptRespVO) {
+  formModalApi.setData({ formType: 'finish', id: row.id }).open();
+}
+
+/** 取消杂项入库单 */
+async function handleCancel(row: MesWmMiscReceiptRespVO) {
+  await cancelMiscReceipt(row.id);
+  message.success('取消成功');
+  handleRefresh();
+}
+
+const [Grid, gridApi] = useVbenVxeGrid({
+  formOptions: {
+    schema: useGridFormSchema(),
+  },
+  gridOptions: {
+    columns: useGridColumns(),
+    height: 'auto',
+    keepSource: true,
+    proxyConfig: {
+      ajax: {
+        query: async ({ page }, formValues) =>
+          getMiscReceiptPage({
+            pageNo: page.currentPage,
+            pageSize: page.pageSize,
+            ...formValues,
+          }),
+      },
+    },
+    rowConfig: {
+      keyField: 'id',
+      isHover: true,
+    },
+    toolbarConfig: {
+      refresh: true,
+      search: true,
+    },
+  } as VxeTableGridOptions<MesWmMiscReceiptRespVO>,
+});
+</script>
+
+<template>
+  <Page auto-content-height>
+    <template #doc>
+      <DocAlert
+        title="【仓库】其他入库、其他出库"
+        url="https://doc.iocoder.cn/mes/wm/misc/"
+      />
+    </template>
+
+    <Grid table-title="杂项入库单列表">
+      <template #toolbar-tools>
+        <TableAction
+          :actions="[
+            {
+              label: $t('ui.actionTitle.create', ['杂项入库单']),
+              type: 'primary',
+              icon: ACTION_ICON.ADD,
+              auth: ['mes:wm:misc-receipt:create'],
+              onClick: () => handleForm(),
+            },
+            {
+              label: $t('ui.actionTitle.export'),
+              type: 'primary',
+              icon: ACTION_ICON.DOWNLOAD,
+              auth: ['mes:wm:misc-receipt:export'],
+              onClick: handleExport,
+            },
+          ]"
+        />
+      </template>
+      <template #code="{ row }">
+        <Button type="link" @click="handleDetail(row)">
+          {{ row.code }}
+        </Button>
+      </template>
+      <template #actions="{ row }">
+        <TableAction
+          :actions="[
+            {
+              label: $t('common.edit'),
+              type: 'link',
+              icon: ACTION_ICON.EDIT,
+              auth: ['mes:wm:misc-receipt:update'],
+              ifShow: row.status === MesWmMiscReceiptStatusEnum.PREPARE,
+              onClick: () => handleForm(row.id),
+            },
+            {
+              label: $t('common.delete'),
+              type: 'link',
+              danger: true,
+              icon: ACTION_ICON.DELETE,
+              auth: ['mes:wm:misc-receipt:delete'],
+              ifShow: row.status === MesWmMiscReceiptStatusEnum.PREPARE,
+              popConfirm: {
+                title: $t('ui.actionMessage.deleteConfirm', [row.code]),
+                confirm: handleDelete.bind(null, row),
+              },
+            },
+            {
+              label: '执行入库',
+              type: 'link',
+              auth: ['mes:wm:misc-receipt:finish'],
+              ifShow: row.status === MesWmMiscReceiptStatusEnum.APPROVED,
+              onClick: handleFinish.bind(null, row),
+            },
+            {
+              label: '取消',
+              type: 'link',
+              danger: true,
+              auth: ['mes:wm:misc-receipt:cancel'],
+              ifShow: row.status === MesWmMiscReceiptStatusEnum.APPROVED,
+              popConfirm: {
+                title: '确认取消该杂项入库单吗？',
+                confirm: handleCancel.bind(null, row),
+              },
+            },
+          ]"
+        />
+      </template>
+    </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+  </Page>
+</template>

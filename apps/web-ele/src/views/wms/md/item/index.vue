@@ -1,12 +1,13 @@
+<!-- 商品列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsItemApi } from '#/api/wms/md/item';
-import type { WmsItemSkuApi } from '#/api/wms/md/item/sku';
+import type { WmsItemRespVO } from '#/api/wms/md/item';
+import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
 
 import { ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download, formatYuan } from '@vben/utils';
 
 import { ElCard, ElLoading, ElMessage } from 'element-plus';
 
@@ -14,37 +15,32 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteItem, exportItem, getItemPage } from '#/api/wms/md/item';
 import { $t } from '#/locales';
 import { WmsItemCategoryTree } from '#/views/wms/md/item/category/components';
-import {
-  formatDimensionText,
-  formatPrice,
-  formatWeight,
-} from '#/views/wms/utils/format';
+import { formatDimensionText, formatWeight } from '#/views/wms/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
-type ItemSkuRow = WmsItemSkuApi.ItemSku & { rowKey: string };
+type ItemSkuRow = Partial<WmsItemSkuRespVO> & { rowKey: string };
 
 defineOptions({ name: 'WmsItem' });
-
-const categoryTreeRef = ref<InstanceType<typeof WmsItemCategoryTree>>();
-
-const currentRows = ref<ItemSkuRow[]>([]);
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
+const categoryTreeRef = ref<InstanceType<typeof WmsItemCategoryTree>>();
+const currentRows = ref<ItemSkuRow[]>([]);
+const searchCategoryId = ref<number | undefined>(undefined);
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 展开商品 SKU 列表 */
-function buildItemSkuRows(items: WmsItemApi.Item[]) {
+function buildItemSkuRows(items: WmsItemRespVO[]) {
   return items.flatMap((item) => {
-    const skus: Partial<WmsItemSkuApi.ItemSku>[] = item.skus?.length
+    const skus: Partial<WmsItemSkuRespVO>[] = item.skus?.length
       ? item.skus
       : [{}];
     return skus.map((sku) => ({
@@ -62,14 +58,9 @@ function buildItemSkuRows(items: WmsItemApi.Item[]) {
   });
 }
 
-/** 创建商品 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑商品 */
-function handleEdit(row: ItemSkuRow) {
-  formModalApi.setData({ id: row.itemId }).open();
+/** 新增或编辑商品 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除商品 */
@@ -78,8 +69,10 @@ async function handleDelete(row: ItemSkuRow) {
     text: $t('ui.actionMessage.deleting', [row.itemName]),
   });
   try {
+    // 发起删除
     await deleteItem(row.itemId!);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.itemName]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -92,11 +85,10 @@ async function handleExport() {
     ...(await gridApi.formApi.getValues()),
     categoryId: searchCategoryId.value,
   });
-  downloadFileFromBlobPart({ fileName: '商品.xls', source: data });
+  download.excel(data, '商品.xls');
 }
 
-/** 分类树点击 */
-const searchCategoryId = ref<number | undefined>(undefined);
+/** 按商品分类筛选列表 */
 function handleCategoryNodeClick(categoryId: number | undefined) {
   searchCategoryId.value = categoryId;
   handleRefresh();
@@ -186,8 +178,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
-
     <div class="flex h-full w-full">
       <ElCard class="mr-4 h-full w-1/6">
         <WmsItemCategoryTree
@@ -205,7 +195,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   type: 'primary',
                   icon: ACTION_ICON.ADD,
                   auth: ['wms:item:create'],
-                  onClick: handleCreate,
+                  onClick: () => handleForm(),
                 },
                 {
                   label: $t('ui.actionTitle.export'),
@@ -219,7 +209,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           </template>
           <template #itemInfo="{ row }">
             <div class="flex flex-col gap-1 py-1 leading-5">
-              <div class="text-sm">{{ row.itemName || '-' }}</div>
+              <div class="text-sm">{{ row.itemName }}</div>
               <div v-if="row.itemCode" class="text-xs text-gray-500">
                 {{ row.itemCode }}
               </div>
@@ -233,7 +223,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           </template>
           <template #skuInfo="{ row }">
             <div class="flex flex-col gap-1 py-1 leading-5">
-              <div class="text-sm">{{ row.name || '-' }}</div>
+              <div class="text-sm">{{ row.name }}</div>
               <div v-if="row.code" class="text-xs text-gray-500">
                 编号：{{ row.code }}
               </div>
@@ -245,10 +235,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
           <template #priceInfo="{ row }">
             <div class="flex flex-col gap-1 py-1 leading-5">
               <div v-if="hasValue(row.costPrice)">
-                成本价：{{ formatPrice(row.costPrice) }}
+                成本价：{{ formatYuan(row.costPrice) }}
               </div>
               <div v-if="hasValue(row.sellingPrice)">
-                销售价：{{ formatPrice(row.sellingPrice) }}
+                销售价：{{ formatYuan(row.sellingPrice) }}
               </div>
             </div>
           </template>
@@ -263,7 +253,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             </div>
           </template>
           <template #dimensionInfo="{ row }">
-            {{ formatDimensionText(row.length, row.width, row.height) || '-' }}
+            {{ formatDimensionText(row.length, row.width, row.height) }}
           </template>
           <template #actions="{ row }">
             <TableAction
@@ -274,7 +264,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   link: true,
                   icon: ACTION_ICON.EDIT,
                   auth: ['wms:item:update'],
-                  onClick: handleEdit.bind(null, row),
+                  onClick: () => handleForm(row.itemId),
                 },
                 {
                   label: $t('common.delete'),
@@ -293,5 +283,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </Grid>
       </div>
     </div>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

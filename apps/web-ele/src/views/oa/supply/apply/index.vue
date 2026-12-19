@@ -1,6 +1,7 @@
+<!-- 领用申请列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaSupplyApplyApi } from '#/api/oa/supply/apply';
+import type { OaSupplyApplyRespVO } from '#/api/oa/supply/apply';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
@@ -39,23 +40,18 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建领用申请 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑领用申请 */
-function handleEdit(row: OaSupplyApplyApi.SupplyApply) {
-  formModalApi.setData(row).open();
+/** 新增或编辑领用申请 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看领用申请详情 */
-function handleDetail(row: OaSupplyApplyApi.SupplyApply) {
+function handleDetail(row: OaSupplyApplyRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除领用申请 */
-async function handleDelete(row: OaSupplyApplyApi.SupplyApply) {
+async function handleDelete(row: OaSupplyApplyRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -69,7 +65,7 @@ async function handleDelete(row: OaSupplyApplyApi.SupplyApply) {
 }
 
 /** 提交领用申请 */
-async function handleSubmit(row: OaSupplyApplyApi.SupplyApply) {
+async function handleSubmit(row: OaSupplyApplyRespVO) {
   const loadingInstance = ElLoading.service({
     text: '正在提交中...',
   });
@@ -83,7 +79,7 @@ async function handleSubmit(row: OaSupplyApplyApi.SupplyApply) {
 }
 
 /** 取消领用申请 */
-async function handleCancel(row: OaSupplyApplyApi.SupplyApply) {
+async function handleCancel(row: OaSupplyApplyRespVO) {
   const loadingInstance = ElLoading.service({
     text: '正在取消中...',
   });
@@ -97,7 +93,7 @@ async function handleCancel(row: OaSupplyApplyApi.SupplyApply) {
 }
 
 /** 查看审批进度 */
-function handleProcessDetail(row: OaSupplyApplyApi.SupplyApply) {
+function handleProcessDetail(row: OaSupplyApplyRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
@@ -114,13 +110,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSupplyApplyPage({
+        query: async ({ page }, formValues) =>
+          getSupplyApplyPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -131,7 +126,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaSupplyApplyApi.SupplyApply>,
+  } as VxeTableGridOptions<OaSupplyApplyRespVO>,
 });
 </script>
 
@@ -156,7 +151,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:supply-apply:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -193,7 +188,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                 BpmProcessInstanceStatus.REJECT,
                 BpmProcessInstanceStatus.CANCEL,
               ].includes(row.status!),
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '提交',

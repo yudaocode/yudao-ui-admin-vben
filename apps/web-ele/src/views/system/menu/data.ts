@@ -2,7 +2,7 @@ import type { Recordable } from '@vben/types';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemMenuApi } from '#/api/system/menu';
+import type { MenuRespVO } from '#/api/system/menu';
 
 import { h } from 'vue';
 
@@ -12,7 +12,7 @@ import {
   DICT_TYPE,
   SystemMenuTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { handleTree, isHttpUrl } from '@vben/utils';
 
@@ -20,6 +20,59 @@ import { z } from '#/adapter/form';
 import { getMenuList } from '#/api/system/menu';
 import { $t } from '#/locales';
 import { componentKeys } from '#/router/routes';
+
+/** 上级菜单的树选择 schema：菜单表单、代码生成共用 */
+export function useParentMenuTreeSelectSchema(
+  componentProps: Recordable<any> = {},
+) {
+  return {
+    component: 'ApiTreeSelect' as const,
+    componentProps: {
+      clearable: true,
+      api: async () => {
+        const data = await getMenuList();
+        data.unshift({
+          id: 0,
+          name: '顶级菜单',
+        } as MenuRespVO);
+        return handleTree(data);
+      },
+      labelField: 'name',
+      valueField: 'id',
+      childrenField: 'children',
+      placeholder: '请选择上级菜单',
+      filterNodeMethod(input: string, node: Recordable<any>) {
+        if (!input || input.length === 0) {
+          return true;
+        }
+        const name: string = node.label ?? '';
+        if (!name) {
+          return false;
+        }
+        return name.includes(input) || $t(name).includes(input);
+      },
+      filterable: true,
+      defaultExpandedKeys: [0],
+      checkStrictly: true,
+      ...componentProps,
+    },
+    renderComponentContent() {
+      return {
+        title({ label, icon }: { icon: string; label: string }) {
+          const components = [];
+          if (!label) {
+            return '';
+          }
+          if (icon) {
+            components.push(h(IconifyIcon, { class: 'size-4', icon }));
+          }
+          components.push(h('span', { class: '' }, $t(label || '')));
+          return h('div', { class: 'flex items-center gap-1' }, components);
+        },
+      };
+    },
+  };
+}
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -35,47 +88,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'parentId',
       label: '上级菜单',
-      component: 'ApiTreeSelect',
-      componentProps: {
-        clearable: true,
-        api: async () => {
-          const data = await getMenuList();
-          data.unshift({
-            id: 0,
-            name: '顶级菜单',
-          } as SystemMenuApi.Menu);
-          return handleTree(data);
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
-        placeholder: '请选择上级菜单',
-        filterNodeMethod(input: string, node: Recordable<any>) {
-          if (!input || input.length === 0) {
-            return true;
-          }
-          const name: string = node.label ?? '';
-          if (!name) return false;
-          return name.includes(input) || $t(name).includes(input);
-        },
-        filterable: true,
-        defaultExpandedKeys: [0],
-        checkStrictly: true,
-      },
+      ...useParentMenuTreeSelectSchema(),
       rules: 'selectRequired',
-      renderComponentContent() {
-        return {
-          title({ label, icon }: { icon: string; label: string }) {
-            const components = [];
-            if (!label) return '';
-            if (icon) {
-              components.push(h(IconifyIcon, { class: 'size-4', icon }));
-            }
-            components.push(h('span', { class: '' }, $t(label || '')));
-            return h('div', { class: 'flex items-center gap-1' }, components);
-          },
-        };
-      },
     },
     {
       fieldName: 'name',
@@ -91,7 +105,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '菜单类型',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_MENU_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_MENU_TYPE),
       },
       rules: z.number().default(SystemMenuTypeEnum.DIR),
     },
@@ -105,11 +119,10 @@ export function useFormSchema(): VbenFormSchema[] {
       },
       dependencies: {
         triggerFields: ['type'],
-        show: (values) => {
-          return [SystemMenuTypeEnum.DIR, SystemMenuTypeEnum.MENU].includes(
+        show: (values) =>
+          [SystemMenuTypeEnum.DIR, SystemMenuTypeEnum.MENU].includes(
             values.type,
-          );
-        },
+          ),
       },
     },
     {
@@ -123,24 +136,21 @@ export function useFormSchema(): VbenFormSchema[] {
       help: '访问的路由地址，如：`user`。如需外网地址时，则以 `http(s)://` 开头',
       dependencies: {
         triggerFields: ['type', 'parentId'],
-        show: (values) => {
-          return [SystemMenuTypeEnum.DIR, SystemMenuTypeEnum.MENU].includes(
+        show: (values) =>
+          [SystemMenuTypeEnum.DIR, SystemMenuTypeEnum.MENU].includes(
             values.type,
-          );
-        },
+          ),
         rules: (values) => {
+          // 外链按当前输入值判断，path 不在 triggerFields 内
           const schema = z.string().min(1, '路由地址不能为空');
-          if (isHttpUrl(values.path)) {
-            return schema;
-          }
           if (values.parentId === 0) {
             return schema.refine(
-              (path) => path.charAt(0) === '/',
+              (path) => isHttpUrl(path) || path.charAt(0) === '/',
               '路径必须以 / 开头',
             );
           }
           return schema.refine(
-            (path) => path.charAt(0) !== '/',
+            (path) => isHttpUrl(path) || path.charAt(0) !== '/',
             '路径不能以 / 开头',
           );
         },
@@ -155,9 +165,7 @@ export function useFormSchema(): VbenFormSchema[] {
       },
       dependencies: {
         triggerFields: ['type'],
-        show: (values) => {
-          return [SystemMenuTypeEnum.MENU].includes(values.type);
-        },
+        show: (values) => [SystemMenuTypeEnum.MENU].includes(values.type),
       },
     },
     {
@@ -169,9 +177,8 @@ export function useFormSchema(): VbenFormSchema[] {
         fetchSuggestions(queryString: string, cb: any) {
           const options = componentKeys.map((v) => ({ value: v }));
           function createFilter(qs: string) {
-            return (restaurant: any) => {
-              return restaurant.value.toLowerCase().includes(qs.toLowerCase());
-            };
+            return (restaurant: any) =>
+              restaurant.value.toLowerCase().includes(qs.toLowerCase());
           }
           const filter = createFilter(queryString);
           const results = queryString
@@ -183,9 +190,7 @@ export function useFormSchema(): VbenFormSchema[] {
       },
       dependencies: {
         triggerFields: ['type'],
-        show: (values) => {
-          return [SystemMenuTypeEnum.MENU].includes(values.type);
-        },
+        show: (values) => [SystemMenuTypeEnum.MENU].includes(values.type),
       },
     },
     {
@@ -197,11 +202,10 @@ export function useFormSchema(): VbenFormSchema[] {
         placeholder: '请输入权限标识',
       },
       dependencies: {
-        show: (values) => {
-          return [SystemMenuTypeEnum.BUTTON, SystemMenuTypeEnum.MENU].includes(
+        show: (values) =>
+          [SystemMenuTypeEnum.BUTTON, SystemMenuTypeEnum.MENU].includes(
             values.type,
-          );
-        },
+          ),
         triggerFields: ['type'],
       },
     },
@@ -222,7 +226,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '菜单状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -241,11 +245,10 @@ export function useFormSchema(): VbenFormSchema[] {
       help: '选择隐藏时，路由将不会出现在侧边栏，但仍然可以访问',
       dependencies: {
         triggerFields: ['type'],
-        show: (values) => {
-          return [SystemMenuTypeEnum.DIR, SystemMenuTypeEnum.MENU].includes(
+        show: (values) =>
+          [SystemMenuTypeEnum.DIR, SystemMenuTypeEnum.MENU].includes(
             values.type,
-          );
-        },
+          ),
       },
     },
     {
@@ -263,11 +266,10 @@ export function useFormSchema(): VbenFormSchema[] {
       help: '选择不是时，当该菜单只有一个子菜单时，不展示自己，直接展示子菜单',
       dependencies: {
         triggerFields: ['type'],
-        show: (values) => {
-          return [SystemMenuTypeEnum.DIR, SystemMenuTypeEnum.MENU].includes(
+        show: (values) =>
+          [SystemMenuTypeEnum.DIR, SystemMenuTypeEnum.MENU].includes(
             values.type,
-          );
-        },
+          ),
       },
     },
     {
@@ -285,9 +287,7 @@ export function useFormSchema(): VbenFormSchema[] {
       help: '选择缓存时，则会被 `keep-alive` 缓存，必须填写「组件名称」字段',
       dependencies: {
         triggerFields: ['type'],
-        show: (values) => {
-          return [SystemMenuTypeEnum.MENU].includes(values.type);
-        },
+        show: (values) => [SystemMenuTypeEnum.MENU].includes(values.type),
       },
     },
   ];
@@ -295,8 +295,8 @@ export function useFormSchema(): VbenFormSchema[] {
 
 /** 列表的字段 */
 export function useGridColumns(
-  onStatusChange: (status: number, row: SystemMenuApi.Menu) => Promise<boolean>,
-): VxeTableGridOptions<SystemMenuApi.Menu>['columns'] {
+  onStatusChange: (status: number, row: MenuRespVO) => Promise<boolean>,
+): VxeTableGridOptions<MenuRespVO>['columns'] {
   const { hasAccessByCodes } = useAccess();
   return [
     {
@@ -383,7 +383,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         clearable: true,
         placeholder: '请选择状态',
       },

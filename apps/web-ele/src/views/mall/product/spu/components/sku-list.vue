@@ -1,17 +1,17 @@
 <script lang="ts" setup>
 import type { Ref } from 'vue';
 
-import type { MallSpuApi } from '#/api/mall/product/spu';
-import type {
-  PropertyAndValues,
-  RuleConfig,
-} from '#/views/mall/product/spu/components';
+import type { PropertyAndValues, RuleConfig, SkuListSpu, SkuRow } from './type';
+
+import type { VxeTableInstance } from '#/adapter/vxe-table';
+import type { ProductSkuSavePropertyReqVO } from '#/api/mall/product/spu';
 
 import { ref, watch } from 'vue';
 
 import {
-  copyValueToTarget,
-  formatToFraction,
+  assignExistingKeys,
+  formatFenToYuan,
+  formatYuan,
   getNestedValue,
   isEmpty,
 } from '@vben/utils';
@@ -35,32 +35,34 @@ const props = withDefaults(
     isBatch?: boolean; // 是否作为批量操作组件
     isComponent?: boolean; // 是否作为 sku 选择组件
     isDetail?: boolean; // 是否作为 sku 详情组件
+    isRadio?: boolean; // 是否单选 sku，仅 sku 选择组件使用
     propertyList?: PropertyAndValues[];
-    propFormData?: MallSpuApi.Spu;
+    propFormData?: SkuListSpu;
     ruleConfig?: RuleConfig[];
   }>(),
   {
-    propFormData: () => ({}) as MallSpuApi.Spu,
+    propFormData: () => ({}) as SkuListSpu,
     propertyList: () => [],
     ruleConfig: () => [],
     isBatch: false,
     isDetail: false,
     isComponent: false,
     isActivityComponent: false,
+    isRadio: false,
   },
 );
 
 const emit = defineEmits<{
-  (e: 'selectionChange', value: MallSpuApi.Sku[]): void;
+  (e: 'selectionChange', value: SkuRow[]): void;
 }>();
 
-const { isBatch, isDetail, isComponent, isActivityComponent } = props;
+const { isBatch, isDetail, isComponent, isActivityComponent, isRadio } = props;
 
-const formData: Ref<MallSpuApi.Spu | undefined> = ref<MallSpuApi.Spu>();
+const formData: Ref<SkuListSpu | undefined> = ref<SkuListSpu>();
 const tableHeaders = ref<{ label: string; prop: string }[]>([]);
 
 /** 创建空 SKU 数据 */
-function createEmptySku(): MallSpuApi.Sku {
+function createEmptySku(): SkuRow {
   return {
     name: '', // SKU 名称，提交时会自动使用 SPU 名称
     price: 0,
@@ -76,18 +78,18 @@ function createEmptySku(): MallSpuApi.Sku {
   };
 }
 
+/** 格式化金额，空值显示 0.00 */
 function formatDetailMoney(value: null | number | string | undefined) {
-  const amount = Number(value ?? 0);
-  return Number.isFinite(amount) ? amount.toFixed(2) : '0.00';
+  return formatYuan(value ?? 0) || '0.00';
 }
 
-const skuList = ref<MallSpuApi.Sku[]>([createEmptySku()]);
+const skuList = ref<SkuRow[]>([createEmptySku()]);
 
 /** 批量添加 */
 function batchAdd() {
   validateProperty();
-  formData.value!.skus!.forEach((item: MallSpuApi.Sku) => {
-    copyValueToTarget(item, skuList.value[0]);
+  formData.value!.skus!.forEach((item: SkuRow) => {
+    assignExistingKeys(item, skuList.value[0]);
   });
 }
 
@@ -104,9 +106,9 @@ function validateProperty() {
 }
 
 /** 删除 SKU */
-function deleteSku(row: MallSpuApi.Sku) {
+function deleteSku(row: SkuRow) {
   const index = formData.value!.skus!.findIndex(
-    (sku: MallSpuApi.Sku) =>
+    (sku: SkuRow) =>
       JSON.stringify(sku.properties) === JSON.stringify(row.properties),
   );
   if (index !== -1) {
@@ -138,16 +140,20 @@ function validateSku() {
 }
 
 /**
- * 选择时触发
+ * 多选时触发
  *
  * @param {object} param0 参数对象
- * @param {MallSpuApi.Sku[]} param0.records 传递过来的选中的 sku 是一个数组
+ * @param {SkuRow[]} param0.records 传递过来的选中的 sku 是一个数组
  */
-function handleSelectionChange({ records }: { records: MallSpuApi.Sku[] }) {
+function handleSelectionChange({ records }: { records: SkuRow[] }) {
   emit('selectionChange', records);
 }
 
-/** 将传进来的值赋值给 skuList */
+/** 单选时触发：VXE 单选列只保留最后点击的一行 */
+function handleRadioChange({ row }: { row: SkuRow }) {
+  emit('selectionChange', [row]);
+}
+
 watch(
   () => props.propFormData,
   (data) => {
@@ -189,7 +195,7 @@ function generateTableData(propertyList: PropertyAndValues[]) {
 
     // 如果存在属性相同的 sku 则不做处理
     const exists = formData.value!.skus!.some(
-      (sku: MallSpuApi.Sku) =>
+      (sku: SkuRow) =>
         JSON.stringify(sku.properties) === JSON.stringify(row.properties),
     );
 
@@ -202,9 +208,9 @@ function generateTableData(propertyList: PropertyAndValues[]) {
 /** 生成 skus 前置校验 */
 function validateData(propertyList: PropertyAndValues[]): boolean {
   const skuPropertyIds: number[] = [];
-  formData.value!.skus!.forEach((sku: MallSpuApi.Sku) =>
+  formData.value!.skus!.forEach((sku: SkuRow) =>
     sku.properties
-      ?.map((property: MallSpuApi.Property) => property.propertyId)
+      ?.map((property: ProductSkuSavePropertyReqVO) => property.propertyId)
       ?.forEach((propertyId?: number) => {
         if (!skuPropertyIds.includes(propertyId!)) {
           skuPropertyIds.push(propertyId!);
@@ -217,14 +223,14 @@ function validateData(propertyList: PropertyAndValues[]): boolean {
 
 /** 构建所有排列组合 */
 function build(
-  propertyValuesList: MallSpuApi.Property[][],
-): (MallSpuApi.Property | MallSpuApi.Property[])[] {
+  propertyValuesList: ProductSkuSavePropertyReqVO[][],
+): (ProductSkuSavePropertyReqVO | ProductSkuSavePropertyReqVO[])[] {
   if (propertyValuesList.length === 0) {
     return [];
   } else if (propertyValuesList.length === 1) {
     return propertyValuesList[0] || [];
   } else {
-    const result: MallSpuApi.Property[][] = [];
+    const result: ProductSkuSavePropertyReqVO[][] = [];
     const rest = build(propertyValuesList.slice(1));
     const firstList = propertyValuesList[0];
     if (!firstList) {
@@ -235,9 +241,12 @@ function build(
       for (const element_ of rest) {
         // 第一次不是数组结构，后面的都是数组结构
         if (Array.isArray(element_)) {
-          result.push([element!, ...(element_ as MallSpuApi.Property[])]);
+          result.push([
+            element!,
+            ...(element_ as ProductSkuSavePropertyReqVO[]),
+          ]);
         } else {
-          result.push([element!, element_ as MallSpuApi.Property]);
+          result.push([element!, element_ as ProductSkuSavePropertyReqVO]);
         }
       }
     }
@@ -245,7 +254,6 @@ function build(
   }
 }
 
-/** 监听属性列表，生成相关参数和表头 */
 watch(
   () => props.propertyList as PropertyAndValues[],
   (propertyList: PropertyAndValues[]) => {
@@ -289,7 +297,7 @@ watch(
   },
 );
 
-const activitySkuListRef = ref();
+const activitySkuListRef = ref<VxeTableInstance>();
 
 /** 获取 SKU 表格引用 */
 function getSkuTableRef() {
@@ -323,7 +331,6 @@ defineExpose({
         <template #default="{ row }">
           <ImageUpload
             v-model:value="row.picUrl"
-            :max-number="1"
             :max-size="2"
             :show-description="false"
           />
@@ -491,11 +498,22 @@ defineExpose({
       :resizable-config="{
         dragMode: 'fixed',
       }"
-      :checkbox-config="isComponent ? { reserve: true } : undefined"
       @checkbox-change="handleSelectionChange"
       @checkbox-all="handleSelectionChange"
+      @radio-change="handleRadioChange"
     >
-      <VxeColumn v-if="isComponent" type="checkbox" width="45" fixed="left" />
+      <VxeColumn
+        v-if="isComponent && isRadio"
+        type="radio"
+        width="45"
+        fixed="left"
+      />
+      <VxeColumn
+        v-else-if="isComponent"
+        type="checkbox"
+        width="45"
+        fixed="left"
+      />
       <VxeColumn
         align="center"
         title="图片"
@@ -642,17 +660,17 @@ defineExpose({
       </VxeColumn>
       <VxeColumn align="center" title="销售价(元)" width="80">
         <template #default="{ row }">
-          {{ formatToFraction(row.price) }}
+          {{ formatFenToYuan(row.price) }}
         </template>
       </VxeColumn>
       <VxeColumn align="center" title="市场价(元)" width="80">
         <template #default="{ row }">
-          {{ formatToFraction(row.marketPrice) }}
+          {{ formatFenToYuan(row.marketPrice) }}
         </template>
       </VxeColumn>
       <VxeColumn align="center" title="成本价(元)" width="80">
         <template #default="{ row }">
-          {{ formatToFraction(row.costPrice) }}
+          {{ formatFenToYuan(row.costPrice) }}
         </template>
       </VxeColumn>
       <VxeColumn align="center" title="库存" width="80">

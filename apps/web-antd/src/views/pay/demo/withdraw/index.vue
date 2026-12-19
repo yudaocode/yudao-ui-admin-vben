@@ -1,9 +1,10 @@
+<!-- 示例提现单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { DemoWithdrawApi } from '#/api/pay/demo/withdraw';
+import type { PayDemoWithdrawRespVO } from '#/api/pay/demo/withdraw';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { message, Tag } from 'ant-design-vue';
 
@@ -21,18 +22,18 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建提现单 */
-function handleCreate() {
+/** 新增示例提现单 */
+function handleForm() {
   formModalApi.setData(null).open();
 }
 
-/** 处理转账操作 */
-async function handleTransfer(row: DemoWithdrawApi.Withdraw) {
+/** 发起示例提现单转账 */
+async function handleTransfer(row: PayDemoWithdrawRespVO) {
   try {
     await confirm('确认发起转账？');
   } catch {
@@ -43,8 +44,10 @@ async function handleTransfer(row: DemoWithdrawApi.Withdraw) {
     duration: 0,
   });
   try {
-    const payTransferId = await transferDemoWithdraw(row.id as number);
+    // 发起转账
+    const payTransferId = await transferDemoWithdraw(row.id);
     message.success(`转账提交成功，转账单号：${payTransferId}`);
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -58,13 +61,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getDemoWithdrawPage({
+        query: async ({ page }, formValues) =>
+          getDemoWithdrawPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -74,7 +76,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<DemoWithdrawApi.Withdraw>,
+  } as VxeTableGridOptions<PayDemoWithdrawRespVO>,
 });
 </script>
 
@@ -100,7 +102,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('ui.actionTitle.create', ['示例提现单']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: handleCreate,
+              onClick: handleForm,
             },
           ]"
         />
@@ -111,7 +113,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         <Tag v-else-if="row.type === 3">钱包余额</Tag>
       </template>
       <template #price="{ row }">
-        <span>￥{{ fenToYuan(row.price) }}</span>
+        <span>￥{{ formatFenToYuan(row.price) }}</span>
       </template>
       <template #status="{ row }">
         <Tag v-if="row.status === 0 && !row.payTransferId" color="warning">

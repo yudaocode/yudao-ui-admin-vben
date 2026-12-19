@@ -1,6 +1,7 @@
+<!-- 频道列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ImManagerChannelApi } from '#/api/im/manager/channel';
+import type { ImChannelRespVO } from '#/api/im/manager/channel';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -23,23 +24,18 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建频道 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑频道 */
-function handleEdit(row: ImManagerChannelApi.Channel) {
-  formModalApi.setData(row).open();
+/** 新增或编辑频道 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除频道 */
-async function handleDelete(row: ImManagerChannelApi.Channel) {
+async function handleDelete(row: ImChannelRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -63,13 +59,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getManagerChannelPage({
+        query: async ({ page }, formValues) =>
+          getManagerChannelPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -80,7 +75,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ImManagerChannelApi.Channel>,
+  } as VxeTableGridOptions<ImChannelRespVO>,
 });
 </script>
 
@@ -96,7 +91,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['im:manager:channel:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -112,7 +107,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['im:manager:channel:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

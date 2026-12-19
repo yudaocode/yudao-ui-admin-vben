@@ -1,3 +1,4 @@
+<!-- UReport2 设计器、预览弹窗 -->
 <script lang="ts" setup>
 import { ref } from 'vue';
 
@@ -5,13 +6,12 @@ import { confirm, useVbenModal } from '@vben/common-ui';
 
 import { buildUReportUrl } from '../data';
 
-/** UReport2 设计器、预览弹窗 */
 defineOptions({ name: 'UReportFrame' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const frameType = ref<'design' | 'preview'>('design'); // 弹窗的类型：design - 新建、设计；preview - 预览
-const title = ref(''); // 弹窗的标题
+const title = ref('');
 const src = ref(''); // iframe 地址
 
 const [Modal, modalApi] = useVbenModal({

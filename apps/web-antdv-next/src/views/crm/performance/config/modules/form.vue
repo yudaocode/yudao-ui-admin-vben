@@ -1,10 +1,12 @@
+<!-- 业绩目标新增和编辑表单 -->
 <script lang="ts" setup>
-import type { CrmPerformanceConfigApi } from '#/api/crm/performance/config';
+import type { CrmPerformanceConfigRespVO } from '#/api/crm/performance/config';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { erpPriceInputFormatter } from '@vben/utils';
+import { BizTypeEnum, PerformanceConfigObjectTypeEnum } from '@vben/constants';
+import { formatYuan } from '@vben/utils';
 
 import { Form as AntForm, FormItem, Input, message } from 'antdv-next';
 
@@ -12,28 +14,22 @@ import { useVbenForm } from '#/adapter/form';
 import {
   createPerformanceConfig,
   getPerformanceConfig,
-  PerformanceConfigObjectTypeEnum,
   updatePerformanceConfig,
 } from '#/api/crm/performance/config';
-import { BizTypeEnum } from '#/api/crm/permission';
 import { $t } from '#/locales';
 
 import { monthFields, useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}业绩目标`);
+const formData = ref<CrmPerformanceConfigRespVO>();
 const yearTargetPrice = ref(0);
-const yearTargetPriceText = computed(() =>
-  erpPriceInputFormatter(yearTargetPrice.value),
-);
-const formData = ref<CrmPerformanceConfigApi.PerformanceConfig>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['业绩目标'])
-    : $t('ui.actionTitle.create', ['业绩目标']);
-});
+const yearTargetPriceText = computed(() => formatYuan(yearTargetPrice.value));
 
 const [Form, formApi] = useVbenForm({
   handleValuesChange(values) {
+    // 按各月目标汇总年度目标
     yearTargetPrice.value = monthFields.reduce(
       (sum, item) => sum + Number(values[item.prop] || 0),
       0,
@@ -53,18 +49,19 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    const data = buildSubmitData(await formApi.getValues());
-    if (!data.objectId) {
-      message.warning('请选择目标对象');
-      modalApi.unlock();
-      return;
-    }
     try {
+      // 提交请求
+      const data = buildSubmitData(await formApi.getValues());
+      if (!data.objectId) {
+        message.warning('请选择目标对象');
+        return;
+      }
       await (data.id
         ? updatePerformanceConfig(data)
         : createPerformanceConfig(data));
@@ -81,8 +78,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     await formApi.reset();
-    const data =
-      modalApi.getData() as CrmPerformanceConfigApi.PerformanceConfig;
+    const data = modalApi.getData() as CrmPerformanceConfigRespVO;
     if (!data?.id) {
       await formApi.setValues(buildFormValues());
       return;
@@ -91,6 +87,8 @@ const [Modal, modalApi] = useVbenModal({
     try {
       formData.value = await getPerformanceConfig(data.id);
       await formApi.setValues(buildFormValues(formData.value));
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -98,7 +96,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 构建表单默认值 */
-function buildFormValues(data?: CrmPerformanceConfigApi.PerformanceConfig) {
+function buildFormValues(data?: CrmPerformanceConfigRespVO) {
   const formValues: any = {
     objectId: undefined,
     objectType: PerformanceConfigObjectTypeEnum.DEPT,
@@ -118,7 +116,7 @@ function buildFormValues(data?: CrmPerformanceConfigApi.PerformanceConfig) {
 
 /** 构建提交数据 */
 function buildSubmitData(values: Record<string, any>) {
-  const data = { ...values } as CrmPerformanceConfigApi.PerformanceConfig & {
+  const data = { ...values } as CrmPerformanceConfigRespVO & {
     deptObjectId?: number;
     userObjectId?: number;
   };
@@ -137,7 +135,7 @@ function buildSubmitData(values: Record<string, any>) {
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <Form class="mx-4" />
     <AntForm class="mx-4" :label-col="{ style: { width: '100px' } }">
       <FormItem label="年度目标">

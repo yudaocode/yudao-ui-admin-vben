@@ -1,12 +1,20 @@
+<!-- 社保方案新增和编辑表单 -->
 <script lang="ts" setup>
-import type { TableColumnCtx } from 'element-plus';
+import type { FormInstance, TableColumnCtx } from 'element-plus';
 
-import type { HrmInsuranceSchemeApi } from '#/api/hrm/insurance/scheme';
+import type {
+  HrmInsuranceSchemeProjectSaveReqVO,
+  HrmInsuranceSchemeSaveReqVO,
+} from '#/api/hrm/insurance/scheme';
 
 import { computed, reactive, ref } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HrmInsuranceProjectType,
+  HrmInsuranceSchemeType,
+} from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 
 import {
@@ -37,19 +45,17 @@ import {
 } from '#/api/hrm/insurance/standard';
 import { $t } from '#/locales';
 import {
-  HrmInsuranceProjectType,
-  HrmInsuranceSchemeType,
-} from '#/views/hrm/utils/constants';
-import {
   formatHrmInsuranceProjectName,
   formatHrmMoney,
-} from '#/views/hrm/utils/format';
+} from '#/views/hrm/utils';
 
 import { useInsuranceBaseFormSchema } from '../data';
 
 defineOptions({ name: 'HrmInsuranceSchemeForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const SOCIAL_PROJECT_TYPES = [
   HrmInsuranceProjectType.ENDOWMENT,
@@ -63,15 +69,13 @@ const SOCIAL_PROJECT_TYPES = [
 ];
 const PROVIDENT_FUND_PROJECT_TYPES = [HrmInsuranceProjectType.PROVIDENT_FUND];
 
-const formType = ref<'create' | 'update'>('create');
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const standardLoading = ref(false);
 const insuranceTypeList = ref<{ code: string; label: string; value: string }[]>(
   [],
 );
-const formData = ref<HrmInsuranceSchemeApi.InsuranceScheme>(
-  createDefaultFormData(),
-);
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}参保方案`);
+const formData = ref<HrmInsuranceSchemeSaveReqVO>(createDefaultFormData());
 let syncingBaseForm = false;
 
 const [BaseForm, baseFormApi] = useVbenForm({
@@ -80,9 +84,15 @@ const [BaseForm, baseFormApi] = useVbenForm({
     labelWidth: 118,
   },
   async handleValuesChange(values, changedFields) {
-    if (syncingBaseForm) return;
-    if (changedFields.includes('name')) formData.value.name = values.name;
-    if (changedFields.includes('type')) formData.value.type = values.type;
+    if (syncingBaseForm) {
+      return;
+    }
+    if (changedFields.includes('name')) {
+      formData.value.name = values.name;
+    }
+    if (changedFields.includes('type')) {
+      formData.value.type = values.type;
+    }
     if (changedFields.includes('areaId')) {
       formData.value.areaId = values.areaId;
       await handleAreaChange(values.areaId);
@@ -104,12 +114,6 @@ const [BaseForm, baseFormApi] = useVbenForm({
   showDefaultActions: false,
   wrapperClass: 'grid-cols-3',
 });
-
-const dialogTitle = computed(() =>
-  formType.value === 'create'
-    ? $t('ui.actionTitle.create', ['参保方案'])
-    : $t('ui.actionTitle.edit', ['参保方案']),
-);
 
 const formRules = reactive({
   projectList: [{ validator: validateProjectList, trigger: 'change' }],
@@ -138,7 +142,8 @@ const projectSections = computed(() => [
   },
 ]);
 
-function createProject(type: number): HrmInsuranceSchemeApi.Project {
+/** 创建参保项目 */
+function createProject(type: number): HrmInsuranceSchemeProjectSaveReqVO {
   return {
     type,
     name: isCustomProject(type) ? '' : getProjectTypeName(type),
@@ -150,7 +155,8 @@ function createProject(type: number): HrmInsuranceSchemeApi.Project {
   };
 }
 
-function createDefaultFormData(): HrmInsuranceSchemeApi.InsuranceScheme {
+/** 创建参保方案默认表单数据 */
+function createDefaultFormData(): HrmInsuranceSchemeSaveReqVO {
   return {
     name: '',
     householdType: '',
@@ -166,10 +172,12 @@ function createDefaultFormData(): HrmInsuranceSchemeApi.InsuranceScheme {
   };
 }
 
+/** 获取参保项目类型名称 */
 function getProjectTypeName(type?: number) {
   return getDictLabel(DICT_TYPE.HRM_INSURANCE_PROJECT_TYPE, type) || '';
 }
 
+/** 是否为自定义项目 */
 function isCustomProject(type?: number) {
   return (
     type === HrmInsuranceProjectType.CUSTOM_SOCIAL_SECURITY ||
@@ -177,14 +185,17 @@ function isCustomProject(type?: number) {
   );
 }
 
+/** 是否为社保项目 */
 function isSocialProject(type?: number) {
   return type !== undefined && type < HrmInsuranceProjectType.PROVIDENT_FUND;
 }
 
+/** 是否为公积金项目 */
 function isProvidentFundProject(type?: number) {
   return type !== undefined && type >= HrmInsuranceProjectType.PROVIDENT_FUND;
 }
 
+/** 获取参保项目选项 */
 function getProjectOptions(types: number[]) {
   return types.map((type) => ({
     label: getProjectTypeName(type),
@@ -192,6 +203,7 @@ function getProjectOptions(types: number[]) {
   }));
 }
 
+/** 该项目类型是否已添加 */
 function isProjectTypeUsed(type: number) {
   return (
     formData.value.projectList?.some((project) => project.type === type) ||
@@ -199,6 +211,7 @@ function isProjectTypeUsed(type: number) {
   );
 }
 
+/** 添加参保项目 */
 function addProject(type: number) {
   formData.value.projectList = [
     ...(formData.value.projectList || []),
@@ -206,32 +219,42 @@ function addProject(type: number) {
   ];
 }
 
-function removeProject(project: HrmInsuranceSchemeApi.Project) {
+/** 删除参保项目 */
+function removeProject(project: HrmInsuranceSchemeProjectSaveReqVO) {
   formData.value.projectList = (formData.value.projectList || []).filter(
     (item) => item !== project,
   );
 }
 
+/** 勾选或取消参保项目 */
 function handleProjectChecked(checked: boolean, type: number) {
   const project = formData.value.projectList?.find(
     (item) => item.type === type,
   );
   if (checked) {
-    if (!project) addProject(type);
+    if (!project) {
+      addProject(type);
+    }
     return;
   }
-  if (project) removeProject(project);
+  if (project) {
+    removeProject(project);
+  }
 }
 
+/** 添加自定义项目 */
 function addCustomProject(type: number) {
   addProject(type);
 }
 
+/** 加载参保城市的户籍类型 */
 async function getInsuranceTypeList(areaId: number) {
   standardLoading.value = true;
   try {
     const data = await getInsuranceStandardTypeList(areaId);
-    if (formData.value.areaId !== areaId) return;
+    if (formData.value.areaId !== areaId) {
+      return;
+    }
     insuranceTypeList.value = data.map((item) => ({
       code: item.code,
       label: item.name,
@@ -242,22 +265,30 @@ async function getInsuranceTypeList(areaId: number) {
         item.name === formData.value.householdType &&
         item.code !== formData.value.householdType,
     );
-    if (selectedType) formData.value.householdType = selectedType.code;
+    if (selectedType) {
+      formData.value.householdType = selectedType.code;
+    }
   } finally {
     standardLoading.value = false;
   }
 }
 
+/** 切换参保城市 */
 async function handleAreaChange(areaId?: number) {
   formData.value.householdType = '';
   insuranceTypeList.value = [];
   resetStandardProjectValues();
-  if (areaId) await getInsuranceTypeList(areaId);
+  if (areaId) {
+    await getInsuranceTypeList(areaId);
+  }
 }
 
+/** 按户籍类型加载标准参保项目 */
 async function handleHouseTypeChange(typeCode?: string) {
   const areaId = formData.value.areaId;
-  if (!areaId || !typeCode) return;
+  if (!areaId || !typeCode) {
+    return;
+  }
   standardLoading.value = true;
   try {
     const projects = await getInsuranceStandardProjectList({
@@ -267,8 +298,9 @@ async function handleHouseTypeChange(typeCode?: string) {
     if (
       formData.value.areaId !== areaId ||
       formData.value.householdType !== typeCode
-    )
+    ) {
       return;
+    }
     const customProjects =
       formData.value.projectList?.filter((project) =>
         isCustomProject(project.type),
@@ -287,9 +319,12 @@ async function handleHouseTypeChange(typeCode?: string) {
   }
 }
 
+/** 重置标准项目的基数和比例 */
 function resetStandardProjectValues() {
   formData.value.projectList?.forEach((project) => {
-    if (isCustomProject(project.type)) return;
+    if (isCustomProject(project.type)) {
+      return;
+    }
     project.baseAmount = 0;
     project.corporateRate = 0;
     project.personalRate = 0;
@@ -298,9 +333,10 @@ function resetStandardProjectValues() {
   });
 }
 
+/** 校验参保项目 */
 function validateProjectList(
   _rule: unknown,
-  value: HrmInsuranceSchemeApi.Project[],
+  value: HrmInsuranceSchemeProjectSaveReqVO[],
 ) {
   if (!value?.some((project) => isSocialProject(project.type))) {
     return Promise.reject(new Error('请至少添加一个社保项目'));
@@ -311,8 +347,9 @@ function validateProjectList(
   return Promise.resolve();
 }
 
+/** 计算项目缴纳金额 */
 function calculateAmount(
-  project: HrmInsuranceSchemeApi.Project,
+  project: HrmInsuranceSchemeProjectSaveReqVO,
   type: 'corporate' | 'personal',
 ) {
   const proportion =
@@ -320,16 +357,20 @@ function calculateAmount(
   return Number(project.baseAmount || 0) * Number(proportion || 0) * 0.01;
 }
 
+/** 计算参保项目合计行 */
 function getProjectSummaries(param: {
-  columns: TableColumnCtx<HrmInsuranceSchemeApi.Project>[];
-  data: HrmInsuranceSchemeApi.Project[];
+  columns: TableColumnCtx<HrmInsuranceSchemeProjectSaveReqVO>[];
+  data: HrmInsuranceSchemeProjectSaveReqVO[];
 }) {
   return param.columns.map((column, index) => {
-    if (index === 0) return '总计';
+    if (index === 0) {
+      return '总计';
+    }
     if (
       !['corporateAmount', 'personalAmount'].includes(String(column.property))
-    )
+    ) {
       return '';
+    }
     const type =
       column.property === 'corporateAmount' ? 'corporate' : 'personal';
     return formatHrmMoney(
@@ -340,7 +381,7 @@ function getProjectSummaries(param: {
             ? calculateAmount(project, type)
             : Number(
                 project[
-                  column.property as keyof HrmInsuranceSchemeApi.Project
+                  column.property as keyof HrmInsuranceSchemeProjectSaveReqVO
                 ] || 0,
               )),
         0,
@@ -352,15 +393,17 @@ function getProjectSummaries(param: {
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await baseFormApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     await formRef.value?.validate();
     modalApi.lock();
     try {
-      if (formType.value === 'create') {
-        await createInsuranceScheme(formData.value);
-      } else {
+      if (formData.value.id) {
         await confirm('编辑参保方案后，不会变更现有参保信息，确定提交吗？');
         await updateInsuranceScheme(formData.value);
+      } else {
+        await createInsuranceScheme(formData.value);
       }
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
       await modalApi.close();
@@ -376,17 +419,18 @@ const [Modal, modalApi] = useVbenModal({
       await baseFormApi.resetForm();
       return;
     }
-    const data = modalApi.getData() as {
-      id?: number;
-      type: 'create' | 'update';
-    };
-    formType.value = data?.type || 'create';
+    const data = modalApi.getData() as { id?: number };
+    formData.value = { ...createDefaultFormData(), id: data?.id };
     if (data?.id) {
-      formData.value = await getInsuranceScheme(data.id);
-      if (formData.value.areaId)
-        await getInsuranceTypeList(formData.value.areaId);
-    } else {
-      formData.value = createDefaultFormData();
+      try {
+        formData.value = await getInsuranceScheme(data.id);
+        if (formData.value.areaId) {
+          await getInsuranceTypeList(formData.value.areaId);
+        }
+      } catch (error) {
+        await modalApi.close();
+        throw error;
+      }
     }
     await baseFormApi.setState({
       schema: useInsuranceBaseFormSchema(insuranceTypeList.value),
@@ -407,7 +451,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="dialogTitle" class="w-[1120px]">
+  <Modal :title="title" class="w-[1120px]">
     <ElForm
       ref="formRef"
       :model="formData"
@@ -537,9 +581,9 @@ const [Modal, modalApi] = useVbenModal({
                   :precision="2"
                   class="!w-full"
                 />
-                <span v-else>{{
-                  formatHrmMoney(calculateAmount(row, 'corporate'))
-                }}</span>
+                <span v-else>
+                  {{ formatHrmMoney(calculateAmount(row, 'corporate')) }}
+                </span>
               </template>
             </ElTableColumn>
             <ElTableColumn label="个人金额" prop="personalAmount" width="140">
@@ -552,9 +596,9 @@ const [Modal, modalApi] = useVbenModal({
                   :precision="2"
                   class="!w-full"
                 />
-                <span v-else>{{
-                  formatHrmMoney(calculateAmount(row, 'personal'))
-                }}</span>
+                <span v-else>
+                  {{ formatHrmMoney(calculateAmount(row, 'personal')) }}
+                </span>
               </template>
             </ElTableColumn>
             <ElTableColumn align="center" label="操作" width="80">

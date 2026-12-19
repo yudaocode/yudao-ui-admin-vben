@@ -1,7 +1,7 @@
 <!-- 待审核回款 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmReceivableApi } from '#/api/crm/receivable';
+import type { CrmReceivableRespVO } from '#/api/crm/receivable';
 
 import { useRouter } from 'vue-router';
 
@@ -16,25 +16,25 @@ import { AUDIT_STATUS } from '../data';
 const { push } = useRouter();
 
 /** 查看审批 */
-function handleProcessDetail(row: CrmReceivableApi.Receivable) {
+function handleProcessDetail(row: CrmReceivableRespVO) {
   push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
   });
 }
 
-/** 打开回款详情 */
-function handleDetail(row: CrmReceivableApi.Receivable) {
+/** 查看回款详情 */
+function handleDetail(row: CrmReceivableRespVO) {
   push({ name: 'CrmReceivableDetail', params: { id: row.id } });
 }
 
-/** 打开客户详情 */
-function handleCustomerDetail(row: CrmReceivableApi.Receivable) {
+/** 查看客户详情 */
+function handleCustomerDetail(row: CrmReceivableRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
-/** 打开合同详情 */
-function handleContractDetail(row: CrmReceivableApi.Receivable) {
+/** 查看合同详情 */
+function handleContractDetail(row: CrmReceivableRespVO) {
   push({ name: 'CrmContractDetail', params: { id: row.contractId } });
 }
 
@@ -59,13 +59,12 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getReceivablePage({
+        query: async ({ page }, formValues) =>
+          getReceivablePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -76,7 +75,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmReceivableApi.Receivable>,
+  } as VxeTableGridOptions<CrmReceivableRespVO>,
 });
 </script>
 
@@ -94,7 +93,7 @@ const [Grid] = useVbenVxeGrid({
     </template>
     <template #contractNo="{ row }">
       <Button type="link" @click="handleContractDetail(row)">
-        {{ row.contractNo }}
+        {{ row.contract?.no }}
       </Button>
     </template>
     <template #actions="{ row }">

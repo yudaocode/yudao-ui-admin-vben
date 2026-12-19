@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaNoteApi } from '#/api/oa/note';
+import type { OaNoteRespVO } from '#/api/oa/note';
 
 import { ref } from 'vue';
 
@@ -13,7 +13,9 @@ import { $t } from '#/locales';
 
 import { useShareFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const noteId = ref<number>(); // 笔记编号
 
 const [Form, formApi] = useVbenForm({
@@ -35,9 +37,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 仅提交接收人，避免覆盖笔记正文和其他字段
-    const data = (await formApi.getValues()) as OaNoteApi.Note;
     try {
+      // 仅提交接收人，避免覆盖笔记正文和其他字段
+      const data = (await formApi.getValues()) as OaNoteRespVO;
       await updateNoteShare(noteId.value, data.receiverUserIds || []);
       // 关闭并提示
       await modalApi.close();
@@ -52,7 +54,6 @@ const [Modal, modalApi] = useVbenModal({
       noteId.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { id: number };
     if (!data?.id) {
       return;

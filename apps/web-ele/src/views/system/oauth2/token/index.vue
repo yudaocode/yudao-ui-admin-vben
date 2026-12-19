@@ -1,6 +1,7 @@
+<!-- 访问令牌列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemOAuth2TokenApi } from '#/api/system/oauth2/token';
+import type { OAuth2AccessTokenRespVO } from '#/api/system/oauth2/token';
 
 import { ref } from 'vue';
 
@@ -12,52 +13,59 @@ import { ElLoading, ElMessage } from 'element-plus';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deleteOAuth2Token,
+  deleteOAuth2TokenList,
   getOAuth2TokenPage,
 } from '#/api/system/oauth2/token';
 import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
-/** 刷新表格 */
+const checkedIds = ref<string[]>([]);
+
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 删除 OAuth2 令牌 */
-async function handleDelete(row: SystemOAuth2TokenApi.OAuth2Token) {
+/** 删除访问令牌 */
+async function handleDelete(row: OAuth2AccessTokenRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', ['令牌']),
   });
   try {
+    // 发起删除
     await deleteOAuth2Token(row.accessToken);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', ['令牌']));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 批量删除 OAuth2 令牌 */
+/** 批量删除访问令牌 */
 async function handleDeleteBatch() {
   await confirm($t('ui.actionMessage.deleteBatchConfirm'));
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deletingBatch'),
   });
   try {
-    await deleteOAuth2Token(checkedIds.value.join(','));
+    // 发起批量删除
+    await deleteOAuth2TokenList(checkedIds.value);
     checkedIds.value = [];
     ElMessage.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-const checkedIds = ref<string[]>([]);
+/** 记录勾选的访问令牌 */
 function handleRowCheckboxChange({
   records,
 }: {
-  records: SystemOAuth2TokenApi.OAuth2Token[];
+  records: OAuth2AccessTokenRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.accessToken);
 }
@@ -72,13 +80,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getOAuth2TokenPage({
+        query: async ({ page }, formValues) =>
+          getOAuth2TokenPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -89,7 +96,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemOAuth2TokenApi.OAuth2Token>,
+  } as VxeTableGridOptions<OAuth2AccessTokenRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

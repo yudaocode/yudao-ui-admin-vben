@@ -1,16 +1,13 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { CrmAuditStatusEnum, DICT_TYPE } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
 
-import { getContractSimpleList } from '#/api/crm/contract';
-import { getCustomerSimpleList } from '#/api/crm/customer';
-import {
-  getReceivablePlan,
-  getReceivablePlanSimpleList,
-} from '#/api/crm/receivable/plan';
+import { getSimpleContractList } from '#/api/crm/contract';
+import { getSimpleCustomerList } from '#/api/crm/customer';
+import { getSimpleReceivablePlanList } from '#/api/crm/receivable/plan';
 import { getSimpleUserList } from '#/api/system/user';
 
 /** 新增/修改的表单 */
@@ -58,7 +55,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'ApiSelect',
       rules: 'required',
       componentProps: {
-        api: getCustomerSimpleList,
+        api: getSimpleCustomerList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择客户',
@@ -82,6 +79,9 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '合同名称',
       component: 'Select',
       rules: 'required',
+      componentProps: {
+        options: [],
+      },
       dependencies: {
         triggerFields: ['customerId'],
         disabled: (values) => !values.customerId || values.id,
@@ -92,23 +92,23 @@ export function useFormSchema(): VbenFormSchema[] {
               placeholder: '请选择客户',
             };
           }
-          const contracts = await getContractSimpleList(values.customerId);
+          const contracts = await getSimpleContractList(values.customerId);
           return {
             options: contracts.map((item) => ({
-              disabled: item.auditStatus !== 20,
+              disabled: item.auditStatus !== CrmAuditStatusEnum.APPROVE,
               label: item.name,
               value: item.id,
             })),
             placeholder: '请选择合同',
             onChange: (value: number) => {
               void form.setFieldValue('planId', undefined);
-              void form.setFieldValue('returnTime', undefined);
               void form.setFieldValue('returnType', undefined);
               const contract = contracts.find((item) => item.id === value);
               void form.setFieldValue(
                 'price',
                 contract
-                  ? contract.totalPrice - contract.totalReceivablePrice
+                  ? (contract.totalPrice ?? 0) -
+                      (contract.totalReceivablePrice ?? 0)
                   : undefined,
               );
             },
@@ -120,6 +120,9 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'planId',
       label: '回款期数',
       component: 'Select',
+      componentProps: {
+        options: [],
+      },
       dependencies: {
         triggerFields: ['contractId'],
         disabled: (values) => !values.contractId || values.id,
@@ -130,7 +133,7 @@ export function useFormSchema(): VbenFormSchema[] {
               placeholder: '请选择合同',
             };
           }
-          const plans = await getReceivablePlanSimpleList(
+          const plans = await getSimpleReceivablePlanList(
             values.customerId,
             values.contractId,
           );
@@ -141,17 +144,13 @@ export function useFormSchema(): VbenFormSchema[] {
               value: item.id,
             })),
             placeholder: '请选择回款期数',
-            onChange: async (value: any) => {
-              if (!value) {
-                void form.setFieldValue('returnTime', undefined);
-                void form.setFieldValue('price', undefined);
-                void form.setFieldValue('returnType', undefined);
+            onChange: (value?: number) => {
+              const plan = plans.find((item) => item.id === value);
+              if (!plan) {
                 return;
               }
-              const plan = await getReceivablePlan(value);
-              void form.setFieldValue('returnTime', plan?.returnTime);
-              void form.setFieldValue('price', plan?.price);
-              void form.setFieldValue('returnType', plan?.returnType);
+              void form.setFieldValue('price', plan.price);
+              void form.setFieldValue('returnType', plan.returnType);
             },
           };
         },
@@ -162,7 +161,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '回款方式',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE),
         placeholder: '请选择回款方式',
       },
     },
@@ -221,7 +220,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '客户',
       component: 'ApiSelect',
       componentProps: {
-        api: getCustomerSimpleList,
+        api: getSimpleCustomerList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择客户',
@@ -231,6 +230,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
+/** 列表的字段 */
 export function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
@@ -262,7 +262,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '回款金额（元）',
       field: 'price',
       minWidth: 150,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '回款方式',
@@ -282,7 +282,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '合同金额（元）',
       field: 'contract.totalPrice',
       minWidth: 150,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '负责人',

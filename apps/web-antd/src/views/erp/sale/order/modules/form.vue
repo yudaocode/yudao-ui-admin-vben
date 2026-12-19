@@ -1,7 +1,12 @@
+<!-- 销售订单新增和编辑表单 -->
 <script lang="ts" setup>
-import type { FormType } from '../data';
+import type { FormType, SaleOrderItemRow } from '../data';
 
-import type { ErpSaleOrderApi } from '#/api/erp/sale/order';
+import type {
+  ErpImportRespVO,
+  ErpSaleOrderRespVO,
+  ErpSaleOrderSaveReqVO,
+} from '#/api/erp/sale/order';
 
 import { computed, ref } from 'vue';
 
@@ -19,22 +24,25 @@ import {
 import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
+import ImportForm from './import-form.vue';
 import ItemForm from './item-form.vue';
 
-const emit = defineEmits(['success']);
-const formData = ref<Partial<ErpSaleOrderApi.SaleOrder>>();
-const formType = ref<FormType>('create'); // 表单类型：'create' | 'edit' | 'detail'
-const itemFormRef = ref<InstanceType<typeof ItemForm>>();
+const emit = defineEmits<{ success: [] }>();
 
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'create') {
-    return $t('ui.actionTitle.create', ['销售订单']);
-  } else if (formType.value === 'edit') {
-    return $t('ui.actionTitle.edit', ['销售订单']);
-  } else {
-    return '销售订单详情';
+    return '新增销售订单';
   }
+  if (formType.value === 'edit') {
+    return '编辑销售订单';
+  }
+  return '销售订单详情';
 });
+const formData = ref<
+  Omit<Partial<ErpSaleOrderRespVO>, 'items'> & { items?: SaleOrderItemRow[] }
+>();
+const formType = ref<FormType>('create');
+const itemFormRef = ref<InstanceType<typeof ItemForm>>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -56,15 +64,34 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 更新销售订单项 */
-function handleUpdateItems(items: ErpSaleOrderApi.SaleOrderItem[]) {
+function handleUpdateItems(items: SaleOrderItemRow[]) {
   formData.value = { ...formData.value, items };
   formApi.setValues({
     items,
   });
 }
 
+const [ImportModal, importModalApi] = useVbenModal({
+  connectedComponent: ImportForm,
+  destroyOnClose: true,
+});
+
+/** 导入销售订单明细 */
+function handleImport() {
+  importModalApi.open();
+}
+
+/** 追加导入的销售订单明细：新增时默认带的未选产品空行会被移除 */
+function handleImportItems(result: ErpImportRespVO) {
+  if (result.rows.length === 0) {
+    return;
+  }
+  const items = (formData.value?.items ?? []).filter((item) => item.productId);
+  handleUpdateItems([...items, ...result.rows]);
+}
+
 /** 更新优惠金额 */
-function handleUpdateDiscountPrice(discountPrice: number) {
+function handleUpdateDiscountPrice(discountPrice: number | undefined) {
   formApi.setValues({
     discountPrice,
   });
@@ -77,32 +104,36 @@ function handleUpdateTotalPrice(totalPrice: number) {
   });
 }
 
-/** 创建或更新销售订单 */
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ formType: FormType; id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
-    const itemFormInstance = Array.isArray(itemFormRef.value)
-      ? itemFormRef.value[0]
-      : itemFormRef.value;
+    if (!itemFormRef.value) {
+      return;
+    }
     try {
-      itemFormInstance.validate();
-    } catch (error: any) {
+      itemFormRef.value.validate();
+    } catch (error) {
+      // 只拦截明细校验抛出的提示，其它程序异常继续抛出
+      if (!(error instanceof Error) || error.name !== 'Error') {
+        throw error;
+      }
       message.error(error.message || '子表单验证失败');
       return;
     }
 
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as ErpSaleOrderApi.SaleOrder;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as ErpSaleOrderSaveReqVO;
       await (formType.value === 'create'
         ? createSaleOrder(data)
         : updateSaleOrder(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -114,12 +145,11 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as { formType: FormType; id?: number };
+    const data = modalApi.getData()!;
     formType.value = data.formType;
     formApi.setDisabled(formType.value === 'detail');
     formApi.updateSchema(useFormSchema(formType.value));
-    if (!data || !data.id) {
+    if (!data.id) {
       // 新增时，默认选中账户
       const accountList = await getAccountSimpleList();
       const defaultAccount = accountList.find((item) => item.defaultStatus);
@@ -131,8 +161,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getSaleOrder(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -142,7 +173,7 @@ const [Modal, modalApi] = useVbenModal({
 
 <template>
   <Modal
-    :title="getTitle"
+    :title="title"
     class="w-3/4"
     :show-confirm-button="formType !== 'detail'"
   >
@@ -154,10 +185,12 @@ const [Modal, modalApi] = useVbenModal({
           :disabled="formType === 'detail'"
           :discount-percent="formData?.discountPercent ?? 0"
           @update:items="handleUpdateItems"
+          @import="handleImport"
           @update:discount-price="handleUpdateDiscountPrice"
           @update:total-price="handleUpdateTotalPrice"
         />
       </template>
     </Form>
+    <ImportModal @success="handleImportItems" />
   </Modal>
 </template>

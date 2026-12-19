@@ -1,23 +1,14 @@
 <script lang="ts" setup>
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/erp';
+import type { Demo03Course } from '#/api/infra/demo/demo03/erp';
 
 import { h, nextTick, onMounted, reactive, ref, watch } from 'vue';
 
-import { ContentWrap, useVbenModal } from '@vben/common-ui';
+import { confirm, ContentWrap, useVbenModal } from '@vben/common-ui';
 import { Plus, Trash2 } from '@vben/icons';
 import { useTableToolbar, VbenVxeTableToolbar } from '@vben/plugins/vxe-table';
-import { cloneDeep, formatDateTime, isEmpty } from '@vben/utils';
+import { formatDateTime, isEmpty } from '@vben/utils';
 
-import {
-  ElButton,
-  ElDatePicker,
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElLoading,
-  ElMessage,
-  ElPagination,
-} from 'element-plus';
+import { ElButton, ElLoading, ElMessage, ElPagination } from 'element-plus';
 
 import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
 import {
@@ -48,12 +39,13 @@ function handleCreate() {
 }
 
 /** 编辑学生课程 */
-function handleEdit(row: Demo03StudentApi.Demo03Course) {
+function handleEdit(row: Demo03Course) {
   formModalApi.setData(row).open();
 }
 
 /** 删除学生课程 */
-async function handleDelete(row: Demo03StudentApi.Demo03Course) {
+async function handleDelete(row: Demo03Course) {
+  await confirm($t('ui.actionMessage.deleteConfirm', [row.id]));
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -68,6 +60,7 @@ async function handleDelete(row: Demo03StudentApi.Demo03Course) {
 
 /** 批量删除学生课程 */
 async function handleDeleteBatch() {
+  await confirm($t('ui.actionMessage.deleteBatchConfirm'));
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting'),
   });
@@ -82,51 +75,34 @@ async function handleDeleteBatch() {
 }
 
 const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: Demo03StudentApi.Demo03Course[];
-}) {
+
+/** 记录勾选的课程编号 */
+function handleRowCheckboxChange({ records }: { records: Demo03Course[] }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
-const loading = ref(true); // 列表的加载中
-const list = ref<Demo03StudentApi.Demo03Course[]>([]); // 列表的数据
-const total = ref(0); // 列表的总页数
-const queryFormRef = ref(); // 搜索的表单
+const loading = ref(true);
+const list = ref<Demo03Course[]>([]);
+const total = ref(0);
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  studentId: undefined,
-  name: undefined,
-  score: undefined,
-  createTime: undefined,
 });
 
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1;
-  getList();
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields();
-  handleQuery();
-}
 /** 查询列表 */
 async function getList() {
   loading.value = true;
   try {
     if (!props.studentId) {
-      return [];
+      // 未选中学生时，清空旧数据
+      list.value = [];
+      total.value = 0;
+      return;
     }
-    const params = cloneDeep(queryParams) as any;
-    if (params.createTime && Array.isArray(params.createTime)) {
-      params.createTime = (params.createTime as string[]).join(',');
-    }
-    params.studentId = props.studentId;
-    const data = await getDemo03CoursePage(params);
+    const data = await getDemo03CoursePage({
+      ...queryParams,
+      studentId: props.studentId,
+    });
     list.value = data.list;
     total.value = data.total;
   } finally {
@@ -134,94 +110,36 @@ async function getList() {
   }
 }
 
-/** 监听主表的关联字段的变化，加载对应的子表数据 */
 watch(
   () => props.studentId,
-  async (val) => {
-    if (!val) {
-      return;
-    }
+  async () => {
+    checkedIds.value = [];
+    queryParams.pageNo = 1;
     await nextTick();
     await getList();
   },
-  { immediate: true },
 );
 
-/** 初始化 */
-const { hiddenSearchBar, tableToolbarRef, tableRef } = useTableToolbar();
+const { tableToolbarRef, tableRef } = useTableToolbar();
 function setTableToolbarRef(el: any) {
   tableToolbarRef.value = el;
 }
+
 function setTableRef(el: any) {
   tableRef.value = el;
 }
 
-onMounted(() => {
-  getList();
-});
+/** 初始化 */
+onMounted(getList);
 </script>
 
 <template>
   <FormModal @success="getList" />
   <div class="h-[600px]">
-    <ContentWrap v-if="!hiddenSearchBar">
-      <!-- 搜索工作栏 -->
-      <ElForm :model="queryParams" ref="queryFormRef" inline>
-        <ElFormItem label="学生编号">
-          <ElInput
-            v-model="queryParams.studentId"
-            placeholder="请输入学生编号"
-            clearable
-            @keyup.enter="handleQuery"
-            class="!w-[240px]"
-          />
-        </ElFormItem>
-        <ElFormItem label="名字">
-          <ElInput
-            v-model="queryParams.name"
-            placeholder="请输入名字"
-            clearable
-            @keyup.enter="handleQuery"
-            class="!w-[240px]"
-          />
-        </ElFormItem>
-        <ElFormItem label="分数">
-          <ElInput
-            v-model="queryParams.score"
-            placeholder="请输入分数"
-            clearable
-            @keyup.enter="handleQuery"
-            class="!w-[240px]"
-          />
-        </ElFormItem>
-        <ElFormItem label="创建时间">
-          <ElDatePicker
-            v-model="queryParams.createTime"
-            type="daterange"
-            value-format="YYYY-MM-DD HH:mm:ss"
-            :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            class="!w-[240px]"
-          />
-        </ElFormItem>
-        <ElFormItem>
-          <ElButton class="ml-2" @click="resetQuery"> 重置 </ElButton>
-          <ElButton class="ml-2" @click="handleQuery" type="primary">
-            搜索
-          </ElButton>
-        </ElFormItem>
-      </ElForm>
-    </ContentWrap>
-
     <!-- 列表 -->
     <ContentWrap title="学生">
       <template #extra>
-        <VbenVxeTableToolbar
-          :ref="setTableToolbarRef"
-          v-model:hidden-search="hiddenSearchBar"
-        >
+        <VbenVxeTableToolbar :ref="setTableToolbarRef" :search="false">
           <ElButton
             class="ml-2"
             :icon="h(Plus)"

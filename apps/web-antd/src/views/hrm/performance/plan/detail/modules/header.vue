@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type { HrmPerformancePlanRespVO } from '#/api/hrm/performance/plan';
 
 import { DICT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
@@ -8,15 +8,15 @@ import { Card, Descriptions } from 'ant-design-vue';
 
 import { DictTag } from '#/components/dict-tag';
 import {
-  formatHrmDateRange,
+  formatHrmPerformanceDateRange,
   formatHrmPerformancePlanCycle,
-} from '#/views/hrm/utils/format-performance';
+} from '#/views/hrm/utils';
 
 defineOptions({ name: 'HrmPerformancePlanDetailsHeader' });
 
 defineProps<{
   loading: boolean;
-  plan: HrmPerformancePlanApi.PerformancePlan;
+  plan: HrmPerformancePlanRespVO;
 }>();
 
 const emit = defineEmits<{ back: [] }>();
@@ -34,9 +34,7 @@ const emit = defineEmits<{ back: [] }>();
         />
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2.5">
-            <span class="break-all text-xl font-bold">{{
-              plan.name || '-'
-            }}</span>
+            <span class="break-all text-xl font-bold">{{ plan.name }}</span>
             <DictTag
               v-if="plan.status !== undefined && plan.status !== null"
               :type="DICT_TYPE.HRM_PERFORMANCE_PLAN_STATUS"
@@ -49,7 +47,7 @@ const emit = defineEmits<{ back: [] }>();
             />
           </div>
           <div class="text-muted-foreground mt-1.5 text-sm">
-            计划编号：{{ plan.id || '-' }}
+            计划编号：{{ plan.id }}
           </div>
         </div>
       </div>
@@ -63,10 +61,10 @@ const emit = defineEmits<{ back: [] }>();
           {{ formatHrmPerformancePlanCycle(plan) }}
         </Descriptions.Item>
         <Descriptions.Item label="起止日期">
-          {{ formatHrmDateRange(plan.startTime, plan.endTime) }}
+          {{ formatHrmPerformanceDateRange(plan.startTime, plan.endTime) }}
         </Descriptions.Item>
         <Descriptions.Item label="考核模板">
-          {{ plan.assessmentTemplateName || '-' }}
+          {{ plan.assessmentTemplateName }}
         </Descriptions.Item>
         <Descriptions.Item label="参评人数">
           {{ plan.employeeCount || 0 }}

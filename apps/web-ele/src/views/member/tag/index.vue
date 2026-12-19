@@ -1,45 +1,41 @@
+<!-- 会员标签列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MemberTagApi } from '#/api/member/tag';
+import type { MemberTagRespVO } from '#/api/member/tag';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
 import { ElLoading, ElMessage } from 'element-plus';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteMemberTag, getMemberTagPage } from '#/api/member/tag';
+import { deleteTag, getTagPage } from '#/api/member/tag';
 import { $t } from '#/locales';
 
+import { TagForm } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: TagForm,
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建会员标签 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑会员标签 */
-function handleEdit(row: MemberTagApi.Tag) {
-  formModalApi.setData(row).open();
+/** 新增或编辑会员标签 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除会员标签 */
-async function handleDelete(row: MemberTagApi.Tag) {
+async function handleDelete(row: MemberTagRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteMemberTag(row.id as number);
+    await deleteTag(row.id as number);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
     handleRefresh();
   } finally {
@@ -57,13 +53,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getMemberTagPage({
+        query: async ({ page }, formValues) =>
+          getTagPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -74,7 +69,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MemberTagApi.Tag>,
+  } as VxeTableGridOptions<MemberTagRespVO>,
 });
 </script>
 
@@ -86,7 +81,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/member/user/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
     <Grid table-title="会员标签列表">
       <template #toolbar-tools>
         <TableAction
@@ -96,7 +90,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['member:tag:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -110,7 +104,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['member:tag:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -127,5 +121,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

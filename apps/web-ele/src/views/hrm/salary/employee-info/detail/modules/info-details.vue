@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryEmployeeInfoApi } from '#/api/hrm/salary/employee-info';
+import type { HrmSalaryEmployeeInfoRespVO } from '#/api/hrm/salary/employee-info';
 
 import { nextTick, watch } from 'vue';
 
@@ -17,14 +17,14 @@ import {
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { DictTag } from '#/components/dict-tag';
-import { formatHrmDate, formatHrmMoney } from '#/views/hrm/utils/format';
+import { formatHrmDate, formatHrmMoney } from '#/views/hrm/utils';
 
 import { useSalaryOptionGridColumns } from '../../data';
 
 defineOptions({ name: 'HrmSalaryEmployeeInfoDetails' });
 
 const props = defineProps<{
-  salaryEmployee: HrmSalaryEmployeeInfoApi.SalaryEmployeeInfo;
+  salaryEmployee: HrmSalaryEmployeeInfoRespVO;
 }>();
 
 const gridOptions = {
@@ -81,7 +81,6 @@ watch(
             :type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
             :value="salaryEmployee.changeReason"
           />
-          <span v-else>-</span>
         </ElDescriptionsItem>
         <ElDescriptionsItem label="档案状态">
           <DictTag
@@ -92,10 +91,9 @@ watch(
             :type="DICT_TYPE.HRM_SALARY_CHANGE_TYPE"
             :value="salaryEmployee.changeType"
           />
-          <span v-else>-</span>
         </ElDescriptionsItem>
         <ElDescriptionsItem label="备注">
-          {{ salaryEmployee.remark || '-' }}
+          {{ salaryEmployee.remark }}
         </ElDescriptionsItem>
       </ElDescriptions>
     </ElCard>

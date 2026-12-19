@@ -1,5 +1,6 @@
+<!-- 员工绩效档案页 -->
 <script lang="ts" setup>
-import type { HrmPerformanceAssessmentApi } from '#/api/hrm/performance/assessment';
+import type { HrmPerformanceAssessmentRespVO } from '#/api/hrm/performance/assessment';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -31,12 +32,11 @@ const router = useRouter();
 const { closeCurrentTab } = useTabs();
 const employeeId = computed(() => parseId(route.params.employeeId) as number);
 
-const employeeInfo = ref<
-  Partial<HrmPerformanceAssessmentApi.PerformanceAssessment>
->({});
+const employeeInfo = ref<Partial<HrmPerformanceAssessmentRespVO>>({});
 const planOptions = ref<{ label: string; value: number }[]>([]);
 const checkedIds = ref<number[]>([]);
 
+/** 加载绩效计划选项 */
 async function loadPlanOptions() {
   const list = await getPerformanceArchivePlanSimpleList();
   planOptions.value = list.map((item) => ({
@@ -46,6 +46,7 @@ async function loadPlanOptions() {
   gridApi.formApi.updateSchema(useEmployeeArchiveFormSchema(planOptions.value));
 }
 
+/** 查看考核详情 */
 function openDetail(id: number) {
   router.push({
     name: 'HrmPerformanceAssessmentDetail',
@@ -54,13 +55,17 @@ function openDetail(id: number) {
   });
 }
 
+/** 返回绩效档案列表 */
 function handleBack() {
   closeCurrentTab();
   router.push({ name: 'HrmPerformanceAssessment' });
 }
 
+/** 删除绩效档案 */
 async function handleDelete(ids: number[]) {
-  if (ids.length === 0) return;
+  if (ids.length === 0) {
+    return;
+  }
   await confirm($t('ui.actionMessage.deleteConfirm'));
   await deletePerformanceArchiveRecords(ids);
   message.success($t('ui.actionMessage.deleteSuccess'));
@@ -89,6 +94,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
           { page }: { page: { currentPage: number; pageSize: number } },
           formValues: Record<string, unknown>,
         ) => {
+          if (!employeeId.value) {
+            return {
+              list: [],
+              total: 0,
+            };
+          }
           const data = await getPerformanceAssessmentArchivePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
@@ -110,20 +121,21 @@ const [Grid, gridApi] = useVbenVxeGrid({
     checkboxAll: ({
       records,
     }: {
-      records: HrmPerformanceAssessmentApi.PerformanceAssessment[];
+      records: HrmPerformanceAssessmentRespVO[];
     }) => {
       checkedIds.value = records.map((r) => r.id!).filter(Boolean);
     },
     checkboxChange: ({
       records,
     }: {
-      records: HrmPerformanceAssessmentApi.PerformanceAssessment[];
+      records: HrmPerformanceAssessmentRespVO[];
     }) => {
       checkedIds.value = records.map((r) => r.id!).filter(Boolean);
     },
   },
 });
 
+/** 初始化 */
 onMounted(loadPlanOptions);
 </script>
 

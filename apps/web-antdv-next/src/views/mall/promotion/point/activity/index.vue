@@ -1,3 +1,4 @@
+<!-- 积分商城活动列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
@@ -23,19 +24,14 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建积分商城活动 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑积分商城活动 */
-function handleEdit(row: any) {
-  formModalApi.setData(row).open();
+/** 新增或编辑积分商城活动 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 关闭积分商城活动 */
@@ -60,8 +56,10 @@ async function handleDelete(row: any) {
     duration: 0,
   });
   try {
+    // 发起删除
     await deletePointActivity(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.spuName]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -78,13 +76,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getPointActivityPage({
+        query: async ({ page }, formValues) =>
+          getPointActivityPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -111,7 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['promotion:point-activity:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -124,7 +121,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['promotion:point-activity:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '关闭',

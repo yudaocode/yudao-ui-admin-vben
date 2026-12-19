@@ -1,17 +1,19 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsWorkbenchApi } from '#/api/pms/pm/workbench';
+import type {
+  PmsWorkbenchIterationRespVO,
+  PmsWorkbenchWorkItemRespVO,
+} from '#/api/pms/pm/workbench';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { DICT_TYPE, PmsWorkItemStatusType } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
-import IterationSelect from '#/views/pms/pm/iteration/components/iteration-select.vue';
-import { PmsWorkItemStatusType } from '#/views/pms/pm/utils/constants';
+import { IterationSelect } from '#/views/pms/pm/iteration/components';
 
-import ProjectSelect from './components/project-select.vue';
+import ProjectSelect from './modules/project-select.vue';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(
@@ -55,7 +57,7 @@ export function useGridFormSchema(
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, 'number').map(
+        options: getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_PRIORITY).map(
           (item) => ({
             label: item.label,
             value: item.value,
@@ -90,7 +92,7 @@ export function useGridFormSchema(
 }
 
 /** 工作项列表的字段 */
-export function useWorkItemColumns(): VxeTableGridOptions<PmsWorkbenchApi.WorkbenchWorkItem>['columns'] {
+export function useWorkItemColumns(): VxeTableGridOptions<PmsWorkbenchWorkItemRespVO>['columns'] {
   return [
     {
       field: 'serialNumber',
@@ -148,7 +150,7 @@ export function useWorkItemColumns(): VxeTableGridOptions<PmsWorkbenchApi.Workbe
 }
 
 /** 迭代列表的字段 */
-export function useIterationColumns(): VxeTableGridOptions<PmsWorkbenchApi.WorkbenchIteration>['columns'] {
+export function useIterationColumns(): VxeTableGridOptions<PmsWorkbenchIterationRespVO>['columns'] {
   return [
     {
       field: 'id',

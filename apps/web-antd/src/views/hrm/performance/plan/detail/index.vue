@@ -1,16 +1,24 @@
+<!-- KPI 考核详情页 -->
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceAssessmentApi } from '#/api/hrm/performance/assessment';
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
+import type { HrmPerformanceAssessmentRespVO } from '#/api/hrm/performance/assessment';
+import type {
+  HrmPerformancePlanRespVO,
+  HrmPerformancePlanStageCountRespVO,
+} from '#/api/hrm/performance/plan';
+import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions, useTabs } from '@vben/hooks';
+import {
+  DICT_TYPE,
+  HrmBizType,
+  HrmPerformancePlanStatus,
+} from '@vben/constants';
+import { getDictLabel, getIntDictOptions, useTabs } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { isPositiveId, parseId } from '@vben/utils';
 
@@ -43,10 +51,6 @@ import {
 } from '#/api/hrm/performance/plan';
 import { OperateLog } from '#/components/operate-log';
 import { $t } from '#/locales';
-import {
-  HrmBizType,
-  HrmPerformancePlanStatus,
-} from '#/views/hrm/utils/constants';
 
 import AssessmentAddForm from '../modules/assessment-add-form.vue';
 import Header from './modules/header.vue';
@@ -66,9 +70,10 @@ const employeeTotal = ref(0);
 const activeTab = ref(
   route.query.tab === 'employees' ? 'employees' : 'details',
 );
-const plan = ref<HrmPerformancePlanApi.PerformancePlan>({ name: '' });
-const logList = ref<SystemOperateLogApi.OperateLog[]>([]);
-const stageCountList = ref<HrmPerformancePlanApi.PerformanceStageCount[]>([]);
+const plan = ref<HrmPerformancePlanRespVO>({ name: '' });
+const logList = ref<OperateLogRespVO[]>([]);
+const logLoading = ref(true);
+const stageCountList = ref<HrmPerformancePlanStageCountRespVO[]>([]);
 const levelList = ref<string[]>([]);
 const checkedEmployeeIds = ref<number[]>([]);
 const [AssessmentAddModal, assessmentAddModalApi] = useVbenModal({
@@ -87,11 +92,13 @@ const showMoreActions = computed(
     isEditable.value || plan.value.status === HrmPerformancePlanStatus.RUNNING,
 );
 
+/** 关闭当前页并返回绩效计划列表 */
 function close() {
   closeCurrentTab();
   router.push({ name: 'HrmPerformancePlan' });
 }
 
+/** 编辑绩效计划 */
 function openForm() {
   router.push({
     name: 'HrmPerformancePlanForm',
@@ -99,6 +106,7 @@ function openForm() {
   });
 }
 
+/** 查看考核设置 */
 function openSettings() {
   router.push({
     name: 'HrmPerformancePlanForm',
@@ -106,8 +114,11 @@ function openSettings() {
   });
 }
 
+/** 查看员工考核详情 */
 function openAssessmentDetail(assessmentId?: number) {
-  if (!assessmentId) return;
+  if (!assessmentId) {
+    return;
+  }
   router.push({
     name: 'HrmPerformanceAssessmentDetail',
     params: { id: assessmentId },
@@ -115,6 +126,7 @@ function openAssessmentDetail(assessmentId?: number) {
   });
 }
 
+/** 加载绩效计划 */
 async function getPlan() {
   loading.value = true;
   try {
@@ -129,14 +141,21 @@ async function getPlan() {
   }
 }
 
+/** 加载操作日志 */
 async function getOperateLog() {
-  const data = await getOperateLogPage({
-    bizType: HrmBizType.PERFORMANCE_PLAN,
-    bizId: planId,
-  });
-  logList.value = data.list;
+  logLoading.value = true;
+  try {
+    const data = await getOperateLogPage({
+      bizType: HrmBizType.PERFORMANCE_PLAN,
+      bizId: planId,
+    });
+    logList.value = data.list;
+  } finally {
+    logLoading.value = false;
+  }
 }
 
+/** 加载参评员工统计 */
 async function getEmployeeStatistics() {
   const [stageCounts, levelCounts] = await Promise.all([
     getPerformancePlanStageCount(planId),
@@ -156,11 +175,13 @@ async function getEmployeeStatistics() {
   ]);
 }
 
+/** 加载页面数据 */
 async function getData() {
   await Promise.all([getPlan(), getEmployeeStatistics(), getOperateLog()]);
   await employeeGridApi.query();
 }
 
+/** 执行绩效计划操作 */
 async function handleAction(
   action: 'archive' | 'interview' | 'open' | 'start' | 'terminate',
 ) {
@@ -172,11 +193,17 @@ async function handleAction(
     terminate: '终止计划',
   }[action];
   await confirm(`确认${actionName}？`);
-  if (action === 'start') await startPerformancePlan(planId);
-  else if (action === 'open') await openPerformancePlanScoring(planId);
-  else if (action === 'interview') await startPerformancePlanInterview(planId);
-  else if (action === 'archive') await archivePerformancePlan(planId);
-  else await terminatePerformancePlan(planId);
+  if (action === 'start') {
+    await startPerformancePlan(planId);
+  } else if (action === 'open') {
+    await openPerformancePlanScoring(planId);
+  } else if (action === 'interview') {
+    await startPerformancePlanInterview(planId);
+  } else if (action === 'archive') {
+    await archivePerformancePlan(planId);
+  } else {
+    await terminatePerformancePlan(planId);
+  }
   message.success($t('ui.actionMessage.operationSuccess'));
   if (action === 'terminate') {
     close();
@@ -185,6 +212,7 @@ async function handleAction(
   await getData();
 }
 
+/** 删除绩效计划 */
 async function handleDelete() {
   await confirm('确认删除该 KPI 考核？');
   await deletePerformancePlan(planId);
@@ -192,8 +220,11 @@ async function handleDelete() {
   close();
 }
 
+/** 移除参评员工 */
 async function handleRemoveEmployees() {
-  if (checkedEmployeeIds.value.length === 0) return;
+  if (checkedEmployeeIds.value.length === 0) {
+    return;
+  }
   await confirm(
     `确认移除选中的 ${checkedEmployeeIds.value.length} 名参评员工？`,
   );
@@ -206,6 +237,7 @@ async function handleRemoveEmployees() {
   await getData();
 }
 
+/** 构建结果等级选项 */
 function buildResultLevelOptions() {
   return [
     ...levelList.value.map((level) => ({ label: level, value: level })),
@@ -213,6 +245,7 @@ function buildResultLevelOptions() {
   ];
 }
 
+/** 参评员工列表的搜索表单 */
 function useEmployeeFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -245,7 +278,7 @@ function useEmployeeFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.HRM_EMPLOYEE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_TYPE),
         placeholder: '请选择',
       },
     },
@@ -255,7 +288,7 @@ function useEmployeeFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.HRM_EMPLOYEE_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_STATUS),
         placeholder: '请选择',
       },
     },
@@ -265,10 +298,7 @@ function useEmployeeFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(
-          DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS),
         placeholder: '请选择',
       },
     },
@@ -285,6 +315,7 @@ function useEmployeeFormSchema(): VbenFormSchema[] {
   ];
 }
 
+/** 参评员工列表的字段 */
 function useEmployeeColumns(
   isEditableMode: boolean,
 ): VxeTableGridOptions['columns'] {
@@ -383,25 +414,19 @@ const [EmployeeGrid, employeeGridApi] = useVbenVxeGrid({
     checkboxChange: ({
       records,
     }: {
-      records: HrmPerformanceAssessmentApi.PerformanceAssessment[];
+      records: HrmPerformanceAssessmentRespVO[];
     }) => {
       checkedEmployeeIds.value = records
-        .map(
-          (row: HrmPerformanceAssessmentApi.PerformanceAssessment) =>
-            row.employeeId,
-        )
+        .map((row: HrmPerformanceAssessmentRespVO) => row.employeeId)
         .filter((employeeId): employeeId is number => !!employeeId);
     },
     checkboxAll: ({
       records,
     }: {
-      records: HrmPerformanceAssessmentApi.PerformanceAssessment[];
+      records: HrmPerformanceAssessmentRespVO[];
     }) => {
       checkedEmployeeIds.value = records
-        .map(
-          (row: HrmPerformanceAssessmentApi.PerformanceAssessment) =>
-            row.employeeId,
-        )
+        .map((row: HrmPerformanceAssessmentRespVO) => row.employeeId)
         .filter((employeeId): employeeId is number => !!employeeId);
     },
   },
@@ -412,6 +437,7 @@ watch(isEditable, (editable) => {
   checkedEmployeeIds.value = [];
 });
 
+/** 初始化 */
 onMounted(async () => {
   if (!isPositiveId(planId)) {
     message.warning('参数错误，KPI 考核不能为空！');
@@ -550,13 +576,13 @@ onMounted(async () => {
                 class="text-primary cursor-pointer"
                 @click="openAssessmentDetail(row.id)"
               >
-                {{ row.employeeName || '-' }}
+                {{ row.employeeName }}
               </a>
             </template>
           </EmployeeGrid>
         </Tabs.TabPane>
         <Tabs.TabPane key="operateLog" tab="操作日志">
-          <OperateLog :log-list="logList" />
+          <OperateLog :loading="logLoading" :log-list="logList" />
         </Tabs.TabPane>
       </Tabs>
     </Card>

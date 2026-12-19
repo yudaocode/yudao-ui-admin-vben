@@ -1,6 +1,7 @@
+<!-- 我的站内信列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemNotifyMessageApi } from '#/api/system/notify/message';
+import type { NotifyMessageRespVO } from '#/api/system/notify/message';
 
 import { ref } from 'vue';
 
@@ -23,19 +24,20 @@ const [DetailModal, detailModalApi] = useVbenModal({
   connectedComponent: Detail,
   destroyOnClose: true,
 });
+const checkedIds = ref<number[]>([]);
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 查看站内信详情 */
-function handleDetail(row: SystemNotifyMessageApi.NotifyMessage) {
+function handleDetail(row: NotifyMessageRespVO) {
   detailModalApi.setData(row).open();
 }
 
 /** 标记一条站内信已读 */
-async function handleRead(row: SystemNotifyMessageApi.NotifyMessage) {
+async function handleRead(row: NotifyMessageRespVO) {
   const hideLoading = message.loading({
     content: '正在标记已读...',
     duration: 0,
@@ -59,7 +61,7 @@ async function handleMarkRead() {
     return;
   }
 
-  const ids = rows.map((row: SystemNotifyMessageApi.NotifyMessage) => row.id);
+  const ids = rows.map((row: NotifyMessageRespVO) => row.id);
   const hideLoading = message.loading({
     content: '正在标记已读...',
     duration: 0,
@@ -75,11 +77,11 @@ async function handleMarkRead() {
   }
 }
 
-const checkedIds = ref<number[]>([]);
+/** 记录勾选的站内信编号 */
 function handleRowCheckboxChange({
   records,
 }: {
-  records: SystemNotifyMessageApi.NotifyMessage[];
+  records: NotifyMessageRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id);
 }
@@ -111,13 +113,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getMyNotifyMessagePage({
+        query: async ({ page }, formValues) =>
+          getMyNotifyMessagePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -129,24 +130,26 @@ const [Grid, gridApi] = useVbenVxeGrid({
       search: true,
     },
     checkboxConfig: {
-      checkMethod: (params: { row: SystemNotifyMessageApi.NotifyMessage }) =>
+      checkMethod: (params: { row: NotifyMessageRespVO }) =>
         !params.row.readStatus,
       highlight: true,
     },
-  } as VxeTableGridOptions<SystemNotifyMessageApi.NotifyMessage>,
+  } as VxeTableGridOptions<NotifyMessageRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,
   },
 });
 </script>
+
 <template>
   <Page auto-content-height>
     <template #doc>
       <DocAlert title="站内信配置" url="https://doc.iocoder.cn/notify/" />
     </template>
 
-    <DetailModal @success="handleRefresh" />
+    <!-- 详情弹窗 -->
+    <DetailModal />
     <Grid table-title="我的站内信">
       <template #toolbar-tools>
         <TableAction

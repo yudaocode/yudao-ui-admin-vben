@@ -1,23 +1,20 @@
+<!-- 邮件详情 -->
 <script lang="ts" setup>
-import type { OaMailMessageApi } from '#/api/oa/mail/message';
+import type { OaMailMessageRespVO } from '#/api/oa/mail/message';
 
 import { computed, ref, watch } from 'vue';
 
+import { OA_MAIL_COMPOSE_MODE, OA_MAIL_FOLDER_KEY } from '@vben/constants';
 import { downloadFileFromBlobPart, formatDate } from '@vben/utils';
 
 import { Button, Empty } from 'ant-design-vue';
 
 import { downloadMailMessageAttachment } from '#/api/oa/mail/message';
-import {
-  OA_MAIL_COMPOSE_MODE,
-  OA_MAIL_FOLDER_KEY,
-} from '#/views/oa/utils/constants';
 
-/** 邮件详情 */
 defineOptions({ name: 'OaMailMessageDetail' });
 
 const props = defineProps<{
-  detail?: OaMailMessageApi.MailMessage;
+  detail?: OaMailMessageRespVO;
   detailError: string;
   folderKey: string;
   operating: boolean;
@@ -32,7 +29,6 @@ const emit = defineEmits<{
 const downloadingPart = ref(''); // 下载中的附件部分
 const showExternalImages = ref(false); // 用户选择后加载邮件外部图片
 
-// 切换邮件时复位外部图片加载
 watch(
   () => props.detail?.id,
   () => {

@@ -1,3 +1,4 @@
+<!-- 员工业绩统计页 -->
 <script lang="ts" setup>
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
@@ -21,8 +22,8 @@ import {
 } from '#/api/crm/statistics/performance';
 import { $t } from '#/locales';
 
-import { getChartOptions } from './chartOptions';
-import { customerSummaryTabs, useGridFormSchema } from './data';
+import { getChartOptions } from './chart-options';
+import { performanceTabs, useGridFormSchema } from './data';
 
 const activeTabName = ref('ContractCountPerformance');
 const chartRef = ref<EchartsUIType>();
@@ -65,7 +66,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
-/** tab 切换 */
+/** 切换页签并加载统计数据 */
 async function handleTabChange(key: any) {
   activeTabName.value = key;
   const queryParams = (await formApi.getValues()) as any;
@@ -114,19 +115,19 @@ async function handleTabChange(key: any) {
         {
           title: '合同金额（元）',
           field: 'contractPrice',
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
           minWidth: 160,
         },
         {
           title: '回款金额（元）',
           field: 'receivablePrice',
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
           minWidth: 160,
         },
         {
           title: '未回款金额（元）',
           field: 'unreceivedPrice',
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
           minWidth: 160,
         },
       );
@@ -156,7 +157,7 @@ async function handleTabChange(key: any) {
     minWidth: 200,
     align: 'left',
   };
-  columnsData.splice(0); // 清空数组
+  columnsData.splice(0);
   columnsData.push(columnObj);
   data.forEach((item: any, index: number) => {
     const columnObj = { title: item.time, field: `field${index}` };
@@ -186,7 +187,7 @@ async function handleTabChange(key: any) {
   await gridApi.grid.reloadData(tableData);
 }
 
-/** 初始化加载 */
+/** 初始化 */
 onMounted(() => {
   handleTabChange(activeTabName.value);
 });
@@ -202,7 +203,7 @@ onMounted(() => {
         @change="handleTabChange"
       >
         <Tabs.TabPane
-          v-for="item in customerSummaryTabs"
+          v-for="item in performanceTabs"
           :key="item.key"
           :tab="item.tab"
           :force-render="true"

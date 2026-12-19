@@ -1,12 +1,17 @@
+<!-- 月度工资表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryOptionApi } from '#/api/hrm/salary/config/option';
-import type { HrmSalaryMonthRecordApi } from '#/api/hrm/salary/month-record';
-import type { HrmSalaryMonthEmployeeRecordApi } from '#/api/hrm/salary/month-record/employee';
+import type { HrmSalaryOptionValueVO } from '#/api/hrm/salary/config/option';
+import type { HrmSalaryMonthRecordRespVO } from '#/api/hrm/salary/month-record';
+import type { HrmSalaryMonthEmployeeRecordRespVO } from '#/api/hrm/salary/month-record/employee';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import {
+  HrmSalaryEmployeeChangeType,
+  HrmSalaryMonthStatus,
+} from '@vben/constants';
 import { parseId } from '@vben/utils';
 
 import {
@@ -32,13 +37,9 @@ import {
   getSalaryMonthEmployeeChangeCount,
   getSalaryMonthEmployeeRecordPage,
 } from '#/api/hrm/salary/month-record/employee';
-import {
-  HrmSalaryEmployeeChangeType,
-  HrmSalaryMonthStatus,
-} from '#/views/hrm/utils/constants';
-import { formatHrmDateRange } from '#/views/hrm/utils/format';
+import { formatHrmDateRange } from '#/views/hrm/utils';
 
-import SlipSendForm from '../slip/send-record/modules/slip-send-form.vue';
+import { SalarySlipSendForm } from '../slip/components';
 import { buildFooterMethod, buildGridColumns, useGridFormSchema } from './data';
 import BatchEmployeeRecordForm from './modules/batch-employee-record-form.vue';
 import ComputeForm from './modules/compute-form.vue';
@@ -56,9 +57,9 @@ const employeeChangeTabs = [
 
 const pageLoading = ref(false);
 const createLoading = ref(false);
-const record = ref<HrmSalaryMonthRecordApi.SalaryMonthRecord>({});
+const record = ref<HrmSalaryMonthRecordRespVO>({});
 const employeeChangeCount = ref<Record<number, number>>({});
-const summaryList = ref<HrmSalaryOptionApi.OptionValue[]>([]);
+const summaryList = ref<HrmSalaryOptionValueVO[]>([]);
 const employeeChangeType = ref<number>(HrmSalaryEmployeeChangeType.ALL);
 const readinessAlertRef = ref<InstanceType<typeof PayrollReadinessAlert>>();
 
@@ -71,7 +72,7 @@ const [ComputeModal, computeModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 const [SlipSendModal, slipSendModalApi] = useVbenModal({
-  connectedComponent: SlipSendForm,
+  connectedComponent: SalarySlipSendForm,
   destroyOnClose: true,
 });
 
@@ -131,7 +132,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord>,
+  } as VxeTableGridOptions<HrmSalaryMonthEmployeeRecordRespVO>,
 });
 
 watch(summaryMap, () => {
@@ -150,6 +151,7 @@ watch(
   },
 );
 
+/** 加载当前工资表 */
 async function getRecord() {
   if (!record.value.id) {
     return;
@@ -160,6 +162,7 @@ async function getRecord() {
   });
 }
 
+/** 加载各人员变动类型的人数 */
 async function getEmployeeChangeCount(formValues?: Record<string, unknown>) {
   if (!record.value.id) {
     employeeChangeCount.value = {};
@@ -183,6 +186,7 @@ async function getEmployeeChangeCount(formValues?: Record<string, unknown>) {
   );
 }
 
+/** 加载薪资项汇总 */
 async function getSummary(formValues?: Record<string, unknown>) {
   if (!record.value.id) {
     summaryList.value = [];
@@ -198,21 +202,25 @@ async function getSummary(formValues?: Record<string, unknown>) {
   });
 }
 
+/** 刷新算薪准备情况 */
 async function getReadiness() {
   await nextTick();
   await readinessAlertRef.value?.refresh();
 }
 
+/** 刷新工资表和员工列表 */
 async function refreshData() {
   await getRecord();
   await Promise.all([gridApi.query(), getReadiness()]);
 }
 
+/** 切换人员变动页签 */
 async function handleTabChange(type: number | string) {
   employeeChangeType.value = Number(type);
   await gridApi.query();
 }
 
+/** 新建工资表 */
 async function handleCreate() {
   createLoading.value = true;
   try {
@@ -224,6 +232,7 @@ async function handleCreate() {
   }
 }
 
+/** 新建下月工资表 */
 async function handleCreateNext() {
   try {
     await confirm({
@@ -239,6 +248,7 @@ async function handleCreateNext() {
   await init();
 }
 
+/** 删除工资表 */
 async function handleDelete() {
   if (!record.value.id) {
     return;
@@ -257,6 +267,7 @@ async function handleDelete() {
   await init();
 }
 
+/** 打开批量编辑弹窗 */
 async function openBatchEdit() {
   const formValues = await gridApi.formApi.getValues();
   batchEmployeeRecordModalApi
@@ -272,12 +283,14 @@ async function openBatchEdit() {
     .open();
 }
 
+/** 打开工资条发送弹窗 */
 function openSlipSendForm() {
   if (record.value.id) {
     slipSendModalApi.setData(record.value.id).open();
   }
 }
 
+/** 初始化 */
 async function init() {
   pageLoading.value = true;
   try {
@@ -300,9 +313,8 @@ async function init() {
   }
 }
 
-onMounted(() => {
-  init();
-});
+/** 初始化 */
+onMounted(init);
 </script>
 
 <template>

@@ -1,0 +1,246 @@
+<script lang="ts" setup>
+import type { FormType } from '../data';
+
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { MesWmProductReceiptDetailRespVO } from '#/api/mes/wm/product-receipt/detail';
+import type { MesWmProductReceiptLineRespVO } from '#/api/mes/wm/product-receipt/line';
+
+import { computed, reactive, ref } from 'vue';
+
+import { useVbenModal } from '@vben/common-ui';
+import { BarcodeBizTypeEnum } from '@vben/constants';
+
+import { message } from 'ant-design-vue';
+
+import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
+import { getProductReceiptDetailListByLineId } from '#/api/mes/wm/product-receipt/detail';
+import {
+  deleteProductReceiptLine,
+  getProductReceiptLinePage,
+} from '#/api/mes/wm/product-receipt/line';
+import { $t } from '#/locales';
+import { BarcodeDetail, PrinterLabel } from '#/views/mes/wm/barcode/components';
+
+import { useLineGridColumns } from '../data';
+import DetailForm from './detail-form.vue';
+import DetailList from './detail-list.vue';
+import LineForm from './line-form.vue';
+
+const props = defineProps<{
+  formType: FormType;
+  receiptId: number;
+}>();
+
+const isEditable = computed(() =>
+  ['create', 'update'].includes(props.formType),
+);
+const isStock = computed(() => props.formType === 'stock'); // 是否为上架模式
+const detailMap = reactive<Record<number, MesWmProductReceiptDetailRespVO[]>>(
+  {},
+); // 已展开行的上架明细缓存
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
+
+const [LineFormModal, lineFormModalApi] = useVbenModal({
+  connectedComponent: LineForm,
+  destroyOnClose: true,
+});
+
+const [DetailFormModal, detailFormModalApi] = useVbenModal({
+  connectedComponent: DetailForm,
+  destroyOnClose: true,
+});
+
+/** 刷新列表 */
+function handleRefresh() {
+  for (const id of Object.keys(detailMap)) {
+    Reflect.deleteProperty(detailMap, id);
+  }
+  return gridApi.query();
+}
+
+/** 新增或编辑物料 */
+function handleForm(id?: number) {
+  lineFormModalApi.setData({ id, receiptId: props.receiptId }).open();
+}
+
+/** 删除物料 */
+async function handleDelete(row: MesWmProductReceiptLineRespVO) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.itemName]),
+    duration: 0,
+  });
+  try {
+    // 发起删除
+    await deleteProductReceiptLine(row.id);
+    message.success($t('ui.actionMessage.deleteSuccess', [row.itemName]));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 上架：直接打开明细创建表单 */
+function handleStock(row: MesWmProductReceiptLineRespVO) {
+  openDetailForm(row.id, row.itemId);
+}
+
+/** 查看物料条码 */
+function handleBarcode(row: MesWmProductReceiptLineRespVO) {
+  barcodeDetailRef.value?.openByBusiness(
+    row.itemId,
+    BarcodeBizTypeEnum.ITEM,
+    row.itemCode,
+    row.itemName,
+  );
+}
+
+/** 打开上架明细表单 */
+function openDetailForm(lineId: number, itemId?: number, detailId?: number) {
+  detailFormModalApi
+    .setData({ detailId, itemId, lineId, receiptId: props.receiptId })
+    .open();
+}
+
+/** 获取已展开行的上架明细 */
+function getExpandedDetails(row: MesWmProductReceiptLineRespVO) {
+  return detailMap[row.id] || [];
+}
+
+/** 加载指定行的上架明细 */
+async function loadLineDetails(lineId: number) {
+  detailMap[lineId] = await getProductReceiptDetailListByLineId(lineId);
+}
+
+/** 展开行时懒加载上架明细 */
+async function handleExpandChange(
+  row: MesWmProductReceiptLineRespVO,
+  expanded: boolean,
+) {
+  if (!expanded) {
+    return;
+  }
+  await loadLineDetails(row.id);
+}
+
+/** 明细表单提交成功后，刷新对应行已展开的明细 */
+async function handleDetailSuccess(lineId: number) {
+  await loadLineDetails(lineId);
+}
+
+const [Grid, gridApi] = useVbenVxeGrid({
+  gridOptions: {
+    columns: useLineGridColumns(isEditable.value, isStock.value),
+    expandConfig: {
+      padding: true,
+    },
+    height: 400,
+    keepSource: true,
+    proxyConfig: {
+      ajax: {
+        query: async ({ page }) => {
+          if (!props.receiptId) {
+            return { list: [], total: 0 };
+          }
+          return await getProductReceiptLinePage({
+            pageNo: page.currentPage,
+            pageSize: page.pageSize,
+            receiptId: props.receiptId,
+          });
+        },
+      },
+    },
+    rowConfig: {
+      keyField: 'id',
+      isHover: true,
+    },
+    toolbarConfig: {
+      refresh: true,
+    },
+  } as VxeTableGridOptions<MesWmProductReceiptLineRespVO>,
+  gridEvents: {
+    toggleRowExpand: ({
+      expanded,
+      row,
+    }: {
+      expanded: boolean;
+      row: MesWmProductReceiptLineRespVO;
+    }) => {
+      handleExpandChange(row, expanded);
+    },
+  },
+});
+</script>
+
+<template>
+  <div>
+    <LineFormModal @success="handleRefresh" />
+    <DetailFormModal @success="handleDetailSuccess" />
+    <Grid table-title="物料信息">
+      <template v-if="isEditable" #toolbar-tools>
+        <TableAction
+          :actions="[
+            {
+              label: '添加物料',
+              type: 'primary',
+              icon: ACTION_ICON.ADD,
+              onClick: () => handleForm(),
+            },
+          ]"
+        />
+      </template>
+      <template #detail="{ row }">
+        <DetailList
+          :details="getExpandedDetails(row)"
+          :form-type="formType"
+          @edit="(detailId) => openDetailForm(row.id, row.itemId, detailId)"
+          @refresh="loadLineDetails(row.id)"
+        />
+      </template>
+      <template #actions="{ row }">
+        <div class="flex items-center justify-center">
+          <TableAction
+            :actions="[
+              {
+                label: $t('common.edit'),
+                type: 'link',
+                icon: ACTION_ICON.EDIT,
+                ifShow: isEditable,
+                onClick: () => handleForm(row.id),
+              },
+              {
+                label: $t('common.delete'),
+                type: 'link',
+                danger: true,
+                icon: ACTION_ICON.DELETE,
+                ifShow: isEditable,
+                popConfirm: {
+                  title: $t('ui.actionMessage.deleteConfirm', [row.itemName]),
+                  confirm: handleDelete.bind(null, row),
+                },
+              },
+              {
+                label: '上架',
+                type: 'link',
+                ifShow: isStock,
+                onClick: handleStock.bind(null, row),
+              },
+              {
+                label: '条码',
+                type: 'link',
+                onClick: handleBarcode.bind(null, row),
+              },
+            ]"
+          />
+          <PrinterLabel
+            v-if="isStock"
+            :biz-code="row.batchCode"
+            :biz-id="row.batchId"
+            biz-type="BATCH"
+          />
+        </div>
+      </template>
+    </Grid>
+    <BarcodeDetail ref="barcodeDetailRef" />
+  </div>
+</template>

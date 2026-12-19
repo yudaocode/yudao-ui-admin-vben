@@ -1,18 +1,18 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaAttendanceApi } from '#/api/oa/attendance';
+import type { OaAttendanceWeekReportRespVO } from '#/api/oa/attendance';
 
 import { useAccess } from '@vben/access';
 import { useVbenModal } from '@vben/common-ui';
+import { OA_ATTENDANCE_TYPE } from '@vben/constants';
 
 import { Button } from 'antdv-next';
 import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getAttendanceWeekReport } from '#/api/oa/attendance';
-import { OA_ATTENDANCE_TYPE } from '#/views/oa/utils/constants';
 
-import Form from '../../list/modules/form.vue';
+import { OaAttendanceForm } from '../../components';
 import {
   getClockText,
   getWeekDayIndex,
@@ -26,7 +26,7 @@ defineOptions({ name: 'OaAttendanceWeekReport' });
 const { hasAccessByCodes } = useAccess();
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: OaAttendanceForm,
   destroyOnClose: true,
 });
 
@@ -94,7 +94,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaAttendanceApi.AttendanceWeekReport>,
+  } as VxeTableGridOptions<OaAttendanceWeekReportRespVO>,
 });
 </script>
 

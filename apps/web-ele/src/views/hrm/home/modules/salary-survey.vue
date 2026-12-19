@@ -1,5 +1,7 @@
 <script lang="ts" setup>
-import type { HrmHomeApi } from '#/api/hrm/home';
+import type { EchartsUIType } from '@vben/plugins/echarts';
+
+import type { HrmHrHomeStatisticsSalarySurvey } from '#/api/hrm/home';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -9,14 +11,14 @@ import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
 import { ElCard, ElEmpty } from 'element-plus';
 
-import { formatHrmMoneyWithThousands } from '#/views/hrm/utils/format';
+import { formatHrmMoneyWithThousands } from '#/views/hrm/utils';
 
 import { getSalaryDeptPieChartOptions } from '../chart-options';
 
 defineOptions({ name: 'HrmHomeSalarySurvey' });
 
 const props = defineProps<{
-  survey?: HrmHomeApi.HrHomeSalarySurvey;
+  survey?: HrmHrHomeStatisticsSalarySurvey;
 }>();
 
 const router = useRouter();
@@ -25,7 +27,7 @@ const canQuerySalary = hasAccessByCodes(['hrm:salary:month-record:query']);
 const canOpenSalary = computed(
   () => canQuerySalary && !!props.survey?.monthRecordId,
 );
-const chartRef = ref();
+const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
 
 const surveyItems = computed(() => [
@@ -62,11 +64,6 @@ watch(
   { deep: true },
 );
 
-/** 初始化 */
-onMounted(() => {
-  renderChart();
-});
-
 /** 打开上月工资表详情 */
 function goSalaryRecord() {
   if (!canOpenSalary.value) {
@@ -77,6 +74,9 @@ function goSalaryRecord() {
     params: { id: props.survey?.monthRecordId },
   });
 }
+
+/** 初始化 */
+onMounted(renderChart);
 </script>
 
 <template>

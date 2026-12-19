@@ -1,6 +1,7 @@
+<!-- 考勤记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaAttendanceApi } from '#/api/oa/attendance';
+import type { OaAttendanceRespVO } from '#/api/oa/attendance';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -10,13 +11,13 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAttendance, getAttendancePage } from '#/api/oa/attendance';
 import { $t } from '#/locales';
 
+import { OaAttendanceForm } from '../components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 
 defineOptions({ name: 'OaAttendanceList' });
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: OaAttendanceForm,
   destroyOnClose: true,
 });
 
@@ -25,13 +26,13 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 修改考勤记录 */
-function handleEdit(row: OaAttendanceApi.Attendance) {
-  formModalApi.setData({ id: row.id }).open();
+/** 编辑考勤记录 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除考勤记录 */
-async function handleDelete(row: OaAttendanceApi.Attendance) {
+async function handleDelete(row: OaAttendanceRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,
@@ -55,13 +56,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getAttendancePage({
+        query: async ({ page }, formValues) =>
+          getAttendancePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -72,7 +72,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaAttendanceApi.Attendance>,
+  } as VxeTableGridOptions<OaAttendanceRespVO>,
 });
 </script>
 
@@ -95,7 +95,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['oa:attendance:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

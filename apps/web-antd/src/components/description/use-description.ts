@@ -6,6 +6,7 @@ import { h, reactive } from 'vue';
 
 import Description from './description.vue';
 
+/** 创建描述列表并提供更新属性的方法 */
 export function useDescription(options?: Partial<DescriptionProps>) {
   const propsState = reactive<Partial<DescriptionProps>>(options || {});
 

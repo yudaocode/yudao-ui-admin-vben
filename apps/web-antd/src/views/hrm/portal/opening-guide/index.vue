@@ -1,3 +1,4 @@
+<!-- 员工端开通引导页 -->
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -7,7 +8,7 @@ import { Page } from '@vben/common-ui';
 
 import { Button, Card, Result, Steps } from 'ant-design-vue';
 
-import { redirectBoundEmployeeFromOpeningGuide } from '#/views/hrm/utils/employee';
+import { redirectBoundEmployeeFromOpeningGuide } from '#/views/hrm/utils';
 
 defineOptions({ name: 'HrmPortalOpeningGuide' });
 

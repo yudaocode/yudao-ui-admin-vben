@@ -1,26 +1,26 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmItemReceiptLineApi } from '#/api/mes/wm/itemreceipt/line';
+import type { MesWmItemReceiptLineRespVO } from '#/api/mes/wm/item-receipt/line';
 
 import { useVbenModal } from '@vben/common-ui';
 
 import { Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getItemReceiptLinePage } from '#/api/mes/wm/itemreceipt/line';
-import ItemForm from '#/views/mes/md/item/modules/form.vue';
+import { getItemReceiptLinePage } from '#/api/mes/wm/item-receipt/line';
+import { MdItemForm } from '#/views/mes/md/item/components';
 
 const props = defineProps<{
   vendorId: number;
 }>();
 
 const [ItemFormModal, itemFormModalApi] = useVbenModal({
-  connectedComponent: ItemForm,
+  connectedComponent: MdItemForm,
   destroyOnClose: true,
 });
 
 /** 查看物料详情 */
-function handleViewItem(row: MesWmItemReceiptLineApi.ItemReceiptLine) {
+function handleViewItem(row: MesWmItemReceiptLineRespVO) {
   itemFormModalApi.setData({ id: row.itemId, formType: 'detail' }).open();
 }
 
@@ -63,13 +63,12 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }) => {
-          return await getItemReceiptLinePage({
+        query: async ({ page }) =>
+          getItemReceiptLinePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             vendorId: props.vendorId,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -79,7 +78,7 @@ const [Grid] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmItemReceiptLineApi.ItemReceiptLine>,
+  } as VxeTableGridOptions<MesWmItemReceiptLineRespVO>,
 });
 </script>
 

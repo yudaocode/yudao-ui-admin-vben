@@ -1,10 +1,11 @@
+<!-- 转移单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmTransferApi } from '#/api/mes/wm/transfer';
+import type { MesWmTransferRespVO } from '#/api/mes/wm/transfer';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmTransferStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -25,66 +26,64 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建转移单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑转移单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看转移单详情 */
-function handleDetail(row: MesWmTransferApi.Transfer) {
+function handleDetail(row: MesWmTransferRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
-/** 编辑转移单 */
-function handleEdit(row: MesWmTransferApi.Transfer) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
-}
-
-/** 到货确认 */
-function handleConfirm(row: MesWmTransferApi.Transfer) {
-  formModalApi.setData({ formType: 'confirm', id: row.id }).open();
-}
-
-/** 执行上架 */
-function handleStock(row: MesWmTransferApi.Transfer) {
-  formModalApi.setData({ formType: 'stock', id: row.id }).open();
-}
-
-/** 执行转移 */
-function handleFinish(row: MesWmTransferApi.Transfer) {
-  formModalApi.setData({ formType: 'finish', id: row.id }).open();
-}
-
 /** 删除转移单 */
-async function handleDelete(row: MesWmTransferApi.Transfer) {
+async function handleDelete(row: MesWmTransferRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.code]),
   });
   try {
-    await deleteTransfer(row.id!);
+    // 发起删除
+    await deleteTransfer(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.code]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 取消转移单 */
-async function handleCancel(row: MesWmTransferApi.Transfer) {
-  await cancelTransfer(row.id!);
-  ElMessage.success('取消成功');
-  handleRefresh();
+/** 导出转移单 */
+async function handleExport() {
+  // 发起导出
+  const data = await exportTransfer(await gridApi.formApi.getValues());
+  download.excel(data, '转移单.xls');
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportTransfer(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '转移单.xls', source: data });
+/** 到货确认 */
+function handleConfirm(row: MesWmTransferRespVO) {
+  formModalApi.setData({ formType: 'confirm', id: row.id }).open();
+}
+
+/** 执行上架 */
+function handleStock(row: MesWmTransferRespVO) {
+  formModalApi.setData({ formType: 'stock', id: row.id }).open();
+}
+
+/** 执行转移 */
+function handleFinish(row: MesWmTransferRespVO) {
+  formModalApi.setData({ formType: 'finish', id: row.id }).open();
+}
+
+/** 取消转移单 */
+async function handleCancel(row: MesWmTransferRespVO) {
+  await cancelTransfer(row.id);
+  ElMessage.success('取消成功');
+  handleRefresh();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -97,13 +96,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getTransferPage({
+        query: async ({ page }, formValues) =>
+          getTransferPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -114,7 +112,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmTransferApi.Transfer>,
+  } as VxeTableGridOptions<MesWmTransferRespVO>,
 });
 </script>
 
@@ -127,8 +125,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
-
     <Grid table-title="转移单列表">
       <template #toolbar-tools>
         <TableAction
@@ -138,7 +134,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-transfer:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -165,7 +161,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['mes:wm-transfer:update'],
               ifShow: row.status === MesWmTransferStatusEnum.PREPARE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -221,5 +217,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

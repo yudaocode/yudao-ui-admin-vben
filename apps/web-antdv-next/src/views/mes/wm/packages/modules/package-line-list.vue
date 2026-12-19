@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmPackageLineApi } from '#/api/mes/wm/packages/line';
+import type { MesWmPackageLineRespVO } from '#/api/mes/wm/packages/line';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -26,30 +26,27 @@ const [LineFormModal, lineFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 添加装箱明细 */
-function handleCreate() {
-  lineFormModalApi.setData({ packageId: props.packageId }).open();
-}
-
-/** 编辑装箱明细 */
-function handleEdit(row: MesWmPackageLineApi.PackageLine) {
-  lineFormModalApi.setData({ id: row.id, packageId: props.packageId }).open();
+/** 新增或编辑装箱明细 */
+function handleForm(id?: number) {
+  lineFormModalApi.setData({ id, packageId: props.packageId }).open();
 }
 
 /** 删除装箱明细 */
-async function handleDelete(row: MesWmPackageLineApi.PackageLine) {
+async function handleDelete(row: MesWmPackageLineRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.itemName]),
     duration: 0,
   });
   try {
-    await deletePackageLine(row.id!);
+    // 发起删除
+    await deletePackageLine(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.itemName]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -82,7 +79,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmPackageLineApi.PackageLine>,
+  } as VxeTableGridOptions<MesWmPackageLineRespVO>,
 });
 </script>
 
@@ -98,7 +95,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('ui.actionTitle.create', ['装箱明细']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -111,7 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               ifShow: editable,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

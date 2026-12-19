@@ -1,11 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsProjectTemplateApi } from '#/api/pms/pm/project/template';
+import type { PmsProjectTemplateRespVO } from '#/api/pms/pm/project/template';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-
-import { PmsProjectType } from '#/views/pms/pm/utils/constants';
+import { DICT_TYPE, PmsProjectType } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -38,7 +36,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
       },
     },
@@ -46,7 +44,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<PmsProjectTemplateApi.ProjectTemplate>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<PmsProjectTemplateRespVO>['columns'] {
   return [
     {
       field: 'name',

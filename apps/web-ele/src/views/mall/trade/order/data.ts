@@ -1,20 +1,19 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridPropTypes } from '#/adapter/vxe-table';
-import type { MallDeliveryPickUpStoreApi } from '#/api/mall/trade/delivery/pickUpStore';
+import type { DeliveryPickUpStoreSimpleRespVO } from '#/api/mall/trade/delivery/pick-up-store';
 
 import { markRaw } from 'vue';
 
 import { DeliveryTypeEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { convertToInteger, formatToFraction } from '@vben/utils';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
+import { formatFenToYuan, yuanToFen } from '@vben/utils';
 
 import { getSimpleDeliveryExpressList } from '#/api/mall/trade/delivery/express';
-import { getSimpleDeliveryPickUpStoreList } from '#/api/mall/trade/delivery/pickUpStore';
-import { AreaCascader } from '#/components/area';
+import { getSimpleDeliveryPickUpStoreList } from '#/api/mall/trade/delivery/pick-up-store';
 import { getRangePickerDefaultProps } from '#/utils';
+import { AreaCascader } from '#/views/system/area/components';
 
-/** 关联数据 */
-let pickUpStoreList: MallDeliveryPickUpStoreApi.DeliveryPickUpStore[] = [];
+let pickUpStoreList: DeliveryPickUpStoreSimpleRespVO[] = []; // 关联数据
 
 /** 刷新列表关联数据 */
 export async function refreshGridRelatedData() {
@@ -29,7 +28,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '订单类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.TRADE_ORDER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.TRADE_ORDER_TYPE),
         placeholder: '请选择订单类型',
         clearable: true,
       },
@@ -39,7 +38,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '订单状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.TRADE_ORDER_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.TRADE_ORDER_STATUS),
         placeholder: '请选择订单状态',
         clearable: true,
       },
@@ -49,7 +48,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '支付方式',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.PAY_CHANNEL_CODE),
+        options: getStringDictOptions(DICT_TYPE.PAY_CHANNEL_CODE),
         placeholder: '请选择支付方式',
         clearable: true,
       },
@@ -68,7 +67,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '订单来源',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.TERMINAL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.TERMINAL),
         placeholder: '请选择订单来源',
         clearable: true,
       },
@@ -78,7 +77,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '配送方式',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.TRADE_DELIVERY_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.TRADE_DELIVERY_TYPE),
         placeholder: '请选择配送方式',
         clearable: true,
       },
@@ -224,7 +223,7 @@ export function useGridColumns(): VxeGridPropTypes.Columns {
     {
       field: 'payPrice',
       title: '实际支付',
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
       minWidth: 180,
     },
     {
@@ -235,9 +234,15 @@ export function useGridColumns(): VxeGridPropTypes.Columns {
           return `买家：${row.user?.nickname} / 收货人： ${row.receiverName} ${row.receiverMobile}${row.receiverAreaName}${row.receiverDetailAddress}`;
         }
         if (row.deliveryType === DeliveryTypeEnum.PICK_UP.type) {
-          return `门店名称：${pickUpStoreList.find((item) => item.id === row.pickUpStoreId)?.name} /
-                  门店手机：${pickUpStoreList.find((item) => item.id === row.pickUpStoreId)?.phone} /
-                  自提门店：${pickUpStoreList.find((item) => item.id === row.pickUpStoreId)?.detailAddress}
+          const pickUpStore = pickUpStoreList.find(
+            (item) => item.id === row.pickUpStoreId,
+          );
+          if (!pickUpStore) {
+            return '';
+          }
+          return `门店名称：${pickUpStore.name} /
+                  门店手机：${pickUpStore.phone} /
+                  自提门店：${pickUpStore.detailAddress}
                   `;
         }
         return '';
@@ -290,6 +295,7 @@ export function useRemarkFormSchema(): VbenFormSchema[] {
         type: 'textarea',
         rows: 3,
       },
+      rules: 'required',
     },
   ];
 }
@@ -341,10 +347,10 @@ export function usePriceFormSchema(): VbenFormSchema[] {
         triggerFields: ['payPrice', 'adjustPrice'],
         disabled: true,
         trigger(values, form) {
-          const originalPrice = convertToInteger(values.payPrice);
-          const adjustPrice = convertToInteger(values.adjustPrice);
+          const originalPrice = yuanToFen(values.payPrice);
+          const adjustPrice = yuanToFen(values.adjustPrice);
           const newPrice = originalPrice + adjustPrice;
-          void form.setFieldValue('newPayPrice', formatToFraction(newPrice));
+          void form.setFieldValue('newPayPrice', formatFenToYuan(newPrice));
         },
       },
     },

@@ -1,9 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { ErpSaleReturnItemRespVO } from '#/api/erp/sale/return';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { erpNumberFormatter, erpPriceInputFormatter } from '@vben/utils';
+import { getIntDictOptions } from '@vben/hooks';
+import { formatYuan } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getAccountSimpleList } from '#/api/erp/finance/account';
@@ -16,7 +17,7 @@ import { getRangePickerDefaultProps } from '#/utils';
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'edit';
 
-/** 表单的配置项 */
+/** 新增/修改的表单 */
 export function useFormSchema(formType: FormType): VbenFormSchema[] {
   return [
     {
@@ -43,8 +44,8 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
       componentProps: {
         disabled: formType === 'detail',
         placeholder: '选择退货时间',
-        type: 'datetime',
-        format: 'YYYY-MM-DD HH:mm:ss',
+        type: 'date',
+        format: 'YYYY-MM-DD',
         valueFormat: 'x',
         class: '!w-full',
       },
@@ -105,7 +106,6 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
       label: '附件',
       component: 'FileUpload',
       componentProps: {
-        maxNumber: 1,
         maxSize: 10,
         accept: [
           'pdf',
@@ -149,7 +149,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
       component: 'InputNumber',
       componentProps: {
         precision: 2,
-        formatter: erpPriceInputFormatter,
+        formatter: (value) => formatYuan(value),
         disabled: true,
         controlsPosition: 'right',
         class: '!w-full',
@@ -162,7 +162,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
       componentProps: {
         placeholder: '优惠后金额',
         precision: 2,
-        formatter: erpPriceInputFormatter,
+        formatter: (value) => formatYuan(value),
         disabled: true,
         controlsPosition: 'right',
         class: '!w-full',
@@ -189,7 +189,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         disabled: formType === 'detail',
         placeholder: '请输入其他费用',
         precision: 2,
-        formatter: erpPriceInputFormatter,
+        formatter: (value) => formatYuan(value),
         controlsPosition: 'right',
         class: '!w-full',
       },
@@ -207,6 +207,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         labelField: 'name',
         valueField: 'id',
       },
+      rules: 'selectRequired',
     },
     {
       fieldName: 'totalPrice',
@@ -247,7 +248,7 @@ export function useFormItemColumns(
       field: 'stockCount',
       title: '库存',
       minWidth: 80,
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
     },
     {
       field: 'productBarCode',
@@ -268,7 +269,7 @@ export function useFormItemColumns(
     {
       field: 'totalCount',
       title: '已出库',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
       fixed: 'right',
       visible: formData && formData[0]?.outCount !== undefined,
@@ -276,7 +277,7 @@ export function useFormItemColumns(
     {
       field: 'returnCount',
       title: '已退货',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
       fixed: 'right',
       visible: formData && formData[0]?.returnCount !== undefined,
@@ -300,7 +301,7 @@ export function useFormItemColumns(
       fixed: 'right',
       title: '产品金额',
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       fixed: 'right',
@@ -314,14 +315,14 @@ export function useFormItemColumns(
       field: 'taxPrice',
       title: '税额',
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'totalPrice',
       fixed: 'right',
       title: '合计金额',
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '操作',
@@ -434,7 +435,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '审批状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.ERP_AUDIT_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.ERP_AUDIT_STATUS),
         placeholder: '请选择审批状态',
         clearable: true,
       },
@@ -490,27 +491,26 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalCount',
       title: '总数量',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
     },
     {
       field: 'totalPrice',
       title: '应收金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'refundPrice',
       title: '已退金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'unRefundPrice',
       title: '未退金额',
-      formatter: ({ row }) => {
-        return `${erpNumberFormatter(row.totalPrice - row.refundPrice, 2)}元`;
-      },
+      formatter: ({ row }) =>
+        `${formatYuan(row.totalPrice - row.refundPrice)}元`,
       minWidth: 120,
     },
     {
@@ -607,26 +607,35 @@ export function useOrderGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalCount',
       title: '总数量',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
     },
     {
       field: 'returnCount',
       title: '已退货数量',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
     },
     {
       field: 'totalProductPrice',
       title: '金额合计',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'totalPrice',
       title: '含税金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
   ];
 }
+
+/** 销售退货明细表单行（后端明细字段 + 前端计算字段） */
+export type SaleReturnItemRow = {
+  seq?: number; // 前端行号
+  totalCount?: number; // 订单项原数量（前端计算）
+  returnCount?: number; // 已退货数量
+  totalProductPrice?: number; // 产品金额（前端计算）
+  totalPrice?: number; // 含税金额（前端计算）
+} & Partial<ErpSaleReturnItemRespVO>;

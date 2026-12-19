@@ -1,6 +1,7 @@
+<!-- 公文发文列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaOfficialDocSendApi } from '#/api/oa/officialdoc/send';
+import type { OaOfficialDocSendRespVO } from '#/api/oa/officialdoc/send';
 
 import { useRouter } from 'vue-router';
 
@@ -42,23 +43,18 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建公文发文 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑公文发文 */
-function handleEdit(row: OaOfficialDocSendApi.OfficialDocSend) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑公文发文 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看公文发文详情 */
-function handleDetail(row: OaOfficialDocSendApi.OfficialDocSend) {
+function handleDetail(row: OaOfficialDocSendRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除公文发文 */
-async function handleDelete(row: OaOfficialDocSendApi.OfficialDocSend) {
+async function handleDelete(row: OaOfficialDocSendRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -72,7 +68,7 @@ async function handleDelete(row: OaOfficialDocSendApi.OfficialDocSend) {
 }
 
 /** 提交审批 */
-async function handleSubmit(row: OaOfficialDocSendApi.OfficialDocSend) {
+async function handleSubmit(row: OaOfficialDocSendRespVO) {
   try {
     await confirm('确认提交当前公文？');
   } catch {
@@ -84,7 +80,7 @@ async function handleSubmit(row: OaOfficialDocSendApi.OfficialDocSend) {
 }
 
 /** 撤销审批 */
-async function handleCancel(row: OaOfficialDocSendApi.OfficialDocSend) {
+async function handleCancel(row: OaOfficialDocSendRespVO) {
   try {
     await confirm('确认撤销审批吗？');
   } catch {
@@ -96,7 +92,7 @@ async function handleCancel(row: OaOfficialDocSendApi.OfficialDocSend) {
 }
 
 /** 查看审批进度 */
-function handleProcessDetail(row: OaOfficialDocSendApi.OfficialDocSend) {
+function handleProcessDetail(row: OaOfficialDocSendRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
@@ -113,13 +109,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getOfficialDocSendPage({
+        query: async ({ page }, formValues) =>
+          getOfficialDocSendPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -130,7 +125,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaOfficialDocSendApi.OfficialDocSend>,
+  } as VxeTableGridOptions<OaOfficialDocSendRespVO>,
 });
 </script>
 
@@ -155,7 +150,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:officialdoc-send:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -206,7 +201,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['oa:officialdoc-send:update'],
               ifShow: row.status === BpmProcessInstanceStatus.NOT_START,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '撤销',

@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { SystemMailTemplateApi } from '#/api/system/mail/template';
+import type {
+  MailTemplateRespVO,
+  MailTemplateSendReqVO,
+} from '#/api/system/mail/template';
 
 import { ref } from 'vue';
 
@@ -12,8 +15,8 @@ import { sendMail } from '#/api/system/mail/template';
 
 import { useSendMailFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<SystemMailTemplateApi.MailTemplate>();
+const emit = defineEmits<{ success: [] }>();
+const formData = ref<MailTemplateRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -27,34 +30,34 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<MailTemplateRespVO>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 构建发送请求
-    const values = await formApi.getValues();
-    const paramsObj: Record<string, string> = {};
-    if (formData.value?.params) {
-      formData.value.params.forEach((param: string) => {
-        paramsObj[param] = values[`param_${param}`];
-      });
-    }
-    const data: SystemMailTemplateApi.MailSendReqVO = {
-      toMails: values.toMails,
-      ccMails: values.ccMails,
-      bccMails: values.bccMails,
-      templateCode: formData.value?.code || '',
-      templateParams: paramsObj,
-    };
-
-    // 提交表单
     try {
+      // 构建发送请求
+      const values = await formApi.getValues();
+      const paramsObj: Record<string, string> = {};
+      if (formData.value?.params) {
+        formData.value.params.forEach((param: string) => {
+          paramsObj[param] = values[`param_${param}`];
+        });
+      }
+      const data: MailTemplateSendReqVO = {
+        toMails: values.toMails,
+        ccMails: values.ccMails,
+        bccMails: values.bccMails,
+        templateCode: formData.value?.code || '',
+        templateParams: paramsObj,
+      };
+      // 提交请求
       await sendMail(data);
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success('邮件发送成功');
     } finally {
@@ -66,8 +69,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 获取数据
-    const data = modalApi.getData() as SystemMailTemplateApi.MailTemplate;
+    const data = modalApi.getData();
     if (!data) {
       return;
     }

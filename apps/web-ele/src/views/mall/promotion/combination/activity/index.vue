@@ -1,6 +1,7 @@
+<!-- 拼团活动列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallCombinationActivityApi } from '#/api/mall/promotion/combination/combinationActivity';
+import type { CombinationActivityPageItemRespVO } from '#/api/mall/promotion/combination/combination-activity';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -11,7 +12,7 @@ import {
   closeCombinationActivity,
   deleteCombinationActivity,
   getCombinationActivityPage,
-} from '#/api/mall/promotion/combination/combinationActivity';
+} from '#/api/mall/promotion/combination/combination-activity';
 import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
@@ -24,25 +25,18 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建拼团活动 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑拼团活动 */
-function handleEdit(row: MallCombinationActivityApi.CombinationActivity) {
-  formModalApi.setData(row).open();
+/** 新增或编辑拼团活动 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 关闭拼团活动 */
-async function handleClose(
-  row: MallCombinationActivityApi.CombinationActivity,
-) {
+async function handleClose(row: CombinationActivityPageItemRespVO) {
   await confirm('确认关闭该拼团活动吗？');
   const loadingInstance = ElLoading.service({
     text: '关闭中...',
@@ -57,15 +51,15 @@ async function handleClose(
 }
 
 /** 删除拼团活动 */
-async function handleDelete(
-  row: MallCombinationActivityApi.CombinationActivity,
-) {
+async function handleDelete(row: CombinationActivityPageItemRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
+    // 发起删除
     await deleteCombinationActivity(row.id!);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -82,13 +76,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getCombinationActivityPage({
+        query: async ({ page }, formValues) =>
+          getCombinationActivityPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -99,7 +92,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallCombinationActivityApi.CombinationActivity>,
+  } as VxeTableGridOptions<CombinationActivityPageItemRespVO>,
 });
 </script>
 
@@ -123,7 +116,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['promotion:combination-activity:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -137,7 +130,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['promotion:combination-activity:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '关闭',

@@ -1,6 +1,6 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallFavoriteApi } from '#/api/mall/product/favorite';
+import type { ProductFavoriteRespVO } from '#/api/mall/product/favorite';
 
 import { DICT_TYPE } from '@vben/constants';
 
@@ -37,7 +37,7 @@ const columns = [
   {
     field: 'price',
     title: '商品售价',
-    formatter: 'formatFenToYuanAmount',
+    formatter: 'formatFenToYuan',
     minWidth: 120,
   },
   {
@@ -71,14 +71,13 @@ const [Grid] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getFavoritePage({
+        query: async ({ page }, formValues) =>
+          getFavoritePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             userId: props.userId,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -89,7 +88,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallFavoriteApi.Favorite>,
+  } as VxeTableGridOptions<ProductFavoriteRespVO>,
 });
 </script>
 

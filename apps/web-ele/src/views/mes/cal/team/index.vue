@@ -1,9 +1,10 @@
+<!-- 班组列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesCalTeamApi } from '#/api/mes/cal/team';
+import type { MesCalTeamRespVO } from '#/api/mes/cal/team';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -19,34 +20,31 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建班组 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑班组 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
-/** 查看班组 */
-function handleDetail(row: MesCalTeamApi.Team) {
+/** 查看班组详情 */
+function handleDetail(row: MesCalTeamRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
-/** 编辑班组 */
-function handleEdit(row: MesCalTeamApi.Team) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
-}
-
 /** 删除班组 */
-async function handleDelete(row: MesCalTeamApi.Team) {
+async function handleDelete(row: MesCalTeamRespVO) {
   const hideLoading = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteTeam(row.id!);
+    // 发起删除
+    await deleteTeam(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading.close();
@@ -55,8 +53,9 @@ async function handleDelete(row: MesCalTeamApi.Team) {
 
 /** 导出班组 */
 async function handleExport() {
+  // 发起导出
   const data = await exportTeam(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '班组.xls', source: data });
+  download.excel(data, '班组.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -69,13 +68,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getTeamPage({
+        query: async ({ page }, formValues) =>
+          getTeamPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -86,7 +84,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesCalTeamApi.Team>,
+  } as VxeTableGridOptions<MesCalTeamRespVO>,
 });
 </script>
 
@@ -98,7 +96,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/cal/team/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
+
     <Grid table-title="班组列表">
       <template #toolbar-tools>
         <TableAction
@@ -108,7 +106,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:cal-team:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -134,7 +132,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['mes:cal-team:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -151,5 +149,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

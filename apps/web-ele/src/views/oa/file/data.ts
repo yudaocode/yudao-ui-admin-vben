@@ -1,20 +1,20 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaFileNodeApi } from '#/api/oa/file/node';
-import type { OaFilePermissionApi } from '#/api/oa/file/permission';
+import type { OaFileNodeRespVO } from '#/api/oa/file/node';
+import type { OaFilePermissionRespVO } from '#/api/oa/file/permission';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
-import { formatFileSize } from '@vben/utils';
-
-import { z } from '#/adapter/form';
-import { getRangePickerDefaultProps } from '#/utils';
 import {
+  DICT_TYPE,
   OA_FILE_CATEGORY,
   OA_FILE_NODE_TYPE,
   OA_FILE_PERMISSION_LEVEL,
   OA_FILE_SUBJECT_TYPE,
-} from '#/views/oa/utils/constants';
+} from '@vben/constants';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
+import { formatFileSize } from '@vben/utils';
+
+import { z } from '#/adapter/form';
+import { getRangePickerDefaultProps } from '#/utils';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -33,7 +33,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_FILE_CATEGORY, 'number').filter(
+        options: getIntDictOptions(DICT_TYPE.OA_FILE_CATEGORY).filter(
           (item) => item.value !== OA_FILE_CATEGORY.ALL,
         ),
         clearable: true,
@@ -87,7 +87,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
 
 /** 新建文件夹、重命名、移动、复制的表单 */
 export function useNodeFormSchema(
-  getDirectoryTree: () => OaFileNodeApi.FileNode[],
+  getDirectoryTree: () => OaFileNodeRespVO[],
 ): VbenFormSchema[] {
   return [
     {
@@ -151,7 +151,7 @@ export function useNodeFormSchema(
 
 /** 共享权限列表的列配置 */
 export function usePermissionGridColumns(
-  getSubjectName: (row: OaFilePermissionApi.FilePermission) => string,
+  getSubjectName: (row: OaFilePermissionRespVO) => string,
 ): VxeTableGridOptions['columns'] {
   return [
     {
@@ -224,7 +224,7 @@ export function usePermissionFormSchema(options: {
       label: '共享类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_FILE_SUBJECT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_FILE_SUBJECT_TYPE),
         placeholder: '请选择共享类型',
         onChange: options.onSubjectTypeChange,
       },
@@ -245,7 +245,7 @@ export function usePermissionFormSchema(options: {
       label: '权限',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_FILE_PERMISSION_LEVEL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_FILE_PERMISSION_LEVEL),
         placeholder: '请选择权限',
       },
       rules: z.number().default(OA_FILE_PERMISSION_LEVEL.READ),

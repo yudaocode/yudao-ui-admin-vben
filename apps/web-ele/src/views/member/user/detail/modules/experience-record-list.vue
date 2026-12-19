@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridProps, VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MemberExperienceRecordApi } from '#/api/member/experience-record';
+import type { MemberExperienceRecordRespVO } from '#/api/member/experience-record';
 
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElTag } from 'element-plus';
 
@@ -18,7 +18,7 @@ const props = defineProps<{
   userId: number;
 }>();
 
-/** 表单搜索 schema */
+/** 列表的搜索表单 */
 function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -26,7 +26,7 @@ function useGridFormSchema(): VbenFormSchema[] {
       label: '业务类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.MEMBER_EXPERIENCE_BIZ_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MEMBER_EXPERIENCE_BIZ_TYPE),
         placeholder: '请选择业务类型',
         clearable: true,
       },
@@ -52,7 +52,7 @@ function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 表格列配置 */
+/** 列表的字段 */
 function useGridColumns(): VxeGridProps['columns'] {
   return [
     {
@@ -71,15 +71,14 @@ function useGridColumns(): VxeGridProps['columns'] {
       title: '经验',
       minWidth: 100,
       slots: {
-        default: ({ row }) => {
-          return h(
+        default: ({ row }) =>
+          h(
             ElTag,
             {
               type: row.experience > 0 ? 'primary' : 'danger',
             },
             () => (row.experience > 0 ? `+${row.experience}` : row.experience),
-          );
-        },
+          ),
       },
     },
     {
@@ -123,14 +122,13 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getExperienceRecordPage({
+        query: async ({ page }, formValues) =>
+          getExperienceRecordPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             userId: props.userId,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -141,7 +139,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MemberExperienceRecordApi.ExperienceRecord>,
+  } as VxeTableGridOptions<MemberExperienceRecordRespVO>,
 });
 </script>
 

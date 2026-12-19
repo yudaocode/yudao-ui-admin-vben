@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeConfigApi } from '#/api/hrm/employee/config';
+import type { HrmEmployeeFieldConfigRespVO } from '#/api/hrm/employee/config';
 
 import { onMounted, ref } from 'vue';
 
@@ -16,7 +16,7 @@ import { useArchiveFieldGridColumns } from '../data';
 
 defineOptions({ name: 'HrmEmployeeArchiveFieldConfig' });
 
-const list = ref<HrmEmployeeConfigApi.FieldConfig[]>([]);
+const list = ref<HrmEmployeeFieldConfigRespVO[]>([]);
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -26,9 +26,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { keyField: 'name', isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmEmployeeConfigApi.FieldConfig>,
+  } as VxeTableGridOptions<HrmEmployeeFieldConfigRespVO>,
 });
 
+/** 加载档案字段配置 */
 async function getList() {
   gridApi.setLoading(true);
   try {
@@ -39,14 +40,21 @@ async function getList() {
   }
 }
 
-function handleVisibleChange(field: HrmEmployeeConfigApi.FieldConfig) {
-  if (!field.visible) field.editable = false;
+/** 切换字段显示 */
+function handleVisibleChange(field: HrmEmployeeFieldConfigRespVO) {
+  if (!field.visible) {
+    field.editable = false;
+  }
 }
 
-function handleEditableChange(field: HrmEmployeeConfigApi.FieldConfig) {
-  if (field.editable) field.visible = true;
+/** 切换字段可编辑 */
+function handleEditableChange(field: HrmEmployeeFieldConfigRespVO) {
+  if (field.editable) {
+    field.visible = true;
+  }
 }
 
+/** 保存档案字段配置 */
 async function submitForm() {
   await saveEmployeeArchiveFieldConfig({
     fields: list.value.map(({ name, visible, editable }) => ({
@@ -59,6 +67,7 @@ async function submitForm() {
   await getList();
 }
 
+/** 初始化 */
 onMounted(getList);
 
 defineExpose({ submitForm });

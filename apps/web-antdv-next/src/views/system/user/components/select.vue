@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserRespVO } from '#/api/system/user';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -33,14 +33,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: SystemUserApi.User | SystemUserApi.User[] | undefined];
+  change: [item: undefined | UserRespVO | UserRespVO[]];
   'update:modelValue': [value: number | number[] | undefined];
 }>();
 
 const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof UserSelectDialog>>();
 const hovering = ref(false);
-const selectedItems = ref<SystemUserApi.User[]>([]);
+const selectedItems = ref<UserRespVO[]>([]);
 
 const displayLabel = computed(() =>
   selectedItems.value
@@ -83,7 +83,7 @@ async function resolveItemsById(value: null | number | number[] | undefined) {
   const userMap = new Map(userList.map((item) => [item.id, item]));
   selectedItems.value = ids
     .map((id) => userMap.get(id))
-    .filter((item): item is SystemUserApi.User => !!item);
+    .filter((item): item is UserRespVO => !!item);
 }
 
 watch(() => props.modelValue, resolveItemsById, {
@@ -121,7 +121,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 弹窗选中回调 */
-function handleSelected(rows: SystemUserApi.User[]) {
+function handleSelected(rows: UserRespVO[]) {
   if (rows.length === 0) {
     return;
   }
@@ -163,10 +163,10 @@ function handleSelected(rows: SystemUserApi.User[]) {
             :key="selectedItem.id"
             class="leading-6"
           >
-            <div>用户名称：{{ selectedItem.username || '-' }}</div>
-            <div>用户昵称：{{ selectedItem.nickname || '-' }}</div>
-            <div>部门：{{ selectedItem.deptName || '-' }}</div>
-            <div>手机号码：{{ selectedItem.mobile || '-' }}</div>
+            <div>用户名称：{{ selectedItem.username }}</div>
+            <div>用户昵称：{{ selectedItem.nickname }}</div>
+            <div>部门：{{ selectedItem.deptName }}</div>
+            <div>手机号码：{{ selectedItem.mobile }}</div>
           </div>
         </div>
       </template>

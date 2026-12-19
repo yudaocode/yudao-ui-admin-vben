@@ -3,21 +3,20 @@ import type { SimpleFlowNode } from '../../consts';
 
 import { inject, ref } from 'vue';
 
-import { BpmNodeTypeEnum } from '@vben/constants';
+import {
+  BpmNodeTypeEnum,
+  BpmSimpleModeConditionTypeEnum,
+  BpmUserTaskApproveMethodEnum,
+  BpmUserTaskAssignEmptyHandlerTypeEnum,
+  BpmUserTaskAssignStartUserHandlerTypeEnum,
+  BpmUserTaskRejectHandlerTypeEnum,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { cloneDeep, buildShortUUID as generateUUID } from '@vben/utils';
+import { cloneDeep, buildShortId as generateUUID } from '@vben/utils';
 
 import { ElMessage, ElPopover } from 'element-plus';
 
-import {
-  ApproveMethodType,
-  AssignEmptyHandlerType,
-  AssignStartUserHandlerType,
-  ConditionType,
-  DEFAULT_CONDITION_GROUP_VALUE,
-  NODE_DEFAULT_NAME,
-  RejectHandlerType,
-} from '../../consts';
+import { DEFAULT_CONDITION_GROUP_VALUE, NODE_DEFAULT_NAME } from '../../consts';
 
 defineOptions({
   name: 'NodeHandler',
@@ -34,10 +33,13 @@ const props = defineProps({
   },
 });
 
-const emits = defineEmits(['update:childNode']);
+const emits = defineEmits<{
+  'update:childNode': [node: SimpleFlowNode];
+}>();
 const popoverShow = ref(false);
 const readonly = inject<boolean>('readonly'); // 是否只读
 
+/** 在当前节点后添加指定类型的节点 */
 function addNode(type: number) {
   // 校验：条件分支、包容分支后面，不允许直接添加并行分支
   if (
@@ -62,18 +64,19 @@ function addNode(type: number) {
       name: NODE_DEFAULT_NAME.get(type) as string,
       showText: '',
       type,
-      approveMethod: ApproveMethodType.SEQUENTIAL_APPROVE,
+      approveMethod: BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE,
       // 超时处理
       rejectHandler: {
-        type: RejectHandlerType.FINISH_PROCESS,
+        type: BpmUserTaskRejectHandlerTypeEnum.FINISH_PROCESS,
       },
       timeoutHandler: {
         enable: false,
       },
       assignEmptyHandler: {
-        type: AssignEmptyHandlerType.APPROVE,
+        type: BpmUserTaskAssignEmptyHandlerTypeEnum.APPROVE,
       },
-      assignStartUserHandlerType: AssignStartUserHandlerType.START_USER_AUDIT,
+      assignStartUserHandlerType:
+        BpmUserTaskAssignStartUserHandlerTypeEnum.START_USER_AUDIT,
       childNode: props.childNode,
       taskCreateListener: {
         enable: false,
@@ -112,7 +115,7 @@ function addNode(type: number) {
           childNode: undefined,
           conditionSetting: {
             defaultFlow: false,
-            conditionType: ConditionType.RULE,
+            conditionType: BpmSimpleModeConditionTypeEnum.RULE,
             conditionGroups: cloneDeep(DEFAULT_CONDITION_GROUP_VALUE),
           },
         },
@@ -170,7 +173,7 @@ function addNode(type: number) {
           childNode: undefined,
           conditionSetting: {
             defaultFlow: false,
-            conditionType: ConditionType.RULE,
+            conditionType: BpmSimpleModeConditionTypeEnum.RULE,
             conditionGroups: cloneDeep(DEFAULT_CONDITION_GROUP_VALUE),
           },
         },

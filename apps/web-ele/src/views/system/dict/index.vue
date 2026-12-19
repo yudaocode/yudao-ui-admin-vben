@@ -1,3 +1,4 @@
+<!-- 字典管理页 -->
 <script lang="ts" setup>
 import { ref } from 'vue';
 
@@ -6,8 +7,9 @@ import { DocAlert, Page } from '@vben/common-ui';
 import DataGrid from './modules/data-grid.vue';
 import TypeGrid from './modules/type-grid.vue';
 
-const searchDictType = ref<string>(); // 搜索的字典类型
+const searchDictType = ref<string>(); // 当前选中的字典类型
 
+/** 选中字典类型 */
 function handleDictTypeSelect(dictType: string) {
   searchDictType.value = dictType;
 }

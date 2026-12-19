@@ -1,6 +1,7 @@
+<!-- 会议室列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaMeetingRoomApi } from '#/api/oa/meetingroom/room';
+import type { OaMeetingRoomRespVO } from '#/api/oa/meetingroom/room';
 
 import { ref } from 'vue';
 
@@ -17,7 +18,7 @@ import {
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
 
-import ScheduleDialog from './components/schedule-dialog.vue';
+import { ScheduleDialog } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
@@ -35,23 +36,13 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建会议室 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑会议室 */
-function handleEdit(row: OaMeetingRoomApi.MeetingRoom) {
-  formModalApi.setData(row).open();
-}
-
-/** 查看会议室预定信息 */
-function handleSchedule(row: OaMeetingRoomApi.MeetingRoom) {
-  scheduleDialogRef.value?.open(row.id!, row.name!);
+/** 新增或编辑会议室 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除会议室 */
-async function handleDelete(row: OaMeetingRoomApi.MeetingRoom) {
+async function handleDelete(row: OaMeetingRoomRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -64,6 +55,11 @@ async function handleDelete(row: OaMeetingRoomApi.MeetingRoom) {
   }
 }
 
+/** 查看会议室预定信息 */
+function handleSchedule(row: OaMeetingRoomRespVO) {
+  scheduleDialogRef.value?.open(row.id!, row.name!);
+}
+
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: useGridFormSchema(),
@@ -74,13 +70,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getMeetingRoomPage({
+        query: async ({ page }, formValues) =>
+          getMeetingRoomPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -91,7 +86,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaMeetingRoomApi.MeetingRoom>,
+  } as VxeTableGridOptions<OaMeetingRoomRespVO>,
 });
 </script>
 
@@ -116,7 +111,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:meeting-room:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -146,7 +141,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['oa:meeting-room:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

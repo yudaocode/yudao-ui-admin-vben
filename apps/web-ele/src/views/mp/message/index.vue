@@ -1,12 +1,13 @@
+<!-- 公众号消息列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MpMessageApi } from '#/api/mp/message';
+import type { MpMessageRespVO } from '#/api/mp/message';
 
 import { ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 import { MpMsgType as MsgType } from '@vben/constants';
-import { formatDate2 } from '@vben/utils';
+import { formatDateWithPattern } from '@vben/utils';
 
 import { ElDialog, ElImage, ElTag } from 'element-plus';
 
@@ -26,10 +27,8 @@ import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'MpMessage' });
 
-// 消息对话框
 const messageBoxVisible = ref(false);
 const messageBoxUserId = ref(0);
-
 const selectedAccountId = ref<number>();
 
 /** 公众号变化时查询数据 */
@@ -60,13 +59,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getMessagePage({
+        query: async ({ page }, formValues) =>
+          getMessagePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+            accountId: formValues.accountId,
+          }),
       },
       autoLoad: false,
     },
@@ -79,7 +78,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       search: true,
     },
     showOverflow: 'tooltip',
-  } as VxeTableGridOptions<MpMessageApi.Message>,
+  } as VxeTableGridOptions<MpMessageRespVO>,
 });
 </script>
 
@@ -90,7 +89,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         <WxAccountSelect @change="handleAccountChange" />
       </template>
       <template #createTime="{ row }">
-        {{ row.createTime ? formatDate2(row.createTime) : '' }}
+        {{ formatDateWithPattern(row.createTime) }}
       </template>
 
       <template #sendFrom="{ row }">

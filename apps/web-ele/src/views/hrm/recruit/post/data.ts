@@ -1,21 +1,14 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmRecruitPostApi } from '#/api/hrm/recruit/post';
+import type { HrmRecruitPostRespVO } from '#/api/hrm/recruit/post';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
 
-import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { formatDate, handleTree } from '@vben/utils';
-
-import { getRecruitPostTypeList } from '#/api/hrm/recruit/post/type';
-import { getSimpleDeptList } from '#/api/system/dept';
-import { AreaCascader } from '#/components/area';
-import { DictTag } from '#/components/dict-tag';
-import EmployeeSelect from '#/views/hrm/employee/components/employee-select.vue';
 import {
   AGE_UNLIMITED_VALUE,
+  CommonStatusEnum,
+  DICT_TYPE,
   HrmEmployeeEntryStatus,
   HrmRecruitEmergencyLevel,
   HrmRecruitJobNature,
@@ -25,13 +18,21 @@ import {
   HrmRecruitWorkTime,
   SALARY_NEGOTIABLE_UNIT_VALUE,
   SALARY_NEGOTIABLE_VALUE,
-} from '#/views/hrm/utils/constants';
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
+import { formatDate, handleTree } from '@vben/utils';
+
+import { getRecruitPostTypeList } from '#/api/hrm/recruit/post/type';
+import { getSimpleDeptList } from '#/api/system/dept';
+import { DictTag } from '#/components/dict-tag';
+import { EmployeeSelect } from '#/views/hrm/employee/components';
 import {
   formatRecruitPostAge,
   formatRecruitPostProgress,
   formatRecruitPostSalary,
   formatRecruitPostSchedule,
-} from '#/views/hrm/utils/format';
+} from '#/views/hrm/utils';
+import { AreaCascader } from '#/views/system/area/components';
 
 import AgeRangeField from './modules/age-range-field.vue';
 import SalaryRangeField from './modules/salary-range-field.vue';
@@ -53,7 +54,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '工作性质',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_RECRUIT_JOB_NATURE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_RECRUIT_JOB_NATURE),
         placeholder: '请选择工作性质',
         clearable: true,
       },
@@ -97,7 +98,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<HrmRecruitPostApi.RecruitPost>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmRecruitPostRespVO>['columns'] {
   return [
     {
       field: 'postName',
@@ -120,7 +121,6 @@ export function useGridColumns(): VxeTableGridOptions<HrmRecruitPostApi.RecruitP
       field: 'areaName',
       title: '工作城市',
       minWidth: 160,
-      formatter: ({ cellValue }) => cellValue || '-',
     },
     { field: 'recruitNum', title: '招聘人数', width: 100 },
     {
@@ -178,7 +178,7 @@ export function useGridColumns(): VxeTableGridOptions<HrmRecruitPostApi.RecruitP
       field: 'latestEntryTime',
       title: '最迟到岗时间',
       width: 120,
-      formatter: ({ cellValue }) => (cellValue ? formatDate(cellValue) : '-'),
+      formatter: ({ cellValue }) => formatDate(cellValue),
     },
     { field: 'ownerEmployeeName', title: '招聘负责人', minWidth: 120 },
     { field: 'postTypeName', title: '职位类型', minWidth: 120 },
@@ -253,7 +253,7 @@ export function useFormSchema(): VbenFormSchema[] {
       rules: 'required',
       defaultValue: HrmRecruitJobNature.FULL_TIME,
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_RECRUIT_JOB_NATURE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_RECRUIT_JOB_NATURE),
         placeholder: '请选择工作性质',
         clearable: true,
       },
@@ -295,7 +295,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Select',
       defaultValue: HrmRecruitWorkTime.UNLIMITED,
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_RECRUIT_WORK_TIME, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_RECRUIT_WORK_TIME),
         placeholder: '请选择工作经验',
         clearable: true,
       },
@@ -306,7 +306,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Select',
       defaultValue: HrmRecruitPostEducation.UNLIMITED,
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_RECRUIT_POST_EDUCATION, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_RECRUIT_POST_EDUCATION),
         placeholder: '请选择学历要求',
         clearable: true,
       },
@@ -382,10 +382,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'RadioGroup',
       defaultValue: HrmRecruitEmergencyLevel.URGENT,
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.HRM_RECRUIT_EMERGENCY_LEVEL,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.HRM_RECRUIT_EMERGENCY_LEVEL),
       },
     },
     {
@@ -481,7 +478,7 @@ export function useHeaderSchema(): DescriptionItemSchema[] {
       field: 'recruitSchedule',
       label: '招聘进度',
       render: (_val, data) =>
-        formatRecruitPostProgress(data as HrmRecruitPostApi.RecruitPost),
+        formatRecruitPostProgress(data as HrmRecruitPostRespVO),
     },
   ];
 }
@@ -534,18 +531,18 @@ export function useBasicInfoSchema(): DescriptionItemSchema[] {
       field: 'minSalary',
       label: '薪资范围',
       render: (_val, data) =>
-        formatRecruitPostSalary(data as HrmRecruitPostApi.RecruitPost),
+        formatRecruitPostSalary(data as HrmRecruitPostRespVO),
     },
     {
       field: 'minAge',
       label: '年龄要求',
       render: (_val, data) =>
-        formatRecruitPostAge(data as HrmRecruitPostApi.RecruitPost),
+        formatRecruitPostAge(data as HrmRecruitPostRespVO),
     },
     {
       field: 'latestEntryTime',
       label: '最迟到岗时间',
-      render: (val) => (val ? formatDate(val) : '-'),
+      render: (val) => formatDate(val),
     },
     {
       field: 'emergencyLevel',
@@ -584,7 +581,7 @@ export function useBasicInfoSchema(): DescriptionItemSchema[] {
     {
       field: 'createTime',
       label: '创建时间',
-      render: (val) => (val ? formatDate(val) : '-'),
+      render: (val) => formatDate(val),
     },
   ];
 }

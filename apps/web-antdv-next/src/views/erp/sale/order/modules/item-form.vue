@@ -1,13 +1,15 @@
 <script lang="ts" setup>
-import type { ErpProductApi } from '#/api/erp/product/product';
-import type { ErpSaleOrderApi } from '#/api/erp/sale/order';
+import type { SaleOrderItemRow } from '../data';
+
+import type { ErpProductRespVO } from '#/api/erp/product/product';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
 import {
-  erpCountInputFormatter,
-  erpPriceInputFormatter,
-  erpPriceMultiply,
+  formatCount,
+  formatYuan,
+  multiplyAmount,
+  percentToRatio,
 } from '@vben/utils';
 
 import { Input, InputNumber, Select } from 'antdv-next';
@@ -19,7 +21,7 @@ import { getStockCount } from '#/api/erp/stock/stock';
 import { useFormItemColumns } from '../data';
 
 interface Props {
-  items?: ErpSaleOrderApi.SaleOrderItem[];
+  items?: SaleOrderItemRow[];
   disabled?: boolean;
   discountPercent?: number;
 }
@@ -30,16 +32,16 @@ const props = withDefaults(defineProps<Props>(), {
   discountPercent: 0,
 });
 
-const emit = defineEmits([
-  'update:items',
-  'update:discountPrice',
-  'update:totalPrice',
-]);
+const emit = defineEmits<{
+  import: [];
+  'update:discountPrice': [discountPrice: number | undefined];
+  'update:items': [items: SaleOrderItemRow[]];
+  'update:totalPrice': [totalPrice: number];
+}>();
 
-const tableData = ref<ErpSaleOrderApi.SaleOrderItem[]>([]); // 表格数据
-const productOptions = ref<ErpProductApi.Product[]>([]); // 产品下拉选项
+const tableData = ref<SaleOrderItemRow[]>([]);
+const productOptions = ref<ErpProductRespVO[]>([]);
 
-/** 获取表格合计数据 */
 const summaries = computed(() => {
   return {
     count: tableData.value.reduce((sum, item) => sum + (item.count || 0), 0),
@@ -58,7 +60,6 @@ const summaries = computed(() => {
   };
 });
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useFormItemColumns(props.disabled),
@@ -79,7 +80,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 监听外部传入的列数据 */
+/** 明细行变化时计算各行金额并刷新表格 */
 watch(
   () => props.items,
   async (items) => {
@@ -96,7 +97,6 @@ watch(
   },
 );
 
-/** 计算 discountPrice、totalPrice 价格 */
 watch(
   () => [tableData.value, props.discountPercent],
   () => {
@@ -107,7 +107,7 @@ watch(
     const discountPrice =
       props.discountPercent === null || props.discountPercent === undefined
         ? 0
-        : erpPriceMultiply(totalPrice, props.discountPercent / 100);
+        : multiplyAmount(totalPrice, percentToRatio(props.discountPercent));
     const finalTotalPrice = totalPrice - discountPrice!;
     // 通知父组件更新
     emit('update:discountPrice', discountPrice);
@@ -116,13 +116,13 @@ watch(
   { deep: true },
 );
 
-/** 处理新增 */
+/** 添加销售订单项 */
 function handleAdd() {
   const newRow = {
     id: undefined,
     productId: undefined,
-    productUnitName: undefined, // 产品单位
-    productBarCode: undefined, // 产品条码
+    productUnitName: undefined,
+    productBarCode: undefined,
     productPrice: undefined,
     stockCount: undefined,
     count: 1,
@@ -137,8 +137,8 @@ function handleAdd() {
   emit('update:items', [...tableData.value]);
 }
 
-/** 处理删除 */
-function handleDelete(row: ErpSaleOrderApi.SaleOrderItem) {
+/** 移除销售订单项 */
+function handleRemove(row: SaleOrderItemRow) {
   // TODO 芋艿
   const index = tableData.value.findIndex((item) => item.seq === row.seq);
   if (index !== -1) {
@@ -177,16 +177,19 @@ function handleRowChange(row: any) {
 }
 
 /** 初始化行数据 */
-function initRow(row: ErpSaleOrderApi.SaleOrderItem) {
+function initRow(row: SaleOrderItemRow) {
   if (
     row.productPrice !== null &&
     row.productPrice !== undefined &&
     row.count !== null &&
     row.count !== undefined
   ) {
-    row.totalProductPrice = erpPriceMultiply(row.productPrice, row.count) ?? 0;
+    row.totalProductPrice = multiplyAmount(row.productPrice, row.count) ?? 0;
     row.taxPrice =
-      erpPriceMultiply(row.totalProductPrice, (row.taxPercent || 0) / 100) ?? 0;
+      multiplyAmount(
+        row.totalProductPrice,
+        percentToRatio(row.taxPercent || 0),
+      ) ?? 0;
     row.totalPrice = row.totalProductPrice + row.taxPrice;
   } else {
     row.totalProductPrice = undefined;
@@ -195,7 +198,7 @@ function initRow(row: ErpSaleOrderApi.SaleOrderItem) {
   }
 }
 
-/** 表单校验 */
+/** 校验销售订单项 */
 function validate() {
   for (let i = 0; i < tableData.value.length; i++) {
     const item = tableData.value[i];
@@ -210,10 +213,6 @@ function validate() {
   }
 }
 
-defineExpose({
-  validate,
-});
-
 /** 初始化 */
 onMounted(async () => {
   productOptions.value = await getProductSimpleList();
@@ -221,6 +220,10 @@ onMounted(async () => {
   if (tableData.value.length === 0) {
     handleAdd();
   }
+});
+
+defineExpose({
+  validate,
 });
 </script>
 
@@ -245,7 +248,7 @@ onMounted(async () => {
         :precision="3"
         @change="handleRowChange(row)"
       />
-      <span v-else>{{ erpCountInputFormatter(row.count) || '-' }}</span>
+      <span v-else>{{ formatCount(row.count) }}</span>
     </template>
     <template #productPrice="{ row }">
       <InputNumber
@@ -255,11 +258,16 @@ onMounted(async () => {
         :precision="2"
         @change="handleRowChange(row)"
       />
-      <span v-else>{{ erpPriceInputFormatter(row.productPrice) || '-' }}</span>
+      <span v-else>{{ formatYuan(row.productPrice) }}</span>
     </template>
     <template #remark="{ row }">
-      <Input v-if="!disabled" v-model:value="row.remark" class="w-full" />
-      <span v-else>{{ row.remark || '-' }}</span>
+      <Input
+        v-if="!disabled"
+        v-model:value="row.remark"
+        class="w-full"
+        @blur="handleRowChange(row)"
+      />
+      <span v-else>{{ row.remark }}</span>
     </template>
     <template #taxPercent="{ row }">
       <InputNumber
@@ -270,7 +278,7 @@ onMounted(async () => {
         :precision="2"
         @change="handleRowChange(row)"
       />
-      <span v-else>{{ row.taxPercent || '-' }}</span>
+      <span v-else>{{ row.taxPercent }}</span>
     </template>
     <template #actions="{ row }">
       <TableAction
@@ -281,7 +289,7 @@ onMounted(async () => {
             danger: true,
             popConfirm: {
               title: '确认删除该产品吗？',
-              confirm: handleDelete.bind(null, row),
+              confirm: handleRemove.bind(null, row),
             },
           },
         ]"
@@ -293,14 +301,10 @@ onMounted(async () => {
         <div class="flex justify-between text-sm text-muted-foreground">
           <span class="font-medium text-foreground">合计：</span>
           <div class="flex space-x-4">
-            <span>数量：{{ erpCountInputFormatter(summaries.count) }}</span>
-            <span>
-              金额：{{ erpPriceInputFormatter(summaries.totalProductPrice) }}
-            </span>
-            <span>税额：{{ erpPriceInputFormatter(summaries.taxPrice) }}</span>
-            <span>
-              税额合计：{{ erpPriceInputFormatter(summaries.totalPrice) }}
-            </span>
+            <span>数量：{{ formatCount(summaries.count) }}</span>
+            <span> 金额：{{ formatYuan(summaries.totalProductPrice) }} </span>
+            <span>税额：{{ formatYuan(summaries.taxPrice) }}</span>
+            <span> 税额合计：{{ formatYuan(summaries.totalPrice) }} </span>
           </div>
         </div>
       </div>
@@ -312,6 +316,12 @@ onMounted(async () => {
             label: '添加销售产品',
             type: 'default',
             onClick: handleAdd,
+          },
+          {
+            label: '导入明细',
+            type: 'default',
+            auth: ['erp:sale-order:create'],
+            onClick: () => emit('import'),
           },
         ]"
       />

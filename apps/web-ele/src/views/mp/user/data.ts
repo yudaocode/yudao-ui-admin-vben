@@ -117,9 +117,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '订阅状态',
       minWidth: 100,
       align: 'center',
-      formatter: ({ cellValue }) => {
-        return cellValue === 0 ? '已订阅' : '未订阅';
-      },
+      formatter: ({ cellValue }) => (cellValue === 0 ? '已订阅' : '未订阅'),
     },
     {
       field: 'subscribeTime',

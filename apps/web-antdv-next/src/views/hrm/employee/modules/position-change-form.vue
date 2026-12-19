@@ -1,9 +1,13 @@
 <script lang="ts" setup>
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type {
+  HrmEmployeeRespVO,
+  HrmEmployeeTransferReqVO,
+} from '#/api/hrm/employee';
 
 import { ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { HrmEmployeeChangeReason } from '@vben/constants';
 
 import { message } from 'antdv-next';
 import dayjs from 'dayjs';
@@ -13,25 +17,25 @@ import {
   promoteEmployee,
   transferEmployee,
 } from '#/api/hrm/employee';
-import { HrmEmployeeChangeReason } from '#/views/hrm/utils/constants';
 
-import EmployeeSelect from '../components/employee-select.vue';
+import { EmployeeSelect } from '../components';
 import { usePositionChangeFormSchema } from '../data';
 
 defineOptions({ name: 'HrmEmployeePositionChangeForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
-/** 岗位异动模式：调岗 / 晋升 / 降级（对齐源 EmployeePositionChangeForm） */
+/** 岗位异动模式：调岗 / 晋升 / 降级 */
 export type PositionChangeMode = 'demote' | 'promote' | 'transfer';
 
 /** 弹窗打开时传入的数据 */
 export type PositionChangeFormData = {
-  employee: HrmEmployeeApi.Employee;
+  employee: HrmEmployeeRespVO;
   mode: PositionChangeMode;
 };
 
-/** 各 mode 对应的标题、schema 类型与提交接口 */
 const MODE_CONFIG = {
   demote: {
     title: '办理降级',
@@ -51,12 +55,11 @@ const MODE_CONFIG = {
     submit: transferEmployee,
     defaultReason: HrmEmployeeChangeReason.ORGANIZATION_ADJUSTMENT,
   },
-} as const;
+} as const; // 各 mode 对应的标题、schema 类型与提交接口
 
 const disabledLeaderIds = ref<number[]>([]);
 const leaderEmployeeId = ref<number>();
-/** 当前打开的异动模式，提交时用于选择接口与成功文案 */
-const currentMode = ref<PositionChangeMode>('transfer');
+const currentMode = ref<PositionChangeMode>('transfer'); // 当前打开的异动模式，提交时用于选择接口与成功文案
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { labelWidth: 'auto', componentProps: { class: 'w-full' } },
@@ -70,7 +73,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     const config = MODE_CONFIG[currentMode.value];
     modalApi.lock();
     try {
@@ -78,8 +83,7 @@ const [Modal, modalApi] = useVbenModal({
       await config.submit({
         ...values,
         newLeaderEmployeeId: leaderEmployeeId.value,
-      } as HrmEmployeeApi.TransferReq);
-      // 与源项目一致：`${title}成功`
+      } as HrmEmployeeTransferReqVO);
       message.success(`${config.title}成功`);
       await modalApi.close();
       emit('success');
@@ -88,9 +92,13 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as PositionChangeFormData;
-    if (!data?.employee || !data.mode) return;
+    if (!data?.employee || !data.mode) {
+      return;
+    }
 
     const { employee, mode } = data;
     const config = MODE_CONFIG[mode];
@@ -104,7 +112,7 @@ const [Modal, modalApi] = useVbenModal({
       schema: usePositionChangeFormSchema(config.schemaType),
     });
     await formApi.reset();
-    // 默认值对齐源：部门/岗位/职级/地点/上级沿用当前值；降级默认违规违纪
+    // 默认值：部门/岗位/职级/地点/上级沿用当前值；降级默认违规违纪
     await formApi.setValues({
       employeeId: employee.id,
       employeeName: employee.name,

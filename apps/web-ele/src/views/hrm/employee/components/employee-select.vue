@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -37,14 +37,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [value: HrmEmployeeApi.Employee | undefined];
+  change: [value: HrmEmployeeRespVO | undefined];
   'update:modelValue': [value: number | number[] | undefined];
 }>();
 
 const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof EmployeeSelectDialog>>();
 const hovering = ref(false);
-const selectedItems = ref<HrmEmployeeApi.Employee[]>([]);
+const selectedItems = ref<HrmEmployeeRespVO[]>([]);
 
 const displayLabel = computed(() =>
   selectedItems.value.map((item) => item.name).join('、'),
@@ -57,6 +57,7 @@ const showClear = computed(
     props.modelValue !== undefined,
 );
 
+/** 加载已选员工 */
 async function resolveItems(value?: number | number[]) {
   const ids = Array.isArray(value)
     ? value
@@ -81,6 +82,7 @@ async function resolveItems(value?: number | number[]) {
 
 watch(() => props.modelValue, resolveItems, { immediate: true });
 
+/** 清空已选员工或打开员工选择弹窗 */
 function handleClick(event: MouseEvent) {
   if (props.disabled) {
     return;
@@ -105,7 +107,8 @@ function handleClick(event: MouseEvent) {
   });
 }
 
-function handleSelected(rows: HrmEmployeeApi.Employee[]) {
+/** 回填选中的员工 */
+function handleSelected(rows: HrmEmployeeRespVO[]) {
   const row = rows[0];
   const singleSelection = row ? [row] : [];
   selectedItems.value = props.multiple ? rows : singleSelection;

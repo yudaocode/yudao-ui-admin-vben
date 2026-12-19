@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import type { MesProProcessApi } from '#/api/mes/pro/process';
+import type { MesProProcessRespVO } from '#/api/mes/pro/process';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
 import { ElOption, ElSelect, ElTag, ElTooltip } from 'element-plus';
 
-import { getProcessSimpleList } from '#/api/mes/pro/process';
+import { getSimpleProcessList } from '#/api/mes/pro/process';
 
 defineOptions({ name: 'ProProcessSelect', inheritAttrs: false });
 
@@ -25,13 +25,13 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesProProcessApi.Process | undefined];
+  change: [item: MesProProcessRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-const allList = ref<MesProProcessApi.Process[]>([]);
-const filteredList = ref<MesProProcessApi.Process[]>([]);
-const selectedItem = ref<MesProProcessApi.Process>();
+const allList = ref<MesProProcessRespVO[]>([]);
+const filteredList = ref<MesProProcessRespVO[]>([]);
+const selectedItem = ref<MesProProcessRespVO>();
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -40,6 +40,7 @@ const selectValue = computed({
   },
 });
 
+/** 按名称或编码过滤工序 */
 function handleFilter(query: string) {
   if (!query) {
     filteredList.value = allList.value;
@@ -74,8 +75,9 @@ watch(
   },
 );
 
+/** 初始化 */
 onMounted(async () => {
-  allList.value = await getProcessSimpleList();
+  allList.value = await getSimpleProcessList();
   filteredList.value = allList.value;
   syncSelectedItem(props.modelValue);
 });
@@ -85,10 +87,10 @@ onMounted(async () => {
   <ElTooltip :disabled="!selectedItem" placement="top" :show-after="500">
     <template #content>
       <div v-if="selectedItem" class="leading-6">
-        <div>编码：{{ selectedItem.code || '-' }}</div>
-        <div>名称：{{ selectedItem.name || '-' }}</div>
-        <div>工艺要求：{{ selectedItem.attention || '-' }}</div>
-        <div>备注：{{ selectedItem.remark || '-' }}</div>
+        <div>编码：{{ selectedItem.code }}</div>
+        <div>名称：{{ selectedItem.name }}</div>
+        <div>工艺要求：{{ selectedItem.attention }}</div>
+        <div>备注：{{ selectedItem.remark }}</div>
       </div>
     </template>
     <ElSelect

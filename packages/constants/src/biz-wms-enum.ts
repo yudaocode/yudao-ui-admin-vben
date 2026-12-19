@@ -15,14 +15,21 @@ export const OrderTypeEnum = {
 
 export type OrderType = (typeof OrderTypeEnum)[keyof typeof OrderTypeEnum];
 
-/** 可修改的单据状态 */
-export const OrderUpdateStatusList: number[] = [OrderStatusEnum.PREPARE];
+/** 库存统计维度枚举，即库存统计分页的 type */
+export const InventoryDimensionEnum = {
+  ITEM: 'item', // 按商品
+  WAREHOUSE: 'warehouse', // 按仓库
+} as const;
 
-/** 可删除的单据状态 */
+export type InventoryDimension =
+  (typeof InventoryDimensionEnum)[keyof typeof InventoryDimensionEnum];
+
+export const OrderUpdateStatusList: number[] = [OrderStatusEnum.PREPARE]; // 可修改的单据状态
+
 export const OrderDeleteStatusList: number[] = [
   OrderStatusEnum.PREPARE,
   OrderStatusEnum.CANCELED,
-];
+]; // 可删除的单据状态
 
 /** 往来企业类型枚举 */
 export const MerchantTypeEnum = {
@@ -31,28 +38,12 @@ export const MerchantTypeEnum = {
   CUSTOMER_SUPPLIER: 3, // 客户/供应商
 } as const;
 
-/** 供应商类型的往来企业 */
 export const SupplierMerchantTypeList = [
   MerchantTypeEnum.SUPPLIER,
   MerchantTypeEnum.CUSTOMER_SUPPLIER,
-];
+]; // 供应商类型的往来企业
 
-/** 客户类型的往来企业 */
 export const CustomerMerchantTypeList = [
   MerchantTypeEnum.CUSTOMER,
   MerchantTypeEnum.CUSTOMER_SUPPLIER,
-];
-
-/**
- * 生成 WMS 编号 / 条码。
- *
- * @param prefix 可选前缀，按业务域区分编号种类。
- * @returns 前缀 + 8 位随机数字串。
- */
-export function generateWmsCode(prefix = ''): string {
-  let result = '';
-  for (let i = 0; i < 8; i++) {
-    result += Math.floor(Math.random() * 10).toString();
-  }
-  return prefix + result;
-}
+]; // 客户类型的往来企业

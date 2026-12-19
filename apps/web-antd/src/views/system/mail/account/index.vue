@@ -1,6 +1,7 @@
+<!-- 邮箱账号列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemMailAccountApi } from '#/api/system/mail/account';
+import type { MailAccountRespVO } from '#/api/system/mail/account';
 
 import { ref } from 'vue';
 
@@ -24,31 +25,29 @@ const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
+const checkedIds = ref<number[]>([]);
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建邮箱账号 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑邮箱账号 */
-function handleEdit(row: SystemMailAccountApi.MailAccount) {
-  formModalApi.setData(row).open();
+/** 新增或编辑邮箱账号 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除邮箱账号 */
-async function handleDelete(row: SystemMailAccountApi.MailAccount) {
+async function handleDelete(row: MailAccountRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.mail]),
     duration: 0,
   });
   try {
-    await deleteMailAccount(row.id!);
+    // 发起删除
+    await deleteMailAccount(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.mail]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -63,22 +62,24 @@ async function handleDeleteBatch() {
     duration: 0,
   });
   try {
+    // 发起批量删除
     await deleteMailAccountList(checkedIds.value);
     checkedIds.value = [];
     message.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-const checkedIds = ref<number[]>([]);
+/** 记录勾选的邮箱账号编号 */
 function handleRowCheckboxChange({
   records,
 }: {
-  records: SystemMailAccountApi.MailAccount[];
+  records: MailAccountRespVO[];
 }) {
-  checkedIds.value = records.map((item) => item.id!);
+  checkedIds.value = records.map((item) => item.id);
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -91,13 +92,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getMailAccountPage({
+        query: async ({ page }, formValues) =>
+          getMailAccountPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -108,20 +108,20 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemMailAccountApi.MailAccount>,
+  } as VxeTableGridOptions<MailAccountRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,
   },
 });
 </script>
+
 <template>
   <Page auto-content-height>
     <template #doc>
       <DocAlert title="邮件配置" url="https://doc.iocoder.cn/mail" />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid table-title="邮箱账号列表">
       <template #toolbar-tools>
         <TableAction
@@ -131,7 +131,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['system:mail-account:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.deleteBatch'),
@@ -153,7 +153,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['system:mail-account:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -170,5 +170,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

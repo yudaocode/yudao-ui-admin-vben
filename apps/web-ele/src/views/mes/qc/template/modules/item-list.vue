@@ -1,6 +1,7 @@
+<!-- 质检方案产品关联列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcTemplateItemApi } from '#/api/mes/qc/template/item';
+import type { MesQcTemplateItemRespVO } from '#/api/mes/qc/template/item';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -26,29 +27,26 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建产品关联 */
-function handleCreate() {
-  formModalApi.setData({ templateId: props.templateId }).open();
-}
-
-/** 编辑产品关联 */
-function handleEdit(row: MesQcTemplateItemApi.TemplateItem) {
-  formModalApi.setData({ ...row, templateId: props.templateId }).open();
+/** 新增或编辑产品关联 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id, templateId: props.templateId }).open();
 }
 
 /** 删除产品关联 */
-async function handleDelete(row: MesQcTemplateItemApi.TemplateItem) {
+async function handleDelete(row: MesQcTemplateItemRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.itemName]),
   });
   try {
-    await deleteTemplateItem(row.id!);
+    // 发起删除
+    await deleteTemplateItem(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.itemName]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -62,13 +60,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }) => {
-          return await getTemplateItemPage({
+        query: async ({ page }) =>
+          getTemplateItemPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             templateId: props.templateId,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -78,13 +75,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesQcTemplateItemApi.TemplateItem>,
+  } as VxeTableGridOptions<MesQcTemplateItemRespVO>,
 });
 </script>
 
 <template>
   <div>
-    <FormModal @success="handleRefresh" />
     <Grid table-title="产品关联">
       <template v-if="!readonly" #toolbar-tools>
         <TableAction
@@ -94,7 +90,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:qc-template:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -109,7 +105,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['mes:qc-template:update'],
               ifShow: !readonly,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -127,5 +123,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </div>
 </template>

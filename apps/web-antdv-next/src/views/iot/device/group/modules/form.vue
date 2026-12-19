@@ -1,5 +1,6 @@
+<!-- 设备分组新增和编辑表单 -->
 <script lang="ts" setup>
-import type { IotDeviceGroupApi } from '#/api/iot/device/group';
+import type { IotDeviceGroupRespVO } from '#/api/iot/device/group';
 
 import { computed, ref } from 'vue';
 
@@ -17,13 +18,10 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<IotDeviceGroupApi.DeviceGroup>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['设备分组'])
-    : $t('ui.actionTitle.create', ['设备分组']);
-});
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}设备分组`);
+const formData = ref<IotDeviceGroupRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -40,14 +38,15 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as IotDeviceGroupApi.DeviceGroup;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as IotDeviceGroupRespVO;
       await (formData.value?.id
         ? updateDeviceGroup(data)
         : createDeviceGroup(data));
@@ -64,16 +63,16 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as IotDeviceGroupApi.DeviceGroup;
+    const data = modalApi.getData() as IotDeviceGroupRespVO;
     if (!data || !data.id) {
       return;
     }
     modalApi.lock();
     try {
       formData.value = await getDeviceGroup(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -82,7 +81,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle">
+  <Modal :title="title">
     <Form class="mx-4" />
   </Modal>
 </template>

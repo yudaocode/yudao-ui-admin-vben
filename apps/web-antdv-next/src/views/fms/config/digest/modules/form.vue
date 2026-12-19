@@ -1,5 +1,9 @@
+<!-- 常用摘要新增和编辑表单 -->
 <script lang="ts" setup>
-import type { FmsDigestApi } from '#/api/fms/config/digest';
+import type {
+  FmsDigestRespVO,
+  FmsDigestSaveReqVO,
+} from '#/api/fms/config/digest';
 
 import { computed, ref } from 'vue';
 
@@ -12,15 +16,10 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
-const formData = ref<FmsDigestApi.Digest>();
-
-const getTitle = computed(() =>
-  formData.value?.id
-    ? $t('ui.actionTitle.edit', ['常用摘要'])
-    : $t('ui.actionTitle.create', ['常用摘要']),
-);
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}常用摘要`);
+const formData = ref<FmsDigestRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -41,13 +40,13 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: FmsDigestApi.Digest = {
-      id: values.id,
-      accountSetId: values.accountSetId,
-      content: values.content,
-    };
     try {
+      const values = await formApi.getValues();
+      const data: FmsDigestSaveReqVO = {
+        id: values.id,
+        accountSetId: values.accountSetId,
+        content: values.content,
+      };
       await (formData.value?.id ? updateDigest(data) : createDigest(data));
       await modalApi.close();
       emit('success');
@@ -61,7 +60,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as FmsDigestApi.Digest;
+    const data = modalApi.getData() as FmsDigestRespVO;
     if (!data?.id) {
       await formApi.setValues({
         accountSetId: data?.accountSetId,
@@ -76,7 +75,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[620px]">
+  <Modal :title="title" class="w-[620px]">
     <Form class="mx-4" />
   </Modal>
 </template>

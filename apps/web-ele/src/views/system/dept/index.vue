@@ -1,6 +1,7 @@
+<!-- 部门树表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptRespVO } from '#/api/system/dept';
 
 import { ref } from 'vue';
 
@@ -20,42 +21,29 @@ const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
-
-/** 切换树形展开/收缩状态 */
 const isExpanded = ref(true);
-function handleExpand() {
-  isExpanded.value = !isExpanded.value;
-  gridApi.grid.setAllTreeExpand(isExpanded.value);
-}
+const checkedIds = ref<number[]>([]);
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建部门 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 添加下级部门 */
-function handleAppend(row: SystemDeptApi.Dept) {
-  formModalApi.setData({ parentId: row.id }).open();
-}
-
-/** 编辑部门 */
-function handleEdit(row: SystemDeptApi.Dept) {
-  formModalApi.setData(row).open();
+/** 新增或编辑部门 */
+function handleForm(id?: number, parentId?: number) {
+  formModalApi.setData({ id, parentId }).open();
 }
 
 /** 删除部门 */
-async function handleDelete(row: SystemDeptApi.Dept) {
+async function handleDelete(row: DeptRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteDept(row.id!);
+    // 发起删除
+    await deleteDept(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -69,22 +57,26 @@ async function handleDeleteBatch() {
     text: $t('ui.actionMessage.deletingBatch'),
   });
   try {
+    // 发起批量删除
     await deleteDeptList(checkedIds.value);
     checkedIds.value = [];
     ElMessage.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: SystemDeptApi.Dept[];
-}) {
-  checkedIds.value = records.map((item) => item.id!);
+/** 记录勾选的部门编号 */
+function handleRowCheckboxChange({ records }: { records: DeptRespVO[] }) {
+  checkedIds.value = records.map((item) => item.id);
+}
+
+/** 展开或折叠全部部门 */
+function handleToggleExpandAll() {
+  isExpanded.value = !isExpanded.value;
+  gridApi.grid.setAllTreeExpand(isExpanded.value);
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -120,7 +112,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       expandAll: true,
       reserve: true,
     },
-  } as VxeTableGridOptions<SystemDeptApi.Dept>,
+  } as VxeTableGridOptions<DeptRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,
@@ -130,7 +122,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
-    <FormModal @success="handleRefresh" />
     <Grid table-title="部门列表">
       <template #toolbar-tools>
         <TableAction
@@ -140,12 +131,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['system:dept:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: isExpanded ? '收缩' : '展开',
               type: 'primary',
-              onClick: handleExpand,
+              onClick: handleToggleExpandAll,
             },
             {
               label: $t('ui.actionTitle.deleteBatch'),
@@ -167,7 +158,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.ADD,
               auth: ['system:dept:create'],
-              onClick: handleAppend.bind(null, row),
+              onClick: () => handleForm(undefined, row.id),
             },
             {
               label: $t('common.edit'),
@@ -175,7 +166,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['system:dept:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -194,5 +185,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeEducationExperienceApi } from '#/api/hrm/employee/education-experience';
+import type { HrmEmployeeEducationExperienceRespVO } from '#/api/hrm/employee/education-experience';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
@@ -27,16 +27,16 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-function openForm(
-  row?: HrmEmployeeEducationExperienceApi.EmployeeEducationExperience,
-) {
+/** 新增或编辑教育经历 */
+function handleForm(row?: HrmEmployeeEducationExperienceRespVO) {
   formModalApi.setData({ employeeId: props.employeeId, row }).open();
 }
 
-async function handleDelete(
-  row: HrmEmployeeEducationExperienceApi.EmployeeEducationExperience,
-) {
-  if (!row.id) return;
+/** 删除教育经历 */
+async function handleDelete(row: HrmEmployeeEducationExperienceRespVO) {
+  if (!row.id) {
+    return;
+  }
   await deleteEmployeeEducationExperience(row.id);
   message.success($t('ui.actionMessage.deleteSuccess'));
   await gridApi.query();
@@ -54,7 +54,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmEmployeeEducationExperienceApi.EmployeeEducationExperience>,
+  } as VxeTableGridOptions<HrmEmployeeEducationExperienceRespVO>,
 });
 </script>
 
@@ -69,7 +69,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:employee:update'],
-              onClick: () => openForm(),
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -80,7 +80,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
           :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION"
           :value="row.education"
         />
-        <span v-else>-</span>
       </template>
       <template #firstDegree="{ row }">
         <DictTag
@@ -96,7 +95,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:employee:update'],
-              onClick: () => openForm(row),
+              onClick: () => handleForm(row),
             },
             {
               label: '删除',

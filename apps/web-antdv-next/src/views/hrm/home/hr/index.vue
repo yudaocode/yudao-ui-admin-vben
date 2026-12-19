@@ -1,17 +1,21 @@
+<!-- HR 工作台 -->
 <script lang="ts" setup>
-import type { HrmHomeApi } from '#/api/hrm/home';
+import type {
+  HrmHomeCalendarItemRespVO,
+  HrmHrHomeStatisticsRespVO,
+} from '#/api/hrm/home';
 
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import { HrmHomeCalendarItemType } from '@vben/constants';
 
 import { Col, Row, Spin } from 'antdv-next';
 
 import { getHrHomeCalendar, getHrHomeStatisticsSummary } from '#/api/hrm/home';
-import { HrmHomeCalendarItemType } from '#/views/hrm/utils/constants';
 
-import HrmHomeCalendar from '../components/calendar.vue';
+import { HrmHomeCalendar } from '../components';
 import HrmHomeEmployeeSurvey from '../modules/employee-survey.vue';
 import HrmHomeRecruitSurvey from '../modules/recruit-survey.vue';
 import HrmHomeSalarySurvey from '../modules/salary-survey.vue';
@@ -21,7 +25,7 @@ defineOptions({ name: 'HrmHrHome' });
 
 const router = useRouter();
 const loading = ref(false);
-const summary = ref<HrmHomeApi.HrHomeStatisticsResp>();
+const summary = ref<HrmHrHomeStatisticsRespVO>();
 const calendarRef = ref<InstanceType<typeof HrmHomeCalendar>>();
 
 /** 获得首页统计汇总 */
@@ -35,12 +39,12 @@ async function getSummary() {
 }
 
 /** 日历事项是否支持跳转详情 */
-function isCalendarItemClickable(item: HrmHomeApi.HomeCalendarItem) {
+function isCalendarItemClickable(item: HrmHomeCalendarItemRespVO) {
   return item.type !== HrmHomeCalendarItemType.NOTE && !!item.typeId;
 }
 
 /** 打开日历事项详情 */
-function openCalendarItem(item: HrmHomeApi.HomeCalendarItem) {
+function openCalendarItem(item: HrmHomeCalendarItemRespVO) {
   if (!item.typeId) {
     return;
   }

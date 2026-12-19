@@ -4,12 +4,13 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
 
+import { z } from '#/adapter/form';
 import { getSimpleUserList } from '#/api/system/user';
-import { AreaCascader } from '#/components/area';
 import { getRangePickerDefaultProps } from '#/utils';
+import { AreaCascader } from '#/views/system/area/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -37,7 +38,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '客户来源',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.CRM_CUSTOMER_SOURCE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_CUSTOMER_SOURCE),
         placeholder: '请选择客户来源',
       },
     },
@@ -45,6 +46,7 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'mobile',
       label: '手机',
       component: 'Input',
+      rules: 'mobile',
       componentProps: {
         placeholder: '请输入手机号',
       },
@@ -79,6 +81,12 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'email',
       label: '邮箱',
       component: 'Input',
+      rules: z
+        .string()
+        .email('邮箱格式不正确')
+        .max(255, '邮箱长度不能超过 255 个字符')
+        .or(z.literal(''))
+        .nullish(),
       componentProps: {
         placeholder: '请输入邮箱',
       },
@@ -104,7 +112,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '客户行业',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.CRM_CUSTOMER_INDUSTRY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_CUSTOMER_INDUSTRY),
         placeholder: '请选择客户行业',
       },
     },
@@ -113,7 +121,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '客户级别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.CRM_CUSTOMER_LEVEL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_CUSTOMER_LEVEL),
         placeholder: '请选择客户级别',
       },
     },
@@ -199,6 +207,36 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Input',
       componentProps: {
         placeholder: '请输入电话',
+        allowClear: true,
+      },
+    },
+    {
+      fieldName: 'source',
+      label: '客户来源',
+      component: 'Select',
+      componentProps: {
+        options: getIntDictOptions(DICT_TYPE.CRM_CUSTOMER_SOURCE),
+        placeholder: '请选择客户来源',
+        allowClear: true,
+      },
+    },
+    {
+      fieldName: 'industryId',
+      label: '客户行业',
+      component: 'Select',
+      componentProps: {
+        options: getIntDictOptions(DICT_TYPE.CRM_CUSTOMER_INDUSTRY),
+        placeholder: '请选择客户行业',
+        allowClear: true,
+      },
+    },
+    {
+      fieldName: 'level',
+      label: '客户级别',
+      component: 'Select',
+      componentProps: {
+        options: getIntDictOptions(DICT_TYPE.CRM_CUSTOMER_LEVEL),
+        placeholder: '请选择客户级别',
         allowClear: true,
       },
     },

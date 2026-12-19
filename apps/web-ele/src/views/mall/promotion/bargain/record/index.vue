@@ -1,11 +1,12 @@
+<!-- 砍价记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallBargainRecordApi } from '#/api/mall/promotion/bargain/bargainRecord';
+import type { BargainRecordPageItemRespVO } from '#/api/mall/promotion/bargain/bargain-record';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getBargainRecordPage } from '#/api/mall/promotion/bargain/bargainRecord';
+import { getBargainRecordPage } from '#/api/mall/promotion/bargain/bargain-record';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import HelpListModal from './modules/list.vue';
@@ -18,7 +19,7 @@ const [HelpListModalApi, helpListModalApi] = useVbenModal({
 });
 
 /** 查看助力详情 */
-function handleViewHelp(row: MallBargainRecordApi.BargainRecord) {
+function handleViewHelp(row: BargainRecordPageItemRespVO) {
   helpListModalApi.setData({ recordId: row.id }).open();
 }
 
@@ -32,13 +33,12 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getBargainRecordPage({
+        query: async ({ page }, formValues) =>
+          getBargainRecordPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -49,7 +49,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallBargainRecordApi.BargainRecord>,
+  } as VxeTableGridOptions<BargainRecordPageItemRespVO>,
 });
 </script>
 

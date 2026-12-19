@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemDictTypeApi } from '#/api/system/dict/type';
+import type { DictTypeRespVO } from '#/api/system/dict/type';
 
 import { ref } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
 import { refreshDicts } from '@vben/hooks';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { ElLoading, ElMessage } from 'element-plus';
 
@@ -22,19 +22,20 @@ import { $t } from '#/locales';
 import { useTypeGridColumns, useTypeGridFormSchema } from '../data';
 import TypeForm from './type-form.vue';
 
-const emit = defineEmits(['select']);
+const emit = defineEmits<{ select: [dictType: string] }>();
 
 const [TypeFormModal, typeFormModalApi] = useVbenModal({
   connectedComponent: TypeForm,
   destroyOnClose: true,
 });
+const checkedIds = ref<number[]>([]);
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 字典类型变更后刷新表格和字典缓存 */
+/** 字典类型变更后刷新列表和字典缓存 */
 function handleChanged() {
   handleRefresh();
   // 后端已保存成功：同一上下文刷新，加载期间保留当前缓存，供重建的表单 schema 同步取到选项；
@@ -42,30 +43,21 @@ function handleChanged() {
   void refreshDicts({ preserveCache: true });
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportDictType(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '字典类型.xls', source: data });
-}
-
-/** 创建字典类型 */
-function handleCreate() {
-  typeFormModalApi.setData(null).open();
-}
-
-/** 编辑字典类型 */
-function handleEdit(row: SystemDictTypeApi.DictType) {
-  typeFormModalApi.setData(row).open();
+/** 新增或编辑字典类型 */
+function handleForm(id?: number) {
+  typeFormModalApi.setData({ id }).open();
 }
 
 /** 删除字典类型 */
-async function handleDelete(row: SystemDictTypeApi.DictType) {
+async function handleDelete(row: DictTypeRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteDictType(row.id!);
+    // 发起删除
+    await deleteDictType(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表和字典缓存
     handleChanged();
   } finally {
     loadingInstance.close();
@@ -79,22 +71,26 @@ async function handleDeleteBatch() {
     text: $t('ui.actionMessage.deletingBatch'),
   });
   try {
+    // 发起批量删除
     await deleteDictTypeList(checkedIds.value);
     checkedIds.value = [];
     ElMessage.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表和字典缓存
     handleChanged();
   } finally {
     loadingInstance.close();
   }
 }
 
-const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: SystemDictTypeApi.DictType[];
-}) {
-  checkedIds.value = records.map((item) => item.id!);
+/** 记录勾选的字典类型编号 */
+function handleRowCheckboxChange({ records }: { records: DictTypeRespVO[] }) {
+  checkedIds.value = records.map((item) => item.id);
+}
+
+/** 导出字典类型 */
+async function handleExport() {
+  const data = await exportDictType(await gridApi.formApi.getValues());
+  download.excel(data, '字典类型.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -107,13 +103,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getDictTypePage({
+        query: async ({ page }, formValues) =>
+          getDictTypePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -125,9 +120,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemDictTypeApi.DictType>,
+  } as VxeTableGridOptions<DictTypeRespVO>,
   gridEvents: {
-    cellClick: ({ row }: { row: SystemDictTypeApi.DictType }) => {
+    cellClick: ({ row }: { row: DictTypeRespVO }) => {
       emit('select', row.type);
     },
     checkboxAll: handleRowCheckboxChange,
@@ -138,7 +133,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <div class="h-full">
-    <TypeFormModal @success="handleChanged" />
     <Grid table-title="字典类型列表">
       <template #toolbar-tools>
         <TableAction
@@ -148,7 +142,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['system:dict:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -177,7 +171,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['system:dict:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -194,5 +188,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <TypeFormModal @success="handleChanged" />
   </div>
 </template>

@@ -1,6 +1,7 @@
+<!-- 佣金记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallBrokerageRecordApi } from '#/api/mall/trade/brokerage/record';
+import type { BrokerageRecordRespVO } from '#/api/mall/trade/brokerage/record';
 
 import { DocAlert, Page } from '@vben/common-ui';
 
@@ -21,13 +22,12 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getBrokerageRecordPage({
+        query: async ({ page }, formValues) =>
+          getBrokerageRecordPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -38,7 +38,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallBrokerageRecordApi.BrokerageRecord>,
+  } as VxeTableGridOptions<BrokerageRecordRespVO>,
 });
 </script>
 

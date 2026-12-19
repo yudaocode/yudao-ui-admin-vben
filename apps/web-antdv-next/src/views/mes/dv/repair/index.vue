@@ -1,10 +1,11 @@
+<!-- 维修工单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvRepairApi } from '#/api/mes/dv/repair';
+import type { MesDvRepairRespVO } from '#/api/mes/dv/repair';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesDvRepairStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'antdv-next';
 
@@ -20,45 +21,32 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建维修工单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑维修工单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
-/** 查看维修工单 */
-function handleDetail(row: MesDvRepairApi.Repair) {
+/** 查看维修工单详情 */
+function handleDetail(row: MesDvRepairRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
-/** 编辑维修工单 */
-function handleEdit(row: MesDvRepairApi.Repair) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
-}
-
-/** 完成维修 */
-function handleConfirm(row: MesDvRepairApi.Repair) {
-  formModalApi.setData({ id: row.id, formType: 'confirm' }).open();
-}
-
-/** 验收维修 */
-function handleFinish(row: MesDvRepairApi.Repair) {
-  formModalApi.setData({ id: row.id, formType: 'finish' }).open();
-}
-
 /** 删除维修工单 */
-async function handleDelete(row: MesDvRepairApi.Repair) {
+async function handleDelete(row: MesDvRepairRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
-    await deleteRepair(row.id!);
+    // 发起删除
+    await deleteRepair(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -67,8 +55,19 @@ async function handleDelete(row: MesDvRepairApi.Repair) {
 
 /** 导出维修工单 */
 async function handleExport() {
+  // 发起导出
   const data = await exportRepair(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '维修工单.xls', source: data });
+  download.excel(data, '维修工单.xls');
+}
+
+/** 完成维修 */
+function handleConfirm(row: MesDvRepairRespVO) {
+  formModalApi.setData({ id: row.id, formType: 'confirm' }).open();
+}
+
+/** 验收维修 */
+function handleFinish(row: MesDvRepairRespVO) {
+  formModalApi.setData({ id: row.id, formType: 'finish' }).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -97,9 +96,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesDvRepairApi.Repair>,
+  } as VxeTableGridOptions<MesDvRepairRespVO>,
 });
 </script>
+
 <template>
   <Page auto-content-height>
     <template #doc>
@@ -108,7 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/dv/check-record/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
+
     <Grid table-title="维修工单列表">
       <template #toolbar-tools>
         <TableAction
@@ -118,7 +118,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:dv-repair:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -142,7 +142,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['mes:dv-repair:update'],
               ifShow: row.status === MesDvRepairStatusEnum.PREPARE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -181,5 +181,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

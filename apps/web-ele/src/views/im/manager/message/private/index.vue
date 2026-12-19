@@ -1,6 +1,7 @@
+<!-- 私聊消息列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ImManagerPrivateMessageApi } from '#/api/im/manager/message/private';
+import type { ImPrivateMessageManagerRespVO } from '#/api/im/manager/message/private';
 
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -10,10 +11,12 @@ import { parseId } from '@vben/utils';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getManagerPrivateMessagePage } from '#/api/im/manager/message/private';
-import { formatUserLabel } from '#/views/im/manager/utils/format';
-import { MESSAGE_PRIVATE_READ_ENABLED } from '#/views/im/utils/config';
+import {
+  formatUserLabel,
+  MESSAGE_PRIVATE_READ_ENABLED,
+} from '#/views/im/utils';
 
-import { MessageContentPreview } from '..';
+import { MessageContentPreview } from '../components';
 import { usePrivateGridColumns, usePrivateGridFormSchema } from '../data';
 import Detail from './modules/detail.vue';
 
@@ -22,8 +25,8 @@ defineOptions({ name: 'ImPrivateMessage' });
 const route = useRoute();
 const detailRef = ref<InstanceType<typeof Detail>>();
 
-/** 打开详情 */
-function handleDetail(row: ImManagerPrivateMessageApi.PrivateMessage) {
+/** 查看私聊消息详情 */
+function handleDetail(row: ImPrivateMessageManagerRespVO) {
   detailRef.value?.open(row);
 }
 
@@ -38,13 +41,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       autoLoad: false,
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getManagerPrivateMessagePage({
+        query: async ({ page }, formValues) =>
+          getManagerPrivateMessagePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -55,9 +57,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ImManagerPrivateMessageApi.PrivateMessage>,
+  } as VxeTableGridOptions<ImPrivateMessageManagerRespVO>,
 });
 
+/** 初始化 */
 onMounted(async () => {
   await gridApi.formApi.setValues({
     senderId: route.query.senderId ? parseId(route.query.senderId) : undefined,

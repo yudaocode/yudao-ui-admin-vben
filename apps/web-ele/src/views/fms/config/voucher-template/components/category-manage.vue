@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus';
 
-import type { FmsVoucherTemplateCategoryApi } from '#/api/fms/config/voucher-template-category';
+import type { FmsVoucherTemplateCategoryRespVO } from '#/api/fms/config/voucher-template-category';
 
 import { nextTick, reactive, ref } from 'vue';
 
@@ -22,7 +22,7 @@ import {
 import {
   createVoucherTemplateCategory,
   deleteVoucherTemplateCategory,
-  getVoucherTemplateCategorySimpleList,
+  getSimpleVoucherTemplateCategoryList,
   updateVoucherTemplateCategory,
 } from '#/api/fms/config/voucher-template-category';
 import { useFmsStore } from '#/views/fms/store/fms';
@@ -31,7 +31,7 @@ defineOptions({ name: 'FmsVoucherTemplateCategoryManage' });
 
 const props = defineProps<{ accountSetId?: number }>();
 const emit = defineEmits<{
-  change: [categories: FmsVoucherTemplateCategoryApi.VoucherTemplateCategory[]];
+  change: [categories: FmsVoucherTemplateCategoryRespVO[]];
   select: [categoryId: number];
 }>();
 
@@ -39,46 +39,51 @@ const { hasAccessByCodes } = useAccess();
 const fmsStore = useFmsStore();
 const visible = ref(false);
 const submitting = ref(false);
-const categories = ref<FmsVoucherTemplateCategoryApi.VoucherTemplateCategory[]>(
-  [],
-);
+const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]);
 const formRef = ref<FormInstance>();
 const formData = reactive({ id: undefined as number | undefined, name: '' });
 const formRules: FormRules = {
   name: [{ required: true, message: '请输入分类名称', trigger: 'blur' }],
 };
 
+/** 打开弹窗 */
 async function open() {
   resetForm();
   visible.value = true;
-  await getList();
+  await handleRefresh();
 }
 
-async function getList() {
+/** 刷新模板分类列表 */
+async function handleRefresh() {
   categories.value = props.accountSetId
-    ? await getVoucherTemplateCategorySimpleList(props.accountSetId)
+    ? await getSimpleVoucherTemplateCategoryList(props.accountSetId)
     : [];
   emit('change', categories.value);
 }
 
-function editCategory(
-  row: FmsVoucherTemplateCategoryApi.VoucherTemplateCategory,
-) {
+/** 编辑模板分类 */
+function editCategory(row: FmsVoucherTemplateCategoryRespVO) {
   formData.id = row.id;
   formData.name = row.name;
   nextTick(() => formRef.value?.clearValidate());
 }
 
+/** 重置表单 */
 function resetForm() {
   formData.id = undefined;
   formData.name = '';
   formRef.value?.clearValidate();
 }
 
+/** 保存模板分类 */
 async function saveCategory() {
-  if (!props.accountSetId || !formRef.value) return;
+  if (!props.accountSetId || !formRef.value) {
+    return;
+  }
   const valid = await formRef.value.validate().catch(() => false);
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   submitting.value = true;
   try {
     if (formData.id) {
@@ -97,34 +102,37 @@ async function saveCategory() {
       emit('select', categoryId);
     }
     resetForm();
-    await getList();
+    await handleRefresh();
   } finally {
     submitting.value = false;
   }
 }
 
-async function deleteCategory(
-  row: FmsVoucherTemplateCategoryApi.VoucherTemplateCategory,
-) {
-  if (!props.accountSetId) return;
+/** 删除模板分类 */
+async function handleDelete(row: FmsVoucherTemplateCategoryRespVO) {
+  if (!props.accountSetId) {
+    return;
+  }
   try {
     await confirm('确认删除该模板分类吗？');
     await deleteVoucherTemplateCategory(props.accountSetId, row.id!);
     ElMessage.success('删除成功');
-    await getList();
+    await handleRefresh();
   } catch {
     // 取消删除
   }
 }
 
-function selectCategory(
-  row: FmsVoucherTemplateCategoryApi.VoucherTemplateCategory,
-) {
-  if (!row.id) return;
+/** 选择模板分类 */
+function selectCategory(row: FmsVoucherTemplateCategoryRespVO) {
+  if (!row.id) {
+    return;
+  }
   emit('select', row.id);
   visible.value = false;
 }
 
+/** 供父组件打开弹窗 */
 defineExpose({ open });
 </script>
 
@@ -180,10 +188,7 @@ defineExpose({ open });
       border
       stripe
       @row-dblclick="
-        (row) =>
-          selectCategory(
-            row as FmsVoucherTemplateCategoryApi.VoucherTemplateCategory,
-          )
+        (row) => selectCategory(row as FmsVoucherTemplateCategoryRespVO)
       "
     >
       <ElTableColumn label="分类名称" min-width="260" prop="name" />
@@ -196,11 +201,7 @@ defineExpose({ open });
             "
             link
             type="primary"
-            @click="
-              editCategory(
-                row as FmsVoucherTemplateCategoryApi.VoucherTemplateCategory,
-              )
-            "
+            @click="editCategory(row as FmsVoucherTemplateCategoryRespVO)"
           >
             编辑
           </ElButton>
@@ -211,11 +212,7 @@ defineExpose({ open });
             "
             link
             type="danger"
-            @click="
-              deleteCategory(
-                row as FmsVoucherTemplateCategoryApi.VoucherTemplateCategory,
-              )
-            "
+            @click="handleDelete(row as FmsVoucherTemplateCategoryRespVO)"
           >
             删除
           </ElButton>

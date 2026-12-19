@@ -1,7 +1,8 @@
+<!-- 我的邮箱账号列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaMailAccountApi } from '#/api/oa/mail/account';
-import type { OaMailProviderApi } from '#/api/oa/mail/provider';
+import type { OaMailAccountRespVO } from '#/api/oa/mail/account';
+import type { OaMailProviderRespVO } from '#/api/oa/mail/provider';
 
 import { ref } from 'vue';
 
@@ -30,7 +31,7 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const providers = ref<OaMailProviderApi.MailProvider[]>([]); // 服务配置列表
+const providers = ref<OaMailProviderRespVO[]>([]); // 服务配置列表
 const testingId = ref<number>(); // 当前测试账号编号
 
 /** 刷新表格 */
@@ -38,18 +39,28 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 绑定邮箱账号 */
-function handleCreate() {
-  formModalApi.setData(null).open();
+/** 新增或编辑邮箱账号 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-/** 修改邮箱账号 */
-function handleEdit(row: OaMailAccountApi.MailAccount) {
-  formModalApi.setData(row).open();
+/** 删除邮箱账号 */
+async function handleDelete(row: OaMailAccountRespVO) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.mail]),
+    duration: 0,
+  });
+  try {
+    await deleteMailAccount(row.id!);
+    message.success($t('ui.actionMessage.deleteSuccess', [row.mail]));
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
 }
 
 /** 测试连接，不发测试邮件 */
-async function handleTest(row: OaMailAccountApi.MailAccount) {
+async function handleTest(row: OaMailAccountRespVO) {
   testingId.value = row.id;
   try {
     const result = await testMailAccountConnection(row.id!);
@@ -63,25 +74,10 @@ async function handleTest(row: OaMailAccountApi.MailAccount) {
 }
 
 /** 设置默认账号 */
-async function handleDefault(row: OaMailAccountApi.MailAccount) {
+async function handleDefault(row: OaMailAccountRespVO) {
   await updateMailAccountDefault(row.id!);
   message.success($t('ui.actionMessage.operationSuccess'));
   handleRefresh();
-}
-
-/** 删除邮箱账号 */
-async function handleDelete(row: OaMailAccountApi.MailAccount) {
-  const hideLoading = message.loading({
-    content: $t('ui.actionMessage.deleting', [row.mail]),
-    duration: 0,
-  });
-  try {
-    await deleteMailAccount(row.id!);
-    message.success($t('ui.actionMessage.deleteSuccess', [row.mail]));
-    handleRefresh();
-  } finally {
-    hideLoading();
-  }
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -124,7 +120,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaMailAccountApi.MailAccount>,
+  } as VxeTableGridOptions<OaMailAccountRespVO>,
 });
 </script>
 
@@ -148,7 +144,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:mail-account:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -167,7 +163,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['oa:mail-account:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '测试连接',

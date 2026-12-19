@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmEmployeeTrainingExperienceApi } from '#/api/hrm/employee/training-experience';
+import type { HrmEmployeeTrainingExperienceRespVO } from '#/api/hrm/employee/training-experience';
 
 import { ref } from 'vue';
 
@@ -18,7 +18,9 @@ import { useTrainingFormSchema } from '../../data';
 
 defineOptions({ name: 'HrmEmployeeTrainingForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const employeeId = ref<number>();
 const editingId = ref<number>();
 
@@ -32,7 +34,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = await formApi.getValues();
@@ -54,10 +58,12 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const { employeeId: currentEmployeeId, row } = modalApi.getData() as {
       employeeId: number;
-      row?: HrmEmployeeTrainingExperienceApi.EmployeeTrainingExperience;
+      row?: HrmEmployeeTrainingExperienceRespVO;
     };
     employeeId.value = currentEmployeeId;
     editingId.value = row?.id;

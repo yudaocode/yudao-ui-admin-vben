@@ -1,3 +1,4 @@
+<!-- 物联网首页 -->
 <script lang="ts" setup>
 import type { StatsData } from './data';
 
@@ -18,7 +19,7 @@ import MessageTrendCard from './modules/message-trend-card.vue';
 const loading = ref(true);
 const statsData = ref<StatsData>(defaultStatsData);
 
-/** 加载数据 */
+/** 加载统计数据 */
 async function loadData() {
   loading.value = true;
   try {
@@ -29,9 +30,7 @@ async function loadData() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadData();
-});
+onMounted(loadData);
 </script>
 
 <template>

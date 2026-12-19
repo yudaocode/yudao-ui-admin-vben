@@ -1,6 +1,10 @@
+<!-- 会议室新增和编辑表单 -->
 <script lang="ts" setup>
-import type { OaMeetingRoomApi } from '#/api/oa/meetingroom/room';
-import type { SystemUserApi } from '#/api/system/user';
+import type {
+  OaMeetingRoomRespVO,
+  OaMeetingRoomSaveReqVO,
+} from '#/api/oa/meetingroom/room';
+import type { UserRespVO } from '#/api/system/user';
 
 import { computed, ref } from 'vue';
 
@@ -18,18 +22,14 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<OaMeetingRoomApi.MeetingRoom>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['会议室'])
-    : $t('ui.actionTitle.create', ['会议室']);
-});
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}会议室`);
+const formData = ref<OaMeetingRoomRespVO>();
 
 /** 选择负责人，回显联系方式 */
-function handleManagerChange(
-  user: SystemUserApi.User | SystemUserApi.User[] | undefined,
-) {
+function handleManagerChange(user: undefined | UserRespVO | UserRespVO[]) {
   formApi.setFieldValue(
     'managerPhone',
     user && !Array.isArray(user) ? user.mobile : undefined,
@@ -56,9 +56,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaMeetingRoomApi.MeetingRoom;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaMeetingRoomSaveReqVO;
       await (formData.value?.id
         ? updateMeetingRoom(data)
         : createMeetingRoom(data));
@@ -75,8 +75,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as OaMeetingRoomApi.MeetingRoom;
+    const data = modalApi.getData() as OaMeetingRoomRespVO;
     if (!data || !data.id) {
       return;
     }
@@ -85,6 +84,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = await getMeetingRoom(data.id);
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -93,7 +94,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/3">
+  <Modal :title="title" class="w-2/3">
     <Form class="mx-4" />
   </Modal>
 </template>

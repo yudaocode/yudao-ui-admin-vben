@@ -18,8 +18,7 @@ import {
 import { IconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 
-import { AES } from '@vben-core/shared/utils';
-
+import { aesEncrypt } from './utils/aes';
 import { resetSize } from './utils/util';
 
 const props = withDefaults(defineProps<VerificationProps>(), {
@@ -181,7 +180,7 @@ function end() {
     const data = {
       captchaType: captchaType.value,
       pointJson: secretKey.value
-        ? AES.encrypt(
+        ? aesEncrypt(
             JSON.stringify({ x: moveLeftDistance, y: 5 }),
             secretKey.value,
           )
@@ -207,7 +206,7 @@ function end() {
         tipWords.value = `${((endMovetime.value - startMoveTime.value) / 1000).toFixed(2)}s
             ${$t('ui.captcha.title')}`;
         const captchaVerification = secretKey.value
-          ? AES.encrypt(
+          ? aesEncrypt(
               `${backToken.value}---${JSON.stringify({ x: moveLeftDistance, y: 5 })}`,
               secretKey.value,
             )
@@ -277,6 +276,7 @@ async function getPictrue() {
     tipWords.value = res?.data?.repMsg;
   }
 }
+
 defineExpose({
   init,
   refresh,

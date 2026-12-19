@@ -1,6 +1,7 @@
+<!-- 费用报销列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaReimbursementApi } from '#/api/oa/reimbursement';
+import type { OaReimbursementRespVO } from '#/api/oa/reimbursement';
 
 import { useRouter } from 'vue-router';
 
@@ -40,18 +41,13 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建费用报销 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 修改费用报销 */
-function handleEdit(row: OaReimbursementApi.Reimbursement) {
-  formModalApi.setData(row).open();
+/** 新增或编辑费用报销 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看费用报销详情 */
-function handleDetail(row: OaReimbursementApi.Reimbursement) {
+function handleDetail(row: OaReimbursementRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
@@ -67,7 +63,7 @@ function handleProcessDetail(processInstanceId?: string) {
 }
 
 /** 提交审批 */
-async function handleSubmit(row: OaReimbursementApi.Reimbursement) {
+async function handleSubmit(row: OaReimbursementRespVO) {
   try {
     await confirm('确认提交申请？');
   } catch {
@@ -88,13 +84,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getReimbursementPage({
+        query: async ({ page }, formValues) =>
+          getReimbursementPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -105,7 +100,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaReimbursementApi.Reimbursement>,
+  } as VxeTableGridOptions<OaReimbursementRespVO>,
 });
 </script>
 
@@ -130,7 +125,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:reimbursement:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -171,7 +166,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['oa:reimbursement:create'],
               ifShow: row.status === BpmProcessInstanceStatus.NOT_START,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '审批进度',

@@ -1,6 +1,7 @@
+<!-- 出差申请列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaTravelApplyApi } from '#/api/oa/travel/apply';
+import type { OaTravelApplyRespVO } from '#/api/oa/travel/apply';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
@@ -39,23 +40,18 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 新增出差申请 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 修改出差申请 */
-function handleEdit(row: OaTravelApplyApi.TravelApply) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑出差申请 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看出差申请详情 */
-function handleDetail(row: OaTravelApplyApi.TravelApply) {
+function handleDetail(row: OaTravelApplyRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 判断单据是否允许修改、提交及删除 */
-function isEditable(row: OaTravelApplyApi.TravelApply) {
+function isEditable(row: OaTravelApplyRespVO) {
   return [
     BpmProcessInstanceStatus.CANCEL,
     BpmProcessInstanceStatus.NOT_START,
@@ -64,7 +60,7 @@ function isEditable(row: OaTravelApplyApi.TravelApply) {
 }
 
 /** 删除出差申请 */
-async function handleDelete(row: OaTravelApplyApi.TravelApply) {
+async function handleDelete(row: OaTravelApplyRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.no]),
     duration: 0,
@@ -79,7 +75,7 @@ async function handleDelete(row: OaTravelApplyApi.TravelApply) {
 }
 
 /** 提交出差申请 */
-async function handleSubmit(row: OaTravelApplyApi.TravelApply) {
+async function handleSubmit(row: OaTravelApplyRespVO) {
   const hideLoading = message.loading({
     content: '正在提交中...',
     duration: 0,
@@ -94,7 +90,7 @@ async function handleSubmit(row: OaTravelApplyApi.TravelApply) {
 }
 
 /** 撤回出差申请 */
-async function handleCancel(row: OaTravelApplyApi.TravelApply) {
+async function handleCancel(row: OaTravelApplyRespVO) {
   const hideLoading = message.loading({
     content: '正在撤回中...',
     duration: 0,
@@ -109,7 +105,7 @@ async function handleCancel(row: OaTravelApplyApi.TravelApply) {
 }
 
 /** 查看审批进度 */
-function handleProgress(row: OaTravelApplyApi.TravelApply) {
+function handleProgress(row: OaTravelApplyRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
@@ -126,13 +122,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getTravelApplyPage({
+        query: async ({ page }, formValues) =>
+          getTravelApplyPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -143,7 +138,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaTravelApplyApi.TravelApply>,
+  } as VxeTableGridOptions<OaTravelApplyRespVO>,
 });
 </script>
 
@@ -168,7 +163,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:travel-apply:save'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -197,7 +192,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['oa:travel-apply:save'],
               ifShow: isEditable(row),
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '提交',

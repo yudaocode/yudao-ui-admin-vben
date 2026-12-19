@@ -1,5 +1,6 @@
+<!-- 固件详情页 -->
 <script lang="ts" setup>
-import type { IoTOtaFirmwareApi } from '#/api/iot/ota/firmware';
+import type { IotOtaFirmwareRespVO } from '#/api/iot/ota/firmware';
 
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -10,30 +11,29 @@ import { parseId } from '@vben/utils';
 import { getOtaFirmware } from '#/api/iot/ota/firmware';
 import { getOtaTaskRecordStatusStatistics } from '#/api/iot/ota/task/record';
 
-import OtaTaskList from '../../task/modules/list.vue';
-import UpgradeStatistics from '../../task/modules/statistics.vue';
+import { OtaTaskList, UpgradeStatistics } from '../../task/components';
 import FirmwareInfo from './modules/info.vue';
 
 const route = useRoute();
 
 const firmwareId = ref(parseId(route.params.id) as number);
 const firmwareLoading = ref(false);
-const firmware = ref<IoTOtaFirmwareApi.Firmware>();
+const detailData = ref<IotOtaFirmwareRespVO>();
 
 const firmwareStatisticsLoading = ref(false);
 const firmwareStatistics = ref<Record<string, number>>({});
 
-/** 获取固件信息 */
-async function getFirmwareInfo() {
+/** 加载固件详情 */
+async function getDetail() {
   firmwareLoading.value = true;
   try {
-    firmware.value = await getOtaFirmware(firmwareId.value);
+    detailData.value = await getOtaFirmware(firmwareId.value);
   } finally {
     firmwareLoading.value = false;
   }
 }
 
-/** 获取升级统计 */
+/** 加载升级统计 */
 async function getStatistics() {
   firmwareStatisticsLoading.value = true;
   try {
@@ -47,7 +47,10 @@ async function getStatistics() {
 
 /** 初始化 */
 onMounted(() => {
-  getFirmwareInfo();
+  if (!firmwareId.value) {
+    return;
+  }
+  getDetail();
   getStatistics();
 });
 </script>
@@ -55,7 +58,7 @@ onMounted(() => {
 <template>
   <Page>
     <!-- 固件信息 -->
-    <FirmwareInfo :firmware="firmware" :loading="firmwareLoading" />
+    <FirmwareInfo :firmware="detailData" :loading="firmwareLoading" />
     <!-- 升级设备统计 -->
     <div class="mt-4">
       <UpgradeStatistics
@@ -64,10 +67,10 @@ onMounted(() => {
       />
     </div>
     <!-- 任务管理 -->
-    <div v-if="firmware?.productId" class="mt-4">
+    <div v-if="detailData?.productId" class="mt-4">
       <OtaTaskList
         :firmware-id="firmwareId"
-        :product-id="firmware.productId"
+        :product-id="detailData.productId"
         @success="getStatistics"
       />
     </div>

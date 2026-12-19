@@ -1,3 +1,4 @@
+<!-- 节假日设置页 -->
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
@@ -24,21 +25,20 @@ const holidaySet = ref(new Set<string>()); // 节假日日期集合
 const lastFetchedMonth = ref(''); // 上次加载月份
 const { hasAccessByCodes } = useAccess();
 
-/** ElCalendar v-model 桥接：内部用 Dayjs，组件需要 Date */
 const calendarValue = computed({
   get: () => currentDate.value.toDate(),
   set: (val: Date) => {
     currentDate.value = dayjs(val);
   },
-});
+}); // ElCalendar v-model 桥接：内部用 Dayjs，组件需要 Date
 
 const [HolidayFormModal, holidayFormModalApi] = useVbenModal({
   connectedComponent: HolidayForm,
   destroyOnClose: true,
 });
 
-/** 加载假期列表（按当前日历可见范围过滤） */
-async function getList() {
+/** 刷新列表（按当前日历可见范围过滤） */
+async function handleRefresh() {
   const current = currentDate.value;
   const startDay = current
     .subtract(1, 'month')
@@ -124,15 +124,15 @@ function hasFestival(day: string) {
   return !!(info.solarFestival || info.lunarFestival || info.termName);
 }
 
-/** 监听月份切换，重新加载可见范围内的数据 */
 watch(currentDate, (newDate) => {
   const newMonth = newDate.format('YYYY-MM');
   if (newMonth !== lastFetchedMonth.value) {
-    getList();
+    handleRefresh();
   }
 });
 
-onMounted(getList);
+/** 初始化 */
+onMounted(handleRefresh);
 </script>
 
 <template>
@@ -143,7 +143,7 @@ onMounted(getList);
         url="https://doc.iocoder.cn/mes/cal/team/"
       />
     </template>
-    <HolidayFormModal @success="getList" />
+
     <div class="bg-card overflow-hidden rounded-md">
       <ElCalendar v-model="calendarValue" class="mes-holiday-calendar">
         <template #date-cell="{ data }">
@@ -191,6 +191,9 @@ onMounted(getList);
         </template>
       </ElCalendar>
     </div>
+
+    <!-- 表单弹窗 -->
+    <HolidayFormModal @success="handleRefresh" />
   </Page>
 </template>
 

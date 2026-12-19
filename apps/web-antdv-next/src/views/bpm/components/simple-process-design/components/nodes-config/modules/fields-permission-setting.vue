@@ -1,24 +1,25 @@
 <!-- 表单字段权限设置：用于发起人、审批、抄送节点，以及 BPMN 设计器的用户任务 -->
 <script lang="ts" setup>
+import { BpmFieldPermissionType } from '@vben/constants';
+
 import { Col, Radio, RadioGroup, Row } from 'antdv-next';
 
-import { FieldPermissionType } from '../../../consts';
-import { getSubFieldPermission } from '../../../helpers';
+import { getSubFieldPermission } from '../../../utils';
 
 defineOptions({ name: 'FieldsPermissionSetting' });
 
-const props = defineProps({
-  // 标题，为空时不展示
-  title: {
-    type: String,
-    default: '',
+const props = withDefaults(
+  defineProps<{
+    // 标题，为空时不展示
+    title?: string;
+    // 是否允许「可编辑」。例如说：抄送节点仅能查看
+    writable?: boolean;
+  }>(),
+  {
+    title: '',
+    writable: true,
   },
-  // 是否允许「可编辑」。例如说：抄送节点仅能查看
-  writable: {
-    type: Boolean,
-    default: true,
-  },
-});
+);
 
 const emit = defineEmits(['change']); // 用户修改权限后触发
 
@@ -28,17 +29,17 @@ const fieldsPermission = defineModel<Array<Record<string, any>>>({
 });
 
 const PERMISSION_OPTIONS = [
-  { label: '只读', value: FieldPermissionType.READ },
-  { label: '可编辑', value: FieldPermissionType.WRITE },
-  { label: '隐藏', value: FieldPermissionType.NONE },
+  { label: '只读', value: BpmFieldPermissionType.READ },
+  { label: '可编辑', value: BpmFieldPermissionType.WRITE },
+  { label: '隐藏', value: BpmFieldPermissionType.NONE },
 ];
 
 /** 是否禁用权限选项：不允许「可编辑」时；子字段不能超过子表单的权限 */
 function isPermissionDisabled(permission: string, subFormPermission?: string) {
-  if (permission !== FieldPermissionType.WRITE) {
+  if (permission !== BpmFieldPermissionType.WRITE) {
     return false;
   }
-  return !props.writable || subFormPermission === FieldPermissionType.READ;
+  return !props.writable || subFormPermission === BpmFieldPermissionType.READ;
 }
 
 /** 批量设置字段权限：子表单的子字段，一并恢复为继承 */
@@ -132,7 +133,7 @@ function updateSubFieldPermission(
         <Col :span="16">
           <RadioGroup
             :value="getSubFieldPermission(item.permission, child.permission)"
-            :disabled="item.permission === FieldPermissionType.NONE"
+            :disabled="item.permission === BpmFieldPermissionType.NONE"
             class="w-full"
             @change="
               (e) => updateSubFieldPermission(item, child, e.target.value)

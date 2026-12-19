@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/inner';
+import type { Demo03Grade } from '#/api/infra/demo/demo03/inner';
 
 import { nextTick, ref, watch } from 'vue';
 
@@ -13,8 +13,8 @@ const props = defineProps<{
   studentId?: number; // 学生编号（主表的关联字段）
 }>();
 
-const loading = ref(true); // 列表的加载中
-const list = ref<Demo03StudentApi.Demo03Grade[]>([]); // 列表的数据
+const loading = ref(true);
+const list = ref<Demo03Grade[]>([]);
 /** 查询列表 */
 async function getList() {
   loading.value = true;
@@ -22,13 +22,13 @@ async function getList() {
     if (!props.studentId) {
       return [];
     }
-    list.value = [await getDemo03GradeByStudentId(props.studentId!)];
+    const data = await getDemo03GradeByStudentId(props.studentId!);
+    list.value = data ? [data] : [];
   } finally {
     loading.value = false;
   }
 }
 
-/** 监听主表的关联字段的变化，加载对应的子表数据 */
 watch(
   () => props.studentId,
   async (val) => {

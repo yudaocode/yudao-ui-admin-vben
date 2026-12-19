@@ -1,6 +1,8 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallCommentApi } from '#/api/mall/product/comment';
+import type { ProductCommentRespVO } from '#/api/mall/product/comment';
+
+import { useAccess } from '@vben/access';
 
 import { z } from '#/adapter/form';
 import { getRangePickerDefaultProps } from '#/utils';
@@ -86,7 +88,6 @@ export function useFormSchema(): VbenFormSchema[] {
         multiple: true,
         placeholder: '请上传评论图片',
       },
-      rules: 'required',
     },
   ];
 }
@@ -150,9 +151,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onStatusChange?: (
     newStatus: boolean,
-    row: MallCommentApi.Comment,
+    row: ProductCommentRespVO,
   ) => PromiseLike<boolean | undefined>,
 ): VxeTableGridOptions['columns'] {
+  const { hasAccessByCodes } = useAccess();
   return [
     {
       field: 'id',
@@ -177,13 +179,12 @@ export function useGridColumns(
       field: 'skuProperties',
       title: '商品属性',
       minWidth: 200,
-      formatter: ({ cellValue }) => {
-        return cellValue && cellValue.length > 0
+      formatter: ({ cellValue }) =>
+        cellValue && cellValue.length > 0
           ? cellValue
               .map((item: any) => `${item.propertyName} : ${item.valueName}`)
               .join('\n')
-          : '-';
-      },
+          : '-',
     },
     {
       field: 'userNickname',
@@ -239,6 +240,7 @@ export function useGridColumns(
         attrs: { beforeChange: onStatusChange },
         name: 'CellSwitch',
         props: {
+          disabled: !hasAccessByCodes(['product:comment:update']),
           checkedValue: true,
           unCheckedValue: false,
         },

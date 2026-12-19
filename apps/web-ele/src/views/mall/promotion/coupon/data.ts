@@ -4,8 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { DICT_TYPE } from '@vben/constants';
 
 import { getRangePickerDefaultProps } from '#/utils';
-
-import { discountFormat } from './formatter';
+import { discountFormat } from '#/views/mall/utils';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -66,9 +65,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'discountPrice',
       title: '优惠力度',
       minWidth: 110,
-      formatter: ({ row }) => {
-        return discountFormat(row);
-      },
+      formatter: ({ row }) => discountFormat(row),
     },
     {
       field: 'takeType',

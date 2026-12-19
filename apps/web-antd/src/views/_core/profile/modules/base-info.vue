@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import type { Recordable } from '@vben/types';
 
-import type { SystemUserProfileApi } from '#/api/system/user/profile';
+import type {
+  UserProfileRespVO,
+  UserProfileUpdateReqVO,
+} from '#/api/system/user/profile';
 
 import { watch } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { $t } from '@vben/locales';
 
 import { message } from 'ant-design-vue';
@@ -15,7 +18,7 @@ import { useVbenForm, z } from '#/adapter/form';
 import { updateUserProfile } from '#/api/system/user/profile';
 
 const props = defineProps<{
-  profile?: SystemUserProfileApi.UserProfileRespVO;
+  profile?: UserProfileRespVO;
 }>();
 const emit = defineEmits<{
   (e: 'success'): void;
@@ -58,7 +61,7 @@ const [Form, formApi] = useVbenForm({
       fieldName: 'sex',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -74,6 +77,7 @@ const [Form, formApi] = useVbenForm({
   handleSubmit,
 });
 
+/** 提交基本资料 */
 async function handleSubmit(values: Recordable<any>) {
   try {
     formApi.setLoading(true);
@@ -81,7 +85,7 @@ async function handleSubmit(values: Recordable<any>) {
     if (values.mobile === '') {
       values.mobile = undefined;
     }
-    await updateUserProfile(values as SystemUserProfileApi.UpdateProfileReqVO);
+    await updateUserProfile(values as UserProfileUpdateReqVO);
     // 关闭并提示
     emit('success');
     message.success($t('ui.actionMessage.operationSuccess'));
@@ -92,7 +96,6 @@ async function handleSubmit(values: Recordable<any>) {
   }
 }
 
-/** 监听 profile 变化 */
 watch(
   () => props.profile,
   (newProfile) => {

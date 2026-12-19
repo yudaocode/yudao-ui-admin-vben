@@ -1,7 +1,10 @@
+<!-- 我的绩效任务列表页 -->
 <script lang="ts" setup>
-import type { PageParam } from '@vben/request';
-
-import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/performance/assessment';
+import type { HrmPerformanceAssessmentRespVO } from '#/api/hrm/performance/assessment';
+import type {
+  HrmPortalPerformanceTaskCountRespVO,
+  HrmPortalPerformanceTaskPageReqVO,
+} from '#/api/hrm/portal/performance/assessment';
 
 import { computed, nextTick, onActivated, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -13,6 +16,10 @@ import {
   useVbenDrawer,
   useVbenModal,
 } from '@vben/common-ui';
+import {
+  HrmPerformanceAssessmentStageStatus,
+  HrmPerformanceStageType,
+} from '@vben/constants';
 
 import { Card, message, Pagination } from 'antdv-next';
 
@@ -26,11 +33,7 @@ import {
   getPerformanceAssessmentTargetConfirmationTaskPage,
   getPerformanceAssessmentTaskCount,
 } from '#/api/hrm/portal/performance/assessment';
-import {
-  HrmPerformanceAssessmentStageStatus,
-  HrmPerformanceStageType,
-} from '#/views/hrm/utils/constants';
-import { checkHrmPortalAccess } from '#/views/hrm/utils/employee';
+import { checkHrmPortalAccess } from '#/views/hrm/utils';
 
 import PerformanceAssessmentDetail from './modules/detail-drawer.vue';
 import PerformanceAppealForm from './modules/performance-appeal-form.vue';
@@ -50,15 +53,13 @@ const loading = ref(false);
 const activeTab = ref<number>(HrmPerformanceStageType.FILL_QUOTA);
 const activeStatus = ref<number>(HrmPerformanceAssessmentStageStatus.PENDING);
 const keyword = ref('');
-const list = ref<
-  HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment[]
->([]);
+const list = ref<HrmPerformanceAssessmentRespVO[]>([]);
 const total = ref(0);
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
 });
-const taskCount = ref<HrmPortalPerformanceAssessmentApi.TaskCount>({
+const taskCount = ref<HrmPortalPerformanceTaskCountRespVO>({
   fillPendingCount: 0,
   fillCompletedCount: 0,
   targetPendingCount: 0,
@@ -194,9 +195,7 @@ const statusTabs = computed(() => {
 });
 
 /** 打开详情 */
-function openDetail(
-  row: HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment,
-) {
+function openDetail(row: HrmPerformanceAssessmentRespVO) {
   detailDrawerApi.setData({ row, taskType: activeTab.value }).open();
 }
 
@@ -219,34 +218,38 @@ async function confirmResult(id?: number) {
   }
 }
 
+/** 打开申诉表单弹窗 */
 function openAppealForm(id?: number) {
   appealModalApi.setData({ assessmentId: id }).open();
 }
 
+/** 打开目标确认抽屉 */
 function openTargetConfirm(assessmentId?: number, stageId?: number) {
   targetConfirmDrawerApi.setData({ assessmentId, stageId }).open();
 }
 
+/** 打开评分抽屉 */
 function openReview(assessmentId?: number, stageId?: number) {
   reviewDrawerApi.setData({ assessmentId, stageId }).open();
 }
 
+/** 打开指标抽屉 */
 function openQuota(assessmentId?: number) {
   quotaDrawerApi.setData({ assessmentId }).open();
 }
 
+/** 打开结果审核弹窗 */
 function openResultAudit(assessmentId?: number, stageId?: number) {
   resultAuditModalApi.setData({ assessmentId, stageId }).open();
 }
 
+/** 打开申诉处理弹窗 */
 function openAppealHandleForm(assessmentId?: number, stageId?: number) {
   appealHandleModalApi.setData({ assessmentId, stageId }).open();
 }
 
 /** 获取任务分页 */
-async function getTaskPage(
-  params: PageParam & { search?: string; stageStatus?: number },
-) {
+async function getTaskPage(params: HrmPortalPerformanceTaskPageReqVO) {
   if (activeTab.value === HrmPerformanceStageType.FILL_QUOTA) {
     return getPerformanceAssessmentFillQuotaTaskPage(params);
   }

@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { OaNoteCategoryApi } from '#/api/oa/note/category';
+import type {
+  OaNoteCategoryRespVO,
+  OaNoteCategorySaveReqVO,
+} from '#/api/oa/note/category';
 
 import { computed, ref } from 'vue';
 
@@ -17,13 +20,11 @@ import { $t } from '#/locales';
 
 import { useCategoryFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<OaNoteCategoryApi.NoteCategory>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['目录'])
-    : $t('ui.actionTitle.create', ['目录']);
-});
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}目录`);
+const formData = ref<OaNoteCategoryRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -44,9 +45,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaNoteCategoryApi.NoteCategory;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaNoteCategorySaveReqVO;
       await (formData.value?.id
         ? updateNoteCategory(data)
         : createNoteCategory(data));
@@ -63,7 +64,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { id?: number };
     if (!data?.id) {
       return;
@@ -73,6 +73,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = await getNoteCategory(data.id);
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -81,7 +83,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/4">
+  <Modal :title="title" class="w-1/4">
     <Form class="mx-4" />
   </Modal>
 </template>

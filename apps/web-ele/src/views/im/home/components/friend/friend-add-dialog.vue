@@ -1,71 +1,53 @@
 <script lang="ts" setup>
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { computed, ref } from 'vue';
 
+import { ImFriendAddSource } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 import { useUserStore } from '@vben/stores';
 
 import { ElButton, ElDialog, ElInput, ElMessage } from 'element-plus';
 
 import { getSimpleUserListByNickname } from '#/api/system/user';
-import { getCurrentUserId } from '#/views/im/utils/auth';
+import { getCurrentUserId } from '#/views/im/utils';
 
-import { ImFriendAddSource } from '../../../utils/constants';
-import { getGenderColor, getGenderIcon } from '../../../utils/user';
-import { useFriendStore } from '../../store/friendStore';
-import { UserAvatar } from '../user';
+import { getGenderColor, getGenderIcon } from '../../../utils';
+import { useFriendStore } from '../../store/friend-store';
+import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImFriendAddDialog' });
 
-const visible = ref(false); // 弹窗是否可见
-const presetUser = ref<null | SystemUserApi.UserSimple>(null); // 预填目标用户：非 null 时跳过搜索步骤，直接进入申请表单（群成员加好友 / 名片加好友等场景）
+const visible = ref(false);
+const presetUser = ref<null | UserSimpleRespVO>(null); // 预填目标用户：非 null 时跳过搜索步骤，直接进入申请表单（群成员加好友 / 名片加好友等场景）
 const addSource = ref<number>(ImFriendAddSource.SEARCH); // 添加来源；参见 ImFriendAddSourceEnum，默认 SEARCH
 const addSourceExtra = ref<string>(''); // 来源附带信息：addSource=ImFriendAddSource.GROUP 时传群名，话术拼为「我是 XX 群的 YY」
-
-defineExpose({
-  /** 打开加好友弹窗：reset → 灌参 → visible=true；不传 opts 走搜索模式 */
-  open(opts?: {
-    addSource?: number;
-    addSourceExtra?: string;
-    presetUser?: null | SystemUserApi.UserSimple;
-  }) {
-    presetUser.value = opts?.presetUser ?? null;
-    addSource.value = opts?.addSource ?? ImFriendAddSource.SEARCH;
-    addSourceExtra.value = opts?.addSourceExtra ?? '';
-    resetAll();
-    visible.value = true;
-  },
-});
 
 const friendStore = useFriendStore();
 const userStore = useUserStore();
 
-/** 当前登录用户编号；用 computed 包一层，切账号后随 wsCache 重取，避免顶层求值在 keep-alive 实例里持有旧 id */
-const currentUserId = computed(() => getCurrentUserId());
+const currentUserId = computed(() => getCurrentUserId()); // 当前登录用户编号；用 computed 包一层，切账号后随 wsCache 重取，避免顶层求值在 keep-alive 实例里持有旧 id
 
-/** 搜索结果过滤掉自己；用 v-if 而非 v-show，避免 DOM 占位 + 头像无效请求 */
 const visibleUsers = computed(() =>
   users.value.filter((user) => user.id !== currentUserId.value),
-);
-const keyword = ref(''); // 搜索关键字
-const users = ref<SystemUserApi.UserSimple[]>([]); // 搜索结果
-const searched = ref(false); // 是否已搜索
+); // 搜索结果过滤掉自己；用 v-if 而非 v-show，避免 DOM 占位 + 头像无效请求
+const keyword = ref('');
+const users = ref<UserSimpleRespVO[]>([]); // 搜索结果
+const searched = ref(false);
 const loading = ref(false); // 搜索加载中
 const step = ref<'apply' | 'search'>('search'); // 当前步骤：search=搜索列表；apply=申请表单
-const targetUser = ref<null | SystemUserApi.UserSimple>(null); // 申请目标用户
+const targetUser = ref<null | UserSimpleRespVO>(null); // 申请目标用户
 const applyContent = ref(''); // 申请理由（默认填「我是 ${当前昵称}」，对齐微信交互）
 const displayName = ref(''); // 对接收方的备注（仅自己可见）
-const submitting = ref(false); // 提交中
+const submitting = ref(false);
 
-/** 弹窗标题随步骤切换 */
 const dialogTitle = computed(() =>
   step.value === 'apply' ? '申请添加朋友' : '添加好友',
-);
+); // 弹窗标题随步骤切换
 
-/** 是否预填模式（presetUser 不为空 → 跳过搜索，关闭即销毁，无「取消返回搜索」按钮） */
-const presetMode = computed(() => !!presetUser.value);
+const presetMode = computed(() => !!presetUser.value); // 是否预填模式（presetUser 不为空 → 跳过搜索，关闭即销毁，无「取消返回搜索」按钮）
 
+/** 重置搜索与提交状态 */
 function resetAll() {
   loading.value = false;
   submitting.value = false;
@@ -121,7 +103,7 @@ async function handleSearch() {
 }
 
 /** 进入申请步骤：预填申请理由「我是 ${当前用户昵称}」（对齐微信交互） */
-function enterApply(user: SystemUserApi.UserSimple) {
+function enterApply(user: UserSimpleRespVO) {
   targetUser.value = user;
   const myNickname = userStore.userInfo?.nickname || '';
   applyContent.value = myNickname ? `我是${myNickname}` : '';
@@ -168,6 +150,21 @@ async function handleSubmitApply() {
     submitting.value = false;
   }
 }
+
+defineExpose({
+  /** 打开加好友弹窗：reset → 灌参 → visible=true；不传 opts 走搜索模式 */
+  open(opts?: {
+    addSource?: number;
+    addSourceExtra?: string;
+    presetUser?: null | UserSimpleRespVO;
+  }) {
+    presetUser.value = opts?.presetUser ?? null;
+    addSource.value = opts?.addSource ?? ImFriendAddSource.SEARCH;
+    addSourceExtra.value = opts?.addSourceExtra ?? '';
+    resetAll();
+    visible.value = true;
+  },
+});
 </script>
 
 <template>

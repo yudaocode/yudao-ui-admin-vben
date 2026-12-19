@@ -2,68 +2,68 @@
 import type { UploadFile, UploadProps } from 'ant-design-vue';
 import type { UploadRequestOption } from 'ant-design-vue/lib/vc-upload/interface';
 
-import type { FileUploadProps } from './typing';
+import type { ImageUploadProps } from './types';
 
 import type { AxiosProgressEvent } from '#/api/infra/file';
 
-import { computed, ref, toRefs, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 import {
+  checkFileSize,
+  checkFileType,
   defaultImageAccepts,
-  isFunction,
-  isImage,
+  getAcceptString,
+  getUploadLimit,
   isObject,
   isString,
 } from '@vben/utils';
 
 import { message, Modal, Upload } from 'ant-design-vue';
 
-import { UploadResultStatus } from './typing';
-import { useUpload, useUploadType } from './use-upload';
+import { UploadResultStatus } from './types';
+import { useUpload } from './use-upload';
 
 defineOptions({ name: 'ImageUpload', inheritAttrs: false });
 
-const props = withDefaults(defineProps<FileUploadProps>(), {
+const props = withDefaults(defineProps<ImageUploadProps>(), {
   value: () => [],
   modelValue: undefined,
   directory: undefined,
   disabled: false,
   listType: 'picture-card',
-  helpText: '',
-  maxSize: 2,
-  maxNumber: 1,
-  accept: () => defaultImageAccepts,
+  maxSize: 5,
+  maxNumber: 5,
+  accept: () => ['image/jpeg', 'image/png', 'image/gif'],
   multiple: false,
-  api: undefined,
-  resultField: '',
   showDescription: true,
 });
-const emit = defineEmits([
-  'change',
-  'update:value',
-  'update:modelValue',
-  'delete',
-]);
-const { accept, helpText, maxNumber, maxSize } = toRefs(props);
+const emit = defineEmits<{
+  change: [value: string | string[]];
+  delete: [file: UploadFile];
+  'update:modelValue': [value: string | string[]];
+  'update:value': [value: string | string[]];
+}>();
 const isInnerOperate = ref<boolean>(false);
-const { getStringAccept } = useUploadType({
-  acceptRef: accept,
-  helpTextRef: helpText,
-  maxNumberRef: maxNumber,
-  maxSizeRef: maxSize,
-});
+const imageAccept = computed(() =>
+  props.accept.length > 0 ? props.accept : defaultImageAccepts,
+); // 空数组按默认图片扩展名
+const acceptString = computed(() => getAcceptString(imageAccept.value));
+const acceptLabel = computed(() =>
+  imageAccept.value
+    .map((item) => (item.includes('/') ? item.split('/')[1] : item))
+    .join('/'),
+); // 提示文案展示扩展名，MIME 取子类型
+const limit = computed(() =>
+  props.multiple ? getUploadLimit(props.maxNumber) : 1,
+); // 单图固定 1 张；多图为 undefined 时不限数量
 
-/** 计算当前绑定的值，优先使用 modelValue */
-const currentValue = computed(() => {
-  return props.modelValue === undefined ? props.value : props.modelValue;
-});
+const currentValue = computed(() =>
+  props.modelValue === undefined ? props.value : props.modelValue,
+); // 计算当前绑定的值，优先使用 modelValue
 
-/** 判断是否使用 modelValue */
-const isUsingModelValue = computed(() => {
-  return props.modelValue !== undefined;
-});
+const isUsingModelValue = computed(() => props.modelValue !== undefined); // 判断是否使用 modelValue
 const previewOpen = ref<boolean>(false); // 是否展示预览
 const previewImage = ref<string>(''); // 预览图片
 const previewTitle = ref<string>(''); // 预览标题
@@ -170,22 +170,20 @@ function handleCancel() {
  */
 async function beforeUpload(file: File) {
   // 检查文件数量限制
-  if (fileList.value!.length >= props.maxNumber) {
-    message.error($t('ui.upload.maxNumber', [props.maxNumber]));
+  if (limit.value !== undefined && fileList.value!.length >= limit.value) {
+    message.error($t('ui.upload.maxNumber', [limit.value]));
     return Upload.LIST_IGNORE;
   }
 
-  const { maxSize, accept } = props;
-  const isAct = isImage(file.name, accept);
-  if (!isAct) {
-    message.error($t('ui.upload.acceptUpload', [accept]));
+  const { maxSize } = props;
+  if (!checkFileType(file, imageAccept.value)) {
+    message.error($t('ui.upload.acceptUpload', [acceptLabel.value]));
     isActMsg.value = false;
     // 防止弹出多个错误提示
     setTimeout(() => (isActMsg.value = true), 1000);
     return Upload.LIST_IGNORE;
   }
-  const isLt = file.size / 1024 / 1024 > maxSize;
-  if (isLt) {
+  if (!checkFileSize(file, maxSize)) {
     message.error($t('ui.upload.maxSizeMultiple', [maxSize]));
     isLtMsg.value = false;
     // 防止弹出多个错误提示
@@ -200,17 +198,14 @@ async function beforeUpload(file: File) {
 
 /** 自定义上传请求 */
 async function customRequest(info: UploadRequestOption) {
-  let { api } = props;
-  if (!api || !isFunction(api)) {
-    api = useUpload(props.directory).httpRequest;
-  }
+  const { httpRequest } = useUpload(props.directory);
   try {
     // 上传文件
     const progressEvent: AxiosProgressEvent = (e) => {
-      const percent = Math.trunc((e.loaded / e.total!) * 100);
+      const percent = e.total ? Math.trunc((e.loaded / e.total) * 100) : 0;
       info.onProgress!({ percent });
     };
-    const res = await api?.(info.file as File, progressEvent);
+    const res = await httpRequest(info.file as File, progressEvent);
 
     // 处理上传成功后的逻辑
     handleUploadSuccess(res, info.file as File);
@@ -226,10 +221,10 @@ async function customRequest(info: UploadRequestOption) {
 
 /**
  * 处理上传成功
- * @param res 上传响应结果
+ * @param url 文件访问地址
  * @param file 上传的文件
  */
-function handleUploadSuccess(res: any, file: File) {
+function handleUploadSuccess(url: string, file: File) {
   // 删除临时文件
   const index = fileList.value?.findIndex((item) => item.name === file.name);
   if (index !== -1) {
@@ -237,10 +232,9 @@ function handleUploadSuccess(res: any, file: File) {
   }
 
   // 添加到临时上传列表
-  const fileUrl = res?.url || res?.data || res;
   uploadList.value.push({
     name: file.name,
-    url: fileUrl,
+    url,
     status: UploadResultStatus.DONE,
     uid: file.name + Date.now(),
   });
@@ -263,43 +257,24 @@ function handleUploadSuccess(res: any, file: File) {
 /** 处理上传错误 */
 function handleUploadError(error: any) {
   console.error('上传错误:', error);
-  message.error($t('ui.upload.uploadError'));
   // 上传失败时减少计数器
   uploadNumber.value = Math.max(0, uploadNumber.value - 1);
 }
 
 /**
  * 获取当前文件列表的值
- * @returns 文件 URL 列表或字符串
+ * @returns 单图返回单个地址；多图按绑定值的形态返回地址数组或逗号分隔的字符串
  */
 function getValue() {
   const list = (fileList.value || [])
     .filter((item) => item?.status === UploadResultStatus.DONE)
-    .map((item: any) => {
-      if (item?.response && props?.resultField) {
-        return item?.response;
-      }
-      return item?.url || item?.response?.url || item?.response;
-    });
-
-  // 单个文件的情况，根据输入参数类型决定返回格式
-  if (props.maxNumber === 1) {
-    const singleValue = list.length > 0 ? list[0] : '';
-    // 如果原始值是字符串或 modelValue 是字符串，返回字符串
-    if (
-      isString(props.value) ||
-      (isUsingModelValue.value && isString(props.modelValue))
-    ) {
-      return singleValue;
-    }
-    return singleValue;
+    .map((item: any) => item?.url || item?.response);
+  if (!props.multiple) {
+    return list[0] || '';
   }
-
-  // 多文件情况，根据输入参数类型决定返回格式
   if (isUsingModelValue.value) {
     return Array.isArray(props.modelValue) ? list : list.join(',');
   }
-
   return Array.isArray(props.value) ? list : list.join(',');
 }
 </script>
@@ -309,19 +284,19 @@ function getValue() {
     <Upload
       v-bind="$attrs"
       v-model:file-list="fileList"
-      :accept="getStringAccept"
+      :accept="acceptString"
       :before-upload="beforeUpload"
       :custom-request="customRequest"
       :disabled="disabled"
       :list-type="listType"
-      :max-count="maxNumber"
+      :max-count="limit"
       :multiple="multiple"
       :progress="{ showInfo: true }"
       @preview="handlePreview"
       @remove="handleRemove"
     >
       <div
-        v-if="fileList && fileList.length < maxNumber"
+        v-if="fileList && (limit === undefined || fileList.length < limit)"
         class="flex flex-col items-center justify-center"
       >
         <IconifyIcon icon="lucide:cloud-upload" />
@@ -332,10 +307,13 @@ function getValue() {
       v-if="showDescription"
       class="mt-2 flex flex-wrap items-center text-sm"
     >
-      请上传不超过
-      <div class="mx-1 font-bold text-primary">{{ maxSize }}MB</div>
-      的
-      <div class="mx-1 font-bold text-primary">{{ accept.join('/') }}</div>
+      请上传
+      <template v-if="maxSize > 0">
+        不超过
+        <div class="mx-1 font-bold text-primary">{{ maxSize }}MB</div>
+        的
+      </template>
+      <div class="mx-1 font-bold text-primary">{{ acceptLabel }}</div>
       格式文件
     </div>
     <Modal

@@ -1,9 +1,10 @@
 <script lang="ts" setup>
-import type { HrmRecruitInterviewApi } from '#/api/hrm/recruit/interview';
+import type { HrmRecruitInterviewRespVO } from '#/api/hrm/recruit/interview';
 
 import { computed, ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { HrmRecruitInterviewType } from '@vben/constants';
 
 import { message } from 'antdv-next';
 
@@ -12,12 +13,13 @@ import {
   updateRecruitInterview,
 } from '#/api/hrm/recruit/interview';
 import { $t } from '#/locales';
-import { executeBatch } from '#/views/hrm/utils/batch';
-import { HrmRecruitInterviewType } from '#/views/hrm/utils/constants';
+import { executeBatch } from '#/views/hrm/utils';
 
 import { useInterviewFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 type FormType = 'batch' | 'create' | 'update';
 
@@ -48,21 +50,21 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const values = await formApi.getValues();
-    const payload: HrmRecruitInterviewApi.RecruitInterview = {
-      id: interviewId.value,
-      candidateId: candidateIds.value[0],
-      type: values.type,
-      interviewTime: values.interviewTime
-        ? Number(values.interviewTime)
-        : undefined,
-      interviewEmployeeId: values.interviewEmployeeId,
-      otherInterviewEmployeeIds: values.otherInterviewEmployeeIds ?? [],
-      address: values.address,
-      remark: values.remark,
-    };
     try {
+      // 提交表单
+      const values = await formApi.getValues();
+      const payload: HrmRecruitInterviewRespVO = {
+        id: interviewId.value,
+        candidateId: candidateIds.value[0],
+        type: values.type,
+        interviewTime: values.interviewTime
+          ? Number(values.interviewTime)
+          : undefined,
+        interviewEmployeeId: values.interviewEmployeeId,
+        otherInterviewEmployeeIds: values.otherInterviewEmployeeIds ?? [],
+        address: values.address,
+        remark: values.remark,
+      };
       if (formType.value === 'update') {
         await updateRecruitInterview(payload);
         message.success($t('ui.actionMessage.operationSuccess'));
@@ -96,11 +98,10 @@ const [Modal, modalApi] = useVbenModal({
       interviewId.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as {
       candidateIdOrIds: number | number[];
       createTitle?: string;
-      interview?: HrmRecruitInterviewApi.RecruitInterview;
+      interview?: HrmRecruitInterviewRespVO;
       type: FormType;
     };
     if (!data) {

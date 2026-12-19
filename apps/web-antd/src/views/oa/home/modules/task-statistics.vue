@@ -4,14 +4,14 @@ import type { EChartsOption, EchartsUIType } from '@vben/plugins/echarts';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OA_TASK_STATUS } from '@vben/constants';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
+import { formatRatioAsPercent } from '@vben/utils';
 
 import { Button, Empty, Progress, Spin } from 'ant-design-vue';
 
 import { getCompletedTaskRanking, getTaskStatusCount } from '#/api/oa/task';
 import { DictTag } from '#/components/dict-tag';
-import { OA_TASK_STATUS } from '#/views/oa/utils/constants';
 
 import OaHomePanel from './panel.vue';
 
@@ -61,14 +61,14 @@ const { renderEcharts } = useEcharts(rankingChartRef);
 
 /** 获得任务状态占比 */
 function getStatusPercentage(count: number) {
-  return taskTotal.value === 0
-    ? 0
-    : Math.round((count / taskTotal.value) * 100);
+  return Number(formatRatioAsPercent(count, taskTotal.value, 0));
 }
 
 /** 渲染任务完成排行图 */
 async function renderRankingChart() {
-  if (taskRankings.value.length === 0) return;
+  if (taskRankings.value.length === 0) {
+    return;
+  }
   await nextTick();
   await renderEcharts(rankingOptions.value);
 }
@@ -77,7 +77,9 @@ watch(rankingOptions, renderRankingChart);
 
 /** 查询当前区块数据 */
 async function getList() {
-  if (loading.value) return;
+  if (loading.value) {
+    return;
+  }
   loading.value = true;
   loadError.value = false;
   try {

@@ -1,13 +1,13 @@
 <script lang="ts" setup>
-import type { FmsVoucherWordApi } from '#/api/fms/config/voucher-word';
-import type { FmsVoucherApi } from '#/api/fms/voucher';
+import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
+import type { FmsVoucherTidyReqVO } from '#/api/fms/voucher';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { FMS_VOUCHER_TIDY_TYPE } from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 
 import { tidyVoucher } from '#/api/fms/voucher';
-import { FMS_VOUCHER_TIDY_TYPE } from '#/views/fms/utils/constants';
 
 import { useTidyFormSchema } from '../data';
 
@@ -30,11 +30,13 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   onConfirm: submitForm,
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as {
       accountSetId: number;
       defaultMonth: string;
-      voucherWords: FmsVoucherWordApi.VoucherWord[];
+      voucherWords: FmsVoucherWordRespVO[];
     };
     modalApi.setState({ loading: true });
     try {
@@ -64,12 +66,14 @@ const [Modal, modalApi] = useVbenModal({
 /** 提交凭证整理 */
 async function submitForm() {
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   const data = modalApi.getData() as { accountSetId: number };
   const values = await formApi.getValues();
   modalApi.lock();
   try {
-    const params: FmsVoucherApi.TidyReq = {
+    const params: FmsVoucherTidyReqVO = {
       accountSetId: data.accountSetId,
       month: values.month,
       voucherWordId: values.voucherWordId,
@@ -79,7 +83,6 @@ async function submitForm() {
     await tidyVoucher(params);
     message.success('整理成功');
     modalApi.close();
-    // 发送操作成功的事件
     emit('success');
   } finally {
     modalApi.unlock();

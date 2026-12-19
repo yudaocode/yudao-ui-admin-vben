@@ -1,6 +1,7 @@
+<!-- 短信渠道列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemSmsChannelApi } from '#/api/system/sms/channel';
+import type { SmsChannelRespVO } from '#/api/system/sms/channel';
 
 import { ref } from 'vue';
 
@@ -24,31 +25,29 @@ const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
+const checkedIds = ref<number[]>([]);
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建短信渠道 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑短信渠道 */
-function handleEdit(row: SystemSmsChannelApi.SmsChannel) {
-  formModalApi.setData(row).open();
+/** 新增或编辑短信渠道 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除短信渠道 */
-async function handleDelete(row: SystemSmsChannelApi.SmsChannel) {
+async function handleDelete(row: SmsChannelRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.signature]),
     duration: 0,
   });
   try {
-    await deleteSmsChannel(row.id!);
+    // 发起删除
+    await deleteSmsChannel(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.signature]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -63,22 +62,20 @@ async function handleDeleteBatch() {
     duration: 0,
   });
   try {
+    // 发起批量删除
     await deleteSmsChannelList(checkedIds.value);
     checkedIds.value = [];
     message.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: SystemSmsChannelApi.SmsChannel[];
-}) {
-  checkedIds.value = records.map((item) => item.id!);
+/** 记录勾选的短信渠道编号 */
+function handleRowCheckboxChange({ records }: { records: SmsChannelRespVO[] }) {
+  checkedIds.value = records.map((item) => item.id);
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -91,13 +88,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSmsChannelPage({
+        query: async ({ page }, formValues) =>
+          getSmsChannelPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -108,7 +104,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemSmsChannelApi.SmsChannel>,
+  } as VxeTableGridOptions<SmsChannelRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,
@@ -122,7 +118,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <DocAlert title="短信配置" url="https://doc.iocoder.cn/sms/" />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid table-title="短信渠道列表">
       <template #toolbar-tools>
         <TableAction
@@ -132,7 +127,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['system:sms-channel:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.deleteBatch'),
@@ -154,7 +149,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['system:sms-channel:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -171,5 +166,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

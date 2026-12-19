@@ -1,5 +1,5 @@
 /**
- * 大屏设计器的快捷键清单：按键绑定（useShortcuts.ts）和「快捷键」帮助（ShortcutHelp.vue）共用这一份，
+ * 大屏设计器的快捷键清单：按键绑定（use-shortcuts.ts）和「快捷键」帮助（各应用的 shortcut-help.vue）共用这一份，
  * 帮助里显示的按键就是实际绑定的按键，按平台显示 ⌘ 或 Ctrl。
  *
  * 作用域：只在设计器页面、焦点不在文本输入（输入框、文本域、下拉框、可编辑区域）里、没有打开弹窗时响应；
@@ -31,8 +31,7 @@ interface ShortcutDef {
   action: ShortcutAction;
   label: string;
   note?: string;
-  /** 帮助里显示的按键 */
-  keys: (mac: boolean) => string;
+  keys: (mac: boolean) => string; // 帮助里显示的按键
   match: (event: KeyboardEvent, mac: boolean) => boolean;
   /** 在文本输入里也响应 */
   allowInText?: boolean;

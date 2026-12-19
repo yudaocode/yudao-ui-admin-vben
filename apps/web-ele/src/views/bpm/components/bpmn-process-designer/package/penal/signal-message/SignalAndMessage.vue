@@ -18,17 +18,22 @@ const rootElements = ref();
 const messageIdMap = ref();
 const signalIdMap = ref();
 const editingIndex = ref(-1); // 正在编辑的索引，-1 表示新建
-const bpmnInstances = () => (window as any)?.bpmnInstances;
 
-// 生成规范化的ID
-const generateStandardId = (type: string): string => {
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
+
+/** 生成规范化的ID */
+function generateStandardId(type: string): string {
   const prefix = type === 'message' ? 'Message_' : 'Signal_';
   const timestamp = Date.now();
   const random = Math.random().toString(36).slice(2, 6).toUpperCase();
   return `${prefix}${timestamp}_${random}`;
-};
+}
 
-const initDataList = () => {
+/** 加载消息和信号列表 */
+function initDataList() {
   rootElements.value = bpmnInstances().modeler.getDefinitions().rootElements;
   messageIdMap.value = {};
   signalIdMap.value = {};
@@ -44,9 +49,10 @@ const initDataList = () => {
       signalList.value.push({ ...el });
     }
   });
-};
+}
 
-const openModel = (type: 'message' | 'signal') => {
+/** 打开新建消息或信号弹窗 */
+function openModel(type: 'message' | 'signal') {
   modelType.value = type;
   editingIndex.value = -1;
   modalApi
@@ -57,9 +63,10 @@ const openModel = (type: 'message' | 'signal') => {
       type,
     })
     .open();
-};
+}
 
-const openEditModel = (type: 'message' | 'signal', row: any, index: number) => {
+/** 打开编辑消息或信号弹窗 */
+function openEditModel(type: 'message' | 'signal', row: any, index: number) {
   modelType.value = type;
   editingIndex.value = index;
   modalApi
@@ -70,9 +77,10 @@ const openEditModel = (type: 'message' | 'signal', row: any, index: number) => {
       type,
     })
     .open();
-};
+}
 
-const handleConfirm = (formData: { id: string; name: string }) => {
+/** 保存消息或信号 */
+function handleConfirm(formData: { id: string; name: string }) {
   if (modelType.value === 'message') {
     if (editingIndex.value === -1) {
       // 新建模式
@@ -120,10 +128,10 @@ const handleConfirm = (formData: { id: string; name: string }) => {
   // 触发建模器更新以保存更改
   saveChanges();
   initDataList();
-};
+}
 
-// 补充"编辑"、"移除"功能。相关 issue：https://github.com/YunaiV/yudao-cloud/issues/270
-const removeObject = (type: any, row: any) => {
+/** 补充"编辑"、"移除"功能。相关 issue：https://github.com/YunaiV/yudao-cloud/issues/270 */
+function removeObject(type: any, row: any) {
   confirm({
     title: '提示',
     content: `确认移除该${type === 'message' ? '消息' : '信号'}吗？`,
@@ -140,12 +148,14 @@ const removeObject = (type: any, row: any) => {
     initDataList();
     ElMessage.success('移除成功');
   });
-};
+}
 
-// 触发建模器更新以保存更改
-const saveChanges = () => {
+/** 触发建模器更新以保存更改 */
+function saveChanges() {
   const modeler = bpmnInstances().modeler;
-  if (!modeler) return;
+  if (!modeler) {
+    return;
+  }
 
   try {
     // 获取 canvas，通过它来触发图表的重新渲染
@@ -173,7 +183,7 @@ const saveChanges = () => {
   } catch (error) {
     console.warn('保存更改时出错:', error);
   }
-};
+}
 
 const [MessageGrid, messageGridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -229,10 +239,6 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: SignalMessageModal,
 });
 
-onMounted(() => {
-  initDataList();
-});
-
 watch(
   messageList,
   (val) => {
@@ -248,6 +254,9 @@ watch(
   },
   { deep: true },
 );
+
+/** 初始化 */
+onMounted(initDataList);
 </script>
 <template>
   <div class="-mx-2">

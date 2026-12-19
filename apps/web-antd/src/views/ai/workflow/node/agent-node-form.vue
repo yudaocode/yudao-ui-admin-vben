@@ -1,0 +1,86 @@
+<!-- AI 工作流：Agent 节点配置 -->
+<script lang="ts" setup>
+import type { AiAgentRespVO } from '#/api/ai/agent';
+
+import { onMounted, ref } from 'vue';
+
+import { Form, Input, InputNumber, Select } from 'ant-design-vue';
+
+import { getSimpleAgentList } from '#/api/ai/agent';
+
+import NodeReferenceTags from './node-reference-tags.vue';
+import StructuredOutputField from './structured-output-field.vue';
+
+defineOptions({ name: 'AiWorkflowAgentNodeForm' });
+
+defineProps<{
+  references: string[]; // 可引用变量
+}>();
+
+const config = defineModel<Record<string, any>>('config', { required: true });
+
+const agents = ref<AiAgentRespVO[]>([]);
+const agentLoading = ref(false);
+
+/** 点击变量：追加到输入提示 */
+function handleInsert(reference: string) {
+  config.value.prompt = (config.value.prompt || '') + reference;
+}
+
+/** 初始化 */
+onMounted(async () => {
+  agentLoading.value = true;
+  try {
+    agents.value = await getSimpleAgentList();
+  } finally {
+    agentLoading.value = false;
+  }
+});
+</script>
+
+<template>
+  <Form layout="vertical">
+    <Form.Item label="Agent" required>
+      <Select
+        v-model:value="config.agentId"
+        class="w-full"
+        placeholder="请选择 Agent"
+        show-search
+        option-filter-prop="label"
+        :loading="agentLoading"
+        :options="agents.map((item) => ({ label: item.name, value: item.id }))"
+      />
+      <div class="text-muted-foreground mt-1 text-xs leading-[18px]">
+        列出你可用的 Agent（启用，且已公开或由你创建）；运行时按发起用户再次校验
+      </div>
+    </Form.Item>
+    <Form.Item label="输入提示" required>
+      <Input.TextArea
+        v-model:value="config.prompt"
+        :rows="6"
+        placeholder="例如：请总结 {{start.question}}"
+      />
+    </Form.Item>
+    <Form.Item label="超时（秒）">
+      <InputNumber
+        v-model:value="config.timeoutSeconds"
+        class="!w-full"
+        :min="1"
+        :max="300"
+        :precision="0"
+        placeholder="默认 120"
+      />
+    </Form.Item>
+    <StructuredOutputField v-model:config="config" />
+    <div class="text-muted-foreground mb-2 text-xs leading-[18px]">
+      使用 Agent
+      的系统指令、模型与知识库、MCP、技能工具，单次回答，不创建会话、不重试；
+      Agent 开启联网且已配置搜索平台时可联网搜索；不支持提问用户、计划清单、子
+      Agent、沙箱与长期记忆
+    </div>
+    <div class="text-muted-foreground text-xs">
+      输出：<code v-pre>{{ 节点编号.text }}</code>（回答）、<code v-pre>{{ 节点编号.usage.totalTokens }}</code>
+    </div>
+    <NodeReferenceTags :references="references" @insert="handleInsert" />
+  </Form>
+</template>

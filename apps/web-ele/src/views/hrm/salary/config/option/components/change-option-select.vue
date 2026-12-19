@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmSalaryChangeTemplateApi } from '#/api/hrm/salary/config/change-template';
+import type { HrmSalaryChangeOptionVO } from '#/api/hrm/salary/config/change-template';
 
 import { computed, ref, watch } from 'vue';
 
@@ -12,7 +12,7 @@ defineOptions({ name: 'HrmSalaryChangeOptionSelect' });
 const props = withDefaults(
   defineProps<{
     disabled?: boolean;
-    modelValue?: HrmSalaryChangeTemplateApi.ChangeOption[];
+    modelValue?: HrmSalaryChangeOptionVO[];
     placeholder?: string;
   }>(),
   {
@@ -23,7 +23,7 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  'update:modelValue': [value: HrmSalaryChangeTemplateApi.ChangeOption[]];
+  'update:modelValue': [value: HrmSalaryChangeOptionVO[]];
 }>();
 
 const loading = ref(false);
@@ -43,6 +43,7 @@ const selectedCodes = computed({
   },
 });
 
+/** 加载调薪项选项 */
 async function init(selectAll = false) {
   if (optionList.value.length === 0) {
     loading.value = true;
@@ -60,7 +61,9 @@ async function init(selectAll = false) {
 watch(
   () => props.modelValue,
   () => {
-    if (optionList.value.length === 0) init();
+    if (optionList.value.length === 0) {
+      init();
+    }
   },
   { immediate: true },
 );

@@ -3,12 +3,12 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
 import { useUserStore } from '@vben/stores';
-import { erpPriceInputFormatter, erpPriceMultiply } from '@vben/utils';
+import { formatYuan, multiplyAmount, percentToRatio } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getSimpleBusinessList } from '#/api/crm/business';
 import { getSimpleContactList } from '#/api/crm/contact';
-import { getCustomerSimpleList } from '#/api/crm/customer';
+import { getSimpleCustomerList } from '#/api/crm/customer';
 import { getSimpleUserList } from '#/api/system/user';
 
 /** 新增/修改的表单 */
@@ -69,7 +69,7 @@ export function useFormSchema(
       rules: 'required',
       componentProps: {
         onChange: handlers.onCustomerChange,
-        api: getCustomerSimpleList,
+        api: getSimpleCustomerList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择客户',
@@ -241,9 +241,9 @@ export function useFormSchema(
         triggerFields: ['totalProductPrice', 'discountPercent'],
         trigger(values, form) {
           const discountPrice =
-            erpPriceMultiply(
+            multiplyAmount(
               values.totalProductPrice,
-              values.discountPercent / 100,
+              percentToRatio(values.discountPercent),
             ) ?? 0;
           void form.setFieldValue(
             'totalPrice',
@@ -281,7 +281,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '客户',
       component: 'ApiSelect',
       componentProps: {
-        api: getCustomerSimpleList,
+        api: getSimpleCustomerList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择客户',
@@ -291,6 +291,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
+/** 列表的字段 */
 export function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
@@ -322,7 +323,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '合同金额（元）',
       field: 'totalPrice',
       minWidth: 140,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '下单时间',
@@ -362,17 +363,14 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '已回款金额（元）',
       field: 'totalReceivablePrice',
       minWidth: 140,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '未回款金额（元）',
       field: 'unReceivablePrice',
       minWidth: 140,
-      formatter: ({ row }) => {
-        return erpPriceInputFormatter(
-          row.totalPrice - row.totalReceivablePrice,
-        );
-      },
+      formatter: ({ row }) =>
+        formatYuan(row.totalPrice - row.totalReceivablePrice),
     },
     {
       title: '最后跟进时间',

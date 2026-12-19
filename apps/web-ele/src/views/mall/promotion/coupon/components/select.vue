@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallCouponTemplateApi } from '#/api/mall/promotion/coupon/couponTemplate';
+import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/coupon-template';
 
 import { ref } from 'vue';
 
 import { ElButton, ElDialog } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getCouponTemplatePage } from '#/api/mall/promotion/coupon/couponTemplate';
+import { getCouponTemplatePage } from '#/api/mall/promotion/coupon/coupon-template';
 
 import { useGridColumns, useGridFormSchema } from './select-data';
 
@@ -18,10 +18,10 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'change', v: MallCouponTemplateApi.CouponTemplate[]): void;
+  change: [value: CouponTemplateRespVO[]];
 }>();
 
-const visible = ref(false); // 弹窗显示状态
+const visible = ref(false);
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
@@ -33,14 +33,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getCouponTemplatePage({
+        query: async ({ page }, formValues) =>
+          getCouponTemplatePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
             canTakeTypes: props.takeType ? [props.takeType] : [],
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -51,7 +50,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallCouponTemplateApi.CouponTemplate>,
+  } as VxeTableGridOptions<CouponTemplateRespVO>,
 });
 
 /** 打开弹窗 */
@@ -63,7 +62,7 @@ async function open() {
 /** 确认选择 */
 function handleConfirm() {
   const selectedRecords = (gridApi.grid?.getCheckboxRecords() ||
-    []) as MallCouponTemplateApi.CouponTemplate[];
+    []) as CouponTemplateRespVO[];
   emit('change', selectedRecords);
   closeModal();
 }
@@ -73,7 +72,7 @@ function closeModal() {
   visible.value = false;
 }
 
-/** 对外暴露的方法 */
+/** 供父组件打开选择器 */
 defineExpose({
   open,
 });

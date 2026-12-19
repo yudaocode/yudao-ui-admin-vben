@@ -1,9 +1,10 @@
-<script setup lang="ts">
+<script lang="ts" setup>
+import type { VbenFormSchema } from '#/adapter/form';
 import type {
   VxeGridPropTypes,
   VxeTableGridOptions,
 } from '#/adapter/vxe-table';
-import type { MallBrokerageUserApi } from '#/api/mall/trade/brokerage/user';
+import type { BrokerageUserRespVO } from '#/api/mall/trade/brokerage/user';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getBrokerageUserPage } from '#/api/mall/trade/brokerage/user';
@@ -15,7 +16,8 @@ const props = defineProps<{
   userId: number;
 }>();
 
-const formSchema = (): any[] => {
+/** 列表的搜索表单 */
+function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
       fieldName: 'level',
@@ -46,9 +48,10 @@ const formSchema = (): any[] => {
       },
     },
   ];
-};
+}
 
-const columns = (): VxeGridPropTypes.Columns => {
+/** 列表的字段 */
+function useGridColumns(): VxeGridPropTypes.Columns {
   return [
     {
       field: 'id',
@@ -73,9 +76,7 @@ const columns = (): VxeGridPropTypes.Columns => {
     {
       field: 'level',
       title: '等级',
-      formatter: (row: any) => {
-        return row.level === 1 ? '一级' : '二级';
-      },
+      formatter: (row: any) => (row.level === 1 ? '一级' : '二级'),
     },
     {
       field: 'bindUserTime',
@@ -83,25 +84,24 @@ const columns = (): VxeGridPropTypes.Columns => {
       formatter: 'formatDateTime',
     },
   ];
-};
+}
 
 const [Grid] = useVbenVxeGrid({
   formOptions: {
-    schema: formSchema(),
+    schema: useGridFormSchema(),
   },
   gridOptions: {
-    columns: columns(),
+    columns: useGridColumns(),
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getBrokerageUserPage({
+        query: async ({ page }, formValues) =>
+          getBrokerageUserPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             bindUserId: props.userId,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -112,7 +112,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallBrokerageUserApi.BrokerageUser>,
+  } as VxeTableGridOptions<BrokerageUserRespVO>,
 });
 </script>
 

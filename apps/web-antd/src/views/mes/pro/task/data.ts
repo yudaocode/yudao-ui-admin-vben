@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProTaskApi } from '#/api/mes/pro/task';
-import type { MesProWorkOrderApi } from '#/api/mes/pro/workorder';
+import type { MesProTaskRespVO } from '#/api/mes/pro/task';
+import type { MesProWorkOrderRespVO } from '#/api/mes/pro/work-order';
 
 import { markRaw } from 'vue';
 
@@ -10,7 +10,7 @@ import {
   MesProWorkOrderSourceTypeEnum,
   MesProWorkOrderTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 import { MdClientSelect } from '#/views/mes/md/client/components';
@@ -19,7 +19,7 @@ import { MdVendorSelect } from '#/views/mes/md/vendor/components';
 import { MdWorkstationSelect } from '#/views/mes/md/workstation/components';
 import { ProProcessSelect } from '#/views/mes/pro/process/components';
 import { RouteColorPicker } from '#/views/mes/pro/route/components';
-import { ProWorkOrderSelect } from '#/views/mes/pro/workorder/components';
+import { ProWorkOrderSelect } from '#/views/mes/pro/work-order/components';
 
 /** 待排产工单列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -80,7 +80,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 待排产工单列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesProWorkOrderApi.WorkOrder>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesProWorkOrderRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -203,10 +203,7 @@ export function useScheduleFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         disabled: true,
-        options: getDictOptions(
-          DICT_TYPE.MES_PRO_WORK_ORDER_SOURCE_TYPE,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_SOURCE_TYPE),
       },
     },
     {
@@ -228,7 +225,7 @@ export function useScheduleFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         disabled: true,
-        options: getDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_TYPE),
       },
     },
     {
@@ -312,7 +309,7 @@ export function useScheduleFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         disabled: true,
-        options: getDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_STATUS),
       },
     },
     {
@@ -331,7 +328,7 @@ export function useScheduleFormSchema(): VbenFormSchema[] {
 /** 生产任务子表的字段 */
 export function useTaskGridColumns(
   editable: boolean,
-): VxeTableGridOptions<MesProTaskApi.Task>['columns'] {
+): VxeTableGridOptions<MesProTaskRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -549,7 +546,7 @@ export function useTaskSelectGridFormSchema(): VbenFormSchema[] {
 /** 任务选择弹窗的字段 */
 export function useTaskSelectGridColumns(
   multiple = false,
-): VxeTableGridOptions<MesProTaskApi.Task>['columns'] {
+): VxeTableGridOptions<MesProTaskRespVO>['columns'] {
   return [
     { type: multiple ? 'checkbox' : 'radio', width: 50 },
     { field: 'code', title: '任务编号', width: 180 },

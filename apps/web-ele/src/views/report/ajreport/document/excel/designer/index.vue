@@ -1,3 +1,4 @@
+<!-- Excel 报表设计器 -->
 <script lang="ts" setup>
 import type {
   AjExcelViewConfig,
@@ -6,8 +7,11 @@ import type {
 
 import type { BoundDataSet } from './designer-shared';
 
-import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
-import type { ReportAjDocumentApi } from '#/api/report/ajreport/document';
+import type {
+  AjDataSetCodeRespVO,
+  AjDataSetRespVO,
+} from '#/api/report/ajreport/data-set';
+import type { AjDocumentDesignRespVO } from '#/api/report/ajreport/document';
 
 import { defineAsyncComponent, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -26,6 +30,7 @@ import {
   setViewConfig,
   AjUniverSheet as UniverSheet,
 } from '@vben/plugins/ajreport/runtime';
+import { openWindow } from '@vben/utils';
 
 import {
   ElButton,
@@ -53,13 +58,12 @@ import {
 import {
   getDataSetByCode,
   getSimpleDataSetList,
-} from '#/api/report/ajreport/dataset';
+} from '#/api/report/ajreport/data-set';
 import {
   designDocument,
   getDocumentDesign,
 } from '#/api/report/ajreport/document';
 
-import XlsxImportForm from '../components/xlsx-import-form.vue';
 import {
   buildSetParams,
   fieldToken,
@@ -67,6 +71,7 @@ import {
   parseSetParam,
   shouldNotify,
 } from './designer-shared';
+import XlsxImportForm from './modules/xlsx-import-form.vue';
 import { useExcelChart } from './use-excel-chart';
 
 /**
@@ -82,20 +87,21 @@ import { useExcelChart } from './use-excel-chart';
 defineOptions({ name: 'ReportAjExcelDesigner' });
 
 const ViewConfigDialog = defineAsyncComponent(
-  () => import('./view-config-dialog.vue'),
+  () => import('./modules/view-config-dialog.vue'),
 );
-const ChartPanel = defineAsyncComponent(() => import('./chart-panel.vue'));
+const ChartPanel = defineAsyncComponent(
+  () => import('./modules/chart-panel.vue'),
+);
 const WorkbenchDesigner = defineAsyncComponent(
-  () => import('./workbench-designer.vue'),
+  () => import('./modules/workbench-designer.vue'),
 );
 
 const route = useRoute();
 const router = useRouter();
 const { hasAccessByCodes } = useAccess();
 
-/** 用哪个设计器（打开时决定，切换时整页重新打开）：地址带 designer=classic 时用经典设计器，否则用工作台 */
 const designerMode: 'classic' | 'workbench' =
-  route.query.designer === 'classic' ? 'classic' : 'workbench';
+  route.query.designer === 'classic' ? 'classic' : 'workbench'; // 用哪个设计器：打开时决定，切换时整页重新打开
 
 const hasDesignPermission = hasAccessByCodes([AJ_PERMISSION.DOCUMENT.design]);
 const reportCode = route.query.reportCode as string | undefined;
@@ -112,7 +118,6 @@ let excelVersion: null | number = null;
 // 详情返回的报表编号：保存时带回，报表删除后同编码重建时后端拒绝旧页面的保存；加载失败时为空，不允许保存
 let reportId: null | number = null;
 
-// 图表：当前选中的图表（点击表格里的图表选中）；没有选中时不显示图表页签
 const {
   currentChart,
   insertChart,
@@ -128,9 +133,9 @@ const {
   onUnselect: () => {
     activeTab.value = 'first';
   },
-});
+}); // 图表：当前选中的图表（点击表格里的图表选中）；没有选中时不显示图表页签
 
-const dataSetOptions = ref<ReportAjDataSetApi.DataSetSimple[]>([]); // 可选的数据集（仅开启的）
+const dataSetOptions = ref<AjDataSetRespVO[]>([]); // 可选的数据集（仅开启的）
 const dataSetVisible = ref(false); // 数据集选择弹窗
 const dataSetSelection = ref<string[]>([]); // 弹窗里勾选的数据集编码
 const dataSet = ref<BoundDataSet[]>([]); // 已加入的数据集，含字段与参数
@@ -141,10 +146,8 @@ const viewConfig = ref<AjExcelViewConfig>({});
 const viewConfigVisible = ref(false);
 const viewConfigLoaded = ref(false); // 首次打开时才渲染（加载）弹窗组件，之后关闭时保留
 const sheets = ref<{ id: string; name: string }[]>([]); // 打开查看设置时表格里的工作表，展示分页选择用
-// 当前正在拖拽的字段占位符，如 #{数据集编码.字段}；拖拽结束后清空
-let draggableFieldLabel: null | string = null;
+let draggableFieldLabel: null | string = null; // 当前正在拖拽的字段占位符，如 #{数据集编码.字段}；拖拽结束后清空
 
-/** 当前单元格的配置 */
 const cellForm = reactive({
   coordinate: '',
   value: '',
@@ -157,7 +160,7 @@ const cellForm = reactive({
   expand: 'v', // 扩展方向：v 纵向、h 横向
   group: false, // 是否分组
   hideIf: '', // 隐藏行条件
-});
+}); // 当前单元格的配置
 
 /**
  * 导入 xlsx：按解析出的工作簿快照（服务端或浏览器处理，不落库）重建表格、替换当前内容；用户点保存才写库。
@@ -201,7 +204,7 @@ async function design() {
     return;
   }
   // 按报表编码取详情（没有保存过内容时只有报表基本信息）
-  let data: null | ReportAjDocumentApi.DocumentDesign;
+  let data: AjDocumentDesignRespVO | null;
   try {
     data = await getDocumentDesign(reportCode);
   } catch {
@@ -374,11 +377,11 @@ function preview() {
     path: getReportPagePath(AJ_REPORT_TYPE.EXCEL, 'viewer'),
     query: { reportCode },
   });
-  window.open(routeUrl.href, '_blank');
+  openWindow(routeUrl.href);
 }
 
 /** 数据集弹窗表格的勾选变化 */
-function onSelectionChange(rows: ReportAjDataSetApi.DataSetSimple[]) {
+function onSelectionChange(rows: AjDataSetRespVO[]) {
   dataSetSelection.value = rows.map((row) => row.code);
 }
 
@@ -396,7 +399,7 @@ async function addSelectedDataSets() {
  * @return 是否已加入（含之前已加入）；取不到数据集时为 false
  */
 async function addDataSet(setCode: string) {
-  let data: null | ReportAjDataSetApi.DataSetByCode;
+  let data: AjDataSetCodeRespVO | null;
   try {
     data = (await getDataSetByCode(setCode)) || null;
   } catch {
@@ -465,6 +468,7 @@ function handleHideIfInput() {
   }
 }
 
+/** 初始化 */
 onMounted(async () => {
   if (!hasDesignPermission) {
     return;

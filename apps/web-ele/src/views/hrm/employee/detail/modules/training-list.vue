@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeTrainingExperienceApi } from '#/api/hrm/employee/training-experience';
+import type { HrmEmployeeTrainingExperienceRespVO } from '#/api/hrm/employee/training-experience';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -25,16 +25,16 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-function openForm(
-  row?: HrmEmployeeTrainingExperienceApi.EmployeeTrainingExperience,
-) {
+/** 新增或编辑培训经历 */
+function handleForm(row?: HrmEmployeeTrainingExperienceRespVO) {
   formModalApi.setData({ employeeId: props.employeeId, row }).open();
 }
 
-async function handleDelete(
-  row: HrmEmployeeTrainingExperienceApi.EmployeeTrainingExperience,
-) {
-  if (!row.id) return;
+/** 删除培训经历 */
+async function handleDelete(row: HrmEmployeeTrainingExperienceRespVO) {
+  if (!row.id) {
+    return;
+  }
   await deleteEmployeeTrainingExperience(row.id);
   ElMessage.success($t('ui.actionMessage.deleteSuccess'));
   await gridApi.query();
@@ -52,7 +52,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmEmployeeTrainingExperienceApi.EmployeeTrainingExperience>,
+  } as VxeTableGridOptions<HrmEmployeeTrainingExperienceRespVO>,
 });
 </script>
 
@@ -67,7 +67,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:employee:update'],
-              onClick: () => openForm(),
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -81,7 +81,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:employee:update'],
-              onClick: () => openForm(row),
+              onClick: () => handleForm(row),
             },
             {
               label: '删除',

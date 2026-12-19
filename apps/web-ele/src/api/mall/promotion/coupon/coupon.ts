@@ -2,48 +2,58 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace MallCouponApi {
-  /** 优惠券 */
-  export interface Coupon {
-    id: number; // 优惠券编号
-    name: string; // 优惠券名称
-    status: number; // 优惠券状态
-    type: number; // 优惠券类型
-    price: number; // 优惠券金额
-    usePrice: number; // 使用门槛
-    productScope: number; // 商品范围
-    productSpuIds: number[]; // 商品编号数组
-    validityType: number; // 有效期类型
-    validStartTime: Date; // 固定日期-生效开始时间
-    validEndTime: Date; // 固定日期-生效结束时间
-    fixedStartTerm: number; // 领取日期-开始天数
-    fixedEndTerm: number; // 领取日期-结束天数
-    takeLimitCount: number; // 每人限领个数
-    usePriceEnabled: boolean; // 是否设置满多少金额可用
-    productCategoryIds: number[]; // 商品分类编号数组
-  }
-
-  /** 发送优惠券 */
-  export interface CouponSendReqVO {
-    templateId: number; // 优惠券编号
-    userIds: number[]; // 用户编号数组
-  }
+/** 优惠券分页 Request VO */
+export interface CouponPageReqVO extends PageParam {
+  templateId?: number; // 优惠券模板编号
+  status?: number; // 优惠码状态
+  createTime?: string[]; // 创建时间
+  nickname?: string; // 用户昵称
+  userIds?: number[]; // 用户编号
 }
 
-/** 删除优惠劵 */
+/** 优惠券分页的每一项 Response VO */
+export interface CouponPageItemRespVO {
+  templateId: number; // 优惠券模板编号
+  name: string; // 优惠券名
+  status: number; // 优惠码状态
+  userId: number; // 用户编号
+  takeType: number; // 领取方式
+  usePrice: number; // 是否设置满多少金额可用
+  validStartTime?: Date; // 固定日期 - 生效开始时间
+  validEndTime?: Date; // 固定日期 - 生效结束时间
+  productScope: number; // 商品范围
+  productScopeValues?: number[]; // 商品范围编号的数组
+  discountType: number; // 优惠类型
+  discountPercent?: number; // 折扣百分比
+  discountPrice?: number; // 优惠金额
+  discountLimitPrice?: number; // 折扣上限
+  useOrderId?: number; // 使用订单号
+  useTime?: Date; // 使用时间
+  id: number; // 优惠券编号
+  createTime: Date; // 创建时间
+  nickname?: string; // 用户昵称
+}
+
+/** 优惠券发放 Request VO */
+export interface CouponSendReqVO {
+  templateId: number; // 优惠券模板编号
+  userIds: number[]; // 用户编号列表
+}
+
+/** 回收优惠券 */
 export function deleteCoupon(id: number) {
-  return requestClient.delete(`/promotion/coupon/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/promotion/coupon/delete?id=${id}`);
 }
 
-/** 获得优惠劵分页 */
-export function getCouponPage(params: PageParam) {
-  return requestClient.get<PageResult<MallCouponApi.Coupon>>(
+/** 查询优惠券分页 */
+export function getCouponPage(params: CouponPageReqVO) {
+  return requestClient.get<PageResult<CouponPageItemRespVO>>(
     '/promotion/coupon/page',
     { params },
   );
 }
 
 /** 发送优惠券 */
-export function sendCoupon(data: MallCouponApi.CouponSendReqVO) {
-  return requestClient.post('/promotion/coupon/send', data);
+export function sendCoupon(data: CouponSendReqVO) {
+  return requestClient.post<boolean>('/promotion/coupon/send', data);
 }

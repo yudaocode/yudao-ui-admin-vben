@@ -1,8 +1,14 @@
+<!-- 项目回收站列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsProjectApi } from '#/api/pms/pm/project';
+import type { PmsProjectRespVO } from '#/api/pms/pm/project';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import {
+  PmsProjectSceneType,
+  PmsProjectSortType,
+  PmsProjectStatus,
+} from '@vben/constants';
 
 import { ElMessage } from 'element-plus';
 
@@ -12,30 +18,25 @@ import {
   getProjectPage,
   restoreProject,
 } from '#/api/pms/pm/project';
-import {
-  PmsProjectSceneType,
-  PmsProjectSortType,
-  PmsProjectStatus,
-} from '#/views/pms/pm/utils/constants';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'PmsProjectRecycle' });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 恢复回收站项目 */
-async function handleRestore(project: PmsProjectApi.Project) {
+async function handleRestore(project: PmsProjectRespVO) {
   await restoreProject(project.id);
   ElMessage.success('项目已恢复');
   handleRefresh();
 }
 
 /** 彻底删除回收站项目 */
-async function handleDelete(project: PmsProjectApi.Project) {
+async function handleDelete(project: PmsProjectRespVO) {
   await deleteProject(project.id);
   ElMessage.success('项目已彻底删除');
   handleRefresh();
@@ -51,16 +52,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
     height: 'auto',
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getProjectPage({
+        query: async ({ page }, formValues) =>
+          getProjectPage({
             ...formValues,
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             sceneType: PmsProjectSceneType.ALL,
             status: PmsProjectStatus.RECYCLED,
             sortType: PmsProjectSortType.ACCESS_TIME,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -71,7 +71,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PmsProjectApi.Project>,
+  } as VxeTableGridOptions<PmsProjectRespVO>,
 });
 </script>
 

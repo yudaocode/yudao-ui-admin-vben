@@ -12,16 +12,15 @@ function isAccessible(
   el: Element,
   binding: DirectiveBinding<string | string[]>,
 ) {
-  const { accessMode, hasAccessByCodes, hasAccessByRoles } = useAccess();
+  const { hasAccessByCodes, hasAccessByRoles } = useAccess();
 
   const value = binding.value;
 
-  if (!value) return;
+  // 角色与权限码各自判断，不随 accessMode 切换
   const authMethod =
-    accessMode.value === 'frontend' && binding.arg === 'role'
-      ? hasAccessByRoles
-      : hasAccessByCodes;
+    binding.arg === 'role' ? hasAccessByRoles : hasAccessByCodes;
 
+  // 单个字符串按一项处理；空值、空串和非法值没有有效项，按无权限移除
   const values = Array.isArray(value) ? value : [value];
 
   if (!authMethod(values)) {
@@ -35,6 +34,8 @@ const mounted = (el: Element, binding: DirectiveBinding<string | string[]>) => {
 
 const authDirective: Directive = {
   mounted,
+  // 绑定值随后变为空或无效时同样移除
+  updated: mounted,
 };
 
 export function registerAccessDirective(app: App) {

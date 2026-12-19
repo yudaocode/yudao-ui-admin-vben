@@ -1,11 +1,21 @@
+<!-- 财务参数设置页 -->
 <script lang="ts" setup>
-import type { FmsAccountSetApi } from '#/api/fms/config/account-set';
-import type { FmsCurrencyApi } from '#/api/fms/config/currency';
-import type { FmsFinanceParameterApi } from '#/api/fms/config/finance-parameter';
+import type { FmsAccountSetRespVO } from '#/api/fms/config/account-set';
+import type { FmsCurrencyRespVO } from '#/api/fms/config/currency';
+import type { FmsFinanceParameterRespVO } from '#/api/fms/config/finance-parameter';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import {
+  FMS_ACCOUNTING_STANDARD_OPTIONS,
+  FMS_DEFAULT_SUBJECT_CODE_RULE,
+  FMS_DEFAULT_SUBJECT_LEVEL,
+  FMS_LEDGER_BALANCE_MODE,
+  FMS_SUBJECT_CODE_LENGTH_MAX,
+  FMS_SUBJECT_CODE_LENGTH_MIN,
+  FMS_SUBJECT_LEVEL_MAX,
+} from '@vben/constants';
 
 import {
   Alert,
@@ -19,21 +29,12 @@ import {
 
 import { useVbenForm } from '#/adapter/form';
 import { getAccountSet } from '#/api/fms/config/account-set';
-import { getCurrencySimpleList } from '#/api/fms/config/currency';
+import { getSimpleCurrencyList } from '#/api/fms/config/currency';
 import {
   getFinanceParameter,
   updateFinanceParameter,
 } from '#/api/fms/config/finance-parameter';
 import { useFmsStore } from '#/views/fms/store/fms';
-import {
-  FMS_ACCOUNTING_STANDARD_OPTIONS,
-  FMS_DEFAULT_SUBJECT_CODE_RULE,
-  FMS_DEFAULT_SUBJECT_LEVEL,
-  FMS_LEDGER_BALANCE_MODE,
-  FMS_SUBJECT_CODE_LENGTH_MAX,
-  FMS_SUBJECT_CODE_LENGTH_MIN,
-  FMS_SUBJECT_LEVEL_MAX,
-} from '#/views/fms/utils/constants';
 
 import { useFormSchema } from './data';
 
@@ -48,16 +49,16 @@ interface FinanceParameterFormValue {
   voucherReviewRequired: boolean; // 结账前是否要求凭证审核
 }
 
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const loading = ref(false); // 页面加载中
-const submitLoading = ref(false); // 提交按钮加载中
-const accountSet = ref<FmsAccountSetApi.AccountSet>(); // 账套信息
-const currency = ref<FmsCurrencyApi.Currency>(); // 本位币信息
-const financeParameter = ref<FmsFinanceParameterApi.FinanceParameter>(); // 财务参数
-const originalLevel = ref(FMS_DEFAULT_SUBJECT_LEVEL); // 原科目级次
-const originalRules = ref(parseSubjectCodeRules(FMS_DEFAULT_SUBJECT_CODE_RULE)); // 原科目编码规则
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const loading = ref(false);
+const submitLoading = ref(false);
+const accountSet = ref<FmsAccountSetRespVO>();
+const currency = ref<FmsCurrencyRespVO>();
+const financeParameter = ref<FmsFinanceParameterRespVO>();
+const originalLevel = ref(FMS_DEFAULT_SUBJECT_LEVEL);
+const originalRules = ref(parseSubjectCodeRules(FMS_DEFAULT_SUBJECT_CODE_RULE));
 const levelOptions = computed(() =>
   Array.from(
     { length: FMS_SUBJECT_LEVEL_MAX - originalLevel.value + 1 },
@@ -83,7 +84,9 @@ const [Form, formApi] = useVbenForm({
     // 科目级次变化时，同步调整编码长度级数
     const level = values.level;
     const rules = values.subjectCodeRules;
-    if (!level || !Array.isArray(rules) || rules.length === level) return;
+    if (!level || !Array.isArray(rules) || rules.length === level) {
+      return;
+    }
     const nextRules = rules.slice(0, level);
     while (nextRules.length < level) {
       nextRules.push(FMS_SUBJECT_CODE_LENGTH_MIN);
@@ -94,7 +97,6 @@ const [Form, formApi] = useVbenForm({
 
 watch(accountSetId, () => getParameterData());
 
-// 只读账套禁用整个表单
 watch(
   () => fmsStore.isAccountSetWritable,
   (writable) => {
@@ -120,9 +122,11 @@ async function getParameterData() {
       await Promise.all([
         getAccountSet(currentAccountSetId),
         getFinanceParameter(currentAccountSetId),
-        getCurrencySimpleList(currentAccountSetId),
+        getSimpleCurrencyList(currentAccountSetId),
       ]);
-    if (accountSetId.value !== currentAccountSetId) return;
+    if (accountSetId.value !== currentAccountSetId) {
+      return;
+    }
 
     // 更新基础参数展示数据
     accountSet.value = accountSetData;
@@ -151,8 +155,8 @@ async function getParameterData() {
 
 /** 回显表单 */
 async function setFormValues(
-  accountSetData: FmsAccountSetApi.AccountSet,
-  parameter: FmsFinanceParameterApi.FinanceParameter | undefined,
+  accountSetData: FmsAccountSetRespVO,
+  parameter: FmsFinanceParameterRespVO | undefined,
 ) {
   await formApi.setValues({
     hasParameter: !!parameter,
@@ -193,9 +197,13 @@ function handleRuleChange(modelValue: unknown, index: number, value: unknown) {
 
 /** 提交表单 */
 async function submitForm() {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
 
   submitLoading.value = true;
   try {
@@ -230,9 +238,7 @@ function resetFormData() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getParameterData();
-});
+onMounted(getParameterData);
 </script>
 
 <template>

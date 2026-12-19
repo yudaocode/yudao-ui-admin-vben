@@ -1,5 +1,9 @@
+<!-- 商品分类新增和编辑表单 -->
 <script lang="ts" setup>
-import type { WmsItemCategoryApi } from '#/api/wms/md/item/category';
+import type {
+  WmsItemCategoryRespVO,
+  WmsItemCategorySaveReqVO,
+} from '#/api/wms/md/item/category';
 
 import { computed, ref } from 'vue';
 
@@ -20,13 +24,10 @@ import { useFormSchema } from '../data';
 
 defineOptions({ name: 'WmsItemCategoryForm' });
 
-const emit = defineEmits(['success']);
-const formData = ref<WmsItemCategoryApi.ItemCategory>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['商品分类'])
-    : $t('ui.actionTitle.create', ['商品分类']);
-});
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}商品分类`);
+const formData = ref<Partial<WmsItemCategoryRespVO>>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -41,20 +42,20 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number; parentId?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as WmsItemCategoryApi.ItemCategory;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as WmsItemCategorySaveReqVO;
       await (formData.value?.id
         ? updateItemCategory(data)
         : createItemCategory(data));
-      // 关闭并提示
       await modalApi.close();
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
@@ -68,8 +69,8 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     formApi.setState({ schema: useFormSchema(formApi) });
-    const data = modalApi.getData() as WmsItemCategoryApi.ItemCategory;
-    if (!data || !data.id) {
+    const data = modalApi.getData();
+    if (!data?.id) {
       formData.value = data;
       await formApi.setValues({
         sort: 0,
@@ -78,12 +79,12 @@ const [Modal, modalApi] = useVbenModal({
       });
       return;
     }
-    // 加载数据
     modalApi.lock();
     try {
       formData.value = await getItemCategory(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -92,7 +93,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/4">
+  <Modal :title="title" class="w-1/4">
     <Form class="mx-4" />
   </Modal>
 </template>

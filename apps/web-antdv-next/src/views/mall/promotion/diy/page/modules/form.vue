@@ -1,5 +1,9 @@
+<!-- 装修页面新增和编辑表单 -->
 <script lang="ts" setup>
-import type { MallDiyPageApi } from '#/api/mall/promotion/diy/page';
+import type {
+  DiyPageRespVO,
+  DiyPageSaveReqVO,
+} from '#/api/mall/promotion/diy/page';
 
 import { computed, ref } from 'vue';
 
@@ -16,13 +20,9 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<MallDiyPageApi.DiyPage>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['装修页面'])
-    : $t('ui.actionTitle.create', ['装修页面']);
-});
+const emit = defineEmits<{ success: [] }>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}装修页面`);
+const formData = ref<DiyPageRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -38,16 +38,16 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as MallDiyPageApi.DiyPage;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as DiyPageSaveReqVO;
       await (formData.value?.id ? updateDiyPage(data) : createDiyPage(data));
-      // 关闭并提示
       await modalApi.close();
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
@@ -60,16 +60,16 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as MallDiyPageApi.DiyPage;
+    const data = modalApi.getData() as DiyPageRespVO;
     if (!data || !data.id) {
       return;
     }
     modalApi.lock();
     try {
       formData.value = await getDiyPage(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -78,7 +78,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/5">
+  <Modal :title="title" class="w-2/5">
     <Form />
   </Modal>
 </template>

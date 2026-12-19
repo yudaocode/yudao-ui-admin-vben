@@ -2,7 +2,10 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesCalPlanShiftApi } from '#/api/mes/cal/plan/shift';
+import type {
+  MesCalPlanShiftRespVO,
+  MesCalPlanShiftSaveReqVO,
+} from '#/api/mes/cal/plan/shift';
 
 import { computed, ref, watch } from 'vue';
 
@@ -24,14 +27,14 @@ const props = withDefaults(
     formType: 'update',
   },
 );
-const isEditable = computed(() => props.formType !== 'detail'); // 是否可编辑
+const isEditable = computed(() => props.formType !== 'detail');
 const formOpen = ref(false); // 班次表单是否打开
 const formLoading = ref(false); // 班次表单提交中
 const shiftFormType = ref<'create' | 'update'>('create'); // 班次表单模式
 const formTitle = computed(() =>
   shiftFormType.value === 'create' ? '添加班次' : '修改班次',
 );
-const list = ref<MesCalPlanShiftApi.PlanShift[]>([]); // 班次列表
+const list = ref<MesCalPlanShiftRespVO[]>([]);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -147,11 +150,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesCalPlanShiftApi.PlanShift>,
+  } as VxeTableGridOptions<MesCalPlanShiftRespVO>,
 });
 
-/** 加载班次列表 */
-async function getList() {
+/** 刷新班次列表 */
+async function handleRefresh() {
   gridApi.setLoading(true);
   try {
     list.value = await getPlanShiftListByPlan(props.planId);
@@ -161,10 +164,10 @@ async function getList() {
   }
 }
 
-/** 打开班次表单 */
-async function openForm(
+/** 新增或编辑班次 */
+async function handleForm(
   type: 'create' | 'update',
-  row?: MesCalPlanShiftApi.PlanShift,
+  row?: MesCalPlanShiftRespVO,
 ) {
   formOpen.value = true;
   shiftFormType.value = type;
@@ -174,19 +177,21 @@ async function openForm(
 
 /** 提交班次表单 */
 async function submitForm() {
+  // 校验表单
   const { valid } = await formApi.validate();
   if (!valid) {
     return;
   }
   formLoading.value = true;
   try {
-    const data = (await formApi.getValues()) as MesCalPlanShiftApi.PlanShift;
+    const data = (await formApi.getValues()) as MesCalPlanShiftSaveReqVO;
+    // 提交请求
     await (shiftFormType.value === 'create'
       ? createPlanShift(data)
       : updatePlanShift(data));
     formOpen.value = false;
     message.success($t('ui.actionMessage.operationSuccess'));
-    await getList();
+    await handleRefresh();
   } finally {
     formLoading.value = false;
   }
@@ -194,16 +199,17 @@ async function submitForm() {
 
 /** 删除班次 */
 async function handleDelete(id: number) {
+  // 发起删除
   await deletePlanShift(id);
   message.success($t('ui.actionMessage.deleteSuccess', ['班次']));
-  await getList();
+  await handleRefresh();
 }
 
 watch(
   () => props.planId,
   (value) => {
     if (value) {
-      getList();
+      handleRefresh();
     }
   },
   { immediate: true },
@@ -218,7 +224,7 @@ watch(
           {
             label: '添加班次',
             type: 'primary',
-            onClick: openForm.bind(null, 'create'),
+            onClick: () => handleForm('create'),
           },
         ]"
       />
@@ -230,7 +236,7 @@ watch(
             {
               label: '编辑',
               type: 'link',
-              onClick: openForm.bind(null, 'update', row),
+              onClick: handleForm.bind(null, 'update', row),
             },
             {
               label: '删除',
@@ -238,7 +244,7 @@ watch(
               danger: true,
               popConfirm: {
                 title: '确认删除该班次吗？',
-                confirm: handleDelete.bind(null, row.id!),
+                confirm: handleDelete.bind(null, row.id),
               },
             },
           ]"

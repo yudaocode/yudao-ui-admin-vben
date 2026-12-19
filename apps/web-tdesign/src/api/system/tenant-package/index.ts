@@ -11,7 +11,7 @@ export namespace SystemTenantPackageApi {
     remark: string;
     creator: string;
     updater: string;
-    updateTime: string;
+    updateTime: Date;
     menuIds: number[];
     createTime: Date;
   }

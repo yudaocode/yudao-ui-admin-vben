@@ -1,16 +1,15 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type { HrmPerformancePlanRespVO } from '#/api/hrm/performance/plan';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, HrmPerformancePlanStatus } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import HrmEmployeeMultiSelect from '#/views/hrm/employee/components/employee-multi-select.vue';
-import { HrmPerformancePlanStatus } from '#/views/hrm/utils/constants';
-import { formatHrmDateRange } from '#/views/hrm/utils/format-performance';
+import { HrmEmployeeMultiSelect } from '#/views/hrm/employee/components';
+import { formatHrmPerformanceDateRange } from '#/views/hrm/utils';
 
 /** 列表搜索 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -54,7 +53,7 @@ export function useStatusTabs(countMap: Record<number, number>) {
 }
 
 /** 列表列 */
-export function useGridColumns(): VxeTableGridOptions<HrmPerformancePlanApi.PerformancePlan>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmPerformancePlanRespVO>['columns'] {
   return [
     {
       field: 'name',
@@ -70,7 +69,8 @@ export function useGridColumns(): VxeTableGridOptions<HrmPerformancePlanApi.Perf
       title: '起止日期',
       minWidth: 190,
       align: 'center',
-      formatter: ({ row }) => formatHrmDateRange(row.startTime, row.endTime),
+      formatter: ({ row }) =>
+        formatHrmPerformanceDateRange(row.startTime, row.endTime),
     },
     {
       field: 'employeeCount',

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProTaskApi } from '#/api/mes/pro/task';
+import type { MesProTaskRespVO } from '#/api/mes/pro/task';
 
 import { computed, watch } from 'vue';
 
@@ -31,15 +31,16 @@ const [TaskFormModal, taskFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 新增任务 */
-function handleCreate() {
+/** 新增或编辑任务 */
+function handleForm(id?: number) {
   taskFormModalApi
     .setData({
+      id,
       colorCode: props.colorCode,
       itemId: props.itemId,
       processId: props.processId,
@@ -49,19 +50,16 @@ function handleCreate() {
     .open();
 }
 
-/** 编辑任务 */
-function handleEdit(row: MesProTaskApi.Task) {
-  taskFormModalApi.setData({ id: row.id }).open();
-}
-
 /** 删除任务 */
-async function handleDelete(row: MesProTaskApi.Task) {
+async function handleDelete(row: MesProTaskRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.code]),
   });
   try {
-    await deleteTask(row.id!);
+    // 发起删除
+    await deleteTask(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.code]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -99,10 +97,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesProTaskApi.Task>,
+  } as VxeTableGridOptions<MesProTaskRespVO>,
 });
 
-// 工序步骤切换时重新加载当前工序的任务
 watch(
   () => props.processId,
   () => handleRefresh(),
@@ -121,7 +118,7 @@ watch(
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:pro-task:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -141,7 +138,7 @@ watch(
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['mes:pro-task:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

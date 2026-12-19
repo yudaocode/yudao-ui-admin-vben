@@ -1,3 +1,4 @@
+<!-- PDF 套打设计器 -->
 <script lang="ts" setup>
 import type {
   AjPdfHandle,
@@ -9,8 +10,11 @@ import type {
 
 import type { BoundDataSet } from '../../word/designer/designer-shared';
 
-import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
-import type { ReportAjDocumentApi } from '#/api/report/ajreport/document';
+import type {
+  AjDataSetCodeRespVO,
+  AjDataSetRespVO,
+} from '#/api/report/ajreport/data-set';
+import type { AjDocumentDesignRespVO } from '#/api/report/ajreport/document';
 
 import { computed, h, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -37,6 +41,7 @@ import {
   stripHostMetadata,
   UNIVER_PDF_WORKBENCH_ENTRY,
 } from '@vben/plugins/ajreport/runtime';
+import { openWindow } from '@vben/utils';
 
 import {
   ElAlert,
@@ -55,7 +60,7 @@ import {
 import {
   getDataSetByCode,
   getSimpleDataSetList,
-} from '#/api/report/ajreport/dataset';
+} from '#/api/report/ajreport/data-set';
 import {
   designDocument,
   getDocumentDesign,
@@ -98,8 +103,7 @@ const importing = ref(false);
 const reportName = ref(''); // 报表管理里的报表名称，显示在工具栏
 const runtimeVersion = ref('');
 
-// 工作台入口与句柄：不放进响应式
-let runtime: null | UniverPdfRuntime = null;
+let runtime: null | UniverPdfRuntime = null; // 工作台入口与句柄：不放进响应式
 let handle: AjPdfHandle | null = null;
 let mountElement: HTMLElement | null = null;
 let mountAbort: AbortController | null = null; // 进行中的挂载：开始新的挂载、离开页面时中止，晚到的挂载结果直接销毁（离开页面）
@@ -113,12 +117,9 @@ let pdfVersion: null | number = null;
 // 当前内容（库里的或导入的）自带的 metadata.datasets、sampleData：保存时还原，不写进宿主注入的字段树；只在内容替换成功后更新
 let baselineMetadata: Record<string, unknown> = {};
 
-// 是否已按库里的内容（或新建的空白文档）加载：加载失败时不允许保存，避免误保存覆盖
-const loaded = ref(false);
-// 已保存的数据集绑定是否还在恢复：恢复完成前保存会丢掉还没加回来的绑定，不允许保存
-const restoring = ref(true);
-// 正在取字段与参数的数据集数：取到之前不知道参数默认值，不允许保存
-const pendingDataSets = ref(0);
+const loaded = ref(false); // 是否已按库里的内容（或新建的空白文档）加载：加载失败时不允许保存，避免误保存覆盖
+const restoring = ref(true); // 已保存的数据集绑定是否还在恢复：恢复完成前保存会丢掉还没加回来的绑定，不允许保存
+const pendingDataSets = ref(0); // 正在取字段与参数的数据集数：取到之前不知道参数默认值，不允许保存
 const canSave = computed(
   () =>
     loaded.value &&
@@ -135,14 +136,13 @@ const saveTip = computed(() => {
   return '保存';
 });
 
-const dataSetOptions = ref<ReportAjDataSetApi.DataSetSimple[]>([]); // 可选的数据集（仅开启的）
+const dataSetOptions = ref<AjDataSetRespVO[]>([]); // 可选的数据集（仅开启的）
 const dataSetVisible = ref(false);
 const dataSetSelection = ref<string[]>([]); // 弹窗里勾选的数据集编码
 const dataSet = ref<BoundDataSet[]>([]); // 已加入的数据集，含字段与参数
 let savedSetParam: Record<string, any> = {}; // 库里保存的查询参数：不可选的数据集保存时原样带回
 
-// 浏览器处理能力：随资源包清单走，未声明时只有服务端
-const ioCapabilities = ref<UniverIoCapabilities>({});
+const ioCapabilities = ref<UniverIoCapabilities>({}); // 浏览器处理能力：随资源包清单走，未声明时只有服务端
 const importVisible = ref(false);
 const importMode = ref<string>(IO_MODE.SERVER);
 
@@ -201,7 +201,7 @@ function preview() {
     path: getReportPagePath(AJ_REPORT_TYPE.PDF, 'viewer'),
     query: { reportCode },
   });
-  window.open(routeUrl.href, '_blank');
+  openWindow(routeUrl.href);
 }
 
 // ========== 工作台挂载 ==========
@@ -300,7 +300,7 @@ async function design() {
     ElMessage.error('缺少报表编码 reportCode');
     return;
   }
-  let data: null | ReportAjDocumentApi.DocumentDesign;
+  let data: AjDocumentDesignRespVO | null;
   try {
     data = await getDocumentDesign(reportCode);
   } catch {
@@ -410,7 +410,7 @@ function showImportWarnings(via: string, warnings: { message: string }[]) {
 }
 
 /**
- * 导入 PDF：两种方式都得到同形的干净快照（只有底图、页数与页尺寸，替换整个模板，同后端导入），载入工作台并列出提示；
+ * 导入 PDF：两种方式都得到同形的干净快照（只有底图、页数与页尺寸，替换整个模板），载入工作台并列出提示；
  * 用户点保存才写库。已加入的数据集保持不变，导入后左栏字段树照常可用。失败时明确提示、导入前的模板不变，不换另一种方式
  */
 async function uploadPdf(evt: Event) {
@@ -506,7 +506,7 @@ async function loadDataSetOptions() {
 }
 
 /** 数据集弹窗表格的勾选变化 */
-function onSelectionChange(rows: ReportAjDataSetApi.DataSetSimple[]) {
+function onSelectionChange(rows: AjDataSetRespVO[]) {
   dataSetSelection.value = rows.map((row) => row.code);
 }
 
@@ -534,7 +534,7 @@ async function fetchDataSet(setCode: string) {
 }
 
 /** 加入取到的数据集；已加入的不重复加 */
-function pushDataSet(data: ReportAjDataSetApi.DataSetByCode) {
+function pushDataSet(data: AjDataSetCodeRespVO) {
   if (dataSet.value.some((item) => item.code === data.code)) {
     return;
   }
@@ -607,6 +607,7 @@ async function save() {
   }
 }
 
+/** 初始化 */
 onMounted(async () => {
   if (!hasDesignPermission) {
     return;
@@ -621,7 +622,7 @@ onMounted(async () => {
   await design();
 });
 
-// 离开页面：销毁工作台实例、移除挂载节点与工作台样式；还在进行的挂载完成后直接销毁
+/** 离开页面：销毁工作台实例、移除挂载节点与工作台样式；还在进行的挂载完成后直接销毁 */
 onBeforeUnmount(() => {
   unmounted = true;
   mountAbort?.abort();

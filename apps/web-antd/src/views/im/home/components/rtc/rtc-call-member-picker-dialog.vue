@@ -5,32 +5,29 @@ import { computed, ref } from 'vue';
 
 import { Button, Modal } from 'ant-design-vue';
 
-import { getCurrentUserId } from '#/views/im/utils/auth';
+import { getCurrentUserId } from '#/views/im/utils';
 
-import { useGroupStore } from '../../store/groupStore';
-import { GroupMemberPickerPanel } from '../picker';
+import { useGroupStore } from '../../store/group-store';
+import GroupMemberPickerPanel from '../picker/group-member-picker-panel.vue';
 
 defineOptions({ name: 'ImRtcCallMemberPickerDialog' });
 
 const emit = defineEmits<{
-  /** 选完点完成；携带选中的 userId 列表 */
-  success: [selectedIds: number[]];
+  success: [selectedIds: number[]]; // 选完点完成；携带选中的 userId 列表
 }>();
 
 type PickerMode = 'add' | 'invite';
 
 const groupStore = useGroupStore();
 
-const visible = ref(false); // 弹窗显隐
+const visible = ref(false);
 const groupId = ref(0); // 当前群编号；open 时由调用方传入
 const mode = ref<PickerMode>('invite'); // 弹窗用途；invite=发起群通话选邀请人 / add=通话中追加成员
 const excludeUserIds = ref<number[]>([]); // 置灰的 userId 列表；add 场景把已在通话内的人禁用
 const selectedIds = ref<number[]>([]); // 当前选中的 userId 列表；GroupMemberPickerPanel v-model 绑过来
 
-/** 标题；按用途切换 */
-const title = computed(() => (mode.value === 'add' ? '添加成员' : '选择成员'));
+const title = computed(() => (mode.value === 'add' ? '添加成员' : '选择成员')); // 标题；按用途切换
 
-/** 群成员列表；从 groupStore 现取，map 成 GroupMemberLite */
 const members = computed<GroupMemberLite[]>(() => {
   const group = groupStore.getGroup(groupId.value);
   return (group?.members || []).map((member) => ({
@@ -41,19 +38,16 @@ const members = computed<GroupMemberLite[]>(() => {
     status: member.status,
     role: member.role,
   }));
-});
+}); // 群成员列表；从 groupStore 现取，map 成 GroupMemberLite
 
-/** 自己不出现在选项里 */
 const hideIds = computed<number[]>(() => {
   const myId = getCurrentUserId();
   return myId ? [myId] : [];
-});
+}); // 自己不出现在选项里
 
-/** 已在通话内的成员置灰 */
-const disabledIds = computed<number[]>(() => excludeUserIds.value);
+const disabledIds = computed<number[]>(() => excludeUserIds.value); // 已在通话内的成员置灰
 
-/** 是否可提交：至少选 1 个 */
-const canSubmit = computed(() => selectedIds.value.length > 0);
+const canSubmit = computed(() => selectedIds.value.length > 0); // 是否可提交：至少选 1 个
 
 /** 打开弹窗；excludeUserIds 用于「添加成员」时把已在通话内的人置灰 */
 function open(opts: {
@@ -67,13 +61,15 @@ function open(opts: {
   selectedIds.value = [];
   visible.value = true;
 }
-defineExpose({ open }); // 提供 open 方法，用于打开弹窗
 
 /** 点完成：emit 选中 ID 列表给父级 + 关闭弹窗；提交按钮 disabled 已保证 selectedIds 非空 */
 function handleOk() {
   emit('success', [...selectedIds.value]);
   visible.value = false;
 }
+
+/** 供父组件打开选择器 */
+defineExpose({ open });
 </script>
 
 <template>

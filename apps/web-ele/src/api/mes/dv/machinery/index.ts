@@ -2,72 +2,96 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace MesDvMachineryApi {
-  /** MES 设备台账 */
-  export interface Machinery {
-    id?: number; // 设备编号
-    code?: string; // 设备编码
-    name?: string; // 设备名称
-    brand?: string; // 品牌
-    specification?: string; // 规格型号
-    machineryTypeId?: number; // 设备类型编号
-    machineryTypeName?: string; // 设备类型名称
-    workshopId?: number; // 所属车间编号
-    workshopName?: string; // 所属车间名称
-    status?: number; // 设备状态
-    lastMaintenTime?: Date; // 最近保养时间
-    lastCheckTime?: Date; // 最近点检时间
-    remark?: string; // 备注
-    createTime?: Date; // 创建时间
-  }
+/** MES 设备台账分页 Request VO */
+export interface MesDvMachineryPageReqVO extends PageParam {
+  code?: string; // 设备编码
+  name?: string; // 设备名称
+  brand?: string; // 品牌
+  machineryTypeId?: number; // 设备类型编号
+  machineryTypeIds?: number[]; // 设备类型编号列表（含子类型，由后端自动填充）
+  workshopId?: number; // 所属车间编号
+  status?: number; // 设备状态
+}
 
-  /** 设备导入结果 */
-  export interface MachineryImportRespVO {
-    createCodes?: string[]; // 新增成功的设备编码
-    updateCodes?: string[]; // 更新成功的设备编码
-    failureCodes?: Record<string, string>; // 导入失败的设备编码及原因
-  }
+/** MES 设备台账新增/修改 Request VO */
+export interface MesDvMachinerySaveReqVO {
+  id?: number; // 编号
+  code: string; // 设备编码
+  name: string; // 设备名称
+  brand?: string; // 品牌
+  specification?: string; // 规格型号
+  machineryTypeId: number; // 设备类型编号
+  workshopId: number; // 所属车间编号
+  status: number; // 设备状态
+  lastMaintenTime?: Date; // 最近保养时间
+  lastCheckTime?: Date; // 最近点检时间
+  remark?: string; // 备注
+}
+
+/** MES 设备台账导入 Response VO */
+export interface MesDvMachineryImportRespVO {
+  createCodes: string[]; // 创建成功的设备编码数组
+  updateCodes: string[]; // 更新成功的设备编码数组
+  failureCodes: Record<string, string>; // 导入失败的设备集合，key 为设备编码，value 为失败原因
+}
+
+/** MES 设备台账 Response VO */
+export interface MesDvMachineryRespVO {
+  id: number; // 编号
+  code: string; // 设备编码
+  name: string; // 设备名称
+  brand?: string; // 品牌
+  specification?: string; // 规格型号
+  machineryTypeId: number; // 设备类型编号
+  machineryTypeName?: string; // 设备类型名称
+  workshopId: number; // 所属车间编号
+  workshopName?: string; // 所属车间名称
+  status: number; // 设备状态
+  lastMaintenTime?: Date; // 最近保养时间
+  lastCheckTime?: Date; // 最近点检时间
+  remark?: string; // 备注
+  createTime: Date; // 创建时间
 }
 
 /** 查询设备分页 */
-export function getMachineryPage(params: PageParam) {
-  return requestClient.get<PageResult<MesDvMachineryApi.Machinery>>(
+export function getMachineryPage(params: MesDvMachineryPageReqVO) {
+  return requestClient.get<PageResult<MesDvMachineryRespVO>>(
     '/mes/dv/machinery/page',
     { params },
   );
 }
 
 /** 查询设备精简列表 */
-export function getMachinerySimpleList() {
-  return requestClient.get<MesDvMachineryApi.Machinery[]>(
+export function getSimpleMachineryList() {
+  return requestClient.get<MesDvMachineryRespVO[]>(
     '/mes/dv/machinery/simple-list',
   );
 }
 
-/** 查询设备详情 */
+/** 查询设备 */
 export function getMachinery(id: number) {
-  return requestClient.get<MesDvMachineryApi.Machinery>(
+  return requestClient.get<MesDvMachineryRespVO>(
     `/mes/dv/machinery/get?id=${id}`,
   );
 }
 
 /** 新增设备 */
-export function createMachinery(data: MesDvMachineryApi.Machinery) {
-  return requestClient.post('/mes/dv/machinery/create', data);
+export function createMachinery(data: MesDvMachinerySaveReqVO) {
+  return requestClient.post<number>('/mes/dv/machinery/create', data);
 }
 
-/** 修改设备 */
-export function updateMachinery(data: MesDvMachineryApi.Machinery) {
-  return requestClient.put('/mes/dv/machinery/update', data);
+/** 更新设备 */
+export function updateMachinery(data: MesDvMachinerySaveReqVO) {
+  return requestClient.put<boolean>('/mes/dv/machinery/update', data);
 }
 
 /** 删除设备 */
 export function deleteMachinery(id: number) {
-  return requestClient.delete(`/mes/dv/machinery/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/mes/dv/machinery/delete?id=${id}`);
 }
 
-/** 导出设备 */
-export function exportMachinery(params: any) {
+/** 导出设备 Excel */
+export function exportMachinery(params: MesDvMachineryPageReqVO) {
   return requestClient.download('/mes/dv/machinery/export-excel', { params });
 }
 
@@ -78,7 +102,7 @@ export function importMachineryTemplate() {
 
 /** 导入设备 */
 export function importMachinery(file: File, updateSupport: boolean) {
-  return requestClient.upload<MesDvMachineryApi.MachineryImportRespVO>(
+  return requestClient.upload<MesDvMachineryImportRespVO>(
     `/mes/dv/machinery/import?updateSupport=${updateSupport}`,
     { file },
   );

@@ -4,7 +4,7 @@ import type { Dayjs } from 'dayjs';
 
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
-import type { IotDeviceApi } from '#/api/iot/device/device';
+import type { IotDevicePropertyRespVO } from '#/api/iot/device/device';
 
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 
@@ -19,24 +19,23 @@ import {
   ElButtonGroup,
   ElDialog,
   ElEmpty,
-  ElMessage,
   ElTable,
   ElTableColumn,
   ElTag,
 } from 'element-plus';
 
 import { getHistoryDevicePropertyList } from '#/api/iot/device/device';
-import ShortcutDateRangePicker from '#/components/shortcut-date-range-picker/shortcut-date-range-picker.vue';
+import { ShortcutDateRangePicker } from '#/components/shortcut-date-range-picker';
 
 defineProps<{ deviceId: number }>();
 
-const dialogVisible = ref(false); // 弹窗的是否展示
+const dialogVisible = ref(false);
 const loading = ref(false);
-const viewMode = ref<'chart' | 'list'>('chart'); // 视图模式状态
-const list = ref<Array<IotDeviceApi.DeviceProperty & { _rowKey: string }>>([]); // 列表的数据
-const total = ref(0); // 总数据量
-const thingModelDataType = ref<string>(''); // 物模型数据类型
-const propertyIdentifier = ref<string>(''); // 属性标识符
+const viewMode = ref<'chart' | 'list'>('chart');
+const list = ref<Array<IotDevicePropertyRespVO & { _rowKey: string }>>([]);
+const total = ref(0);
+const thingModelDataType = ref<string>('');
+const propertyIdentifier = ref<string>('');
 
 const dateRange = ref<[string, string]>([
   dayjs().subtract(6, 'day').format('YYYY-MM-DD'),
@@ -53,7 +52,6 @@ const queryParams = reactive({
 const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
 
-/** 不支持图表展示的数据类型列表 */
 const CHART_DISABLED_DATA_TYPES = [
   IoTDataSpecsDataTypeEnum.ARRAY, // 数组
   IoTDataSpecsDataTypeEnum.STRUCT, // 结构体
@@ -61,50 +59,57 @@ const CHART_DISABLED_DATA_TYPES = [
   IoTDataSpecsDataTypeEnum.BOOL, // 布尔型
   IoTDataSpecsDataTypeEnum.ENUM, // 枚举型
   IoTDataSpecsDataTypeEnum.DATE, // 时间型
-] as const;
+] as const; // 不支持图表展示的数据类型列表
 
-/** 判断是否支持图表展示（仅数值类型支持：int、float、double） */
 const canShowChart = computed(() => {
-  if (!thingModelDataType.value) return false;
+  if (!thingModelDataType.value) {
+    return false;
+  }
   return !CHART_DISABLED_DATA_TYPES.includes(
     thingModelDataType.value as (typeof CHART_DISABLED_DATA_TYPES)[number],
   );
-});
+}); // 判断是否支持图表展示（仅数值类型支持：int、float、double）
 
-/** 判断是否为复杂数据类型（用于格式化显示） */
 const isComplexDataType = computed(() => {
-  if (!thingModelDataType.value) return false;
+  if (!thingModelDataType.value) {
+    return false;
+  }
   return (
     thingModelDataType.value === IoTDataSpecsDataTypeEnum.ARRAY ||
     thingModelDataType.value === IoTDataSpecsDataTypeEnum.STRUCT
   );
-});
+}); // 用于格式化显示
 
-/** 最大值统计 */
 const maxValue = computed(() => {
-  if (!canShowChart.value || list.value.length === 0) return '-';
+  if (!canShowChart.value || list.value.length === 0) {
+    return '-';
+  }
   const values = list.value
     .map((item) => Number(item.value))
     .filter((value) => !Number.isNaN(value));
   return values.length > 0 ? Math.max(...values).toFixed(2) : '-';
 });
 
-/** 最小值统计 */
 const minValue = computed(() => {
-  if (!canShowChart.value || list.value.length === 0) return '-';
+  if (!canShowChart.value || list.value.length === 0) {
+    return '-';
+  }
   const values = list.value
     .map((item) => Number(item.value))
     .filter((value) => !Number.isNaN(value));
   return values.length > 0 ? Math.min(...values).toFixed(2) : '-';
 });
 
-/** 平均值统计 */
 const avgValue = computed(() => {
-  if (!canShowChart.value || list.value.length === 0) return '-';
+  if (!canShowChart.value || list.value.length === 0) {
+    return '-';
+  }
   const values = list.value
     .map((item) => Number(item.value))
     .filter((value) => !Number.isNaN(value));
-  if (values.length === 0) return '-';
+  if (values.length === 0) {
+    return '-';
+  }
   const sum = values.reduce((total, value) => total + value, 0);
   return (sum / values.length).toFixed(2);
 });
@@ -114,7 +119,7 @@ function formatDateRangeWithTime(dates: [string, string]): [string, string] {
   return [`${dates[0]} 00:00:00`, `${dates[1]} 23:59:59`];
 }
 
-/** 获得设备历史数据 */
+/** 加载属性历史数据 */
 async function getList() {
   loading.value = true;
   try {
@@ -135,7 +140,6 @@ async function getList() {
       await renderChartWhenReady();
     }
   } catch {
-    ElMessage.error('获取数据失败');
     list.value = [];
     total.value = 0;
   } finally {
@@ -314,14 +318,14 @@ function formatComplexValue(value: any) {
   return String(value);
 }
 
-/** 监听视图模式变化，重新渲染图表 */
 watch(viewMode, async (newMode) => {
   if (newMode === 'chart' && canShowChart.value && list.value.length > 0) {
     await renderChartWhenReady();
   }
 });
 
-defineExpose({ open }); // 提供 open 方法，用于打开弹窗
+/** 供父组件打开弹窗 */
+defineExpose({ open });
 </script>
 <template>
   <ElDialog

@@ -4,11 +4,13 @@ import { computed, ref } from 'vue';
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
 
 import { updateRecruitCandidateChannel } from '#/api/hrm/recruit/candidate';
-import { executeBatch } from '#/views/hrm/utils/batch';
+import { executeBatch } from '#/views/hrm/utils';
 
 import { useChannelBatchFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const candidateIds = ref<number[]>([]);
 const getTitle = computed(() => '批量修改招聘渠道');
 
@@ -31,9 +33,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const values = await formApi.getValues();
     try {
+      // 提交表单
+      const values = await formApi.getValues();
       const hasSuccess = await executeBatch(
         candidateIds.value.map((id) =>
           updateRecruitCandidateChannel({ id, channelId: values.channelId }),
@@ -54,7 +56,6 @@ const [Modal, modalApi] = useVbenModal({
       candidateIds.value = [];
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { ids: number[] };
     if (!data) {
       return;

@@ -4,10 +4,7 @@ interface PinInputProps {
    * 验证码长度
    */
   codeLength?: number;
-  /**
-   * 发送验证码按钮文本
-   */
-  createText?: (countdown: number) => string;
+  createText?: (countdown: number) => string; // 发送验证码按钮文本
   /**
    * 是否禁用
    */

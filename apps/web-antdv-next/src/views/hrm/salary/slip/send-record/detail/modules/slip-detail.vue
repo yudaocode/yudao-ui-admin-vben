@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalarySlipApi } from '#/api/hrm/salary/slip';
+import type {
+  HrmSalarySlipOptionRespVO,
+  HrmSalarySlipRespVO,
+} from '#/api/hrm/salary/slip';
 
 import { ref } from 'vue';
 
@@ -8,22 +11,23 @@ import { useVbenModal } from '@vben/common-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSalarySlip } from '#/api/hrm/salary/slip';
-import { formatHrmMoney } from '#/views/hrm/utils/format';
+import { formatHrmMoney } from '#/views/hrm/utils';
 
 import { useSlipOptionGridColumns } from '../../data';
 
 defineOptions({ name: 'HrmSalarySlipDetail' });
 
-const detail = ref<HrmSalarySlipApi.SalarySlip>({});
+const detail = ref<HrmSalarySlipRespVO>({});
 
-function getOptionRowKey(option: HrmSalarySlipApi.SlipOption) {
+/** 获取薪资项行的唯一键 */
+function getOptionRowKey(option: HrmSalarySlipOptionRespVO) {
   return option.code === undefined
     ? `category-${option.sort}`
     : `option-${option.code}`;
 }
 
 /** 补充树节点 key，并去掉叶子节点的空 children */
-function normalizeSlipOptions(options?: HrmSalarySlipApi.SlipOption[]): any[] {
+function normalizeSlipOptions(options?: HrmSalarySlipOptionRespVO[]): any[] {
   return (options || []).map((option) => ({
     ...option,
     key: getOptionRowKey(option),
@@ -53,7 +57,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const { id } = modalApi.getData() as any;
-    if (!id) return;
+    if (!id) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = await getSalarySlip(id);

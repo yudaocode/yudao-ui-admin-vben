@@ -1,6 +1,7 @@
+<!-- 加班申请列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaOvertimeApi } from '#/api/oa/overtime';
+import type { OaOvertimeApplyRespVO } from '#/api/oa/overtime';
 
 import { useRouter } from 'vue-router';
 
@@ -37,18 +38,13 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建加班申请 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 修改加班申请 */
-function handleEdit(row: OaOvertimeApi.OvertimeApply) {
-  formModalApi.setData(row).open();
+/** 新增或编辑加班申请 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看加班申请详情 */
-function handleDetail(row: OaOvertimeApi.OvertimeApply) {
+function handleDetail(row: OaOvertimeApplyRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
@@ -64,7 +60,7 @@ function handleProcessDetail(processInstanceId?: string) {
 }
 
 /** 提交审批 */
-async function handleSubmit(row: OaOvertimeApi.OvertimeApply) {
+async function handleSubmit(row: OaOvertimeApplyRespVO) {
   try {
     await confirm('确认提交申请？');
   } catch {
@@ -85,13 +81,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getOvertimeApplyPage({
+        query: async ({ page }, formValues) =>
+          getOvertimeApplyPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -102,7 +97,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaOvertimeApi.OvertimeApply>,
+  } as VxeTableGridOptions<OaOvertimeApplyRespVO>,
 });
 </script>
 
@@ -126,7 +121,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:overtime-apply:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -162,7 +157,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['oa:overtime-apply:create'],
               ifShow: row.status === BpmProcessInstanceStatus.NOT_START,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '审批进度',

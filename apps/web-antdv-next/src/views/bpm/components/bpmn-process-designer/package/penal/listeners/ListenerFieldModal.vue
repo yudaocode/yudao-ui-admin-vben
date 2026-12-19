@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'antdv-next';
+
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
@@ -15,7 +17,7 @@ const emit = defineEmits<{
 
 const fieldTypeObject = ref(fieldType);
 const form = ref<any>({});
-const formRef = ref();
+const formRef = ref<FormInstance>();
 
 const [Modal, modalApi] = useVbenModal({
   onOpenChange(isOpen) {

@@ -1,10 +1,11 @@
+<!-- 交易趋势 -->
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
 import type { DataComparisonRespVO } from '#/api/mall/statistics/common';
-import type { MallTradeStatisticsApi } from '#/api/mall/statistics/trade';
+import type { TradeTrendSummaryRespVO } from '#/api/mall/statistics/trade';
 
 import { ref } from 'vue';
 
@@ -12,9 +13,10 @@ import { confirm, SummaryCard } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 import {
-  downloadFileFromBlobPart,
+  download,
   fenToYuan,
-  formatDateTime,
+  formatDateWithPattern,
+  formatRatioAsPercent,
   isSameDay,
 } from '@vben/utils';
 
@@ -22,39 +24,33 @@ import { Button, Card, Col, Row, Spin } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
 import {
-  exportTradeStatisticsExcel,
+  exportTradeStatistics,
   getTradeStatisticsAnalyse,
   getTradeStatisticsList,
 } from '#/api/mall/statistics/trade';
-import ShortcutDateRangePicker from '#/components/shortcut-date-range-picker/shortcut-date-range-picker.vue';
+import { ShortcutDateRangePicker } from '#/components/shortcut-date-range-picker';
 import { $t } from '#/locales';
 
 import { getTradeTrendChartOptions } from './trend-chart-options';
 
-/** 交易趋势 */
 defineOptions({ name: 'TradeTrendCard' });
 
 const trendLoading = ref(true); // 交易状态加载中
-const exportLoading = ref(false); // 导出的加载中
-const trendSummary =
-  ref<DataComparisonRespVO<MallTradeStatisticsApi.TradeTrendSummaryRespVO>>(); // 交易状况统计数据
+const exportLoading = ref(false);
+const trendSummary = ref<DataComparisonRespVO<TradeTrendSummaryRespVO>>(); // 交易状况统计数据
 const searchTimes = ref<string[]>([]);
 
 const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
 
 /** 计算环比百分比 */
-const calculateRelativeRate = (value?: number, reference?: number): string => {
+function calculateRelativeRate(value?: number, reference?: number): string {
   const refValue = Number(reference || 0);
-  const curValue = Number(value || 0);
-  if (!refValue || refValue === 0) {
-    return '0.00';
-  }
-  return (((curValue - refValue) / refValue) * 100).toFixed(2);
-};
+  return formatRatioAsPercent(Number(value || 0) - refValue, refValue);
+}
 
 /** 处理日期范围变化 */
-const handleDateRangeChange = (times?: [Dayjs, Dayjs]) => {
+function handleDateRangeChange(times?: [Dayjs, Dayjs]) {
   if (times?.length !== 2) {
     loadTradeTrendData();
     return;
@@ -65,13 +61,13 @@ const handleDateRangeChange = (times?: [Dayjs, Dayjs]) => {
     adjustedTimes = [dayjs(times[0]).subtract(1, 'd'), times[1]];
   }
   searchTimes.value = [
-    formatDateTime(adjustedTimes[0]) as string,
-    formatDateTime(adjustedTimes[1]) as string,
+    formatDateWithPattern(adjustedTimes[0]),
+    formatDateWithPattern(adjustedTimes[1]),
   ];
 
   // 查询数据
   loadTradeTrendData();
-};
+}
 
 /** 处理交易状况查询 */
 async function loadTradeTrendData() {
@@ -103,18 +99,17 @@ async function loadTradeStatisticsList() {
   await renderEcharts(getTradeTrendChartOptions(list));
 }
 
-/** 导出按钮操作 */
+/** 导出交易状况 */
 async function handleExport() {
   try {
-    // 导出的二次确认
     await confirm('确认导出交易状况数据吗？');
     // 发起导出
     exportLoading.value = true;
-    const data = await exportTradeStatisticsExcel({
+    const data = await exportTradeStatistics({
       times: searchTimes.value.length > 0 ? searchTimes.value : undefined,
     });
     // 处理下载
-    downloadFileFromBlobPart({ fileName: '交易状况.xlsx', source: data });
+    download.excel(data, '交易状况.xlsx');
   } finally {
     exportLoading.value = false;
   }
@@ -153,7 +148,7 @@ async function handleExport() {
           icon-bg-color="bg-blue-100"
           prefix="￥"
           :decimals="2"
-          :value="Number(fenToYuan(trendSummary?.value?.turnoverPrice || 0))"
+          :value="fenToYuan(trendSummary?.value?.turnoverPrice || 0)"
           :percent="
             calculateRelativeRate(
               trendSummary?.value?.turnoverPrice,
@@ -172,7 +167,7 @@ async function handleExport() {
           icon-bg-color="bg-purple-100"
           prefix="￥"
           :decimals="2"
-          :value="Number(fenToYuan(trendSummary?.value?.orderPayPrice || 0))"
+          :value="fenToYuan(trendSummary?.value?.orderPayPrice || 0)"
           :percent="
             calculateRelativeRate(
               trendSummary?.value?.orderPayPrice,
@@ -191,7 +186,7 @@ async function handleExport() {
           icon-bg-color="bg-yellow-100"
           prefix="￥"
           :decimals="2"
-          :value="Number(fenToYuan(trendSummary?.value?.rechargePrice || 0))"
+          :value="fenToYuan(trendSummary?.value?.rechargePrice || 0)"
           :percent="
             calculateRelativeRate(
               trendSummary?.value?.rechargePrice,
@@ -209,7 +204,7 @@ async function handleExport() {
           icon-bg-color="bg-green-100"
           prefix="￥"
           :decimals="2"
-          :value="Number(fenToYuan(trendSummary?.value?.expensePrice || 0))"
+          :value="fenToYuan(trendSummary?.value?.expensePrice || 0)"
           :percent="
             calculateRelativeRate(
               trendSummary?.value?.expensePrice,
@@ -227,7 +222,7 @@ async function handleExport() {
           icon-bg-color="bg-cyan-100"
           prefix="￥"
           :decimals="2"
-          :value="Number(fenToYuan(trendSummary?.value?.walletPayPrice || 0))"
+          :value="fenToYuan(trendSummary?.value?.walletPayPrice || 0)"
           :percent="
             calculateRelativeRate(
               trendSummary?.value?.walletPayPrice,
@@ -245,11 +240,7 @@ async function handleExport() {
           icon-bg-color="bg-orange-100"
           prefix="￥"
           :decimals="2"
-          :value="
-            Number(
-              fenToYuan(trendSummary?.value?.brokerageSettlementPrice || 0),
-            )
-          "
+          :value="fenToYuan(trendSummary?.value?.brokerageSettlementPrice || 0)"
           :percent="
             calculateRelativeRate(
               trendSummary?.value?.brokerageSettlementPrice,
@@ -268,9 +259,7 @@ async function handleExport() {
           icon-bg-color="bg-red-100"
           prefix="￥"
           :decimals="2"
-          :value="
-            Number(fenToYuan(trendSummary?.value?.afterSaleRefundPrice || 0))
-          "
+          :value="fenToYuan(trendSummary?.value?.afterSaleRefundPrice || 0)"
           :percent="
             calculateRelativeRate(
               trendSummary?.value?.afterSaleRefundPrice,

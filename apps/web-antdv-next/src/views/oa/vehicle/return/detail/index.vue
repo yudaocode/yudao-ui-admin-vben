@@ -1,5 +1,6 @@
+<!-- 还车申请详情页 -->
 <script lang="ts" setup>
-import type { OaVehicleReturnApi } from '#/api/oa/vehicle/return';
+import type { OaVehicleReturnRespVO } from '#/api/oa/vehicle/return';
 
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -20,7 +21,7 @@ const props = defineProps<{ id?: number | string }>();
 
 const { query } = useRoute(); // 查询参数
 const detailLoading = ref(false); // 详情加载中
-const detailData = ref<OaVehicleReturnApi.VehicleReturn>({ fileUrls: [] }); // 申请详情
+const detailData = ref<OaVehicleReturnRespVO>({ fileUrls: [] }); // 申请详情
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -44,7 +45,6 @@ async function getInfo() {
   }
 }
 
-/** 初始化及切换申请 */
 watch(
   () => props.id || query.id,
   () => {

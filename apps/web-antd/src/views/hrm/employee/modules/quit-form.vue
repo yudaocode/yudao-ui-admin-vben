@@ -1,25 +1,27 @@
 <script lang="ts" setup>
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import {
+  HrmEmployeeEntryStatus,
+  HrmEmployeeQuitReason,
+  HrmEmployeeQuitReasonOptions,
+  HrmEmployeeQuitType,
+} from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
 import { quitEmployee } from '#/api/hrm/employee';
 import { getEmployeeQuitInfo } from '#/api/hrm/employee/quit-info';
-import {
-  HrmEmployeeEntryStatus,
-  HrmEmployeeQuitReason,
-  HrmEmployeeQuitReasonOptions,
-  HrmEmployeeQuitType,
-} from '#/views/hrm/utils/constants';
 
 import { useQuitFormSchema } from '../data';
 
 defineOptions({ name: 'HrmEmployeeQuitForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { labelWidth: 'auto', componentProps: { class: 'w-full' } },
@@ -28,11 +30,15 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1 md:grid-cols-2',
   handleValuesChange(values, fieldsChanged) {
-    if (!fieldsChanged.includes('type')) return;
+    if (!fieldsChanged.includes('type')) {
+      return;
+    }
     const reasonMatched = HrmEmployeeQuitReasonOptions.some(
       (item) => item.quitType === values.type && item.value === values.reason,
     );
-    if (reasonMatched) return;
+    if (reasonMatched) {
+      return;
+    }
     const nextReason = HrmEmployeeQuitReasonOptions.find(
       (item) => item.quitType === values.type,
     )?.value;
@@ -43,7 +49,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       await quitEmployee(await formApi.getValues());
@@ -55,9 +63,13 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
-    const employee = modalApi.getData() as HrmEmployeeApi.Employee;
-    if (!employee) return;
+    if (!isOpen) {
+      return;
+    }
+    const employee = modalApi.getData() as HrmEmployeeRespVO;
+    if (!employee) {
+      return;
+    }
     const isLeft = employee.entryStatus === HrmEmployeeEntryStatus.LEFT;
     modalApi.setState({ title: isLeft ? '修改离职信息' : '办理离职' });
     await formApi.reset();

@@ -1,6 +1,10 @@
+<!-- 出差申请详情页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaTravelApplyApi } from '#/api/oa/travel/apply';
+import type {
+  OaTravelApplyItem,
+  OaTravelApplyRespVO,
+} from '#/api/oa/travel/apply';
 
 import { nextTick, ref, watch } from 'vue';
 
@@ -11,9 +15,9 @@ import { ElDescriptions, ElDescriptionsItem, ElTag } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getTravelApply } from '#/api/oa/travel/apply';
-import { AreaCascader } from '#/components/area';
 import { DictTag } from '#/components/dict-tag';
 import { FileUpload } from '#/components/upload';
+import { AreaCascader } from '#/views/system/area/components';
 
 import { useItemDetailGridColumns } from '../data';
 
@@ -22,7 +26,7 @@ defineOptions({ name: 'OaTravelApplyDetail' });
 const props = defineProps<{ id?: number | string }>(); // 单据编号，列表弹窗与 BPM 业务表单共用
 
 const loading = ref(false); // 详情加载中
-const detail = ref<OaTravelApplyApi.TravelApply>({
+const detail = ref<OaTravelApplyRespVO>({
   items: [],
   fileUrls: [],
 }); // 出差申请信息
@@ -36,14 +40,16 @@ const [ItemGrid, itemGridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<OaTravelApplyApi.TravelApplyItem>,
+  } as VxeTableGridOptions<OaTravelApplyItem>,
 });
 
 /** 查询详情 */
 async function getInfo() {
   detail.value = { items: [], fileUrls: [] };
   await reloadItems();
-  if (!props.id) return;
+  if (!props.id) {
+    return;
+  }
   loading.value = true;
   try {
     detail.value = await getTravelApply(props.id as number);
@@ -61,7 +67,6 @@ async function reloadItems() {
   await itemGridApi.grid?.reloadData(detail.value.items);
 }
 
-/** 初始化及切换单据 */
 watch(
   () => props.id,
   () => {
@@ -130,9 +135,7 @@ watch(
           :model-value="detail.fileUrls"
           :max-number="5"
           disabled
-          multiple
         />
-        <span v-else>-</span>
       </ElDescriptionsItem>
     </ElDescriptions>
 

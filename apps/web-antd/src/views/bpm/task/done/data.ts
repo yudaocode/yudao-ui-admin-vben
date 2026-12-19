@@ -2,9 +2,9 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
-import { getCategorySimpleList } from '#/api/bpm/category';
+import { getSimpleCategoryList } from '#/api/bpm/category';
 import { getSimpleProcessDefinitionList } from '#/api/bpm/definition';
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -39,7 +39,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请输入流程分类',
         allowClear: true,
-        api: getCategorySimpleList,
+        api: getSimpleCategoryList,
         labelField: 'name',
         valueField: 'code',
       },
@@ -49,7 +49,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '审批状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.BPM_TASK_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.BPM_TASK_STATUS),
         placeholder: '请选择审批状态',
         allowClear: true,
       },
@@ -78,13 +78,12 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'processInstance.summary',
       title: '摘要',
       minWidth: 200,
-      formatter: ({ cellValue }) => {
-        return cellValue && cellValue.length > 0
+      formatter: ({ cellValue }) =>
+        cellValue && cellValue.length > 0
           ? cellValue
               .map((item: any) => `${item.key} : ${item.value}`)
               .join('\n')
-          : '-';
-      },
+          : '-',
     },
     {
       field: 'processInstance.startUser.nickname',
@@ -132,7 +131,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'durationInMillis',
       title: '耗时',
       minWidth: 180,
-      formatter: 'formatPast2',
+      formatter: 'formatDuration',
     },
     {
       field: 'processInstanceId',

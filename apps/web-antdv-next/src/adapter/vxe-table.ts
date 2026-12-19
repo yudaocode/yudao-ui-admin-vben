@@ -16,11 +16,12 @@ import {
   useVbenVxeGrid as useGrid,
 } from '@vben/plugins/vxe-table';
 import {
-  erpCountInputFormatter,
-  erpNumberFormatter,
-  fenToYuan,
+  formatCount,
+  formatDecimal,
+  formatDuration,
+  formatFenToYuan,
   formatFileSize,
-  formatPast2,
+  formatYuan,
   isFunction,
   isString,
 } from '@vben/utils';
@@ -335,28 +336,36 @@ setupVbenVxeTable({
     // 这里可以自行扩展 vxe-table 的全局配置，比如自定义格式化
     // vxeUI.formats.add
 
-    vxeUI.formats.add('formatPast2', {
+    vxeUI.formats.add('formatDuration', {
       tableCellFormatMethod({ cellValue }) {
-        return formatPast2(cellValue);
+        return cellValue === null || cellValue === undefined
+          ? ''
+          : formatDuration(cellValue);
       },
     });
 
-    // add by 星语：数量格式化，保留 3 位
-    vxeUI.formats.add('formatAmount3', {
-      tableCellFormatMethod({ cellValue }) {
-        return erpCountInputFormatter(cellValue);
+    // 数量格式化，默认保留 3 位：formatter: 'formatCount' 或 ['formatCount', 4]
+    vxeUI.formats.add('formatCount', {
+      tableCellFormatMethod({ cellValue }, digits = 3) {
+        return formatCount(cellValue, digits);
       },
     });
-    // add by 星语：数量格式化，保留 2 位
-    vxeUI.formats.add('formatAmount2', {
+    // 普通小数格式化，默认保留 2 位：formatter: ['formatDecimal', 4]
+    vxeUI.formats.add('formatDecimal', {
       tableCellFormatMethod({ cellValue }, digits = 2) {
-        return erpNumberFormatter(cellValue, digits);
+        return formatDecimal(cellValue, digits);
       },
     });
-
-    vxeUI.formats.add('formatFenToYuanAmount', {
+    // 元金额格式化，默认 2 位、不分组：formatter: ['formatYuan', 2, true]
+    vxeUI.formats.add('formatYuan', {
+      tableCellFormatMethod({ cellValue }, digits = 2, useGrouping = false) {
+        return formatYuan(cellValue, digits, useGrouping);
+      },
+    });
+    // 分转元格式化，默认保留 2 位：formatter: ['formatFenToYuan', 4]
+    vxeUI.formats.add('formatFenToYuan', {
       tableCellFormatMethod({ cellValue }, digits = 2) {
-        return erpNumberFormatter(fenToYuan(cellValue), digits);
+        return formatFenToYuan(cellValue, digits);
       },
     });
 

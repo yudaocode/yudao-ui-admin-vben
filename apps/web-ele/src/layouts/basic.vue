@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import type { NotificationItem } from '@vben/layouts';
 
-import type { SystemTenantApi } from '#/api/system/tenant';
+import type { TenantRespVO } from '#/api/system/tenant';
 
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { AuthenticationLoginExpiredModal, useVbenModal } from '@vben/common-ui';
@@ -46,7 +46,7 @@ import { $t } from '#/locales';
 import { router } from '#/router';
 import { useAuthStore } from '#/store';
 import LoginForm from '#/views/_core/authentication/login.vue';
-import FmsAccountSetSwitch from '#/views/fms/components/account-set/account-set-switch.vue';
+import { FmsAccountSetSwitch } from '#/views/fms/components/account-set';
 
 const userStore = useUserStore();
 const authStore = useAuthStore();
@@ -166,11 +166,10 @@ function handleNotificationOpen(open: boolean) {
 /** 打开 IM 聊天 */
 function handleOpenImHome() {
   const { href } = router.resolve({ name: 'ImHome' });
-  window.open(href, '_blank');
+  openWindow(href);
 }
 
-// 租户列表
-const tenants = ref<SystemTenantApi.Tenant[]>([]);
+const tenants = ref<Pick<TenantRespVO, 'id' | 'name'>[]>([]);
 const tenantEnable = computed(
   () => hasAccessByCodes(['system:tenant:visit']) && isTenantEnable(),
 );
@@ -183,7 +182,7 @@ async function handleGetTenantList() {
 }
 
 /** 处理租户切换 */
-async function handleTenantChange(tenant: SystemTenantApi.Tenant) {
+async function handleTenantChange(tenant: Pick<TenantRespVO, 'id' | 'name'>) {
   if (!tenant || !tenant.id) {
     ElMessage.error('切换租户失败');
     return;
@@ -200,30 +199,17 @@ async function handleTenantChange(tenant: SystemTenantApi.Tenant) {
   ElMessage.success(`切换当前租户为: ${tenant.name}`);
 }
 
-// ========== 初始化 ==========
-onMounted(() => {
-  // 首次加载未读数量
-  handleNotificationGetUnreadCount();
-  // 获取租户列表
-  handleGetTenantList();
-  // 轮询刷新未读数量
-  setInterval(
-    () => {
-      if (userStore.userInfo) {
-        handleNotificationGetUnreadCount();
-      }
-    },
-    1000 * 60 * 2,
-  );
-});
+let unreadCountTimer: ReturnType<typeof setInterval> | undefined; // 未读数量轮询定时器
 
-const handleClick = (item: NotificationItem) => {
+/** 点击通知：有链接时跳转 */
+function handleClick(item: NotificationItem) {
   // 如果通知项有链接，点击时跳转
   if (item.link) {
     navigateTo(item.link, item.query, item.state);
   }
-};
+}
 
+/** 跳转通知链接：外链新窗口打开，站内按路由跳转 */
 function navigateTo(
   link: string,
   query?: Record<string, any>,
@@ -231,7 +217,7 @@ function navigateTo(
 ) {
   if (link.startsWith('http://') || link.startsWith('https://')) {
     // 外部链接，在新标签页打开
-    window.open(link, '_blank');
+    openWindow(link);
   } else {
     // 内部路由链接，支持 query 参数和 state
     router.push({
@@ -280,6 +266,30 @@ watch(
     immediate: true,
   },
 );
+
+// ========== 初始化 ==========
+
+onMounted(() => {
+  // 首次加载未读数量
+  handleNotificationGetUnreadCount();
+  // 获取租户列表
+  handleGetTenantList();
+  // 轮询刷新未读数量
+  unreadCountTimer = setInterval(
+    () => {
+      if (userStore.userInfo) {
+        handleNotificationGetUnreadCount();
+      }
+    },
+    1000 * 60 * 2,
+  );
+});
+
+/** 卸载 */
+onUnmounted(() => {
+  clearInterval(unreadCountTimer);
+  unreadCountTimer = undefined;
+});
 </script>
 
 <template>

@@ -1,28 +1,31 @@
 <script lang="ts" setup>
-import type { FmsAccountSetApi } from '#/api/fms/config/account-set';
+import type {
+  FmsAccountSetInitializeReqVO,
+  FmsAccountSetRespVO,
+} from '#/api/fms/config/account-set';
 
 import { ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
-
-import { Alert, message } from 'ant-design-vue';
-import dayjs from 'dayjs';
-
-import { initializeAccountSet } from '#/api/fms/config/account-set';
 import {
   FMS_ACCOUNTING_STANDARD_OPTIONS,
   FMS_CURRENCY_CODE,
   FMS_DEFAULT_SUBJECT_CODE_RULE,
   FMS_DEFAULT_SUBJECT_LEVEL,
   FMS_LEDGER_BALANCE_MODE,
-} from '#/views/fms/utils/constants';
+} from '@vben/constants';
+
+import { Alert, message } from 'ant-design-vue';
+import dayjs from 'dayjs';
+
+import { initializeAccountSet } from '#/api/fms/config/account-set';
 
 import { useInitializeFormSchema } from '../data';
 
 defineOptions({ name: 'FmsAccountSetInitializeForm' });
 
 const emit = defineEmits<{ success: [] }>();
-const accountSet = ref<FmsAccountSetApi.AccountSet>(); // 当前账套
+const accountSet = ref<FmsAccountSetRespVO>(); // 当前账套
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -43,17 +46,17 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: FmsAccountSetApi.InitializeReq = {
-      accountSetId: accountSet.value.id,
-      currencyCode: values.currencyCode,
-      startTime: Number(values.startTime),
-      standard: values.standard,
-      level: values.level,
-      subjectCodeRule: values.subjectCodeRule,
-      ledgerBalanceMode: values.ledgerBalanceMode,
-    };
     try {
+      const values = await formApi.getValues();
+      const data: FmsAccountSetInitializeReqVO = {
+        accountSetId: accountSet.value.id,
+        currencyCode: values.currencyCode,
+        startTime: Number(values.startTime),
+        standard: values.standard,
+        level: values.level,
+        subjectCodeRule: values.subjectCodeRule,
+        ledgerBalanceMode: values.ledgerBalanceMode,
+      };
       await initializeAccountSet(data);
       message.success('账套初始化成功');
       await modalApi.close();
@@ -67,7 +70,7 @@ const [Modal, modalApi] = useVbenModal({
       accountSet.value = undefined;
       return;
     }
-    accountSet.value = modalApi.getData() as FmsAccountSetApi.AccountSet;
+    accountSet.value = modalApi.getData() as FmsAccountSetRespVO;
     await formApi.setValues({
       companyName: accountSet.value?.companyName,
       currencyCode: FMS_CURRENCY_CODE.RMB,

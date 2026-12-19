@@ -1,6 +1,7 @@
+<!-- 砍价活动列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallBargainActivityApi } from '#/api/mall/promotion/bargain/bargainActivity';
+import type { BargainActivityRespVO } from '#/api/mall/promotion/bargain/bargain-activity';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -11,7 +12,7 @@ import {
   closeBargainActivity,
   deleteBargainActivity,
   getBargainActivityPage,
-} from '#/api/mall/promotion/bargain/bargainActivity';
+} from '#/api/mall/promotion/bargain/bargain-activity';
 import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
@@ -24,23 +25,18 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建砍价活动 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑砍价活动 */
-function handleEdit(row: MallBargainActivityApi.BargainActivity) {
-  formModalApi.setData(row).open();
+/** 新增或编辑砍价活动 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 关闭砍价活动 */
-async function handleClose(row: MallBargainActivityApi.BargainActivity) {
+async function handleClose(row: BargainActivityRespVO) {
   await confirm('确认关闭该砍价活动吗？');
   const hideLoading = message.loading({
     content: '关闭中...',
@@ -56,14 +52,16 @@ async function handleClose(row: MallBargainActivityApi.BargainActivity) {
 }
 
 /** 删除砍价活动 */
-async function handleDelete(row: MallBargainActivityApi.BargainActivity) {
+async function handleDelete(row: BargainActivityRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
+    // 发起删除
     await deleteBargainActivity(row.id!);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -80,13 +78,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getBargainActivityPage({
+        query: async ({ page }, formValues) =>
+          getBargainActivityPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -97,7 +94,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallBargainActivityApi.BargainActivity>,
+  } as VxeTableGridOptions<BargainActivityRespVO>,
 });
 </script>
 
@@ -121,7 +118,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['promotion:bargain-activity:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -134,7 +131,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['promotion:bargain-activity:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '关闭',

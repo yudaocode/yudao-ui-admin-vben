@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PmsProjectMemberApi } from '#/api/pms/pm/project/member';
+import type { PmsProjectMemberRespVO } from '#/api/pms/pm/project/member';
 
 import { ref, watch } from 'vue';
 
@@ -27,10 +27,13 @@ const props = withDefaults(
   },
 );
 
-const emit = defineEmits(['update:modelValue', 'loaded']);
+const emit = defineEmits<{
+  loaded: [memberList: PmsProjectMemberRespVO[]];
+  'update:modelValue': [value: number | number[] | undefined];
+}>();
 
-const loading = ref(false); // 选项加载中
-const memberList = ref<PmsProjectMemberApi.ProjectMember[]>([]); // 项目成员选项
+const loading = ref(false);
+const memberList = ref<PmsProjectMemberRespVO[]>([]);
 
 /** 查询项目成员选项 */
 async function getMemberList() {
@@ -62,7 +65,9 @@ watch(() => props.projectId, getMemberList, { immediate: true });
     class="w-full"
     collapse-tags-tooltip
     filterable
-    @update:model-value="emit('update:modelValue', $event)"
+    @update:model-value="
+      emit('update:modelValue', $event as number | number[] | undefined)
+    "
   >
     <ElOption
       v-for="member in memberList"

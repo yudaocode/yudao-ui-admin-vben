@@ -1,5 +1,6 @@
+<!-- 优惠券模板新增和编辑表单 -->
 <script lang="ts" setup>
-import type { MallCouponTemplateApi } from '#/api/mall/promotion/coupon/couponTemplate';
+import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/coupon-template';
 
 import { computed, ref } from 'vue';
 
@@ -8,7 +9,12 @@ import {
   CouponTemplateTakeTypeEnum,
   PromotionProductScopeEnum,
 } from '@vben/constants';
-import { convertToInteger, formatToFraction } from '@vben/utils';
+import {
+  discountToPercent,
+  fenToYuan,
+  percentToDiscount,
+  yuanToFen,
+} from '@vben/utils';
 
 import { message } from 'antdv-next';
 
@@ -17,25 +23,23 @@ import {
   createCouponTemplate,
   getCouponTemplate,
   updateCouponTemplate,
-} from '#/api/mall/promotion/coupon/couponTemplate';
+} from '#/api/mall/promotion/coupon/coupon-template';
 import { $t } from '#/locales';
 import { ProductCategorySelect } from '#/views/mall/product/category/components';
 import { SpuShowcase } from '#/views/mall/product/spu/components';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+const title = computed(
+  () => `${formData.value?.id ? '编辑' : '新增'}优惠券模板`,
+);
 const formData = ref<
-  Partial<MallCouponTemplateApi.CouponTemplate> & {
+  Partial<CouponTemplateRespVO> & {
     productCategoryIds?: number | number[];
     productSpuIds?: number[];
   }
 >({});
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['优惠券模板'])
-    : $t('ui.actionTitle.create', ['优惠券模板']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -58,19 +62,19 @@ const [Modal, modalApi] = useVbenModal({
       'productCategoryIds',
       formData.value.productCategoryIds,
     );
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const formValues = (await formApi.getValues()) as any;
-    const data = await processSubmitData(formValues);
     try {
+      // 提交请求
+      const formValues = (await formApi.getValues()) as any;
+      const data = await processSubmitData(formValues);
       await (formData.value?.id
         ? updateCouponTemplate(data)
         : createCouponTemplate(data));
-      // 关闭并提示
       await modalApi.close();
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
@@ -83,8 +87,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = {};
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as MallCouponTemplateApi.CouponTemplate;
+    const data = modalApi.getData() as CouponTemplateRespVO;
     if (!data || !data.id) {
       return;
     }
@@ -105,6 +108,8 @@ const [Modal, modalApi] = useVbenModal({
       const processedData = await processLoadData(formData.value as any);
       // 设置到表单
       await formApi.setValues(processedData);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -114,7 +119,7 @@ const [Modal, modalApi] = useVbenModal({
 /** 处理提交数据 */
 async function processSubmitData(
   formValues: any,
-): Promise<MallCouponTemplateApi.CouponTemplate> {
+): Promise<CouponTemplateRespVO> {
   let productScopeValues: number[] = [];
   switch (formValues.productScope) {
     case PromotionProductScopeEnum.CATEGORY.scope: {
@@ -130,13 +135,13 @@ async function processSubmitData(
     ...formValues,
     productScopeValues,
     // 金额转换：元转分
-    discountPrice: convertToInteger(formValues.discountPrice),
+    discountPrice: yuanToFen(formValues.discountPrice),
     discountPercent:
       formValues.discountPercent === undefined
         ? undefined
-        : formValues.discountPercent * 10,
-    discountLimitPrice: convertToInteger(formValues.discountLimitPrice),
-    usePrice: convertToInteger(formValues.usePrice),
+        : discountToPercent(formValues.discountPercent),
+    discountLimitPrice: yuanToFen(formValues.discountLimitPrice),
+    usePrice: yuanToFen(formValues.usePrice),
     // 处理有效期时间
     validStartTime:
       formValues.validTimes && formValues.validTimes.length === 2
@@ -159,19 +164,17 @@ async function processSubmitData(
 }
 
 /** 处理加载的数据 */
-async function processLoadData(
-  data: MallCouponTemplateApi.CouponTemplate,
-): Promise<any> {
+async function processLoadData(data: CouponTemplateRespVO): Promise<any> {
   return {
     ...data,
     // 金额转换：分转元
-    discountPrice: formatToFraction(data.discountPrice),
+    discountPrice: fenToYuan(data.discountPrice),
     discountPercent:
       data.discountPercent === undefined
         ? undefined
-        : data.discountPercent / 10,
-    discountLimitPrice: formatToFraction(data.discountLimitPrice),
-    usePrice: formatToFraction(data.usePrice),
+        : percentToDiscount(data.discountPercent),
+    discountLimitPrice: fenToYuan(data.discountLimitPrice),
+    usePrice: fenToYuan(data.usePrice),
     // 处理有效期时间
     validTimes:
       data.validStartTime && data.validEndTime
@@ -182,7 +185,7 @@ async function processLoadData(
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/5">
+  <Modal :title="title" class="w-2/5">
     <Form class="mx-4">
       <!-- 自定义插槽：商品选择 -->
       <template #productSpuIds>

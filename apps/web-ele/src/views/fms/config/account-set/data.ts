@@ -1,24 +1,24 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsAccountSetApi } from '#/api/fms/config/account-set';
+import type { FmsAccountSetRespVO } from '#/api/fms/config/account-set';
 
 import { markRaw } from 'vue';
 
 import { z } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-
 import {
+  DICT_TYPE,
   FMS_ACCOUNTING_STANDARD_OPTIONS,
   FMS_CURRENCY_OPTIONS,
   FMS_LEDGER_BALANCE_MODE_OPTIONS,
   FMS_SUBJECT_LEVEL_MAX,
   FMS_SUBJECT_LEVEL_MIN,
-} from '#/views/fms/utils/constants';
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
+
 import { UserSelect } from '#/views/system/user/components';
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<FmsAccountSetApi.AccountSet>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<FmsAccountSetRespVO>['columns'] {
   return [
     {
       field: 'companyName',
@@ -72,11 +72,7 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'basicDivider',
       label: '',
       component: 'Divider',
-      renderComponentContent: () => {
-        return {
-          default: () => ['基本信息'],
-        };
-      },
+      renderComponentContent: () => ({ default: () => ['基本信息'] }),
       formItemClass: 'md:col-span-2',
     },
     {
@@ -188,11 +184,7 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'contactDivider',
       label: '',
       component: 'Divider',
-      renderComponentContent: () => {
-        return {
-          default: () => ['联系方式'],
-        };
-      },
+      renderComponentContent: () => ({ default: () => ['联系方式'] }),
       formItemClass: 'md:col-span-2',
     },
     {
@@ -385,7 +377,7 @@ export function useAddMemberFormSchema(): VbenFormSchema[] {
       component: 'Select',
       rules: 'required',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.FMS_ACCOUNT_USER_LEVEL, 'number').map(
+        options: getIntDictOptions(DICT_TYPE.FMS_ACCOUNT_USER_LEVEL).map(
           ({ label, value }) => ({ label, value }),
         ),
         placeholder: '请选择权限级别',

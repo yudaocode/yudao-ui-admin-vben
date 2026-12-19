@@ -2,8 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 
 import { getSimpleAccountList } from '#/api/mp/account';
 
-/** 菜单未选中标识 */
-export const MENU_NOT_SELECTED = '__MENU_NOT_SELECTED__';
+export const MENU_NOT_SELECTED = '__MENU_NOT_SELECTED__'; // 菜单未选中标识
 
 /** 菜单级别枚举 */
 export enum Level {

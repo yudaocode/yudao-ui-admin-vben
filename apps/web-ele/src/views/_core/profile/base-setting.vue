@@ -2,13 +2,16 @@
 import type { Recordable } from '@vben/types';
 
 import type { VbenFormSchema } from '#/adapter/form';
-import type { SystemUserProfileApi } from '#/api/system/user/profile';
+import type {
+  UserProfileRespVO,
+  UserProfileUpdateReqVO,
+} from '#/api/system/user/profile';
 
 import { computed, ref, watch } from 'vue';
 
 import { ProfileBaseSetting, z } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElMessage } from 'element-plus';
 
@@ -16,13 +19,13 @@ import { updateUserProfile } from '#/api/system/user/profile';
 import { $t } from '#/locales';
 
 const props = defineProps<{
-  profile?: SystemUserProfileApi.UserProfileRespVO;
+  profile?: UserProfileRespVO;
 }>();
 const emit = defineEmits<{
   (e: 'success'): void;
 }>();
 
-const profileBaseSettingRef = ref();
+const profileBaseSettingRef = ref<InstanceType<typeof ProfileBaseSetting>>();
 
 const formSchema = computed((): VbenFormSchema[] => {
   return [
@@ -58,7 +61,7 @@ const formSchema = computed((): VbenFormSchema[] => {
       fieldName: 'sex',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -67,27 +70,27 @@ const formSchema = computed((): VbenFormSchema[] => {
   ];
 });
 
+/** 提交个人基本资料 */
 async function handleSubmit(values: Recordable<any>) {
   try {
-    profileBaseSettingRef.value.getFormApi().setLoading(true);
+    profileBaseSettingRef.value?.getFormApi().setLoading(true);
     // 提交表单
-    await updateUserProfile(values as SystemUserProfileApi.UpdateProfileReqVO);
+    await updateUserProfile(values as UserProfileUpdateReqVO);
     // 关闭并提示
     emit('success');
     ElMessage.success($t('ui.actionMessage.operationSuccess'));
   } catch (error) {
     console.error(error);
   } finally {
-    profileBaseSettingRef.value.getFormApi().setLoading(false);
+    profileBaseSettingRef.value?.getFormApi().setLoading(false);
   }
 }
 
-/** 监听 profile 变化 */
 watch(
   () => props.profile,
   (newProfile) => {
     if (newProfile) {
-      profileBaseSettingRef.value.getFormApi().setValues(newProfile);
+      profileBaseSettingRef.value?.getFormApi().setValues(newProfile);
     }
   },
   { immediate: true },

@@ -8,11 +8,11 @@ import { CommonStatusEnum } from '@vben/constants';
 
 import { Button } from 'antdv-next';
 
-import { getCurrentUserId } from '#/views/im/utils/auth';
+import { getCurrentUserId } from '#/views/im/utils';
 
-import { getMemberDisplayName, isGroupQuit } from '../../../utils/user';
-import { useFriendStore } from '../../store/friendStore';
-import { useGroupStore } from '../../store/groupStore';
+import { getMemberDisplayName, isGroupQuit } from '../../../utils';
+import { useFriendStore } from '../../store/friend-store';
+import { useGroupStore } from '../../store/group-store';
 import GroupAvatar from './group-avatar.vue';
 import GroupMemberGrid from './group-member-grid.vue';
 
@@ -23,10 +23,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  /** stranger 点「加入群聊」；父级负责弹申请理由 + 调 applyJoinGroup */
-  apply: [group: GroupLite];
-  /** member 点「进入群聊」；父级负责切会话 + 关浮层 */
-  chat: [group: GroupLite];
+  apply: [group: GroupLite]; // stranger 点「加入群聊」；父级负责弹申请理由 + 调 applyJoinGroup
+  chat: [group: GroupLite]; // member 点「进入群聊」；父级负责切会话 + 关浮层
 }>();
 
 const groupStore = useGroupStore();
@@ -60,25 +58,22 @@ const isMember = computed(() => {
   }
   return true;
 });
-/** 历史退群群：只读，动作区两个按钮都不渲染（既不「进入群聊」也不「加入群聊」） */
 const isQuitGroup = computed(() => {
   const id = props.group?.id;
   return (
     id !== null && id !== undefined && isGroupQuit(groupStore.getGroup(id))
   );
-});
-/** 是否未加群：有 id、非成员、且非历史退群群；只有真·陌生人才给「加入群聊」 */
+}); // 历史退群群：只读，动作区两个按钮都不渲染（既不「进入群聊」也不「加入群聊」）
 const isStranger = computed(
   () => !!props.group?.id && !isMember.value && !isQuitGroup.value,
-);
+); // 是否未加群：有 id、非成员、且非历史退群群；只有真·陌生人才给「加入群聊」
 
-/** 成员数文案：member 优先用本地拉到的列表长度，stranger 用 props.group.memberCount 卡片快照 */
 const memberCountText = computed(() => {
   const count = isMember.value
     ? props.group.memberCount || members.value.length > 0
     : props.group.memberCount;
   return count ? `${count} 位成员` : '';
-});
+}); // 成员数文案：member 优先用本地拉到的列表长度，stranger 用 props.group.memberCount 卡片快照
 
 /** member 切群 / 首挂：拉取群成员 */
 watch(

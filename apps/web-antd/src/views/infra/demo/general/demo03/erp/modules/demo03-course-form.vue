@@ -1,7 +1,8 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
 
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/erp';
+import type { Demo03Course } from '#/api/infra/demo/demo03/erp';
 
 import { computed, ref } from 'vue';
 
@@ -16,15 +17,13 @@ import {
 } from '#/api/infra/demo/demo03/erp';
 import { $t } from '#/locales';
 
-const emit = defineEmits(['success']);
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['学生课程'])
-    : $t('ui.actionTitle.create', ['学生课程']);
-});
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}学生课程`);
 
-const formRef = ref();
-const formData = ref<Partial<Demo03StudentApi.Demo03Course>>({
+const formRef = ref<FormInstance>();
+const formData = ref<Partial<Demo03Course>>({
   id: undefined,
   studentId: undefined,
   name: undefined,
@@ -41,9 +40,9 @@ const [Modal, modalApi] = useVbenModal({
     await formRef.value?.validate();
 
     modalApi.lock();
-    // 提交表单
-    const data = formData.value as Demo03StudentApi.Demo03Course;
     try {
+      // 提交表单
+      const data = formData.value as Demo03Course;
       await (formData.value?.id
         ? updateDemo03Course(data)
         : createDemo03Course(data));
@@ -61,8 +60,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
 
-    // 加载数据
-    let data = modalApi.getData() as Demo03StudentApi.Demo03Course;
+    let data = modalApi.getData() as Demo03Course;
     if (!data) {
       return;
     }
@@ -92,7 +90,7 @@ function resetForm() {
 </script>
 
 <template>
-  <Modal :title="getTitle">
+  <Modal :title="title">
     <Form
       ref="formRef"
       :model="formData"

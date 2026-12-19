@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { HrmPerformanceResultTemplateApi } from '#/api/hrm/performance/config/result-template';
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type { HrmPerformanceResultTemplateRespVO } from '#/api/hrm/performance/config/result-template';
+import type { HrmPerformancePlanRespVO } from '#/api/hrm/performance/plan';
 
 import { computed, ref } from 'vue';
 
@@ -12,16 +12,16 @@ import {
   ElSwitch,
 } from 'element-plus';
 
-import LevelForm from '#/views/hrm/performance/config/result-template/components/level-form.vue';
+import { LevelForm } from '#/views/hrm/performance/config/result-template/components';
 
 defineOptions({ name: 'HrmPerformancePlanResultForm' });
 
 const props = defineProps<{
   disabled: boolean;
-  resultTemplateList: HrmPerformanceResultTemplateApi.PerformanceResultTemplate[];
+  resultTemplateList: HrmPerformanceResultTemplateRespVO[];
 }>();
 
-const model = defineModel<HrmPerformancePlanApi.PerformancePlan>({
+const model = defineModel<HrmPerformancePlanRespVO>({
   required: true,
 });
 const resultLevelFormRef = ref<InstanceType<typeof LevelForm>>();
@@ -44,10 +44,13 @@ const syncToSalary = computed({
   get: () => Boolean(model.value.syncToSalary),
   set: (value) => {
     model.value.syncToSalary = value;
-    if (!value) model.value.paidForMonth = '';
+    if (!value) {
+      model.value.paidForMonth = '';
+    }
   },
 });
 
+/** 切换考核结果模板 */
 function handleResultTemplateChange(resultTemplateId?: number) {
   const resultTemplate = props.resultTemplateList.find(
     (t) => t.id === resultTemplateId,
@@ -60,6 +63,7 @@ function handleResultTemplateChange(resultTemplateId?: number) {
     : { name: '', levels: [] };
 }
 
+/** 校验结果等级 */
 function validate() {
   return resultLevelFormRef.value?.validate();
 }

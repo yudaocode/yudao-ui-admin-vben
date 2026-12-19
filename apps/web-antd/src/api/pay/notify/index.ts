@@ -2,51 +2,59 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace PayNotifyApi {
-  /** 支付通知日志 */
-  export interface NotifyLog {
-    id?: number;
-    status?: number;
-    notifyTimes?: number;
-    lastExecuteTime?: Date;
-    createTime?: Date;
-    response?: string;
-  }
-
-  /** 支付通知任务 */
-  export interface NotifyTask {
-    id: number;
-    appId: number;
-    appName: string;
-    type: number;
-    dataId: number;
-    status: number;
-    merchantOrderId: string;
-    merchantRefundId?: string;
-    merchantTransferId?: string;
-    lastExecuteTime: Date;
-    nextNotifyTime: Date;
-    notifyTimes: number;
-    maxNotifyTimes: number;
-    createTime: Date;
-    updateTime: Date;
-    logs?: NotifyLog[];
-  }
+/** 回调通知分页 Request VO */
+export interface PayNotifyTaskPageReqVO extends PageParam {
+  appId?: number; // 应用编号
+  type?: number; // 通知类型，参见 PayNotifyTypeEnum 枚举
+  dataId?: number; // 数据编号
+  status?: number; // 通知状态，参见 PayNotifyStatusEnum 枚举
+  merchantOrderId?: string; // 商户订单编号
+  merchantRefundId?: string; // 商户退款编号
+  merchantTransferId?: string; // 商户转账编号
+  createTime?: string[]; // 创建时间
 }
 
-/** 获得支付通知明细 */
+/** 回调通知 Response VO */
+export interface PayNotifyTaskRespVO {
+  id: number; // 任务编号
+  appId: number; // 应用编号
+  appName?: string; // 应用名称
+  type: number; // 通知类型，参见 PayNotifyTypeEnum 枚举
+  dataId: number; // 数据编号
+  merchantOrderId?: string; // 商户订单编号
+  merchantRefundId?: string; // 商户退款编号
+  merchantTransferId?: string; // 商户转账编号
+  status: number; // 通知状态，参见 PayNotifyStatusEnum 枚举
+  nextNotifyTime: Date; // 下一次通知时间
+  lastExecuteTime: Date; // 最后一次执行时间
+  notifyTimes: number; // 当前通知次数
+  maxNotifyTimes: number; // 最大可通知次数
+  createTime: Date; // 创建时间
+  updateTime: Date; // 更新时间
+}
+
+/** 回调通知的明细 Response VO */
+export interface PayNotifyTaskDetailRespVO extends PayNotifyTaskRespVO {
+  logs?: {
+    id: number; // 日志编号
+    status: number; // 通知状态，参见 PayNotifyStatusEnum 枚举
+    notifyTimes: number; // 当前通知次数
+    response: string; // HTTP 响应结果
+    createTime: Date; // 创建时间
+  }[]; // 回调日志列表
+}
+
+/** 查询回调通知详情 */
 export function getNotifyTaskDetail(id: number) {
-  return requestClient.get<PayNotifyApi.NotifyTask>(
+  return requestClient.get<PayNotifyTaskDetailRespVO>(
     `/pay/notify/get-detail?id=${id}`,
   );
 }
 
-/** 获得支付通知分页 */
-export function getNotifyTaskPage(params: PageParam) {
-  return requestClient.get<PageResult<PayNotifyApi.NotifyTask>>(
+/** 查询回调通知分页 */
+export function getNotifyTaskPage(params: PayNotifyTaskPageReqVO) {
+  return requestClient.get<PageResult<PayNotifyTaskRespVO>>(
     '/pay/notify/page',
-    {
-      params,
-    },
+    { params },
   );
 }

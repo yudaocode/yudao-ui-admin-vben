@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsAuxiliaryItemApi } from '#/api/fms/config/auxiliary/item';
+import type { FmsAuxiliaryItemRespVO } from '#/api/fms/config/auxiliary/item';
 
 /** 列表搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -22,13 +22,12 @@ export function useGridColumns(options: {
   isInventory: boolean;
   showActions: boolean;
   showCheckbox: boolean;
-}): VxeTableGridOptions<FmsAuxiliaryItemApi.AuxiliaryItem>['columns'] {
-  const columns: VxeTableGridOptions<FmsAuxiliaryItemApi.AuxiliaryItem>['columns'] =
-    [
-      { field: 'code', title: '编码', minWidth: 130 },
-      { field: 'name', title: '名称', minWidth: 180 },
-      { field: 'remark', title: '备注', minWidth: 180 },
-    ];
+}): VxeTableGridOptions<FmsAuxiliaryItemRespVO>['columns'] {
+  const columns: VxeTableGridOptions<FmsAuxiliaryItemRespVO>['columns'] = [
+    { field: 'code', title: '编码', minWidth: 130 },
+    { field: 'name', title: '名称', minWidth: 180 },
+    { field: 'remark', title: '备注', minWidth: 180 },
+  ];
   // 存货类别展示规格、单位
   if (options.isInventory) {
     columns.push(

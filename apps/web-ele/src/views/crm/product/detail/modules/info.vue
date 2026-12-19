@@ -1,12 +1,12 @@
 <script lang="ts" setup>
-import type { CrmProductApi } from '#/api/crm/product';
+import type { CrmProductRespVO } from '#/api/crm/product';
 
 import { useDescription } from '#/components/description';
 
 import { useDetailBaseSchema } from '../data';
 
 defineProps<{
-  product: CrmProductApi.Product;
+  product: CrmProductRespVO;
 }>();
 
 const [ProductDescriptions] = useDescription({

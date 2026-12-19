@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ImManagerFacePackItemApi } from '#/api/im/manager/face/item';
-import type { ImManagerFacePackApi } from '#/api/im/manager/face/pack';
+import type { ImFacePackItemRespVO } from '#/api/im/manager/face/item';
+import type { ImFacePackRespVO } from '#/api/im/manager/face/pack';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -22,7 +22,7 @@ import { useItemGridColumns, useItemGridFormSchema } from '../data';
 import ItemForm from './item-form.vue';
 
 const visible = ref(false);
-const currentPack = ref<ImManagerFacePackApi.FacePack>();
+const currentPack = ref<ImFacePackRespVO>();
 const checkedIds = ref<number[]>([]);
 const title = computed(() =>
   currentPack.value ? `「${currentPack.value.name}」表情管理` : '表情管理',
@@ -34,13 +34,11 @@ const [ItemFormModal, itemFormModalApi] = useVbenModal({
 });
 
 /** 打开抽屉 */
-function open(pack: ImManagerFacePackApi.FacePack) {
+function open(pack: ImFacePackRespVO) {
   currentPack.value = pack;
   visible.value = true;
   checkedIds.value = [];
 }
-
-defineExpose({ open });
 
 /** 抽屉打开后查询表情列表 */
 async function handleOpenChange(open: boolean) {
@@ -51,25 +49,18 @@ async function handleOpenChange(open: boolean) {
   gridApi.query();
 }
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建表情 */
-function handleCreate() {
-  itemFormModalApi.setData({ packId: currentPack.value?.id }).open();
-}
-
-/** 编辑表情 */
-function handleEdit(row: ImManagerFacePackItemApi.FacePackItem) {
-  itemFormModalApi
-    .setData({ id: row.id, packId: currentPack.value?.id })
-    .open();
+/** 新增或编辑表情 */
+function handleForm(id?: number) {
+  itemFormModalApi.setData({ id, packId: currentPack.value?.id }).open();
 }
 
 /** 删除表情 */
-async function handleDelete(row: ImManagerFacePackItemApi.FacePackItem) {
+async function handleDelete(row: ImFacePackItemRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name || row.id]),
   });
@@ -99,11 +90,11 @@ async function handleDeleteBatch() {
   }
 }
 
-/** 表格选中变化 */
+/** 记录勾选的表情编号 */
 function handleRowCheckboxChange({
   records,
 }: {
-  records: ImManagerFacePackItemApi.FacePackItem[];
+  records: ImFacePackItemRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id);
 }
@@ -118,14 +109,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getManagerFacePackItemPage({
+        query: async ({ page }, formValues) =>
+          getManagerFacePackItemPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             packId: currentPack.value?.id,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -136,12 +126,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ImManagerFacePackItemApi.FacePackItem>,
+  } as VxeTableGridOptions<ImFacePackItemRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,
   },
 });
+
+/** 供父组件打开抽屉 */
+defineExpose({ open });
 </script>
 
 <template>
@@ -162,7 +155,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['im:manager:face-pack-item:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.deleteBatch'),
@@ -185,7 +178,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         <span v-if="row.width || row.height">
           {{ row.width || '?' }} × {{ row.height || '?' }}
         </span>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction
@@ -195,7 +187,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['im:manager:face-pack-item:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

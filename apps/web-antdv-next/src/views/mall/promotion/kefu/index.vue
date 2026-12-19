@@ -1,5 +1,6 @@
+<!-- 客服中心页 -->
 <script lang="ts" setup>
-import type { MallKefuConversationApi } from '#/api/mall/promotion/kefu/conversation';
+import type { KeFuConversationRespVO } from '#/api/mall/promotion/kefu/conversation';
 
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
@@ -17,34 +18,36 @@ import MemberInfo from './modules/member/member-info.vue';
 import MessageList from './modules/message-list.vue';
 
 const accessStore = useAccessStore();
-const kefuStore = useMallKefuStore(); // 客服缓存
+const kefuStore = useMallKefuStore();
 
-/** 组件引用 */
 const messageListRef = ref<InstanceType<typeof MessageList>>();
 const memberInfoRef = ref<InstanceType<typeof MemberInfo>>();
 const conversationListRef = ref<InstanceType<typeof ConversationList>>();
 
 // ======================= WebSocket start =======================
+
 const url = `${`${import.meta.env.VITE_BASE_URL}/infra/ws`.replace(
   'http',
   'ws',
 )}?token=${accessStore.refreshToken}`; // 使用 refreshToken() :WebSocket 无法方便的刷新访问令牌
 const server = ref(url); // WebSocket 服务地址
 
-/** 发起 WebSocket 连接 */
 const { data, close, open } = useWebSocket(server.value, {
   autoReconnect: true,
   heartbeat: true,
-});
+}); // 发起 WebSocket 连接
 
-/** 监听 WebSocket 数据 */
 watch(
   () => data.value,
   (newData) => {
-    if (!newData) return;
+    if (!newData) {
+      return;
+    }
     try {
       // 1. 收到心跳
-      if (newData === 'pong') return;
+      if (newData === 'pong') {
+        return;
+      }
 
       // 2.1 解析 type 消息类型
       const jsonMessage = JSON.parse(newData);
@@ -78,9 +81,11 @@ watch(
     immediate: false, // 不立即执行
   },
 );
+
 // ======================= WebSocket end =======================
 
-function handleChange(conversation: MallKefuConversationApi.Conversation) {
+/** 切换会话 */
+function handleChange(conversation: KeFuConversationRespVO) {
   messageListRef.value?.getNewMessageList(conversation);
   memberInfoRef.value?.initHistory(conversation);
 }
@@ -95,7 +100,7 @@ onMounted(() => {
   open();
 });
 
-/** 销毁 */
+/** 卸载 */
 onBeforeUnmount(() => {
   // 关闭 websocket 连接
   close();

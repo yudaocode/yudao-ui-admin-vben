@@ -1,11 +1,12 @@
+<!-- 生产报工列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProFeedbackApi } from '#/api/mes/pro/feedback';
+import type { MesProFeedbackRespVO } from '#/api/mes/pro/feedback';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesProFeedbackStatusEnum } from '@vben/constants';
 import { useUserStore } from '@vben/stores';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'antdv-next';
 
@@ -28,45 +29,32 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建生产报工 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
-}
-
-/** 编辑生产报工 */
-function handleEdit(row: MesProFeedbackApi.Feedback) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
-}
-
-/** 提交生产报工 */
-function handleSubmit(row: MesProFeedbackApi.Feedback) {
-  formModalApi.setData({ formType: 'submit', id: row.id }).open();
-}
-
-/** 审批生产报工 */
-function handleApprove(row: MesProFeedbackApi.Feedback) {
-  formModalApi.setData({ formType: 'approve', id: row.id }).open();
+/** 新增或编辑生产报工 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 详情生产报工 */
-function handleDetail(row: MesProFeedbackApi.Feedback) {
+function handleDetail(row: MesProFeedbackRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 删除生产报工 */
-async function handleDelete(row: MesProFeedbackApi.Feedback) {
+async function handleDelete(row: MesProFeedbackRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.code]),
     duration: 0,
   });
   try {
-    await deleteFeedback(row.id!);
+    // 发起删除
+    await deleteFeedback(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.code]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -75,8 +63,19 @@ async function handleDelete(row: MesProFeedbackApi.Feedback) {
 
 /** 导出表格 */
 async function handleExport() {
+  // 发起导出
   const data = await exportFeedback(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '生产报工.xls', source: data });
+  download.excel(data, '生产报工.xls');
+}
+
+/** 提交生产报工 */
+function handleSubmit(row: MesProFeedbackRespVO) {
+  formModalApi.setData({ formType: 'submit', id: row.id }).open();
+}
+
+/** 审批生产报工 */
+function handleApprove(row: MesProFeedbackRespVO) {
+  formModalApi.setData({ formType: 'approve', id: row.id }).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -87,18 +86,17 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getFeedbackPage({
+        query: async ({ page }, formValues) =>
+          getFeedbackPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: { isHover: true, keyField: 'id' },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<MesProFeedbackApi.Feedback>,
+  } as VxeTableGridOptions<MesProFeedbackRespVO>,
 });
 </script>
 
@@ -110,7 +108,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/pro/feedback/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
     <Grid table-title="生产报工列表">
       <template #toolbar-tools>
         <TableAction
@@ -120,7 +117,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:pro-feedback:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -145,7 +142,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               auth: ['mes:pro-feedback:update'],
               ifShow: () => row.status === MesProFeedbackStatusEnum.PREPARE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.submit'),
@@ -178,5 +175,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

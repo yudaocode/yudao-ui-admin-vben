@@ -1,5 +1,9 @@
+<!-- 文章新增和编辑表单 -->
 <script lang="ts" setup>
-import type { MallArticleApi } from '#/api/mall/promotion/article';
+import type {
+  ArticleRespVO,
+  ArticleSaveReqVO,
+} from '#/api/mall/promotion/article';
 
 import { computed, ref } from 'vue';
 
@@ -18,14 +22,10 @@ import { SpuShowcase } from '#/views/mall/product/spu/components';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
-const formData = ref<Partial<MallArticleApi.Article>>({});
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['文章'])
-    : $t('ui.actionTitle.create', ['文章']);
-});
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}文章`);
+const formData = ref<Partial<ArticleRespVO>>({});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -46,16 +46,16 @@ const [Modal, modalApi] = useVbenModal({
     if (formData.value.spuId) {
       await formApi.setFieldValue('spuId', formData.value.spuId);
     }
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as MallArticleApi.Article;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as ArticleSaveReqVO;
       await (formData.value?.id ? updateArticle(data) : createArticle(data));
-      // 关闭并提示
       await modalApi.close();
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
@@ -68,16 +68,16 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = {};
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as MallArticleApi.Article;
+    const data = modalApi.getData() as ArticleRespVO;
     if (!data || !data.id) {
       return;
     }
     modalApi.lock();
     try {
       formData.value = await getArticle(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -86,7 +86,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/5" :close-on-click-modal="false">
+  <Modal :title="title" class="w-2/5" :close-on-click-modal="false">
     <Form class="mx-4">
       <!-- 自定义插槽：商品选择 -->
       <template #spuId>

@@ -1,11 +1,16 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/performance/assessment';
+import type { HrmPerformanceAssessmentRespVO } from '#/api/hrm/performance/assessment';
+import type { HrmPortalPerformanceScorePreviewRespVO } from '#/api/hrm/portal/performance/assessment';
 
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 
 import { prompt, useVbenDrawer } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HrmPerformanceAssessmentStageStatus,
+  HrmPerformanceRaterType,
+} from '@vben/constants';
 
 import { useDebounceFn } from '@vueuse/core';
 import {
@@ -25,19 +30,12 @@ import {
   scorePerformanceAssessment,
 } from '#/api/hrm/portal/performance/assessment';
 import { DictTag } from '#/components/dict-tag';
-import {
-  HrmPerformanceAssessmentStageStatus,
-  HrmPerformanceRaterType,
-} from '#/views/hrm/utils/constants';
-import {
-  isCompletionRateQuota,
-  isValidActualValue,
-} from '#/views/hrm/utils/performance';
+import { isCompletionRateQuota, isValidActualValue } from '#/views/hrm/utils';
 
 import { useReviewEditGridColumns } from '../data';
 
 type PortalQuota = NonNullable<
-  HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment['quotas']
+  HrmPerformanceAssessmentRespVO['quotas']
 >[number];
 
 defineOptions({ name: 'HrmPortalPerformanceReviewForm' });
@@ -48,10 +46,9 @@ const emit = defineEmits<{
 
 const loading = ref(false);
 const submitting = ref(false);
-const detail =
-  ref<HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment>({});
+const detail = ref<HrmPerformanceAssessmentRespVO>({});
 const stageComment = ref('');
-const scorePreview = ref<HrmPortalPerformanceAssessmentApi.ScorePreview>();
+const scorePreview = ref<HrmPortalPerformanceScorePreviewRespVO>();
 
 const currentStage = computed(() => detail.value.currentReviewStage);
 const actualValueEditable = computed(
@@ -77,7 +74,7 @@ const canReject = computed(
     !!detail.value.reviewStages?.some(
       (stage) =>
         stage.status === HrmPerformanceAssessmentStageStatus.PROCESSED &&
-        // 与后端一致按 sort、编号排序：sort 相同时编号更小的阶段在前
+        // 按 sort、编号排序：sort 相同时编号更小的阶段在前
         ((stage.sort || 0) < (currentStage.value?.sort || 0) ||
           ((stage.sort || 0) === (currentStage.value?.sort || 0) &&
             (stage.id || 0) < (currentStage.value?.id || 0))),
@@ -92,11 +89,6 @@ function invalidatePreview() {
   cancelPreview = undefined;
   scorePreview.value = undefined;
 }
-
-onBeforeUnmount(() => {
-  document.body.classList.remove('hrm-performance-review-open');
-  invalidatePreview();
-});
 
 /** 判断指标是否已填写完整：手工指标需评分，录入阶段的完成率指标需合法实际值 */
 function isQuotaFilled(quota: PortalQuota) {
@@ -175,9 +167,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { enabled: false },
   } as VxeTableGridOptions<
-    NonNullable<
-      HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment['quotas']
-    >[number]
+    NonNullable<HrmPerformanceAssessmentRespVO['quotas']>[number]
   >,
 });
 
@@ -298,6 +288,12 @@ async function submitReview() {
     submitting.value = false;
   }
 }
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  document.body.classList.remove('hrm-performance-review-open');
+  invalidatePreview();
+});
 </script>
 
 <template>
@@ -306,10 +302,10 @@ async function submitReview() {
       <div class="mb-4 flex items-start justify-between gap-4">
         <div>
           <div class="text-xl font-semibold">
-            {{ detail.employeeName || '-' }}
+            {{ detail.employeeName }}
           </div>
           <div class="text-muted-foreground mt-1 text-sm">
-            {{ detail.name || '-' }}
+            {{ detail.name }}
           </div>
         </div>
         <div class="flex items-center gap-2 whitespace-nowrap">
@@ -327,7 +323,7 @@ async function submitReview() {
           <div>
             <div>{{ stage.name }}</div>
             <div class="text-muted-foreground mt-1 text-sm">
-              {{ stage.handlerName || '-' }}
+              {{ stage.handlerName }}
             </div>
           </div>
           <span>{{ stage.weight || 0 }}%</span>
@@ -347,7 +343,7 @@ async function submitReview() {
             待评分
           </ElTag>
           <ElTag v-else>未开始</ElTag>
-          <span class="text-right">{{ stage.score ?? '-' }}</span>
+          <span class="text-right">{{ stage.score }}</span>
         </div>
       </div>
 
@@ -365,14 +361,18 @@ async function submitReview() {
       >
         <div class="flex items-center gap-2">
           <span class="text-muted-foreground text-sm">本阶段试算</span>
-          <strong>{{ scorePreview.stageScore ?? '-' }} 分</strong>
+          <strong v-if="scorePreview.stageScore != null">
+            {{ scorePreview.stageScore }} 分
+          </strong>
           <ElTag v-if="scorePreview.stageResultLevel">
             {{ scorePreview.stageResultLevel }}
           </ElTag>
         </div>
         <div class="flex items-center gap-2">
           <span class="text-muted-foreground text-sm">当前累计分</span>
-          <strong>{{ scorePreview.cumulativeScore ?? '-' }} 分</strong>
+          <strong v-if="scorePreview.cumulativeScore != null">
+            {{ scorePreview.cumulativeScore }} 分
+          </strong>
           <ElTag v-if="scorePreview.cumulativeResultLevel" type="success">
             {{ scorePreview.cumulativeResultLevel }}
           </ElTag>
@@ -382,7 +382,7 @@ async function submitReview() {
       <ElAlert
         class="mb-3"
         show-icon
-        :title="`单项评分范围为 0～${detail.upperLimitScore ?? '-'} 分，最多保留两位小数；总分按评分、维度权重和指标权重计算。`"
+        :title="`单项评分${detail.upperLimitScore != null ? `范围为 0～${detail.upperLimitScore} 分，` : ''}最多保留两位小数；总分按评分、维度权重和指标权重计算。`"
         type="info"
       />
       <ElAlert
@@ -403,7 +403,7 @@ async function submitReview() {
           <span
             v-if="isCompletionRateQuota(row.scoreType) && !actualValueEditable"
           >
-            {{ row.actualValue || '-' }}
+            {{ row.actualValue }}
           </span>
           <ElInput
             v-else-if="isCompletionRateQuota(row.scoreType)"
@@ -424,7 +424,7 @@ async function submitReview() {
             v-if="isCompletionRateQuota(row.scoreType)"
             class="flex flex-col"
           >
-            <span>{{ quotaPreviewScoreMap.get(row.id) ?? '-' }}</span>
+            <span>{{ quotaPreviewScoreMap.get(row.id) }}</span>
             <span class="text-muted-foreground text-xs">完成率计算</span>
           </div>
           <ElInputNumber

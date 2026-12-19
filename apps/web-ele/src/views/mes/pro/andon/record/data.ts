@@ -1,18 +1,18 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProAndonConfigApi } from '#/api/mes/pro/andon/config';
-import type { MesProAndonRecordApi } from '#/api/mes/pro/andon/record';
+import type { MesProAndonConfigRespVO } from '#/api/mes/pro/andon/config';
+import type { MesProAndonRecordRespVO } from '#/api/mes/pro/andon/record';
 
 import { markRaw } from 'vue';
 
 import { DICT_TYPE, MesProWorkOrderStatusEnum } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 import { MdWorkstationSelect } from '#/views/mes/md/workstation/components';
 import { ProProcessSelect } from '#/views/mes/pro/process/components';
-import { ProWorkOrderSelect } from '#/views/mes/pro/workorder/components';
+import { ProWorkOrderSelect } from '#/views/mes/pro/work-order/components';
 
 import { AndonConfigSelect } from '../config/components';
 
@@ -61,7 +61,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_PRO_ANDON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_ANDON_STATUS),
         placeholder: '请选择状态',
       },
     },
@@ -78,7 +78,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesProAndonRecordApi.AndonRecord>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesProAndonRecordRespVO>['columns'] {
   return [
     { field: 'workstationCode', title: '工作站编码', width: 140 },
     { field: 'workstationName', title: '工作站名称', minWidth: 140 },
@@ -175,6 +175,7 @@ export function useFormSchema(
             placeholder: '请选择发起人',
             valueField: 'id',
           },
+          rules: 'selectRequired',
         }
       : {
           fieldName: 'userNickname',
@@ -226,7 +227,7 @@ export function useFormSchema(
           component: markRaw(AndonConfigSelect),
           componentProps: {
             // 选择呼叫原因后，自动填充对应的级别
-            onChange: async (config?: MesProAndonConfigApi.AndonConfig) => {
+            onChange: async (config?: MesProAndonConfigRespVO) => {
               await formApi?.setValues({
                 level: config?.level,
                 reason: config?.reason,
@@ -249,7 +250,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         disabled: true,
-        options: getDictOptions(DICT_TYPE.MES_PRO_ANDON_LEVEL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_ANDON_LEVEL),
         placeholder: '由呼叫原因自动带出',
       },
     },
@@ -263,7 +264,7 @@ export function useFormSchema(
             component: 'Select',
             componentProps: {
               disabled: true,
-              options: getDictOptions(DICT_TYPE.MES_PRO_ANDON_STATUS, 'number'),
+              options: getIntDictOptions(DICT_TYPE.MES_PRO_ANDON_STATUS),
             },
           },
           {

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { WmsMerchantApi } from '#/api/wms/md/merchant';
+import type { WmsMerchantRespVO } from '#/api/wms/md/merchant';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -11,7 +11,7 @@ import { parseId } from '@vben/utils';
 
 import { ElOption, ElSelect } from 'element-plus';
 
-import { getMerchantSimpleList } from '#/api/wms/md/merchant';
+import { getSimpleMerchantList } from '#/api/wms/md/merchant';
 
 defineOptions({ name: 'WmsMerchantSelect', inheritAttrs: false });
 
@@ -35,12 +35,12 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [merchant: undefined | WmsMerchantApi.Merchant];
+  change: [merchant: undefined | WmsMerchantRespVO];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const loading = ref(false);
-const merchantList = ref<WmsMerchantApi.Merchant[]>([]);
+const merchantList = ref<WmsMerchantRespVO[]>([]);
 
 const options = computed(() =>
   merchantList.value
@@ -61,7 +61,7 @@ function handleChange(value: number | string | undefined) {
   );
 }
 
-/** 查询往来企业精简列表 */
+/** 加载往来企业选项 */
 async function getList() {
   let types: number[] | undefined;
   if (props.supplier) {
@@ -71,7 +71,7 @@ async function getList() {
   }
   loading.value = true;
   try {
-    merchantList.value = await getMerchantSimpleList(
+    merchantList.value = await getSimpleMerchantList(
       types ? { types } : undefined,
     );
   } finally {
@@ -86,9 +86,8 @@ watch(
   },
 );
 
-onMounted(() => {
-  getList();
-});
+/** 初始化 */
+onMounted(getList);
 </script>
 
 <template>

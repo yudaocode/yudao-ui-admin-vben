@@ -2,8 +2,8 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { fenToYuan } from '@vben/utils';
+import { getIntDictOptions } from '@vben/hooks';
+import { formatFenToYuan } from '@vben/utils';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -13,7 +13,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '活动状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择活动状态',
         clearable: true,
       },
@@ -21,7 +21,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 列表的表格列 */
+/** 列表的字段 */
 export function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
@@ -49,7 +49,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'marketPrice',
       title: '原价',
       minWidth: 100,
-      formatter: ({ row }) => `￥${fenToYuan(row.marketPrice)}`,
+      formatter: ({ row }) => `￥${formatFenToYuan(row.marketPrice)}`,
     },
     {
       field: 'status',
@@ -74,9 +74,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'redeemedQuantity',
       title: '已兑换数量',
       minWidth: 100,
-      formatter: ({ row }) => {
-        return (row.totalStock || 0) - (row.stock || 0);
-      },
+      formatter: ({ row }) => (row.totalStock || 0) - (row.stock || 0),
     },
     {
       field: 'createTime',

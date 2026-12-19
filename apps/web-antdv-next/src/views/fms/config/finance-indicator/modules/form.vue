@@ -1,10 +1,14 @@
+<!-- 财务指标新增和编辑表单 -->
 <script lang="ts" setup>
-import type { FmsFinanceIndicatorApi } from '#/api/fms/config/finance-indicator';
+import type {
+  FmsFinanceIndicatorRespVO,
+  FmsFinanceIndicatorSaveReqVO,
+} from '#/api/fms/config/finance-indicator';
 
 import { computed, ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
-import { CommonStatusEnum } from '@vben/constants';
+import { CommonStatusEnum, FMS_FINANCE_INDICATOR_TYPE } from '@vben/constants';
 
 import { message } from 'antdv-next';
 
@@ -14,18 +18,13 @@ import {
   updateFinanceIndicator,
 } from '#/api/fms/config/finance-indicator';
 import { $t } from '#/locales';
-import { FMS_FINANCE_INDICATOR_TYPE } from '#/views/fms/utils/constants';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
-const formData = ref<FmsFinanceIndicatorApi.FinanceIndicator>();
-const getTitle = computed(() =>
-  formData.value?.id
-    ? $t('ui.actionTitle.edit', ['财务指标'])
-    : $t('ui.actionTitle.create', ['财务指标']),
-);
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}财务指标`);
+const formData = ref<FmsFinanceIndicatorRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -46,18 +45,18 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: FmsFinanceIndicatorApi.FinanceIndicator = {
-      id: values.id,
-      accountSetId: values.accountSetId,
-      name: values.name,
-      code: values.code,
-      type: values.type,
-      formula: values.formula,
-      sort: values.sort,
-      status: values.status,
-    };
     try {
+      const values = await formApi.getValues();
+      const data: FmsFinanceIndicatorSaveReqVO = {
+        id: values.id,
+        accountSetId: values.accountSetId,
+        name: values.name,
+        code: values.code,
+        type: values.type,
+        formula: values.formula,
+        sort: values.sort,
+        status: values.status,
+      };
       await (formData.value?.id
         ? updateFinanceIndicator(data)
         : createFinanceIndicator(data));
@@ -99,7 +98,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[620px]">
+  <Modal :title="title" class="w-[620px]">
     <Form class="mx-4" />
   </Modal>
 </template>

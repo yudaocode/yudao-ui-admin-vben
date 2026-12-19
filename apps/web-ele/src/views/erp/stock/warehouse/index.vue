@@ -1,9 +1,10 @@
+<!-- 仓库列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpWarehouseApi } from '#/api/erp/stock/warehouse';
+import type { ErpWarehouseRespVO } from '#/api/erp/stock/warehouse';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElLoading, ElMessage } from 'element-plus';
 
@@ -18,49 +19,51 @@ import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import WarehouseForm from './modules/form.vue';
+import ImportForm from './modules/import-form.vue';
 
-/** 仓库管理 */
 defineOptions({ name: 'ErpWarehouse' });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 导出仓库 */
-async function handleExport() {
-  const data = await exportWarehouse(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '仓库.xls', source: data });
-}
-
-/** 创建仓库 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑仓库 */
-function handleEdit(row: ErpWarehouseApi.Warehouse) {
-  formModalApi.setData(row).open();
+/** 新增或编辑仓库 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除仓库 */
-async function handleDelete(row: ErpWarehouseApi.Warehouse) {
+async function handleDelete(row: ErpWarehouseRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteWarehouse(row.id!);
+    // 发起删除
+    await deleteWarehouse(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 修改默认状态 */
+/** 导入仓库 */
+function handleImport() {
+  importModalApi.open();
+}
+
+/** 导出仓库 */
+async function handleExport() {
+  const data = await exportWarehouse(await gridApi.formApi.getValues());
+  download.excel(data, '仓库.xls');
+}
+
+/** 设置或取消默认仓库 */
 async function handleDefaultStatusChange(
   newStatus: boolean,
-  row: ErpWarehouseApi.Warehouse,
+  row: ErpWarehouseRespVO,
 ): Promise<boolean | undefined> {
   const text = newStatus ? '设置' : '取消';
   try {
@@ -68,8 +71,7 @@ async function handleDefaultStatusChange(
   } catch {
     return false;
   }
-  // 更新默认状态
-  await updateWarehouseDefaultStatus(row.id!, newStatus);
+  await updateWarehouseDefaultStatus(row.id, newStatus);
   // 提示并返回成功
   ElMessage.success(`${text}默认成功`);
   handleRefresh();
@@ -78,6 +80,11 @@ async function handleDefaultStatusChange(
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: WarehouseForm,
+  destroyOnClose: true,
+});
+
+const [ImportModal, importModalApi] = useVbenModal({
+  connectedComponent: ImportForm,
   destroyOnClose: true,
 });
 
@@ -91,13 +98,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getWarehousePage({
+        query: async ({ page }, formValues) =>
+          getWarehousePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -108,7 +114,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpWarehouseApi.Warehouse>,
+  } as VxeTableGridOptions<ErpWarehouseRespVO>,
 });
 </script>
 
@@ -121,7 +127,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid table-title="仓库列表">
       <template #toolbar-tools>
         <TableAction
@@ -131,7 +136,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['erp:warehouse:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
+            },
+            {
+              label: $t('ui.actionTitle.import'),
+              type: 'primary',
+              icon: ACTION_ICON.UPLOAD,
+              auth: ['erp:warehouse:create'],
+              onClick: handleImport,
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -153,7 +165,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['erp:warehouse:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -170,5 +182,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <ImportModal @success="handleRefresh" />
   </Page>
 </template>

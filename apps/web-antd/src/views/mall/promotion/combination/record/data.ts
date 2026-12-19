@@ -2,7 +2,9 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
+
+import { getRangePickerDefaultProps } from '#/utils';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -14,9 +16,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择拼团状态',
         allowClear: true,
-        options: getDictOptions(
+        options: getIntDictOptions(
           DICT_TYPE.PROMOTION_COMBINATION_RECORD_STATUS,
-          'number',
         ),
       },
     },
@@ -25,9 +26,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '创建时间',
       component: 'RangePicker',
       componentProps: {
-        placeholder: ['开始时间', '结束时间'],
+        ...getRangePickerDefaultProps(),
         allowClear: true,
-        valueFormat: 'YYYY-MM-DD HH:mm:ss',
       },
     },
   ];
@@ -63,7 +63,6 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'headNickname',
       title: '开团团长',
       minWidth: 100,
-      formatter: ({ cellValue }) => cellValue || '-',
     },
     {
       field: 'picUrl',
@@ -159,9 +158,7 @@ export function useUserGridColumns(): VxeTableGridOptions['columns'] {
       field: 'headId',
       title: '开团团长',
       minWidth: 100,
-      formatter: ({ cellValue }) => {
-        return cellValue === 0 ? '团长' : '团员';
-      },
+      formatter: ({ cellValue }) => (cellValue === 0 ? '团长' : '团员'),
     },
     {
       field: 'startTime',

@@ -3,35 +3,29 @@ import type { Conversation } from '../../types';
 
 import { computed, ref } from 'vue';
 
+import { ImConversationType } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 import { isUndefined } from '@vben/utils';
 
 import { Input, message } from 'ant-design-vue';
 
-import { ImConversationType } from '../../../utils/constants';
 import {
   filterConversationsByKeyword,
   getConversationKey,
-} from '../../../utils/conversation';
-import { GroupAvatar } from '../group';
-import { UserAvatar } from '../user';
+} from '../../../utils';
+import GroupAvatar from '../group/group-avatar.vue';
+import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImConversationPickerPanel' });
 
 const props = withDefaults(
   defineProps<{
-    /** 全量会话列表 */
-    conversations: Conversation[];
-    /** 隐藏 key：从候选 / 已选 / 最近转发里都剔除（不能转发回自己、推荐名片自身的会话等） */
-    hideKeys?: string[];
-    /** 已选数上限；不传或 <=0 时不限 */
-    maxSize?: number;
-    /** 最近转发会话 key 列表；展示在左栏顶部横向头像区 */
-    recentForwardConversationKeys?: string[];
-    /** 已选会话 key（v-model）；key 由 getConversationKey 生成 */
-    selectedKeys: string[];
-    /** 是否展示「创建聊天」入口 */
-    showCreateChat?: boolean;
+    conversations: Conversation[]; // 全量会话列表
+    hideKeys?: string[]; // 隐藏 key：从候选 / 已选 / 最近转发里都剔除（不能转发回自己、推荐名片自身的会话等）
+    maxSize?: number; // 已选数上限；不传或 <=0 时不限
+    recentForwardConversationKeys?: string[]; // 最近转发会话 key 列表；展示在左栏顶部横向头像区
+    selectedKeys: string[]; // 已选会话 key（v-model）；key 由 getConversationKey 生成
+    showCreateChat?: boolean; // 是否展示「创建聊天」入口
   }>(),
   {
     recentForwardConversationKeys: () => [],
@@ -43,40 +37,33 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   createChat: [];
-  /** 用户在「最近转发」段进入移除模式后点 ×；业务壳收到后调 conversationStore.removeRecentForwardConversationKey 落盘 */
-  removeRecent: [key: string];
+  removeRecent: [key: string]; // 用户在「最近转发」段进入移除模式后点 ×；业务壳收到后调 conversationStore.removeRecentForwardConversationKey 落盘
   'update:selectedKeys': [value: string[]];
 }>();
 
 const keyword = ref('');
 const recentRemoveMode = ref(false); // 「最近转发」段是否处于移除模式：true 时头像右上角变 × 不再切勾选
 
-/** 全量会话的 key→Conversation 映射，已选 / 最近转发反查共用，避免每次 O(N) 扫 */
 const byKey = computed(() => {
   const map = new Map<string, Conversation>();
   for (const conversation of props.conversations) {
     map.set(getConversationKey(conversation), conversation);
   }
   return map;
-});
+}); // 全量会话的 key→Conversation 映射，已选 / 最近转发反查共用，避免每次 O(N) 扫
 
-/** 隐藏集合：每次过滤复用 */
-const hideSet = computed(() => new Set(props.hideKeys));
+const hideSet = computed(() => new Set(props.hideKeys)); // 隐藏集合：每次过滤复用
 
-/** 已选集合：圆形指示器 isSelected 走 set 快查 */
-const selectedSet = computed(() => new Set(props.selectedKeys));
+const selectedSet = computed(() => new Set(props.selectedKeys)); // 已选集合：圆形指示器 isSelected 走 set 快查
 
-/** 候选会话：剔除 hideKeys */
 const candidateConversations = computed(() =>
   props.conversations.filter((c) => !hideSet.value.has(getConversationKey(c))),
-);
+); // 候选会话：剔除 hideKeys
 
-/** 左栏展示列表：在候选基础上按 keyword 过滤 */
 const shownConversations = computed(() =>
   filterConversationsByKeyword(candidateConversations.value, keyword.value),
-);
+); // 左栏展示列表：在候选基础上按 keyword 过滤
 
-/** 最近转发的会话对象列表：从 recentForwardConversationKeys 反查；剔除 hide / 不存在的 key */
 const recentForwardConversations = computed(() =>
   props.recentForwardConversationKeys
     .map((key) => byKey.value.get(key))
@@ -84,14 +71,12 @@ const recentForwardConversations = computed(() =>
       (c): c is Conversation =>
         !isUndefined(c) && !hideSet.value.has(getConversationKey(c)),
     ),
-);
+); // 最近转发的会话对象列表：从 recentForwardConversationKeys 反查；剔除 hide / 不存在的 key
 
-/** 是否展示「最近转发」段：keyword 为空 + 有数据时才展示，搜索时让位 */
 const showRecentSection = computed(
   () => !keyword.value.trim() && recentForwardConversations.value.length > 0,
-);
+); // 是否展示「最近转发」段：keyword 为空 + 有数据时才展示，搜索时让位
 
-/** 已选会话列表：按 selectedKeys 数组顺序（即点击顺序）反查；过滤 hideSet 避免父组件动态隐藏的会话仍在右侧渲染 / 提交 */
 const selectedConversations = computed(() =>
   props.selectedKeys
     .map((key) => byKey.value.get(key))
@@ -100,12 +85,11 @@ const selectedConversations = computed(() =>
         !isUndefined(conversation) &&
         !hideSet.value.has(getConversationKey(conversation)),
     ),
-);
+); // 已选会话列表：按 selectedKeys 数组顺序（即点击顺序）反查；过滤 hideSet 避免父组件动态隐藏的会话仍在右侧渲染 / 提交
 
-/** 右栏标题文案：单选「发送给」、多选「分别发送给」 */
 const sendTitle = computed(() =>
   props.selectedKeys.length > 1 ? '分别发送给' : '发送给',
-);
+); // 右栏标题文案：单选「发送给」、多选「分别发送给」
 
 /** 是否已选中：左栏圆形指示器 / 最近转发头像角标共用 */
 function isSelected(conversation: Conversation): boolean {

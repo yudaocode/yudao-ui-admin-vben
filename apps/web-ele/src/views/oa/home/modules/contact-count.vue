@@ -15,7 +15,9 @@ const count = ref(0); // 通讯录数量
 
 /** 查询当前区块数据 */
 async function getList() {
-  if (loading.value) return;
+  if (loading.value) {
+    return;
+  }
   loading.value = true;
   loadError.value = false;
   try {
@@ -29,16 +31,14 @@ async function getList() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList();
-});
+onMounted(getList);
 </script>
 
 <template>
   <div
     v-loading="loading"
     class="relative flex min-h-[116px] cursor-pointer items-center gap-4 overflow-hidden rounded-lg bg-[linear-gradient(135deg,#67c23a,#85ce61)] p-5 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
-    @click="push('/oa/contact')"
+    @click="push({ name: 'OaContact' })"
   >
     <!-- 数据区与图标区分开，窄屏时优先保留数据 -->
     <div class="min-w-0 flex-1">

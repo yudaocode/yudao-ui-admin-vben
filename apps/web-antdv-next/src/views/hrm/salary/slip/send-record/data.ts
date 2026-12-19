@@ -1,13 +1,18 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalarySlipApi } from '#/api/hrm/salary/slip';
-import type { HrmSalarySlipSendRecordApi } from '#/api/hrm/salary/slip/send-record';
+import type { HrmSalarySlipOptionRespVO } from '#/api/hrm/salary/slip';
+import type {
+  HrmSalarySlipSendEmployeeRespVO,
+  HrmSalarySlipSendRecordRespVO,
+} from '#/api/hrm/salary/slip/send-record';
 
 import { formatDate } from '@vben/utils';
 
-import { formatHrmMoney, formatHrmYearMonth } from '#/views/hrm/utils/format';
+import { formatHrmMoney, formatHrmYearMonth } from '#/views/hrm/utils';
 
 export { formatHrmYearMonth };
+
+/** 列表搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -38,7 +43,7 @@ export function buildSendRecordQueryParams(
 }
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<HrmSalarySlipSendRecordApi.SalarySlipSendRecord>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmSalarySlipSendRecordRespVO>['columns'] {
   return [
     {
       field: 'month',
@@ -89,7 +94,7 @@ export function useGridColumns(): VxeTableGridOptions<HrmSalarySlipSendRecordApi
 }
 
 /** 工资条明细字段 */
-export function useSlipOptionGridColumns(): VxeTableGridOptions<HrmSalarySlipApi.SlipOption>['columns'] {
+export function useSlipOptionGridColumns(): VxeTableGridOptions<HrmSalarySlipOptionRespVO>['columns'] {
   return [
     { field: 'name', title: '项目', minWidth: 240, treeNode: true },
     {
@@ -104,7 +109,7 @@ export function useSlipOptionGridColumns(): VxeTableGridOptions<HrmSalarySlipApi
 }
 
 /** 工资条发放员工字段 */
-export function useSendEmployeeGridColumns(): VxeTableGridOptions<HrmSalarySlipSendRecordApi.SendEmployee>['columns'] {
+export function useSendEmployeeGridColumns(): VxeTableGridOptions<HrmSalarySlipSendEmployeeRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 50, fixed: 'left' },
     { field: 'employeeName', title: '员工', minWidth: 120, showOverflow: true },

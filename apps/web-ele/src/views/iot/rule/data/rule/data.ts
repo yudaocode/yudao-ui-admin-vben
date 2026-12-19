@@ -1,11 +1,11 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { DataRuleApi } from '#/api/iot/rule/data/rule';
+import type { IotDataRuleRespVO } from '#/api/iot/rule/data/rule';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
-import { getDataSinkSimpleList } from '#/api/iot/rule/data/sink';
+import { getSimpleDataSinkList } from '#/api/iot/rule/data/sink';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 列表的搜索表单 */
@@ -25,7 +25,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '规则状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
         clearable: true,
       },
@@ -42,7 +42,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 规则表单 Schema */
+/** 新增/修改的表单 */
 export function useRuleFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -76,7 +76,7 @@ export function useRuleFormSchema(): VbenFormSchema[] {
       label: '规则状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       defaultValue: 0,
       rules: 'required',
@@ -86,7 +86,7 @@ export function useRuleFormSchema(): VbenFormSchema[] {
       label: '数据目的',
       component: 'ApiSelect',
       componentProps: {
-        api: getDataSinkSimpleList,
+        api: getSimpleDataSinkList,
         labelField: 'name',
         valueField: 'id',
         multiple: true,
@@ -135,7 +135,7 @@ export function useSourceConfigColumns(): VxeTableGridOptions['columns'] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<DataRuleApi.DataRule>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<IotDataRuleRespVO>['columns'] {
   return [
     {
       field: 'id',

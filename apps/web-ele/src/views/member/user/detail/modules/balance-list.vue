@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WalletTransactionApi } from '#/api/pay/wallet/transaction';
+import type { PayWalletTransactionRespVO } from '#/api/pay/wallet/transaction';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getTransactionPage } from '#/api/pay/wallet/transaction';
+import { getWalletTransactionPage } from '#/api/pay/wallet/transaction';
 import { useTransactionGridColumns } from '#/views/pay/wallet/balance/data';
 
 const props = defineProps<{
@@ -16,14 +16,13 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getTransactionPage({
+        query: async ({ page }, formValues) =>
+          getWalletTransactionPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             walletId: props.walletId,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -33,7 +32,7 @@ const [Grid] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<WalletTransactionApi.Transaction>,
+  } as VxeTableGridOptions<PayWalletTransactionRespVO>,
 });
 </script>
 

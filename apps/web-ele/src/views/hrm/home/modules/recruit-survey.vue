@@ -1,20 +1,20 @@
 <script lang="ts" setup>
-import type { HrmHomeApi } from '#/api/hrm/home';
+import type { HrmHrHomeStatisticsRecruitSurvey } from '#/api/hrm/home';
 
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
+import { HrmRecruitCandidateStatus } from '@vben/constants';
+import { formatDateWithPattern } from '@vben/utils';
 
 import dayjs from 'dayjs';
 import { ElCard } from 'element-plus';
 
-import { HrmRecruitCandidateStatus } from '#/views/hrm/utils/constants';
-
 defineOptions({ name: 'HrmHomeRecruitSurvey' });
 
 const props = defineProps<{
-  survey?: HrmHomeApi.HrHomeRecruitSurvey;
+  survey?: HrmHrHomeStatisticsRecruitSurvey;
 }>();
 
 type RecruitAction = 'joined' | 'pending-entry' | 'post';
@@ -25,7 +25,8 @@ const canQueryRecruitPost = hasAccessByCodes(['hrm:recruit:post:query']);
 const canQueryRecruitCandidate = hasAccessByCodes([
   'hrm:recruit:candidate:query',
 ]);
-const recruitRange = `${dayjs().subtract(6, 'month').format('YYYY.MM.DD')}-${dayjs().format(
+const recruitRange = `${formatDateWithPattern(dayjs().subtract(6, 'month'), 'YYYY.MM.DD')} 至 ${formatDateWithPattern(
+  dayjs(),
   'YYYY.MM.DD',
 )}`;
 

@@ -1,2 +1,2 @@
-export { default as ReceivablePlanDetailsInfo } from '../detail/modules/info.vue';
 export { default as ReceivablePlanDetailsList } from './detail-list.vue';
+export { default as ReceivablePlanForm } from './form.vue';

@@ -9,7 +9,7 @@ import { getRangePickerDefaultProps } from '#/utils';
 
 const userStore = useUserStore();
 
-export const customerSummaryTabs = [
+export const rankTabs = [
   {
     tab: '合同金额排行',
     key: 'contractPriceRank',
@@ -42,7 +42,7 @@ export const customerSummaryTabs = [
     tab: '跟进客户数排行',
     key: 'followCustomerCountRank',
   },
-];
+]; // 排行榜统计的页签
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -151,7 +151,7 @@ export function useGridColumns(
           field: 'count',
           title: '合同金额（元）',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
       ];
     }
@@ -163,7 +163,7 @@ export function useGridColumns(
         },
         {
           field: 'nickname',
-          title: '签订人',
+          title: '创建人',
           minWidth: 200,
         },
         {
@@ -186,7 +186,7 @@ export function useGridColumns(
         },
         {
           field: 'nickname',
-          title: '签订人',
+          title: '员工',
           minWidth: 200,
         },
         {
@@ -209,7 +209,7 @@ export function useGridColumns(
         },
         {
           field: 'nickname',
-          title: '签订人',
+          title: '员工',
           minWidth: 200,
         },
         {
@@ -232,7 +232,7 @@ export function useGridColumns(
         },
         {
           field: 'nickname',
-          title: '签订人',
+          title: '员工',
           minWidth: 200,
         },
         {
@@ -267,7 +267,7 @@ export function useGridColumns(
           field: 'count',
           title: '回款金额（元）',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
       ];
     }

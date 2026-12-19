@@ -1,5 +1,9 @@
+<!-- 凭证字新增和编辑表单 -->
 <script lang="ts" setup>
-import type { FmsVoucherWordApi } from '#/api/fms/config/voucher-word';
+import type {
+  FmsVoucherWordRespVO,
+  FmsVoucherWordSaveReqVO,
+} from '#/api/fms/config/voucher-word';
 
 import { computed, ref } from 'vue';
 
@@ -15,15 +19,10 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
-const formData = ref<FmsVoucherWordApi.VoucherWord>();
-
-const getTitle = computed(() =>
-  formData.value?.id
-    ? $t('ui.actionTitle.edit', ['凭证字'])
-    : $t('ui.actionTitle.create', ['凭证字']),
-);
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}凭证字`);
+const formData = ref<FmsVoucherWordRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -44,15 +43,15 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: FmsVoucherWordApi.VoucherWord = {
-      id: values.id,
-      accountSetId: values.accountSetId,
-      name: values.name,
-      printTitle: values.printTitle,
-      defaultStatus: values.defaultStatus,
-    };
     try {
+      const values = await formApi.getValues();
+      const data: FmsVoucherWordSaveReqVO = {
+        id: values.id,
+        accountSetId: values.accountSetId,
+        name: values.name,
+        printTitle: values.printTitle,
+        defaultStatus: values.defaultStatus,
+      };
       await (formData.value?.id
         ? updateVoucherWord(data)
         : createVoucherWord(data));
@@ -68,7 +67,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as FmsVoucherWordApi.VoucherWord;
+    const data = modalApi.getData() as FmsVoucherWordRespVO;
     if (!data?.id) {
       // 新增时，打印标题默认“记账凭证”，是否默认为否
       await formApi.setValues({
@@ -86,7 +85,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[480px]">
+  <Modal :title="title" class="w-[480px]">
     <Form class="mx-4" />
   </Modal>
 </template>

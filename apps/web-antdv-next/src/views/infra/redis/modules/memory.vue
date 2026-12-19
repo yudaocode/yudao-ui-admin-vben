@@ -1,14 +1,14 @@
 <script lang="ts" setup>
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
-import type { InfraRedisApi } from '#/api/infra/redis';
+import type { RedisMonitorRespVO } from '#/api/infra/redis';
 
 import { onMounted, ref, watch } from 'vue';
 
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
 const props = defineProps<{
-  redisData?: InfraRedisApi.RedisMonitorInfo;
+  redisData?: RedisMonitorRespVO;
 }>();
 
 const chartRef = ref<EchartsUIType>();
@@ -112,7 +112,6 @@ function renderMemoryChart() {
   });
 }
 
-/** 监听数据变化，重新渲染图表 */
 watch(
   () => props.redisData,
   (newVal) => {
@@ -123,6 +122,7 @@ watch(
   { deep: true },
 );
 
+/** 初始化 */
 onMounted(() => {
   if (props.redisData) {
     renderMemoryChart();

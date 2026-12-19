@@ -45,21 +45,11 @@ const allLoaded = computed(
   () => displayItems.value.length >= props.items.length,
 );
 
-/** 仅当超过一页时才显示「已到底部」，避免短列表也出现这条提示 */
 const showFooter = computed(
   () => allLoaded.value && props.items.length > props.pageSize,
-);
+); // 仅当超过一页时才显示「已到底部」，避免短列表也出现这条提示
 
 let wrapEl: HTMLElement | null = null;
-
-onMounted(() => {
-  wrapEl = scrollbarRef.value;
-  wrapEl?.addEventListener('scroll', onScroll);
-});
-
-onBeforeUnmount(() => {
-  wrapEl?.removeEventListener('scroll', onScroll);
-});
 
 /** 切换数据源（如切会话）时重置分页：避免新列表沿用旧 page，首屏出现空段 */
 watch(
@@ -80,6 +70,17 @@ function onScroll(e: Event) {
   }
   page.value++;
 }
+
+/** 初始化 */
+onMounted(() => {
+  wrapEl = scrollbarRef.value;
+  wrapEl?.addEventListener('scroll', onScroll);
+});
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  wrapEl?.removeEventListener('scroll', onScroll);
+});
 
 defineExpose({
   /** 手动滚到顶部 */

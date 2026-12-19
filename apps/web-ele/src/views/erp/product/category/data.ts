@@ -1,9 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpProductCategoryApi } from '#/api/erp/product/category';
+import type { ErpProductCategoryRespVO } from '#/api/erp/product/category';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import { z } from '#/adapter/form';
@@ -31,7 +31,7 @@ export function useFormSchema(): VbenFormSchema[] {
           data.unshift({
             id: 0,
             name: '顶级分类',
-          });
+          } as ErpProductCategoryRespVO);
           return handleTree(data);
         },
         labelField: 'name',
@@ -77,15 +77,15 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
   ];
 }
 
-/** 查询表单 */
-export function useQueryFormSchema(): VbenFormSchema[] {
+/** 列表的搜索表单 */
+export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
       component: 'Input',
@@ -101,7 +101,7 @@ export function useQueryFormSchema(): VbenFormSchema[] {
       fieldName: 'status',
       label: '开启状态',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择开启状态',
         clearable: true,
       },
@@ -110,7 +110,7 @@ export function useQueryFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<ErpProductCategoryApi.ProductCategory>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<ProductCategoryTreeNode>['columns'] {
   return [
     {
       field: 'name',
@@ -147,3 +147,8 @@ export function useGridColumns(): VxeTableGridOptions<ErpProductCategoryApi.Prod
     },
   ];
 }
+
+/** 产品分类树节点（列表树形展示，前端补充 children） */
+export type ProductCategoryTreeNode = ErpProductCategoryRespVO & {
+  children?: ProductCategoryTreeNode[];
+};

@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesCalPlanApi } from '#/api/mes/cal/plan';
+import type { MesCalPlanRespVO } from '#/api/mes/cal/plan';
 
 import { h } from 'vue';
 
@@ -11,17 +11,17 @@ import {
   MesCalShiftMethodEnum,
   MesCalShiftTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'ant-design-vue';
 
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
 
-/** 新增/修改排班计划的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(
   formType: FormType,
   formApi?: VbenFormApi,
@@ -86,7 +86,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE),
         placeholder: '请选择班组类型',
       },
       rules: 'selectRequired',
@@ -119,7 +119,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_CAL_SHIFT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_CAL_SHIFT_TYPE),
         placeholder: '请选择轮班方式',
       },
       rules: 'selectRequired',
@@ -130,7 +130,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_CAL_SHIFT_METHOD, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_CAL_SHIFT_METHOD),
         placeholder: '请选择倒班方式',
       },
       dependencies: {
@@ -209,7 +209,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_CAL_SHIFT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_CAL_SHIFT_TYPE),
         placeholder: '请选择轮班方式',
       },
     },
@@ -219,7 +219,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_CAL_PLAN_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_CAL_PLAN_STATUS),
         placeholder: '请选择状态',
       },
     },
@@ -227,7 +227,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesCalPlanApi.Plan>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesCalPlanRespVO>['columns'] {
   return [
     {
       field: 'code',

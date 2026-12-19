@@ -1,13 +1,13 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceStatisticsApi } from '#/api/hrm/attendance/statistics';
+import type { HrmAttendanceMonthRecordRespVO } from '#/api/hrm/attendance/statistics';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDate, handleTree, isIdType, parseId } from '@vben/utils';
 
 import { getSimpleDeptList } from '#/api/system/dept';
-import { formatHrmDays, formatHrmMoney } from '#/views/hrm/utils/format';
+import { formatHrmDays, formatHrmMoney } from '#/views/hrm/utils';
 
 /** 部门多选 ApiTreeSelect 配置 */
 export function useDeptTreeSelectProps() {
@@ -58,7 +58,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.HRM_ATTENDANCE_YES_NO, 'number').map(
+        options: getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_YES_NO).map(
           (item) => ({
             label: item.label,
             value: item.value === 1,
@@ -71,7 +71,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<HrmAttendanceStatisticsApi.MonthRecord>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmAttendanceMonthRecordRespVO>['columns'] {
   return [
     {
       field: 'employeeName',

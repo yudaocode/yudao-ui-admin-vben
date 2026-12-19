@@ -1,15 +1,20 @@
+<!-- 我的日历页 -->
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
-import type { OaScheduleApi } from '#/api/oa/schedule';
+import type { OaScheduleRespVO } from '#/api/oa/schedule';
 
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { formatDate, getAllPageItems } from '@vben/utils';
+import { getIntDictOptions } from '@vben/hooks';
+import {
+  formatDate,
+  formatDateWithPattern,
+  getAllPageItems,
+} from '@vben/utils';
 
 import {
   Button,
@@ -25,22 +30,23 @@ import {
 import dayjs from 'dayjs';
 
 import { getSchedulePage } from '#/api/oa/schedule';
-import Detail from '#/views/oa/schedule/list/modules/detail.vue';
-import Form from '#/views/oa/schedule/list/modules/form.vue';
-import { OA_WEEKDAY_NAMES } from '#/views/oa/utils/constants';
-import { getOaPriorityStyle } from '#/views/oa/utils/format';
+import {
+  OaScheduleDetail,
+  OaScheduleForm,
+} from '#/views/oa/schedule/components';
+import { getOaPriorityStyle, OA_WEEKDAY_NAMES } from '#/views/oa/utils';
 
 defineOptions({ name: 'OaScheduleCalendar' });
 
 const { hasAccessByCodes } = useAccess();
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: OaScheduleForm,
   destroyOnClose: true,
 });
 
 const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: Detail,
+  connectedComponent: OaScheduleDetail,
   destroyOnClose: true,
 });
 
@@ -51,8 +57,8 @@ const queryParams = reactive({
   type: undefined,
   priority: undefined,
 }); // 查询参数
-const typeOptions = getDictOptions(DICT_TYPE.OA_SCHEDULE_TYPE, 'number'); // 日程类型选项
-const priorityOptions = getDictOptions(DICT_TYPE.OA_PRIORITY, 'number'); // 优先级选项
+const typeOptions = getIntDictOptions(DICT_TYPE.OA_SCHEDULE_TYPE); // 日程类型选项
+const priorityOptions = getIntDictOptions(DICT_TYPE.OA_PRIORITY); // 优先级选项
 const calendarLoading = ref(false); // 日历加载中
 const calendarDate = ref<Dayjs>(dayjs()); // 当前日历日期
 const calendarView = ref<'day' | 'month' | 'week'>('month'); // 当前视图
@@ -85,12 +91,12 @@ const visibleDates = computed(() =>
 ); // 周视图、日视图展示的日期
 const calendarTitle = computed(() =>
   calendarView.value === 'month'
-    ? calendarDate.value.format('YYYY 年 MM 月')
-    : `${calendarRange.value[0].slice(0, 10)} ~ ${calendarRange.value[1].slice(0, 10)}`,
+    ? formatDateWithPattern(calendarDate.value, 'YYYY 年 MM 月')
+    : `${calendarRange.value[0].slice(0, 10)} 至 ${calendarRange.value[1].slice(0, 10)}`,
 ); // 当前视图标题
-const calendarList = ref<OaScheduleApi.Schedule[]>([]); // 当前视图日程列表
+const calendarList = ref<OaScheduleRespVO[]>([]); // 当前视图日程列表
 const calendarScheduleMap = computed(() => {
-  const result = new Map<string, OaScheduleApi.Schedule[]>();
+  const result = new Map<string, OaScheduleRespVO[]>();
   const [rangeBeginTime, rangeEndTime] = calendarRange.value;
   // 跨天日程分别归入覆盖的每个自然日，超出当前显示范围的部分截断
   for (const schedule of calendarList.value) {
@@ -111,7 +117,6 @@ const calendarScheduleMap = computed(() => {
   return result;
 }); // 按日期分组的日程
 
-/** 视图或显示区间变化时重新查询 */
 watch(
   () => calendarRange.value.join(','),
   () => {
@@ -123,7 +128,7 @@ watch(
 async function getCalendarList() {
   calendarLoading.value = true;
   try {
-    calendarList.value = await getAllPageItems<OaScheduleApi.Schedule>(
+    calendarList.value = await getAllPageItems<OaScheduleRespVO>(
       (pageNo, pageSize) =>
         getSchedulePage({
           ...queryParams,
@@ -189,9 +194,7 @@ function openDay(date: string) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getCalendarList();
-});
+onMounted(getCalendarList);
 </script>
 
 <template>
@@ -257,7 +260,7 @@ onMounted(() => {
     <!-- 日程日历 -->
     <Spin :spinning="calendarLoading" :classes="{ root: 'block' }">
       <div class="bg-card overflow-hidden rounded-md">
-        <!-- 视图切换 -->
+        <!-- 工具栏：翻页、回到今天、视图切换 -->
         <div class="flex flex-wrap items-center justify-between gap-3 p-3">
           <div class="flex items-center gap-2">
             <Button @click="changePeriod(-1)">上一{{ viewLabel }}</Button>
@@ -290,7 +293,7 @@ onMounted(() => {
                   ),
                 }"
               >
-                {{ date.format('DD') }}
+                {{ formatDateWithPattern(date as Dayjs, 'DD') }}
               </div>
               <button
                 v-for="schedule in getCalendarDaySchedules(
@@ -342,7 +345,7 @@ onMounted(() => {
               class="border-border min-h-60 border border-solid p-3"
             >
               <Button type="link" class="mb-3 !px-0" @click="openDay(date)">
-                {{ dayjs(date).format('MM-DD') }}
+                {{ formatDateWithPattern(date, 'MM-DD') }}
                 {{ OA_WEEKDAY_NAMES[dayjs(date).day()] }}
               </Button>
               <Empty

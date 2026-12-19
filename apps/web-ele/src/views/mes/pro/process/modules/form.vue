@@ -1,7 +1,11 @@
+<!-- 生产工序新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesProProcessApi } from '#/api/mes/pro/process';
+import type {
+  MesProProcessRespVO,
+  MesProProcessSaveReqVO,
+} from '#/api/mes/pro/process';
 
 import { computed, ref } from 'vue';
 
@@ -20,18 +24,16 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 import ContentList from './content-list.vue';
 
-const emit = defineEmits(['success']);
-const formType = ref<FormType>('create'); // 表单模式
-const formData = ref<MesProProcessApi.Process>();
+const emit = defineEmits<{ success: [] }>();
+const formType = ref<FormType>('create');
+const formData = ref<MesProProcessRespVO>();
 
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
-    return $t('ui.actionTitle.detail', ['生产工序']);
+    return '详情生产工序';
   }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['生产工序'])
-    : $t('ui.actionTitle.create', ['生产工序']);
+  return `${formType.value === 'update' ? '编辑' : '新增'}生产工序`;
 });
 
 const [Form, formApi] = useVbenForm({
@@ -54,17 +56,18 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as MesProProcessApi.Process;
     try {
+      const data = (await formApi.getValues()) as MesProProcessSaveReqVO;
+      // 提交请求
       await (formData.value?.id ? updateProcess(data) : createProcess(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -76,7 +79,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(data.formType, formApi) });
@@ -88,20 +90,20 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getProcess(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
   },
 });
 
-/** 用于工序内容子表的工序编号 */
-const processId = computed(() => formData.value?.id);
+const processId = computed(() => formData.value?.id); // 用于工序内容子表的工序编号
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <Form class="mx-4" />
     <!-- 编辑/详情模式下展示工序操作步骤子表，新增模式下隐藏 -->
     <template v-if="processId">

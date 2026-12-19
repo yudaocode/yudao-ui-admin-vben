@@ -1,18 +1,21 @@
+<!-- 盘库单新增和编辑表单 -->
 <script lang="ts" setup>
-import type { FormType } from '../data';
-
 import type { VxeTableInstance } from '#/adapter/vxe-table';
-import type { WmsInventoryApi } from '#/api/wms/inventory';
-import type { WmsItemSkuApi } from '#/api/wms/md/item/sku';
-import type { WmsWarehouseApi } from '#/api/wms/md/warehouse';
-import type { WmsCheckOrderApi } from '#/api/wms/order/check';
-import type { WmsCheckOrderDetailApi } from '#/api/wms/order/check/detail';
+import type { WmsInventoryRespVO } from '#/api/wms/inventory';
+import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
+import type { WmsWarehouseRespVO } from '#/api/wms/md/warehouse';
+import type {
+  WmsCheckOrderDetailSaveReqVO,
+  WmsCheckOrderRespVO,
+  WmsCheckOrderSaveReqVO,
+} from '#/api/wms/order/check';
+import type { WmsCheckOrderDetailRespVO } from '#/api/wms/order/check/detail';
 
 import { computed, nextTick, ref, watch } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
 import { OrderStatusEnum, OrderUpdateStatusList } from '@vben/constants';
-import { isEqual } from '@vben/utils';
+import { formatYuan, isEqual } from '@vben/utils';
 
 import { ElInputNumber, ElMessage } from 'element-plus';
 
@@ -24,22 +27,21 @@ import {
   completeCheckOrder,
   createCheckOrder,
   getCheckOrder,
-  getCheckOrderDetailListByOrderId,
   updateCheckOrder,
 } from '#/api/wms/order/check';
+import { getCheckOrderDetailListByOrderId } from '#/api/wms/order/check/detail';
 import { $t } from '#/locales';
 import { WmsItemSkuSelect } from '#/views/wms/md/item/sku/components';
 import {
   dividePrice,
-  formatPrice,
   formatQuantity,
+  generateOrderNo,
   getLossClass,
   multiplyPrice,
   PRICE_PRECISION,
   QUANTITY_PRECISION,
   sumPrice,
-} from '#/views/wms/utils/format';
-import { generateOrderNo } from '#/views/wms/utils/order';
+} from '#/views/wms/utils';
 
 import {
   getCheckDetailFooter,
@@ -49,12 +51,13 @@ import {
   useWarehouseFormSchema,
 } from '../data';
 
-interface CheckInventoryRow extends WmsInventoryApi.Inventory {
+interface CheckInventoryRow extends WmsInventoryRespVO {
   availableQuantity?: number;
   price?: number;
 }
 
-interface DetailRow extends WmsCheckOrderDetailApi.CheckOrderDetail {
+interface DetailRow extends Partial<WmsCheckOrderDetailRespVO> {
+  availableQuantity?: number;
   actualPrice?: number;
   differencePrice?: number;
   differenceQuantity?: number;
@@ -63,13 +66,11 @@ interface DetailRow extends WmsCheckOrderDetailApi.CheckOrderDetail {
 
 defineOptions({ name: 'WmsCheckOrderForm' });
 
-const emit = defineEmits<{
-  success: [];
-}>();
+const emit = defineEmits<{ success: [] }>();
 
-const formData = ref<WmsCheckOrderApi.CheckOrder>({});
-const formType = ref<FormType>('create');
-const originalSubmitData = ref<WmsCheckOrderApi.CheckOrder>();
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}盘库单`);
+const formData = ref<Partial<WmsCheckOrderRespVO>>({});
+const originalSubmitData = ref<WmsCheckOrderSaveReqVO>();
 const details = ref<DetailRow[]>([]);
 const detailTableRef = ref<VxeTableInstance>();
 const skuSelectRef = ref<InstanceType<typeof WmsItemSkuSelect>>();
@@ -77,38 +78,29 @@ const selectingWarehouse = ref(false);
 const warehouseName = ref<string>();
 let detailSeq = 0; // 明细行可能还没有后端 id，使用本地序号作为 VXE 行操作的稳定标识
 
-const getTitle = computed(() => {
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['盘库单'])
-    : $t('ui.actionTitle.create', ['盘库单']);
-});
+const modalTitle = computed(() =>
+  selectingWarehouse.value ? '选择盘库仓库' : title.value,
+);
+const modalClass = computed(() =>
+  selectingWarehouse.value ? 'w-[420px]' : 'w-3/4',
+);
 
-const modalTitle = computed(() => {
-  return selectingWarehouse.value ? '选择盘库仓库' : getTitle.value;
-});
-const modalClass = computed(() => {
-  return selectingWarehouse.value ? 'w-[420px]' : 'w-3/4';
-});
-
-const isPrepareOrder = computed(() => {
-  return (
+const isPrepareOrder = computed(
+  () =>
     !formData.value?.id ||
     (formData.value.status !== undefined &&
-      OrderUpdateStatusList.includes(formData.value.status))
-  );
-});
-const isSavedPrepareOrder = computed(() => {
-  return (
+      OrderUpdateStatusList.includes(formData.value.status)),
+);
+const isSavedPrepareOrder = computed(
+  () =>
     !!formData.value?.id &&
     formData.value.status !== undefined &&
-    OrderUpdateStatusList.includes(formData.value.status)
-  );
-});
+    OrderUpdateStatusList.includes(formData.value.status),
+);
 
-/** 表单顶部实际金额来自明细合计，保持和 vue3 的只读汇总字段一致 */
 const actualPrice = computed(() =>
   sumPrice(details.value, (detail) => getDetailActualPrice(detail)),
-);
+); // 表单顶部实际金额来自明细合计
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -137,9 +129,7 @@ const [WarehouseForm, warehouseFormApi] = useVbenForm({
 
 /** 记录新增盘库单前置选择的仓库名称 */
 function handleWarehouseSelect(warehouse: unknown) {
-  warehouseName.value = (
-    warehouse as undefined | WmsWarehouseApi.Warehouse
-  )?.name;
+  warehouseName.value = (warehouse as undefined | WmsWarehouseRespVO)?.name;
 }
 
 /** 初始化新增盘库单草稿 */
@@ -183,7 +173,7 @@ async function handleWarehouseConfirm() {
 function syncActualPriceField() {
   void formApi.setFieldValue(
     'actualPrice',
-    formatPrice(actualPrice.value) || '0.00',
+    formatYuan(actualPrice.value) || '0.00',
   );
 }
 
@@ -203,9 +193,7 @@ function refreshDetailCalculatedFields(detail: DetailRow) {
 }
 
 /** 标准化明细行，补齐本地序号和计算字段 */
-function normalizeDetail(
-  detail: WmsCheckOrderDetailApi.CheckOrderDetail & { actualPrice?: number },
-): DetailRow {
+function normalizeDetail(detail: Omit<DetailRow, 'seq'>): DetailRow {
   detailSeq += 1;
   const row: DetailRow = {
     ...detail,
@@ -239,7 +227,7 @@ function buildDetail(inventory: CheckInventoryRow): DetailRow {
 }
 
 /** 构建零库存盘库明细，用于盘点仓库内暂无库存的商品 */
-function buildZeroInventoryDetail(sku: WmsItemSkuApi.ItemSku): DetailRow {
+function buildZeroInventoryDetail(sku: WmsItemSkuRespVO): DetailRow {
   return normalizeDetail({
     actualPrice: 0,
     availableQuantity: 0,
@@ -261,7 +249,7 @@ function buildZeroInventoryDetail(sku: WmsItemSkuApi.ItemSku): DetailRow {
 }
 
 /** 设置盘库明细 */
-function setDetails(list?: WmsCheckOrderDetailApi.CheckOrderDetail[]) {
+function setDetails(list?: WmsCheckOrderDetailRespVO[]) {
   detailSeq = 0;
   details.value = (list || []).map((detail) => normalizeDetail(detail));
   void refreshDetailFooter();
@@ -310,7 +298,7 @@ function handleAddSkuInventory() {
 }
 
 /** 选择商品 SKU */
-async function handleSelectSku(skus: WmsItemSkuApi.ItemSku[]) {
+async function handleSelectSku(skus: WmsItemSkuRespVO[]) {
   if (skus.length === 0) {
     return;
   }
@@ -366,8 +354,8 @@ async function getWarehouseInventoryMap(): Promise<
   );
 }
 
-/** 删除商品明细 */
-function handleDeleteDetail(row: DetailRow) {
+/** 移除盘库明细 */
+function handleRemove(row: DetailRow) {
   const index = details.value.findIndex((detail) => detail.seq === row.seq);
   if (index !== -1) {
     details.value.splice(index, 1);
@@ -434,13 +422,16 @@ function buildSubmitDetails() {
       seq: _seq,
       ...detail
     } = row;
-    return detail;
+    return detail as WmsCheckOrderDetailSaveReqVO; // 明细由库存或规格生成，实盘数量已校验
   });
 }
 
 /** 构建提交用的单据数据 */
-async function buildSubmitData(): Promise<WmsCheckOrderApi.CheckOrder> {
-  const values = (await formApi.getValues()) as WmsCheckOrderApi.CheckOrder;
+async function buildSubmitData(): Promise<WmsCheckOrderSaveReqVO> {
+  const values = (await formApi.getValues()) as Partial<
+    Pick<WmsCheckOrderRespVO, 'actualPrice' | 'totalPrice' | 'totalQuantity'>
+  > &
+    WmsCheckOrderSaveReqVO;
   const {
     actualPrice: _formActualPrice,
     details: _formDetails,
@@ -463,7 +454,7 @@ async function buildSubmitData(): Promise<WmsCheckOrderApi.CheckOrder> {
 }
 
 /** 完成盘库 */
-async function handleFormComplete() {
+async function handleComplete() {
   const { valid } = await formApi.validate();
   if (!valid || !validateDetails(true) || !formData.value?.id) {
     return;
@@ -489,7 +480,7 @@ async function handleFormComplete() {
 }
 
 /** 作废盘库单 */
-async function handleFormCancel() {
+async function handleCancel() {
   if (!formData.value?.id) {
     return;
   }
@@ -509,25 +500,26 @@ async function handleFormCancel() {
   }
 }
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
     if (selectingWarehouse.value) {
       await handleWarehouseConfirm();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid || !validateDetails(false) || !isPrepareOrder.value) {
       return;
     }
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     try {
       const data = await buildSubmitData();
-      await (formType.value === 'update'
+      await (formData.value.id
         ? updateCheckOrder(data)
         : createCheckOrder(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -543,22 +535,23 @@ const [Modal, modalApi] = useVbenModal({
       setDetails([]);
       return;
     }
-    const data = modalApi.getData() as { formType: FormType; id?: number };
-    formType.value = data.formType;
+    const data = modalApi.getData();
     if (data?.id) {
+      formData.value = { id: data.id };
       modalApi.lock();
       try {
-        // 加载数据
         const order = await getCheckOrder(data.id);
         const orderDetails =
           order.details || (await getCheckOrderDetailListByOrderId(data.id));
         formData.value = { ...order, details: orderDetails };
         setDetails(orderDetails);
-        // 设置到 values
         await formApi.setValues(formData.value);
         await nextTick();
         syncActualPriceField();
         originalSubmitData.value = await buildSubmitData();
+      } catch (error) {
+        await modalApi.close();
+        throw error;
       } finally {
         modalApi.unlock();
       }
@@ -616,7 +609,7 @@ const [Modal, modalApi] = useVbenModal({
         >
           <VxeColumn title="商品信息" min-width="210">
             <template #default="{ row }">
-              <div>{{ row.itemName || '-' }}</div>
+              <div>{{ row.itemName }}</div>
               <div v-if="row.itemCode" class="text-xs text-gray-500">
                 商品编号：{{ row.itemCode }}
               </div>
@@ -624,7 +617,7 @@ const [Modal, modalApi] = useVbenModal({
           </VxeColumn>
           <VxeColumn title="规格信息" min-width="210">
             <template #default="{ row }">
-              <div>{{ row.skuName || '-' }}</div>
+              <div>{{ row.skuName }}</div>
               <div v-if="row.skuCode" class="text-xs text-gray-500">
                 规格编号：{{ row.skuCode }}
               </div>
@@ -637,7 +630,7 @@ const [Modal, modalApi] = useVbenModal({
             width="120"
           >
             <template #default="{ row }">
-              {{ formatQuantity(row.quantity) || '-' }}
+              {{ formatQuantity(row.quantity) }}
             </template>
           </VxeColumn>
           <VxeColumn field="price" title="单价(元)" width="150">
@@ -699,7 +692,7 @@ const [Modal, modalApi] = useVbenModal({
           >
             <template #default="{ row }">
               <span :class="getLossClass(row.differencePrice)">
-                {{ formatPrice(row.differencePrice) || '-' }}
+                {{ formatYuan(row.differencePrice) }}
               </span>
             </template>
           </VxeColumn>
@@ -711,7 +704,7 @@ const [Modal, modalApi] = useVbenModal({
                     label: '删除',
                     type: 'danger',
                     link: true,
-                    onClick: handleDeleteDetail.bind(null, row),
+                    onClick: handleRemove.bind(null, row),
                   },
                 ]"
               />
@@ -731,13 +724,13 @@ const [Modal, modalApi] = useVbenModal({
               label: '完成盘库',
               type: 'primary',
               auth: ['wms:check-order:complete'],
-              onClick: handleFormComplete,
+              onClick: handleComplete,
             },
             {
               label: '作废',
               type: 'danger',
               auth: ['wms:check-order:cancel'],
-              onClick: handleFormCancel,
+              onClick: handleCancel,
             },
           ]"
         />

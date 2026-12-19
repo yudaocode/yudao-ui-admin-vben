@@ -1,9 +1,14 @@
+<!-- 考核指标模板新增和编辑表单 -->
 <script lang="ts" setup>
-import type { HrmPerformanceAssessmentTemplateApi } from '#/api/hrm/performance/config/assessment-template';
+import type { HrmPerformanceAssessmentTemplateRespVO } from '#/api/hrm/performance/config/assessment-template';
 
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import {
+  HrmPerformanceScoreCalculation,
+  HrmPerformanceUpperLimitType,
+} from '@vben/constants';
 
 import { ElMessage } from 'element-plus';
 
@@ -13,22 +18,19 @@ import {
   updatePerformanceAssessmentTemplate,
 } from '#/api/hrm/performance/config/assessment-template';
 import { $t } from '#/locales';
-import {
-  HrmPerformanceScoreCalculation,
-  HrmPerformanceUpperLimitType,
-} from '#/views/hrm/utils/constants';
 
-import ConfigEditor from '../components/config-editor.vue';
+import { ConfigEditor } from '../components';
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
-const configData =
-  ref<HrmPerformanceAssessmentTemplateApi.PerformanceAssessmentTemplate>(
-    createDefault(),
-  );
+const title = computed(
+  () => `${configData.value.id ? '编辑' : '新增'}考核指标模板`,
+);
+const configData = ref<HrmPerformanceAssessmentTemplateRespVO>(createDefault());
 const configEditorRef = ref<InstanceType<typeof ConfigEditor>>();
-const formType = ref<'create' | 'update'>('create');
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { componentProps: { class: 'w-full' }, labelWidth: 112 },
@@ -40,19 +42,22 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
-    if (!configEditorRef.value?.validate()) return;
+    if (!valid) {
+      return;
+    }
+    if (!configEditorRef.value?.validate()) {
+      return;
+    }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: HrmPerformanceAssessmentTemplateApi.PerformanceAssessmentTemplate =
-      {
+    try {
+      const values = await formApi.getValues();
+      const data: HrmPerformanceAssessmentTemplateRespVO = {
         ...configData.value,
         ...values,
       };
-    try {
-      await (formType.value === 'create'
-        ? createPerformanceAssessmentTemplate(data)
-        : updatePerformanceAssessmentTemplate(data));
+      await (data.id
+        ? updatePerformanceAssessmentTemplate(data)
+        : createPerformanceAssessmentTemplate(data));
       await modalApi.close();
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
@@ -61,17 +66,19 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
-    const payload = modalApi.getData() as {
-      id?: number;
-      type: 'create' | 'update';
-    };
-    formType.value = payload?.type || 'create';
+    if (!isOpen) {
+      return;
+    }
+    const payload = modalApi.getData() as { id?: number };
     if (payload?.id) {
+      configData.value = { ...createDefault(), id: payload.id };
       modalApi.lock();
       try {
         configData.value = await getPerformanceAssessmentTemplate(payload.id);
         await formApi.setValues(configData.value);
+      } catch (error) {
+        await modalApi.close();
+        throw error;
       } finally {
         modalApi.unlock();
       }
@@ -82,7 +89,8 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-function createDefault(): HrmPerformanceAssessmentTemplateApi.PerformanceAssessmentTemplate {
+/** 创建考核模板默认表单数据 */
+function createDefault(): HrmPerformanceAssessmentTemplateRespVO {
   return {
     name: '',
     illustrate: '',
@@ -95,14 +103,7 @@ function createDefault(): HrmPerformanceAssessmentTemplateApi.PerformanceAssessm
 </script>
 
 <template>
-  <Modal
-    :title="
-      formType === 'create'
-        ? $t('ui.actionTitle.create', ['考核指标模板'])
-        : $t('ui.actionTitle.edit', ['考核指标模板'])
-    "
-    class="w-[1120px]"
-  >
+  <Modal :title="title" class="w-[1120px]">
     <Form class="mx-4" />
     <ConfigEditor ref="configEditorRef" v-model="configData" class="mx-4" />
   </Modal>

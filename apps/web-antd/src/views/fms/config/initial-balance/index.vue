@@ -1,18 +1,27 @@
+<!-- 初始余额页 -->
 <script lang="ts" setup>
 import type { FmsInitialBalanceViewRow } from './data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsAuxiliaryItemApi } from '#/api/fms/config/auxiliary/item';
-import type { FmsInitialBalanceApi } from '#/api/fms/config/initial-balance';
+import type { FmsAuxiliaryItemRespVO } from '#/api/fms/config/auxiliary/item';
+import type {
+  FmsInitialBalanceAmountsSaveReqVO,
+  FmsInitialBalanceBalanceSaveReqVO,
+  FmsInitialBalanceRespVO,
+} from '#/api/fms/config/initial-balance';
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { onBeforeRouteLeave } from 'vue-router';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import {
+  DICT_TYPE,
+  FMS_DEBIT_CREDIT_DIRECTION,
+  FMS_SUBJECT_TYPE,
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Alert, Button, message, Select } from 'ant-design-vue';
 import dayjs from 'dayjs';
@@ -25,33 +34,35 @@ import {
   saveInitialBalance,
 } from '#/api/fms/config/initial-balance';
 import { useFmsStore } from '#/views/fms/store/fms';
-import {
-  FMS_DEBIT_CREDIT_DIRECTION,
-  FMS_SUBJECT_TYPE,
-} from '#/views/fms/utils/constants';
-import { formatAmount, formatQuantity } from '#/views/fms/utils/format';
+import { formatFmsAmount, formatFmsQuantity } from '#/views/fms/utils';
 
-import AmountInput from './components/amount-input.vue';
 import { AMOUNT_FIELDS, DIRECT_SUM_FIELDS, useGridColumns } from './data';
+import AmountInput from './modules/amount-input.vue';
 import AssistForm from './modules/assist-form.vue';
 import ImportForm from './modules/import-form.vue';
 import TrialBalanceDialog from './modules/trial-balance-dialog.vue';
 
 defineOptions({ name: 'FmsInitialBalance' });
-const subjectTypeOptions = getDictOptions(DICT_TYPE.FMS_SUBJECT_TYPE, 'number');
 
-// ==================== 页面状态 ====================
+const subjectTypeOptions = getIntDictOptions(DICT_TYPE.FMS_SUBJECT_TYPE);
 
-const fmsStore = useFmsStore(); // FMS 状态
-const saving = ref(false); // 保存的提交中
-const exportLoading = ref(false); // 导出的加载中
+/** 辅助核算余额 */
+type AssistBalance = FmsInitialBalanceRespVO['assistBalances'][number];
+
+/** 辅助核算明细行的数据源：已保存的辅助核算余额，或新增时尚无组合编号的明细 */
+type AssistViewSource = Partial<AssistBalance> &
+  Pick<AssistBalance, 'auxiliaries'>;
+
+const fmsStore = useFmsStore();
+const saving = ref(false);
+const exportLoading = ref(false);
 const edited = ref(false); // 是否存在未保存修改
-const subjectType = ref<number>(FMS_SUBJECT_TYPE.ASSET); // 当前科目类别
-const tableData = ref<FmsInitialBalanceViewRow[]>([]); // 列表的数据
-const accountStartTime = ref<number>(); // 账套启用时间
-const currentMonth = ref<string>(); // 当前会计期间
+const subjectType = ref<number>(FMS_SUBJECT_TYPE.ASSET);
+const tableData = ref<FmsInitialBalanceViewRow[]>([]);
+const accountStartTime = ref<Date>();
+const currentMonth = ref<string>();
 const assistSubject = ref<FmsInitialBalanceViewRow>(); // 正在添加辅助核算明细的科目
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
+const accountSetId = computed(() => fmsStore.getAccountSetId);
 const isJanuary = computed(
   () =>
     !!accountStartTime.value &&
@@ -106,8 +117,6 @@ watch([isJanuary, showProfitLoss], () => {
   });
 });
 
-// ==================== 页面加载 ====================
-
 /** 加载账套信息、初始余额列表和当前会计期间 */
 async function loadPage() {
   if (!accountSetId.value) {
@@ -150,25 +159,31 @@ async function changeSubjectType(value: unknown) {
   await loadPage();
 }
 
-/** 打开导入弹窗 */
-function openImportForm() {
-  if (!accountSetId.value) return;
+/** 导入初始余额 */
+function handleImport() {
+  if (!accountSetId.value) {
+    return;
+  }
   importFormModalApi.setData({ accountSetId: accountSetId.value }).open();
 }
 
 /** 打开试算平衡 */
 function openTrialBalance() {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   trialBalanceModalApi.setData({ accountSetId: accountSetId.value }).open();
 }
 
 /** 导出初始余额 */
 async function handleExport() {
-  if (!accountSetId.value || exportLoading.value) return;
+  if (!accountSetId.value || exportLoading.value) {
+    return;
+  }
   exportLoading.value = true;
   try {
     const data = await exportInitialBalance(accountSetId.value);
-    downloadFileFromBlobPart({ fileName: '财务初始余额.xlsx', source: data });
+    download.excel(data, '财务初始余额.xlsx');
   } finally {
     exportLoading.value = false;
   }
@@ -176,7 +191,7 @@ async function handleExport() {
 
 /** 构建平铺行：父级科目在前，辅助明细紧跟所属科目 */
 function buildViewRows(
-  list: FmsInitialBalanceApi.InitialBalance[],
+  list: FmsInitialBalanceRespVO[],
 ): FmsInitialBalanceViewRow[] {
   const rows: FmsInitialBalanceViewRow[] = [];
   const levelMap = new Map<number, number>();
@@ -198,12 +213,10 @@ function buildViewRows(
   return rows;
 }
 
-// ==================== 辅助核算余额 ====================
-
 /** 构建辅助核算明细行 */
 function buildAssistViewRow(
   subject: FmsInitialBalanceViewRow,
-  assist: FmsInitialBalanceApi.AssistBalance,
+  assist: AssistViewSource,
   index: number,
 ): FmsInitialBalanceViewRow {
   return {
@@ -239,21 +252,27 @@ function canAddAssist(row: FmsInitialBalanceViewRow) {
 
 /** 获得行名称，辅助明细行拼接“科目名称_项目名称” */
 function getRowName(row: FmsInitialBalanceViewRow) {
-  if (!row.isAssist) return row.subjectName;
+  if (!row.isAssist) {
+    return row.subjectName;
+  }
   return `${row.subjectName}_${row.auxiliaries?.map((item) => item.name).join('_')}`;
 }
 
 /** 打开添加明细弹窗 */
 function openAssistForm(row: FmsInitialBalanceViewRow) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   assistSubject.value = row;
   assistFormModalApi.setData(row).open();
 }
 
-/** 添加辅助核算明细行 */
-function addAssist(combinations: FmsAuxiliaryItemApi.AuxiliaryItemOption[][]) {
+/** 添加辅助核算明细 */
+function handleAdd(combinations: FmsAuxiliaryItemRespVO[][]) {
   const subject = assistSubject.value;
-  if (!subject) return;
+  if (!subject) {
+    return;
+  }
   // 插入到所属科目的最后一条辅助明细之后
   let insertIndex =
     tableData.value.findIndex((row) => row.rowKey === subject.rowKey) + 1;
@@ -303,8 +322,8 @@ function addAssist(combinations: FmsAuxiliaryItemApi.AuxiliaryItemOption[][]) {
   aggregateRows();
 }
 
-/** 删除辅助核算明细行 */
-function removeAssist(row: FmsInitialBalanceViewRow) {
+/** 移除辅助核算明细 */
+function handleRemove(row: FmsInitialBalanceViewRow) {
   tableData.value = tableData.value.filter(
     (item) => item.rowKey !== row.rowKey,
   );
@@ -338,15 +357,15 @@ function handleProfitLossAmountChange() {
   aggregateRows();
 }
 
-// ==================== 汇总与保存 ====================
-
 /** 汇总父级科目余额：辅助明细计入所属科目，子科目计入父科目 */
 function aggregateRows() {
   const rows = tableData.value;
   const subjectMap = new Map<number, FmsInitialBalanceViewRow>();
   // 1. 非末级科目和启用辅助核算的科目由明细汇总，先清零
   rows.forEach((row) => {
-    if (row.isAssist) return;
+    if (row.isAssist) {
+      return;
+    }
     subjectMap.set(row.subjectId, row);
     if (!row.isLeaf || row.auxiliaryAccounting) {
       AMOUNT_FIELDS.forEach((field) => (row[field] = 0));
@@ -358,7 +377,9 @@ function aggregateRows() {
     const parent = row.isAssist
       ? subjectMap.get(row.subjectId)
       : subjectMap.get(row.parentId!);
-    if (!parent) continue;
+    if (!parent) {
+      continue;
+    }
     AMOUNT_FIELDS.forEach((field) => {
       const amount = Number(row[field] || 0);
       parent[field] =
@@ -373,9 +394,11 @@ function aggregateRows() {
 
 /** 保存初始余额 */
 async function handleSave() {
-  if (!accountSetId.value || !editable.value) return;
+  if (!accountSetId.value || !editable.value) {
+    return;
+  }
   const assistRows = tableData.value.filter((row) => row.isAssist);
-  const balances: FmsInitialBalanceApi.UpdateReq[] = tableData.value
+  const balances: FmsInitialBalanceBalanceSaveReqVO[] = tableData.value
     .filter((row) => !row.isAssist && row.isLeaf)
     .map((row) => ({
       subjectId: row.subjectId,
@@ -389,7 +412,7 @@ async function handleSave() {
     }));
   if (
     subjectType.value === FMS_SUBJECT_TYPE.PROFIT_LOSS &&
-    balances.some((item) => Math.abs(item.yearOpeningAmount) >= 0.005)
+    balances.some((item) => Math.abs(item.yearOpeningAmount ?? 0) >= 0.005)
   ) {
     message.warning('损益类科目的年初余额必须为 0');
     return;
@@ -407,7 +430,7 @@ async function handleSave() {
 /** 提取行的金额和数量字段 */
 function pickAmounts(
   row: FmsInitialBalanceViewRow,
-): FmsInitialBalanceApi.Amounts {
+): FmsInitialBalanceAmountsSaveReqVO {
   return {
     openingAmount: Number(row.openingAmount || 0),
     openingQuantity: Number(row.openingQuantity || 0),
@@ -423,7 +446,7 @@ function pickAmounts(
 }
 
 /** 构建全零的金额和数量字段 */
-function zeroAmounts(): FmsInitialBalanceApi.Amounts {
+function zeroAmounts(): FmsInitialBalanceAmountsSaveReqVO {
   return {
     openingAmount: 0,
     openingQuantity: 0,
@@ -438,17 +461,30 @@ function zeroAmounts(): FmsInitialBalanceApi.Amounts {
   };
 }
 
+/** 浏览器刷新或关闭前提示未保存修改 */
+function handleBeforeUnload(event: BeforeUnloadEvent) {
+  if (!edited.value) {
+    return;
+  }
+  event.preventDefault();
+  event.returnValue = '';
+}
+
+/** 初始化 */
 onMounted(() => {
   window.addEventListener('beforeunload', handleBeforeUnload);
   loadPage();
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   window.removeEventListener('beforeunload', handleBeforeUnload);
 });
 
 onBeforeRouteLeave(async () => {
-  if (!edited.value) return true;
+  if (!edited.value) {
+    return true;
+  }
   try {
     await confirm('当前修改尚未保存，确定放弃修改并离开页面吗？');
     edited.value = false;
@@ -457,13 +493,6 @@ onBeforeRouteLeave(async () => {
     return false;
   }
 });
-
-/** 浏览器刷新或关闭前提示未保存修改 */
-function handleBeforeUnload(event: BeforeUnloadEvent) {
-  if (!edited.value) return;
-  event.preventDefault();
-  event.returnValue = '';
-}
 </script>
 
 <template>
@@ -474,7 +503,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
         url="https://doc.iocoder.cn/fms/config/accounting/"
       />
     </template>
-    <AssistFormModal @success="addAssist" />
+    <AssistFormModal @success="handleAdd" />
     <ImportFormModal @success="loadPage" />
     <TrialBalanceModal />
 
@@ -505,7 +534,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
       <Button
         v-if="editable && fmsStore.isAccountSetWritable"
         v-access:code="['fms:config:initial-balance:import']"
-        @click="openImportForm"
+        @click="handleImport"
       >
         <template #icon>
           <IconifyIcon icon="lucide:upload" />
@@ -582,7 +611,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           danger
           size="small"
           type="link"
-          @click="removeAssist(row)"
+          @click="handleRemove(row)"
         >
           删除
         </Button>
@@ -603,7 +632,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           @change="handleAmountChange(row)"
         />
         <span v-else>
-          {{ formatQuantity(row.openingQuantity, row.quantityAccounting) }}
+          {{ formatFmsQuantity(row.openingQuantity, row.quantityAccounting) }}
         </span>
       </template>
       <template #openingAmount="{ row }">
@@ -612,7 +641,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           v-model="row.openingAmount"
           @change="handleAmountChange(row)"
         />
-        <span v-else>{{ formatAmount(row.openingAmount) }}</span>
+        <span v-else>{{ formatFmsAmount(row.openingAmount) }}</span>
       </template>
 
       <template #yearDebitQuantity="{ row }">
@@ -623,7 +652,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           @change="handleAmountChange(row)"
         />
         <span v-else>
-          {{ formatQuantity(row.yearDebitQuantity, row.quantityAccounting) }}
+          {{ formatFmsQuantity(row.yearDebitQuantity, row.quantityAccounting) }}
         </span>
       </template>
       <template #yearDebitAmount="{ row }">
@@ -632,7 +661,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           v-model="row.yearDebitAmount"
           @change="handleAmountChange(row)"
         />
-        <span v-else>{{ formatAmount(row.yearDebitAmount) }}</span>
+        <span v-else>{{ formatFmsAmount(row.yearDebitAmount) }}</span>
       </template>
 
       <template #yearCreditQuantity="{ row }">
@@ -643,7 +672,9 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           @change="handleAmountChange(row)"
         />
         <span v-else>
-          {{ formatQuantity(row.yearCreditQuantity, row.quantityAccounting) }}
+          {{
+            formatFmsQuantity(row.yearCreditQuantity, row.quantityAccounting)
+          }}
         </span>
       </template>
       <template #yearCreditAmount="{ row }">
@@ -652,16 +683,18 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           v-model="row.yearCreditAmount"
           @change="handleAmountChange(row)"
         />
-        <span v-else>{{ formatAmount(row.yearCreditAmount) }}</span>
+        <span v-else>{{ formatFmsAmount(row.yearCreditAmount) }}</span>
       </template>
 
       <template #yearOpeningQuantity="{ row }">
         <span>
-          {{ formatQuantity(row.yearOpeningQuantity, row.quantityAccounting) }}
+          {{
+            formatFmsQuantity(row.yearOpeningQuantity, row.quantityAccounting)
+          }}
         </span>
       </template>
       <template #yearOpeningAmount="{ row }">
-        <span>{{ formatAmount(row.yearOpeningAmount) }}</span>
+        <span>{{ formatFmsAmount(row.yearOpeningAmount) }}</span>
       </template>
 
       <template #profitLossQuantity="{ row }">
@@ -672,7 +705,9 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           @change="handleProfitLossAmountChange"
         />
         <span v-else>
-          {{ formatQuantity(row.profitLossQuantity, row.quantityAccounting) }}
+          {{
+            formatFmsQuantity(row.profitLossQuantity, row.quantityAccounting)
+          }}
         </span>
       </template>
       <template #profitLossAmount="{ row }">
@@ -681,7 +716,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           v-model="row.profitLossAmount"
           @change="handleProfitLossAmountChange"
         />
-        <span v-else>{{ formatAmount(row.profitLossAmount) }}</span>
+        <span v-else>{{ formatFmsAmount(row.profitLossAmount) }}</span>
       </template>
     </Grid>
   </Page>

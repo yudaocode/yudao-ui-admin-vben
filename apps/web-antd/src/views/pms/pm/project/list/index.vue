@@ -1,18 +1,29 @@
+<!-- 项目列表页 -->
 <script lang="ts" setup>
 import type { EChartsOption } from '@vben/plugins/echarts';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsProjectApi } from '#/api/pms/pm/project';
-import type { PmsProjectGroupApi } from '#/api/pms/pm/project/group';
+import type {
+  PmsProjectOverviewTrendPointRespVO,
+  PmsProjectRespVO,
+} from '#/api/pms/pm/project';
+import type { PmsProjectGroupRespVO } from '#/api/pms/pm/project/group';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  PmsProjectGroupType,
+  PmsProjectSceneType,
+  PmsProjectStatus,
+  PmsProjectType,
+} from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
+import { parseId } from '@vben/utils';
 
 import {
   Button,
@@ -46,39 +57,46 @@ import {
 } from '#/api/pms/pm/project/group';
 import { exitProject } from '#/api/pms/pm/project/member';
 import {
-  PmsProjectGroupType,
-  PmsProjectSceneType,
-  PmsProjectStatus,
-  PmsProjectType,
-} from '#/views/pms/pm/utils/constants';
-import {
   formatPmsDate,
   formatProjectCompletionRate,
   formatProjectWorkItemCounts,
-} from '#/views/pms/pm/utils/format';
+} from '#/views/pms/pm/utils';
 
-import FavoriteTrendChart from './components/favorite-trend-chart.vue';
-import ProjectGroupList from './components/group/project-group-list.vue';
+import { ProjectForm } from '../components';
 import { useGridColumns, useGridFormSchema } from './data';
-import ProjectForm from './modules/form.vue';
+import FavoriteTrendChart from './modules/favorite-trend-chart.vue';
+import ProjectGroupList from './modules/group/project-group-list.vue';
 
 defineOptions({ name: 'PmsProjectList' });
 
+/** 星标项目：项目信息加上页面拼装的近十四日完成趋势 */
+interface FavoriteProject extends PmsProjectRespVO {
+  completedTrends?: PmsProjectOverviewTrendPointRespVO[];
+}
+
 const { hasAccessByCodes } = useAccess();
-const { push, replace } = useRouter(); // 路由
-const route = useRoute(); // 当前路由
+const { push, replace } = useRouter();
+const route = useRoute();
 // 项目范围通过查询参数切换，复用同一个“我的项目”页签
 route.matched[route.matched.length - 1]!.meta.fullPathKey = false;
+const [ProjectFormModal, projectFormModalApi] = useVbenModal({
+  destroyOnClose: true,
+  connectedComponent: ProjectForm,
+});
+const [ProjectGroupListModal, projectGroupListModalApi] = useVbenModal({
+  destroyOnClose: true,
+  connectedComponent: ProjectGroupList,
+});
 const PROJECT_SCENE_TAB_MAP: Record<number, string> = {
   [PmsProjectSceneType.ALL]: 'all',
   [PmsProjectSceneType.MANAGED]: 'owner',
   [PmsProjectSceneType.PARTICIPATED]: 'participate',
 }; // 项目范围与路由页签参数的映射
-const initialized = ref(false); // 页面是否完成初始化
-const favoriteLoading = ref(false); // 星标项目加载中
-const favoriteProjectList = ref<PmsProjectApi.Project[]>([]); // 星标项目列表
+const initialized = ref(false);
+const favoriteLoading = ref(false);
+const favoriteProjectList = ref<FavoriteProject[]>([]);
 const sceneType = ref<number>(getProjectSceneByRoute()); // 当前项目范围
-const groupList = ref<PmsProjectGroupApi.ProjectGroup[]>([]); // 当前用户的个人项目分组列表
+const groupList = ref<PmsProjectGroupRespVO[]>([]); // 当前用户的个人项目分组列表
 const isParticipatedScene = computed(
   () => sceneType.value === PmsProjectSceneType.PARTICIPATED,
 ); // 是否“我参与的项目”场景
@@ -86,10 +104,13 @@ const movableGroupList = computed(() =>
   groupList.value.filter((group) => group.type !== PmsProjectGroupType.ALL),
 ); // 可以移动到的个人分组
 
+/** 刷新列表 */
+function handleRefresh() {
+  return gridApi.query();
+}
+
 /** 生成星标项目近十四日完成趋势图配置 */
-function getFavoriteTrendChartOptions(
-  project: PmsProjectApi.Project,
-): EChartsOption {
+function getFavoriteTrendChartOptions(project: FavoriteProject): EChartsOption {
   const trends = project.completedTrends || [];
   return {
     animation: false,
@@ -141,15 +162,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       autoLoad: false,
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getProjectPage({
+        query: async ({ page }, formValues) =>
+          getProjectPage({
             ...formValues,
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             sceneType: sceneType.value,
             status: PmsProjectStatus.ACTIVE,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -160,10 +180,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PmsProjectApi.Project>,
+  } as VxeTableGridOptions<PmsProjectRespVO>,
 });
 
-/** 查询星标项目列表 */
+/** 加载星标项目列表 */
 async function getFavoriteList() {
   favoriteLoading.value = true;
   try {
@@ -179,7 +199,7 @@ async function getFavoriteList() {
   }
 }
 
-/** 查询个人项目分组并回填搜索表单的分组选项 */
+/** 加载个人项目分组 */
 async function getGroupList() {
   if (!hasAccessByCodes(['pms:pm:project-group:query'])) {
     groupList.value = [];
@@ -195,8 +215,8 @@ async function getGroupList() {
   }
 }
 
-/** 打开项目详情 */
-function openProjectDetail(project: PmsProjectApi.Project) {
+/** 查看项目详情 */
+function handleDetail(project: PmsProjectRespVO) {
   push({
     name: 'PmsProjectDetail',
     params: {
@@ -223,22 +243,13 @@ function handleSceneChange(key: number | string) {
   });
 }
 
-const [ProjectFormModal, projectFormModalApi] = useVbenModal({
-  destroyOnClose: true,
-  connectedComponent: ProjectForm,
-});
-const [ProjectGroupListModal, projectGroupListModalApi] = useVbenModal({
-  destroyOnClose: true,
-  connectedComponent: ProjectGroupList,
-});
-
-/** 打开项目表单 */
-function openForm(formType: 'create' | 'update', id?: number) {
-  projectFormModalApi.setData({ formType, id }).open();
+/** 新增或编辑项目 */
+function handleForm(id?: number) {
+  projectFormModalApi.setData({ id }).open();
 }
 
 /** 打开项目设置 */
-function openProjectConfig(id: number) {
+function handleConfig(id: number) {
   push({
     name: 'PmsProjectConfig',
     params: { id },
@@ -246,8 +257,8 @@ function openProjectConfig(id: number) {
   });
 }
 
-/** 打开项目分组管理弹窗 */
-function openGroupManageDialog() {
+/** 管理项目分组 */
+function handleGroupManage() {
   projectGroupListModalApi.open();
 }
 
@@ -256,23 +267,22 @@ async function handleMoveGroup(projectId: number, groupId: number) {
   await moveProjectToGroup({ projectId, groupId });
   message.success('项目分组已更新');
   await getGroupList();
-  await gridApi.query();
+  await handleRefresh();
 }
 
 /** 星标或取消星标项目 */
-async function handleCollect(project: PmsProjectApi.Project) {
+async function handleCollect(project: PmsProjectRespVO) {
   await (project.favoriteStatus
     ? deleteProjectFavorite(project.id)
     : createProjectFavorite(project.id));
   const favoriteStatus = !project.favoriteStatus;
   message.success(favoriteStatus ? '星标成功' : '已取消星标');
-  await Promise.all([gridApi.query(), getFavoriteList()]);
+  await Promise.all([handleRefresh(), getFavoriteList()]);
 }
 
 /** 主动退出项目 */
-async function handleExit(project: PmsProjectApi.Project) {
+async function handleExit(project: PmsProjectRespVO) {
   try {
-    // 退出的二次确认
     await confirm(
       `确认退出项目“${project.name}”吗？退出后将不能访问该项目，需要项目管理员重新邀请才能加入。`,
     );
@@ -286,10 +296,10 @@ async function handleExit(project: PmsProjectApi.Project) {
 /** 处理项目生命周期操作 */
 async function handleProjectCommand(
   command: string,
-  project: PmsProjectApi.Project,
+  project: PmsProjectRespVO,
 ) {
   if (command === 'config') {
-    openProjectConfig(project.id);
+    handleConfig(project.id);
     return;
   }
   if (command === 'exit') {
@@ -297,14 +307,13 @@ async function handleProjectCommand(
     return;
   }
   if (command.startsWith('group:')) {
-    await handleMoveGroup(
-      project.id,
-      command.slice('group:'.length) as unknown as number,
-    );
+    const groupId = parseId(command.slice('group:'.length));
+    if (groupId) {
+      await handleMoveGroup(project.id, groupId);
+    }
     return;
   }
   try {
-    // 操作的二次确认
     if (command === 'archive') {
       await confirm(`确认归档项目“${project.name}”吗？`);
       await archiveProject(project.id);
@@ -321,7 +330,7 @@ async function handleProjectCommand(
 /** 项目发生变化后刷新列表与个人分组 */
 async function handleProjectChanged() {
   await getGroupList();
-  await Promise.all([gridApi.query(), getFavoriteList()]);
+  await Promise.all([handleRefresh(), getFavoriteList()]);
 }
 
 /** 应用当前项目范围：切换个人分组显隐与星标列，并刷新列表 */
@@ -344,9 +353,20 @@ async function applySceneType() {
   await Promise.all([gridApi.formApi.submit(), getFavoriteList()]);
 }
 
+watch(
+  () => route.query.tabs,
+  async () => {
+    if (!initialized.value) {
+      return;
+    }
+    sceneType.value = getProjectSceneByRoute();
+    await applySceneType();
+  },
+);
+
 /** 初始化 */
 onMounted(async () => {
-  // 1. 修正无效的项目范围页签
+  // 修正无效的项目范围页签
   if (
     typeof route.query.tabs !== 'string' ||
     !Object.values(PROJECT_SCENE_TAB_MAP).includes(route.query.tabs)
@@ -360,23 +380,11 @@ onMounted(async () => {
     });
     sceneType.value = getProjectSceneByRoute();
   }
-  // 2. 先加载个人项目分组，再并行加载项目列表和星标项目
+  // 先加载个人项目分组，再并行加载项目列表和星标项目
   await getGroupList();
   await applySceneType();
   initialized.value = true;
 });
-
-/** 监听路由页签变化并切换项目范围 */
-watch(
-  () => route.query.tabs,
-  async () => {
-    if (!initialized.value) {
-      return;
-    }
-    sceneType.value = getProjectSceneByRoute();
-    await applySceneType();
-  },
-);
 </script>
 
 <template>
@@ -405,7 +413,7 @@ watch(
             v-for="project in favoriteProjectList"
             :key="project.id"
             class="relative flex h-full min-w-0 cursor-pointer items-start gap-3 rounded-md border border-solid border-border bg-accent p-4 transition-[border-color,box-shadow] hover:border-primary hover:shadow-md"
-            @click="openProjectDetail(project)"
+            @click="handleDetail(project)"
           >
             <span
               class="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"
@@ -419,7 +427,7 @@ watch(
               <div class="mt-1 truncate text-xs text-muted-foreground">
                 {{
                   project.description ||
-                  `${getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, project.type) || '-'} · 暂无项目描述`
+                  `${getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, project.type)} · 暂无项目描述`
                 }}
               </div>
               <Progress
@@ -534,13 +542,13 @@ watch(
         <Button
           v-access:code="['pms:pm:project:create']"
           type="primary"
-          @click="openForm('create')"
+          @click="handleForm()"
         >
           新建项目
         </Button>
         <Button
           v-access:code="['pms:pm:project-group:query']"
-          @click="openGroupManageDialog"
+          @click="handleGroupManage"
         >
           管理分组
         </Button>
@@ -555,12 +563,12 @@ watch(
           <div class="flex min-w-0 items-center gap-2">
             <div
               class="truncate cursor-pointer font-medium text-primary"
-              @click="openProjectDetail(row)"
+              @click="handleDetail(row)"
             >
               {{ row.name }}
             </div>
             <Tag>
-              {{ getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, row.type) || '-' }}
+              {{ getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, row.type) }}
             </Tag>
           </div>
         </div>
@@ -583,10 +591,9 @@ watch(
         <Tag v-if="row.endTime">
           {{ formatPmsDate(row.endTime, 'M月D日') }}截止
         </Tag>
-        <span v-else>-</span>
       </template>
       <template #adminNames="{ row }">
-        {{ row.adminNames.join('、') || '-' }}
+        {{ row.adminNames.join('、') }}
       </template>
       <template #favoriteStatus="{ row }">
         <Switch :checked="row.favoriteStatus" @change="handleCollect(row)" />
@@ -643,7 +650,7 @@ watch(
       </template>
     </Grid>
 
-    <!-- 新建或修改项目 -->
+    <!-- 表单弹窗 -->
     <ProjectFormModal @success="handleProjectChanged" />
     <!-- 管理项目分组 -->
     <ProjectGroupListModal @success="getGroupList" />

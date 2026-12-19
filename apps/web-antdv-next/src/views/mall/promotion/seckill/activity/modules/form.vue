@@ -1,45 +1,53 @@
+<!-- 秒杀活动新增和编辑表单 -->
 <script lang="ts" setup>
-import type { MallSpuApi } from '#/api/mall/product/spu';
-import type { MallSeckillActivityApi } from '#/api/mall/promotion/seckill/seckillActivity';
 import type {
-  RuleConfig,
+  ProductSkuRespVO,
+  ProductSpuRespVO,
+} from '#/api/mall/product/spu';
+import type {
+  SeckillActivityDetailRespVO,
+  SeckillActivityRespVO,
+  SeckillActivitySaveReqVO,
+  SeckillProductRespVO,
+  SeckillProductSaveReqVO,
+} from '#/api/mall/promotion/seckill/seckill-activity';
+import type { RuleConfig } from '#/views/mall/product/spu/components';
+import type {
+  SpuAndSkuListExpose,
   SpuProperty,
-} from '#/views/mall/product/spu/components';
+} from '#/views/mall/promotion/components';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { cloneDeep, convertToInteger, formatToFraction } from '@vben/utils';
+import { cloneDeep, fenToYuan, yuanToFen } from '@vben/utils';
 
 import { Button, InputNumber, message } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
 import { VxeColumn } from '#/adapter/vxe-table';
-import { getSpu } from '#/api/mall/product/spu';
+import { getSpuDetail } from '#/api/mall/product/spu';
 import {
   createSeckillActivity,
   getSeckillActivity,
   updateSeckillActivity,
-} from '#/api/mall/promotion/seckill/seckillActivity';
+} from '#/api/mall/promotion/seckill/seckill-activity';
 import { $t } from '#/locales';
-import {
-  getPropertyList,
-  SpuAndSkuList,
-  SpuSkuSelect,
-} from '#/views/mall/product/spu/components';
+import { SpuSkuSelect } from '#/views/mall/product/spu/components';
+import { SpuAndSkuList } from '#/views/mall/promotion/components';
+import { getPropertyList } from '#/views/mall/utils';
 
 import { useFormSchema } from '../data';
 
 defineOptions({ name: 'PromotionSeckillActivityForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
-const formData = ref<MallSeckillActivityApi.SeckillActivity>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['秒杀活动'])
-    : $t('ui.actionTitle.create', ['秒杀活动']);
-});
+// 秒杀商品配置：后端 SeckillProductSaveReqVO，spuId 沿用原提交结构（后端不接收）
+type SeckillProductConfig = SeckillProductSaveReqVO & { spuId?: number };
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}秒杀活动`);
+const formData = ref<SeckillActivityDetailRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -53,10 +61,8 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-// ================= 商品选择相关 =================
-
-const spuSkuSelectRef = ref(); // 商品和属性选择 Ref
-const spuAndSkuListRef = ref(); // SPU 和 SKU 列表组件 Ref
+const spuSkuSelectRef = ref<InstanceType<typeof SpuSkuSelect>>(); // 商品和属性选择 Ref
+const spuAndSkuListRef = ref<SpuAndSkuListExpose<SeckillProductConfig>>(); // SPU 和 SKU 列表组件 Ref
 
 const ruleConfig: RuleConfig[] = [
   {
@@ -71,8 +77,8 @@ const ruleConfig: RuleConfig[] = [
   },
 ];
 
-const spuList = ref<MallSpuApi.Spu[]>([]); // 选择的 SPU 列表
-const spuPropertyList = ref<SpuProperty<MallSpuApi.Spu>[]>([]); // SPU 属性列表
+const spuList = ref<ProductSpuRespVO[]>([]); // 选择的 SPU 列表
+const spuPropertyList = ref<SpuProperty<ProductSpuRespVO>[]>([]); // SPU 属性列表
 
 /** 打开商品选择器 */
 function openSpuSelect() {
@@ -85,13 +91,13 @@ async function handleSpuSelected(spuId: number, skuIds?: number[]) {
   await getSpuDetails(spuId, skuIds);
 }
 
-/** 获取 SPU 详情 */
+/** 加载商品详情 */
 async function getSpuDetails(
   spuId: number,
   skuIds?: number[],
-  products?: MallSeckillActivityApi.SeckillProduct[],
+  products?: SeckillProductRespVO[],
 ) {
-  const res = await getSpu(spuId);
+  const res = await getSpuDetail(spuId);
   if (!res) {
     return;
   }
@@ -106,7 +112,7 @@ async function getSpuDetails(
 
   // 为每个 SKU 配置秒杀活动相关的配置
   selectSkus?.forEach((sku) => {
-    let config: MallSeckillActivityApi.SeckillProduct = {
+    let config: SeckillProductConfig = {
       spuId: res.id!,
       skuId: sku.id!,
       stock: 0,
@@ -117,22 +123,20 @@ async function getSpuDetails(
       const product = products.find((item) => item.skuId === sku.id);
       if (product) {
         // 分转元
-        product.seckillPrice = formatToFraction(
-          product.seckillPrice,
-        ) as unknown as number;
+        product.seckillPrice = fenToYuan(product.seckillPrice);
       }
       config = product || config;
     }
     // 动态添加 productConfig 属性到 SKU
     (
-      sku as MallSpuApi.Sku & {
-        productConfig: MallSeckillActivityApi.SeckillProduct;
+      sku as ProductSkuRespVO & {
+        productConfig: SeckillProductConfig;
       }
     ).productConfig = config;
   });
   res.skus = selectSkus;
 
-  const spuProperties: SpuProperty<MallSpuApi.Spu>[] = [
+  const spuProperties: SpuProperty<ProductSpuRespVO>[] = [
     {
       spuId: res.id!,
       spuDetail: res,
@@ -145,10 +149,9 @@ async function getSpuDetails(
   spuPropertyList.value = spuProperties;
 }
 
-// ================= end =================
-
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
@@ -156,7 +159,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       // 获取秒杀商品配置（深拷贝避免直接修改原对象）
-      const products: MallSeckillActivityApi.SeckillProduct[] = cloneDeep(
+      const products: SeckillProductConfig[] = cloneDeep(
         spuAndSkuListRef.value?.getSkuConfigs('productConfig') || [],
       );
       if (products.length === 0) {
@@ -165,7 +168,7 @@ const [Modal, modalApi] = useVbenModal({
       }
       // 价格需要转为分
       products.forEach((item) => {
-        item.seckillPrice = convertToInteger(item.seckillPrice);
+        item.seckillPrice = yuanToFen(item.seckillPrice);
       });
 
       // 提交表单
@@ -173,12 +176,11 @@ const [Modal, modalApi] = useVbenModal({
       const data = {
         ...values,
         products,
-      } as MallSeckillActivityApi.SeckillActivity;
+      } as SeckillActivitySaveReqVO;
 
       await (formData.value?.id
         ? updateSeckillActivity(data)
         : createSeckillActivity(data));
-      // 关闭并提示
       await modalApi.close();
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
@@ -194,23 +196,24 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
 
-    // 加载数据
-    const data = modalApi.getData() as MallSeckillActivityApi.SeckillActivity;
+    const data = modalApi.getData() as SeckillActivityRespVO;
     if (!data || !data.id) {
       return;
     }
-    // 加载数据
     modalApi.lock();
     try {
-      formData.value = await getSeckillActivity(data.id);
+      const detail = await getSeckillActivity(data.id);
+      formData.value = detail;
       // 对齐活动商品处理结构
       await getSpuDetails(
-        formData.value.spuId!,
-        formData.value.products?.map((sku) => sku.skuId),
-        formData.value.products,
+        detail.spuId!,
+        detail.products?.map((sku) => sku.skuId),
+        detail.products,
       );
       // 设置表单值
-      await formApi.setValues(formData.value);
+      await formApi.setValues(detail);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -220,7 +223,7 @@ const [Modal, modalApi] = useVbenModal({
 
 <template>
   <div>
-    <Modal :title="getTitle" class="w-[70%]">
+    <Modal :title="title" class="w-[70%]">
       <Form class="mx-4">
         <!-- 商品选择 -->
         <template #spuId>

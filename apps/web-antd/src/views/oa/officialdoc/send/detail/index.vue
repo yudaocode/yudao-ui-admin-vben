@@ -1,6 +1,7 @@
+<!-- 公文发文详情页 -->
 <script lang="ts" setup>
-import type { OaOfficialDocSendApi } from '#/api/oa/officialdoc/send';
-import type { OaOfficialDocTemplateApi } from '#/api/oa/officialdoc/template';
+import type { OaOfficialDocSendRespVO } from '#/api/oa/officialdoc/send';
+import type { OaOfficialDocTemplateRespVO } from '#/api/oa/officialdoc/template';
 
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -17,7 +18,7 @@ import { getOfficialDocTemplate } from '#/api/oa/officialdoc/template';
 import { useDescription } from '#/components/description';
 import { FileUpload } from '#/components/upload';
 
-import OfficialDocPreview from '../../components/preview.vue';
+import { OfficialDocPreview } from '../../components';
 import { useDetailSchema } from '../data';
 import Form from '../modules/form.vue';
 
@@ -25,10 +26,10 @@ defineOptions({ name: 'OaOfficialDocSendBusinessDetail' });
 
 const props = defineProps<{ id?: number | string }>();
 const route = useRoute();
-const userStore = useUserStore(); // 当前用户
+const userStore = useUserStore();
 const loading = ref(false); // 详情加载状态
-const detail = ref<OaOfficialDocSendApi.OfficialDocSend>({}); // 公文详情
-const template = ref<OaOfficialDocTemplateApi.OfficialDocTemplate>(); // 套红模板
+const detail = ref<OaOfficialDocSendRespVO>({}); // 公文详情
+const template = ref<OaOfficialDocTemplateRespVO>(); // 套红模板
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -63,7 +64,6 @@ async function getInfo() {
   }
 }
 
-/** 初始化及切换公文 */
 watch(
   () => props.id || route.query.id,
   () => {
@@ -93,9 +93,7 @@ watch(
           v-if="data?.fileUrls?.length"
           :model-value="data.fileUrls"
           disabled
-          multiple
         />
-        <span v-else>-</span>
       </template>
       <template #formalFileUrl="{ data }">
         <FileUpload
@@ -103,7 +101,6 @@ watch(
           :model-value="data.formalFileUrl"
           disabled
         />
-        <span v-else>-</span>
       </template>
     </Descriptions>
     <OfficialDocPreview

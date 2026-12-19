@@ -2,48 +2,73 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace MesWmStockTakingPlanParamApi {
-  /** 盘点方案条件 */
-  export interface StockTakingPlanParam {
-    id?: number; // 条件编号
-    planId?: number; // 方案编号
-    type?: number; // 条件类型
-    valueId?: number; // 条件值编号
-    valueCode?: string; // 条件值编码
-    valueName?: string; // 条件值名称
-    remark?: string; // 备注
-  }
+/** MES 盘点方案参数分页 Request VO */
+export interface MesWmStockTakingPlanParamPageReqVO extends PageParam {
+  planId?: number; // 方案 ID
 }
 
-/** 查询盘点方案条件分页 */
-export function getStockTakingPlanParamPage(params: PageParam) {
-  return requestClient.get<
-    PageResult<MesWmStockTakingPlanParamApi.StockTakingPlanParam>
-  >('/mes/wm/stocktaking-plan-param/page', { params });
+/** MES 盘点方案参数新增/修改 Request VO */
+export interface MesWmStockTakingPlanParamSaveReqVO {
+  id?: number; // 编号
+  planId: number; // 方案 ID
+  type: number; // 参数类型
+  valueId: number; // 参数值 ID
+  valueCode?: string; // 参数值编码
+  valueName?: string; // 参数值名称
+  remark?: string; // 备注
 }
 
-/** 查询盘点方案条件详情 */
+/** MES 盘点方案参数 Response VO */
+export interface MesWmStockTakingPlanParamRespVO {
+  id: number; // 编号
+  planId: number; // 方案 ID
+  type: number; // 参数类型
+  valueId: number; // 参数值 ID
+  valueCode?: string; // 参数值编码
+  valueName?: string; // 参数值名称
+  remark?: string; // 备注
+}
+
+/** 查询盘点方案参数分页 */
+export function getStockTakingPlanParamPage(
+  params: MesWmStockTakingPlanParamPageReqVO,
+) {
+  return requestClient.get<PageResult<MesWmStockTakingPlanParamRespVO>>(
+    '/mes/wm/stocktaking-plan-param/page',
+    { params },
+  );
+}
+
+/** 查询盘点方案参数 */
 export function getStockTakingPlanParam(id: number) {
-  return requestClient.get<MesWmStockTakingPlanParamApi.StockTakingPlanParam>(
+  return requestClient.get<MesWmStockTakingPlanParamRespVO>(
     `/mes/wm/stocktaking-plan-param/get?id=${id}`,
   );
 }
 
-/** 新增盘点方案条件 */
+/** 新增盘点方案参数 */
 export function createStockTakingPlanParam(
-  data: MesWmStockTakingPlanParamApi.StockTakingPlanParam,
+  data: MesWmStockTakingPlanParamSaveReqVO,
 ) {
-  return requestClient.post('/mes/wm/stocktaking-plan-param/create', data);
+  return requestClient.post<number>(
+    '/mes/wm/stocktaking-plan-param/create',
+    data,
+  );
 }
 
-/** 修改盘点方案条件 */
+/** 更新盘点方案参数 */
 export function updateStockTakingPlanParam(
-  data: MesWmStockTakingPlanParamApi.StockTakingPlanParam,
+  data: MesWmStockTakingPlanParamSaveReqVO,
 ) {
-  return requestClient.put('/mes/wm/stocktaking-plan-param/update', data);
+  return requestClient.put<boolean>(
+    '/mes/wm/stocktaking-plan-param/update',
+    data,
+  );
 }
 
-/** 删除盘点方案条件 */
+/** 删除盘点方案参数 */
 export function deleteStockTakingPlanParam(id: number) {
-  return requestClient.delete(`/mes/wm/stocktaking-plan-param/delete?id=${id}`);
+  return requestClient.delete<boolean>(
+    `/mes/wm/stocktaking-plan-param/delete?id=${id}`,
+  );
 }

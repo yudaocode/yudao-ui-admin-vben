@@ -1,10 +1,16 @@
+<!-- 工作汇报统计页 -->
 <script lang="ts" setup>
-import type { OaWorkReportApi } from '#/api/oa/workreport';
-import type { SystemDeptApi } from '#/api/system/dept';
+import type {
+  OaWorkReportStatisticsReqVO,
+  OaWorkReportStatisticsRespVO,
+  OaWorkReportUserStatistics,
+} from '#/api/oa/workreport';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 
 import { computed, onMounted, reactive, ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { OA_WORK_REPORT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import dayjs from 'dayjs';
@@ -21,40 +27,37 @@ import {
 } from 'element-plus';
 
 import { getWorkReportStatistics } from '#/api/oa/workreport';
-import { OA_WORK_REPORT_TYPE } from '#/views/oa/utils/constants';
 import { DeptTreeSelect } from '#/views/system/dept/components';
 
 import Detail from './modules/detail.vue';
 
 defineOptions({ name: 'OaWorkReportStatistics' });
 
-/** 汇报类型页签 */
 const statisticsTypeTabs = [
   { key: OA_WORK_REPORT_TYPE.DAILY, label: '日报' },
   { key: OA_WORK_REPORT_TYPE.WEEKLY, label: '周报' },
   { key: OA_WORK_REPORT_TYPE.MONTHLY, label: '月报' },
-];
+]; // 汇报类型页签
 
 const loading = ref(false); // 统计加载中
 const activeType = ref<number>(OA_WORK_REPORT_TYPE.DAILY); // 当前汇报类型
-// Tabs 的 key 为字符串，通过代理同步数值类型
 const activeTypeKey = computed({
   get: () => String(activeType.value),
   set: (value) => {
     activeType.value = Number(value);
   },
-});
-const deptTreeRef = ref<InstanceType<typeof DeptTreeSelect>>(); // 部门树 Ref
+}); // Tabs 的 key 为字符串，通过代理同步数值类型
+const deptTreeRef = ref<InstanceType<typeof DeptTreeSelect>>();
 const reportDate = ref<string[]>(getDefaultReportDate(activeType.value)); // 统计日期范围
-const queryParams = reactive<OaWorkReportApi.StatisticsReq>({
+const queryParams = reactive<OaWorkReportStatisticsReqVO>({
   type: OA_WORK_REPORT_TYPE.DAILY,
   startTime: '',
   endTime: '',
   queryStartTime: '',
   queryEndTime: '',
   deptId: undefined,
-}); // 查询参数
-const statistics = ref<OaWorkReportApi.Statistics>({
+});
+const statistics = ref<OaWorkReportStatisticsRespVO>({
   userCount: 0,
   expectedCount: 0,
   submittedCount: 0,
@@ -62,7 +65,6 @@ const statistics = ref<OaWorkReportApi.Statistics>({
   users: [],
 }); // 汇报统计
 
-/** 汇报统计概览卡片 */
 const overviewCards = computed(() => [
   {
     title: '统计人数',
@@ -102,7 +104,7 @@ const overviewCards = computed(() => [
     icon: 'lucide:pie-chart',
     color: 'text-purple-500',
   },
-]);
+]); // 汇报统计概览卡片
 
 const [DetailModal, detailModalApi] = useVbenModal({
   connectedComponent: Detail,
@@ -130,7 +132,9 @@ function calculateFillRate(submittedCount: number, expectedCount: number) {
 
 /** 查询工作汇报统计 */
 async function getStatistics() {
-  if (!queryParams.deptId || !reportDate.value?.length) return;
+  if (!queryParams.deptId || !reportDate.value?.length) {
+    return;
+  }
   loading.value = true;
   try {
     // 1.1 设置统计时间范围，包含首日零点和末日最后一秒
@@ -189,23 +193,18 @@ function handleReset() {
 }
 
 /** 选择部门 */
-function handleDeptSelect(dept?: SystemDeptApi.Dept) {
+function handleDeptSelect(dept?: DeptSimpleRespVO) {
   queryParams.deptId = dept?.id;
   getStatistics();
 }
 
 /** 打开员工汇报明细 */
-function openStatisticsDetail(
-  user: OaWorkReportApi.UserStatistics,
-  tab: string,
-) {
+function openStatisticsDetail(user: OaWorkReportUserStatistics, tab: string) {
   detailModalApi.setData({ user, tab, queryParams: { ...queryParams } }).open();
 }
 
 /** 初始化 */
-onMounted(() => {
-  getStatistics();
-});
+onMounted(getStatistics);
 </script>
 
 <template>
@@ -321,7 +320,7 @@ onMounted(() => {
                     class="cursor-pointer text-green-500"
                     @click="
                       openStatisticsDetail(
-                        row as OaWorkReportApi.UserStatistics,
+                        row as OaWorkReportUserStatistics,
                         'submitted',
                       )
                     "
@@ -337,7 +336,7 @@ onMounted(() => {
                     :class="row.missingCount ? 'text-red-500' : 'text-gray-400'"
                     @click="
                       openStatisticsDetail(
-                        row as OaWorkReportApi.UserStatistics,
+                        row as OaWorkReportUserStatistics,
                         'missing',
                       )
                     "

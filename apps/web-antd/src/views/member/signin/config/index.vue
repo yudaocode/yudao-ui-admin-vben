@@ -1,6 +1,7 @@
+<!-- 签到规则列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MemberSignInConfigApi } from '#/api/member/signin/config';
+import type { MemberSignInConfigRespVO } from '#/api/member/signin/config';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -21,23 +22,18 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建签到配置 */
-function handleCreate() {
-  formModalApi.setData(null).open();
+/** 新增或编辑签到规则 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-/** 编辑签到配置 */
-function handleEdit(row: MemberSignInConfigApi.SignInConfig) {
-  formModalApi.setData(row).open();
-}
-
-/** 删除签到配置 */
-async function handleDelete(row: MemberSignInConfigApi.SignInConfig) {
+/** 删除签到规则 */
+async function handleDelete(row: MemberSignInConfigRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting'),
     duration: 0,
@@ -61,9 +57,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async () => {
-          return await getSignInConfigList();
-        },
+        query: async () => await getSignInConfigList(),
       },
     },
     rowConfig: {
@@ -73,7 +67,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MemberSignInConfigApi.SignInConfig>,
+  } as VxeTableGridOptions<MemberSignInConfigRespVO>,
 });
 </script>
 
@@ -86,17 +80,16 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
-    <Grid table-title="签到配置列表">
+    <Grid table-title="签到规则列表">
       <template #toolbar-tools>
         <TableAction
           :actions="[
             {
-              label: $t('ui.actionTitle.create', ['签到配置']),
+              label: $t('ui.actionTitle.create', ['签到规则']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['point:sign-in-config:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -109,7 +102,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['point:sign-in-config:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -126,5 +119,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

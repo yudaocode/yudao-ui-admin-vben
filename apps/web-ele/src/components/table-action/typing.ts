@@ -30,7 +30,6 @@ export interface ActionItem extends Partial<ButtonProps> {
   divider?: boolean;
   // 权限编码控制是否显示
   auth?: string[];
-  // 业务控制是否显示
-  ifShow?: ((action: ActionItem) => boolean) | boolean;
+  ifShow?: ((action: ActionItem) => boolean) | boolean; // 业务控制是否显示
   tooltip?: string | { [key: string]: any; content?: string };
 }

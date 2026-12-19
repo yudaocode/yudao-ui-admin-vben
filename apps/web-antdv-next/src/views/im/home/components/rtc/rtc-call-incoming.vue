@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ImRtcCallNotification } from '../../store/rtcStore';
+import type { ImRtcCallNotification } from '../../store/rtc-store';
 
 import { computed } from 'vue';
 
@@ -7,8 +7,8 @@ import { DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon as Icon } from '@vben/icons';
 
-import { useGroupCallMembers } from '../../composables/useGroupCallMembers';
-import { UserAvatar } from '../user';
+import { useGroupCallMembers } from '../../composables/use-group-call-members';
+import UserAvatar from '../user/user-avatar.vue';
 
 const props = defineProps<{
   accepting?: boolean;
@@ -19,23 +19,21 @@ const props = defineProps<{
 
 defineEmits<{ accept: []; reject: [] }>();
 
-/** 来电提示文案；区分语音 / 视频 */
 const tipText = computed(() => {
-  if (!props.payload) return '';
+  if (!props.payload) {
+    return '';
+  }
   return `邀请你${getDictLabel(DICT_TYPE.IM_RTC_CALL_MEDIA_TYPE, props.payload.mediaType)}通话`;
-});
+}); // 来电提示文案；区分语音 / 视频
 
-/** 接听按钮禁用态 */
-const acceptDisabled = computed(() => !!props.accepting || !!props.rejecting);
+const acceptDisabled = computed(() => !!props.accepting || !!props.rejecting); // 接听按钮禁用态
 
-/** 拒绝按钮禁用态 */
-const rejectDisabled = computed(() => !!props.rejecting || !!props.accepting);
+const rejectDisabled = computed(() => !!props.rejecting || !!props.accepting); // 拒绝按钮禁用态
 
-// 群通话成员；缓存为空时用 INVITE 载荷里的主叫兜底，避免空白
 const callMembers = useGroupCallMembers(
   computed(() => (props.isGroup ? props.payload?.groupId : undefined)),
   computed(() => props.payload?.inviterUserId),
-);
+); // 群通话成员；缓存为空时用 INVITE 载荷里的主叫兜底，避免空白
 </script>
 
 <template>
@@ -62,9 +60,9 @@ const callMembers = useGroupCallMembers(
     <div class="flex flex-col flex-1 gap-1 self-start min-w-0">
       <!-- 名 + 文案：群单行内联，私聊上下两行 -->
       <div v-if="isGroup" class="text-sm truncate">
-        <span class="font-medium">{{
-          payload?.inviterNickname || '对方'
-        }}</span>
+        <span class="font-medium">
+          {{ payload?.inviterNickname || '对方' }}
+        </span>
         <span class="ml-1 text-white/60">{{ tipText }}</span>
       </div>
       <template v-else>

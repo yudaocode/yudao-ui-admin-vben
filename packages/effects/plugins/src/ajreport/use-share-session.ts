@@ -1,5 +1,5 @@
 import type { AjShareAccessApi } from './share-access';
-import type { AjShareAccessInfoVO, AjShareAccessTokenVO } from './types';
+import type { AjShareInfoRespVO, AjShareVerifyRespVO } from './types';
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
@@ -24,12 +24,9 @@ export type AjShareSessionState = 'invalid' | 'loading' | 'password' | 'ready';
 export interface AjShareSessionOptions {
   /** 匿名分享接口 */
   api: AjShareAccessApi;
-  /** 分享编码，取自路由 */
-  shareCode: () => string;
-  /** 提示错误（组件库各自实现） */
-  notifyError: (message: string) => void;
-  /** 提示警告（组件库各自实现） */
-  notifyWarning: (message: string) => void;
+  shareCode: () => string; // 分享编码，取自路由
+  notifyError: (message: string) => void; // 提示错误（组件库各自实现）
+  notifyWarning: (message: string) => void; // 提示警告（组件库各自实现）
 }
 
 /** 会话已被中断（离开页面或换了分享编码）：之后返回的请求结果一律丢弃 */
@@ -61,7 +58,7 @@ export function useAjShareSession(options: AjShareSessionOptions) {
   const state = ref<AjShareSessionState>('loading');
   const errorMessage = ref('分享链接已失效'); // 失效页的说明
   const passwordNotice = ref(''); // 回到输码页时的说明，例如「访问时间已到」
-  const info = ref<AjShareAccessInfoVO>(); // 分享信息：报表名称、类型、是否需要分享码
+  const info = ref<AjShareInfoRespVO>(); // 分享信息：报表名称、类型、是否需要分享码
   const password = ref(''); // 只保存在内存里，用于令牌到期前续期；刷新页面后不保留
   const verifying = ref(false); // 校验分享码中
   const accessToken = ref(''); // 当前访问令牌，传给查看器
@@ -197,7 +194,7 @@ export function useAjShareSession(options: AjShareSessionOptions) {
   // ========== 令牌与续期 ==========
 
   /** 使用新的访问令牌：暂存并安排下次续期；查看器经上下文读到新令牌，不重建 */
-  function applyToken(token: AjShareAccessTokenVO) {
+  function applyToken(token: AjShareVerifyRespVO) {
     retryCount = 0;
     accessToken.value = token.accessToken;
     tokenExpiresAt = Date.now() + token.expiresIn * 1000;

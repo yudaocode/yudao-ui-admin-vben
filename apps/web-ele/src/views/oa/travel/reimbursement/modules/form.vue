@@ -1,14 +1,21 @@
+<!-- 差旅报销新增和编辑表单 -->
 <script lang="ts" setup>
+import type { FormInstance } from 'element-plus';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaTravelApplyApi } from '#/api/oa/travel/apply';
-import type { OaTravelReimbursementApi } from '#/api/oa/travel/reimbursement';
+import type { OaTravelApplyRespVO } from '#/api/oa/travel/apply';
+import type {
+  OaTravelReimbursementItem,
+  OaTravelReimbursementRespVO,
+} from '#/api/oa/travel/reimbursement';
 
 import { computed, nextTick, reactive, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
+import { formatFenToYuan, yuanToFen } from '@vben/utils';
 
 import dayjs from 'dayjs';
 import {
@@ -33,19 +40,20 @@ import {
 } from '#/api/oa/travel/reimbursement';
 import { FileUpload } from '#/components/upload';
 import { $t } from '#/locales';
-import ApplySelectModal from '#/views/oa/travel/apply/components/select-modal.vue';
+import { ApplySelectModal } from '#/views/oa/travel/apply/components';
 
 import { useItemGridColumns } from '../data';
 
 defineOptions({ name: 'OaTravelReimbursementForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
-const formRef = ref();
-const formLoading = ref(false); // 表单加载及保存状态
-const formData = ref<OaTravelReimbursementApi.TravelReimbursement>(
-  createDefaultFormData(),
-); // 单据
+const formRef = ref<FormInstance>();
+const formLoading = ref(false);
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}差旅报销`);
+const formData = ref<OaTravelReimbursementRespVO>(createDefaultFormData()); // 单据
 const formRules = reactive({
   reason: [{ required: true, message: '出差事由不能为空', trigger: 'blur' }],
   startTime: [
@@ -62,15 +70,10 @@ const formRules = reactive({
   ],
 });
 
-const getTitle = computed(() => {
-  return formData.value.id
-    ? $t('ui.actionTitle.edit', ['差旅报销'])
-    : $t('ui.actionTitle.create', ['差旅报销']);
-});
-
-/** 按经过的时长计算天数，以 24 小时为一天，向上取整 */
 const days = computed(() => {
-  if (!formData.value.startTime || !formData.value.endTime) return undefined;
+  if (!formData.value.startTime || !formData.value.endTime) {
+    return undefined;
+  }
   return Math.ceil(
     dayjs(Number(formData.value.endTime)).diff(
       dayjs(Number(formData.value.startTime)),
@@ -78,17 +81,15 @@ const days = computed(() => {
       true,
     ) / 24,
   );
-});
+}); // 按经过的时长计算天数，以 24 小时为一天，向上取整
 
-/** 报销总金额，最终以服务端计算结果为准 */
-const totalPrice = computed(() =>
-  (
-    formData.value.items.reduce(
-      (sum, item) => sum + Math.round((item.price || 0) * 100),
-      0,
-    ) / 100
-  ).toFixed(2),
-);
+const totalPrice = computed(() => {
+  const totalFen = formData.value.items.reduce(
+    (sum, item) => sum + yuanToFen(item.price ?? 0),
+    0,
+  );
+  return formatFenToYuan(totalFen);
+}); // 报销总金额，最终以服务端计算结果为准
 
 const [ApplySelect, applySelectModalApi] = useVbenModal({
   connectedComponent: ApplySelectModal,
@@ -101,7 +102,7 @@ function openApplySelect() {
 }
 
 /** 选择关联单据，仅带入事由及出差日期，仍允许独立修改 */
-function handleApplySelect(apply: OaTravelApplyApi.TravelApply) {
+function handleApplySelect(apply: OaTravelApplyRespVO) {
   formData.value.travelApplyId = apply.id;
   formData.value.travelApplyNo = apply.no;
   formData.value.reason = apply.reason;
@@ -123,12 +124,14 @@ const [ItemGrid, itemGridApi] = useVbenVxeGrid({
       // 费用表合计，与单据头部使用同一金额
       return [
         columns.map((column, index) => {
-          if (index === 0) return '合计';
+          if (index === 0) {
+            return '合计';
+          }
           return column.field === 'price' ? totalPrice.value : '';
         }),
       ];
     },
-  } as VxeTableGridOptions<OaTravelReimbursementApi.TravelReimbursementItem>,
+  } as VxeTableGridOptions<OaTravelReimbursementItem>,
 });
 
 /** 新增费用明细 */
@@ -150,7 +153,7 @@ async function reloadItems() {
 }
 
 /** 构造默认单据 */
-function createDefaultFormData(): OaTravelReimbursementApi.TravelReimbursement {
+function createDefaultFormData(): OaTravelReimbursementRespVO {
   return {
     status: BpmProcessInstanceStatus.NOT_START,
     items: [],
@@ -167,7 +170,10 @@ function resetForm() {
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 1. 校验表单及明细
-    await formRef.value?.validate();
+    const valid = await formRef.value?.validate(() => undefined);
+    if (!valid) {
+      return;
+    }
     if (formData.value.items.length === 0) {
       ElMessage.warning('请添加费用明细');
       return;
@@ -182,8 +188,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 2. 保存单据，审批由列表发起
     modalApi.lock();
-    formLoading.value = true;
     try {
+      formLoading.value = true;
       if (formData.value.id) {
         await updateTravelReimbursement(formData.value);
       } else {
@@ -210,12 +216,14 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    formLoading.value = true;
     try {
+      formLoading.value = true;
       formData.value = await getTravelReimbursement(data.id);
       formData.value.items ||= [];
       formData.value.fileUrls ||= [];
       await reloadItems();
+    } catch {
+      await modalApi.close();
     } finally {
       formLoading.value = false;
       modalApi.unlock();
@@ -225,7 +233,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[1200px]">
+  <Modal :title="title" class="w-[1200px]">
     <ElForm
       ref="formRef"
       :model="formData"
@@ -304,12 +312,7 @@ const [Modal, modalApi] = useVbenModal({
         />
       </ElFormItem>
       <ElFormItem label="附件" prop="fileUrls">
-        <FileUpload
-          v-model="formData.fileUrls"
-          :max-number="5"
-          :max-size="5"
-          multiple
-        />
+        <FileUpload v-model="formData.fileUrls" :max-number="5" :max-size="5" />
       </ElFormItem>
 
       <div class="mb-3 mt-5 flex items-center justify-between">
@@ -329,10 +332,7 @@ const [Modal, modalApi] = useVbenModal({
             placeholder="请选择费用类型"
           >
             <ElOption
-              v-for="item in getDictOptions(
-                DICT_TYPE.OA_EXPENSE_TYPE,
-                'number',
-              )"
+              v-for="item in getIntDictOptions(DICT_TYPE.OA_EXPENSE_TYPE)"
               :key="String(item.value)"
               :label="item.label"
               :value="item.value"

@@ -98,7 +98,7 @@ async function handleThirdLogin(type: number) {
   }
   try {
     // 计算 redirectUri
-    // tricky: type、redirect 需要先 encode 一次，否则钉钉回调会丢失。配合 social-login.vue#getUrlValue() 使用
+    // tricky: type、redirect 需要先 encode 一次，否则钉钉回调会丢失。配合 social-login.vue#getQueryParam() 使用
     const redirectUri = `${
       location.origin
     }/auth/social-login?${encodeURIComponent(
@@ -111,11 +111,6 @@ async function handleThirdLogin(type: number) {
     console.error('第三方登录处理失败:', error);
   }
 }
-
-/** 组件挂载时获取租户信息 */
-onMounted(() => {
-  fetchTenantList();
-});
 
 const formSchema = computed((): VbenFormSchema[] => {
   return [
@@ -166,6 +161,11 @@ const formSchema = computed((): VbenFormSchema[] => {
         .default(import.meta.env.VITE_APP_DEFAULT_PASSWORD),
     },
   ];
+});
+
+/** 组件挂载时获取租户信息 */
+onMounted(() => {
+  fetchTenantList();
 });
 </script>
 

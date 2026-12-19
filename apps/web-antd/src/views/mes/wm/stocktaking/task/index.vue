@@ -1,10 +1,11 @@
+<!-- 盘点任务列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmStockTakingTaskApi } from '#/api/mes/wm/stocktaking/task';
+import type { MesWmStockTakingTaskRespVO } from '#/api/mes/wm/stocktaking/task';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmStockTakingTaskStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'ant-design-vue';
 
@@ -25,62 +26,60 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建盘点任务 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑盘点任务 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看盘点任务 */
-function handleDetail(row: MesWmStockTakingTaskApi.StockTakingTask) {
+function handleDetail(row: MesWmStockTakingTaskRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
-/** 编辑盘点任务 */
-function handleEdit(row: MesWmStockTakingTaskApi.StockTakingTask) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
-}
-
-/** 提交盘点任务 */
-function handleSubmit(row: MesWmStockTakingTaskApi.StockTakingTask) {
-  formModalApi.setData({ formType: 'submit', id: row.id }).open();
-}
-
-/** 执行盘点 */
-function handleExecute(row: MesWmStockTakingTaskApi.StockTakingTask) {
-  formModalApi.setData({ formType: 'execute', id: row.id }).open();
-}
-
-/** 取消盘点任务 */
-async function handleCancel(row: MesWmStockTakingTaskApi.StockTakingTask) {
-  await cancelStockTaking(row.id!);
-  message.success('取消成功');
-  handleRefresh();
-}
-
 /** 删除盘点任务 */
-async function handleDelete(row: MesWmStockTakingTaskApi.StockTakingTask) {
+async function handleDelete(row: MesWmStockTakingTaskRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.code]),
     duration: 0,
   });
   try {
-    await deleteStockTaking(row.id!);
+    // 发起删除
+    await deleteStockTaking(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.code]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 导出表格 */
+/** 导出盘点任务 */
 async function handleExport() {
+  // 发起导出
   const data = await exportStockTaking(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '盘点任务.xls', source: data });
+  download.excel(data, '盘点任务.xls');
+}
+
+/** 提交盘点任务 */
+function handleSubmit(row: MesWmStockTakingTaskRespVO) {
+  formModalApi.setData({ formType: 'submit', id: row.id }).open();
+}
+
+/** 执行盘点 */
+function handleExecute(row: MesWmStockTakingTaskRespVO) {
+  formModalApi.setData({ formType: 'execute', id: row.id }).open();
+}
+
+/** 取消盘点任务 */
+async function handleCancel(row: MesWmStockTakingTaskRespVO) {
+  await cancelStockTaking(row.id);
+  message.success('取消成功');
+  handleRefresh();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -93,13 +92,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getStockTakingPage({
+        query: async ({ page }, formValues) =>
+          getStockTakingPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -110,7 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmStockTakingTaskApi.StockTakingTask>,
+  } as VxeTableGridOptions<MesWmStockTakingTaskRespVO>,
 });
 
 const StatusEnum = MesWmStockTakingTaskStatusEnum;
@@ -125,8 +123,6 @@ const StatusEnum = MesWmStockTakingTaskStatusEnum;
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
-
     <Grid table-title="盘点任务列表">
       <template #toolbar-tools>
         <TableAction
@@ -136,7 +132,7 @@ const StatusEnum = MesWmStockTakingTaskStatusEnum;
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-stock-taking-task:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -162,7 +158,7 @@ const StatusEnum = MesWmStockTakingTaskStatusEnum;
               icon: ACTION_ICON.EDIT,
               auth: ['mes:wm-stock-taking-task:update'],
               ifShow: row.status === StatusEnum.PREPARE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '提交',
@@ -205,5 +201,8 @@ const StatusEnum = MesWmStockTakingTaskStatusEnum;
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

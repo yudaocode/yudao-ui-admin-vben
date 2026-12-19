@@ -1,28 +1,31 @@
 <script lang="ts" setup>
-import type { ImManagerRtcApi } from '#/api/im/manager/rtc';
+import type {
+  ImRtcCallManagerRespVO,
+  ImRtcParticipantManagerRespVO,
+} from '#/api/im/manager/rtc';
 
 import { computed, ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
+import { formatDateTime } from '@vben/utils';
 
 import { Descriptions, DescriptionsItem, Drawer, Table } from 'antdv-next';
 
 import { getManagerRtcCallParticipantList } from '#/api/im/manager/rtc';
 import { DictTag } from '#/components/dict-tag';
 import {
-  formatDateTimeText,
   formatGroupLabel,
   formatUserLabel,
-} from '#/views/im/manager/utils/format';
-import { resolveCallDuration } from '#/views/im/utils/time';
+  resolveCallDuration,
+} from '#/views/im/utils';
 
 const visible = ref(false);
-const detail = ref<ImManagerRtcApi.RtcCall>({} as ImManagerRtcApi.RtcCall);
+const detailData = ref<Partial<ImRtcCallManagerRespVO>>({});
 const loading = ref(false);
-const participants = ref<ImManagerRtcApi.RtcParticipant[]>([]);
+const participants = ref<ImRtcParticipantManagerRespVO[]>([]);
 
 const duration = computed(() =>
-  resolveCallDuration(detail.value.acceptTime, detail.value.endTime),
+  resolveCallDuration(detailData.value.acceptTime, detailData.value.endTime),
 );
 
 const columns = [
@@ -36,8 +39,8 @@ const columns = [
 ];
 
 /** 打开详情 */
-async function open(row: ImManagerRtcApi.RtcCall) {
-  detail.value = row;
+async function open(row: ImRtcCallManagerRespVO) {
+  detailData.value = row;
   visible.value = true;
   loading.value = true;
   try {
@@ -47,6 +50,7 @@ async function open(row: ImManagerRtcApi.RtcCall) {
   }
 }
 
+/** 供父组件打开详情抽屉 */
 defineExpose({ open });
 </script>
 
@@ -58,47 +62,49 @@ defineExpose({ open });
     :styles="{ wrapper: { width: '900px' } }"
   >
     <Descriptions bordered :column="2">
-      <DescriptionsItem label="编号">{{ detail.id }}</DescriptionsItem>
+      <DescriptionsItem label="编号">{{ detailData.id }}</DescriptionsItem>
       <DescriptionsItem label="业务通话编号">
-        {{ detail.room }}
+        {{ detailData.room }}
       </DescriptionsItem>
       <DescriptionsItem label="发起人">
-        {{ formatUserLabel(detail.inviterNickname, detail.inviterUserId) }}
+        {{ formatUserLabel(detailData.inviterNickname, detailData.inviterUserId) }}
       </DescriptionsItem>
       <DescriptionsItem label="会话类型">
         <DictTag
           :type="DICT_TYPE.IM_RTC_CALL_CONVERSATION_TYPE"
-          :value="detail.conversationType"
+          :value="detailData.conversationType"
         />
       </DescriptionsItem>
       <DescriptionsItem label="群">
-        {{ formatGroupLabel(detail.groupName, detail.groupId) }}
+        {{ formatGroupLabel(detailData.groupName, detailData.groupId) }}
       </DescriptionsItem>
       <DescriptionsItem label="媒体类型">
         <DictTag
           :type="DICT_TYPE.IM_RTC_CALL_MEDIA_TYPE"
-          :value="detail.mediaType"
+          :value="detailData.mediaType"
         />
       </DescriptionsItem>
       <DescriptionsItem label="通话状态">
-        <DictTag :type="DICT_TYPE.IM_RTC_CALL_STATUS" :value="detail.status" />
+        <DictTag
+          :type="DICT_TYPE.IM_RTC_CALL_STATUS"
+          :value="detailData.status"
+        />
       </DescriptionsItem>
       <DescriptionsItem label="结束原因">
         <DictTag
-          v-if="detail.endReason"
+          v-if="detailData.endReason"
           :type="DICT_TYPE.IM_RTC_CALL_END_REASON"
-          :value="detail.endReason"
+          :value="detailData.endReason"
         />
-        <span v-else>-</span>
       </DescriptionsItem>
       <DescriptionsItem label="发起时间">
-        {{ formatDateTimeText(detail.startTime) }}
+        {{ formatDateTime(detailData.startTime) }}
       </DescriptionsItem>
       <DescriptionsItem label="接通时间">
-        {{ formatDateTimeText(detail.acceptTime) }}
+        {{ formatDateTime(detailData.acceptTime) }}
       </DescriptionsItem>
       <DescriptionsItem label="结束时间">
-        {{ formatDateTimeText(detail.endTime) }}
+        {{ formatDateTime(detailData.endTime) }}
       </DescriptionsItem>
       <DescriptionsItem label="通话时长">{{ duration }}</DescriptionsItem>
     </Descriptions>
@@ -133,10 +139,10 @@ defineExpose({ open });
             )
           "
         >
-          {{ formatDateTimeText(text) }}
+          {{ formatDateTime(text) }}
         </template>
         <template v-else>
-          {{ text || '-' }}
+          {{ text }}
         </template>
       </template>
     </Table>

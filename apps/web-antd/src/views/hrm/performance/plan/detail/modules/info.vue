@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type { HrmPerformancePlanRespVO } from '#/api/hrm/performance/plan';
 
 import { nextTick, ref, watch } from 'vue';
 
@@ -9,20 +9,20 @@ import { formatDateTime } from '@vben/utils';
 import { Collapse, Descriptions } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { formatHrmDate } from '#/views/hrm/utils/format';
 import {
+  formatHrmDate,
   formatHrmPerformanceAppealTimeout,
   formatHrmPerformancePlanCycle,
   formatHrmPerformanceQuotaSettingType,
   formatHrmPerformanceRaterType,
-} from '#/views/hrm/utils/format-performance';
+} from '#/views/hrm/utils';
 
 import { useReviewStageGridColumns } from '../../data';
 
 defineOptions({ name: 'HrmPerformancePlanDetailsInfo' });
 
 const props = defineProps<{
-  plan: HrmPerformancePlanApi.PerformancePlan;
+  plan: HrmPerformancePlanRespVO;
 }>();
 
 const activeKeys = ref(['basicInfo', 'reviewStages']);
@@ -53,10 +53,10 @@ watch(
     <Collapse.Panel key="basicInfo" header="考核设置">
       <Descriptions :column="3" bordered>
         <Descriptions.Item label="考核模板">
-          {{ plan.assessmentTemplateName || '-' }}
+          {{ plan.assessmentTemplateName }}
         </Descriptions.Item>
         <Descriptions.Item label="结果模板">
-          {{ plan.resultTemplateName || '-' }}
+          {{ plan.resultTemplateName }}
         </Descriptions.Item>
         <Descriptions.Item label="考核周期">
           {{ formatHrmPerformancePlanCycle(plan) }}
@@ -68,7 +68,7 @@ watch(
                 (level) =>
                   `${level.name}（${level.minScore}-${level.maxScore}，系数 ${level.coefficient}）`,
               )
-              .join('；') || '-'
+              .join('；')
           }}
         </Descriptions.Item>
         <Descriptions.Item label="开始日期">
@@ -78,7 +78,7 @@ watch(
           {{ formatHrmDate(plan.endTime) }}
         </Descriptions.Item>
         <Descriptions.Item label="计薪月份">
-          {{ plan.paidForMonth || '-' }}
+          {{ plan.paidForMonth }}
         </Descriptions.Item>
         <Descriptions.Item v-if="plan.terminateTime" label="终止时间">
           {{ formatDateTime(plan.terminateTime) }}
@@ -102,7 +102,7 @@ watch(
           {{ formatHrmPerformanceAppealTimeout(plan) }}
         </Descriptions.Item>
         <Descriptions.Item :span="3" label="考核说明">
-          {{ plan.description || '-' }}
+          {{ plan.description }}
         </Descriptions.Item>
       </Descriptions>
     </Collapse.Panel>

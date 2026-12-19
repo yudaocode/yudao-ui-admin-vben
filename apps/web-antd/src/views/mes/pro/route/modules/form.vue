@@ -1,7 +1,11 @@
+<!-- 工艺路线新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesProRouteApi } from '#/api/mes/pro/route';
+import type {
+  MesProRouteRespVO,
+  MesProRouteSaveReqVO,
+} from '#/api/mes/pro/route';
 
 import { computed, ref } from 'vue';
 
@@ -17,19 +21,17 @@ import { useFormSchema } from '../data';
 import ProcessList from './process-list.vue';
 import ProductList from './product-list.vue';
 
-const emit = defineEmits(['success']);
-const formType = ref<FormType>('create'); // 表单模式
+const emit = defineEmits<{ success: [] }>();
+const formType = ref<FormType>('create');
 const subTab = ref('process'); // 当前激活的子表 Tab
-const formData = ref<MesProRouteApi.Route>();
+const formData = ref<MesProRouteRespVO>();
 
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
-    return $t('ui.actionTitle.detail', ['工艺路线']);
+    return '详情工艺路线';
   }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['工艺路线'])
-    : $t('ui.actionTitle.create', ['工艺路线']);
+  return `${formType.value === 'update' ? '编辑' : '新增'}工艺路线`;
 });
 
 const [Form, formApi] = useVbenForm({
@@ -50,24 +52,25 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as MesProRouteApi.Route;
     try {
+      const data = (await formApi.getValues()) as MesProRouteSaveReqVO;
       if (formType.value === 'create') {
         // 新增成功后切到编辑模式，方便继续维护组成工序、关联产品
         const id = await createRoute(data);
-        formData.value = { ...data, id };
+        formData.value = { ...data, id } as MesProRouteRespVO;
         await formApi.setFieldValue('id', id);
         formType.value = 'update';
       } else {
         await updateRoute(data);
-        formData.value = { ...formData.value, ...data };
+        formData.value = { ...formData.value, ...data } as MesProRouteRespVO;
       }
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -80,7 +83,6 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     subTab.value = 'process';
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(data.formType, formApi) });
@@ -92,7 +94,6 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getRoute(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
@@ -102,7 +103,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-4/5">
+  <Modal :title="title" class="w-4/5">
     <Form class="mx-4" />
     <!-- 编辑/详情模式下展示子表 Tab，新增模式下隐藏 -->
     <Tabs

@@ -1,5 +1,6 @@
+<!-- 领用申请详情页 -->
 <script lang="ts" setup>
-import type { OaSupplyApplyApi } from '#/api/oa/supply/apply';
+import type { OaSupplyApplyRespVO } from '#/api/oa/supply/apply';
 
 import { nextTick, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -22,7 +23,7 @@ defineOptions({ name: 'OaSupplyApplyBusinessDetail' });
 const props = defineProps<{ id?: number | string }>();
 const route = useRoute();
 const detailLoading = ref(false); // 详情加载中
-const formData = ref<OaSupplyApplyApi.SupplyApply>(); // 申请详情
+const formData = ref<OaSupplyApplyRespVO>(); // 申请详情
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -66,7 +67,6 @@ async function getInfo() {
   }
 }
 
-/** 初始化及切换申请 */
 watch(
   () => props.id || route.query.id,
   () => {
@@ -89,7 +89,6 @@ watch(
             :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS"
             :value="data.status"
           />
-          <span v-else>-</span>
         </template>
         <template #fileUrls="{ data }">
           <FileUpload

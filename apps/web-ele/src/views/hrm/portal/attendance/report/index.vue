@@ -1,3 +1,4 @@
+<!-- 我的考勤报表页 -->
 <script lang="ts" setup>
 import type { AttendanceMonthDetail } from '#/api/hrm/portal/attendance/statistics';
 
@@ -6,7 +7,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { DocAlert, Page } from '@vben/common-ui';
-import { downloadFileFromBlobPart, formatDate } from '@vben/utils';
+import { download, formatDate, formatDateWithPattern } from '@vben/utils';
 
 import dayjs from 'dayjs';
 import { ElButton, ElCard, ElDatePicker } from 'element-plus';
@@ -15,8 +16,7 @@ import {
   exportAttendanceMonthDetail,
   getAttendanceMonthDetail,
 } from '#/api/hrm/portal/attendance/statistics';
-import { checkHrmPortalAccess } from '#/views/hrm/utils/employee';
-import { formatHrmDays } from '#/views/hrm/utils/format';
+import { checkHrmPortalAccess, formatHrmDays } from '#/views/hrm/utils';
 
 import AttendanceCalendar from './modules/attendance-calendar.vue';
 import AttendanceLeaveList from './modules/attendance-leave-list.vue';
@@ -42,8 +42,8 @@ const leaveListRef = ref<InstanceType<typeof AttendanceLeaveList>>();
 
 const attendanceCycle = computed(() => {
   const month = dayjs(selectedMonth.value);
-  return `${formatDate(month.toDate(), 'MM')}月01日~${formatDate(month.toDate(), 'MM')}月${formatDate(
-    month.endOf('month').toDate(),
+  return `${formatDateWithPattern(month, 'MM')}月01日 至 ${formatDateWithPattern(month, 'MM')}月${formatDateWithPattern(
+    month.endOf('month'),
     'DD',
   )}日`;
 });
@@ -115,10 +115,10 @@ async function handleExport() {
       month.year(),
       month.month() + 1,
     );
-    downloadFileFromBlobPart({
-      fileName: `${formatDate(month.toDate(), 'YYYY年MM月')}个人考勤日报.xls`,
-      source: data,
-    });
+    download.excel(
+      data,
+      `${formatDate(month.toDate(), 'YYYY年MM月')}个人考勤日报.xls`,
+    );
   } finally {
     exportLoading.value = false;
   }
@@ -191,9 +191,9 @@ onActivated(async () => {
             class="min-h-20 px-4 py-3"
             :class="index < summaryItems.length - 1 ? 'border-r' : ''"
           >
-            <span class="mb-1 block text-xs text-gray-500">{{
-              item.label
-            }}</span>
+            <span class="mb-1 block text-xs text-gray-500">
+              {{ item.label }}
+            </span>
             <strong class="text-2xl font-medium">{{ item.value }}</strong>
             <small class="ml-1 text-gray-500">{{ item.unit }}</small>
           </div>

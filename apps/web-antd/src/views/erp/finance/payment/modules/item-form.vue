@@ -1,12 +1,13 @@
 <script lang="ts" setup>
-import type { ErpFinancePaymentApi } from '#/api/erp/finance/payment';
-import type { ErpPurchaseInApi } from '#/api/erp/purchase/in';
-import type { ErpPurchaseReturnApi } from '#/api/erp/purchase/return';
+import type { FinancePaymentItemRow } from '../data';
+
+import type { ErpPurchaseInRespVO } from '#/api/erp/purchase/in';
+import type { ErpPurchaseReturnRespVO } from '#/api/erp/purchase/return';
 
 import { computed, nextTick, ref, watch } from 'vue';
 
 import { ErpBizType } from '@vben/constants';
-import { erpPriceInputFormatter } from '@vben/utils';
+import { fenToYuan, formatFenToYuan, formatYuan, yuanToFen } from '@vben/utils';
 
 import { Input, InputNumber, message } from 'ant-design-vue';
 
@@ -14,10 +15,10 @@ import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 
 import { useFormItemColumns } from '../data';
 import PurchaseInSelect from './purchase-in-select.vue';
-import SaleReturnSelect from './sale-return-select.vue';
+import PurchaseReturnSelect from './purchase-return-select.vue';
 
 interface Props {
-  items?: ErpFinancePaymentApi.FinancePaymentItem[];
+  items?: FinancePaymentItemRow[];
   supplierId?: number;
   disabled?: boolean;
   discountPrice?: number;
@@ -30,15 +31,14 @@ const props = withDefaults(defineProps<Props>(), {
   discountPrice: 0,
 });
 
-const emit = defineEmits([
-  'update:items',
-  'update:totalPrice',
-  'update:paymentPrice',
-]);
+const emit = defineEmits<{
+  'update:items': [items: FinancePaymentItemRow[]];
+  'update:paymentPrice': [paymentPrice: number];
+  'update:totalPrice': [totalPrice: number];
+}>();
 
-const tableData = ref<ErpFinancePaymentApi.FinancePaymentItem[]>([]); // 表格数据
+const tableData = ref<FinancePaymentItemRow[]>([]);
 
-/** 获取表格合计数据 */
 const summaries = computed(() => {
   return {
     totalPrice: tableData.value.reduce(
@@ -56,7 +56,6 @@ const summaries = computed(() => {
   };
 });
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useFormItemColumns(props.disabled),
@@ -77,7 +76,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 监听外部传入的列数据 */
 watch(
   () => props.items,
   async (items) => {
@@ -93,7 +91,6 @@ watch(
   },
 );
 
-/** 计算 totalPrice、paymentPrice 价格 */
 watch(
   () => [tableData.value, props.discountPrice],
   () => {
@@ -109,89 +106,113 @@ watch(
   { deep: true },
 );
 
-/** 添加采购入库单 */
-const purchaseInSelectRef = ref();
-const handleOpenPurchaseIn = () => {
+const purchaseInSelectRef = ref<InstanceType<typeof PurchaseInSelect>>();
+const purchaseReturnSelectRef =
+  ref<InstanceType<typeof PurchaseReturnSelect>>();
+
+/** 打开采购入库单选择 */
+function handleOpenPurchaseIn() {
   if (!props.supplierId) {
     message.error('请选择供应商');
     return;
   }
   purchaseInSelectRef.value?.open(props.supplierId);
-};
+}
 
-const handleAddPurchaseIn = (rows: ErpPurchaseInApi.PurchaseIn[]) => {
+/** 判断单据是否已添加，业务类型和编号都相同才是同一单据 */
+function hasItem(bizType: number, bizId?: number) {
+  return tableData.value.some(
+    (item) => item.bizType === bizType && item.bizId === bizId,
+  );
+}
+
+/** 添加采购入库单 */
+function handleAddPurchaseIn(rows: ErpPurchaseInRespVO[]) {
   rows.forEach((row) => {
+    if (hasItem(ErpBizType.PURCHASE_IN, row.id)) {
+      message.warning(`采购入库单 ${row.no} 已添加`);
+      return;
+    }
     const totalPrice = row.totalPrice ?? 0;
     const paidPrice = row.paymentPrice ?? 0;
-    const newItem: ErpFinancePaymentApi.FinancePaymentItem = {
+    const newItem: FinancePaymentItemRow = {
       bizId: row.id ?? 0,
       bizType: ErpBizType.PURCHASE_IN,
       bizNo: row.no ?? '',
       totalPrice,
       paidPrice,
-      paymentPrice: totalPrice - paidPrice,
+      paymentPrice: fenToYuan(yuanToFen(totalPrice) - yuanToFen(paidPrice)),
       remark: undefined,
     };
     tableData.value.push(newItem);
   });
   emit('update:items', [...tableData.value]);
-};
+}
 
-/** 添加采购退货单 */
-const saleReturnSelectRef = ref();
-const handleOpenSaleReturn = () => {
+/** 打开采购退货单选择 */
+function handleOpenPurchaseReturn() {
   if (!props.supplierId) {
     message.error('请选择供应商');
     return;
   }
-  saleReturnSelectRef.value?.open(props.supplierId);
-};
+  purchaseReturnSelectRef.value?.open(props.supplierId);
+}
 
-const handleAddSaleReturn = (rows: ErpPurchaseReturnApi.PurchaseReturn[]) => {
+/** 添加采购退货单 */
+function handleAddPurchaseReturn(rows: ErpPurchaseReturnRespVO[]) {
   rows.forEach((row) => {
+    if (hasItem(ErpBizType.PURCHASE_RETURN, row.id)) {
+      message.warning(`采购退货单 ${row.no} 已添加`);
+      return;
+    }
     const totalPrice = row.totalPrice ?? 0;
     const refundPrice = row.refundPrice ?? 0;
-    const newItem: ErpFinancePaymentApi.FinancePaymentItem = {
+    const newItem: FinancePaymentItemRow = {
       bizId: row.id ?? 0,
       bizType: ErpBizType.PURCHASE_RETURN,
       bizNo: row.no ?? '',
       totalPrice: -totalPrice,
       paidPrice: -refundPrice,
-      paymentPrice: -totalPrice + refundPrice,
+      paymentPrice: fenToYuan(yuanToFen(refundPrice) - yuanToFen(totalPrice)),
       remark: undefined,
     };
     tableData.value.push(newItem);
   });
   emit('update:items', [...tableData.value]);
-};
+}
 
-/** 删除行 */
-const handleDelete = async (row: any) => {
-  const index = tableData.value.findIndex(
-    (item) => item.bizId === row.bizId && item.bizType === row.bizType,
+/** 查找付款项，已保存的按明细编号，未保存的按来源单据 */
+function findItemIndex(row: any) {
+  return tableData.value.findIndex((item) =>
+    row.id
+      ? item.id === row.id
+      : item.bizType === row.bizType && item.bizId === row.bizId,
   );
+}
+
+/** 移除付款项 */
+async function handleRemove(row: any) {
+  const index = findItemIndex(row);
   if (index !== -1) {
     tableData.value.splice(index, 1);
   }
   // 通知父组件更新
   emit('update:items', [...tableData.value]);
-};
+}
 
 /** 处理行数据变更 */
-const handleRowChange = (row: any) => {
-  const index = tableData.value.findIndex(
-    (item) => item.bizId === row.bizId && item.bizType === row.bizType,
-  );
+function handleRowChange(row: any) {
+  const index = findItemIndex(row);
   if (index === -1) {
     tableData.value.push(row);
   } else {
     tableData.value[index] = row;
   }
   emit('update:items', [...tableData.value]);
-};
+}
 
-/** 表单校验 */
-const validate = () => {
+/** 校验付款项 */
+function validate() {
   // 检查是否有明细
   if (tableData.value.length === 0) {
     throw new Error('请添加付款明细');
@@ -202,8 +223,23 @@ const validate = () => {
     if (item?.paymentPrice === undefined || item.paymentPrice === null) {
       throw new Error(`第 ${i + 1} 行：请输入本次付款金额`);
     }
+    const paymentPrice = yuanToFen(item.paymentPrice);
+    // 已保存付款项的已付金额是保存时的快照，只按应付金额限制，累计由后端校验
+    const limitPrice =
+      yuanToFen(item.totalPrice) - (item.id ? 0 : yuanToFen(item.paidPrice));
+    if (item.bizType === ErpBizType.PURCHASE_RETURN) {
+      if (paymentPrice > 0 || paymentPrice < limitPrice) {
+        throw new Error(
+          `第 ${i + 1} 行：本次付款应在 ${formatFenToYuan(limitPrice)} 到 0 之间`,
+        );
+      }
+    } else if (paymentPrice < 0 || paymentPrice > limitPrice) {
+      throw new Error(
+        `第 ${i + 1} 行：本次付款应在 0 到 ${formatFenToYuan(limitPrice)} 之间`,
+      );
+    }
   }
-};
+}
 
 defineExpose({ validate });
 </script>
@@ -216,7 +252,6 @@ defineExpose({ validate });
           v-model:value="row.paymentPrice"
           :precision="2"
           :disabled="disabled"
-          :formatter="erpPriceInputFormatter"
           placeholder="请输入本次付款"
           @change="handleRowChange(row)"
         />
@@ -238,7 +273,7 @@ defineExpose({ validate });
               danger: true,
               popConfirm: {
                 title: '确认删除该付款明细吗？',
-                confirm: handleDelete.bind(null, row),
+                confirm: handleRemove.bind(null, row),
               },
             },
           ]"
@@ -250,15 +285,11 @@ defineExpose({ validate });
           <div class="flex justify-between text-sm text-muted-foreground">
             <span class="font-medium text-foreground">合计：</span>
             <div class="flex space-x-4">
-              <span>
-                合计付款：{{ erpPriceInputFormatter(summaries.totalPrice) }}
-              </span>
-              <span>
-                已付金额：{{ erpPriceInputFormatter(summaries.paidPrice) }}
-              </span>
+              <span> 合计付款：{{ formatYuan(summaries.totalPrice) }} </span>
+              <span> 已付金额：{{ formatYuan(summaries.paidPrice) }} </span>
               <span>
                 本次付款：
-                {{ erpPriceInputFormatter(summaries.paymentPrice) }}
+                {{ formatYuan(summaries.paymentPrice) }}
               </span>
             </div>
           </div>
@@ -275,7 +306,7 @@ defineExpose({ validate });
             {
               label: '添加采购退货单',
               type: 'default',
-              onClick: handleOpenSaleReturn,
+              onClick: handleOpenPurchaseReturn,
             },
           ]"
         />
@@ -288,9 +319,9 @@ defineExpose({ validate });
       @success="handleAddPurchaseIn"
     />
     <!-- 采购退货单选择组件 -->
-    <SaleReturnSelect
-      ref="saleReturnSelectRef"
-      @success="handleAddSaleReturn"
+    <PurchaseReturnSelect
+      ref="purchaseReturnSelectRef"
+      @success="handleAddPurchaseReturn"
     />
   </div>
 </template>

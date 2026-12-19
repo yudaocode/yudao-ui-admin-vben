@@ -5,8 +5,8 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { erpPriceInputFormatter, fenToYuan, formatDateTime } from '@vben/utils';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
+import { formatDateTime, formatFenToYuan, formatPercent } from '@vben/utils';
 
 import { Tag } from 'antdv-next';
 
@@ -32,7 +32,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         allowClear: true,
         placeholder: '请选择支付渠道',
-        options: getDictOptions(DICT_TYPE.PAY_CHANNEL_CODE, 'string'),
+        options: getStringDictOptions(DICT_TYPE.PAY_CHANNEL_CODE),
       },
     },
     {
@@ -69,7 +69,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         allowClear: true,
         placeholder: '请选择支付状态',
-        options: getDictOptions(DICT_TYPE.PAY_ORDER_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PAY_ORDER_STATUS),
       },
     },
     {
@@ -96,19 +96,19 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'price',
       title: '支付金额',
       minWidth: 120,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'refundPrice',
       title: '退款金额',
       minWidth: 120,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'channelFeePrice',
       title: '手续金额',
       minWidth: 120,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'no',
@@ -192,17 +192,26 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'price',
       label: '支付金额',
-      render: (val) => `￥${fenToYuan(val)}`,
+      render: (val) => {
+        const yuan = formatFenToYuan(val);
+        return yuan ? `￥${yuan}` : '';
+      },
     },
     {
       field: 'channelFeePrice',
       label: '手续费',
-      render: (val) => `￥${fenToYuan(val)}`,
+      render: (val) => {
+        const yuan = formatFenToYuan(val);
+        return yuan ? `￥${yuan}` : '';
+      },
     },
     {
       field: 'channelFeeRate',
       label: '手续费比例',
-      render: (val) => `${erpPriceInputFormatter(val)}%`,
+      render: (val) => {
+        const percent = formatPercent(val);
+        return percent ? `${percent}%` : '';
+      },
     },
     {
       field: 'successTime',
@@ -257,7 +266,10 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'refundPrice',
       label: '退款金额',
-      render: (val) => `￥${fenToYuan(val)}`,
+      render: (val) => {
+        const yuan = formatFenToYuan(val);
+        return yuan ? `￥${yuan}` : '';
+      },
     },
     {
       field: 'notifyUrl',

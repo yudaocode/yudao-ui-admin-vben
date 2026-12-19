@@ -20,23 +20,27 @@ const bpmnElement = ref<any>();
 const bpmnMessageRefsMap = ref<Record<string, any>>();
 const bpmnRootElements = ref<any>();
 
-const bpmnInstances = () => (window as any).bpmnInstances;
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any).bpmnInstances;
+}
 
-const getBindMessage = () => {
+/** 加载绑定的消息 */
+function getBindMessage() {
   bpmnElement.value = bpmnInstances().bpmnElement;
   bindMessageId.value =
     bpmnElement.value.businessObject?.messageRef?.id || '-1';
-};
+}
 
 /** 生成消息 ID */
-const generateMessageId = (): string => {
+function generateMessageId(): string {
   const timestamp = Date.now();
   const random = Math.random().toString(36).slice(2, 6).toUpperCase();
   return `Message_${timestamp}_${random}`;
-};
+}
 
 /** 打开创建消息弹窗 */
-const openCreateModal = () => {
+function openCreateModal() {
   modalApi
     .setData({
       id: generateMessageId(),
@@ -45,9 +49,10 @@ const openCreateModal = () => {
       type: 'message',
     })
     .open();
-};
+}
 
-const handleConfirm = (formData: { id: string; name: string }) => {
+/** 创建消息 */
+function handleConfirm(formData: { id: string; name: string }) {
   if (messageMap.value[formData.id]) {
     ElMessage.error('该消息已存在, 请修改id后重新保存');
     return;
@@ -58,12 +63,14 @@ const handleConfirm = (formData: { id: string; name: string }) => {
   if (bpmnMessageRefsMap.value) {
     bpmnMessageRefsMap.value[formData.id] = newMessage;
   }
-};
+}
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: SignalMessageModal,
 });
-const updateTaskMessage = (messageId: string) => {
+
+/** 更新任务绑定的消息 */
+function updateTaskMessage(messageId: string) {
   if (messageId === '-1') {
     bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
       messageRef: null,
@@ -73,8 +80,19 @@ const updateTaskMessage = (messageId: string) => {
       messageRef: bpmnMessageRefsMap.value?.[messageId],
     });
   }
-};
+}
 
+watch(
+  () => props.id,
+  () => {
+    nextTick(() => {
+      getBindMessage();
+    });
+  },
+  { immediate: true },
+);
+
+/** 初始化 */
 onMounted(() => {
   bpmnMessageRefsMap.value = Object.create(null);
   bpmnRootElements.value =
@@ -90,19 +108,10 @@ onMounted(() => {
   messageMap.value['-1'] = '无';
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   bpmnElement.value = null;
 });
-
-watch(
-  () => props.id,
-  () => {
-    nextTick(() => {
-      getBindMessage();
-    });
-  },
-  { immediate: true },
-);
 </script>
 
 <template>

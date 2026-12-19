@@ -1,6 +1,7 @@
+<!-- 离职申请列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaResignApplyApi } from '#/api/oa/resign';
+import type { OaResignApplyRespVO } from '#/api/oa/resign';
 
 import { useRouter } from 'vue-router';
 
@@ -37,23 +38,18 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建离职申请 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑离职申请 */
-function handleEdit(row: OaResignApplyApi.ResignApply) {
-  formModalApi.setData(row).open();
+/** 新增或编辑离职申请 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看离职申请详情 */
-function handleDetail(row: OaResignApplyApi.ResignApply) {
+function handleDetail(row: OaResignApplyRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 查看审批进度 */
-function handleProcessDetail(row: OaResignApplyApi.ResignApply) {
+function handleProcessDetail(row: OaResignApplyRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
@@ -61,7 +57,7 @@ function handleProcessDetail(row: OaResignApplyApi.ResignApply) {
 }
 
 /** 提交审批 */
-async function handleSubmit(row: OaResignApplyApi.ResignApply) {
+async function handleSubmit(row: OaResignApplyRespVO) {
   try {
     await confirm({ content: '确认提交申请？' });
     await submitResignApply(row.id!, {});
@@ -82,13 +78,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getResignApplyPage({
+        query: async ({ page }, formValues) =>
+          getResignApplyPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -99,7 +94,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaResignApplyApi.ResignApply>,
+  } as VxeTableGridOptions<OaResignApplyRespVO>,
 });
 </script>
 
@@ -123,7 +118,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:resign-apply:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -160,7 +155,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['oa:resign-apply:create'],
               ifShow: row.status === BpmProcessInstanceStatus.NOT_START,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '审批进度',

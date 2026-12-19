@@ -1,6 +1,10 @@
+<!-- 请假申请发起和编辑页 -->
 <script lang="ts" setup>
-import type { BpmOALeaveApi } from '#/api/bpm/oa/leave';
-import type { BpmProcessInstanceApi } from '#/api/bpm/processInstance';
+import type {
+  BpmOALeaveRespVO,
+  BpmOALeaveUpdateReqVO,
+} from '#/api/bpm/oa/leave';
+import type { BpmApprovalDetailActivityNode } from '#/api/bpm/process-instance';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -16,42 +20,42 @@ import dayjs from 'dayjs';
 
 import { getProcessDefinition } from '#/api/bpm/definition';
 import { createLeave, getLeave, updateLeave } from '#/api/bpm/oa/leave';
-import { getApprovalDetail as getApprovalDetailApi } from '#/api/bpm/processInstance';
+import { getApprovalDetail as getApprovalDetailApi } from '#/api/bpm/process-instance';
 import { $t } from '#/locales';
 import { router } from '#/router';
-import ProcessInstanceTimeline from '#/views/bpm/processInstance/detail/modules/time-line.vue';
+import { ProcessInstanceTimeline } from '#/views/bpm/process-instance/components';
 
 import { useFormSchema } from './data';
 
-const { closeCurrentTab } = useTabs();
-const { query } = useRoute();
-const isUpdate = query.type === 'update' && !!query.id;
-
-const formLoading = ref(false); // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const originalData = ref<Record<string, unknown>>({});
-const processTimeLineLoading = ref(false); // 审批流的加载中
-
-type LeaveCreateData = BpmOALeaveApi.Leave & {
+type LeaveCreateData = BpmOALeaveRespVO & {
   startUserSelectAssignees?: Record<string, number[]>;
 };
 
-const processDefineKey = 'oa_leave'; // 流程定义 Key
-const startUserSelectTasks = ref<BpmProcessInstanceApi.ApprovalNodeInfo[]>([]); // 发起人需要选择审批人的用户任务列表
+const { closeCurrentTab } = useTabs();
+const { query } = useRoute();
+const isUpdate = query.type === 'update';
+
+const formLoading = ref(false);
+const originalData = ref<Record<string, unknown>>({});
+const processTimeLineLoading = ref(false);
+
+const processDefineKey = 'oa_leave';
+const startUserSelectTasks = ref<BpmApprovalDetailActivityNode[]>([]); // 发起人需要选择审批人的用户任务列表
 const startUserSelectAssignees = ref<Record<string, number[]>>({}); // 发起人选择审批人的数据
 const tempStartUserSelectAssignees = ref<Record<string, number[]>>({}); // 历史发起人选择审批人的数据，用于每次表单变更时，临时保存
-const activityNodes = ref<BpmProcessInstanceApi.ApprovalNodeInfo[]>([]); // 审批节点信息
+const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]); // 审批节点信息
 const processDefinitionId = ref('');
 
-const formData = ref<BpmOALeaveApi.Leave>();
-const getTitle = computed(() => {
+const title = computed(() => {
   if (isUpdate) {
     return '编辑请假';
   }
   if (formData.value?.id) {
     return '重新发起请假';
   }
-  return $t('ui.actionTitle.create', ['请假']);
+  return '新增请假';
 });
+const formData = ref<BpmOALeaveRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -83,7 +87,7 @@ const [Form, formApi] = useVbenForm({
 
 /** 提交申请 */
 async function onSubmit() {
-  // 1.1 表单校验
+  // 1.1 校验表单
   const { valid } = await formApi.validate();
   if (!valid) {
     return;
@@ -103,21 +107,15 @@ async function onSubmit() {
     }
   }
 
-  // 提交表单
+  // 2. 提交请求
   const data = (await formApi.getValues()) as LeaveCreateData;
   // 审批相关：设置指定审批人
   if (startUserSelectTasks.value?.length > 0) {
     data.startUserSelectAssignees = startUserSelectAssignees.value;
   }
-  // 格式化开始时间和结束时间的值
-  const submitData: LeaveCreateData = {
-    ...data,
-    startTime: Number(data.startTime),
-    endTime: Number(data.endTime),
-  };
   try {
     formLoading.value = true;
-    await createLeave(submitData);
+    await createLeave(data);
     // 关闭并提示
     message.success($t('ui.actionMessage.operationSuccess'));
     await closeCurrentTab();
@@ -131,13 +129,15 @@ async function onSubmit() {
 
 /** 编辑模式只提交业务编号和发生变化的业务字段 */
 async function onUpdate() {
+  const id = parseId(query.id);
+  if (!id) {
+    return handleInvalidId();
+  }
   const values = await formApi.getValues();
-  const data: BpmOALeaveApi.LeaveUpdate = { id: Number(query.id) };
+  const data: BpmOALeaveUpdateReqVO = { id };
   for (const field of ['type', 'reason', 'startTime', 'endTime'] as const) {
     if (values[field] !== originalData.value[field]) {
-      data[field] = ['endTime', 'startTime'].includes(field)
-        ? Number(values[field])
-        : values[field];
+      data[field] = values[field];
     }
   }
   try {
@@ -168,7 +168,7 @@ function onBack() {
   });
 }
 
-/** 审批相关：获取审批详情 */
+/** 审批相关：加载审批详情 */
 async function getApprovalDetail() {
   const values = await formApi.getValues();
   processTimeLineLoading.value = true;
@@ -191,12 +191,12 @@ async function getApprovalDetail() {
       message.error('查询不到审批详情信息！');
       return;
     }
-    // 获取审批节点，显示 Timeline 的数据
+    // 审批节点，用于 Timeline 展示
     activityNodes.value = data.activityNodes;
 
-    // 获取发起人自选的任务
+    // 发起人自选的任务
     startUserSelectTasks.value = data.activityNodes?.filter(
-      (node: BpmProcessInstanceApi.ApprovalNodeInfo) =>
+      (node: BpmApprovalDetailActivityNode) =>
         BpmCandidateStrategyEnum.START_USER_SELECT === node.candidateStrategy,
     );
     // 恢复之前的选择审批人
@@ -218,7 +218,7 @@ function selectUserConfirm(id: string, userList: Array<{ id: number }>) {
   startUserSelectAssignees.value[id] = userList.map((item) => item.id);
 }
 
-/** 获取请假数据，用于重新发起时自动填充 */
+/** 加载请假详情，用于编辑或重新发起时回填 */
 async function getDetail(id: number) {
   try {
     formLoading.value = true;
@@ -234,7 +234,7 @@ async function getDetail(id: number) {
       reason: data.reason,
       startTime: data.startTime,
       endTime: data.endTime,
-    } as BpmOALeaveApi.Leave;
+    } as BpmOALeaveRespVO;
     const values = {
       type: data.type,
       reason: data.reason,
@@ -248,11 +248,27 @@ async function getDetail(id: number) {
   }
 }
 
+/** 关闭当前页，返回请假列表 */
+async function handleInvalidId() {
+  message.warning('参数错误，请假不能为空！');
+  await closeCurrentTab();
+  await router.push({
+    name: 'BpmOALeave',
+  });
+}
+
 /** 初始化 */
 onMounted(async () => {
+  const id = parseId(query.id);
   if (isUpdate) {
-    await getDetail(Number(query.id));
+    if (!id) {
+      return handleInvalidId();
+    }
+    await getDetail(id);
     return;
+  }
+  if (query.id !== undefined && !id) {
+    return handleInvalidId();
   }
 
   const processDefinitionDetail: any = await getProcessDefinition(
@@ -267,8 +283,8 @@ onMounted(async () => {
   startUserSelectTasks.value = processDefinitionDetail.startUserSelectTasks;
 
   // 如果是重新发起，则加载请假数据
-  if (query.id) {
-    await getDetail(parseId(query.id) as number);
+  if (id) {
+    await getDetail(id);
   }
 
   await getApprovalDetail();
@@ -279,7 +295,7 @@ onMounted(async () => {
   <Page>
     <Row :gutter="16">
       <Col :span="isUpdate ? 24 : 16">
-        <Card :title="getTitle" class="w-full" v-loading="formLoading">
+        <Card :title="title" class="w-full" v-loading="formLoading">
           <template #extra>
             <Button type="default" @click="onBack">
               <IconifyIcon icon="lucide:arrow-left" />

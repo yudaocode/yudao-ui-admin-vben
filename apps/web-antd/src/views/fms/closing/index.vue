@@ -1,12 +1,14 @@
+<!-- 期末结账页 -->
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
-import type { FmsClosingPeriodApi } from '#/api/fms/closing/period';
+import type { FmsClosingOverviewRespVO } from '#/api/fms/closing/period';
 
 import { computed, reactive, ref, watch } from 'vue';
 
 import { confirm, DocAlert, Page } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
+import { formatDateWithPattern } from '@vben/utils';
 
 import { Alert, Button, Card, DatePicker, message, Spin } from 'ant-design-vue';
 import dayjs from 'dayjs';
@@ -18,29 +20,26 @@ import {
 } from '#/api/fms/closing/period';
 import { getAccountSet } from '#/api/fms/config/account-set';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { formatMoney } from '#/views/fms/utils/format';
+import { formatFmsAmount } from '#/views/fms/utils';
 
-import SchemeList from './components/scheme-list.vue';
-import StatusCard from './components/status-card.vue';
+import SchemeList from './modules/scheme-list.vue';
+import StatusCard from './modules/status-card.vue';
 
 defineOptions({ name: 'FmsClosing' });
 
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
+const accountSetId = computed(() => fmsStore.getAccountSetId);
 const month = ref(dayjs().format('YYYY-MM')); // 选中的会计期间
 const currentMonth = ref(dayjs().format('YYYY-MM')); // 当前会计期间
 const startMonth = ref(dayjs().format('YYYY-MM')); // 账套启用期间
-const loading = ref(false); // 页面数据的加载中
+const loading = ref(false);
 const submitting = ref(false); // 结账操作的提交中
 const monthLabel = computed(() =>
-  dayjs(`${month.value}-01`).format('YYYY年MM月'),
+  formatDateWithPattern(`${month.value}-01`, 'YYYY年MM月'),
 ); // 会计期间文本
-const currentMonthLabel = computed(() =>
-  dayjs(`${currentMonth.value}-01`).format('YYYY年MM月'),
-); // 当前会计期间文本
 const isCurrentPeriod = computed(() => month.value === currentMonth.value); // 是否当前会计期间
-const overview = reactive<FmsClosingPeriodApi.ClosingOverview>({
+const overview = reactive<FmsClosingOverviewRespVO>({
   month: month.value,
   closed: false,
   voucherReviewRequired: false,
@@ -66,7 +65,9 @@ const isBeforeCurrentPeriod = computed(() =>
 ); // 是否早于当前会计期间
 const canClose = computed(() => overview.canClose); // 是否满足后端全部结账条件
 const balanceSheetCheckLabel = computed(() => {
-  if (!overview.balanceSheetProfitLossTransferred) return '损益未结转';
+  if (!overview.balanceSheetProfitLossTransferred) {
+    return '损益未结转';
+  }
   if (overview.balanceSheetUnmappedSubjectCount > 0) {
     return `${overview.balanceSheetUnmappedSubjectCount} 个科目未纳入公式`;
   }
@@ -90,9 +91,11 @@ async function init() {
   await getOverview();
 }
 
-/** 获得结账概况 */
+/** 加载结账概况 */
 async function getOverview() {
-  if (!accountSetId.value || !month.value) return;
+  if (!accountSetId.value || !month.value) {
+    return;
+  }
   loading.value = true;
   try {
     Object.assign(
@@ -109,7 +112,9 @@ async function getOverview() {
 
 /** 结账 */
 async function closeToPeriod() {
-  if (!accountSetId.value || isBeforeCurrentPeriod.value) return;
+  if (!accountSetId.value || isBeforeCurrentPeriod.value) {
+    return;
+  }
   try {
     await confirm(
       isCurrentPeriod.value
@@ -137,7 +142,9 @@ async function closeToPeriod() {
 
 /** 反结账 */
 async function cancelToPeriod() {
-  if (!accountSetId.value || !overview.closed) return;
+  if (!accountSetId.value || !overview.closed) {
+    return;
+  }
   try {
     await confirm(
       `反结账会影响历史报表数据，将撤销 ${monthLabel.value} 及之后的结账，确认继续吗？`,
@@ -270,7 +277,7 @@ function disabledMonth(date: Dayjs) {
                 ? 'success'
                 : 'warning'
             "
-            :value="formatMoney(overview.profitLossBalance)"
+            :value="formatFmsAmount(overview.profitLossBalance)"
             title="损益结转"
           />
           <StatusCard
@@ -304,7 +311,7 @@ function disabledMonth(date: Dayjs) {
                 ? 'success'
                 : 'danger'
             "
-            :value="`差额 ${formatMoney(overview.balanceSheetDifference)}`"
+            :value="`差额 ${formatFmsAmount(overview.balanceSheetDifference)}`"
             title="资产负债平衡"
           />
           <StatusCard
@@ -353,7 +360,8 @@ function disabledMonth(date: Dayjs) {
           v-if="!overview.closed && isBeforeCurrentPeriod"
           class="text-warning"
         >
-          结账目标不能早于当前会计期间 {{ currentMonthLabel }}
+          结账目标不能早于当前会计期间
+          {{ formatDateWithPattern(`${currentMonth}-01`, 'YYYY年MM月') }}
         </span>
       </div>
     </Card>

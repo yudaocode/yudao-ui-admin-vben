@@ -10,89 +10,89 @@ import type { Component } from 'vue';
  */
 import { defineAsyncComponent } from 'vue';
 
-import widgetBarchart from './bar/widgetBarchart.vue';
-import widgetBarCompareChart from './bar/widgetBarCompareChart.vue';
-import widgetBarDoubleYaxisChart from './bar/widgetBarDoubleYaxisChart.vue';
-import widgetBarStackChart from './bar/widgetBarStackChart.vue';
-import widgetBarStackMoreShowChart from './bar/widgetBarStackMoreShowChart.vue';
-import widgetGradientColorBarchart from './bar/widgetGradientColorBarchart.vue';
-import widgetBarlinechart from './barline/widgetBarlinechart.vue';
-import widgetBarLineSingleChart from './barline/widgetBarLineSingleChart.vue';
-import widgetBarLineStackChart from './barline/widgetBarLineStackChart.vue';
-import widgetMoreBarLineChart from './barline/widgetMoreBarLineChart.vue';
-import widgetSankey from './flow/widgetSankey.vue';
-import widgetTreemap from './flow/widgetTreemap.vue';
-import widgetButton from './form/widgetButton.vue';
-import widgetFormTime from './form/widgetFormTime.vue';
-import widgetInput from './form/widgetInput.vue';
-import widgetSelect from './form/widgetSelect.vue';
-import WidgetFunnel from './funnel/widgetFunnel.vue';
-import widgetHeatmap from './heatmap/widgetHeatmap.vue';
-import widgetLinechart from './line/widgetLinechart.vue';
-import widgetLineCompareChart from './line/widgetLineCompareChart.vue';
-import widgetLineStackChart from './line/widgetLineStackChart.vue';
-import widgetAirBubbleMap from './map/widgetAirBubbleMap.vue';
-import widgetBarMap from './map/widgetBarMap.vue';
-import widgetChinaMap from './map/widgetChinaMap.vue';
-import widgetGlobalMap from './map/widgetGlobalMap.vue';
-import widgetLineMap from './map/widgetLineMap.vue';
-import WidgetGauge from './percent/widgetGauge.vue';
-import widgetPiePercentageChart from './percent/widgetPiePercentageChart.vue';
-import WidgetPiechart from './pie/widgetPiechart.vue';
-import WidgetPieNightingaleRoseArea from './pie/widgetPieNightingaleRose.vue';
-import widgetRadar from './radar/widgetRadar.vue';
-import widgetScaleHorizontal from './scale/widgetScaleHorizontal.vue';
-import widgetScaleVertical from './scale/widgetScaleVertical.vue';
-import widgetScatter from './scatter/widgetScatter.vue';
-import widgetBorder from './styleWidget/widgetBorder.vue';
-import widgetDecorateFlowLine from './styleWidget/widgetDecorateFlowLine.vue';
-import widgetDecoratePieChart from './styleWidget/widgetDecoratePieChart.vue';
-import widgetDecoration from './styleWidget/widgetDecoration.vue';
-import widgetShape from './styleWidget/widgetShape.vue';
-import widgetBarcode from './texts/widgetBarcode.vue';
-import widgetCalendar from './texts/widgetCalendar.vue';
-import widgetFlipNumber from './texts/widgetFlipNumber.vue';
-import widgetHref from './texts/widgetHref.vue';
-import WidgetIframe from './texts/widgetIframe.vue';
-import widgetImage from './texts/widgetImage.vue';
-import WidgetMarquee from './texts/widgetMarquee.vue';
-import widgetNotification from './texts/widgetNotification.vue';
-import widgetQrcode from './texts/widgetQrcode.vue';
-import widgetSlider from './texts/widgetSlider.vue';
-import widgetTable from './texts/widgetTable.vue';
-import widgetText from './texts/widgetText.vue';
-import widgetTime from './texts/widgetTime.vue';
-import widgetVideo from './texts/widgetVideo.vue';
-import widgetVideoMonitor from './texts/widgetVideoMonitor.vue';
-import widgetWordCloud from './wordcloud/widgetWordCloud.vue';
+import widgetBarCompareChart from './bar/widget-bar-compare-chart.vue';
+import widgetBarDoubleYaxisChart from './bar/widget-bar-double-yaxis-chart.vue';
+import widgetBarStackChart from './bar/widget-bar-stack-chart.vue';
+import widgetBarStackMoreShowChart from './bar/widget-bar-stack-more-show-chart.vue';
+import widgetBarchart from './bar/widget-barchart.vue';
+import widgetGradientColorBarchart from './bar/widget-gradient-color-barchart.vue';
+import widgetBarLineSingleChart from './barline/widget-bar-line-single-chart.vue';
+import widgetBarLineStackChart from './barline/widget-bar-line-stack-chart.vue';
+import widgetBarlinechart from './barline/widget-barlinechart.vue';
+import widgetMoreBarLineChart from './barline/widget-more-bar-line-chart.vue';
+import widgetSankey from './flow/widget-sankey.vue';
+import widgetTreemap from './flow/widget-treemap.vue';
+import widgetButton from './form/widget-button.vue';
+import widgetFormTime from './form/widget-form-time.vue';
+import widgetInput from './form/widget-input.vue';
+import widgetSelect from './form/widget-select.vue';
+import WidgetFunnel from './funnel/widget-funnel.vue';
+import widgetHeatmap from './heatmap/widget-heatmap.vue';
+import widgetLineCompareChart from './line/widget-line-compare-chart.vue';
+import widgetLineStackChart from './line/widget-line-stack-chart.vue';
+import widgetLinechart from './line/widget-linechart.vue';
+import widgetAirBubbleMap from './map/widget-air-bubble-map.vue';
+import widgetBarMap from './map/widget-bar-map.vue';
+import widgetChinaMap from './map/widget-china-map.vue';
+import widgetGlobalMap from './map/widget-global-map.vue';
+import widgetLineMap from './map/widget-line-map.vue';
+import WidgetGauge from './percent/widget-gauge.vue';
+import widgetPiePercentageChart from './percent/widget-pie-percentage-chart.vue';
+import WidgetPieNightingaleRoseArea from './pie/widget-pie-nightingale-rose.vue';
+import WidgetPiechart from './pie/widget-piechart.vue';
+import widgetRadar from './radar/widget-radar.vue';
+import widgetScaleHorizontal from './scale/widget-scale-horizontal.vue';
+import widgetScaleVertical from './scale/widget-scale-vertical.vue';
+import widgetScatter from './scatter/widget-scatter.vue';
+import widgetBorder from './style-widget/widget-border.vue';
+import widgetDecorateFlowLine from './style-widget/widget-decorate-flow-line.vue';
+import widgetDecoratePieChart from './style-widget/widget-decorate-pie-chart.vue';
+import widgetDecoration from './style-widget/widget-decoration.vue';
+import widgetShape from './style-widget/widget-shape.vue';
+import widgetBarcode from './texts/widget-barcode.vue';
+import widgetCalendar from './texts/widget-calendar.vue';
+import widgetFlipNumber from './texts/widget-flip-number.vue';
+import widgetHref from './texts/widget-href.vue';
+import WidgetIframe from './texts/widget-iframe.vue';
+import widgetImage from './texts/widget-image.vue';
+import WidgetMarquee from './texts/widget-marquee.vue';
+import widgetNotification from './texts/widget-notification.vue';
+import widgetQrcode from './texts/widget-qrcode.vue';
+import widgetSlider from './texts/widget-slider.vue';
+import widgetTable from './texts/widget-table.vue';
+import widgetText from './texts/widget-text.vue';
+import widgetTime from './texts/widget-time.vue';
+import widgetVideoMonitor from './texts/widget-video-monitor.vue';
+import widgetVideo from './texts/widget-video.vue';
+import widgetWordCloud from './wordcloud/widget-word-cloud.vue';
 
 const widgetSunburst = defineAsyncComponent(
-  () => import('./flow/widgetSunburst.vue'),
+  () => import('./flow/widget-sunburst.vue'),
 );
-const widgetTree = defineAsyncComponent(() => import('./flow/widgetTree.vue'));
+const widgetTree = defineAsyncComponent(() => import('./flow/widget-tree.vue'));
 const widgetWaterfall = defineAsyncComponent(
-  () => import('./stat/widgetWaterfall.vue'),
+  () => import('./stat/widget-waterfall.vue'),
 );
 const widgetGraph = defineAsyncComponent(
-  () => import('./stat/widgetGraph.vue'),
+  () => import('./stat/widget-graph.vue'),
 );
 const widgetBoxplot = defineAsyncComponent(
-  () => import('./stat/widgetBoxplot.vue'),
+  () => import('./stat/widget-boxplot.vue'),
 );
 const widgetCandlestick = defineAsyncComponent(
-  () => import('./stat/widgetCandlestick.vue'),
+  () => import('./stat/widget-candlestick.vue'),
 );
 const widgetCalendarHeatmap = defineAsyncComponent(
-  () => import('./stat/widgetCalendarHeatmap.vue'),
+  () => import('./stat/widget-calendar-heatmap.vue'),
 );
 const widgetParallel = defineAsyncComponent(
-  () => import('./stat/widgetParallel.vue'),
+  () => import('./stat/widget-parallel.vue'),
 );
 const widgetThemeRiver = defineAsyncComponent(
-  () => import('./stat/widgetThemeRiver.vue'),
+  () => import('./stat/widget-theme-river.vue'),
 );
 const widgetPolarBar = defineAsyncComponent(
-  () => import('./stat/widgetPolarBar.vue'),
+  () => import('./stat/widget-polar-bar.vue'),
 );
 
 export default {

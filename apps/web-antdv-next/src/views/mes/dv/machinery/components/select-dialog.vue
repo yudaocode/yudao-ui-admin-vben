@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvMachineryApi } from '#/api/mes/dv/machinery';
-import type { MesDvMachineryTypeApi } from '#/api/mes/dv/machinery/type';
+import type { MesDvMachineryRespVO } from '#/api/mes/dv/machinery';
+import type { MesDvMachineryTypeRespVO } from '#/api/mes/dv/machinery/type';
 
 import { nextTick, ref } from 'vue';
 
@@ -19,28 +19,28 @@ import {
 defineOptions({ name: 'DvMachinerySelectDialog' });
 
 const emit = defineEmits<{
-  selected: [rows: MesDvMachineryApi.Machinery[]];
+  selected: [rows: MesDvMachineryRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
-const multiple = ref(false); // 是否多选
-const selectedRows = ref<MesDvMachineryApi.Machinery[]>([]); // 已选设备列表
+const open = ref(false);
+const multiple = ref(false);
+const selectedRows = ref<MesDvMachineryRespVO[]>([]); // 已选设备列表
 const selectedMachineryTypeId = ref<number>(); // 当前筛选设备类型编号
 const preSelectedIds = ref<number[]>([]); // 预选设备编号列表
 const typeTreeRef = ref<InstanceType<typeof MachineryTypeTree>>(); // 设备类型树
 
 /** 获取当前表格数据 */
 function getTableRows() {
-  return gridApi.grid.getTableData().fullData as MesDvMachineryApi.Machinery[];
+  return gridApi.grid.getTableData().fullData as MesDvMachineryRespVO[];
 }
 
 /** 获取多选记录，包含 VXE reserve 跨页记录 */
 function getMultipleSelectedRows() {
-  const selectedMap = new Map<number, MesDvMachineryApi.Machinery>();
+  const selectedMap = new Map<number, MesDvMachineryRespVO>();
   const records = [
     ...(gridApi.grid.getCheckboxReserveRecords?.() ?? []),
     ...(gridApi.grid.getCheckboxRecords?.() ?? []),
-  ] as MesDvMachineryApi.Machinery[];
+  ] as MesDvMachineryRespVO[];
   records.forEach((row) => {
     const rowId = row.id;
     if (rowId !== undefined && rowId !== null) {
@@ -56,23 +56,19 @@ function handleCheckboxSelectChange() {
 }
 
 /** 处理单选变化 */
-function handleRadioChange(row: MesDvMachineryApi.Machinery) {
+function handleRadioChange(row: MesDvMachineryRespVO) {
   selectedRows.value = [row];
 }
 
 /** 多选模式下切换行勾选 */
-async function toggleMultipleRow(row: MesDvMachineryApi.Machinery) {
+async function toggleMultipleRow(row: MesDvMachineryRespVO) {
   const selected = gridApi.grid.isCheckedByCheckboxRow(row);
   await gridApi.grid.setCheckboxRow(row, !selected);
   selectedRows.value = getMultipleSelectedRows();
 }
 
 /** 处理行双击 */
-async function handleCellDblclick({
-  row,
-}: {
-  row: MesDvMachineryApi.Machinery;
-}) {
+async function handleCellDblclick({ row }: { row: MesDvMachineryRespVO }) {
   if (multiple.value) {
     await toggleMultipleRow(row);
     return;
@@ -83,9 +79,7 @@ async function handleCellDblclick({
 }
 
 /** 按设备类型筛选 */
-function handleTypeNodeClick(
-  row: MesDvMachineryTypeApi.MachineryType | undefined,
-) {
+function handleTypeNodeClick(row: MesDvMachineryTypeRespVO | undefined) {
   selectedMachineryTypeId.value = row?.id;
   gridApi.query();
 }
@@ -137,14 +131,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       autoLoad: false,
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getMachineryPage({
+        query: async ({ page }, formValues) =>
+          getMachineryPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
             machineryTypeId: selectedMachineryTypeId.value,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -155,12 +148,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesDvMachineryApi.Machinery>,
+  } as VxeTableGridOptions<MesDvMachineryRespVO>,
   gridEvents: {
     cellDblclick: handleCellDblclick,
     checkboxAll: handleCheckboxSelectChange,
     checkboxChange: handleCheckboxSelectChange,
-    radioChange: ({ row }: { row: MesDvMachineryApi.Machinery }) => {
+    radioChange: ({ row }: { row: MesDvMachineryRespVO }) => {
       handleRadioChange(row);
     },
   },
@@ -215,6 +208,7 @@ function handleConfirm() {
   open.value = false;
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open: openModal });
 </script>
 

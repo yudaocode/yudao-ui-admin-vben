@@ -1,6 +1,7 @@
+<!-- 订单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallOrderApi } from '#/api/mall/trade/order';
+import type { TradeOrderDetailRespVO } from '#/api/mall/trade/order';
 
 import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
@@ -11,7 +12,7 @@ import {
   DICT_TYPE,
   TradeOrderStatusEnum,
 } from '@vben/constants';
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { Image, List, Tag } from 'ant-design-vue';
 
@@ -20,13 +21,12 @@ import { getOrderPage } from '#/api/mall/trade/order';
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
 
+import { DeliveryForm, RemarkForm } from './components';
 import {
   refreshGridRelatedData,
   useGridColumns,
   useGridFormSchema,
 } from './data';
-import DeliveryForm from './modules/delivery-form.vue';
-import RemarkForm from './modules/remark-form.vue';
 
 const { push } = useRouter();
 
@@ -40,23 +40,23 @@ const [RemarkFormModal, remarkFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 详情 */
-function handleDetail(row: MallOrderApi.Order) {
+/** 查看订单详情 */
+function handleDetail(row: TradeOrderDetailRespVO) {
   push({ name: 'TradeOrderDetail', params: { id: row.id } });
 }
 
-/** 发货 */
-function handleDelivery(row: MallOrderApi.Order) {
+/** 订单发货 */
+function handleDelivery(row: TradeOrderDetailRespVO) {
   deliveryFormModalApi.setData(row).open();
 }
 
-/** 备注 */
-function handleRemark(row: MallOrderApi.Order) {
+/** 订单备注 */
+function handleRemark(row: TradeOrderDetailRespVO) {
   remarkFormModalApi.setData(row).open();
 }
 
@@ -98,10 +98,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallOrderApi.Order>,
+  } as VxeTableGridOptions<TradeOrderDetailRespVO>,
 });
 
-/** 初始化列表关联数据 */
+/** 初始化 */
 onMounted(async () => {
   await refreshGridRelatedData();
   gridApi.query();
@@ -144,7 +144,7 @@ onMounted(async () => {
                 </template>
                 <template #description>
                   {{
-                    `原价：${fenToYuan(item.price)} 元 / 数量：${item.count} 个`
+                    `原价：${formatFenToYuan(item.price)} 元 / 数量：${item.count} 个`
                   }}
                   |
                   <DictTag

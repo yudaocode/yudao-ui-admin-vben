@@ -1,6 +1,7 @@
+<!-- 常用摘要列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsDigestApi } from '#/api/fms/config/digest';
+import type { FmsDigestRespVO } from '#/api/fms/config/digest';
 
 import { computed, watch } from 'vue';
 
@@ -18,9 +19,9 @@ import Form from './modules/form.vue';
 
 defineOptions({ name: 'FmsDigest' });
 
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
+const accountSetId = computed(() => fmsStore.getAccountSetId);
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -29,28 +30,27 @@ const [FormModal, formModalApi] = useVbenModal({
 
 watch(accountSetId, () => gridApi.query());
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 新增 */
-function handleCreate() {
-  if (!accountSetId.value) return;
-  formModalApi.setData({ accountSetId: accountSetId.value }).open();
+/** 新增或编辑常用摘要 */
+function handleForm(row?: FmsDigestRespVO) {
+  if (!accountSetId.value) {
+    return;
+  }
+  formModalApi
+    .setData(row ? { ...row } : { accountSetId: accountSetId.value })
+    .open();
 }
 
-/** 编辑 */
-function handleEdit(row: FmsDigestApi.Digest) {
-  if (!accountSetId.value) return;
-  formModalApi.setData({ ...row }).open();
-}
-
-/** 删除 */
-async function handleDelete(row: FmsDigestApi.Digest) {
-  if (!accountSetId.value) return;
+/** 删除常用摘要 */
+async function handleDelete(row: FmsDigestRespVO) {
+  if (!accountSetId.value) {
+    return;
+  }
   try {
-    // 删除的二次确认
     await confirm(`是否确认删除常用摘要“${row.content}”？`);
     await deleteDigest(accountSetId.value, row.id!);
     ElMessage.success($t('ui.actionMessage.deleteSuccess'));
@@ -81,7 +81,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<FmsDigestApi.Digest>,
+  } as VxeTableGridOptions<FmsDigestRespVO>,
 });
 </script>
 
@@ -105,7 +105,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.ADD,
               auth: ['fms:config:digest:create'],
               ifShow: fmsStore.isAccountSetWritable,
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -120,7 +120,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['fms:config:digest:update'],
               ifShow: fmsStore.isAccountSetWritable,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row),
             },
             {
               label: $t('common.delete'),

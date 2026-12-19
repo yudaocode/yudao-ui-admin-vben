@@ -1,15 +1,14 @@
+<!-- 请假记录 -->
 <script lang="ts" setup>
-import type { PageParam } from '@vben/request';
-
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceLeaveApi } from '#/api/hrm/attendance/leave';
+import type { HrmAttendanceLeaveRespVO } from '#/api/hrm/attendance/leave';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page } from '@vben/common-ui';
 import { buildSortingField } from '@vben/request';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -28,6 +27,7 @@ defineOptions({ name: 'HrmAttendanceLeave' });
 const router = useRouter();
 const exportLoading = ref(false);
 
+/** 查看审批详情 */
 function handleProcessDetail(processInstanceId?: string) {
   if (!processInstanceId) {
     return;
@@ -38,23 +38,24 @@ function handleProcessDetail(processInstanceId?: string) {
   });
 }
 
+/** 导出请假记录 */
 async function handleExport() {
-  exportLoading.value = true;
   try {
     await confirm({
       content: '确认导出当前筛选条件下的请假记录吗？',
       title: '导出确认',
     });
+  } catch {
+    return;
+  }
+  exportLoading.value = true;
+  try {
     const formValues = await gridApi.formApi.getValues();
     const data = await exportAttendanceLeave({
-      pageNo: 1,
-      pageSize: 100,
       ...buildLeaveQueryParams(formValues),
       ...buildSortingField(gridApi.grid.getSortColumns()),
-    } as PageParam);
-    downloadFileFromBlobPart({ fileName: '请假记录.xls', source: data });
-  } catch {
-    //
+    });
+    download.excel(data, '请假记录.xls');
   } finally {
     exportLoading.value = false;
   }
@@ -75,14 +76,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page, sorts }, formValues) => {
-          return await getAttendanceLeavePage({
+        query: async ({ page, sorts }, formValues) =>
+          getAttendanceLeavePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...buildLeaveQueryParams(formValues),
             ...buildSortingField(sorts),
-          });
-        },
+          }),
       },
       sort: true,
     },
@@ -98,7 +98,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<HrmAttendanceLeaveApi.AttendanceLeave>,
+  } as VxeTableGridOptions<HrmAttendanceLeaveRespVO>,
 });
 </script>
 

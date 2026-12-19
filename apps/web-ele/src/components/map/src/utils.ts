@@ -20,7 +20,7 @@ let loadPromise: null | Promise<void> = null;
  * @param timeout 超时时间（毫秒），默认 10000
  * @returns Promise<void>
  */
-export const loadBaiduMapSdk = (timeout = 10_000): Promise<void> => {
+export function loadBaiduMapSdk(timeout = 10_000): Promise<void> {
   // 已加载完成
   if (window.BMapGL) {
     return Promise.resolve();
@@ -29,6 +29,12 @@ export const loadBaiduMapSdk = (timeout = 10_000): Promise<void> => {
   // 正在加载中，返回同一个 Promise
   if (loadPromise) {
     return loadPromise;
+  }
+
+  // Key 未配置时不发请求、直接失败；不缓存失败结果，配置后可重试
+  const key = import.meta.env.VITE_BAIDU_MAP_KEY;
+  if (!key?.trim()) {
+    return Promise.reject(new Error('百度地图 Key 未配置'));
   }
 
   loadPromise = new Promise((resolve, reject) => {
@@ -60,18 +66,17 @@ export const loadBaiduMapSdk = (timeout = 10_000): Promise<void> => {
     // 全局回调
     (window as any)[CALLBACK_NAME] = handleLoad;
 
-    script.src = `https://api.map.baidu.com/api?v=1.0&type=webgl&ak=${
-      import.meta.env.VITE_BAIDU_MAP_KEY
-    }&callback=${CALLBACK_NAME}`;
+    script.src = `https://api.map.baidu.com/api?v=1.0&type=webgl&ak=${encodeURIComponent(
+      key,
+    )}&callback=${CALLBACK_NAME}`;
     script.addEventListener('error', handleError);
     document.body.append(script);
   });
 
   return loadPromise;
-};
+}
 
-/** 地图预览页面加载失败时发给父页面的消息类型 */
-export const BAIDU_MAP_PREVIEW_ERROR = 'baidu-map-preview-error';
+export const BAIDU_MAP_PREVIEW_ERROR = 'baidu-map-preview-error'; // 地图预览页面加载失败时发给父页面的消息类型
 
 /**
  * 生成单点地图只读预览页面，作为 iframe 的 srcdoc 使用
@@ -83,12 +88,12 @@ export const BAIDU_MAP_PREVIEW_ERROR = 'baidu-map-preview-error';
  * @param timeout SDK 加载超时时间（毫秒），默认 10000
  * @returns 页面 HTML；Key 未配置或参数无效时返回空字符串
  */
-export const buildBaiduMapPreviewHtml = (
+export function buildBaiduMapPreviewHtml(
   longitude: number,
   latitude: number,
   zoom: number,
   timeout = 10_000,
-): string => {
+): string {
   const key = import.meta.env.VITE_BAIDU_MAP_KEY;
   if (
     !key ||
@@ -117,10 +122,9 @@ export const buildBaiduMapPreviewHtml = (
     `</script><script src="${sdkUrl}" onerror="fail()"></script>`,
     '</body></html>',
   ].join('\n');
-};
+}
 
-/** 地图 iframe 中 SDK 加载完成时发给父页面的消息类型 */
-export const BAIDU_MAP_FRAME_READY = 'baidu-map-frame-ready';
+export const BAIDU_MAP_FRAME_READY = 'baidu-map-frame-ready'; // 地图 iframe 中 SDK 加载完成时发给父页面的消息类型
 
 /**
  * 生成只加载 SDK 的地图页面，作为 iframe 的 srcdoc 使用
@@ -128,7 +132,7 @@ export const BAIDU_MAP_FRAME_READY = 'baidu-map-frame-ready';
  * 父页面通过 iframe.contentWindow.BMapGL 在页面内的 #map 容器创建地图；SDK 实例、定时器与 Worker 都属于 iframe，移除 iframe 时由浏览器回收
  * @returns 页面 HTML；Key 未配置时返回空字符串
  */
-export const buildBaiduMapFrameHtml = (): string => {
+export function buildBaiduMapFrameHtml(): string {
   const key = import.meta.env.VITE_BAIDU_MAP_KEY;
   if (!key) {
     return '';
@@ -142,4 +146,4 @@ export const buildBaiduMapFrameHtml = (): string => {
     `</script><script src="${sdkUrl}"></script>`,
     '</body></html>',
   ].join('\n');
-};
+}

@@ -1,7 +1,11 @@
+<!-- 点检保养方案新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesDvCheckPlanApi } from '#/api/mes/dv/checkplan';
+import type {
+  MesDvCheckPlanRespVO,
+  MesDvCheckPlanSaveReqVO,
+} from '#/api/mes/dv/check-plan';
 
 import { computed, ref } from 'vue';
 
@@ -15,29 +19,30 @@ import {
   createCheckPlan,
   getCheckPlan,
   updateCheckPlan,
-} from '#/api/mes/dv/checkplan';
-import DictTag from '#/components/dict-tag/dict-tag.vue';
+} from '#/api/mes/dv/check-plan';
+import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 import MachineryList from './machinery-list.vue';
 import SubjectList from './subject-list.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
 const formType = ref<FormType>('create');
 const subTabsName = ref('machinery');
 const checkPlanTabItems = [
   { key: 'machinery', label: '设备' },
   { key: 'subject', label: '项目' },
 ];
-const formData = ref<MesDvCheckPlanApi.CheckPlan>();
-const isDetail = computed(() => formType.value === 'detail');
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看点检保养方案';
   }
-  return formType.value === 'update' ? '修改点检保养方案' : '新增点检保养方案';
+  return formType.value === 'update' ? '编辑点检保养方案' : '新增点检保养方案';
 });
+const formData = ref<MesDvCheckPlanRespVO>();
+const isDetail = computed(() => formType.value === 'detail');
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -59,21 +64,22 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as MesDvCheckPlanApi.CheckPlan;
     try {
+      const data = (await formApi.getValues()) as MesDvCheckPlanSaveReqVO;
+      // 提交请求
       if (formType.value === 'create') {
         const id = await createCheckPlan(data);
         formData.value = {
           ...data,
           id: id as number,
           status: MesDvCheckPlanStatusEnum.PREPARE,
-        };
+        } as MesDvCheckPlanRespVO;
         await formApi.setValues({
           id,
           status: MesDvCheckPlanStatusEnum.PREPARE,
@@ -81,8 +87,9 @@ const [Modal, modalApi] = useVbenModal({
         formType.value = 'update';
       } else {
         await updateCheckPlan(data);
-        formData.value = { ...formData.value, ...data };
+        formData.value = { ...formData.value, ...data } as MesDvCheckPlanRespVO;
       }
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -95,7 +102,6 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     subTabsName.value = 'machinery';
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(data.formType, formApi) });
@@ -107,16 +113,18 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getCheckPlan(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
   },
 });
 </script>
+
 <template>
-  <Modal :title="getTitle" class="w-4/5">
+  <Modal :title="title" class="w-4/5">
     <Form class="mx-4">
       <template #status="{ modelValue }">
         <DictTag

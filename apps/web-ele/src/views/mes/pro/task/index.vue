@@ -1,8 +1,12 @@
+<!-- 生产排产列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProWorkOrderApi } from '#/api/mes/pro/workorder';
+import type {
+  MesProWorkOrderPageReqVO,
+  MesProWorkOrderRespVO,
+} from '#/api/mes/pro/work-order';
 
-import { onMounted, ref } from 'vue';
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
@@ -15,7 +19,7 @@ import { ElButton, ElCard } from 'element-plus';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getGanttTaskList } from '#/api/mes/pro/task';
-import { getWorkOrderPage } from '#/api/mes/pro/workorder';
+import { getWorkOrderPage } from '#/api/mes/pro/work-order';
 
 import { GanttChart } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
@@ -29,27 +33,23 @@ const [ScheduleModal, scheduleModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
-  loadGanttPreview();
 }
 
 /** 加载甘特图预览数据 */
-async function loadGanttPreview() {
-  ganttTasks.value = await getGanttTaskList({
-    status: MesProWorkOrderStatusEnum.CONFIRMED,
-    type: MesProWorkOrderTypeEnum.SELF,
-  });
+async function loadGanttPreview(params: MesProWorkOrderPageReqVO) {
+  ganttTasks.value = await getGanttTaskList(params);
 }
 
 /** 查看工单详情 */
-function handleDetail(row: MesProWorkOrderApi.WorkOrder) {
+function handleDetail(row: MesProWorkOrderRespVO) {
   scheduleModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 排产 */
-function handleSchedule(row: MesProWorkOrderApi.WorkOrder) {
+function handleSchedule(row: MesProWorkOrderRespVO) {
   scheduleModalApi.setData({ formType: 'schedule', id: row.id }).open();
 }
 
@@ -68,12 +68,17 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       ajax: {
         query: async ({ page }, formValues) => {
-          return await getWorkOrderPage({
-            pageNo: page.currentPage,
-            pageSize: page.pageSize,
+          const params = {
             status: MesProWorkOrderStatusEnum.CONFIRMED,
             type: MesProWorkOrderTypeEnum.SELF,
             ...formValues,
+          };
+          // 甘特图预览按同一搜索条件刷新
+          loadGanttPreview(params);
+          return getWorkOrderPage({
+            pageNo: page.currentPage,
+            pageSize: page.pageSize,
+            ...params,
           });
         },
       },
@@ -93,10 +98,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
       expandAll: true,
       reserve: true,
     },
-  } as VxeTableGridOptions<MesProWorkOrderApi.WorkOrder>,
+  } as VxeTableGridOptions<MesProWorkOrderRespVO>,
 });
-
-onMounted(loadGanttPreview);
 </script>
 
 <template>

@@ -1,7 +1,8 @@
+<!-- 邮件模板列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemMailAccountApi } from '#/api/system/mail/account';
-import type { SystemMailTemplateApi } from '#/api/system/mail/template';
+import type { MailAccountSimpleRespVO } from '#/api/system/mail/account';
+import type { MailTemplateRespVO } from '#/api/system/mail/template';
 
 import { onMounted, ref } from 'vue';
 
@@ -32,41 +33,34 @@ const [SendModal, sendModalApi] = useVbenModal({
   connectedComponent: SendForm,
   destroyOnClose: true,
 });
+const checkedIds = ref<number[]>([]);
+const accountList = ref<MailAccountSimpleRespVO[]>([]);
 
-/** 获取邮箱账号 */
-const accountList = ref<SystemMailAccountApi.MailAccount[]>([]);
+/** 按编号查询邮箱账号的邮箱 */
 function getAccountMail(accountId: number) {
   return accountList.value.find((account) => account.id === accountId)?.mail;
 }
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建邮件模板 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑邮件模板 */
-function handleEdit(row: SystemMailTemplateApi.MailTemplate) {
-  formModalApi.setData(row).open();
-}
-
-/** 发送测试邮件 */
-function handleSend(row: SystemMailTemplateApi.MailTemplate) {
-  sendModalApi.setData(row).open();
+/** 新增或编辑邮件模板 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除邮件模板 */
-async function handleDelete(row: SystemMailTemplateApi.MailTemplate) {
+async function handleDelete(row: MailTemplateRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteMailTemplate(row.id!);
+    // 发起删除
+    await deleteMailTemplate(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -80,22 +74,29 @@ async function handleDeleteBatch() {
     text: $t('ui.actionMessage.deletingBatch'),
   });
   try {
+    // 发起批量删除
     await deleteMailTemplateList(checkedIds.value);
     checkedIds.value = [];
     ElMessage.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-const checkedIds = ref<number[]>([]);
+/** 记录勾选的邮件模板编号 */
 function handleRowCheckboxChange({
   records,
 }: {
-  records: SystemMailTemplateApi.MailTemplate[];
+  records: MailTemplateRespVO[];
 }) {
-  checkedIds.value = records.map((item) => item.id!);
+  checkedIds.value = records.map((item) => item.id);
+}
+
+/** 发送测试邮件 */
+function handleSend(row: MailTemplateRespVO) {
+  sendModalApi.setData(row).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -108,13 +109,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getMailTemplatePage({
+        query: async ({ page }, formValues) =>
+          getMailTemplatePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -125,7 +125,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemMailTemplateApi.MailTemplate>,
+  } as VxeTableGridOptions<MailTemplateRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,
@@ -137,14 +137,13 @@ onMounted(async () => {
   accountList.value = await getSimpleMailAccountList();
 });
 </script>
+
 <template>
   <Page auto-content-height>
     <template #doc>
       <DocAlert title="邮件配置" url="https://doc.iocoder.cn/mail" />
     </template>
 
-    <FormModal @success="handleRefresh" />
-    <SendModal />
     <Grid table-title="邮件模板列表">
       <template #toolbar-tools>
         <TableAction
@@ -154,7 +153,7 @@ onMounted(async () => {
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['system:mail-template:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.deleteBatch'),
@@ -176,7 +175,7 @@ onMounted(async () => {
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['system:mail-template:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '测试',
@@ -201,5 +200,10 @@ onMounted(async () => {
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <!-- 发送弹窗 -->
+    <SendModal />
   </Page>
 </template>

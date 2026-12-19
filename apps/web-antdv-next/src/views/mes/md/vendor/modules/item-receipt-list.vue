@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmItemReceiptLineApi } from '#/api/mes/wm/itemreceipt/line';
+import type { MesWmItemReceiptLineRespVO } from '#/api/mes/wm/item-receipt/line';
 
 import { useVbenModal } from '@vben/common-ui';
 
 import { Button } from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getItemReceiptLinePage } from '#/api/mes/wm/itemreceipt/line';
+import { getItemReceiptLinePage } from '#/api/mes/wm/item-receipt/line';
 
 import ItemReceiptDetail from './item-receipt-detail.vue';
 
@@ -21,7 +21,7 @@ const [DetailModal, detailModalApi] = useVbenModal({
 });
 
 /** 查看采购入库单详情 */
-function handleViewReceipt(row: MesWmItemReceiptLineApi.ItemReceiptLine) {
+function handleViewReceipt(row: MesWmItemReceiptLineRespVO) {
   if (row.receiptId) {
     detailModalApi.setData({ id: row.receiptId }).open();
   }
@@ -71,13 +71,12 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }) => {
-          return await getItemReceiptLinePage({
+        query: async ({ page }) =>
+          getItemReceiptLinePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             vendorId: props.vendorId,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -87,7 +86,7 @@ const [Grid] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmItemReceiptLineApi.ItemReceiptLine>,
+  } as VxeTableGridOptions<MesWmItemReceiptLineRespVO>,
 });
 </script>
 

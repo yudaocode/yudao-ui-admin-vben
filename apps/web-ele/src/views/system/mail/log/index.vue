@@ -1,6 +1,7 @@
+<!-- 邮件日志列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemMailLogApi } from '#/api/system/mail/log';
+import type { MailLogRespVO } from '#/api/system/mail/log';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
@@ -18,17 +19,12 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
-function handleRefresh() {
-  gridApi.query();
-}
-
-/** 查看邮件日志 */
-function handleDetail(row: SystemMailLogApi.MailLog) {
+/** 查看邮件日志详情 */
+function handleDetail(row: MailLogRespVO) {
   detailModalApi.setData(row).open();
 }
 
-const [Grid, gridApi] = useVbenVxeGrid({
+const [Grid] = useVbenVxeGrid({
   formOptions: {
     schema: useGridFormSchema(),
   },
@@ -38,13 +34,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getMailLogPage({
+        query: async ({ page }, formValues) =>
+          getMailLogPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -55,23 +50,22 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemMailLogApi.MailLog>,
+  } as VxeTableGridOptions<MailLogRespVO>,
 });
 </script>
+
 <template>
   <Page auto-content-height>
     <template #doc>
       <DocAlert title="邮件配置" url="https://doc.iocoder.cn/mail" />
     </template>
 
-    <DetailModal @success="handleRefresh" />
     <Grid table-title="邮件日志列表">
       <template #userInfo="{ row }">
         <div v-if="row.userType && row.userId" class="flex items-center gap-1">
           <DictTag :type="DICT_TYPE.USER_TYPE" :value="row.userType" />
           <span>({{ row.userId }})</span>
         </div>
-        <div v-else>-</div>
       </template>
       <template #actions="{ row }">
         <TableAction
@@ -88,5 +82,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 详情弹窗 -->
+    <DetailModal />
   </Page>
 </template>

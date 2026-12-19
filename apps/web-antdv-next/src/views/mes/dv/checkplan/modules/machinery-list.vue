@@ -2,7 +2,10 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvCheckPlanMachineryApi } from '#/api/mes/dv/checkplan/machinery';
+import type {
+  MesDvCheckPlanMachineryRespVO,
+  MesDvCheckPlanMachinerySaveReqVO,
+} from '#/api/mes/dv/check-plan/machinery';
 
 import { computed, ref, watch } from 'vue';
 
@@ -14,7 +17,7 @@ import {
   createCheckPlanMachinery,
   deleteCheckPlanMachinery,
   getCheckPlanMachineryListByPlan,
-} from '#/api/mes/dv/checkplan/machinery';
+} from '#/api/mes/dv/check-plan/machinery';
 import { $t } from '#/locales';
 import { DvMachinerySelect } from '#/views/mes/dv/machinery/components';
 
@@ -25,7 +28,7 @@ const props = withDefaults(
 const isEditable = computed(() => props.formType !== 'detail');
 const formOpen = ref(false);
 const formLoading = ref(false);
-const list = ref<MesDvCheckPlanMachineryApi.CheckPlanMachinery[]>([]);
+const list = ref<MesDvCheckPlanMachineryRespVO[]>([]);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -100,7 +103,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesDvCheckPlanMachineryApi.CheckPlanMachinery>,
+  } as VxeTableGridOptions<MesDvCheckPlanMachineryRespVO>,
 });
 
 /** 加载点检设备列表 */
@@ -114,8 +117,8 @@ async function getList() {
   }
 }
 
-/** 打开点检设备表单 */
-async function openForm() {
+/** 新增点检设备 */
+async function handleForm() {
   formOpen.value = true;
   await formApi.reset();
   await formApi.setValues({ planId: props.planId });
@@ -130,7 +133,7 @@ async function submitForm() {
   formLoading.value = true;
   try {
     await createCheckPlanMachinery(
-      (await formApi.getValues()) as MesDvCheckPlanMachineryApi.CheckPlanMachinery,
+      (await formApi.getValues()) as MesDvCheckPlanMachinerySaveReqVO,
     );
     formOpen.value = false;
     message.success($t('ui.actionMessage.operationSuccess'));
@@ -157,11 +160,12 @@ watch(
   { immediate: true },
 );
 </script>
+
 <template>
   <div>
     <div v-if="isEditable" class="mb-3 flex items-center justify-start">
       <TableAction
-        :actions="[{ label: '添加设备', type: 'primary', onClick: openForm }]"
+        :actions="[{ label: '添加设备', type: 'primary', onClick: handleForm }]"
       />
     </div>
     <Grid class="w-full">
@@ -174,7 +178,7 @@ watch(
               danger: true,
               popConfirm: {
                 title: '确认删除该设备吗？',
-                confirm: handleDelete.bind(null, row.id!),
+                confirm: handleDelete.bind(null, row.id),
               },
             },
           ]"

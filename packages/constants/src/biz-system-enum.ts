@@ -59,6 +59,15 @@ export const SystemUserSocialTypeEnum = {
 };
 
 /**
+ * 用户性别枚举
+ */
+export const SystemUserSexEnum = {
+  UNKNOWN: 0, // 未知
+  MALE: 1, // 男
+  FEMALE: 2, // 女
+};
+
+/**
  * 地区选择器层级枚举
  */
 export const AreaLevelEnum = {
@@ -66,3 +75,12 @@ export const AreaLevelEnum = {
   CITY: 2, // 市
   DISTRICT: 3, // 区
 } as const;
+
+// ========== 登录 ==========
+/**
+ * 扫码登录状态枚举
+ */
+export enum AuthQrcodeStatusEnum {
+  WAITING = 0,
+  CONFIRMED = 1,
+}

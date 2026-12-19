@@ -1,6 +1,7 @@
+<!-- 通知公告列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemNoticeApi } from '#/api/system/notice';
+import type { NoticeRespVO } from '#/api/system/notice';
 
 import { ref } from 'vue';
 
@@ -30,30 +31,28 @@ const [PushModal, pushModalApi] = useVbenModal({
   connectedComponent: PushForm,
   destroyOnClose: true,
 });
+const checkedIds = ref<number[]>([]);
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建公告 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑公告 */
-function handleEdit(row: SystemNoticeApi.Notice) {
-  formModalApi.setData(row).open();
+/** 新增或编辑公告 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除公告 */
-async function handleDelete(row: SystemNoticeApi.Notice) {
+async function handleDelete(row: NoticeRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.title]),
   });
   try {
-    await deleteNotice(row.id!);
+    // 发起删除
+    await deleteNotice(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.title]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -67,26 +66,24 @@ async function handleDeleteBatch() {
     text: $t('ui.actionMessage.deletingBatch'),
   });
   try {
+    // 发起批量删除
     await deleteNoticeList(checkedIds.value);
     checkedIds.value = [];
     ElMessage.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: SystemNoticeApi.Notice[];
-}) {
-  checkedIds.value = records.map((item) => item.id!);
+/** 记录勾选的公告编号 */
+function handleRowCheckboxChange({ records }: { records: NoticeRespVO[] }) {
+  checkedIds.value = records.map((item) => item.id);
 }
 
 /** 推送公告：弹出推送方式选择 */
-function handlePush(row: SystemNoticeApi.Notice) {
+function handlePush(row: NoticeRespVO) {
   pushModalApi.setData(row).open();
 }
 
@@ -100,13 +97,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getNoticePage({
+        query: async ({ page }, formValues) =>
+          getNoticePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -117,7 +113,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemNoticeApi.Notice>,
+  } as VxeTableGridOptions<NoticeRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,
@@ -127,8 +123,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
-    <FormModal @success="handleRefresh" />
-    <PushModal />
     <Grid table-title="公告列表">
       <template #toolbar-tools>
         <TableAction
@@ -138,7 +132,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['system:notice:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.deleteBatch'),
@@ -160,7 +154,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['system:notice:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '推送',
@@ -185,5 +179,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <!-- 推送弹窗 -->
+    <PushModal />
   </Page>
 </template>

@@ -1,6 +1,7 @@
+<!-- 招聘渠道列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmRecruitChannelApi } from '#/api/hrm/recruit/channel';
+import type { HrmRecruitChannelRespVO } from '#/api/hrm/recruit/channel';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
@@ -35,25 +36,20 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 新增 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑 */
-function handleEdit(row: HrmRecruitChannelApi.RecruitChannel) {
-  formModalApi.setData(row).open();
+/** 新增或编辑招聘渠道 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除 */
-function handleDelete(row: HrmRecruitChannelApi.RecruitChannel) {
+function handleDelete(row: HrmRecruitChannelRespVO) {
   deleteModalApi.setData(row).open();
 }
 
 /** 状态切换 */
 async function handleStatusChange(
   newStatus: number,
-  row: HrmRecruitChannelApi.RecruitChannel,
+  row: HrmRecruitChannelRespVO,
 ): Promise<boolean | undefined> {
   try {
     await confirm(
@@ -77,13 +73,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getRecruitChannelPage({
+        query: async ({ page }, formValues) =>
+          getRecruitChannelPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -94,7 +89,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<HrmRecruitChannelApi.RecruitChannel>,
+  } as VxeTableGridOptions<HrmRecruitChannelRespVO>,
 });
 </script>
 
@@ -118,7 +113,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:recruit:channel:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -136,7 +131,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:recruit:channel:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

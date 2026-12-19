@@ -1,5 +1,9 @@
+<!-- 频道新增和编辑表单 -->
 <script lang="ts" setup>
-import type { ImManagerChannelApi } from '#/api/im/manager/channel';
+import type {
+  ImChannelRespVO,
+  ImChannelSaveReqVO,
+} from '#/api/im/manager/channel';
 
 import { computed, ref } from 'vue';
 
@@ -17,13 +21,10 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<ImManagerChannelApi.Channel>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['频道'])
-    : $t('ui.actionTitle.create', ['频道']);
-});
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}频道`);
+const formData = ref<ImChannelRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -38,15 +39,16 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    const data = (await formApi.getValues()) as ImManagerChannelApi.Channel;
     try {
+      const data = (await formApi.getValues()) as ImChannelSaveReqVO;
       await (formData.value?.id
         ? updateManagerChannel(data)
         : createManagerChannel(data));
@@ -62,7 +64,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as ImManagerChannelApi.Channel;
+    const data = modalApi.getData();
     if (!data || !data.id) {
       return;
     }
@@ -70,6 +72,8 @@ const [Modal, modalApi] = useVbenModal({
     try {
       formData.value = await getManagerChannel(data.id);
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -78,7 +82,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/3">
+  <Modal :title="title" class="w-1/3">
     <Form class="mx-4" />
   </Modal>
 </template>

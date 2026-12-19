@@ -7,10 +7,10 @@ import { handleTree } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getSimpleDeptList } from '#/api/system/dept';
-import HrmEmployeeMultiSelect from '#/views/hrm/employee/components/employee-multi-select.vue';
-import { formatSalaryGroupScope } from '#/views/hrm/utils/format';
+import { HrmEmployeeMultiSelect } from '#/views/hrm/employee/components';
+import { formatSalaryGroupScope } from '#/views/hrm/utils';
 
-import TaxRuleSelect from '../tax-rule/components/tax-rule-select.vue';
+import { TaxRuleSelect } from '../tax-rule/components';
 
 /** 新增/修改薪资组表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -73,6 +73,7 @@ export function useFormSchema(): VbenFormSchema[] {
   ];
 }
 
+/** 列表的字段 */
 export function useGridColumns(): VxeGridProps['columns'] {
   return [
     { field: 'name', title: '薪资组名称', minWidth: 150 },

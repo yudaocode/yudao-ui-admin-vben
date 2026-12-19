@@ -1,6 +1,7 @@
+<!-- 凭证字列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsVoucherWordApi } from '#/api/fms/config/voucher-word';
+import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
 
 import { computed, watch } from 'vue';
 
@@ -21,9 +22,9 @@ import Form from './modules/form.vue';
 
 defineOptions({ name: 'FmsVoucherWord' });
 
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
+const accountSetId = computed(() => fmsStore.getAccountSetId);
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -32,33 +33,32 @@ const [FormModal, formModalApi] = useVbenModal({
 
 watch(accountSetId, () => gridApi.query());
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 新增 */
-function handleCreate() {
-  if (!accountSetId.value) return;
-  formModalApi.setData({ accountSetId: accountSetId.value }).open();
+/** 新增或编辑凭证字 */
+function handleForm(row?: FmsVoucherWordRespVO) {
+  if (!accountSetId.value) {
+    return;
+  }
+  formModalApi
+    .setData(row ? { ...row } : { accountSetId: accountSetId.value })
+    .open();
 }
 
-/** 编辑 */
-function handleEdit(row: FmsVoucherWordApi.VoucherWord) {
-  if (!accountSetId.value) return;
-  formModalApi.setData({ ...row }).open();
-}
-
-/** 删除 */
-async function handleDelete(row: FmsVoucherWordApi.VoucherWord) {
-  if (!accountSetId.value) return;
+/** 删除凭证字 */
+async function handleDelete(row: FmsVoucherWordRespVO) {
+  if (!accountSetId.value) {
+    return;
+  }
   // 默认凭证字不允许删除
   if (row.defaultStatus) {
     message.error('默认凭证字不允许删除');
     return;
   }
   try {
-    // 删除的二次确认
     await confirm(`是否确认删除凭证字“${row.name}”？`);
     await deleteVoucherWord(accountSetId.value, row.id!);
     message.success($t('ui.actionMessage.deleteSuccess'));
@@ -89,7 +89,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<FmsVoucherWordApi.VoucherWord>,
+  } as VxeTableGridOptions<FmsVoucherWordRespVO>,
 });
 </script>
 
@@ -113,7 +113,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.ADD,
               auth: ['fms:config:voucher-word:create'],
               ifShow: fmsStore.isAccountSetWritable,
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -127,7 +127,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['fms:config:voucher-word:update'],
               ifShow: fmsStore.isAccountSetWritable,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row),
             },
             {
               label: $t('common.delete'),

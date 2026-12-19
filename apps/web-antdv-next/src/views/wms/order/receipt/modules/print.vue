@@ -1,33 +1,30 @@
 <script lang="ts" setup>
-import type { WmsReceiptOrderApi } from '#/api/wms/order/receipt';
-import type { WmsReceiptOrderDetailApi } from '#/api/wms/order/receipt/detail';
+import type { WmsReceiptOrderRespVO } from '#/api/wms/order/receipt';
+import type { WmsReceiptOrderDetailRespVO } from '#/api/wms/order/receipt/detail';
 
 import { computed, nextTick, ref } from 'vue';
 
 import { Barcode, BarcodeFormatEnum } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
-import { formatDate, formatDateTime } from '@vben/utils';
+import { formatDate, formatDateTime, formatYuan } from '@vben/utils';
 
+import { getReceiptOrder } from '#/api/wms/order/receipt';
+import { getReceiptOrderDetailListByOrderId } from '#/api/wms/order/receipt/detail';
 import {
-  getReceiptOrder,
-  getReceiptOrderDetailListByOrderId,
-} from '#/api/wms/order/receipt';
-import {
-  formatPrice,
   formatQuantity,
   formatSumPrice,
   formatSumQuantity,
   multiplyPrice,
-} from '#/views/wms/utils/format';
+} from '#/views/wms/utils';
 
-interface PrintRow extends WmsReceiptOrderDetailApi.ReceiptOrderDetail {
+interface PrintRow extends WmsReceiptOrderDetailRespVO {
   totalPrice?: number;
 }
 
 defineOptions({ name: 'WmsReceiptOrderPrint' });
 
-const printData = ref<WmsReceiptOrderApi.ReceiptOrder>({});
+const printData = ref<Partial<WmsReceiptOrderRespVO>>({});
 const tableColumnCount = 5;
 const printing = ref(false);
 
@@ -39,6 +36,7 @@ const printRows = computed<PrintRow[]>(() =>
   })),
 );
 
+/** 等待打印区域完成渲染 */
 async function waitForPrintReady() {
   await nextTick();
   await nextTick();
@@ -54,12 +52,12 @@ function removePrintMode() {
   document.body.classList.remove('wms-receipt-order-printing');
 }
 
-/** 获取打印用字典文案，空值统一显示为横杠 */
+/** 获取打印用字典文案 */
 function getPrintDictLabel(dictType: string, value?: number) {
   if (value === undefined || value === null) {
-    return '-';
+    return '';
   }
-  return getDictLabel(dictType, value) || '-';
+  return getDictLabel(dictType, value);
 }
 
 /** 打印入库单：加载数据后只展示打印区域，再调用浏览器打印 */
@@ -110,36 +108,34 @@ defineExpose({ print });
         </div>
       </div>
       <div class="mb-3 grid grid-cols-3 gap-x-6 gap-y-2 text-sm leading-[1.5]">
-        <div>入库单号：{{ printData.no || '-' }}</div>
+        <div>入库单号：{{ printData.no }}</div>
         <div>
           入库类型：{{
             getPrintDictLabel(DICT_TYPE.WMS_RECEIPT_ORDER_TYPE, printData.type)
           }}
         </div>
-        <div>仓库：{{ printData.warehouseName || '-' }}</div>
+        <div>仓库：{{ printData.warehouseName }}</div>
         <div>
           入库状态：{{
             getPrintDictLabel(DICT_TYPE.WMS_ORDER_STATUS, printData.status)
           }}
         </div>
-        <div>
-          单据日期：{{ formatDate(printData.orderTime, 'YYYY-MM-DD') || '-' }}
-        </div>
-        <div>供应商：{{ printData.merchantName || '-' }}</div>
-        <div>业务单号：{{ printData.bizOrderNo || '-' }}</div>
-        <div>总数量：{{ formatQuantity(printData.totalQuantity) || '-' }}</div>
-        <div>总金额：{{ formatPrice(printData.totalPrice) || '-' }}</div>
+        <div>单据日期：{{ formatDate(printData.orderTime, 'YYYY-MM-DD') }}</div>
+        <div>供应商：{{ printData.merchantName }}</div>
+        <div>业务单号：{{ printData.bizOrderNo }}</div>
+        <div>总数量：{{ formatQuantity(printData.totalQuantity) }}</div>
+        <div>总金额：{{ formatYuan(printData.totalPrice) }}</div>
         <div class="col-span-3 grid grid-cols-2 gap-x-6">
           <div>
-            创建：{{ formatDateTime(printData.createTime) || '-' }} /
-            {{ printData.creatorName || printData.creator || '-' }}
+            创建：{{ formatDateTime(printData.createTime) }} /
+            {{ printData.creatorName || printData.creator }}
           </div>
           <div>
-            更新：{{ formatDateTime(printData.updateTime) || '-' }} /
-            {{ printData.updaterName || printData.updater || '-' }}
+            更新：{{ formatDateTime(printData.updateTime) }} /
+            {{ printData.updaterName || printData.updater }}
           </div>
         </div>
-        <div class="col-span-3">备注：{{ printData.remark || '-' }}</div>
+        <div class="col-span-3">备注：{{ printData.remark }}</div>
       </div>
       <table class="w-full border-collapse text-[13px] leading-[1.5]">
         <thead>
@@ -174,25 +170,25 @@ defineExpose({ print });
         <tbody>
           <tr v-for="detail in printRows" :key="detail.id || detail.skuId">
             <td class="border border-solid border-[#dcdfe6] p-2">
-              <div>{{ detail.itemName || '-' }}</div>
+              <div>{{ detail.itemName }}</div>
               <div v-if="detail.itemCode" class="text-xs">
                 编号：{{ detail.itemCode }}
               </div>
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2">
-              <div>{{ detail.skuName || '-' }}</div>
+              <div>{{ detail.skuName }}</div>
               <div v-if="detail.skuCode" class="text-xs">
                 编号：{{ detail.skuCode }}
               </div>
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
-              {{ formatQuantity(detail.quantity) || '-' }}
+              {{ formatQuantity(detail.quantity) }}
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
-              {{ formatPrice(detail.price) || '-' }}
+              {{ formatYuan(detail.price) }}
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
-              {{ formatPrice(detail.totalPrice) || '-' }}
+              {{ formatYuan(detail.totalPrice) }}
             </td>
           </tr>
           <tr v-if="printRows.length > 0">

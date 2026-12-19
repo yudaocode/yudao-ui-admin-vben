@@ -1,13 +1,14 @@
-import type { PmsProjectApi } from '#/api/pms/pm/project';
-
-import dayjs from 'dayjs';
+import type { PmsProjectRespVO } from '#/api/pms/pm/project';
 
 import {
   PmsIterationStatus,
   PmsWorkItemPriority,
   PmsWorkItemStatusType,
   PmsWorkItemType,
-} from './constants';
+} from '@vben/constants';
+import { formatDateWithPattern } from '@vben/utils';
+
+import dayjs from 'dayjs';
 
 /** 获得工作项类型编码 */
 export function getWorkItemTypeCode(type: number) {
@@ -18,16 +19,6 @@ export function getWorkItemTypeCode(type: number) {
       [PmsWorkItemType.DEFECT]: 'defect',
     }[type] || 'task'
   );
-}
-
-/** 获得工作项优先级标签类型 */
-export function getPriorityTagType(priority?: number) {
-  return {
-    [PmsWorkItemPriority.NONE]: 'default',
-    [PmsWorkItemPriority.LOW]: 'default',
-    [PmsWorkItemPriority.MEDIUM]: 'warning',
-    [PmsWorkItemPriority.HIGH]: 'error',
-  }[priority ?? -1] as 'default' | 'error' | 'warning';
 }
 
 /** 获得工作项优先级颜色 */
@@ -65,29 +56,21 @@ export function formatDateWithWeekday(date: string) {
   return `${dayjs(date).format('MM-DD')}/周${'日一二三四五六'[dayjs(date).day()]}`;
 }
 
-/** 格式化 PMS 日期，空值统一显示为短横线 */
+/** 格式化 PMS 日期 */
 export function formatPmsDate(
   date?: Date | number | string,
   format = 'YYYY-MM-DD',
 ) {
-  return date ? dayjs(date).format(format) : '-';
-}
-
-/** 移除 HTML 标签并合并空白字符 */
-export function stripHtmlTags(content: string) {
-  return content
-    .replaceAll(/<[^>]+>/g, ' ')
-    .replaceAll(/\s+/g, ' ')
-    .trim();
+  return formatDateWithPattern(date, format);
 }
 
 /** 格式化项目工作项数量 */
-export function formatProjectWorkItemCounts(project: PmsProjectApi.Project) {
+export function formatProjectWorkItemCounts(project: PmsProjectRespVO) {
   return `${project.completedWorkItemCount}/${project.pendingWorkItemCount}/${project.processingWorkItemCount}`;
 }
 
 /** 计算项目工作项完成率 */
-export function formatProjectCompletionRate(project: PmsProjectApi.Project) {
+export function formatProjectCompletionRate(project: PmsProjectRespVO) {
   const total =
     project.pendingWorkItemCount +
     project.processingWorkItemCount +
@@ -99,5 +82,5 @@ export function formatProjectCompletionRate(project: PmsProjectApi.Project) {
 
 /** 格式化工时 */
 export function formatWorkHours(hours?: number) {
-  return hours === undefined ? '--' : `${hours} 小时`;
+  return hours == null ? '' : `${hours} 小时`;
 }

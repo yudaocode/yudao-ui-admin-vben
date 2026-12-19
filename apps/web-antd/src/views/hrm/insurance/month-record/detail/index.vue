@@ -1,12 +1,17 @@
+<!-- 社保表详情页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmInsuranceMonthRecordApi } from '#/api/hrm/insurance/month-record';
-import type { HrmInsuranceMonthEmployeeRecordApi } from '#/api/hrm/insurance/month-record/employee';
+import type { HrmInsuranceMonthRecordRespVO } from '#/api/hrm/insurance/month-record';
+import type { HrmInsuranceMonthEmployeeRecordRespVO } from '#/api/hrm/insurance/month-record/employee';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
+import {
+  HrmInsuranceEmployeeStatus,
+  HrmInsuranceMonthStatus,
+} from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { isPositiveId, parseId } from '@vben/utils';
 
@@ -25,11 +30,7 @@ import {
   getInsuranceMonthEmployeeRecordPage,
   stopInsuranceMonthEmployeeRecordList,
 } from '#/api/hrm/insurance/month-record/employee';
-import {
-  HrmInsuranceEmployeeStatus,
-  HrmInsuranceMonthStatus,
-} from '#/views/hrm/utils/constants';
-import { formatHrmMoney } from '#/views/hrm/utils/format';
+import { formatHrmMoney } from '#/views/hrm/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import AddEmployeeForm from './modules/add-employee-form.vue';
@@ -45,11 +46,9 @@ const tabs = useTabs();
 
 const monthRecordId = parseId(route.params.id) as number;
 const recordLoading = ref(true);
-const monthRecord = ref<HrmInsuranceMonthRecordApi.InsuranceMonthRecord>({});
+const monthRecord = ref<HrmInsuranceMonthRecordRespVO>({});
 const checkedIds = ref<number[]>([]);
-const selectedRows = ref<
-  HrmInsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecord[]
->([]);
+const selectedRows = ref<HrmInsuranceMonthEmployeeRecordRespVO[]>([]);
 const activeStatus = ref<number>(HrmInsuranceEmployeeStatus.NORMAL);
 
 const editable = computed(
@@ -59,13 +58,10 @@ const editable = computed(
 const stoppableSelectedIds = computed(() =>
   selectedRows.value
     .filter(
-      (row: HrmInsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecord) =>
+      (row: HrmInsuranceMonthEmployeeRecordRespVO) =>
         row.status === HrmInsuranceEmployeeStatus.NORMAL,
     )
-    .map(
-      (row: HrmInsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecord) =>
-        row.id!,
-    )
+    .map((row: HrmInsuranceMonthEmployeeRecordRespVO) => row.id!)
     .filter(Boolean),
 );
 
@@ -89,11 +85,13 @@ const [EmployeeDetailDrawer, employeeDetailDrawerApi] = useVbenDrawer({
   destroyOnClose: true,
 });
 
+/** 关闭当前页并返回月度社保列表 */
 function close() {
   tabs.closeCurrentTab();
   router.push({ name: 'HrmInsuranceMonthRecord' });
 }
 
+/** 加载月度社保表 */
 async function getMonthRecord() {
   recordLoading.value = true;
   try {
@@ -109,30 +107,33 @@ async function getMonthRecord() {
   }
 }
 
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-function handleEditEmployee(
-  row: HrmInsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecord,
-) {
+/** 编辑员工参保记录 */
+function handleEditEmployee(row: HrmInsuranceMonthEmployeeRecordRespVO) {
   employeeRecordModalApi.setData(row).open();
 }
 
+/** 刷新月度社保表和员工列表 */
 async function refreshData() {
   await Promise.all([getMonthRecord(), gridApi.query()]);
 }
 
+/** 切换参保状态 */
 function handleStatusChange(status: number) {
   activeStatus.value = status;
   gridApi.formApi.setValues({ status });
   handleRefresh();
 }
 
+/** 处理行勾选 */
 function handleRowCheckboxChange({
   records,
 }: {
-  records: HrmInsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecord[];
+  records: HrmInsuranceMonthEmployeeRecordRespVO[];
 }) {
   selectedRows.value = records;
   checkedIds.value = records.map((row) => row.id!).filter(Boolean);
@@ -169,13 +170,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<HrmInsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecord>,
+  } as VxeTableGridOptions<HrmInsuranceMonthEmployeeRecordRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,
   },
 });
 
+/** 停止员工参保 */
 async function handleStop(ids: number[]) {
   if (!editable.value || ids.length === 0) {
     return;
@@ -193,6 +195,7 @@ async function handleStop(ids: number[]) {
   await refreshData();
 }
 
+/** 初始化 */
 async function init() {
   if (!isPositiveId(monthRecordId)) {
     message.warning('参数错误，月度社保表不能为空！');
@@ -202,11 +205,12 @@ async function init() {
   await Promise.all([getMonthRecord(), gridApi.query()]);
 }
 
-onMounted(init);
-
 watch(editable, (value) => {
   gridApi.setGridOptions({ columns: useGridColumns(value) });
 });
+
+/** 初始化 */
+onMounted(init);
 </script>
 
 <template>
@@ -308,7 +312,7 @@ watch(editable, (value) => {
           type="link"
           @click="employeeDetailDrawerApi.setData(row.id).open()"
         >
-          {{ row.employeeName || '-' }}
+          {{ row.employeeName }}
         </Button>
       </template>
     </Grid>

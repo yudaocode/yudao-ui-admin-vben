@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmProductCategoryApi } from '#/api/crm/product/category';
+import type { CrmProductCategoryRespVO } from '#/api/crm/product/category';
 
 import { handleTree } from '@vben/utils';
 
@@ -23,18 +23,24 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'ApiTreeSelect',
       componentProps: {
         allowClear: true,
-        api: async () => {
-          const data = await getProductCategoryList();
+        api: async ({ id }: { id?: number }) => {
+          // 只有一级分类能作上级，编辑时排除自身
+          const list = await getProductCategoryList({ parentId: 0 });
+          const data = list.filter((item) => item.id !== id);
           data.unshift({
             id: 0,
             name: '顶级分类',
-          } as CrmProductCategoryApi.ProductCategory);
+          } as CrmProductCategoryRespVO);
           return handleTree(data);
         },
         fieldNames: { label: 'name', value: 'id', children: 'children' },
         placeholder: '请选择上级分类',
         showSearch: true,
         treeDefaultExpandAll: true,
+      },
+      dependencies: {
+        triggerFields: ['id'],
+        componentProps: (values) => ({ params: { id: values.id } }),
       },
       rules: 'selectRequired',
     },
@@ -65,8 +71,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions<CrmProductCategoryApi.ProductCategory>['columns'] {
+/** 列表的字段 */
+export function useGridColumns(): VxeTableGridOptions<CrmProductCategoryRespVO>['columns'] {
   return [
     {
       field: 'name',

@@ -1,3 +1,4 @@
+<!-- 运营数据卡片 -->
 <script lang="ts" setup>
 import { onActivated, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
@@ -7,11 +8,10 @@ import { fenToYuan } from '@vben/utils';
 
 import { Card } from 'ant-design-vue';
 
-import { getTabsCount } from '#/api/mall/product/spu';
+import { getSpuCount } from '#/api/mall/product/spu';
 import { getWalletRechargePrice } from '#/api/mall/statistics/pay';
 import { getOrderCount } from '#/api/mall/statistics/trade';
 
-/** 运营数据卡片 */
 defineOptions({ name: 'OperationDataCard' });
 
 const router = useRouter();
@@ -25,7 +25,6 @@ interface DataItem {
   decimals?: number;
 }
 
-/** 数据 */
 const data = reactive({
   orderUndelivered: { name: '待发货订单', value: 0, routerName: 'TradeOrder' },
   orderAfterSaleApply: {
@@ -70,7 +69,7 @@ async function loadOrderData() {
 
 /** 查询商品数据 */
 async function loadProductData() {
-  const productCount = await getTabsCount();
+  const productCount = await getSpuCount();
   data.productForSale.value = productCount['0'] || 0;
   data.productInWarehouse.value = productCount['1'] || 0;
   data.productAlertStock.value = productCount['3'] || 0;
@@ -79,7 +78,7 @@ async function loadProductData() {
 /** 查询钱包充值数据 */
 async function loadWalletRechargeData() {
   const paySummary = await getWalletRechargePrice();
-  data.rechargePrice.value = Number(fenToYuan(paySummary.rechargePrice || 0));
+  data.rechargePrice.value = fenToYuan(paySummary.rechargePrice || 0);
 }
 
 /** 跳转到对应页面 */
@@ -87,7 +86,7 @@ function handleClick(routerName: string) {
   router.push({ name: routerName });
 }
 
-/** 激活时 */
+/** 激活时刷新运营数据 */
 onActivated(() => {
   loadOrderData();
   loadProductData();

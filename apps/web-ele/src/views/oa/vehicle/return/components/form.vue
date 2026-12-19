@@ -1,0 +1,122 @@
+<script lang="ts" setup>
+import type { OaVehicleApplyRespVO } from '#/api/oa/vehicle/apply';
+import type { OaVehicleReturnRespVO } from '#/api/oa/vehicle/return';
+
+import { computed, ref } from 'vue';
+
+import { useVbenModal } from '@vben/common-ui';
+import {
+  BpmProcessInstanceStatus,
+  OA_VEHICLE_RETURN_STATUS,
+} from '@vben/constants';
+import { formatDateTime } from '@vben/utils';
+
+import { ElMessage } from 'element-plus';
+
+import { useVbenForm } from '#/adapter/form';
+import { getVehicleApply } from '#/api/oa/vehicle/apply';
+import {
+  createVehicleReturn,
+  getVehicleReturn,
+  updateVehicleReturn,
+} from '#/api/oa/vehicle/return';
+import { $t } from '#/locales';
+
+import { OaVehicleApplySelect } from '../../apply/components';
+import { useFormSchema } from '../data';
+
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}还车申请`);
+const formData = ref<OaVehicleReturnRespVO>();
+
+const [Form, formApi] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      class: 'w-full',
+    },
+    labelWidth: 110,
+  },
+  wrapperClass: 'grid-cols-2',
+  layout: 'horizontal',
+  schema: useFormSchema(),
+  showDefaultActions: false,
+});
+
+const [Modal, modalApi] = useVbenModal({
+  async onConfirm() {
+    const { valid } = await formApi.validate();
+    if (!valid) {
+      return;
+    }
+    modalApi.lock();
+    try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaVehicleReturnRespVO;
+      await (formData.value?.id
+        ? updateVehicleReturn(data)
+        : createVehicleReturn(data));
+      // 关闭并提示
+      await modalApi.close();
+      emit('success');
+      ElMessage.success($t('ui.actionMessage.operationSuccess'));
+    } finally {
+      modalApi.unlock();
+    }
+  },
+  async onOpenChange(isOpen: boolean) {
+    if (!isOpen) {
+      formData.value = undefined;
+      return;
+    }
+    const data = modalApi.getData() as { applyId?: number; id?: number };
+    if (data?.id) {
+      modalApi.lock();
+      try {
+        formData.value = await getVehicleReturn(data.id);
+        // 设置到 values
+        await formApi.setValues(formData.value);
+      } catch {
+        await modalApi.close();
+      } finally {
+        modalApi.unlock();
+      }
+    } else if (data?.applyId) {
+      // 从用车申请发起还车时，回填关联申请及计划值
+      const apply = await getVehicleApply(data.applyId);
+      await formApi.setValues({ applyId: data.applyId });
+      await handleApplyChange(apply);
+    }
+  },
+});
+
+/** 切换申请时带入计划值，还车人可按实际行程修改 */
+async function handleApplyChange(apply?: OaVehicleApplyRespVO) {
+  await formApi.setValues({
+    actualStartTime: apply?.startTime
+      ? formatDateTime(apply.startTime)
+      : undefined,
+    startLocation: apply?.startLocation || '',
+    reason: apply?.reason || '',
+    passenger: apply?.passenger || '',
+  });
+}
+</script>
+
+<template>
+  <Modal :title="title" class="w-2/3">
+    <Form class="mx-4">
+      <template #applyId="slotProps">
+        <OaVehicleApplySelect
+          :model-value="slotProps.componentField.modelValue"
+          :status="BpmProcessInstanceStatus.APPROVE"
+          :return-status="OA_VEHICLE_RETURN_STATUS.PENDING_RETURN"
+          class="w-full"
+          @change="handleApplyChange"
+          @update:model-value="slotProps.componentField['onUpdate:modelValue']"
+        />
+      </template>
+    </Form>
+  </Modal>
+</template>

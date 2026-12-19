@@ -19,26 +19,30 @@ const isMessage = ref(false); // 是否为消息事件，否则为信号事件
 const bindRefId = ref<string>(); // 引用的消息/信号编号
 const refOptions = ref<Array<{ id: string; name?: string }>>([]); // 可选择的消息/信号
 
-/** 消息中间抛出事件：Flowable 不支持，无法部署 */
 const isMessageThrow = computed(
   () => isMessage.value && props.type === 'IntermediateThrowEvent',
-);
+); // 消息中间抛出事件：Flowable 不支持，无法部署
 
-const bpmnInstances = () => (window as any).bpmnInstances;
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any).bpmnInstances;
+}
 
-const getEventDefinition = () => {
+/** 获取当前元素的事件定义 */
+function getEventDefinition() {
   return bpmnInstances().bpmnElement?.businessObject?.eventDefinitions?.[0];
-};
+}
 
-const getRootElements = () => {
+/** 获取消息或信号的根元素列表 */
+function getRootElements() {
   const rootType = isMessage.value ? 'bpmn:Message' : 'bpmn:Signal';
   const rootElements: any[] =
     bpmnInstances().modeler.getDefinitions().rootElements;
   return rootElements.filter((item) => item.$type === rootType);
-};
+}
 
 /** 读取事件引用的消息/信号，以及可选择的消息/信号 */
-const resetEventRef = () => {
+function resetEventRef() {
   const eventDefinition = getEventDefinition();
   if (!eventDefinition) {
     return;
@@ -52,16 +56,16 @@ const resetEventRef = () => {
     id: item.id,
     name: item.name,
   }));
-};
+}
 
 /** 更新事件引用的消息/信号，清空时移除引用 */
-const updateEventRef = (id?: string) => {
+function updateEventRef(id?: string) {
   const { bpmnElement, modeling } = bpmnInstances();
   const refElement = getRootElements().find((item) => item.id === id);
   modeling.updateModdleProperties(toRaw(bpmnElement), getEventDefinition(), {
     [isMessage.value ? 'messageRef' : 'signalRef']: refElement,
   });
-};
+}
 
 watch(
   () => props.businessObject,

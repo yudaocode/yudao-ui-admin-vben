@@ -1,9 +1,10 @@
+<!-- 工作记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProWorkRecordApi } from '#/api/mes/pro/workrecord';
+import type { MesProWorkRecordLogRespVO } from '#/api/mes/pro/workrecord';
 
 import { DocAlert, Page } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -15,15 +16,16 @@ import { $t } from '#/locales';
 import { useGridColumns, useGridFormSchema } from './data';
 import WorkRecordStatusBar from './modules/status-bar.vue';
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 导出表格 */
+/** 导出工作记录 */
 async function handleExport() {
+  // 发起导出
   const data = await exportWorkRecordLog(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '工作记录.xls', source: data });
+  download.excel(data, '工作记录.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -36,13 +38,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getWorkRecordLogPage({
+        query: async ({ page }, formValues) =>
+          getWorkRecordLogPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -53,7 +54,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesProWorkRecordApi.WorkRecordLog>,
+  } as VxeTableGridOptions<MesProWorkRecordLogRespVO>,
 });
 </script>
 

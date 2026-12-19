@@ -9,9 +9,8 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'assigneeUser',
       title: '审批人',
       slots: {
-        default: ({ row }: { row: any }) => {
-          return row.assigneeUser?.nickname || row.ownerUser?.nickname;
-        },
+        default: ({ row }: { row: any }) =>
+          row.assigneeUser?.nickname || row.ownerUser?.nickname,
       },
       minWidth: 100,
     },
@@ -19,9 +18,8 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'deptName',
       title: '部门',
       slots: {
-        default: ({ row }: { row: any }) => {
-          return row.assigneeUser?.deptName || row.ownerUser?.deptName;
-        },
+        default: ({ row }: { row: any }) =>
+          row.assigneeUser?.deptName || row.ownerUser?.deptName,
       },
       minWidth: 100,
     },
@@ -55,7 +53,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'durationInMillis',
       title: '耗时',
       minWidth: 100,
-      formatter: 'formatPast2',
+      formatter: 'formatDuration',
     },
   ];
 }

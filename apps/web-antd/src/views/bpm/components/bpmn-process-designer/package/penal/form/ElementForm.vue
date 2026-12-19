@@ -5,7 +5,7 @@ import { cloneDeep, parseId } from '@vben/utils';
 
 import { Form, FormItem, Select } from 'ant-design-vue';
 
-import { getFormSimpleList } from '#/api/bpm/form';
+import { getSimpleFormList } from '#/api/bpm/form';
 
 defineOptions({ name: 'ElementForm' });
 
@@ -29,8 +29,13 @@ const elExtensionElements = ref();
 const formData = ref();
 const otherExtensions = ref();
 
-const bpmnInstances = () => (window as any)?.bpmnInstances;
-const resetFormList = () => {
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
+
+/** 加载元素的表单配置 */
+function resetFormList() {
   bpmnELement.value = bpmnInstances().bpmnElement;
   formKey.value = bpmnELement.value.businessObject.formKey;
   // if (formKey.value?.length > 0) {
@@ -59,13 +64,17 @@ const resetFormList = () => {
 
   // 更新元素扩展属性，避免后续报错
   updateElementExtensions();
-};
-const updateElementFormKey = () => {
+}
+
+/** 更新表单标识 */
+function updateElementFormKey() {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnELement.value), {
     formKey: formKey.value,
   });
-};
-const _updateElementBusinessKey = () => {
+}
+
+/** 更新业务标识 */
+function _updateElementBusinessKey() {
   bpmnInstances().modeling.updateModdleProperties(
     toRaw(bpmnELement.value),
     formData.value,
@@ -73,9 +82,10 @@ const _updateElementBusinessKey = () => {
       businessKey: businessKey.value,
     },
   );
-};
+}
 
-const updateElementExtensions = () => {
+/** 更新元素扩展属性 */
+function updateElementExtensions() {
   // 更新回扩展元素
   const newElExtensionElements = bpmnInstances().moddle.create(
     `bpmn:ExtensionElements`,
@@ -87,7 +97,7 @@ const updateElementExtensions = () => {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnELement.value), {
     extensionElements: newElExtensionElements,
   });
-};
+}
 
 const formList = ref<any[]>([]); // 流程表单的下拉框的数据
 const formOptions = computed(() => {
@@ -95,11 +105,6 @@ const formOptions = computed(() => {
     value: form.id,
     label: form.name,
   }));
-});
-
-onMounted(async () => {
-  formList.value = await getFormSimpleList();
-  formKey.value = formKey.value ? parseId(formKey.value as string) : undefined;
 });
 
 watch(
@@ -113,6 +118,12 @@ watch(
   },
   { immediate: true },
 );
+
+/** 初始化 */
+onMounted(async () => {
+  formList.value = await getSimpleFormList();
+  formKey.value = formKey.value ? parseId(formKey.value as string) : undefined;
+});
 </script>
 
 <template>

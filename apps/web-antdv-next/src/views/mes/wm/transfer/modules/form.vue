@@ -1,7 +1,11 @@
+<!-- 转移单新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesWmTransferApi } from '#/api/mes/wm/transfer';
+import type {
+  MesWmTransferRespVO,
+  MesWmTransferSaveReqVO,
+} from '#/api/mes/wm/transfer';
 
 import { computed, ref } from 'vue';
 
@@ -25,12 +29,11 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 import LineList from './line-list.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
-const formData = ref<MesWmTransferApi.Transfer>();
+const formData = ref<Partial<MesWmTransferRespVO>>();
 const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
 const isEditable = computed(() =>
-  // 是否为编辑模式（可保存）
   ['create', 'update'].includes(formType.value),
 );
 const isConfirm = computed(() => formType.value === 'confirm'); // 是否为到货确认模式
@@ -38,17 +41,16 @@ const isStock = computed(() => formType.value === 'stock'); // 是否为上架�
 const isFinish = computed(() => formType.value === 'finish'); // 是否为执行转移模式
 const canSubmit = computed(
   () =>
-    // 编辑态草稿可提交
     formType.value === 'update' &&
     formData.value?.status === MesWmTransferStatusEnum.PREPARE,
-);
-const getTitle = computed(() => {
+); // 编辑态草稿可提交
+const title = computed(() => {
   switch (formType.value) {
     case 'confirm': {
       return '到货确认';
     }
     case 'detail': {
-      return $t('ui.actionTitle.view', ['转移单']);
+      return '查看转移单';
     }
     case 'finish': {
       return '执行转移';
@@ -57,10 +59,10 @@ const getTitle = computed(() => {
       return '执行上架';
     }
     case 'update': {
-      return $t('ui.actionTitle.edit', ['转移单']);
+      return '编辑转移单';
     }
     default: {
-      return $t('ui.actionTitle.create', ['转移单']);
+      return '新增转移单';
     }
   }
 });
@@ -89,7 +91,7 @@ async function handleSubmit() {
   try {
     const current = JSON.stringify(await formApi.getValues());
     if (current !== originalSnapshot.value) {
-      const data = (await formApi.getValues()) as MesWmTransferApi.Transfer;
+      const data = (await formApi.getValues()) as MesWmTransferSaveReqVO;
       await updateTransfer({ ...formData.value, ...data });
       originalSnapshot.value = current;
     }
@@ -161,19 +163,14 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as MesWmTransferApi.Transfer;
     try {
+      const data = (await formApi.getValues()) as MesWmTransferSaveReqVO;
       if (formData.value?.id) {
         await updateTransfer({ ...formData.value, ...data });
-        formData.value = { ...formData.value, ...data };
+        formData.value = await getTransfer(formData.value.id);
       } else {
         const id = await createTransfer(data);
-        formData.value = {
-          ...data,
-          id,
-          status: MesWmTransferStatusEnum.PREPARE,
-        };
+        formData.value = await getTransfer(id);
         formType.value = 'update';
         // 创建成功后切换编辑态，重挂 schema 并回填主键 / 状态
         formApi.setState({ schema: useFormSchema(formType.value, formApi) });
@@ -192,7 +189,6 @@ const [Modal, modalApi] = useVbenModal({
       originalSnapshot.value = '';
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(formType.value, formApi) });
@@ -201,8 +197,9 @@ const [Modal, modalApi] = useVbenModal({
       modalApi.lock();
       try {
         formData.value = await getTransfer(data.id);
-        // 设置到 values
         await formApi.setValues(formData.value);
+      } catch {
+        await modalApi.close();
       } finally {
         modalApi.unlock();
       }
@@ -213,7 +210,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <Form class="mx-4" />
     <!-- 非新建模式展示物料信息 -->
     <template v-if="formData?.id">

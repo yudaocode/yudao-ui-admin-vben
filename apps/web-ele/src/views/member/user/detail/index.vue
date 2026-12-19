@@ -1,6 +1,7 @@
-<script setup lang="ts">
-import type { MemberUserApi } from '#/api/member/user';
-import type { PayWalletApi } from '#/api/pay/wallet/balance';
+<!-- 会员详情页 -->
+<script lang="ts" setup>
+import type { MemberUserRespVO } from '#/api/member/user';
+import type { PayWalletRespVO } from '#/api/pay/wallet/balance';
 
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -15,12 +16,10 @@ import { getUser } from '#/api/member/user';
 import { getWallet } from '#/api/pay/wallet/balance';
 import { $t } from '#/locales';
 
-import Form from '../modules/form.vue';
-import AccountInfo from './modules/account-info.vue';
+import { AccountInfo, BasicInfo, UserForm } from '../components';
 import AddressList from './modules/address-list.vue';
 import AfterSaleList from './modules/after-sale-list.vue';
 import BalanceList from './modules/balance-list.vue';
-import BasicInfo from './modules/basic-info.vue';
 import BrokerageList from './modules/brokerage-list.vue';
 import CouponList from './modules/coupon-list.vue';
 import ExperienceRecordList from './modules/experience-record-list.vue';
@@ -33,23 +32,23 @@ const route = useRoute();
 const { closeCurrentTab, refreshTab } = useTabs();
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: UserForm,
   destroyOnClose: true,
 });
 
 const userId = parseId(route.query.id) as number;
-const user = ref<MemberUserApi.User>();
-const wallet = ref<PayWalletApi.Wallet>();
+const detailData = ref<MemberUserRespVO>();
+const wallet = ref<PayWalletRespVO>();
 const activeName = ref('PointList');
 
-/** 获取会员详情 */
-async function getUserDetail() {
+/** 加载会员详情 */
+async function getDetail() {
   if (!userId) {
     ElMessage.error('参数错误，会员编号不能为空！');
     await closeCurrentTab();
     return;
   }
-  user.value = await getUser(userId);
+  detailData.value = await getUser(userId);
   wallet.value = (await getWallet({ userId })) || {
     balance: 0,
     totalExpense: 0,
@@ -59,19 +58,22 @@ async function getUserDetail() {
 
 /** 编辑会员 */
 function handleEdit() {
-  formModalApi.setData(user.value).open();
+  formModalApi.setData({ id: detailData.value?.id }).open();
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await getUserDetail();
-});
+onMounted(getDetail);
 </script>
+
 <template>
   <Page auto-content-height>
-    <FormModal @success="refreshTab" />
     <div class="flex">
-      <BasicInfo v-if="user" class="w-3/5" :user="user" mode="member">
+      <BasicInfo
+        v-if="detailData"
+        class="w-3/5"
+        :user="detailData"
+        mode="member"
+      >
         <template #title> 基本信息 </template>
         <template #extra>
           <ElButton type="primary" @click="handleEdit">
@@ -80,9 +82,9 @@ onMounted(async () => {
         </template>
       </BasicInfo>
       <AccountInfo
-        v-if="user && wallet"
+        v-if="detailData && wallet"
         class="ml-4 w-2/5"
-        :user="user"
+        :user="detailData"
         :wallet="wallet"
       >
         <template #title> 账户信息 </template>
@@ -128,5 +130,8 @@ onMounted(async () => {
         </ElTabs>
       </ElCard>
     </div>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="refreshTab" />
   </Page>
 </template>

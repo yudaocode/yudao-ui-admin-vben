@@ -1,5 +1,6 @@
+<!-- 文件夹新增和编辑表单 -->
 <script lang="ts" setup>
-import { computed, ref } from 'vue';
+import type { PmsKnowledgeFolderSaveReqVO } from '#/api/pms/kb/content/folder';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -16,12 +17,7 @@ import { useFolderFormSchema } from '../data';
 
 defineOptions({ name: 'PmsKnowledgeFolderForm' });
 
-const emit = defineEmits(['success']); // 定义 success 事件，用于操作成功后的回调
-
-const formType = ref<'create' | 'update'>('create'); // 表单类型：create - 新增；update - 修改
-const dialogTitle = computed(() =>
-  formType.value === 'create' ? '新建文件夹' : '编辑文件夹',
-); // 弹窗标题
+const emit = defineEmits<{ success: [] }>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -47,20 +43,16 @@ const [Modal, modalApi] = useVbenModal({
     // 提交请求
     modalApi.lock();
     try {
-      const data = (await formApi.getValues()) as {
-        id?: number;
-        libraryId: number;
-        parentId: number;
-        title: string;
-      };
-      if (formType.value === 'create') {
-        await createKnowledgeFolder(data as any);
-        message.success('创建成功');
-      } else {
-        await updateKnowledgeFolder(data as any);
+      const data = (await formApi.getValues()) as PmsKnowledgeFolderSaveReqVO;
+      if (data.id) {
+        await updateKnowledgeFolder(data);
         message.success('更新成功');
+      } else {
+        await createKnowledgeFolder(data);
+        message.success('创建成功');
       }
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
     } finally {
       modalApi.unlock();
@@ -71,12 +63,11 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as {
-      formType: 'create' | 'update';
       id?: number;
       libraryId: number;
       parentId: number;
     };
-    formType.value = data.formType;
+    modalApi.setState({ title: `${data.id ? '编辑' : '新建'}文件夹` });
     // 重置表单并回填知识库与上级文件夹
     await formApi.setValues({
       id: undefined,
@@ -95,6 +86,9 @@ const [Modal, modalApi] = useVbenModal({
           parentId: folder.parentId,
           title: folder.title,
         });
+      } catch (error) {
+        await modalApi.close();
+        throw error;
       } finally {
         modalApi.unlock();
       }
@@ -104,7 +98,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="dialogTitle">
+  <Modal>
     <Form class="mx-4" />
   </Modal>
 </template>

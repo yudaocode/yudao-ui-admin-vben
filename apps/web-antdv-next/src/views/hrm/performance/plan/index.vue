@@ -1,6 +1,7 @@
+<!-- KPI 考核列表页 -->
 <script lang="ts" setup>
 import type { ActionItem, VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type { HrmPerformancePlanRespVO } from '#/api/hrm/performance/plan';
 
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -35,13 +36,15 @@ const router = useRouter();
 const statusCount = ref<Record<number, number>>({});
 const activeStatus = ref<number>(HrmPerformancePlanStatus.NOT_STARTED);
 
-function getStageCountList(plan: HrmPerformancePlanApi.PerformancePlan) {
+/** 获取各阶段人数 */
+function getStageCountList(plan: HrmPerformancePlanRespVO) {
   return Object.entries(plan.stageCountMap || {})
     .map(([stageType, count]) => ({ stageType: Number(stageType), count }))
     .filter((item) => item.count > 0)
     .toSorted((left, right) => left.stageType - right.stageType);
 }
 
+/** 加载各状态计划数 */
 async function loadStatusCount(formValues?: Record<string, unknown>) {
   statusCount.value = await getPerformancePlanStatusCount({
     pageNo: 1,
@@ -50,15 +53,18 @@ async function loadStatusCount(formValues?: Record<string, unknown>) {
   });
 }
 
+/** 刷新列表和状态统计 */
 function handleRefresh() {
   gridApi.query();
   loadStatusCount(gridApi.formApi?.getLatestSubmissionValues?.());
 }
 
-function openForm(type: string, id?: number) {
+/** 新增、编辑或查看绩效计划 */
+function handleForm(type: string, id?: number) {
   router.push({ name: 'HrmPerformancePlanForm', query: { type, id } });
 }
 
+/** 查看绩效计划详情 */
 function openDetail(id: number, tab?: string) {
   router.push({
     name: 'HrmPerformancePlanDetail',
@@ -67,8 +73,17 @@ function openDetail(id: number, tab?: string) {
   });
 }
 
+/** 删除绩效计划 */
+async function handleDelete(plan: HrmPerformancePlanRespVO) {
+  await confirm(`确认删除绩效计划"${plan.name}"？`);
+  await deletePerformancePlan(plan.id!);
+  message.success($t('ui.actionMessage.deleteSuccess'));
+  handleRefresh();
+}
+
+/** 执行绩效计划操作 */
 async function handleAction(
-  plan: HrmPerformancePlanApi.PerformancePlan,
+  plan: HrmPerformancePlanRespVO,
   action: 'archive' | 'interview' | 'score' | 'terminate',
 ) {
   const actionName = {
@@ -78,28 +93,26 @@ async function handleAction(
     terminate: '终止考核',
   }[action];
   await confirm(`确认${actionName}"${plan.name}"？`);
-  if (action === 'score') await openPerformancePlanScoring(plan.id!);
-  else if (action === 'interview')
+  if (action === 'score') {
+    await openPerformancePlanScoring(plan.id!);
+  } else if (action === 'interview') {
     await startPerformancePlanInterview(plan.id!);
-  else if (action === 'archive') await archivePerformancePlan(plan.id!);
-  else await terminatePerformancePlan(plan.id!);
+  } else if (action === 'archive') {
+    await archivePerformancePlan(plan.id!);
+  } else {
+    await terminatePerformancePlan(plan.id!);
+  }
   message.success($t('ui.actionMessage.operationSuccess'));
   handleRefresh();
 }
 
-async function handleDelete(plan: HrmPerformancePlanApi.PerformancePlan) {
-  await confirm(`确认删除绩效计划"${plan.name}"？`);
-  await deletePerformancePlan(plan.id!);
-  message.success($t('ui.actionMessage.deleteSuccess'));
-  handleRefresh();
-}
-
-function buildActions(row: HrmPerformancePlanApi.PerformancePlan) {
+/** 构建行操作 */
+function buildActions(row: HrmPerformancePlanRespVO) {
   const actions: ActionItem[] = [
     {
       label: '查看考核设置',
       type: 'link',
-      onClick: () => openForm('view', row.id),
+      onClick: () => handleForm('view', row.id),
     },
   ];
   if (row.status === HrmPerformancePlanStatus.NOT_STARTED) {
@@ -207,15 +220,17 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmPerformancePlanApi.PerformancePlan>,
+  } as VxeTableGridOptions<HrmPerformancePlanRespVO>,
 });
 
+/** 切换计划状态 */
 function handleStatusChange(key: number | string) {
   activeStatus.value = Number(key);
   gridApi.query();
 }
 
-onMounted(() => loadStatusCount());
+/** 初始化 */
+onMounted(loadStatusCount);
 </script>
 
 <template>
@@ -250,7 +265,7 @@ onMounted(() => loadStatusCount());
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:performance:plan:create'],
-              onClick: () => openForm('create'),
+              onClick: () => handleForm('create'),
             },
           ]"
         />
@@ -266,7 +281,6 @@ onMounted(() => loadStatusCount());
             {{ formatStageCountLabel(item.stageType, item.count) }}
           </Tag>
         </div>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction :actions="buildActions(row)" />

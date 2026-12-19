@@ -1,5 +1,5 @@
 export interface JsonViewerProps {
-  /** 要展示的结构数据 */
+  /** 要展示的数据：字符串按 JSON 文本解析（超过 15 位的数字保留原文），不是 JSON 时原样展示 */
   value: any;
   /** 展开深度 */
   expandDepth?: number;
@@ -13,8 +13,7 @@ export interface JsonViewerProps {
   theme?: string;
   /** 是否展开 */
   expanded?: boolean;
-  /** 时间格式化函数 */
-  timeformat?: (time: Date | number | string) => string;
+  timeformat?: (time: Date | number | string) => string; // 时间格式化函数
   /** 预览模式 */
   previewMode?: boolean;
   /** 显示数组索引 */

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MpUserApi } from '#/api/mp/user/index';
+import type { MpUserRespVO } from '#/api/mp/user';
 
 import { nextTick, onMounted, reactive, ref, unref } from 'vue';
 
@@ -9,7 +9,7 @@ import { Button, message, Spin } from 'antdv-next';
 
 import { getMessagePage, sendMessage } from '#/api/mp/message';
 import { getUser } from '#/api/mp/user';
-import { WxReply } from '#/views/mp/components';
+import WxReply from '#/views/mp/components/wx-reply/wx-reply.vue';
 
 import MsgList from './msg-list.vue';
 
@@ -21,7 +21,7 @@ const props = defineProps<{
 
 const accountId = ref(-1); // 公众号ID，需要通过userId初始化
 const loading = ref(false); // 消息列表是否正在加载中
-const hasMore = ref(true); // 是否可以加载更多
+const hasMore = ref(true);
 const list = ref<any[]>([]); // 消息列表
 const queryParams = reactive({
   accountId,
@@ -29,13 +29,12 @@ const queryParams = reactive({
   pageSize: 14, // 每页显示多少条
 });
 
-const user: Partial<MpUserApi.User> = reactive({
+const user: Partial<MpUserRespVO> & { avatar?: string } = reactive({
   accountId, // 公众号账号编号
   avatar: preferences.app.defaultAvatar,
   nickname: '用户', // 由于微信不再提供昵称，直接使用"用户"展示
 });
 
-// ========= 消息发送 =========
 const sendLoading = ref(false); // 发送消息是否加载中
 const reply = ref<any>({
   accountId: -1,
@@ -46,18 +45,7 @@ const reply = ref<any>({
 const replySelectRef = ref<InstanceType<typeof WxReply> | null>(null); // WxReply组件ref，用于消息发送成功后清除内容
 const msgDivRef = ref<HTMLDivElement | null>(null); // 消息显示窗口ref，用于滚动到底部
 
-/** 完成加载 */
-onMounted(async () => {
-  const data = await getUser(props.userId);
-  user.nickname = data.nickname?.length > 0 ? data.nickname : user.nickname;
-  user.avatar = data.headImageUrl || user.avatar;
-  accountId.value = data.accountId;
-  reply.value.accountId = data.accountId;
-
-  refreshChange();
-});
-
-/** 执行发送 */
+/** 发送消息 */
 async function sendMsg() {
   if (!unref(reply)) {
     return;
@@ -75,7 +63,7 @@ async function sendMsg() {
   const data = await sendMessage({
     ...reply.value,
     userId: props.userId,
-  } as any);
+  });
   sendLoading.value = false;
 
   list.value = [...list.value, data];
@@ -85,11 +73,13 @@ async function sendMsg() {
   replySelectRef.value?.clear();
 }
 
+/** 加载更多消息 */
 function loadMore() {
   queryParams.pageNo++;
   getPage(queryParams, null);
 }
 
+/** 分页加载消息 */
 async function getPage(page: any, params: any = null) {
   loading.value = true;
   const dataTemp = await getMessagePage(
@@ -128,6 +118,7 @@ async function getPage(page: any, params: any = null) {
   }
 }
 
+/** 刷新消息 */
 function refreshChange() {
   getPage(queryParams);
 }
@@ -139,6 +130,18 @@ async function scrollToBottom() {
     msgDivRef.value.scrollTop = msgDivRef.value.scrollHeight;
   }
 }
+
+/** 初始化 */
+onMounted(async () => {
+  const data = await getUser(props.userId);
+  user.nickname =
+    data.nickname && data.nickname.length > 0 ? data.nickname : user.nickname;
+  user.avatar = data.headImageUrl || user.avatar;
+  accountId.value = data.accountId;
+  reply.value.accountId = data.accountId;
+
+  refreshChange();
+});
 </script>
 
 <template>

@@ -1,11 +1,12 @@
+<!-- 租户列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemTenantApi } from '#/api/system/tenant';
+import type { TenantRespVO } from '#/api/system/tenant';
 
 import { ref } from 'vue';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { message } from 'antdv-next';
 
@@ -29,37 +30,29 @@ const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
+const checkedIds = ref<number[]>([]);
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportTenant(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '租户.xls', source: data });
-}
-
-/** 创建租户 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑租户 */
-function handleEdit(row: SystemTenantApi.Tenant) {
-  formModalApi.setData(row).open();
+/** 新增或编辑租户 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除租户 */
-async function handleDelete(row: SystemTenantApi.Tenant) {
+async function handleDelete(row: TenantRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
-    await deleteTenant(row.id!);
+    // 发起删除
+    await deleteTenant(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -74,22 +67,26 @@ async function handleDeleteBatch() {
     duration: 0,
   });
   try {
+    // 发起批量删除
     await deleteTenantList(checkedIds.value);
     checkedIds.value = [];
     message.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: SystemTenantApi.Tenant[];
-}) {
-  checkedIds.value = records.map((item) => item.id!);
+/** 记录勾选的租户编号 */
+function handleRowCheckboxChange({ records }: { records: TenantRespVO[] }) {
+  checkedIds.value = records.map((item) => item.id);
+}
+
+/** 导出租户 */
+async function handleExport() {
+  const data = await exportTenant(await gridApi.formApi.getValues());
+  download.excel(data, '租户.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -120,20 +117,20 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemTenantApi.Tenant>,
+  } as VxeTableGridOptions<TenantRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,
   },
 });
 </script>
+
 <template>
   <Page auto-content-height>
     <template #doc>
       <DocAlert title="SaaS 多租户" url="https://doc.iocoder.cn/saas-tenant/" />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid table-title="租户列表">
       <template #toolbar-tools>
         <TableAction
@@ -143,7 +140,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['system:tenant:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -172,7 +169,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['system:tenant:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -189,5 +186,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

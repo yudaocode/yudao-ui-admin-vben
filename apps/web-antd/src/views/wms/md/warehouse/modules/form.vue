@@ -1,5 +1,9 @@
+<!-- 仓库新增和编辑表单 -->
 <script lang="ts" setup>
-import type { WmsWarehouseApi } from '#/api/wms/md/warehouse';
+import type {
+  WmsWarehouseRespVO,
+  WmsWarehouseSaveReqVO,
+} from '#/api/wms/md/warehouse';
 
 import { computed, ref } from 'vue';
 
@@ -19,13 +23,10 @@ import { useFormSchema } from '../data';
 
 defineOptions({ name: 'WmsWarehouseForm' });
 
-const emit = defineEmits(['success']);
-const formData = ref<WmsWarehouseApi.Warehouse>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['仓库'])
-    : $t('ui.actionTitle.create', ['仓库']);
-});
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}仓库`);
+const formData = ref<Partial<WmsWarehouseRespVO>>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -40,20 +41,20 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as WmsWarehouseApi.Warehouse;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as WmsWarehouseSaveReqVO;
       await (formData.value?.id
         ? updateWarehouse(data)
         : createWarehouse(data));
-      // 关闭并提示
       await modalApi.close();
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
@@ -67,17 +68,17 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     formApi.setState({ schema: useFormSchema(formApi) });
-    const data = modalApi.getData() as WmsWarehouseApi.Warehouse;
-    if (!data || !data.id) {
+    const data = modalApi.getData();
+    if (!data?.id) {
       await formApi.setValues({ sort: 0 });
       return;
     }
-    // 加载数据
     modalApi.lock();
     try {
       formData.value = await getWarehouse(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -86,7 +87,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/3">
+  <Modal :title="title" class="w-1/3">
     <Form class="mx-4" />
   </Modal>
 </template>

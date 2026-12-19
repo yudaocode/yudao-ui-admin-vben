@@ -3,14 +3,15 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { h } from 'vue';
 
-import { DICT_TYPE, generateWmsCode } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { DICT_TYPE } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
 import { z } from '#/adapter/form';
+import { generateWmsCode } from '#/views/wms/utils';
 
-/** 新增/修改往来企业的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
   return [
     {
@@ -59,7 +60,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.WMS_MERCHANT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.WMS_MERCHANT_TYPE),
         placeholder: '请选择往来企业类型',
       },
       rules: 'required',
@@ -175,7 +176,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.WMS_MERCHANT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.WMS_MERCHANT_TYPE),
         placeholder: '请选择往来企业类型',
       },
     },

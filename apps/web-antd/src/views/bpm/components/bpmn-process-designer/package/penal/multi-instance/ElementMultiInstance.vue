@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import { inject, nextTick, onBeforeUnmount, ref, toRaw, watch } from 'vue';
 
+import { BpmUserTaskApproveMethodEnum } from '@vben/constants';
+
 import {
   Button,
   Checkbox,
@@ -13,10 +15,7 @@ import {
   Select,
 } from 'ant-design-vue';
 
-import {
-  APPROVE_METHODS,
-  ApproveMethodType,
-} from '#/views/bpm/components/simple-process-design/consts';
+import { APPROVE_METHODS } from '#/views/bpm/components/simple-process-design/consts';
 
 defineOptions({ name: 'ElementMultiInstance' });
 
@@ -39,15 +38,6 @@ const props = defineProps({
 });
 const prefix = inject<string>('prefix');
 const loopCharacteristics = ref('');
-// 默认配置，用来覆盖原始不存在的选项，避免报错
-const defaultLoopInstanceForm = ref({
-  completionCondition: '',
-  loopCardinality: '',
-  extensionElements: [],
-  asyncAfter: false,
-  asyncBefore: false,
-  exclusive: false,
-});
 interface LoopInstanceForm {
   completionCondition?: string;
   loopCardinality?: string;
@@ -69,50 +59,13 @@ declare global {
   }
 }
 
-const bpmnInstances = () => (window as any)?.bpmnInstances;
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
 
-// @ts-expect-error: retained for legacy multi-instance mode compatibility
-const getElementLoop = (businessObject: any): void => {
-  if (!businessObject.loopCharacteristics) {
-    loopCharacteristics.value = 'Null';
-    loopInstanceForm.value = {};
-    return;
-  }
-  if (
-    businessObject.loopCharacteristics.$type ===
-    'bpmn:StandardLoopCharacteristics'
-  ) {
-    loopCharacteristics.value = 'StandardLoop';
-    loopInstanceForm.value = {};
-    return;
-  }
-  loopCharacteristics.value = businessObject.loopCharacteristics.isSequential
-    ? 'SequentialMultiInstance'
-    : 'ParallelMultiInstance';
-  // 合并配置
-  loopInstanceForm.value = {
-    ...defaultLoopInstanceForm.value,
-    ...businessObject.loopCharacteristics,
-    completionCondition:
-      businessObject.loopCharacteristics?.completionCondition?.body ?? '',
-    loopCardinality:
-      businessObject.loopCharacteristics?.loopCardinality?.body ?? '',
-  };
-  // 保留当前元素 businessObject 上的 loopCharacteristics 实例
-  multiLoopInstance.value =
-    bpmnInstances().bpmnElement.businessObject.loopCharacteristics;
-  // 更新表单
-  if (
-    businessObject.loopCharacteristics.extensionElements &&
-    businessObject.loopCharacteristics.extensionElements.values &&
-    businessObject.loopCharacteristics.extensionElements.values.length > 0
-  ) {
-    loopInstanceForm.value.timeCycle =
-      businessObject.loopCharacteristics.extensionElements.values[0].body;
-  }
-};
-
-const changeLoopCharacteristicsType = (type: any): void => {
+/** 切换多实例类型 */
+function changeLoopCharacteristicsType(type: any): void {
   // this.loopInstanceForm = { ...this.defaultLoopInstanceForm }; // 切换类型取消原表单配置
   // 取消多实例配置
   if (type === 'Null') {
@@ -144,10 +97,10 @@ const changeLoopCharacteristicsType = (type: any): void => {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
     loopCharacteristics: toRaw(multiLoopInstance.value),
   });
-};
+}
 
-// 循环基数
-const updateLoopCardinality = (cardinality: string): void => {
+/** 循环基数 */
+function updateLoopCardinality(cardinality: string): void {
   let loopCardinality = null;
   if (cardinality && cardinality.length > 0) {
     loopCardinality = bpmnInstances().moddle.create('bpmn:FormalExpression', {
@@ -161,10 +114,10 @@ const updateLoopCardinality = (cardinality: string): void => {
       loopCardinality,
     },
   );
-};
+}
 
-// 完成条件
-const updateLoopCondition = (condition: string): void => {
+/** 完成条件 */
+function updateLoopCondition(condition: string): void {
   let completionCondition = null;
   if (condition && condition.length > 0) {
     completionCondition = bpmnInstances().moddle.create(
@@ -181,10 +134,10 @@ const updateLoopCondition = (condition: string): void => {
       completionCondition,
     },
   );
-};
+}
 
-// 重试周期
-const updateLoopTimeCycle = (timeCycle: string): void => {
+/** 重试周期 */
+function updateLoopTimeCycle(timeCycle: string): void {
   const extensionElements = bpmnInstances().moddle.create(
     'bpmn:ExtensionElements',
     {
@@ -202,10 +155,10 @@ const updateLoopTimeCycle = (timeCycle: string): void => {
       extensionElements,
     },
   );
-};
+}
 
-// 直接更新的基础信息
-const updateLoopBase = (): void => {
+/** 直接更新的基础信息 */
+function updateLoopBase(): void {
   bpmnInstances().modeling.updateModdleProperties(
     toRaw(bpmnElement.value),
     multiLoopInstance.value,
@@ -214,10 +167,12 @@ const updateLoopBase = (): void => {
       elementVariable: loopInstanceForm.value.elementVariable || null,
     },
   );
-};
+}
 
-// 各异步状态
-const updateLoopAsync = (key: any): void => {
+/** 各异步状态 */
+function updateLoopAsync(
+  key: 'asyncAfter' | 'asyncBefore' | 'exclusive',
+): void {
   const { asyncBefore, asyncAfter } = loopInstanceForm.value;
   let asyncAttr = Object.create(null);
   if (!asyncBefore && !asyncAfter) {
@@ -230,7 +185,6 @@ const updateLoopAsync = (key: any): void => {
       extensionElements: null,
     };
   } else {
-    // @ts-expect-error: dynamic async flags are assigned by runtime key
     asyncAttr[key] = loopInstanceForm.value[key];
   }
   bpmnInstances().modeling.updateModdleProperties(
@@ -238,9 +192,10 @@ const updateLoopAsync = (key: any): void => {
     multiLoopInstance.value,
     asyncAttr,
   );
-};
+}
 
-const changeConfig = (config: string): void => {
+/** 应用预设的多实例审批配置 */
+function changeConfig(config: string): void {
   switch (config) {
     case '会签': {
       changeLoopCharacteristicsType('ParallelMultiInstance');
@@ -266,15 +221,17 @@ const changeConfig = (config: string): void => {
     }
     // No default
   }
-};
+}
 
 /**
  * -----新版本多实例-----
  */
-const approveMethod = ref<ApproveMethodType | undefined>();
+const approveMethod = ref<BpmUserTaskApproveMethodEnum | undefined>();
 const approveRatio = ref<number>(100);
 const otherExtensions = ref<any[]>([]);
-const getElementLoopNew = (): void => {
+
+/** 加载用户任务的审批方式 */
+function getElementLoopNew(): void {
   if (props.type === 'UserTask' && bpmnElement.value) {
     const loopCharacteristics =
       bpmnElement.value.businessObject?.loopCharacteristics;
@@ -291,13 +248,13 @@ const getElementLoopNew = (): void => {
       ) ?? [];
 
     if (!approveMethod.value) {
-      approveMethod.value = ApproveMethodType.SEQUENTIAL_APPROVE;
+      approveMethod.value = BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE;
       updateLoopCharacteristics();
     }
 
     // 如果是按比例会签，从现有 completionCondition 中解析比例，反推到 approveRatio
     if (
-      approveMethod.value === ApproveMethodType.APPROVE_BY_RATIO &&
+      approveMethod.value === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO &&
       loopCharacteristics?.completionCondition?.body
     ) {
       const body = loopCharacteristics.completionCondition.body as string;
@@ -311,24 +268,33 @@ const getElementLoopNew = (): void => {
       }
     }
   }
-};
-const onApproveMethodChange = (): void => {
+}
+
+/** 切换审批方式 */
+function onApproveMethodChange(): void {
   updateLoopCharacteristics();
-};
-const onApproveRatioChange = (): void => {
+}
+
+/** 修改通过比例 */
+function onApproveRatioChange(): void {
   updateLoopCharacteristics();
-};
-const updateLoopCharacteristics = (): void => {
+}
+
+/** 按审批方式更新多实例配置 */
+function updateLoopCharacteristics(): void {
   if (!bpmnElement.value) {
     return;
   }
   // 根据ApproveMethod生成multiInstanceLoopCharacteristics节点
-  if (approveMethod.value === ApproveMethodType.RANDOM_SELECT_ONE_APPROVE) {
+  if (
+    approveMethod.value ===
+    BpmUserTaskApproveMethodEnum.RANDOM_SELECT_ONE_APPROVE
+  ) {
     bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
       loopCharacteristics: null,
     });
   } else {
-    if (approveMethod.value === ApproveMethodType.APPROVE_BY_RATIO) {
+    if (approveMethod.value === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO) {
       multiLoopInstance.value = bpmnInstances().moddle.create(
         'bpmn:MultiInstanceLoopCharacteristics',
 
@@ -341,7 +307,7 @@ const updateLoopCharacteristics = (): void => {
           }}`,
         });
     }
-    if (approveMethod.value === ApproveMethodType.ANY_APPROVE) {
+    if (approveMethod.value === BpmUserTaskApproveMethodEnum.ANY_APPROVE) {
       multiLoopInstance.value = bpmnInstances().moddle.create(
         'bpmn:MultiInstanceLoopCharacteristics',
 
@@ -352,7 +318,9 @@ const updateLoopCharacteristics = (): void => {
           body: `\${ nrOfCompletedInstances > 0 }`,
         });
     }
-    if (approveMethod.value === ApproveMethodType.SEQUENTIAL_APPROVE) {
+    if (
+      approveMethod.value === BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE
+    ) {
       multiLoopInstance.value = bpmnInstances().moddle.create(
         'bpmn:MultiInstanceLoopCharacteristics',
 
@@ -388,12 +356,7 @@ const updateLoopCharacteristics = (): void => {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
     extensionElements: extensions,
   });
-};
-
-onBeforeUnmount(() => {
-  multiLoopInstance.value = null;
-  bpmnElement.value = null;
-});
+}
 
 watch(
   () => props.id,
@@ -401,13 +364,18 @@ watch(
     if (val) {
       nextTick(() => {
         bpmnElement.value = bpmnInstances().bpmnElement;
-        // getElementLoop(val)
         getElementLoopNew();
       });
     }
   },
   { immediate: true },
 );
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  multiLoopInstance.value = null;
+  bpmnElement.value = null;
+});
 </script>
 
 <template>
@@ -424,8 +392,8 @@ watch(
           </Radio>
           <InputNumber
             v-if="
-              item.value === ApproveMethodType.APPROVE_BY_RATIO &&
-              approveMethod === ApproveMethodType.APPROVE_BY_RATIO
+              item.value === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO &&
+              approveMethod === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO
             "
             v-model:value="approveRatio"
             :min="10"

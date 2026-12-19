@@ -1,6 +1,6 @@
 <!-- 拼团活动橱窗组件：用于展示和选择拼团活动 -->
 <script lang="ts" setup>
-import type { MallCombinationActivityApi } from '#/api/mall/promotion/combination/combinationActivity';
+import type { CombinationActivityRespVO } from '#/api/mall/promotion/combination/combination-activity';
 
 import { computed, ref, watch } from 'vue';
 
@@ -9,7 +9,7 @@ import { isUndefined } from '@vben/utils';
 
 import { ElImage, ElTooltip } from 'element-plus';
 
-import { getCombinationActivityListByIds } from '#/api/mall/promotion/combination/combinationActivity';
+import { getCombinationActivityListByIds } from '#/api/mall/promotion/combination/combination-activity';
 
 import CombinationTableSelect from './table-select.vue';
 
@@ -27,12 +27,11 @@ const props = withDefaults(defineProps<CombinationShowcaseProps>(), {
 
 const emit = defineEmits(['update:modelValue', 'change']);
 
-const activityList = ref<MallCombinationActivityApi.CombinationActivity[]>([]); // 已选择的活动列表
+const activityList = ref<CombinationActivityRespVO[]>([]); // 已选择的活动列表
 const combinationTableSelectRef =
   ref<InstanceType<typeof CombinationTableSelect>>(); // 活动选择表格组件引用
-const isMultiple = computed(() => props.limit !== 1); // 是否为多选模式
+const isMultiple = computed(() => props.limit !== 1);
 
-/** 计算是否可以添加 */
 const canAdd = computed(() => {
   if (props.disabled) {
     return false;
@@ -43,7 +42,6 @@ const canAdd = computed(() => {
   return activityList.value.length < props.limit;
 });
 
-/** 监听 modelValue 变化，加载活动详情 */
 watch(
   () => props.modelValue,
   async (newValue) => {
@@ -77,9 +75,7 @@ function handleOpenActivitySelect() {
 
 /** 选择活动后触发 */
 function handleActivitySelected(
-  activities:
-    | MallCombinationActivityApi.CombinationActivity
-    | MallCombinationActivityApi.CombinationActivity[],
+  activities: CombinationActivityRespVO | CombinationActivityRespVO[],
 ) {
   activityList.value = Array.isArray(activities) ? activities : [activities];
   emitActivityChange();

@@ -1,5 +1,9 @@
+<!-- 用户分组新增和编辑表单 -->
 <script lang="ts" setup>
-import type { MemberGroupApi } from '#/api/member/group';
+import type {
+  MemberGroupRespVO,
+  MemberGroupSaveReqVO,
+} from '#/api/member/group';
 
 import { computed, ref } from 'vue';
 
@@ -13,13 +17,10 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<MemberGroupApi.Group>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['分组'])
-    : $t('ui.actionTitle.create', ['分组']);
-});
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}用户分组`);
+const formData = ref<MemberGroupRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -34,18 +35,18 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as MemberGroupApi.Group;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as MemberGroupSaveReqVO;
       await (formData.value?.id ? updateGroup(data) : createGroup(data));
-      // 关闭并提示
       await modalApi.close();
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
@@ -58,16 +59,16 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as MemberGroupApi.Group;
-    if (!data || !data.id) {
+    const data = modalApi.getData();
+    if (!data?.id) {
       return;
     }
     modalApi.lock();
     try {
       formData.value = await getGroup(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -76,7 +77,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/2">
+  <Modal class="w-1/2" :title="title">
     <Form class="mx-4" />
   </Modal>
 </template>

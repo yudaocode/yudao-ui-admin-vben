@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { HrmPortalEmployeeApi } from '#/api/hrm/portal/employee';
-import type { HrmPortalSalarySlipApi } from '#/api/hrm/portal/salary/slip';
+import type { HrmPortalEmployeeRespVO } from '#/api/hrm/portal/employee';
+import type { HrmPortalSalarySlipUnreadSummaryRespVO } from '#/api/hrm/portal/salary/slip';
 
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
@@ -8,13 +8,13 @@ import { useRouter } from 'vue-router';
 import { Avatar, Button, Card, Empty } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
-import { formatHrmDate } from '#/views/hrm/utils/format';
+import { formatHrmDate } from '#/views/hrm/utils';
 
 defineOptions({ name: 'HrmPortalEmployeeSurvey' });
 
 const props = defineProps<{
-  employee?: HrmPortalEmployeeApi.PortalEmployee;
-  salarySlipSummary?: HrmPortalSalarySlipApi.UnreadSummary;
+  employee?: HrmPortalEmployeeRespVO;
+  salarySlipSummary?: HrmPortalSalarySlipUnreadSummaryRespVO;
 }>();
 
 const router = useRouter();
@@ -41,9 +41,9 @@ function goSalarySlip() {
           <div class="text-xl font-bold">Hi，{{ employee.name }}</div>
           <div class="text-muted-foreground mt-3">
             这是你在{{ employee.deptName || '部门' }}的第
-            <b class="text-foreground font-bold">{{
-              employee.entryDay || 0
-            }}</b>
+            <b class="text-foreground font-bold">
+              {{ employee.entryDay || 0 }}
+            </b>
             天
           </div>
           <div class="text-muted-foreground mt-5 leading-8">

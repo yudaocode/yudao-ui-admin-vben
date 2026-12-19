@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesMdItemTypeApi } from '#/api/mes/md/item/type';
+import type { MesMdItemTypeRespVO } from '#/api/mes/md/item/type';
 
 import { onMounted, ref, watch } from 'vue';
 
@@ -8,7 +8,7 @@ import { handleTree } from '@vben/utils';
 
 import { Input, Spin, Tree } from 'antdv-next';
 
-import { getItemTypeSimpleList } from '#/api/mes/md/item/type';
+import { getSimpleItemTypeList } from '#/api/mes/md/item/type';
 
 defineOptions({ name: 'MdItemTypeTree' });
 
@@ -22,21 +22,21 @@ withDefaults(
 );
 
 const emit = defineEmits<{
-  nodeClick: [itemType: MesMdItemTypeApi.ItemType | undefined];
+  nodeClick: [itemType: MesMdItemTypeRespVO | undefined];
 }>();
 
-const loading = ref(false); // 分类树加载中
+const loading = ref(false);
 const filterText = ref(''); // 分类搜索关键字
 const currentNodeId = ref<number>(); // 当前选中分类编号
 const selectedKeys = ref<number[]>([]); // 当前选中节点 key 列表
-const itemTypeList = ref<MesMdItemTypeApi.ItemType[]>([]); // 物料分类列表
+const itemTypeList = ref<MesMdItemTypeRespVO[]>([]); // 物料分类列表
 const itemTypeTree = ref<any[]>([]); // 物料分类树
 
 /** 加载分类树 */
 async function loadTree() {
   loading.value = true;
   try {
-    const data = await getItemTypeSimpleList();
+    const data = await getSimpleItemTypeList();
     itemTypeList.value = data;
     itemTypeTree.value = handleTree(data, 'id', 'parentId');
   } finally {
@@ -99,12 +99,10 @@ watch(filterText, (value) => {
   handleSearch(value);
 });
 
-defineExpose({ clearCurrent, loadTree, reset, setCurrent });
-
 /** 初始化 */
-onMounted(() => {
-  loadTree();
-});
+onMounted(loadTree);
+
+defineExpose({ clearCurrent, loadTree, reset, setCurrent });
 </script>
 
 <template>

@@ -5,6 +5,7 @@ import {
   makeRequiredRule,
 } from '#/components/form-create/helpers';
 
+/** 文件上传组件的表单设计器规则 */
 export function useUploadFileRule() {
   const label = '文件上传';
   const name = 'FileUpload';
@@ -19,6 +20,7 @@ export function useUploadFileRule() {
         title: label,
         info: '',
         $required: false,
+        props: { maxNumber: 1 }, // 新建字段默认单文件，显式写入规则；已有规则未配置数量时仍按 5 个
       };
     },
     props(_: any, { t }: any) {

@@ -4,9 +4,10 @@ import type { DictDataType } from '@vben/hooks';
 import { onMounted, ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
-import { CalendarPanel, useCalendar } from '../components';
+import CalendarPanel from './panel.vue';
+import { useCalendar } from './use-calendar';
 
 const {
   calendarDayMap,
@@ -42,10 +43,11 @@ watchMonth(() => {
   }
 });
 
+/** 初始化 */
 onMounted(() => {
   // 假期列表与排班主数据并行加载，避免假期接口无权限或异常时阻断分类/排班加载
   void loadHolidays();
-  typeOptions.value = getDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE, 'number');
+  typeOptions.value = getIntDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE);
   if (typeOptions.value.length > 0) {
     onSelectType(typeOptions.value[0]!.value as number);
   }

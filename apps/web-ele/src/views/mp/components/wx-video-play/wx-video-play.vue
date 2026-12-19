@@ -1,3 +1,4 @@
+<!-- 微信消息 - 视频 -->
 <script lang="ts" setup>
 import { ref } from 'vue';
 
@@ -8,7 +9,6 @@ import { ElDialog } from 'element-plus';
 
 import 'video.js/dist/video-js.css';
 
-/** 微信消息 - 视频 */
 defineOptions({ name: 'WxVideoPlayer' });
 
 const props = defineProps<{
@@ -17,6 +17,7 @@ const props = defineProps<{
 
 const dialogVideo = ref(false);
 
+/** 打开视频播放弹窗 */
 function playVideo() {
   dialogVideo.value = true;
 }

@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getSimpleUserList } from '#/api/system/user';
 
@@ -23,7 +23,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '讨论类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_DISCUSSION_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_DISCUSSION_TYPE),
         allowClear: true,
         placeholder: '请选择讨论类型',
       },

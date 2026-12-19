@@ -1,12 +1,12 @@
 <script lang="ts" setup>
-import type { HrmSalaryMonthRecordApi } from '#/api/hrm/salary/month-record';
+import type { HrmSalaryMonthRecordRespVO } from '#/api/hrm/salary/month-record';
 
 import { ElCard, ElDescriptions, ElDescriptionsItem } from 'element-plus';
 
-import { formatHrmMoney, formatHrmYearMonth } from '#/views/hrm/utils/format';
+import { formatHrmMoney, formatHrmYearMonth } from '#/views/hrm/utils';
 
 defineProps<{
-  record: HrmSalaryMonthRecordApi.SalaryMonthRecord;
+  record: HrmSalaryMonthRecordRespVO;
 }>();
 </script>
 

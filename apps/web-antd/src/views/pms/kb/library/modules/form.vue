@@ -1,5 +1,7 @@
+<!-- 知识库新增和编辑表单 -->
 <script lang="ts" setup>
-import type { PmsKnowledgeLibraryApi } from '#/api/pms/kb/library';
+import type { PmsKnowledgeLibrarySaveReqVO } from '#/api/pms/kb/library';
+import type { PmsKnowledgeLibraryTemplateRespVO } from '#/api/pms/kb/library/template';
 
 import { computed, ref } from 'vue';
 
@@ -13,31 +15,34 @@ import { useVbenForm } from '#/adapter/form';
 import {
   createKnowledgeLibrary,
   getKnowledgeLibrary,
-  getKnowledgeLibraryTemplateList,
   updateKnowledgeLibrary,
 } from '#/api/pms/kb/library';
+import { getSimpleKnowledgeLibraryTemplateList } from '#/api/pms/kb/library/template';
 
+import { KnowledgeMemberForm } from '../components';
 import { useLibraryFormSchema } from '../data';
-import KnowledgeMemberForm from './member-form.vue';
 
 defineOptions({ name: 'PmsKnowledgeLibraryForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
-const formType = ref<'create' | 'update'>('create'); // 表单类型：create - 新增；update - 修改
-const templateSelecting = ref(false); // 是否正在选择知识库模板
-const templateLoading = ref(false); // 模板加载中
-const templateList = ref<PmsKnowledgeLibraryApi.KnowledgeLibraryTemplate[]>([]); // 知识库模板列表
+const templateSelecting = ref(false);
+const title = computed(() => {
+  if (templateSelecting.value) {
+    return '选择知识库模板';
+  }
+  return formData.value.id ? '编辑知识库' : '新建知识库';
+});
+const templateLoading = ref(false);
+const templateList = ref<PmsKnowledgeLibraryTemplateRespVO[]>([]);
 const selectedTemplateId = ref(0); // 0 表示空白知识库
-const formData =
-  ref<PmsKnowledgeLibraryApi.KnowledgeLibrary>(getDefaultFormData()); // 表单数据
+const formData = ref<PmsKnowledgeLibrarySaveReqVO>(getDefaultFormData());
 const currentUserId = useUserStore().userInfo?.id; // 创建人用户编号，不能重复加入初始成员
-const dialogTitle = ref(''); // 弹窗标题
 const selectedTemplate = computed(() =>
   templateList.value.find(
     (template) => template.id === selectedTemplateId.value,
   ),
-); // 当前选中的知识库模板
+);
 
 const [KnowledgeMemberFormModal, knowledgeMemberFormModalApi] = useVbenModal({
   destroyOnClose: true,
@@ -57,11 +62,11 @@ const [Form, formApi] = useVbenForm({
   wrapperClass: 'grid-cols-1',
 });
 
-/** 查询知识库模板 */
+/** 加载知识库模板列表 */
 async function getTemplateList() {
   templateLoading.value = true;
   try {
-    templateList.value = await getKnowledgeLibraryTemplateList();
+    templateList.value = await getSimpleKnowledgeLibraryTemplateList();
   } finally {
     templateLoading.value = false;
   }
@@ -70,7 +75,6 @@ async function getTemplateList() {
 /** 进入知识库基本信息表单 */
 async function handleTemplateNext() {
   templateSelecting.value = false;
-  dialogTitle.value = '新建知识库';
   await formApi.setValues(
     selectedTemplate.value
       ? {
@@ -87,7 +91,6 @@ async function handleTemplateNext() {
 /** 返回知识库模板选择 */
 function handleTemplateBack() {
   templateSelecting.value = true;
-  dialogTitle.value = '选择知识库模板';
 }
 
 /** 校验初始管理员和普通成员不能重复 */
@@ -100,7 +103,7 @@ function validateInitialMembers(
 }
 
 /** 打开知识库成员表单 */
-function openMemberForm() {
+function handleMemberForm() {
   if (!formData.value.id) {
     return;
   }
@@ -113,9 +116,9 @@ function handleMemberSuccess() {
 }
 
 /** 获得默认表单数据 */
-function getDefaultFormData(): PmsKnowledgeLibraryApi.KnowledgeLibrary {
+function getDefaultFormData(): PmsKnowledgeLibrarySaveReqVO {
   return {
-    id: undefined as unknown as number,
+    id: undefined,
     name: '',
     description: '',
     openStatus: false,
@@ -133,22 +136,12 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    const data = modalApi.getData() as {
-      formType: 'create' | 'update';
-      id?: number;
-    };
-    formType.value = data.formType;
-    templateSelecting.value = data.formType === 'create';
-    dialogTitle.value =
-      data.formType === 'create' && templateSelecting.value
-        ? '选择知识库模板'
-        : '修改';
+    const data = modalApi.getData() as { id?: number };
+    templateSelecting.value = !data.id;
     selectedTemplateId.value = 0;
     // 重置表单数据；新增时表单在模板选择后才挂载，由 handleTemplateNext 设置默认值
-    formData.value = getDefaultFormData();
-    if (data.formType === 'create') {
-      await getTemplateList();
-    } else if (data.id) {
+    formData.value = { ...getDefaultFormData(), id: data.id };
+    if (data.id) {
       modalApi.lock();
       try {
         formData.value = {
@@ -159,9 +152,14 @@ const [Modal, modalApi] = useVbenModal({
         };
         await formApi.reset();
         await formApi.setValues(formData.value);
+      } catch (error) {
+        await modalApi.close();
+        throw error;
       } finally {
         modalApi.unlock();
       }
+    } else {
+      await getTemplateList();
     }
   },
 });
@@ -175,7 +173,7 @@ async function submitForm() {
   }
   const values = await formApi.getValues();
   if (
-    formType.value === 'create' &&
+    !formData.value.id &&
     !validateInitialMembers(values.adminUserIds, values.memberUserIds)
   ) {
     message.warning('同一用户不能同时设置为初始管理员和普通成员');
@@ -188,12 +186,12 @@ async function submitForm() {
       ...formData.value,
       ...values,
     };
-    if (formType.value === 'create') {
-      await createKnowledgeLibrary(data);
-      message.success('创建成功');
-    } else {
+    if (formData.value.id) {
       await updateKnowledgeLibrary(data);
       message.success('更新成功');
+    } else {
+      await createKnowledgeLibrary(data);
+      message.success('创建成功');
     }
     await modalApi.close();
     // 发送操作成功的事件
@@ -205,10 +203,10 @@ async function submitForm() {
 </script>
 
 <template>
-  <Modal :title="dialogTitle">
+  <Modal :title="title">
     <!-- 知识库模板选择 -->
     <Spinner
-      v-if="formType === 'create' && templateSelecting"
+      v-if="!formData.id && templateSelecting"
       :spinning="templateLoading"
       class="grid min-h-[420px] grid-cols-2 gap-4"
     >
@@ -320,16 +318,16 @@ async function submitForm() {
     <!-- 底部操作 -->
     <div class="mt-4 flex items-center justify-between">
       <Button
-        v-if="formType === 'update'"
+        v-if="formData.id"
         v-access:code="['pms:kb:library:update']"
-        @click="openMemberForm"
+        @click="handleMemberForm"
       >
         成员管理
       </Button>
       <span v-else></span>
       <div class="flex gap-2">
         <Button
-          v-if="formType === 'create' && templateSelecting"
+          v-if="!formData.id && templateSelecting"
           :disabled="templateLoading"
           type="primary"
           @click="handleTemplateNext"
@@ -337,7 +335,7 @@ async function submitForm() {
           下一步
         </Button>
         <template v-else>
-          <Button v-if="formType === 'create'" @click="handleTemplateBack">
+          <Button v-if="!formData.id" @click="handleTemplateBack">
             上一步
           </Button>
           <Button type="primary" @click="submitForm">确 定</Button>

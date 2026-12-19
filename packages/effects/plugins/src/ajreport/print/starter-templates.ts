@@ -13,7 +13,6 @@ export interface PrintPaperPreset {
   height: number;
 }
 
-/** 首批纸型：A4、A5、标签、热敏小票（小票纸长按常用长度预置，长明细按实机再调） */
 export const PRINT_PAPER_PRESETS: PrintPaperPreset[] = [
   { key: 'A4', label: 'A4（210 × 297 mm）', width: 210, height: 297 },
   { key: 'A5', label: 'A5（148 × 210 mm）', width: 148, height: 210 },
@@ -31,7 +30,7 @@ export const PRINT_PAPER_PRESETS: PrintPaperPreset[] = [
     width: 80,
     height: 200,
   },
-];
+]; // 首批纸型：A4、A5、标签、热敏小票（小票纸长按常用长度预置，长明细按实机再调）
 
 const MM_TO_PT = 72 / 25.4;
 

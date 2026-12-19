@@ -1,6 +1,7 @@
+<!-- 社交用户列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemSocialUserApi } from '#/api/system/social/user';
+import type { SocialUserRespVO } from '#/api/system/social/user';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -16,9 +17,9 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 查看详情 */
-function handleDetail(row: SystemSocialUserApi.SocialUser) {
-  detailModalApi.setData(row).open();
+/** 查看社交用户详情 */
+function handleDetail(id: number) {
+  detailModalApi.setData({ id }).open();
 }
 
 const [Grid] = useVbenVxeGrid({
@@ -31,13 +32,12 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSocialUserPage({
+        query: async ({ page }, formValues) =>
+          getSocialUserPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -48,7 +48,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemSocialUserApi.SocialUser>,
+  } as VxeTableGridOptions<SocialUserRespVO>,
 });
 </script>
 
@@ -58,7 +58,6 @@ const [Grid] = useVbenVxeGrid({
       <DocAlert title="三方登录" url="https://doc.iocoder.cn/social-user/" />
     </template>
 
-    <DetailModal />
     <Grid table-title="社交用户列表">
       <template #actions="{ row }">
         <TableAction
@@ -69,11 +68,14 @@ const [Grid] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.VIEW,
               auth: ['system:social-user:query'],
-              onClick: handleDetail.bind(null, row),
+              onClick: () => handleDetail(row.id),
             },
           ]"
         />
       </template>
     </Grid>
+
+    <!-- 详情弹窗 -->
+    <DetailModal />
   </Page>
 </template>

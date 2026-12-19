@@ -1,13 +1,13 @@
 import type { EChartsOption } from '@vben/plugins/echarts';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsIterationApi } from '#/api/pms/pm/iteration';
+import type { PmsIterationOverviewRespVO } from '#/api/pms/pm/iteration';
 
-import { PmsWorkItemStatusType } from '#/views/pms/pm/utils/constants';
+import { PmsWorkItemStatusType } from '@vben/constants';
 
-type BurnDown = PmsIterationApi.IterationOverview['burnDowns'][number];
+type BurnDown = PmsIterationOverviewRespVO['burnDowns'][number];
 
-/** 列表的字段 */
+/** 燃尽数据列表的字段 */
 export function useBurnDownColumns(): VxeTableGridOptions<BurnDown>['columns'] {
   return [
     {
@@ -32,7 +32,7 @@ export function useBurnDownColumns(): VxeTableGridOptions<BurnDown>['columns'] {
 
 /** 近 14 天事项状态趋势图配置 */
 export function getStatusTrendChartOptions(
-  overview: PmsIterationApi.IterationOverview,
+  overview: PmsIterationOverviewRespVO,
 ): EChartsOption {
   return {
     tooltip: { trigger: 'axis' },
@@ -69,7 +69,7 @@ export function getStatusTrendChartOptions(
 
 /** 事项类型和状态交叉分布图配置 */
 export function getDistributionChartOptions(
-  overview: PmsIterationApi.IterationOverview,
+  overview: PmsIterationOverviewRespVO,
   typeDistribution: { name: string; type: number }[],
 ): EChartsOption {
   return {

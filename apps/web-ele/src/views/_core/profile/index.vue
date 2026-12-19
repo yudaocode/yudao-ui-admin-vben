@@ -1,5 +1,6 @@
+<!-- 个人中心页 -->
 <script setup lang="ts">
-import type { SystemUserProfileApi } from '#/api/system/user/profile';
+import type { UserProfileRespVO } from '#/api/system/user/profile';
 
 import { onMounted, ref } from 'vue';
 
@@ -19,8 +20,8 @@ import UserSocial from './modules/user-social.vue';
 const userStore = useUserStore();
 const activeName = ref('basicInfo');
 
+const profile = ref<UserProfileRespVO>();
 /** 加载个人信息 */
-const profile = ref<SystemUserProfileApi.UserProfileRespVO>();
 async function loadProfile() {
   profile.value = await getUserProfile();
 }
@@ -57,7 +58,7 @@ onMounted(loadProfile);
             <ResetPwd />
           </ElTabPane>
           <ElTabPane name="userSocial" label="社交绑定" force-render>
-            <UserSocial @update:active-name="activeName = $event" />
+            <UserSocial v-model:active-name="activeName" />
           </ElTabPane>
           <!-- TODO @芋艿：在线设备 -->
         </ElTabs>

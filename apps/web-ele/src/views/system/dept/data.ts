@@ -1,24 +1,29 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemDeptApi } from '#/api/system/dept';
-import type { SystemUserApi } from '#/api/system/user';
+import type {
+  DeptRespVO,
+  DeptSaveReqVO,
+  DeptSimpleRespVO,
+} from '#/api/system/dept';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getDeptList } from '#/api/system/dept';
+import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimpleUserList } from '#/api/system/user';
 
-/** 关联数据 */
-let userList: SystemUserApi.User[] = [];
+let userList: UserSimpleRespVO[] = []; // 关联数据
+
+/** 加载用户精简列表 */
 export async function loadUserList() {
   userList = await getSimpleUserList();
 }
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<DeptSaveReqVO>[] {
   return [
     {
       fieldName: 'id',
@@ -35,12 +40,9 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         clearable: true,
         api: async () => {
-          const data: Partial<SystemDeptApi.Dept>[] = await getDeptList();
+          const data = await getSimpleDeptList();
           if (data.length === 0 || data.some((dept) => dept.parentId === 0)) {
-            data.unshift({
-              id: 0,
-              name: '顶级部门',
-            });
+            data.unshift({ id: 0, name: '顶级部门' } as DeptSimpleRespVO);
           }
           return handleTree(data);
         },
@@ -116,7 +118,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -124,7 +126,7 @@ export function useFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<SystemDeptApi.Dept>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<DeptRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {
@@ -140,7 +142,7 @@ export function useGridColumns(): VxeTableGridOptions<SystemDeptApi.Dept>['colum
       title: '负责人',
       minWidth: 150,
       formatter: ({ cellValue }) =>
-        userList.find((user) => user.id === cellValue)?.nickname || '-',
+        userList.find((user) => user.id === cellValue)?.nickname ?? '',
     },
     {
       field: 'sort',
@@ -188,7 +190,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         clearable: true,
         placeholder: '请选择状态',
       },

@@ -1,7 +1,8 @@
+<!-- 写信表单 -->
 <script lang="ts" setup>
 import type { UploadUserFile } from 'element-plus';
 
-import type { OaMailMessageApi } from '#/api/oa/mail/message';
+import type { OaMailMessageRespVO } from '#/api/oa/mail/message';
 
 import { computed, ref } from 'vue';
 
@@ -23,23 +24,24 @@ import {
   sendMailMessage,
 } from '#/api/oa/mail/message';
 import { Tinymce } from '#/components/tinymce';
-import MailAddressSelect from '#/views/oa/mail/account/components/address-select.vue';
+import { MailAddressSelect } from '#/views/oa/mail/account/components';
 
-/** 写信表单 */
 defineOptions({ name: 'OaMailMessageForm' });
 
-const props = defineProps<{ data: OaMailMessageApi.MailMessage }>();
-const emit = defineEmits(['success', 'close']);
-const formLoading = ref(false); // 表单提交中
+const props = defineProps<{ data: OaMailMessageRespVO }>();
+const emit = defineEmits<{
+  success: [];
+  close: [];
+}>();
+const formLoading = ref(false);
 const fileList = ref<UploadUserFile[]>([]); // 本次新增附件
-const formData = ref<OaMailMessageApi.MailMessage>({ ...props.data }); // 表单数据
+const formData = ref<OaMailMessageRespVO>({ ...props.data });
 
-// 正文字数（不计空白字符）
 const wordCount = computed(() => {
   const element = document.createElement('div');
   element.innerHTML = formData.value.content || '';
   return [...(element.textContent || '').replaceAll(/\s/g, '')].length;
-});
+}); // 正文字数（不计空白字符）
 
 /** 移除草稿或转发邮件中不再保留的附件 */
 function removeAttachment(part: string) {
@@ -104,8 +106,9 @@ async function handleSaveDraft() {
 
 /** 删除草稿 */
 async function handleDelete() {
-  if (!formData.value.draftId) return;
-  // 删除的二次确认
+  if (!formData.value.draftId) {
+    return;
+  }
   await confirm('确认将这封草稿移至已删除？');
   formLoading.value = true;
   try {

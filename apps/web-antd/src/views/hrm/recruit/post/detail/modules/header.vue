@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmRecruitPostApi } from '#/api/hrm/recruit/post';
+import type { HrmRecruitPostRespVO } from '#/api/hrm/recruit/post';
 
 import { computed } from 'vue';
 
@@ -15,7 +15,7 @@ import { useHeaderSchema } from '../../data';
 const props = withDefaults(
   defineProps<{
     loading?: boolean;
-    post: HrmRecruitPostApi.RecruitPost;
+    post: HrmRecruitPostRespVO;
   }>(),
   {
     loading: false,
@@ -37,9 +37,7 @@ const [Descriptions] = useDescription({
     <div class="flex items-start justify-between gap-4">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2.5">
-          <span class="break-all text-xl font-bold">{{
-            post.postName || '-'
-          }}</span>
+          <span class="break-all text-xl font-bold">{{ post.postName }}</span>
           <DictTag
             v-if="post.status !== undefined && post.status !== null"
             :type="DICT_TYPE.HRM_RECRUIT_POST_STATUS"
@@ -47,7 +45,7 @@ const [Descriptions] = useDescription({
           />
         </div>
         <div class="text-muted-foreground mt-1.5 text-sm">
-          职位编号：{{ post.id || '-' }}
+          职位编号：{{ post.id }}
         </div>
       </div>
       <div>

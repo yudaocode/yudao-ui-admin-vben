@@ -1,18 +1,10 @@
+<!-- 招聘职位新增和编辑表单 -->
 <script lang="ts" setup>
-import type { HrmRecruitPostApi } from '#/api/hrm/recruit/post';
+import type { HrmRecruitPostRespVO } from '#/api/hrm/recruit/post';
 
 import { computed, ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
-
-import { ElMessage } from 'element-plus';
-
-import {
-  createRecruitPost,
-  getRecruitPost,
-  updateRecruitPost,
-} from '#/api/hrm/recruit/post';
-import { $t } from '#/locales';
 import {
   AGE_UNLIMITED_VALUE,
   HrmRecruitEmergencyLevel,
@@ -22,15 +14,24 @@ import {
   HrmRecruitWorkTime,
   SALARY_NEGOTIABLE_UNIT_VALUE,
   SALARY_NEGOTIABLE_VALUE,
-} from '#/views/hrm/utils/constants';
+} from '@vben/constants';
+
+import { ElMessage } from 'element-plus';
+
+import {
+  createRecruitPost,
+  getRecruitPost,
+  updateRecruitPost,
+} from '#/api/hrm/recruit/post';
+import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<HrmRecruitPostApi.RecruitPost>();
-const getTitle = computed(() =>
-  formData.value?.id ? '编辑招聘职位' : '新建招聘职位',
-);
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新建'}招聘职位`);
+const formData = ref<HrmRecruitPostRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -75,23 +76,23 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const data: HrmRecruitPostApi.RecruitPost = {
-      ...(values as HrmRecruitPostApi.RecruitPost),
-      postName: values.postName,
-      minSalary: values.salaryNegotiable
-        ? SALARY_NEGOTIABLE_VALUE
-        : values.minSalary,
-      maxSalary: values.salaryNegotiable
-        ? SALARY_NEGOTIABLE_VALUE
-        : values.maxSalary,
-      salaryUnit: values.salaryNegotiable
-        ? SALARY_NEGOTIABLE_UNIT_VALUE
-        : values.salaryUnit,
-      minAge: values.ageUnlimited ? AGE_UNLIMITED_VALUE : values.minAge,
-      maxAge: values.ageUnlimited ? AGE_UNLIMITED_VALUE : values.maxAge,
-      interviewEmployeeIds: values.interviewEmployeeIds ?? [],
-    };
     try {
+      const data: HrmRecruitPostRespVO = {
+        ...(values as HrmRecruitPostRespVO),
+        postName: values.postName,
+        minSalary: values.salaryNegotiable
+          ? SALARY_NEGOTIABLE_VALUE
+          : values.minSalary,
+        maxSalary: values.salaryNegotiable
+          ? SALARY_NEGOTIABLE_VALUE
+          : values.maxSalary,
+        salaryUnit: values.salaryNegotiable
+          ? SALARY_NEGOTIABLE_UNIT_VALUE
+          : values.salaryUnit,
+        minAge: values.ageUnlimited ? AGE_UNLIMITED_VALUE : values.minAge,
+        maxAge: values.ageUnlimited ? AGE_UNLIMITED_VALUE : values.maxAge,
+        interviewEmployeeIds: values.interviewEmployeeIds ?? [],
+      };
       await (formData.value?.id
         ? updateRecruitPost(data)
         : createRecruitPost(data));
@@ -107,7 +108,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as HrmRecruitPostApi.RecruitPost;
+    const data = modalApi.getData() as HrmRecruitPostRespVO;
     if (!data?.id) {
       await formApi.setValues({
         postName: '',
@@ -145,6 +146,8 @@ const [Modal, modalApi] = useVbenModal({
         minAge: ageUnlimited ? undefined : formData.value.minAge,
         maxAge: ageUnlimited ? undefined : formData.value.maxAge,
       });
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -153,7 +156,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[1040px]">
+  <Modal :title="title" class="w-[1040px]">
     <Form class="mx-4" />
   </Modal>
 </template>

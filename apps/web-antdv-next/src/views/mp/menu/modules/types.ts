@@ -10,6 +10,7 @@ export type MenuType =
   | 'article_view_limited'
   | 'click'
   | 'location_select'
+  | 'miniprogram'
   | 'pic_photo_or_album'
   | 'pic_sysphoto'
   | 'pic_weixin'

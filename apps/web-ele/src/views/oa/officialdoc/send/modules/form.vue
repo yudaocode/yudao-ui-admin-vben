@@ -1,6 +1,7 @@
+<!-- 公文发文新增和编辑表单 -->
 <script lang="ts" setup>
-import type { OaOfficialDocSendApi } from '#/api/oa/officialdoc/send';
-import type { OaOfficialDocTemplateApi } from '#/api/oa/officialdoc/template';
+import type { OaOfficialDocSendRespVO } from '#/api/oa/officialdoc/send';
+import type { OaOfficialDocTemplateRespVO } from '#/api/oa/officialdoc/template';
 
 import { computed, ref } from 'vue';
 
@@ -19,21 +20,18 @@ import {
 import { getOfficialDocTemplate } from '#/api/oa/officialdoc/template';
 import { $t } from '#/locales';
 
-import OfficialDocPreview from '../../components/preview.vue';
+import { OfficialDocPreview } from '../../components';
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
-const userStore = useUserStore(); // 当前用户
+const userStore = useUserStore();
 
-const formData = ref<OaOfficialDocSendApi.OfficialDocSend>(); // 表单数据
-const selectedTemplate = ref<OaOfficialDocTemplateApi.OfficialDocTemplate>(); // 当前套红模板，用于文号和预览
-
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['公文发文'])
-    : $t('ui.actionTitle.create', ['公文发文']);
-});
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}公文发文`);
+const formData = ref<OaOfficialDocSendRespVO>();
+const selectedTemplate = ref<OaOfficialDocTemplateRespVO>(); // 当前套红模板，用于文号和预览
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -51,8 +49,7 @@ const [Form, formApi] = useVbenForm({
   },
 });
 
-/** 预览的公文内容，随表单实时更新 */
-const previewDocument = ref<Partial<OaOfficialDocSendApi.OfficialDocSend>>({});
+const previewDocument = ref<Partial<OaOfficialDocSendRespVO>>({}); // 预览的公文内容，随表单实时更新
 
 /** 切换套红模板：回填字号，并记录模板详情用于预览 */
 async function handleTemplateChange(templateId?: number) {
@@ -78,12 +75,12 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = {
-      ...formData.value,
-      ...(await formApi.getValues()),
-    } as OaOfficialDocSendApi.OfficialDocSend;
     try {
+      // 提交表单
+      const data = {
+        ...formData.value,
+        ...(await formApi.getValues()),
+      } as OaOfficialDocSendRespVO;
       await (formData.value?.id
         ? updateOfficialDocSend(data)
         : createOfficialDocSend(data));
@@ -101,7 +98,6 @@ const [Modal, modalApi] = useVbenModal({
       selectedTemplate.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as null | { id?: number };
     if (!data?.id) {
       // 新增：填充业务默认值
@@ -128,6 +124,8 @@ const [Modal, modalApi] = useVbenModal({
           formData.value.templateId,
         );
       }
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -136,7 +134,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[90%]">
+  <Modal :title="title" class="w-[90%]">
     <div class="mx-4 grid grid-cols-1 gap-[20px] xl:grid-cols-2">
       <Form />
       <!-- 随表单内容实时更新套红预览 -->

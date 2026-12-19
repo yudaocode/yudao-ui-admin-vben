@@ -3,18 +3,22 @@ import type { Ref } from 'vue';
 
 import type { SimpleFlowNode } from '../../consts';
 
-import type { SystemDeptApi } from '#/api/system/dept';
-import type { SystemUserApi } from '#/api/system/user';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { inject, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
-import { BpmModelFormType, BpmNodeTypeEnum } from '@vben/constants';
+import {
+  BpmFieldPermissionType,
+  BpmModelFormType,
+  BpmNodeTypeEnum,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { ElInput, ElTabPane, ElTabs, ElText, ElTooltip } from 'element-plus';
 
-import { FieldPermissionType, START_USER_BUTTON_SETTING } from '../../consts';
+import { START_USER_BUTTON_SETTING } from '../../consts';
 import {
   useFormFieldsPermission,
   useNodeName,
@@ -24,38 +28,29 @@ import FieldsPermissionSetting from './modules/fields-permission-setting.vue';
 
 defineOptions({ name: 'StartUserNodeConfig' });
 
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true,
-  },
-});
+const props = defineProps<{
+  flowNode: SimpleFlowNode;
+}>();
 
-// 可发起流程的用户编号
-const startUserIds = inject<Ref<any[]>>('startUserIds');
-// 可发起流程的部门编号
-const startDeptIds = inject<Ref<any[]>>('startDeptIds');
-// 用户列表
-const userOptions = inject<Ref<SystemUserApi.User[]>>('userList');
-// 部门列表
-const deptOptions = inject<Ref<SystemDeptApi.Dept[]>>('deptList');
-// 当前节点
+const startUserIds = inject<Ref<any[]>>('startUserIds'); // 可发起流程的用户编号
+const startDeptIds = inject<Ref<any[]>>('startDeptIds'); // 可发起流程的部门编号
+const userOptions = inject<Ref<UserSimpleRespVO[]>>('userList');
+const deptOptions = inject<Ref<DeptSimpleRespVO[]>>('deptList');
 const currentNode = useWatchNode(props);
 // 节点名称
-// @ts-expect-error unused
+// @ts-expect-error inputRef 只由模板 ref="inputRef" 绑定，供 useNodeName 显示输入框后聚焦；vue-tsc 不把字符串 ref 计为读取
 const { nodeName, showInput, clickIcon, changeNodeName, inputRef } =
   useNodeName(BpmNodeTypeEnum.START_USER_NODE);
-// 激活的 Tab 标签页
 const activeTabName = ref('user');
 
-// 表单字段权限配置
 const {
   formType,
   fieldsPermissionConfig,
   getNodeConfigFormFields,
   getFieldsPermission,
-} = useFormFieldsPermission(FieldPermissionType.WRITE);
+} = useFormFieldsPermission(BpmFieldPermissionType.WRITE);
 
+/** 按编号拼接用户昵称 */
 function getUserNicknames(userIds: number[]): string {
   if (!userIds || userIds.length === 0) {
     return '';
@@ -70,6 +65,7 @@ function getUserNicknames(userIds: number[]): string {
   return nicknames.join(',');
 }
 
+/** 按编号拼接部门名称 */
 function getDeptNames(deptIds: number[]): string {
   if (!deptIds || deptIds.length === 0) {
     return '';
@@ -84,7 +80,6 @@ function getDeptNames(deptIds: number[]): string {
   return deptNames.join(',');
 }
 
-// 使用 VbenDrawer
 const [Drawer, drawerApi] = useVbenDrawer({
   header: true,
   closable: true,
@@ -96,7 +91,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
   },
 });
 
-// 保存配置
+/** 保存配置 */
 async function saveConfig() {
   activeTabName.value = 'user';
   currentNode.value.name = nodeName.value!;
@@ -109,7 +104,7 @@ async function saveConfig() {
   return true;
 }
 
-// 显示发起人节点配置，由父组件传过来
+/** 显示发起人节点配置，由父组件传过来 */
 function showStartUserNodeConfig(node: SimpleFlowNode) {
   nodeName.value = node.name;
   // 表单字段权限
@@ -117,9 +112,6 @@ function showStartUserNodeConfig(node: SimpleFlowNode) {
   drawerApi.open();
 }
 
-/**
- * 暴露方法给父组件
- */
 defineExpose({ showStartUserNodeConfig });
 </script>
 <template>

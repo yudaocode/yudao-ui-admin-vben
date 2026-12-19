@@ -1,6 +1,10 @@
+<!-- 领用申请新增和编辑表单 -->
 <script lang="ts" setup>
-import type { OaSupplyApplyApi } from '#/api/oa/supply/apply';
-import type { OaSupplyIssueApi } from '#/api/oa/supply/issue';
+import type {
+  OaSupplyApplyRespVO,
+  OaSupplyApplySaveReqVO,
+} from '#/api/oa/supply/apply';
+import type { OaSupplyIssueRespVO } from '#/api/oa/supply/issue';
 
 import { computed, ref } from 'vue';
 
@@ -20,14 +24,12 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 import ItemForm from './item-form.vue';
 
-const emit = defineEmits(['success']);
-const formData = ref<OaSupplyApplyApi.SupplyApply>();
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}领用申请`);
+const formData = ref<OaSupplyApplyRespVO>();
 const itemFormRef = ref<InstanceType<typeof ItemForm>>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['领用申请'])
-    : $t('ui.actionTitle.create', ['领用申请']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -43,7 +45,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 更新领用明细 */
-function handleUpdateItems(items: OaSupplyIssueApi.SupplyApplyItem[]) {
+function handleUpdateItems(items: OaSupplyIssueRespVO[]) {
   if (formData.value) {
     formData.value.items = items;
   }
@@ -60,17 +62,39 @@ const [Modal, modalApi] = useVbenModal({
     const itemFormInstance = Array.isArray(itemFormRef.value)
       ? itemFormRef.value[0]
       : itemFormRef.value;
+    if (!itemFormInstance) {
+      return;
+    }
     try {
-      itemFormInstance?.validate();
+      itemFormInstance.validate();
     } catch (error: any) {
       ElMessage.warning(error.message || '请检查领用明细');
       return;
     }
+    const items: NonNullable<OaSupplyApplySaveReqVO['items']> = [];
+    for (const item of formData.value?.items ?? []) {
+      if (item.itemId === undefined || item.applyQuantity === undefined) {
+        ElMessage.warning('请检查领用明细');
+        return;
+      }
+      items.push({ itemId: item.itemId, applyQuantity: item.applyQuantity });
+    }
 
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaSupplyApplyApi.SupplyApply;
     try {
+      // 提交表单
+      const values =
+        await formApi.getValues<Omit<OaSupplyApplySaveReqVO, 'items'>>();
+      const data: OaSupplyApplySaveReqVO = {
+        id: formData.value?.id,
+        applyTime: values.applyTime,
+        useType: values.useType,
+        pickupMethod: values.pickupMethod,
+        reason: values.reason,
+        fileUrls: values.fileUrls,
+        remark: values.remark,
+        items,
+      };
       await (formData.value?.id
         ? updateSupplyApply(data)
         : createSupplyApply(data));
@@ -87,8 +111,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as null | OaSupplyApplyApi.SupplyApply;
+    const data = modalApi.getData() as null | OaSupplyApplyRespVO;
     if (!data || !data.id) {
       // 新增时，默认领用日期为当天
       formData.value = { fileUrls: [], items: [] };
@@ -103,6 +126,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = await getSupplyApply(data.id);
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -111,7 +136,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/3">
+  <Modal :title="title" class="w-2/3">
     <Form class="mx-4">
       <template #items>
         <ItemForm

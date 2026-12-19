@@ -1,6 +1,6 @@
-// 初始化表单数据
 import { cloneDeep } from '@vben/utils';
 
+/** 初始化表单数据 */
 export function initListenerForm(listener: any) {
   let localSelf = {
     ...listener,
@@ -31,12 +31,21 @@ export function initListenerForm(listener: any) {
   return localSelf;
 }
 
+/** 复制监听器并补充监听器类型 */
 export function initListenerType(listener: any) {
   let listenerType;
-  if (listener.class) listenerType = 'classListener';
-  if (listener.expression) listenerType = 'expressionListener';
-  if (listener.delegateExpression) listenerType = 'delegateExpressionListener';
-  if (listener.script) listenerType = 'scriptListener';
+  if (listener.class) {
+    listenerType = 'classListener';
+  }
+  if (listener.expression) {
+    listenerType = 'expressionListener';
+  }
+  if (listener.delegateExpression) {
+    listenerType = 'delegateExpressionListener';
+  }
+  if (listener.script) {
+    listenerType = 'scriptListener';
+  }
   return {
     ...cloneDeep(listener),
     ...listener.script,

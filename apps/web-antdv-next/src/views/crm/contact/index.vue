@@ -1,12 +1,13 @@
+<!-- 联系人列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmContactApi } from '#/api/crm/contact';
+import type { CrmContactRespVO } from '#/api/crm/contact';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message, TabPane, Tabs } from 'antdv-next';
 
@@ -18,71 +19,68 @@ import {
 } from '#/api/crm/contact';
 import { $t } from '#/locales';
 
+import { ContactForm } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 
 const { push } = useRouter();
 const sceneType = ref('1');
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: ContactForm,
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 处理场景类型的切换 */
-function handleChangeSceneType(key: number | string) {
-  sceneType.value = key.toString();
-  gridApi.query();
+/** 新增或编辑联系人 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const formValues = await gridApi.formApi.getValues();
-  const data = await exportContact({
-    sceneType: sceneType.value,
-    ...formValues,
-  });
-  downloadFileFromBlobPart({ fileName: '联系人.xls', source: data });
+/** 查看联系人详情 */
+function handleDetail(row: CrmContactRespVO) {
+  push({ name: 'CrmContactDetail', params: { id: row.id } });
 }
 
-/** 创建联系人 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑联系人 */
-function handleEdit(row: CrmContactApi.Contact) {
-  formModalApi.setData(row).open();
+/** 查看客户详情 */
+function handleCustomerDetail(row: CrmContactRespVO) {
+  push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
 /** 删除联系人 */
-async function handleDelete(row: CrmContactApi.Contact) {
+async function handleDelete(row: CrmContactRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
-    await deleteContact(row.id!);
+    // 发起删除
+    await deleteContact(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 查看联系人详情 */
-function handleDetail(row: CrmContactApi.Contact) {
-  push({ name: 'CrmContactDetail', params: { id: row.id } });
+/** 导出联系人 */
+async function handleExport() {
+  const formValues = await gridApi.formApi.getValues();
+  const data = await exportContact({
+    sceneType: Number(sceneType.value),
+    ...formValues,
+  });
+  download.excel(data, '联系人.xls');
 }
 
-/** 查看客户详情 */
-function handleCustomerDetail(row: CrmContactApi.Contact) {
-  push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
+/** 切换场景类型 */
+function handleChangeSceneType(key: number | string) {
+  sceneType.value = key.toString();
+  gridApi.query();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -95,14 +93,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getContactPage({
+        query: async ({ page }, formValues) =>
+          getContactPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
-            sceneType: sceneType.value,
+            sceneType: Number(sceneType.value),
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -113,7 +110,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmContactApi.Contact>,
+  } as VxeTableGridOptions<CrmContactRespVO>,
 });
 </script>
 
@@ -147,7 +144,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['crm:contact:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -182,7 +179,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['crm:contact:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmInsuranceEmployeeInfoApi } from '#/api/hrm/insurance/employee-info';
+import type { HrmInsuranceEmployeeInfoRespVO } from '#/api/hrm/insurance/employee-info';
 
 import { onMounted, ref } from 'vue';
 
@@ -9,19 +9,20 @@ import { Card, Descriptions } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction } from '#/adapter/vxe-table';
 import { getInsuranceEmployeeInfo } from '#/api/hrm/insurance/employee-info';
-import { formatHrmMonth, formatHrmYesNo } from '#/views/hrm/utils/format';
+import { formatHrmMonth, formatHrmYesNo } from '#/views/hrm/utils';
 
 import InsuranceInfoForm from './insurance-info-form.vue';
 
 const props = defineProps<{ employeeId: number }>();
 const loading = ref(false);
-const info = ref<HrmInsuranceEmployeeInfoApi.InsuranceEmployeeInfo>();
+const info = ref<HrmInsuranceEmployeeInfoRespVO>();
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: InsuranceInfoForm,
   destroyOnClose: true,
 });
 
+/** 加载员工社保信息 */
 async function load() {
   loading.value = true;
   try {
@@ -31,12 +32,14 @@ async function load() {
   }
 }
 
+/** 编辑员工社保信息 */
 function openForm() {
   formModalApi
     .setData({ employeeId: props.employeeId, row: info.value })
     .open();
 }
 
+/** 初始化 */
 onMounted(load);
 </script>
 
@@ -57,16 +60,16 @@ onMounted(load);
     </template>
     <Descriptions bordered :column="3" size="small">
       <Descriptions.Item label="社保编号">
-        {{ info?.socialSecurityNumber || '-' }}
+        {{ info?.socialSecurityNumber }}
       </Descriptions.Item>
       <Descriptions.Item label="公积金编号">
-        {{ info?.accumulationFundNumber || '-' }}
+        {{ info?.accumulationFundNumber }}
       </Descriptions.Item>
       <Descriptions.Item label="社保起始月">
         {{ formatHrmMonth(info?.socialSecurityStartMonth) }}
       </Descriptions.Item>
       <Descriptions.Item label="参保方案">
-        {{ info?.schemeName || info?.schemeId || '-' }}
+        {{ info?.schemeName || info?.schemeId }}
       </Descriptions.Item>
       <Descriptions.Item label="本地首次缴纳社保">
         {{ formatHrmYesNo(info?.firstSocialSecurity) }}

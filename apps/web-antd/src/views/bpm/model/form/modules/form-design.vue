@@ -1,12 +1,13 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
 
-import type { BpmFormApi } from '#/api/bpm/form';
+import type { BpmFormRespVO } from '#/api/bpm/form';
 
 import { ref, watch } from 'vue';
 
 import { BpmModelFormType, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
 import FormCreate from '@form-create/ant-design-vue';
@@ -22,7 +23,7 @@ import {
 } from 'ant-design-vue';
 
 import { getForm } from '#/api/bpm/form';
-import { setConfAndFields2 } from '#/components/form-create';
+import { setPreviewConfAndFields } from '#/components/form-create';
 import { useFormCreate } from '#/plugins/form-create';
 
 type FormCreateRule = {
@@ -31,14 +32,14 @@ type FormCreateRule = {
 };
 
 defineProps<{
-  formList: BpmFormApi.Form[];
+  formList: BpmFormRespVO[];
 }>();
 
 useFormCreate(); // 按需安装 form-create，需在渲染表单之前
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 
-const modelData = defineModel<any>(); // 创建本地数据副本
+const modelData = defineModel<any>();
 const formPreview = ref({
   formData: {} as any,
   rule: [] as FormCreateRule[],
@@ -60,13 +61,12 @@ const rules: Record<string, Rule[]> = {
   ],
 };
 
-/** 监听表单 ID 变化，加载表单数据 */
 watch(
   () => modelData.value.formId,
   async (newFormId) => {
     if (newFormId && modelData.value.formType === BpmModelFormType.NORMAL) {
       const data = await getForm(newFormId);
-      setConfAndFields2(formPreview.value, data.conf, data.fields);
+      setPreviewConfAndFields(formPreview.value, data.conf, data.fields);
       // 设置只读
       formPreview.value.rule.forEach((item) => {
         item.props = { ...item.props, disabled: true };
@@ -97,9 +97,8 @@ defineExpose({ validate });
     <FormItem label="表单类型" name="formType" class="mb-5">
       <RadioGroup v-model:value="modelData.formType">
         <Radio
-          v-for="(dict, index) in getDictOptions(
+          v-for="(dict, index) in getIntDictOptions(
             DICT_TYPE.BPM_MODEL_FORM_TYPE,
-            'number',
           )"
           :key="index"
           :value="dict.value"

@@ -1,17 +1,15 @@
+<!-- 示例分类树表页 -->
 <script lang="ts" setup>
-import type { Demo02CategoryApi } from '#/api/infra/demo/demo02';
+import type { FormInstance } from 'element-plus';
+
+import type { Demo02CategoryRespVO } from '#/api/infra/demo/demo02';
 
 import { h, onMounted, reactive, ref } from 'vue';
 
-import { ContentWrap, Page, useVbenModal } from '@vben/common-ui';
+import { confirm, ContentWrap, Page, useVbenModal } from '@vben/common-ui';
 import { Download, Plus } from '@vben/icons';
 import { useTableToolbar, VbenVxeTableToolbar } from '@vben/plugins/vxe-table';
-import {
-  cloneDeep,
-  downloadFileFromBlobPart,
-  formatDateTime,
-  isEmpty,
-} from '@vben/utils';
+import { cloneDeep, download, formatDateTime, isEmpty } from '@vben/utils';
 
 import {
   ElButton,
@@ -33,7 +31,7 @@ import { $t } from '#/locales';
 
 import Demo02CategoryForm from './modules/form.vue';
 
-const loading = ref(true); // 列表的加载中
+const loading = ref(true);
 const list = ref<any[]>([]); // 树列表的数据
 
 const queryParams = reactive({
@@ -41,11 +39,11 @@ const queryParams = reactive({
   parentId: undefined,
   createTime: undefined,
 });
-const queryFormRef = ref(); // 搜索的表单
-const exportLoading = ref(false); // 导出的加载中
+const queryFormRef = ref<FormInstance>();
+const exportLoading = ref(false);
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true;
   try {
     const params = cloneDeep(queryParams) as any;
@@ -58,14 +56,14 @@ async function getList() {
   }
 }
 
-/** 搜索按钮操作 */
+/** 搜索列表 */
 function handleQuery() {
-  getList();
+  handleRefresh();
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields();
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields();
   handleQuery();
 }
 
@@ -74,70 +72,63 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 创建示例分类 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑示例分类 */
-function handleEdit(row: Demo02CategoryApi.Demo02Category) {
-  formModalApi.setData(row).open();
-}
-
-/** 添加下级示例分类 */
-function handleAppend(row: Demo02CategoryApi.Demo02Category) {
-  formModalApi.setData({ parentId: row.id }).open();
+/** 新增或编辑示例分类 */
+function handleForm(id?: number, parentId?: number) {
+  formModalApi.setData({ id, parentId }).open();
 }
 
 /** 删除示例分类 */
-async function handleDelete(row: Demo02CategoryApi.Demo02Category) {
+async function handleDelete(row: Demo02CategoryRespVO) {
+  await confirm($t('ui.actionMessage.deleteConfirm', [row.id]));
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
   try {
-    await deleteDemo02Category(row.id!);
+    // 发起删除
+    await deleteDemo02Category(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.id]));
-    await getList();
+    // 刷新列表
+    await handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 导出表格 */
+/** 导出示例分类 */
 async function handleExport() {
   try {
     exportLoading.value = true;
     const data = await exportDemo02Category(queryParams);
-    downloadFileFromBlobPart({ fileName: '示例分类.xls', source: data });
+    download.excel(data, '示例分类.xls');
   } finally {
     exportLoading.value = false;
   }
 }
 
-/** 切换树形展开/收缩状态 */
-const isExpanded = ref(true);
-function toggleExpand() {
+const isExpanded = ref(true); // 是否展开全部
+
+/** 展开或折叠全部示例分类 */
+function handleToggleExpandAll() {
   isExpanded.value = !isExpanded.value;
   tableRef.value?.setAllTreeExpand(isExpanded.value);
 }
 
-/** 初始化 */
 const { hiddenSearchBar, tableToolbarRef, tableRef } = useTableToolbar();
 function setTableToolbarRef(el: any) {
   tableToolbarRef.value = el;
 }
+
 function setTableRef(el: any) {
   tableRef.value = el;
 }
 
-onMounted(() => {
-  getList();
-});
+/** 初始化 */
+onMounted(handleRefresh);
 </script>
 
 <template>
   <Page auto-content-height>
-    <FormModal @success="getList" />
+    <FormModal @success="handleRefresh" />
 
     <ContentWrap v-if="!hiddenSearchBar">
       <!-- 搜索工作栏 -->
@@ -173,7 +164,7 @@ onMounted(() => {
           />
         </ElFormItem>
         <ElFormItem>
-          <ElButton class="ml-2" @click="resetQuery"> 重置 </ElButton>
+          <ElButton class="ml-2" @click="handleReset"> 重置 </ElButton>
           <ElButton class="ml-2" @click="handleQuery" type="primary">
             搜索
           </ElButton>
@@ -188,14 +179,14 @@ onMounted(() => {
           :ref="setTableToolbarRef"
           v-model:hidden-search="hiddenSearchBar"
         >
-          <ElButton @click="toggleExpand" class="mr-2">
+          <ElButton @click="handleToggleExpandAll" class="mr-2">
             {{ isExpanded ? '收缩' : '展开' }}
           </ElButton>
           <ElButton
             class="ml-2"
             :icon="h(Plus)"
             type="primary"
-            @click="handleCreate"
+            @click="handleForm()"
             v-access:code="['infra:demo02-category:create']"
           >
             {{ $t('ui.actionTitle.create', ['示例分类']) }}
@@ -239,7 +230,7 @@ onMounted(() => {
               size="small"
               type="primary"
               link
-              @click="handleAppend(row)"
+              @click="handleForm(undefined, row.id)"
               v-access:code="['infra:demo02-category:create']"
             >
               新增下级
@@ -248,7 +239,7 @@ onMounted(() => {
               size="small"
               type="primary"
               link
-              @click="handleEdit(row)"
+              @click="handleForm(row.id)"
               v-access:code="['infra:demo02-category:update']"
             >
               {{ $t('ui.actionTitle.edit') }}

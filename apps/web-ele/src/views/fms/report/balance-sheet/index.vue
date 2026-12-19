@@ -1,13 +1,18 @@
+<!-- 资产负债表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsReportApi } from '#/api/fms/report';
-import type { FmsBalanceSheetApi } from '#/api/fms/report/balance-sheet';
+import type { FmsReportItemRespVO, FmsReportListReqVO } from '#/api/fms/report';
+import type {
+  FmsBalanceSheetCheckRespVO,
+  FmsBalanceSheetRowRespVO,
+} from '#/api/fms/report/balance-sheet';
 
 import { computed, reactive, ref, watch } from 'vue';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import { FMS_REPORT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton } from 'element-plus';
 
@@ -17,28 +22,29 @@ import {
   exportBalanceSheet,
   getBalanceSheet,
 } from '#/api/fms/report/balance-sheet';
-import FmsReportCheckAlert from '#/views/fms/report/components/fms-report-check-alert.vue';
-import FmsReportFormulaForm from '#/views/fms/report/components/fms-report-formula-form.vue';
-import FmsReportPeriodBar from '#/views/fms/report/components/fms-report-period-bar.vue';
-import FmsReportPrintButton from '#/views/fms/report/components/fms-report-print-button.vue';
+import {
+  FmsReportCheckAlert,
+  FmsReportFormulaForm,
+  FmsReportPeriodBar,
+  FmsReportPrintButton,
+} from '#/views/fms/report/components';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { FMS_REPORT_TYPE } from '#/views/fms/utils/constants';
 
 import { useGridColumns } from './data';
 
 defineOptions({ name: 'FmsBalanceSheet' });
 
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const exportLoading = ref(false); // 导出的加载中
-const checkResult = ref<FmsBalanceSheetApi.BalanceSheetCheck>(); // 检查结果
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const exportLoading = ref(false);
+const checkResult = ref<FmsBalanceSheetCheckRespVO>();
 const periodLabel = ref(''); // 会计期间文本，用于打印和导出文件名
-const queryParams = reactive<FmsReportApi.ListReq>({
+const queryParams = reactive<FmsReportListReqVO>({
   accountSetId: 0,
   startMonth: '',
   endMonth: '',
 });
-const formulaFormRef = ref<InstanceType<typeof FmsReportFormulaForm>>(); // 公式编辑弹窗
+const formulaFormRef = ref<InstanceType<typeof FmsReportFormulaForm>>();
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -51,10 +57,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       isHover: true,
     },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<FmsBalanceSheetApi.BalanceSheetRow>,
+  } as VxeTableGridOptions<FmsBalanceSheetRowRespVO>,
 });
 
-watch(accountSetId, () => getList());
+watch(accountSetId, () => handleRefresh());
 
 /** 工具栏查询 */
 async function handleQuery(value: {
@@ -64,11 +70,11 @@ async function handleQuery(value: {
 }) {
   periodLabel.value = value.label;
   Object.assign(queryParams, value, { accountSetId: accountSetId.value });
-  await getList();
+  await handleRefresh();
 }
 
-/** 查询列表和检查结果 */
-async function getList() {
+/** 刷新资产负债表和检查结果 */
+async function handleRefresh() {
   if (!accountSetId.value || !queryParams.endMonth) {
     gridApi.setGridOptions({ data: [] });
     checkResult.value = undefined;
@@ -90,10 +96,7 @@ async function handleExport() {
   exportLoading.value = true;
   try {
     const data = await exportBalanceSheet(queryParams);
-    downloadFileFromBlobPart({
-      fileName: `资产负债表-${periodLabel.value}.xls`,
-      source: data,
-    });
+    download.excel(data, `资产负债表-${periodLabel.value}.xls`);
   } finally {
     exportLoading.value = false;
   }
@@ -111,12 +114,12 @@ function itemClass(level?: number, editable?: boolean, rowNo?: number) {
 }
 
 /** 打开公式编辑弹窗 */
-function openFormula(row: FmsBalanceSheetApi.BalanceSheetRow, asset: boolean) {
+function openFormula(row: FmsBalanceSheetRowRespVO, asset: boolean) {
   const item = {
     id: asset ? row.assetId : row.liabilityId,
     name: asset ? row.assetName : row.liabilityName,
     formula: asset ? row.assetFormula : row.liabilityFormula,
-  } as FmsReportApi.ReportItem;
+  } as FmsReportItemRespVO;
   formulaFormRef.value?.open(item, 'balance');
 }
 </script>
@@ -210,6 +213,6 @@ function openFormula(row: FmsBalanceSheetApi.BalanceSheetRow, asset: boolean) {
     </Grid>
 
     <!-- 公式编辑弹窗 -->
-    <FmsReportFormulaForm ref="formulaFormRef" @success="getList" />
+    <FmsReportFormulaForm ref="formulaFormRef" @success="handleRefresh" />
   </Page>
 </template>

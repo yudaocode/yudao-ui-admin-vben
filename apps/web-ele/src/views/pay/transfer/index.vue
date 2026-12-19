@@ -1,9 +1,10 @@
+<!-- 转账单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PayTransferApi } from '#/api/pay/transfer';
+import type { PayTransferRespVO } from '#/api/pay/transfer';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElTag } from 'element-plus';
 
@@ -19,9 +20,14 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
+}
+
+/** 查看转账单详情 */
+function handleDetail(row: PayTransferRespVO) {
+  detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 导出转账单 */
@@ -32,12 +38,7 @@ async function handleExport() {
     return;
   }
   const data = await exportTransfer(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '转账单.xls', source: data });
-}
-
-/** 查看转账详情 */
-function handleDetail(row: PayTransferApi.Transfer) {
-  detailModalApi.setData(row).open();
+  download.excel(data, '转账单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -53,13 +54,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getTransferPage({
+        query: async ({ page }, formValues) =>
+          getTransferPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -70,7 +70,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PayTransferApi.Transfer>,
+  } as VxeTableGridOptions<PayTransferRespVO>,
 });
 </script>
 

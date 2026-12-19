@@ -1,6 +1,7 @@
+<!-- 拼团记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallCombinationRecordApi } from '#/api/mall/promotion/combination/combinationRecord';
+import type { CombinationRecordSummaryVO } from '#/api/mall/promotion/combination/combination-record';
 
 import { onMounted, ref } from 'vue';
 
@@ -10,17 +11,14 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   getCombinationRecordPage,
   getCombinationRecordSummary,
-} from '#/api/mall/promotion/combination/combinationRecord';
+} from '#/api/mall/promotion/combination/combination-record';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import CombinationUserList from './modules/list.vue';
 
 defineOptions({ name: 'PromotionCombinationRecord' });
 
-const summary = ref<MallCombinationRecordApi.RecordSummary>();
-onMounted(async () => {
-  summary.value = await getCombinationRecordSummary();
-});
+const summary = ref<CombinationRecordSummaryVO>();
 
 const [UserListModal, userListModalApi] = useVbenModal({
   connectedComponent: CombinationUserList,
@@ -42,13 +40,12 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getCombinationRecordPage({
+        query: async ({ page }, formValues) =>
+          getCombinationRecordPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -60,6 +57,11 @@ const [Grid] = useVbenVxeGrid({
       search: true,
     },
   } as VxeTableGridOptions,
+});
+
+/** 初始化 */
+onMounted(async () => {
+  summary.value = await getCombinationRecordSummary();
 });
 </script>
 

@@ -1,7 +1,8 @@
+<!-- 班组新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesCalTeamApi } from '#/api/mes/cal/team';
+import type { MesCalTeamRespVO, MesCalTeamSaveReqVO } from '#/api/mes/cal/team';
 
 import { computed, ref } from 'vue';
 
@@ -16,19 +17,18 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 import MemberList from './member-list.vue';
 
-const emit = defineEmits(['success']);
-const formType = ref<FormType>('create'); // 表单模式
-const subTabsName = ref('member'); // 当前资源页签
-const formData = ref<MesCalTeamApi.Team>();
-const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
-const getTitle = computed(() => {
+const emit = defineEmits<{ success: [] }>();
+
+const formType = ref<FormType>('create');
+const title = computed(() => {
   if (formType.value === 'detail') {
-    return $t('ui.actionTitle.view', ['班组']);
+    return '查看班组';
   }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['班组'])
-    : $t('ui.actionTitle.create', ['班组']);
+  return `${formType.value === 'update' ? '编辑' : '新增'}班组`;
 });
+const subTabsName = ref('member'); // 当前资源页签
+const formData = ref<MesCalTeamRespVO>();
+const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -50,23 +50,25 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as MesCalTeamApi.Team;
     try {
+      const data = (await formApi.getValues()) as MesCalTeamSaveReqVO;
+      // 提交请求
       if (formType.value === 'create') {
         const id = await createTeam(data);
-        formData.value = { ...data, id: id as number };
+        formData.value = { ...data, id: id as number } as MesCalTeamRespVO;
         await formApi.setFieldValue('id', id);
         formType.value = 'update';
       } else {
         await updateTeam(data);
-        formData.value = { ...formData.value, ...data };
+        formData.value = { ...formData.value, ...data } as MesCalTeamRespVO;
       }
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -79,7 +81,6 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     subTabsName.value = 'member';
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(data.formType, formApi) });
@@ -91,8 +92,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getTeam(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -101,7 +103,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-4/5">
+  <Modal :title="title" class="w-4/5">
     <Form class="mx-4" />
     <ElTabs
       v-if="formType !== 'create' && formData?.id"

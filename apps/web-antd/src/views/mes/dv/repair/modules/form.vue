@@ -1,7 +1,11 @@
+<!-- 维修工单新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesDvRepairApi } from '#/api/mes/dv/repair';
+import type {
+  MesDvRepairRespVO,
+  MesDvRepairSaveReqVO,
+} from '#/api/mes/dv/repair';
 
 import { computed, ref } from 'vue';
 
@@ -24,24 +28,10 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 import LineList from './line-list.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
 const formType = ref<FormType>('create');
-const formData = ref<MesDvRepairApi.Repair>();
-const isDetail = computed(() => formType.value === 'detail');
-const isLineReadonly = computed(() =>
-  // 明细只读：完成维修/验收/详情态明细均不可编辑
-  ['confirm', 'detail', 'finish'].includes(formType.value),
-);
-const isFormDisabled = computed(() =>
-  // 整表禁用：仅详情/验收态；完成维修态需放开 finishDate，故单头只读改由 schema 逐字段控制
-  ['detail', 'finish'].includes(formType.value),
-);
-const canSubmit = computed(
-  () =>
-    formType.value === 'update' &&
-    formData.value?.status === MesDvRepairStatusEnum.PREPARE,
-);
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看维修工单';
   }
@@ -53,6 +43,19 @@ const getTitle = computed(() => {
   }
   return formType.value === 'update' ? '修改维修工单' : '新增维修工单';
 });
+const formData = ref<MesDvRepairRespVO>();
+const isDetail = computed(() => formType.value === 'detail');
+const isLineReadonly = computed(() =>
+  ['confirm', 'detail', 'finish'].includes(formType.value),
+); // 明细只读：完成维修/验收/详情态明细均不可编辑
+const isFormDisabled = computed(() =>
+  ['detail', 'finish'].includes(formType.value),
+); // 整表禁用：仅详情/验收态；完成维修态需放开 finishDate，故单头只读改由 schema 逐字段控制
+const canSubmit = computed(
+  () =>
+    formType.value === 'update' &&
+    formData.value?.status === MesDvRepairStatusEnum.PREPARE,
+);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -81,9 +84,11 @@ async function handleSubmit() {
 async function doSubmit() {
   modalApi.lock();
   try {
-    await updateRepair((await formApi.getValues()) as MesDvRepairApi.Repair);
-    await submitRepair(formData.value!.id!);
+    // 先保存再提交
+    await updateRepair((await formApi.getValues()) as MesDvRepairSaveReqVO);
+    await submitRepair(formData.value!.id);
     await modalApi.close();
+    // 发送操作成功的事件
     emit('success');
     message.success('提交成功');
   } finally {
@@ -97,19 +102,20 @@ async function handleConfirm() {
   if (!valid || !formData.value?.id) {
     return;
   }
-  const values = (await formApi.getValues()) as MesDvRepairApi.Repair;
+  const values = (await formApi.getValues()) as MesDvRepairSaveReqVO;
   await doConfirm(values);
 }
 
 /** 执行完成维修 */
-async function doConfirm(values: MesDvRepairApi.Repair) {
+async function doConfirm(values: MesDvRepairSaveReqVO) {
   modalApi.lock();
   try {
     await confirmRepair({
       id: formData.value!.id,
-      finishDate: values.finishDate,
+      finishDate: values.finishDate as Date,
     });
     await modalApi.close();
+    // 发送操作成功的事件
     emit('success');
     message.success($t('ui.actionMessage.operationSuccess'));
   } finally {
@@ -129,8 +135,9 @@ async function handleFinish(result: number) {
 async function doFinish(result: number) {
   modalApi.lock();
   try {
-    await finishRepair(formData.value!.id!, result);
+    await finishRepair(formData.value!.id, result);
     await modalApi.close();
+    // 发送操作成功的事件
     emit('success');
     message.success($t('ui.actionMessage.operationSuccess'));
   } finally {
@@ -148,28 +155,30 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as MesDvRepairApi.Repair;
     try {
+      const data = (await formApi.getValues()) as MesDvRepairSaveReqVO;
+      // 提交请求
       if (formType.value === 'create') {
         const id = await createRepair(data);
         formData.value = {
           ...data,
           id: id as number,
           status: MesDvRepairStatusEnum.PREPARE,
-        };
+        } as MesDvRepairRespVO;
         await formApi.setFieldValue('id', id);
         formType.value = 'update';
         formApi.setState({ schema: useFormSchema('update', formApi) });
       } else {
         await updateRepair(data);
-        formData.value = { ...formData.value, ...data };
+        formData.value = { ...formData.value, ...data } as MesDvRepairRespVO;
       }
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -181,7 +190,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(data.formType, formApi) });
@@ -195,16 +203,18 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getRepair(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
   },
 });
 </script>
+
 <template>
-  <Modal :title="getTitle" class="w-4/5">
+  <Modal :title="title" class="w-4/5">
     <Form class="mx-4" />
     <LineList
       v-if="formData?.id"

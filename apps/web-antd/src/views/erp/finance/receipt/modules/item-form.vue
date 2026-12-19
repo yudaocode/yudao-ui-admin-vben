@@ -1,12 +1,13 @@
 <script lang="ts" setup>
-import type { ErpFinanceReceiptApi } from '#/api/erp/finance/receipt';
-import type { ErpSaleOutApi } from '#/api/erp/sale/out';
-import type { ErpSaleReturnApi } from '#/api/erp/sale/return';
+import type { FinanceReceiptItemRow } from '../data';
+
+import type { ErpSaleOutRespVO } from '#/api/erp/sale/out';
+import type { ErpSaleReturnRespVO } from '#/api/erp/sale/return';
 
 import { computed, nextTick, ref, watch } from 'vue';
 
 import { ErpBizType } from '@vben/constants';
-import { erpPriceInputFormatter } from '@vben/utils';
+import { fenToYuan, formatFenToYuan, formatYuan, yuanToFen } from '@vben/utils';
 
 import { Input, InputNumber, message } from 'ant-design-vue';
 
@@ -17,7 +18,7 @@ import SaleOutSelect from './sale-out-select.vue';
 import SaleReturnSelect from './sale-return-select.vue';
 
 interface Props {
-  items?: ErpFinanceReceiptApi.FinanceReceiptItem[];
+  items?: FinanceReceiptItemRow[];
   customerId?: number;
   disabled?: boolean;
   discountPrice?: number;
@@ -30,15 +31,14 @@ const props = withDefaults(defineProps<Props>(), {
   discountPrice: 0,
 });
 
-const emit = defineEmits([
-  'update:items',
-  'update:totalPrice',
-  'update:receiptPrice',
-]);
+const emit = defineEmits<{
+  'update:items': [items: FinanceReceiptItemRow[]];
+  'update:receiptPrice': [receiptPrice: number];
+  'update:totalPrice': [totalPrice: number];
+}>();
 
-const tableData = ref<ErpFinanceReceiptApi.FinanceReceiptItem[]>([]); // 表格数据
+const tableData = ref<FinanceReceiptItemRow[]>([]);
 
-/** 获取表格合计数据 */
 const summaries = computed(() => {
   return {
     totalPrice: tableData.value.reduce(
@@ -56,7 +56,6 @@ const summaries = computed(() => {
   };
 });
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useFormItemColumns(props.disabled),
@@ -77,7 +76,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 监听外部传入的列数据 */
 watch(
   () => props.items,
   async (items) => {
@@ -93,7 +91,6 @@ watch(
   },
 );
 
-/** 计算 totalPrice、receiptPrice 价格 */
 watch(
   () => [tableData.value, props.discountPrice],
   () => {
@@ -109,8 +106,10 @@ watch(
   { deep: true },
 );
 
-/** 添加销售出库单 */
-const saleOutSelectRef = ref();
+const saleOutSelectRef = ref<InstanceType<typeof SaleOutSelect>>();
+const saleReturnSelectRef = ref<InstanceType<typeof SaleReturnSelect>>();
+
+/** 打开销售出库单选择 */
 function handleOpenSaleOut() {
   if (!props.customerId) {
     message.error('请选择客户');
@@ -119,17 +118,31 @@ function handleOpenSaleOut() {
   saleOutSelectRef.value?.open(props.customerId);
 }
 
-function handleAddSaleOut(rows: ErpSaleOutApi.SaleOut[]) {
+/** 判断单据是否已添加，业务类型和编号都相同才是同一单据 */
+function hasItem(bizType: number, bizId?: number) {
+  return tableData.value.some(
+    (item) => item.bizType === bizType && item.bizId === bizId,
+  );
+}
+
+/** 添加销售出库单 */
+function handleAddSaleOut(rows: ErpSaleOutRespVO[]) {
   rows.forEach((row) => {
+    if (hasItem(ErpBizType.SALE_OUT, row.id)) {
+      message.warning(`销售出库单 ${row.no} 已添加`);
+      return;
+    }
     const totalPrice = row.totalPrice ?? 0;
     const receiptedPrice = row.receiptPrice ?? 0;
-    const newItem: ErpFinanceReceiptApi.FinanceReceiptItem = {
+    const newItem: FinanceReceiptItemRow = {
       bizId: row.id ?? 0,
       bizType: ErpBizType.SALE_OUT,
       bizNo: row.no ?? '',
       totalPrice,
       receiptedPrice,
-      receiptPrice: totalPrice - receiptedPrice,
+      receiptPrice: fenToYuan(
+        yuanToFen(totalPrice) - yuanToFen(receiptedPrice),
+      ),
       remark: undefined,
     };
     tableData.value.push(newItem);
@@ -137,8 +150,7 @@ function handleAddSaleOut(rows: ErpSaleOutApi.SaleOut[]) {
   emit('update:items', [...tableData.value]);
 }
 
-/** 添加销售退货单 */
-const saleReturnSelectRef = ref();
+/** 打开销售退货单选择 */
 function handleOpenSaleReturn() {
   if (!props.customerId) {
     message.error('请选择客户');
@@ -147,17 +159,22 @@ function handleOpenSaleReturn() {
   saleReturnSelectRef.value?.open(props.customerId);
 }
 
-function handleAddSaleReturn(rows: ErpSaleReturnApi.SaleReturn[]) {
+/** 添加销售退货单 */
+function handleAddSaleReturn(rows: ErpSaleReturnRespVO[]) {
   rows.forEach((row) => {
+    if (hasItem(ErpBizType.SALE_RETURN, row.id)) {
+      message.warning(`销售退货单 ${row.no} 已添加`);
+      return;
+    }
     const totalPrice = row.totalPrice ?? 0;
     const refundPrice = row.refundPrice ?? 0;
-    const newItem: ErpFinanceReceiptApi.FinanceReceiptItem = {
+    const newItem: FinanceReceiptItemRow = {
       bizId: row.id ?? 0,
       bizType: ErpBizType.SALE_RETURN,
       bizNo: row.no ?? '',
       totalPrice: -totalPrice,
       receiptedPrice: -refundPrice,
-      receiptPrice: -totalPrice + refundPrice,
+      receiptPrice: fenToYuan(yuanToFen(refundPrice) - yuanToFen(totalPrice)),
       remark: undefined,
     };
     tableData.value.push(newItem);
@@ -165,11 +182,18 @@ function handleAddSaleReturn(rows: ErpSaleReturnApi.SaleReturn[]) {
   emit('update:items', [...tableData.value]);
 }
 
-/** 删除行 */
-function handleDelete(row: any) {
-  const index = tableData.value.findIndex(
-    (item) => item.bizId === row.bizId && item.bizType === row.bizType,
+/** 查找收款项，已保存的按明细编号，未保存的按来源单据 */
+function findItemIndex(row: any) {
+  return tableData.value.findIndex((item) =>
+    row.id
+      ? item.id === row.id
+      : item.bizType === row.bizType && item.bizId === row.bizId,
   );
+}
+
+/** 移除收款项 */
+function handleRemove(row: any) {
+  const index = findItemIndex(row);
   if (index !== -1) {
     tableData.value.splice(index, 1);
   }
@@ -179,9 +203,7 @@ function handleDelete(row: any) {
 
 /** 处理行数据变更 */
 function handleRowChange(row: any) {
-  const index = tableData.value.findIndex(
-    (item) => item.bizId === row.bizId && item.bizType === row.bizType,
-  );
+  const index = findItemIndex(row);
   if (index === -1) {
     tableData.value.push(row);
   } else {
@@ -190,7 +212,7 @@ function handleRowChange(row: any) {
   emit('update:items', [...tableData.value]);
 }
 
-/** 表单校验 */
+/** 校验收款项 */
 function validate() {
   // 检查是否有明细
   if (tableData.value.length === 0) {
@@ -201,6 +223,22 @@ function validate() {
     const item = tableData.value[i];
     if (item?.receiptPrice === undefined || item.receiptPrice === null) {
       throw new Error(`第 ${i + 1} 行：请输入本次收款金额`);
+    }
+    const receiptPrice = yuanToFen(item.receiptPrice);
+    // 已保存收款项的已收金额是保存时的快照，只按应收金额限制，累计由后端校验
+    const limitPrice =
+      yuanToFen(item.totalPrice) -
+      (item.id ? 0 : yuanToFen(item.receiptedPrice));
+    if (item.bizType === ErpBizType.SALE_RETURN) {
+      if (receiptPrice > 0 || receiptPrice < limitPrice) {
+        throw new Error(
+          `第 ${i + 1} 行：本次收款应在 ${formatFenToYuan(limitPrice)} 到 0 之间`,
+        );
+      }
+    } else if (receiptPrice < 0 || receiptPrice > limitPrice) {
+      throw new Error(
+        `第 ${i + 1} 行：本次收款应在 0 到 ${formatFenToYuan(limitPrice)} 之间`,
+      );
     }
   }
 }
@@ -216,7 +254,6 @@ defineExpose({ validate });
           v-model:value="row.receiptPrice"
           :precision="2"
           :disabled="disabled"
-          :formatter="erpPriceInputFormatter"
           placeholder="请输入本次收款"
           @change="handleRowChange(row)"
         />
@@ -238,7 +275,7 @@ defineExpose({ validate });
               danger: true,
               popConfirm: {
                 title: '确认删除该收款明细吗？',
-                confirm: handleDelete.bind(null, row),
+                confirm: handleRemove.bind(null, row),
               },
             },
           ]"
@@ -250,15 +287,13 @@ defineExpose({ validate });
           <div class="flex justify-between text-sm text-muted-foreground">
             <span class="font-medium text-foreground">合计：</span>
             <div class="flex space-x-4">
+              <span> 合计收款：{{ formatYuan(summaries.totalPrice) }} </span>
               <span>
-                合计收款：{{ erpPriceInputFormatter(summaries.totalPrice) }}
-              </span>
-              <span>
-                已收金额：{{ erpPriceInputFormatter(summaries.receiptedPrice) }}
+                已收金额：{{ formatYuan(summaries.receiptedPrice) }}
               </span>
               <span>
                 本次收款：
-                {{ erpPriceInputFormatter(summaries.receiptPrice) }}
+                {{ formatYuan(summaries.receiptPrice) }}
               </span>
             </div>
           </div>

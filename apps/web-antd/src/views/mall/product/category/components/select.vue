@@ -1,3 +1,4 @@
+<!-- 商品分类选择组件 -->
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue';
 
@@ -7,7 +8,6 @@ import { TreeSelect } from 'ant-design-vue';
 
 import { getCategoryList } from '#/api/mall/product/category';
 
-/** 商品分类选择组件 */
 defineOptions({ name: 'ProductCategorySelect' });
 
 const props = defineProps({
@@ -25,16 +25,14 @@ const props = defineProps({
   }, // 上级品类的编号
 });
 
-/** 分类选择 */
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits<{
+  'update:modelValue': [val: number | number[]];
+}>();
 
 const categoryList = ref<any[]>([]); // 分类树
 
-/** 选中的分类 ID */
 const selectCategoryId = computed({
-  get: () => {
-    return props.modelValue;
-  },
+  get: () => props.modelValue,
   set: (val: number | number[]) => {
     emit('update:modelValue', val);
   },

@@ -1,16 +1,26 @@
-import type { Ref } from 'vue';
-
-import type { AxiosProgressEvent, InfraFileApi } from '#/api/infra/file';
-
-import { computed, unref } from 'vue';
+import type {
+  AxiosProgressEvent,
+  FilePresignedUrlRespVO,
+} from '#/api/infra/file';
 
 import { useAppConfig } from '@vben/hooks';
 import { $t } from '@vben/locales';
+import { RequestClient } from '@vben/request';
+
+import { message } from 'ant-design-vue';
 
 import { createFile, getFilePresignedUrl, uploadFile } from '#/api/infra/file';
-import { baseRequestClient } from '#/api/request';
 
 const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD);
+// 预签名直传用独立客户端，不带令牌和租户头
+const presignedUploadClient = new RequestClient();
+// 直传不经过业务请求层，失败时在这里提示
+presignedUploadClient.addResponseInterceptor({
+  rejected: (error) => {
+    message.error($t('ui.upload.uploadError'));
+    throw error;
+  },
+});
 
 /**
  * 上传类型
@@ -23,85 +33,27 @@ enum UPLOAD_TYPE {
 }
 
 /**
- * 上传类型钩子函数
- * @param acceptRef 接受的文件类型
- * @param helpTextRef 帮助文本
- * @param maxNumberRef 最大文件数量
- * @param maxSizeRef 最大文件大小
- * @returns 文件类型限制和帮助文本的计算属性
- */
-export function useUploadType({
-  acceptRef,
-  helpTextRef,
-  maxNumberRef,
-  maxSizeRef,
-}: {
-  acceptRef: Ref<string[]>;
-  helpTextRef: Ref<string>;
-  maxNumberRef: Ref<number>;
-  maxSizeRef: Ref<number>;
-}) {
-  // 文件类型限制
-  const getAccept = computed(() => {
-    const accept = unref(acceptRef);
-    if (accept && accept.length > 0) {
-      return accept;
-    }
-    return [];
-  });
-  const getStringAccept = computed(() => {
-    return unref(getAccept)
-      .map((item) => {
-        return item.indexOf('/') > 0 || item.startsWith('.')
-          ? item
-          : `.${item}`;
-      })
-      .join(',');
-  });
-
-  // 支持jpg、jpeg、png格式，不超过2M，最多可选择10张图片，。
-  const getHelpText = computed(() => {
-    const helpText = unref(helpTextRef);
-    if (helpText) {
-      return helpText;
-    }
-    const helpTexts: string[] = [];
-
-    const accept = unref(acceptRef);
-    if (accept.length > 0) {
-      helpTexts.push($t('ui.upload.accept', [accept.join(',')]));
-    }
-
-    const maxSize = unref(maxSizeRef);
-    if (maxSize) {
-      helpTexts.push($t('ui.upload.maxSize', [maxSize]));
-    }
-
-    const maxNumber = unref(maxNumberRef);
-    if (maxNumber && maxNumber !== Infinity) {
-      helpTexts.push($t('ui.upload.maxNumber', [maxNumber]));
-    }
-    return helpTexts.join('，');
-  });
-  return { getAccept, getStringAccept, getHelpText };
-}
-
-/**
  * 上传钩子函数
+ *
  * @param directory 上传目录
+ * @param waitForFileRecord 前端直连上传时，等文件信息登记到后端（/infra/file/create）成功后才返回，登记失败按上传失败处理；
+ *                          上传后马上查文件列表的调用方需要开启。默认不等待，后端上传模式不受影响
  * @returns 上传 URL 和自定义上传方法
  */
-export function useUpload(directory?: string) {
+export function useUpload(
+  directory?: string,
+  { waitForFileRecord = false }: { waitForFileRecord?: boolean } = {},
+) {
   // 后端上传地址
   const uploadUrl = getUploadUrl();
   // 是否使用前端直连上传
   const isClientUpload =
     UPLOAD_TYPE.CLIENT === import.meta.env.VITE_UPLOAD_TYPE;
-  // 重写ElUpload上传方法
+  // 自定义上传方法：两种模式都返回文件访问地址，并透传上传进度
   async function httpRequest(
     file: File,
     onUploadProgress?: AxiosProgressEvent,
-  ) {
+  ): Promise<string> {
     // 模式一：前端上传
     if (isClientUpload) {
       // 1.1 生成文件名称
@@ -109,22 +61,21 @@ export function useUpload(directory?: string) {
       // 1.2 获取文件预签名地址
       const presignedInfo = await getFilePresignedUrl(fileName, directory);
       // 1.3 上传文件
-      return baseRequestClient
-        .put(presignedInfo.uploadUrl, file, {
-          headers: {
-            'Content-Type': file.type,
-          },
-        })
-        .then(() => {
-          // 1.4. 记录文件信息到后端（异步）
-          createFile0(presignedInfo, file);
-          // 通知成功，数据格式保持与后端上传的返回结果一致
-          return { url: presignedInfo.url };
-        });
-    } else {
-      // 模式二：后端上传
-      return uploadFile({ file, directory }, onUploadProgress);
+      await presignedUploadClient.put(presignedInfo.uploadUrl, file, {
+        headers: {
+          'Content-Type': file.type || 'application/octet-stream',
+        },
+        onUploadProgress,
+      });
+      // 1.4 记录文件信息到后端（默认异步；waitForFileRecord 时等登记完成）
+      const record = createFile0(presignedInfo, file);
+      if (waitForFileRecord) {
+        await record;
+      }
+      return presignedInfo.url;
     }
+    // 模式二：后端上传
+    return uploadFile({ file, directory }, onUploadProgress);
   }
 
   return {
@@ -146,20 +97,15 @@ export function getUploadUrl(): string {
  * @param vo 文件预签名信息
  * @param file 文件
  */
-function createFile0(
-  vo: InfraFileApi.FilePresignedUrlRespVO,
-  file: File,
-): InfraFileApi.File {
-  const fileVO = {
+function createFile0(vo: FilePresignedUrlRespVO, file: File) {
+  return createFile({
     configId: vo.configId,
     url: vo.url,
     path: vo.path,
     name: file.name,
-    type: file.type,
+    type: file.type || 'application/octet-stream',
     size: file.size,
-  };
-  void createFile(fileVO);
-  return fileVO;
+  });
 }
 
 /**

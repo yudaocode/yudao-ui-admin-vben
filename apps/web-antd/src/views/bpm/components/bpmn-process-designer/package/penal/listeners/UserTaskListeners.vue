@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
+
 import { inject, nextTick, ref, watch } from 'vue';
 
 import { confirm, useVbenDrawer, useVbenModal } from '@vben/common-ui';
@@ -16,7 +18,7 @@ import {
 } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { ProcessListenerSelectModal } from '#/views/bpm/processListener/components';
+import { ProcessListenerSelectModal } from '#/views/bpm/process-listener/components';
 
 import { createListenerObject, updateElementExtensions } from '../../utils';
 import ListenerFieldModal from './ListenerFieldModal.vue';
@@ -50,13 +52,19 @@ const editingListenerIndex = ref(-1);
 const editingListenerFieldIndex = ref<any>(-1);
 const bpmnElementListeners = ref<any[]>([]);
 const otherExtensionList = ref<any[]>([]);
-const listenerFormRef = ref<any>({});
+const listenerFormRef = ref<FormInstance>();
 
-const bpmnInstances = () => (window as any)?.bpmnInstances;
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
 
-const resetListenersList = () => {
+/** 加载任务监听器列表 */
+function resetListenersList() {
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
 
   // 直接使用原始BPMN元素，避免Vue响应式代理问题
   const bpmnElement = instances.bpmnElement;
@@ -73,9 +81,10 @@ const resetListenersList = () => {
   elementListenersList.value = bpmnElementListeners.value.map((listener) =>
     initListenerType(listener),
   );
-};
+}
 
-const openListenerForm = (listener: any, index?: number) => {
+/** 打开监听器表单 */
+function openListenerForm(listener: any, index?: number) {
   if (listener) {
     listenerForm.value = initListenerForm(listener);
     editingListenerIndex.value = index || -1;
@@ -94,17 +103,22 @@ const openListenerForm = (listener: any, index?: number) => {
   }
   listenerDrawerApi.open();
   nextTick(() => {
-    if (listenerFormRef.value) listenerFormRef.value.clearValidate();
+    if (listenerFormRef.value) {
+      listenerFormRef.value.clearValidate();
+    }
   });
-};
+}
 
-const removeListener = (_: any, index: number) => {
+/** 移除监听器 */
+function removeListener(_: any, index: number) {
   confirm({
     title: '提示',
     content: '确认移除该监听器吗？',
   }).then(() => {
     const instances = bpmnInstances();
-    if (!instances || !instances.bpmnElement) return;
+    if (!instances || !instances.bpmnElement) {
+      return;
+    }
 
     bpmnElementListeners.value.splice(index, 1);
     elementListenersList.value.splice(index, 1);
@@ -113,9 +127,13 @@ const removeListener = (_: any, index: number) => {
       ...bpmnElementListeners.value,
     ]);
   });
-};
+}
 
+/** 保存监听器配置 */
 async function saveListenerConfig() {
+  if (!listenerFormRef.value) {
+    return;
+  }
   try {
     await listenerFormRef.value.validate();
   } catch {
@@ -123,7 +141,9 @@ async function saveListenerConfig() {
   }
 
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
 
   const bpmnElement = instances.bpmnElement;
   const listenerObject = createListenerObject(listenerForm.value, true, prefix);
@@ -155,11 +175,12 @@ async function saveListenerConfig() {
   listenerForm.value = {};
 }
 
-const openListenerFieldForm = (field: any, index?: number) => {
+/** 打开监听器字段表单 */
+function openListenerFieldForm(field: any, index?: number) {
   const data = field ? cloneDeep(field) : {};
   editingListenerFieldIndex.value = field ? index : -1;
   fieldModalApi.setData(data).open();
-};
+}
 
 const [ListenerGrid, listenerGridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -199,6 +220,7 @@ const [ListenerGrid, listenerGridApi] = useVbenVxeGrid({
   },
 });
 
+/** 保存监听器字段 */
 async function saveListenerField(data: any) {
   if (editingListenerFieldIndex.value === -1) {
     fieldsListOfListener.value.push(data);
@@ -209,7 +231,8 @@ async function saveListenerField(data: any) {
   }
 }
 
-const removeListenerField = (_: any, index: number) => {
+/** 移除监听器字段 */
+function removeListenerField(_: any, index: number) {
   confirm({
     title: '提示',
     content: '确认移除该字段吗？',
@@ -217,14 +240,19 @@ const removeListenerField = (_: any, index: number) => {
     fieldsListOfListener.value.splice(index, 1);
     listenerForm.value.fields.splice(index, 1);
   });
-};
+}
 
-const openProcessListenerDialog = async () => {
+/** 打开监听器选择弹窗 */
+async function openProcessListenerDialog() {
   processListenerSelectModalApi.setData({ type: 'task' }).open();
-};
-const selectProcessListener = (listener: any) => {
+}
+
+/** 添加选中的监听器 */
+function selectProcessListener(listener: any) {
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
 
   const bpmnElement = instances.bpmnElement;
   const listenerForm = initListenerForm2(listener);
@@ -241,7 +269,7 @@ const selectProcessListener = (listener: any) => {
     ...otherExtensionList.value,
     ...bpmnElementListeners.value,
   ]);
-};
+}
 
 const [ListenerDrawer, listenerDrawerApi] = useVbenDrawer({
   title: '任务监听器',

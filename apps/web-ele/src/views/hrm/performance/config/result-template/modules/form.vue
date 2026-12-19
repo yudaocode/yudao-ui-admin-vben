@@ -1,5 +1,9 @@
+<!-- 考核结果设置新增和编辑表单 -->
 <script lang="ts" setup>
-import type { HrmPerformanceResultTemplateApi } from '#/api/hrm/performance/config/result-template';
+import type {
+  HrmPerformanceResultTemplateLevel,
+  HrmPerformanceResultTemplateRespVO,
+} from '#/api/hrm/performance/config/result-template';
 
 import { ref } from 'vue';
 
@@ -14,14 +18,15 @@ import {
 } from '#/api/hrm/performance/config/result-template';
 import { $t } from '#/locales';
 
-import LevelForm from '../components/level-form.vue';
+import { LevelForm } from '../components';
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
-const levels = ref<HrmPerformanceResultTemplateApi.ResultLevel[]>([]);
+const levels = ref<HrmPerformanceResultTemplateLevel[]>([]);
 const levelFormRef = ref<InstanceType<typeof LevelForm>>();
-const formType = ref<'create' | 'update'>('create');
 
 const [FormComp, formApi] = useVbenForm({
   commonConfig: { componentProps: { class: 'w-full' }, labelWidth: 112 },
@@ -33,19 +38,23 @@ const [FormComp, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
-    if (!levelFormRef.value?.validate()) return;
+    if (!valid) {
+      return;
+    }
+    if (!levelFormRef.value?.validate()) {
+      return;
+    }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: HrmPerformanceResultTemplateApi.PerformanceResultTemplate = {
-      ...values,
-      name: values.name as string,
-      levels: levels.value,
-    };
     try {
-      await (formType.value === 'create'
-        ? createPerformanceResultTemplate(data)
-        : updatePerformanceResultTemplate(data));
+      const values = await formApi.getValues();
+      const data: HrmPerformanceResultTemplateRespVO = {
+        ...values,
+        name: values.name as string,
+        levels: levels.value,
+      };
+      await (data.id
+        ? updatePerformanceResultTemplate(data)
+        : createPerformanceResultTemplate(data));
       await modalApi.close();
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
@@ -54,18 +63,22 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
-    const payload = modalApi.getData() as {
-      id?: number;
-      type: 'create' | 'update';
-    };
-    formType.value = payload?.type || 'create';
+    if (!isOpen) {
+      return;
+    }
+    const payload = modalApi.getData() as { id?: number };
+    modalApi.setState({
+      title: `${payload?.id ? '编辑' : '新增'}考核结果设置`,
+    });
     if (payload?.id) {
       modalApi.lock();
       try {
         const detail = await getPerformanceResultTemplate(payload.id);
         levels.value = detail.levels || [];
         await formApi.setValues(detail);
+      } catch (error) {
+        await modalApi.close();
+        throw error;
       } finally {
         modalApi.unlock();
       }
@@ -83,14 +96,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal
-    :title="
-      formType === 'create'
-        ? $t('ui.actionTitle.create', ['考核结果设置'])
-        : $t('ui.actionTitle.edit', ['考核结果设置'])
-    "
-    class="w-[920px]"
-  >
+  <Modal class="w-[920px]">
     <FormComp class="mx-4" />
     <ElFormItem class="mx-4" label="结果等级" required>
       <LevelForm ref="levelFormRef" v-model="levels" />

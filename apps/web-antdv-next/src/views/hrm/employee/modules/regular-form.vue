@@ -1,22 +1,27 @@
 <script lang="ts" setup>
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type {
+  HrmEmployeeRegularReqVO,
+  HrmEmployeeRespVO,
+} from '#/api/hrm/employee';
 
 import { ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { HrmEmployeeChangeReason } from '@vben/constants';
 
 import { message } from 'antdv-next';
 import dayjs from 'dayjs';
 
 import { regularEmployee } from '#/api/hrm/employee';
-import { HrmEmployeeChangeReason } from '#/views/hrm/utils/constants';
 
-import EmployeeSelect from '../components/employee-select.vue';
+import { EmployeeSelect } from '../components';
 import { useRegularFormSchema } from '../data';
 
 defineOptions({ name: 'HrmEmployeeRegularForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const disabledLeaderIds = ref<number[]>([]);
 const leaderEmployeeId = ref<number>();
 
@@ -31,14 +36,16 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const values = await formApi.getValues();
       await regularEmployee({
         ...values,
         newLeaderEmployeeId: leaderEmployeeId.value,
-      } as HrmEmployeeApi.RegularReq);
+      } as HrmEmployeeRegularReqVO);
       message.success('转正办理成功');
       await modalApi.close();
       emit('success');
@@ -47,9 +54,13 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
-    const employee = modalApi.getData() as HrmEmployeeApi.Employee;
-    if (!employee) return;
+    if (!isOpen) {
+      return;
+    }
+    const employee = modalApi.getData() as HrmEmployeeRespVO;
+    if (!employee) {
+      return;
+    }
     disabledLeaderIds.value = employee.id ? [employee.id] : [];
     leaderEmployeeId.value = employee.leaderEmployeeId;
     modalApi.setState({ title: '办理转正' });

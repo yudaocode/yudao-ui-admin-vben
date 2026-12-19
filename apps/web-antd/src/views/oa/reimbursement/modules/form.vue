@@ -1,5 +1,6 @@
+<!-- 费用报销新增和编辑表单 -->
 <script lang="ts" setup>
-import type { OaReimbursementApi } from '#/api/oa/reimbursement';
+import type { OaReimbursementRespVO } from '#/api/oa/reimbursement';
 
 import { computed, ref } from 'vue';
 
@@ -18,13 +19,11 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 import ItemForm from './item-form.vue';
 
-const emit = defineEmits(['success']);
-const formData = ref<OaReimbursementApi.Reimbursement>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['费用报销'])
-    : $t('ui.actionTitle.create', ['费用报销']);
-});
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}费用报销`);
+const formData = ref<OaReimbursementRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -46,10 +45,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data =
-      (await formApi.getValues()) as OaReimbursementApi.Reimbursement;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaReimbursementRespVO;
       await (formData.value?.id
         ? updateReimbursement(data)
         : createReimbursement(data));
@@ -66,8 +64,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as OaReimbursementApi.Reimbursement;
+    const data = modalApi.getData() as OaReimbursementRespVO;
     if (!data || !data.id) {
       return;
     }
@@ -76,6 +73,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = await getReimbursement(data.id);
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -84,7 +83,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[1100px]">
+  <Modal :title="title" class="w-[1100px]">
     <Form class="mx-4">
       <template #items="slotProps">
         <ItemForm
