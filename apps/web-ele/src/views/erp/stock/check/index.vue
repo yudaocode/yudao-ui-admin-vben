@@ -185,7 +185,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['erp:stock-check:update'],
-              ifShow: () => row.status !== ErpAuditStatusEnum.AUDITED,
+              disabled: row.status === ErpAuditStatusEnum.AUDITED,
               onClick: () => handleForm(row.id),
             },
             {
