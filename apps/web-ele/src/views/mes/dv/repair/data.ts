@@ -307,10 +307,17 @@ export function useGridColumns(): VxeTableGridOptions<MesDvRepairRespVO>['column
       width: 180,
       formatter: 'formatDateTime',
     },
+    { field: 'acceptedUserNickname', title: '维修人', minWidth: 120 },
     { field: 'confirmUserNickname', title: '验收人', minWidth: 120 },
     {
       field: 'finishDate',
       title: '完成日期',
+      width: 180,
+      formatter: 'formatDateTime',
+    },
+    {
+      field: 'confirmDate',
+      title: '验收日期',
       width: 180,
       formatter: 'formatDateTime',
     },
