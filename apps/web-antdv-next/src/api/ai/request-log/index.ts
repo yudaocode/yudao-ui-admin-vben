@@ -6,13 +6,13 @@ import { requestClient } from '#/api/request';
 export interface AiRequestLogPageReqVO extends PageParam {
   requestId?: string; // 请求编号（本地 UUID）
   userId?: number; // 用户编号
-  bizType?: number; // 业务类型，参见 AiRequestLogBizTypeEnum 枚举，对应 ai1_request_log_biz_type 字典
+  bizType?: number; // 业务类型，参见 AiRequestLogBizTypeEnum 枚举，对应 ai_request_log_biz_type 字典
   agentId?: number; // Agent 编号
   sessionId?: number; // 会话编号
   platform?: string; // 平台，参见 AiPlatformEnum 枚举
   modelId?: number; // 模型编号
   model?: string; // 模型标识，模糊匹配
-  status?: number; // 状态，参见 AiRequestLogStatusEnum 枚举，对应 ai1_request_log_status 字典
+  status?: number; // 状态，参见 AiRequestLogStatusEnum 枚举，对应 ai_request_log_status 字典
   beginTime?: string[]; // 开始时间
 }
 
@@ -22,18 +22,18 @@ export interface AiRequestLogRespVO {
   requestId: string; // 请求编号（服务端生成的 UUID）
   userId?: number; // 用户编号
   userNickname?: null | string; // 用户昵称，用户不存在时为空
-  bizType: number; // 业务类型，参见 AiRequestLogBizTypeEnum 枚举，对应 ai1_request_log_biz_type 字典
+  bizType: number; // 业务类型，参见 AiRequestLogBizTypeEnum 枚举，对应 ai_request_log_biz_type 字典
   bizId?: null | number; // 业务编号
   agentId?: null | number; // Agent 编号，非 Session 请求为空
   sessionId?: null | number; // 会话编号，非 Session 请求为空
   platform: string; // 模型平台，参见 AiPlatformEnum 枚举
   modelId?: null | number; // 模型编号
   model: string; // 模型标识
-  status: number; // 状态，参见 AiRequestLogStatusEnum 枚举，对应 ai1_request_log_status 字典
+  status: number; // 状态，参见 AiRequestLogStatusEnum 枚举，对应 ai_request_log_status 字典
   errorMessage?: null | string; // 错误信息
   beginTime: Date; // 开始时间
   endTime: Date; // 结束时间
-  duration: null | number; // 耗时（毫秒）
+  duration: number; // 耗时（毫秒）
   inputTokens?: null | number; // 输入 Token，未知为 null
   outputTokens?: null | number; // 输出 Token，未知为 null
   totalTokens?: null | number; // 合计 Token，未知为 null

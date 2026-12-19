@@ -72,7 +72,7 @@ export function getFileNode(id: number) {
 }
 
 /** 新增文件或目录 */
-export function createFileNode(data: Partial<OaFileNodeSaveReqVO>) {
+export function createFileNode(data: OaFileNodeSaveReqVO) {
   return requestClient.post<number>('/oa/file-node/create', data);
 }
 

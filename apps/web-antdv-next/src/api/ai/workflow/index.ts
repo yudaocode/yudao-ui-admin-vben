@@ -38,7 +38,7 @@ export interface AiWorkflowRespVO {
   edgeCount?: number; // 连线数量
   draftChanged?: boolean; // 草稿是否有未发布的修改；只在查询单个工作流、并且是所有者或管理员时返回
   createTime: Date; // 创建时间
-  updateTime?: Date; // 更新时间
+  updateTime: Date; // 更新时间
 }
 
 /** AI 工作流发布 Request VO */
@@ -107,17 +107,16 @@ export function getSimpleWorkflowList() {
 }
 
 /**
- * 查询 AI 工作流：编号来自路由参数时保持原样，不转 Number；
- * copy 为 true 时读取复制的来源：自己的返回草稿，他人已公开的返回线上版本的图
+ * 查询 AI 工作流：copy 为 true 时读取复制的来源：自己的返回草稿，他人已公开的返回线上版本的图
  */
-export function getWorkflow(id: number | string, copy?: boolean) {
+export function getWorkflow(id: number, copy?: boolean) {
   return requestClient.get<AiWorkflowRespVO>('/ai/workflow/get', {
     params: { id, copy },
   });
 }
 
 /** 查询 AI 工作流线上版本的图（JSON 字符串）；还没有发布时为空 */
-export function getWorkflowVersionGraph(id: number | string) {
+export function getWorkflowVersionGraph(id: number) {
   return requestClient.get<null | string>('/ai/workflow/get-version-graph', {
     params: { id },
   });
@@ -134,7 +133,7 @@ export function updateWorkflow(data: AiWorkflowSaveReqVO) {
 }
 
 /** 删除 AI 工作流 */
-export function deleteWorkflow(id: number | string) {
+export function deleteWorkflow(id: number) {
   return requestClient.delete<boolean>('/ai/workflow/delete', {
     params: { id },
   });
@@ -146,17 +145,10 @@ export function publishWorkflow(data: AiWorkflowPublishReqVO) {
 }
 
 /** 公开到广场、取消公开 AI 工作流；管理员可以强制下架 */
-export function updateWorkflowPublicStatus(
-  id: number | string,
-  publicStatus: boolean,
-) {
-  return requestClient.put<boolean>(
-    '/ai/workflow/update-public-status',
-    null,
-    {
-      params: { id, publicStatus },
-    },
-  );
+export function updateWorkflowPublicStatus(id: number, publicStatus: boolean) {
+  return requestClient.put<boolean>('/ai/workflow/update-public-status', null, {
+    params: { id, publicStatus },
+  });
 }
 
 /** 校验 AI 工作流图（可未保存），返回 { valid, errors }；需要新增或修改权限 */
@@ -168,7 +160,7 @@ export function validateWorkflow(data: AiWorkflowValidateReqVO) {
 }
 
 /** 查询 AI 工作流版本列表：按版本号倒序，含发布时的图快照 */
-export function getWorkflowVersionList(workflowId: number | string) {
+export function getWorkflowVersionList(workflowId: number) {
   return requestClient.get<AiWorkflowVersionRespVO[]>(
     '/ai/workflow/version/list',
     { params: { workflowId } },

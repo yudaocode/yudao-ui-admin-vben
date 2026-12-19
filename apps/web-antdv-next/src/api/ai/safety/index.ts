@@ -5,17 +5,17 @@ import { requestClient } from '#/api/request';
 /** AI 敏感词配置分页 Request VO */
 export interface AiSensitiveWordConfigPageReqVO extends PageParam {
   name?: string; // 配置名称，模糊匹配
-  category?: number; // 分类，参见 ai1_sensitive_word_category 字典
+  category?: number; // 分类，参见 ai_sensitive_word_category 字典
   status?: number; // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** AI 敏感词配置新增/修改 Request VO */
 export interface AiSensitiveWordConfigSaveReqVO {
   id?: number; // 编号
-  category: number; // 分类，参见 ai1_sensitive_word_category 字典
+  category: number; // 分类，参见 ai_sensitive_word_category 字典
   name: string; // 配置名称
   description?: string; // 描述
-  words?: string[]; // 敏感词
+  words: string[]; // 敏感词
   action: number; // 命中动作，参见 AiSensitiveWordActionEnum 枚举
   replacement?: string; // 替换文本：命中动作为替换时必填
   status: number; // 状态，参见 CommonStatusEnum 枚举
@@ -24,14 +24,14 @@ export interface AiSensitiveWordConfigSaveReqVO {
 /** AI 敏感词配置 Response VO */
 export interface AiSensitiveWordConfigRespVO {
   id: number; // 编号
-  category: number; // 分类，参见 ai1_sensitive_word_category 字典
+  category: number; // 分类，参见 ai_sensitive_word_category 字典
   name: string; // 配置名称
   description?: string; // 描述
   words?: string[]; // 敏感词；精简列表不返回
   action: number; // 命中动作，参见 AiSensitiveWordActionEnum 枚举
   replacement?: string; // 替换文本
   status: number; // 状态，参见 CommonStatusEnum 枚举
-  createTime?: Date; // 创建时间
+  createTime: Date; // 创建时间
   updateTime?: Date; // 更新时间
 }
 

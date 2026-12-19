@@ -75,12 +75,12 @@ export function getSupplyItem(id: number) {
 }
 
 /** 新增办公用品 */
-export function createSupplyItem(data: Partial<OaSupplyItemSaveReqVO>) {
+export function createSupplyItem(data: OaSupplyItemSaveReqVO) {
   return requestClient.post<number>('/oa/supply-item/create', data);
 }
 
 /** 修改办公用品 */
-export function updateSupplyItem(data: Partial<OaSupplyItemSaveReqVO>) {
+export function updateSupplyItem(data: OaSupplyItemSaveReqVO) {
   return requestClient.put<boolean>('/oa/supply-item/update', data);
 }
 

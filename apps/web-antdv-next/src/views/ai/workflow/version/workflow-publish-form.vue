@@ -36,7 +36,7 @@ const REMARK_MAX_LENGTH = 512; // 发布说明的长度上限
 const ERROR_DISPLAY_LIMIT = 5; // 最多展示的校验错误条数
 
 const validating = ref(false); // 草稿校验中
-const workflowId = ref<number | string>(); // 工作流编号
+const workflowId = ref<number>(); // 工作流编号
 const workflowName = ref(''); // 工作流名称
 const nextVersion = ref(1); // 即将发布的版本号
 const errors = ref<AiWorkflowGraphError[]>([]); // 草稿的校验错误

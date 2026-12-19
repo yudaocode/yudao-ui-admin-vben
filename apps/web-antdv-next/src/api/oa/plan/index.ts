@@ -90,12 +90,12 @@ export function getPlan(id: number) {
 }
 
 /** 新增工作计划 */
-export function createPlan(data: Partial<OaPlanSaveReqVO>) {
+export function createPlan(data: OaPlanSaveReqVO) {
   return requestClient.post<number>('/oa/plan/create', data);
 }
 
 /** 修改工作计划 */
-export function updatePlan(data: Partial<OaPlanSaveReqVO>) {
+export function updatePlan(data: OaPlanSaveReqVO) {
   return requestClient.put<boolean>('/oa/plan/update', data);
 }
 

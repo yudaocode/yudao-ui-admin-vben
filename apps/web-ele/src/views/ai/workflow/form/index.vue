@@ -26,7 +26,7 @@ import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum } from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
-import { formatDate } from '@vben/utils';
+import { formatDate, parseId } from '@vben/utils';
 
 import { useEventListener } from '@vueuse/core';
 import {
@@ -141,7 +141,7 @@ async function backToList() {
  *
  * @return 是否读取成功；失败时请求层已提示，返回列表页
  */
-async function loadCopyData(copyId: string) {
+async function loadCopyData(copyId: number) {
   let workflow: AiWorkflowRespVO;
   try {
     workflow = await getWorkflow(copyId, true);
@@ -161,15 +161,19 @@ async function loadCopyData(copyId: string) {
 /** 初始化数据：修改时加载工作流与图；新建（含复制）时先填写基本信息 */
 async function initData() {
   if (route.params.type === 'update') {
-    // 编号来自路由参数，保持字符串原样，不转 Number
-    formData.value = await getWorkflow(route.params.id as string);
+    const id = parseId(route.params.id);
+    if (id === undefined) {
+      await backToList();
+      return;
+    }
+    formData.value = await getWorkflow(id);
     loadWorkflowGraph(formData.value.graph);
     checkGraphUnreadable();
-  } else if (
-    route.query.copyId &&
-    !(await loadCopyData(route.query.copyId as string))
-  ) {
-    return;
+  } else if (route.query.copyId) {
+    const copyId = parseId(route.query.copyId);
+    if (copyId === undefined || !(await loadCopyData(copyId))) {
+      return;
+    }
   }
   savedBasicSnapshot.value = getBasicSnapshot();
   loaded.value = true;

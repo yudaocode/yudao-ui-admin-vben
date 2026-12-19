@@ -58,14 +58,14 @@ export function getOfficialDocTemplate(id: number) {
 
 /** 新增套红模板 */
 export function createOfficialDocTemplate(
-  data: Partial<OaOfficialDocTemplateSaveReqVO>,
+  data: OaOfficialDocTemplateSaveReqVO,
 ) {
   return requestClient.post<number>('/oa/officialdoc-template/create', data);
 }
 
 /** 修改套红模板 */
 export function updateOfficialDocTemplate(
-  data: Partial<OaOfficialDocTemplateSaveReqVO>,
+  data: OaOfficialDocTemplateSaveReqVO,
 ) {
   return requestClient.put<boolean>('/oa/officialdoc-template/update', data);
 }

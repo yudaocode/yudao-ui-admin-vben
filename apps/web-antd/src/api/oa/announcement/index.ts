@@ -66,12 +66,12 @@ export function getAnnouncement(id: number) {
 }
 
 /** 新增公告 */
-export function createAnnouncement(data: Partial<OaAnnouncementSaveReqVO>) {
+export function createAnnouncement(data: OaAnnouncementSaveReqVO) {
   return requestClient.post<number>('/oa/announcement/create', data);
 }
 
 /** 修改公告 */
-export function updateAnnouncement(data: Partial<OaAnnouncementSaveReqVO>) {
+export function updateAnnouncement(data: OaAnnouncementSaveReqVO) {
   return requestClient.put<boolean>('/oa/announcement/update', data);
 }
 

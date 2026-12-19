@@ -12,7 +12,7 @@ import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { parseId } from '@vben/utils';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getSandboxConfigSimpleList } from '#/api/ai/sandbox';
+import { getSimpleSandboxConfigList } from '#/api/ai/sandbox';
 import { getSessionPage } from '#/api/ai/session';
 
 import { useGridColumns, useGridFormSchema } from './data';
@@ -110,7 +110,7 @@ watch(
 /** 初始化 */
 onMounted(async () => {
   if (sandboxQueryable) {
-    sandboxConfigList.value = await getSandboxConfigSimpleList();
+    sandboxConfigList.value = await getSimpleSandboxConfigList();
   }
 });
 </script>

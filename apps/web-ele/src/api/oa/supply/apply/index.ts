@@ -63,12 +63,12 @@ export function getSupplyApply(id: number) {
 }
 
 /** 新增领用申请 */
-export function createSupplyApply(data: Partial<OaSupplyApplySaveReqVO>) {
+export function createSupplyApply(data: OaSupplyApplySaveReqVO) {
   return requestClient.post<number>('/oa/supply-apply/create', data);
 }
 
 /** 修改领用申请 */
-export function updateSupplyApply(data: Partial<OaSupplyApplySaveReqVO>) {
+export function updateSupplyApply(data: OaSupplyApplySaveReqVO) {
   return requestClient.put<boolean>('/oa/supply-apply/update', data);
 }
 

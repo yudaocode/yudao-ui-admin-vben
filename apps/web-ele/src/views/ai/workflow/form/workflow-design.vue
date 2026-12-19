@@ -60,9 +60,7 @@ const [NodeDebugModal, nodeDebugModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const workflowId = computed<number | string | undefined>(
-  () => formData.value?.id,
-); // 运行记录关联已保存的工作流；新建未保存时为空
+const workflowId = computed<number | undefined>(() => formData.value?.id); // 运行记录关联已保存的工作流；新建未保存时为空
 
 /** 获取当前编辑器中的流程数据 */
 function getEditorData() {

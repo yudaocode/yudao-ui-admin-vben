@@ -7,6 +7,7 @@ import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { computed, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { DICT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { formatDateTime } from '@vben/utils';
@@ -33,6 +34,8 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+
+const { hasAccessByCodes } = useAccess();
 
 const authDialogVisible = ref(false);
 const authPasswordVisible = ref(false);
@@ -127,7 +130,10 @@ function handleAuthInfoDialogClose() {
           </template>
           <span v-else class="text-gray-400">暂无位置信息</span>
         </ElDescriptionsItem>
-        <ElDescriptionsItem label="MQTT 连接参数">
+        <ElDescriptionsItem
+          v-if="hasAccessByCodes(['iot:device:auth-info'])"
+          label="MQTT 连接参数"
+        >
           <ElButton
             size="small"
             type="primary"

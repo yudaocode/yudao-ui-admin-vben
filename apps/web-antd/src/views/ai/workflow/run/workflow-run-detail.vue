@@ -52,7 +52,7 @@ defineOptions({ name: 'AiWorkflowRunDetail' });
 const props = withDefaults(
   defineProps<{
     column?: number; // 描述列数：抽屉中用 1，弹窗中用 2
-    runId?: number | string; // 运行编号，原样传递不转 Number
+    runId?: number; // 运行编号
     showGraph?: boolean; // 是否展示运行图回放
     stoppable?: boolean; // 是否展示停止按钮
   }>(),
@@ -175,7 +175,7 @@ function clearPoll() {
 }
 
 /** 加载本次运行使用的图：节点名称、类型从图中对照 */
-async function loadGraph(runId: number | string) {
+async function loadGraph(runId: number) {
   const data = await getWorkflowRunGraph(runId);
   if (!unmounted && runId === props.runId) {
     graph.value = parseWorkflowRunGraph(data);

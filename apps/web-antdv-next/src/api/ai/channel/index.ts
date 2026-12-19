@@ -42,7 +42,7 @@ export interface AiChannelRespVO {
   userId?: number; // 所属用户编号
   userNickname?: string; // 所属用户昵称；只有控制台查询返回
   remark?: string; // 备注
-  createTime?: Date; // 创建时间
+  createTime: Date; // 创建时间
 }
 
 /** AI 消息渠道检测连接 Response VO */
@@ -53,10 +53,9 @@ export interface AiChannelCheckRespVO {
 
 /** 查询【我的】消息渠道分页 */
 export function getChannelMyPage(params: AiChannelPageReqVO) {
-  return requestClient.get<PageResult<AiChannelRespVO>>(
-    '/ai/channel/my-page',
-    { params },
-  );
+  return requestClient.get<PageResult<AiChannelRespVO>>('/ai/channel/my-page', {
+    params,
+  });
 }
 
 /** 查询【我的】消息渠道 */

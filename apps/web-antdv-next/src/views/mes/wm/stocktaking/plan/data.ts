@@ -96,6 +96,7 @@ export function useFormSchema(
         triggerFields: ['type'],
         show: (values) => values.type === MesWmStockTakingTypeEnum.DYNAMIC,
       },
+      rules: 'required',
     },
     {
       fieldName: 'endTime',
@@ -110,6 +111,7 @@ export function useFormSchema(
         triggerFields: ['type'],
         show: (values) => values.type === MesWmStockTakingTypeEnum.DYNAMIC,
       },
+      rules: 'required',
     },
     {
       fieldName: 'blindFlag',

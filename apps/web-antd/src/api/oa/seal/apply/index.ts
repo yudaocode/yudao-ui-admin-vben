@@ -114,12 +114,12 @@ export function getSealPage(params: OaSealPageReqVO) {
 }
 
 /** 新增用印申请 */
-export function createSealApply(data: Partial<OaSealApplySaveReqVO>) {
+export function createSealApply(data: OaSealApplySaveReqVO) {
   return requestClient.post<number>('/oa/seal-apply/create', data);
 }
 
 /** 修改用印申请 */
-export function updateSealApply(data: Partial<OaSealApplySaveReqVO>) {
+export function updateSealApply(data: OaSealApplySaveReqVO) {
   return requestClient.put<boolean>('/oa/seal-apply/update', data);
 }
 

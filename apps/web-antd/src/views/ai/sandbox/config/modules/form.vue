@@ -1,7 +1,7 @@
 <!-- AI 沙箱配置表单：Docker、本机 Runner（宿主机执行）与远程 Runner（SSH），执行后端创建后不能修改 -->
 <script lang="ts" setup>
 import type {
-  AiSandboxConfigBackendConfig,
+  AiSandboxBackendConfig,
   AiSandboxConfigRespVO,
   AiSandboxConfigSaveReqVO,
   AiSandboxConfigTestRespVO,
@@ -236,7 +236,7 @@ const [Modal, modalApi] = useVbenModal({
           Object.entries(config.backendConfig ?? {}).filter(
             ([, value]) => value !== null && value !== undefined,
           ),
-        ) as AiSandboxConfigBackendConfig),
+        ) as AiSandboxBackendConfig),
       };
       await formApi.setValues({
         ...config,

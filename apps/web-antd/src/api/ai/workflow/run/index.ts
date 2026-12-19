@@ -16,7 +16,7 @@ export interface AiWorkflowRunRespVO {
   startTime: Date; // 开始时间
   endTime?: Date | null; // 结束时间；运行中为空
   duration?: null | number; // 耗时，单位：毫秒；运行中为空
-  createTime?: Date; // 创建时间
+  createTime: Date; // 创建时间
   nodes?: AiWorkflowRunNode[]; // 节点摘要，按开始时间升序；仅 /get 返回
 }
 
@@ -42,14 +42,14 @@ export interface AiWorkflowNodeRunRespVO extends AiWorkflowRunNode {
 
 /** 画布调试：运行当前画布（可未保存修改），工作流需已保存 */
 export interface AiWorkflowRunDebugReqVO {
-  workflowId: number | string; // 工作流编号，运行记录关联该工作流
+  workflowId: number; // 工作流编号，运行记录关联该工作流
   graph: string; // 当前画布的图 JSON
-  inputs: Record<string, any>; // 开始节点参数
+  inputs?: Record<string, any>; // 开始节点参数
 }
 
 /** 单节点试跑：按当前画布只执行一个节点，上游输出手填；不落运行记录 */
 export interface AiWorkflowNodeDebugReqVO {
-  workflowId: number | string; // 工作流编号，工作流需已保存
+  workflowId: number; // 工作流编号，工作流需已保存
   graph: string; // 当前画布的图 JSON
   nodeKey: string; // 试跑的节点编号
   state: Record<string, any>; // 手填的上游输出：key 为节点编号，value 为该节点的输出
@@ -66,16 +66,16 @@ export interface AiWorkflowNodeDebugRespVO {
 
 /** 正式运行：运行工作流的线上版本 */
 export interface AiWorkflowRunCreateReqVO {
-  workflowId: number | string; // 工作流编号
-  inputs: Record<string, any>; // 开始节点参数
+  workflowId: number; // 工作流编号
+  inputs?: Record<string, any>; // 开始节点参数
 }
 
 /** 人工确认：提交表单值，第一个有效提交生效并从挂起处继续 */
 export interface AiWorkflowRunConfirmReqVO {
-  runId: number | string; // 运行编号
+  runId: number; // 运行编号
   nodeKey: string; // 等待确认的节点编号
   iterationIndex?: number; // 循环轮次；循环外为 -1
-  values: Record<string, any>; // 表单值，key 为字段名
+  values?: Record<string, any>; // 表单值，key 为字段名
 }
 
 /** AI 工作流运行分页 Request VO */
@@ -105,7 +105,7 @@ export function createWorkflowRun(data: AiWorkflowRunCreateReqVO) {
 }
 
 /** 停止运行 */
-export function stopWorkflowRun(id: number | string) {
+export function stopWorkflowRun(id: number) {
   return requestClient.post<boolean>('/ai/workflow/run/stop', undefined, {
     params: { id },
   });
@@ -117,14 +117,14 @@ export function confirmWorkflowRun(data: AiWorkflowRunConfirmReqVO) {
 }
 
 /** 获得运行（含节点摘要），运行中按 1 秒轮询 */
-export function getWorkflowRun(id: number | string) {
+export function getWorkflowRun(id: number) {
   return requestClient.get<AiWorkflowRunRespVO>('/ai/workflow/run/get', {
     params: { id },
   });
 }
 
 /** 获得本次运行使用的图（JSON 字符串） */
-export function getWorkflowRunGraph(id: number | string) {
+export function getWorkflowRunGraph(id: number) {
   return requestClient.get<string>('/ai/workflow/run/get-graph', {
     params: { id },
   });
@@ -132,7 +132,7 @@ export function getWorkflowRunGraph(id: number | string) {
 
 /** 获得节点运行的输入输出快照；循环体内的节点按轮次获取 */
 export function getWorkflowRunNode(
-  runId: number | string,
+  runId: number,
   nodeKey: string,
   iterationIndex?: number,
 ) {

@@ -29,7 +29,7 @@ export interface AiHookRespVO {
   scriptCode?: string; // 自定义 Hook 的 Groovy 脚本；分页、精简列表不返回
   status: number; // 状态，参见 CommonStatusEnum 枚举
   agentCount?: number; // 选用它的 Agent 数量；只有分页返回
-  createTime?: Date; // 创建时间
+  createTime: Date; // 创建时间
   updateTime?: Date; // 更新时间
 }
 

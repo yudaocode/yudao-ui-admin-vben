@@ -15,7 +15,7 @@ const emit = defineEmits<{
 }>();
 
 const visible = ref(false); // 弹窗是否展示；关闭时卸载详情，停止轮询
-const runId = ref<number | string>(); // 运行编号
+const runId = ref<number>(); // 运行编号
 
 const [Modal, modalApi] = useVbenModal({
   footer: false,

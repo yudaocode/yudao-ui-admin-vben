@@ -70,12 +70,12 @@ export function getSeal(id: number) {
 }
 
 /** 新增印章 */
-export function createSeal(data: Partial<OaSealSaveReqVO>) {
+export function createSeal(data: OaSealSaveReqVO) {
   return requestClient.post<number>('/oa/seal/create', data);
 }
 
 /** 修改印章 */
-export function updateSeal(data: Partial<OaSealSaveReqVO>) {
+export function updateSeal(data: OaSealSaveReqVO) {
   return requestClient.put<boolean>('/oa/seal/update', data);
 }
 

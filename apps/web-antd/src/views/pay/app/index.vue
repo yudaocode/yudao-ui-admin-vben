@@ -3,6 +3,7 @@
 import type { ActionItem, VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PayAppRespVO } from '#/api/pay/app';
 
+import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum, PayChannelEnum } from '@vben/constants';
 
@@ -15,6 +16,8 @@ import { $t } from '#/locales';
 import { useGridColumns, useGridFormSchema } from './data';
 import AppForm from './modules/app-form.vue';
 import ChannelForm from './modules/channel-form.vue';
+
+const { hasAccessByCodes } = useAccess();
 
 const [AppFormModal, appFormModalApi] = useVbenModal({
   connectedComponent: AppForm,
@@ -76,7 +79,7 @@ function handleChannelForm(row: PayAppRespVO, channelCode: string) {
   channelFormModalApi.setData({ appId: row.id, code: channelCode }).open();
 }
 
-/** 生成渠道配置按钮 */
+/** 生成渠道配置按钮：按钮兼作配置状态，无渠道权限时禁用 */
 function createChannelConfigAction(
   row: PayAppRespVO,
   channelCode: string,
@@ -89,6 +92,11 @@ function createChannelConfigAction(
       icon: exists ? 'lucide:check' : 'lucide:x',
       danger: !exists,
       shape: 'circle',
+      disabled:
+        !hasAccessByCodes(['pay:channel:query']) ||
+        !hasAccessByCodes([
+          exists ? 'pay:channel:update' : 'pay:channel:create',
+        ]),
       onClick: handleChannelForm.bind(null, row, channelCode),
     },
   ];

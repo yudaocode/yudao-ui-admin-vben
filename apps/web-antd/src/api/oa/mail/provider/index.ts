@@ -48,12 +48,12 @@ export function getMailProvider(id: number) {
 }
 
 /** 新增服务配置 */
-export function createMailProvider(data: Partial<OaMailProviderSaveReqVO>) {
+export function createMailProvider(data: OaMailProviderSaveReqVO) {
   return requestClient.post<number>('/oa/mail-provider/create', data);
 }
 
 /** 修改服务配置 */
-export function updateMailProvider(data: Partial<OaMailProviderSaveReqVO>) {
+export function updateMailProvider(data: OaMailProviderSaveReqVO) {
   return requestClient.put<boolean>('/oa/mail-provider/update', data);
 }
 

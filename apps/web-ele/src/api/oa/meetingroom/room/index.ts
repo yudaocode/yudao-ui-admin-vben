@@ -70,12 +70,12 @@ export function getMeetingRoom(id: number) {
 }
 
 /** 新增会议室 */
-export function createMeetingRoom(data: Partial<OaMeetingRoomSaveReqVO>) {
+export function createMeetingRoom(data: OaMeetingRoomSaveReqVO) {
   return requestClient.post<number>('/oa/meeting-room/create', data);
 }
 
 /** 修改会议室 */
-export function updateMeetingRoom(data: Partial<OaMeetingRoomSaveReqVO>) {
+export function updateMeetingRoom(data: OaMeetingRoomSaveReqVO) {
   return requestClient.put<boolean>('/oa/meeting-room/update', data);
 }
 

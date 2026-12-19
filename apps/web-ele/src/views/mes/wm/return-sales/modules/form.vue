@@ -10,13 +10,14 @@ import type {
 import { computed, ref } from 'vue';
 
 import { useAccess } from '@vben/access';
-import { useVbenModal } from '@vben/common-ui';
+import { confirm, useVbenModal } from '@vben/common-ui';
 import { MesWmReturnSalesStatusEnum } from '@vben/constants';
 
 import { ElButton, ElDivider, ElMessage, ElPopconfirm } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
 import {
+  checkReturnSalesQuantity,
   createReturnSales,
   finishReturnSales,
   getReturnSales,
@@ -95,10 +96,18 @@ async function handleSubmit() {
   }
 }
 
-/** 执行上架 */
+/** 执行上架：退货数量与上架数量不一致时二次确认 */
 async function handleStock() {
   if (!formData.value?.id) {
     return;
+  }
+  const quantityMatch = await checkReturnSalesQuantity(formData.value.id);
+  if (!quantityMatch) {
+    try {
+      await confirm('退货数量与上架数量不一致，确认执行上架？');
+    } catch {
+      return;
+    }
   }
   modalApi.lock();
   try {

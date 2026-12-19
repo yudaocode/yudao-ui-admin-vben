@@ -95,12 +95,12 @@ export function getContact(id: number) {
 }
 
 /** 新增联系人 */
-export function createContact(data: Partial<OaContactSaveReqVO>) {
+export function createContact(data: OaContactSaveReqVO) {
   return requestClient.post<number>('/oa/contact/create', data);
 }
 
 /** 修改联系人 */
-export function updateContact(data: Partial<OaContactSaveReqVO>) {
+export function updateContact(data: OaContactSaveReqVO) {
   return requestClient.put<boolean>('/oa/contact/update', data);
 }
 

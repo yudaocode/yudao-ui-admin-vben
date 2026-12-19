@@ -6,6 +6,7 @@ import type { MesQcIpqcRespVO, MesQcIpqcSaveReqVO } from '#/api/mes/qc/ipqc';
 
 import { computed, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { confirm, useVbenModal } from '@vben/common-ui';
 import { MesQcStatusEnum, MesQcTypeEnum } from '@vben/constants';
 
@@ -26,6 +27,7 @@ import { useFormSchema } from '../data';
 import LineList from './line-list.vue';
 
 const emit = defineEmits<{ success: [] }>();
+const { hasAccessByCodes } = useAccess();
 
 const formType = ref<FormType>('create');
 const title = computed(() => {
@@ -45,7 +47,8 @@ const isDetail = computed(() => formType.value === 'detail');
 const canFinish = computed(
   () =>
     formType.value === 'update' &&
-    formData.value?.status === MesQcStatusEnum.DRAFT,
+    formData.value?.status === MesQcStatusEnum.DRAFT &&
+    hasAccessByCodes(['mes:qc-ipqc:finish']),
 );
 
 const [Form, formApi] = useVbenForm({

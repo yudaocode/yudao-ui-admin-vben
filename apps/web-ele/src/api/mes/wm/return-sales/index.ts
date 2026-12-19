@@ -86,6 +86,13 @@ export function stockReturnSales(id: number) {
   return requestClient.put<boolean>(`/mes/wm/return-sales/stock?id=${id}`);
 }
 
+/** 校验销售退货单每行明细数量之和是否等于退货数量 */
+export function checkReturnSalesQuantity(id: number) {
+  return requestClient.get<boolean>(
+    `/mes/wm/return-sales/check-quantity?id=${id}`,
+  );
+}
+
 /** 取消销售退货单 */
 export function cancelReturnSales(id: number) {
   return requestClient.put<boolean>(`/mes/wm/return-sales/cancel?id=${id}`);

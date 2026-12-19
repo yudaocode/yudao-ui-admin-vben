@@ -88,7 +88,6 @@ export function useFormSchema(): VbenFormSchema[] {
         multiple: true,
         placeholder: '请上传评论图片',
       },
-      rules: 'required',
     },
   ];
 }

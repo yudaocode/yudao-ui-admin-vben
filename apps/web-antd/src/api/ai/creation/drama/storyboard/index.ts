@@ -41,7 +41,7 @@ export interface AiDramaStoryboardSaveReqVO {
   title?: string; // 镜头标题
   sourceText?: string; // 剧本原文
   sceneText?: string; // 画面描述
-  sceneType?: number; // 场景类型，参见 AiDramaSceneTypeEnum 枚举，对应 ai1_drama_scene_type 字典
+  sceneType?: number; // 场景类型，参见 AiDramaSceneTypeEnum 枚举，对应 ai_drama_scene_type 字典
   shotType?: string; // 景别
   cameraMove?: string; // 运镜
   duration?: number; // 预计时长（秒）
@@ -109,7 +109,7 @@ export interface AiDramaStoryboardRespVO {
   title?: string; // 镜头标题
   sourceText?: string; // 剧本原文
   sceneText?: string; // 画面描述
-  sceneType?: number; // 场景类型，参见 AiDramaSceneTypeEnum 枚举，对应 ai1_drama_scene_type 字典
+  sceneType?: number; // 场景类型，参见 AiDramaSceneTypeEnum 枚举，对应 ai_drama_scene_type 字典
   shotType?: string; // 景别
   cameraMove?: string; // 运镜
   duration?: number; // 预计时长（秒）
@@ -262,10 +262,7 @@ export function renderDramaStoryboardMaterial(id: number) {
 export function importDramaStoryboardVideo(
   data: AiDramaStoryboardImportVideoReqVO,
 ) {
-  return requestClient.post<boolean>(
-    '/ai/drama/storyboard/import-video',
-    data,
-  );
+  return requestClient.post<boolean>('/ai/drama/storyboard/import-video', data);
 }
 
 /** 查询镜头的声音预览：生成镜头视频时使用的发言角色、参考音频 */

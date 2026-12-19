@@ -30,7 +30,7 @@ export function getFilePermissionList(nodeId: number) {
 }
 
 /** 保存共享权限 */
-export function saveFilePermission(data: Partial<OaFilePermissionSaveReqVO>) {
+export function saveFilePermission(data: OaFilePermissionSaveReqVO) {
   return requestClient.post<number>('/oa/file-permission/save', data);
 }
 

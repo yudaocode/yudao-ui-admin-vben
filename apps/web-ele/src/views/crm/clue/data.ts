@@ -204,6 +204,36 @@ export function useGridFormSchema(): VbenFormSchema[] {
       },
     },
     {
+      fieldName: 'source',
+      label: '客户来源',
+      component: 'Select',
+      componentProps: {
+        options: getIntDictOptions(DICT_TYPE.CRM_CUSTOMER_SOURCE),
+        placeholder: '请选择客户来源',
+        clearable: true,
+      },
+    },
+    {
+      fieldName: 'industryId',
+      label: '客户行业',
+      component: 'Select',
+      componentProps: {
+        options: getIntDictOptions(DICT_TYPE.CRM_CUSTOMER_INDUSTRY),
+        placeholder: '请选择客户行业',
+        clearable: true,
+      },
+    },
+    {
+      fieldName: 'level',
+      label: '客户级别',
+      component: 'Select',
+      componentProps: {
+        options: getIntDictOptions(DICT_TYPE.CRM_CUSTOMER_LEVEL),
+        placeholder: '请选择客户级别',
+        clearable: true,
+      },
+    },
+    {
       fieldName: 'createTime',
       label: '创建时间',
       component: 'RangePicker',

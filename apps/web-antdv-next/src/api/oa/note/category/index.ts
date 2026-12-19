@@ -35,12 +35,12 @@ export function getSimpleNoteCategoryList() {
 }
 
 /** 新增笔记目录 */
-export function createNoteCategory(data: Partial<OaNoteCategorySaveReqVO>) {
+export function createNoteCategory(data: OaNoteCategorySaveReqVO) {
   return requestClient.post<number>('/oa/note-category/create', data);
 }
 
 /** 修改笔记目录 */
-export function updateNoteCategory(data: Partial<OaNoteCategorySaveReqVO>) {
+export function updateNoteCategory(data: OaNoteCategorySaveReqVO) {
   return requestClient.put<boolean>('/oa/note-category/update', data);
 }
 

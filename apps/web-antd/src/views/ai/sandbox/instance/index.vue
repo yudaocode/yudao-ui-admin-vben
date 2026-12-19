@@ -9,7 +9,7 @@ import { useRouter } from 'vue-router';
 import { Tag } from 'ant-design-vue';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getSandboxConfigSimpleList } from '#/api/ai/sandbox';
+import { getSimpleSandboxConfigList } from '#/api/ai/sandbox';
 import { getSandboxInstancePage } from '#/api/ai/sandbox/instance';
 
 import { useGridColumns, useGridFormSchema } from './data';
@@ -31,7 +31,7 @@ function loadConfigNames() {
     return;
   }
   configLoading = true;
-  getSandboxConfigSimpleList()
+  getSimpleSandboxConfigList()
     .then((list) => {
       configNames.value = Object.fromEntries(
         list.map((item) => [item.id!, item.name]),

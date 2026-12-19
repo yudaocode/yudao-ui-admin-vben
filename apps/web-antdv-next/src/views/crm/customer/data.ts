@@ -223,8 +223,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 导入客户的附加字段：负责人 */
+/** 导入客户的附加字段：负责人，为空时客户进入公海 */
 export function useImportFormSchema(): VbenFormSchema[] {
+  const userStore = useUserStore();
   return [
     {
       fieldName: 'ownerUserId',
@@ -242,7 +243,7 @@ export function useImportFormSchema(): VbenFormSchema[] {
         triggerFields: ['id'],
         disabled: (values) => values.id,
       },
-      rules: 'required',
+      defaultValue: userStore.userInfo?.id,
     },
   ];
 }

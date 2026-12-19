@@ -36,7 +36,7 @@ const STATE_PLACEHOLDER =
 const REFERENCE_PATTERN = /\{\{\s*([\w-]+)\.([\w-]+(?:\.[\w-]+)*)\s*\}\}/g; // 引用表达式：{{节点编号.字段路径}}，同后端 AiWorkflowGraphParser 的引用格式
 
 const running = ref(false); // 试跑中
-const workflowId = ref<number | string>(); // 工作流编号
+const workflowId = ref<number>(); // 工作流编号
 const graph = ref<WorkflowGraph>(); // 打开时的画布图
 const node = ref<WorkflowGraphNode>(); // 试跑的节点
 const stateText = ref(''); // 手填的上游输出（JSON）

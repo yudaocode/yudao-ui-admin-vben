@@ -45,14 +45,14 @@ export interface AiAutomationRespVO {
 export interface AiAutomationLogPageReqVO extends PageParam {
   automationId: number; // 定时任务编号
   status?: number; // 执行状态，参见 AiAutomationLogStatusEnum 枚举
-  triggerMode?: number; // 触发方式，参见 ai1_automation_trigger_mode 字典
+  triggerMode?: number; // 触发方式，参见 ai_automation_trigger_mode 字典
 }
 
 /** AI 定时任务执行记录 Response VO */
 export interface AiAutomationLogRespVO {
   id: number; // 编号
   automationId: number; // 定时任务编号
-  triggerMode: number; // 触发方式，参见 ai1_automation_trigger_mode 字典
+  triggerMode: number; // 触发方式，参见 ai_automation_trigger_mode 字典
   status: number; // 执行状态，参见 AiAutomationLogStatusEnum 枚举
   refSessionId?: number; // 生成的会话编号：目标为 Agent 时
   refWorkflowRunId?: number; // 生成的运行编号：目标为工作流时

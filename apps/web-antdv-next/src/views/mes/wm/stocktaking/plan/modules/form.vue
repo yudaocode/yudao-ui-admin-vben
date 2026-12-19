@@ -10,6 +10,7 @@ import type {
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { MesWmStockTakingTypeEnum } from '@vben/constants';
 
 import { Divider, message } from 'antdv-next';
 
@@ -65,6 +66,14 @@ const [Modal, modalApi] = useVbenModal({
     // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
+      return;
+    }
+    const values = await formApi.getValues();
+    if (
+      values.type === MesWmStockTakingTypeEnum.DYNAMIC &&
+      Number(values.endTime) <= Number(values.startTime)
+    ) {
+      message.warning('结束时间必须晚于开始时间');
       return;
     }
     modalApi.lock();

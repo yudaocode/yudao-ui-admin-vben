@@ -50,12 +50,12 @@ export function getMailAccount(id: number) {
 }
 
 /** 绑定本人账号 */
-export function createMailAccount(data: Partial<OaMailAccountSaveReqVO>) {
+export function createMailAccount(data: OaMailAccountSaveReqVO) {
   return requestClient.post<number>('/oa/mail-account/create', data);
 }
 
 /** 修改本人账号 */
-export function updateMailAccount(data: Partial<OaMailAccountSaveReqVO>) {
+export function updateMailAccount(data: OaMailAccountSaveReqVO) {
   return requestClient.put<boolean>('/oa/mail-account/update', data);
 }
 

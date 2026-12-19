@@ -5,7 +5,7 @@ import type { AiSandboxInstanceRespVO } from '#/api/ai/sandbox/instance';
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
-import { getSandboxConfigSimpleList } from '#/api/ai/sandbox';
+import { getSimpleSandboxConfigList } from '#/api/ai/sandbox';
 
 /** 列表的搜索表单：沙箱配置含已停用；从配置列表「查看容器」进入时预填配置 */
 export function useGridFormSchema(sandboxConfigId?: number): VbenFormSchema[] {
@@ -15,7 +15,7 @@ export function useGridFormSchema(sandboxConfigId?: number): VbenFormSchema[] {
       label: '沙箱配置',
       component: 'ApiSelect',
       componentProps: {
-        api: getSandboxConfigSimpleList,
+        api: getSimpleSandboxConfigList,
         labelField: 'name',
         valueField: 'id',
         allowClear: true,

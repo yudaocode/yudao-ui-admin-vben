@@ -107,12 +107,12 @@ export function getTask(id: number) {
 }
 
 /** 新增任务 */
-export function createTask(data: Partial<OaTaskSaveReqVO>) {
+export function createTask(data: OaTaskSaveReqVO) {
   return requestClient.post<number>('/oa/task/create', data);
 }
 
 /** 修改任务 */
-export function updateTask(data: Partial<OaTaskSaveReqVO>) {
+export function updateTask(data: OaTaskSaveReqVO) {
   return requestClient.put<boolean>('/oa/task/update', data);
 }
 

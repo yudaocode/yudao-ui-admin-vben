@@ -9,7 +9,7 @@ import { h } from 'vue';
 import { DICT_TYPE } from '@vben/constants';
 import { formatDateTime } from '@vben/utils';
 
-import { getSandboxConfigSimpleList } from '#/api/ai/sandbox';
+import { getSimpleSandboxConfigList } from '#/api/ai/sandbox';
 import { getSimpleUserList } from '#/api/system/user';
 import { useAgentFilterSchema } from '#/views/ai/agent/data';
 import {
@@ -37,7 +37,7 @@ export function useGridFormSchema(
           component: 'ApiSelect',
           defaultValue: defaults.sandboxConfigId,
           componentProps: {
-            api: getSandboxConfigSimpleList, // 含已停用
+            api: getSimpleSandboxConfigList, // 含已停用
             labelField: 'name',
             valueField: 'id',
             showSearch: true,

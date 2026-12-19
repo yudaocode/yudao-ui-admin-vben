@@ -101,7 +101,7 @@ export function clockAttendance() {
 }
 
 /** 修改考勤记录 */
-export function updateAttendance(data: Partial<OaAttendanceUpdateReqVO>) {
+export function updateAttendance(data: OaAttendanceUpdateReqVO) {
   return requestClient.put<boolean>('/oa/attendance/update', data);
 }
 

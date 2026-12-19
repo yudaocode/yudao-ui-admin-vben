@@ -313,6 +313,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('ui.actionTitle.create', ['场景规则']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
+              auth: ['iot:scene-rule:create'],
               onClick: () => handleForm(),
             },
           ]"
@@ -377,6 +378,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                 row.status === CommonStatusEnum.ENABLE
                   ? 'ant-design:stop-outlined'
                   : 'ant-design:check-circle-outlined',
+              auth: ['iot:scene-rule:update'],
               popConfirm: {
                 title: `确认${row.status === CommonStatusEnum.ENABLE ? '停用' : '启用'}场景规则「${row.name}」吗？`,
                 confirm: handleToggleStatus.bind(null, row),
@@ -387,6 +389,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               icon: ACTION_ICON.EDIT,
+              auth: ['iot:scene-rule:update'],
               onClick: () => handleForm(row),
             },
             {
@@ -394,6 +397,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'danger',
               link: true,
               icon: ACTION_ICON.DELETE,
+              auth: ['iot:scene-rule:delete'],
               popConfirm: {
                 title: $t('ui.actionMessage.deleteConfirm', [row.name]),
                 confirm: handleDelete.bind(null, row),

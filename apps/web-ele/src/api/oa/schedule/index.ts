@@ -91,12 +91,12 @@ export function updateScheduleReadStatus(id: number) {
 }
 
 /** 新增日程 */
-export function createSchedule(data: Partial<OaScheduleSaveReqVO>) {
+export function createSchedule(data: OaScheduleSaveReqVO) {
   return requestClient.post<number>('/oa/schedule/create', data);
 }
 
 /** 修改日程 */
-export function updateSchedule(data: Partial<OaScheduleSaveReqVO>) {
+export function updateSchedule(data: OaScheduleSaveReqVO) {
   return requestClient.put<boolean>('/oa/schedule/update', data);
 }
 

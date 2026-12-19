@@ -94,6 +94,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '新增',
               type: 'primary',
               icon: ACTION_ICON.ADD,
+              auth: ['mes:qc-iqc:create'],
               onClick: () => handleForm(),
             },
           ]"
@@ -107,6 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               icon: ACTION_ICON.EDIT,
+              auth: ['mes:qc-iqc:update'],
               ifShow: !readonly,
               onClick: () => handleForm(row.id),
             },
@@ -115,6 +117,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'danger',
               link: true,
               icon: ACTION_ICON.DELETE,
+              auth: ['mes:qc-iqc:delete'],
               ifShow: !readonly,
               popConfirm: {
                 title: $t('ui.actionMessage.deleteConfirm', [row.code]),

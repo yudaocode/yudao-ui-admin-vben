@@ -73,12 +73,12 @@ export function getVehicle(id: number) {
 }
 
 /** 新增车辆 */
-export function createVehicle(data: Partial<OaVehicleSaveReqVO>) {
+export function createVehicle(data: OaVehicleSaveReqVO) {
   return requestClient.post<number>('/oa/vehicle/create', data);
 }
 
 /** 修改车辆 */
-export function updateVehicle(data: Partial<OaVehicleSaveReqVO>) {
+export function updateVehicle(data: OaVehicleSaveReqVO) {
   return requestClient.put<boolean>('/oa/vehicle/update', data);
 }
 

@@ -4,7 +4,7 @@ import { requestClient } from '#/api/request';
 
 /** AI 短剧生成任务分页 Request VO */
 export interface AiDramaTaskPageReqVO extends PageParam {
-  type?: number; // 任务类型，参见 AiDramaTaskTypeEnum 枚举，对应 ai1_drama_task_type 字典
+  type?: number; // 任务类型，参见 AiDramaTaskTypeEnum 枚举，对应 ai_drama_task_type 字典
   status?: number; // 状态，参见 AiDramaStatusEnum 枚举
   userId?: number; // 用户编号
   projectId?: number; // 项目编号
@@ -20,7 +20,7 @@ export interface AiDramaTaskActionReqVO {
 
 /** AI 短剧生成任务 Response VO：由角色形象、场景、视觉资产、分镜、成片记录汇总而来 */
 export interface AiDramaTaskRespVO {
-  type: number; // 任务类型，参见 AiDramaTaskTypeEnum 枚举，对应 ai1_drama_task_type 字典
+  type: number; // 任务类型，参见 AiDramaTaskTypeEnum 枚举，对应 ai_drama_task_type 字典
   id: number; // 记录编号
   projectId: number; // 项目编号
   projectName?: string; // 项目名称

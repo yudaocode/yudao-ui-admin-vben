@@ -27,7 +27,7 @@ const props = defineProps<{
   iterationIndex?: number; // 循环轮次；循环外为 -1
   label: string; // 节点名称
   nodeKey: string; // 等待确认的节点编号
-  runId: number | string; // 运行编号，原样传递不转 Number
+  runId: number; // 运行编号
 }>();
 
 const emit = defineEmits<{

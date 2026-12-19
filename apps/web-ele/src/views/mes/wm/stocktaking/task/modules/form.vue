@@ -9,6 +9,7 @@ import type {
 
 import { computed, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { useVbenModal } from '@vben/common-ui';
 import { MesWmStockTakingTaskStatusEnum } from '@vben/constants';
 import { useUserStore } from '@vben/stores';
@@ -38,6 +39,7 @@ import ResultList from './result-list.vue';
 const emit = defineEmits<{ success: [] }>();
 
 const userStore = useUserStore();
+const { hasAccessByCodes } = useAccess();
 const formType = ref<FormType>('create');
 
 const title = computed(() => {
@@ -224,7 +226,9 @@ const [Modal, modalApi] = useVbenModal({
           </template>
         </ElPopconfirm>
         <ElPopconfirm
-          v-if="isExecute"
+          v-if="
+            isExecute && hasAccessByCodes(['mes:wm-stock-taking-task:finish'])
+          "
           title="确认执行盘点操作？"
           width="240"
           @confirm="handleExecute"
