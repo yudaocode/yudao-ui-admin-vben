@@ -104,7 +104,9 @@ onMounted(() => {
             type: 'primary',
             icon: ACTION_ICON.EDIT,
             auth: ['crm:receivable:update'],
-            ifShow: permissionListRef?.validateWrite,
+            ifShow:
+              detailData.auditStatus === 0 &&
+              !!permissionListRef?.validateWrite,
             onClick: handleEdit,
           },
         ]"

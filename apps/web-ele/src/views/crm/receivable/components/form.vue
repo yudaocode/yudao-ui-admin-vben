@@ -115,7 +115,13 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       if (receivable?.id) {
-        formData.value = await getReceivable(receivable.id);
+        const detail = await getReceivable(receivable.id);
+        if (detail.auditStatus !== 0) {
+          ElMessage.warning('仅草稿状态的回款可以编辑');
+          await modalApi.close();
+          return;
+        }
+        formData.value = detail;
       } else if (plan) {
         formData.value = await buildCreateFormData(plan);
       }

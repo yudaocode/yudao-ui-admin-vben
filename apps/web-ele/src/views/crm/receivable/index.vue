@@ -226,6 +226,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['crm:receivable:update'],
+              ifShow: row.auditStatus === 0,
               onClick: handleEdit.bind(null, row),
             },
             {
