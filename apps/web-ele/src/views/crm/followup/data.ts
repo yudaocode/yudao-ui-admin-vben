@@ -1,5 +1,3 @@
-import type { Ref } from 'vue';
-
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { DescriptionItemSchema } from '#/components/description';
@@ -12,13 +10,8 @@ import { formatDateTime } from '@vben/utils';
 
 import { ElImage } from 'element-plus';
 
-import { getBusinessPageByCustomer } from '#/api/crm/business';
-import { getContactPageByCustomer } from '#/api/crm/contact';
-
 /** 新增/修改的表单 */
-export function useFormSchema(
-  bizId: Ref<number | undefined>,
-): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema[] {
   return [
     {
       component: 'Input',
@@ -84,51 +77,19 @@ export function useFormSchema(
     {
       fieldName: 'contactIds',
       label: '关联联系人',
-      component: 'ApiSelect',
+      component: 'Input',
       dependencies: {
         triggerFields: ['bizType'],
         if: (values) => values.bizType === BizTypeEnum.CRM_CUSTOMER,
-      },
-      componentProps: {
-        api: async () => {
-          if (!bizId.value) {
-            return [];
-          }
-          const res = await getContactPageByCustomer({
-            pageNo: 1,
-            pageSize: 100,
-            customerId: bizId.value,
-          });
-          return res.list;
-        },
-        labelField: 'name',
-        valueField: 'id',
-        multiple: true,
       },
     },
     {
       fieldName: 'businessIds',
       label: '关联商机',
-      component: 'ApiSelect',
+      component: 'Input',
       dependencies: {
         triggerFields: ['bizType'],
         if: (values) => values.bizType === BizTypeEnum.CRM_CUSTOMER,
-      },
-      componentProps: {
-        api: async () => {
-          if (!bizId.value) {
-            return [];
-          }
-          const res = await getBusinessPageByCustomer({
-            pageNo: 1,
-            pageSize: 100,
-            customerId: bizId.value,
-          });
-          return res.list;
-        },
-        labelField: 'name',
-        valueField: 'id',
-        multiple: true,
       },
     },
   ];

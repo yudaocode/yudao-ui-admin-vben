@@ -1,9 +1,9 @@
-<!-- 商机选择对话框：用于联系人详情中关联已有商机 -->
+<!-- 商机选择对话框：用于联系人详情、跟进记录中关联已有商机 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmBusinessRespVO } from '#/api/crm/business';
 
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useVbenModal } from '@vben/common-ui';
@@ -32,7 +32,7 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const checkedRows = ref<CrmBusinessRespVO[]>([]);
+const checkedRows = ref<CrmBusinessRespVO[]>([]); // 跨页、跨搜索勾选的商机
 
 /** 刷新列表 */
 function handleRefresh() {
@@ -54,13 +54,39 @@ function handleCustomerDetail(row: CrmBusinessRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
-/** 记录勾选的商机 */
-function handleRowCheckboxChange({
-  records,
+/** 更新勾选的商机 */
+function updateCheckedRows(rows: CrmBusinessRespVO[], checked: boolean) {
+  const ids = new Set(rows.map((row) => row.id));
+  checkedRows.value = checkedRows.value.filter((item) => !ids.has(item.id));
+  if (checked) {
+    checkedRows.value.push(...rows);
+  }
+}
+
+/** 勾选或取消单个商机 */
+function handleCheckboxChange({
+  checked,
+  row,
 }: {
-  records: CrmBusinessRespVO[];
+  checked: boolean;
+  row: CrmBusinessRespVO;
 }) {
-  checkedRows.value = records;
+  updateCheckedRows([row], checked);
+}
+
+/** 全选或取消全选当前页商机 */
+function handleCheckboxAll({ checked }: { checked: boolean }) {
+  updateCheckedRows(gridApi.grid.getData() as CrmBusinessRespVO[], checked);
+}
+
+/** 加载列表后，回显当前页已勾选的商机 */
+async function handleQuerySuccess() {
+  await nextTick();
+  const ids = new Set(checkedRows.value.map((item) => item.id));
+  const rows = (gridApi.grid.getData() as CrmBusinessRespVO[]).filter((row) =>
+    ids.has(row.id),
+  );
+  await gridApi.grid.setCheckboxRow(rows, true);
 }
 
 const [Modal, modalApi] = useVbenModal({
@@ -104,6 +130,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             customerId: props.customerId,
             ...formValues,
           }),
+        querySuccess: handleQuerySuccess,
       },
     },
     rowConfig: {
@@ -115,8 +142,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
   } as VxeTableGridOptions<CrmBusinessRespVO>,
   gridEvents: {
-    checkboxAll: handleRowCheckboxChange,
-    checkboxChange: handleRowCheckboxChange,
+    checkboxAll: handleCheckboxAll,
+    checkboxChange: handleCheckboxChange,
   },
 });
 </script>

@@ -1,9 +1,9 @@
-<!-- 联系人列表的选择：用于【商机】详情中，选择它要关联的联系人 -->
+<!-- 联系人列表的选择：用于【商机】详情、跟进记录中，选择要关联的联系人 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmContactRespVO } from '#/api/crm/contact';
 
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useVbenModal } from '@vben/common-ui';
@@ -32,11 +32,41 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const checkedRows = ref<CrmContactRespVO[]>([]);
+const checkedRows = ref<CrmContactRespVO[]>([]); // 跨页、跨搜索勾选的联系人
 
-/** 记录勾选的联系人 */
-function handleRowCheckboxChange({ records }: { records: CrmContactRespVO[] }) {
-  checkedRows.value = records;
+/** 更新勾选的联系人 */
+function updateCheckedRows(rows: CrmContactRespVO[], checked: boolean) {
+  const ids = new Set(rows.map((row) => row.id));
+  checkedRows.value = checkedRows.value.filter((item) => !ids.has(item.id));
+  if (checked) {
+    checkedRows.value.push(...rows);
+  }
+}
+
+/** 勾选或取消单个联系人 */
+function handleCheckboxChange({
+  checked,
+  row,
+}: {
+  checked: boolean;
+  row: CrmContactRespVO;
+}) {
+  updateCheckedRows([row], checked);
+}
+
+/** 全选或取消全选当前页联系人 */
+function handleCheckboxAll({ checked }: { checked: boolean }) {
+  updateCheckedRows(gridApi.grid.getData() as CrmContactRespVO[], checked);
+}
+
+/** 加载列表后，回显当前页已勾选的联系人 */
+async function handleQuerySuccess() {
+  await nextTick();
+  const ids = new Set(checkedRows.value.map((item) => item.id));
+  const rows = (gridApi.grid.getData() as CrmContactRespVO[]).filter((row) =>
+    ids.has(row.id),
+  );
+  await gridApi.grid.setCheckboxRow(rows, true);
 }
 
 /** 刷新列表 */
@@ -100,6 +130,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             customerId: props.customerId,
             ...formValues,
           }),
+        querySuccess: handleQuerySuccess,
       },
     },
     rowConfig: {
@@ -112,8 +143,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
   } as VxeTableGridOptions<CrmContactRespVO>,
   gridEvents: {
-    checkboxAll: handleRowCheckboxChange,
-    checkboxChange: handleRowCheckboxChange,
+    checkboxAll: handleCheckboxAll,
+    checkboxChange: handleCheckboxChange,
   },
 });
 </script>
