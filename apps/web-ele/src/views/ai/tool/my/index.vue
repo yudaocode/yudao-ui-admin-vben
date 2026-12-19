@@ -89,7 +89,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
 <template>
   <Page auto-content-height>
     <template #doc>
-      <DocAlert title="Agent 自定义工具" url="https://doc.iocoder.cn/ai/tool/" />
+      <DocAlert
+        title="Agent 自定义工具"
+        url="https://doc.iocoder.cn/ai/tool/"
+      />
     </template>
     <FormModal @success="handleRefresh" />
     <Grid table-title="工具列表">
