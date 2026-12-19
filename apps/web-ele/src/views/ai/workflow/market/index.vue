@@ -217,7 +217,7 @@ onMounted(handleRefresh);
                     </div>
                   </div>
                   <ElButton
-                    v-if="hasAccessByCodes(['ai1:workflow:test'])"
+                    v-if="hasAccessByCodes(['ai:workflow:test'])"
                     type="primary"
                     link
                     size="small"
@@ -235,7 +235,7 @@ onMounted(handleRefresh);
                     运行记录
                   </ElButton>
                   <ElButton
-                    v-if="hasAccessByCodes(['ai1:workflow:create'])"
+                    v-if="hasAccessByCodes(['ai:workflow:create'])"
                     type="primary"
                     link
                     size="small"

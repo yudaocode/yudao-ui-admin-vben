@@ -207,7 +207,7 @@ onDeactivated(stopPlay);
               type: 'primary',
               link: true,
               icon: row.publicStatus ? 'lucide:eye-off' : 'lucide:eye',
-              auth: ['ai1:music:update'],
+              auth: ['ai:music:update'],
               disabled:
                 !row.publicStatus && row.status !== AiMusicStatusEnum.SUCCESS,
               onClick: handlePublicStatus.bind(null, row),

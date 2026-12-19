@@ -64,7 +64,7 @@ const usageRoute = computed(() => {
   return matched ? { path: matched.path } : { name: 'AiUsage' };
 }); // 用量分析路由：优先按路由名 AiUsage，未命名时兼容已注册的 /ai/*usage 路径
 
-const canOpenUsage = computed(() => hasAccessByCodes(['ai1:usage:query']));
+const canOpenUsage = computed(() => hasAccessByCodes(['ai:usage:query']));
 
 /** 加载使用概览 */
 async function getUsage() {

@@ -163,7 +163,7 @@ async function handleRestore() {
               </span>
               <Tag>只读</Tag>
               <Button
-                v-if="restorable && hasAccessByCodes(['ai1:workflow:update'])"
+                v-if="restorable && hasAccessByCodes(['ai:workflow:update'])"
                 class="ml-auto"
                 type="primary"
                 ghost

@@ -124,7 +124,7 @@ onMounted(async () => {
               type: 'danger',
               link: true,
               icon: ACTION_ICON.DELETE,
-              auth: ['ai1:mind-map:delete'],
+              auth: ['ai:mind-map:delete'],
               popConfirm: {
                 title: $t('ui.actionMessage.deleteConfirm', [row.id]),
                 confirm: handleDelete.bind(null, row),

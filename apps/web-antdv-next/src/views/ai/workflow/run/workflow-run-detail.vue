@@ -366,7 +366,7 @@ defineExpose({ refresh, run, statusMap, stop: handleStop });
             v-if="
               (running || waiting) &&
               stoppable &&
-              hasAccessByCodes(['ai1:workflow:test'])
+              hasAccessByCodes(['ai:workflow:test'])
             "
             class="ml-2"
             danger

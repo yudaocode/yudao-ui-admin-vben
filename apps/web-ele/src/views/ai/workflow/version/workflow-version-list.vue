@@ -163,7 +163,7 @@ async function handleRestore() {
               </span>
               <ElTag type="info">只读</ElTag>
               <ElButton
-                v-if="restorable && hasAccessByCodes(['ai1:workflow:update'])"
+                v-if="restorable && hasAccessByCodes(['ai:workflow:update'])"
                 class="ml-auto"
                 type="primary"
                 plain

@@ -121,7 +121,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('ui.actionTitle.create', ['Hook']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              auth: ['ai1:hook:create'],
+              auth: ['ai:hook:create'],
               onClick: () => handleForm(),
             },
           ]"
@@ -157,7 +157,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('common.edit'),
               type: 'link',
               icon: ACTION_ICON.EDIT,
-              auth: ['ai1:hook:update'],
+              auth: ['ai:hook:update'],
               onClick: handleForm.bind(null, row),
             },
             {
@@ -165,7 +165,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               danger: true,
               icon: ACTION_ICON.DELETE,
-              auth: ['ai1:hook:delete'],
+              auth: ['ai:hook:delete'],
               popConfirm: {
                 title: $t('ui.actionMessage.deleteConfirm', [row.name]),
                 confirm: handleDelete.bind(null, row),

@@ -154,7 +154,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('ui.actionTitle.create', ['定时任务']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              auth: ['ai1:automation:create'],
+              auth: ['ai:automation:create'],
               onClick: () => handleForm(),
             },
           ]"
@@ -167,7 +167,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('common.edit'),
               type: 'link',
               icon: ACTION_ICON.EDIT,
-              auth: ['ai1:automation:update'],
+              auth: ['ai:automation:update'],
               onClick: () => handleForm(row.id),
             },
             {
@@ -175,7 +175,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               danger: true,
               icon: ACTION_ICON.DELETE,
-              auth: ['ai1:automation:delete'],
+              auth: ['ai:automation:delete'],
               onClick: handleDelete.bind(null, row),
             },
           ]"
@@ -183,14 +183,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
             {
               label: '执行一次',
               type: 'link',
-              auth: ['ai1:automation:execute'],
+              auth: ['ai:automation:execute'],
               disabled: executingId === row.id,
               onClick: handleExecute.bind(null, row),
             },
             {
               label: '执行日志',
               type: 'link',
-              auth: ['ai1:automation:query'],
+              auth: ['ai:automation:query'],
               onClick: handleLog.bind(null, row),
             },
           ]"

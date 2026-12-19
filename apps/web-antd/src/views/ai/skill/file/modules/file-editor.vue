@@ -228,7 +228,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown));
           <!-- AI 草稿：生成整篇，或优化 / 改写当前内容；只读（市场查看）时不展示 -->
           <template v-if="!readonly && isSkillMd">
             <Button
-              v-access:code="['ai1:skill:update']"
+              v-access:code="['ai:skill:update']"
               @click="handleOpenDraft('generate')"
             >
               <template #icon>
@@ -237,7 +237,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown));
               AI 生成
             </Button>
             <Button
-              v-access:code="['ai1:skill:update']"
+              v-access:code="['ai:skill:update']"
               :disabled="!content.trim()"
               @click="handleOpenDraft('optimize')"
             >
@@ -249,7 +249,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown));
           </template>
           <Button
             v-if="!readonly"
-            v-access:code="['ai1:skill:update']"
+            v-access:code="['ai:skill:update']"
             type="primary"
             :loading="saving"
             @click="handleSave"

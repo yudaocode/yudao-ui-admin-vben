@@ -138,13 +138,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '预览',
               type: 'link',
               icon: ACTION_ICON.VIEW,
-              auth: ['ai1:ppt:query'],
+              auth: ['ai:ppt:query'],
               onClick: handlePreview.bind(null, row),
             },
             {
               label: '查看大纲',
               type: 'link',
-              auth: ['ai1:ppt:query'],
+              auth: ['ai:ppt:query'],
               onClick: handleOutline.bind(null, row),
             },
             {
@@ -152,7 +152,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               danger: true,
               icon: ACTION_ICON.DELETE,
-              auth: ['ai1:ppt:delete'],
+              auth: ['ai:ppt:delete'],
               disabled: row.status === AiPptStatusEnum.IN_PROGRESS,
               popConfirm: {
                 title: '确定删除该 PPT 吗？只删除记录，图片文件不随之删除。',
@@ -164,14 +164,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
           :drop-down-actions="[
             {
               label: '导出 PPTX',
-              auth: ['ai1:ppt:query'],
+              auth: ['ai:ppt:query'],
               ifShow: row.status === AiPptStatusEnum.SUCCESS,
               disabled: exportingId === row.id,
               onClick: () => handleExport(row, AiPptExportFormatEnum.PPTX),
             },
             {
               label: '导出 PDF',
-              auth: ['ai1:ppt:query'],
+              auth: ['ai:ppt:query'],
               ifShow: row.status === AiPptStatusEnum.SUCCESS,
               disabled: exportingId === row.id,
               onClick: () => handleExport(row, AiPptExportFormatEnum.PDF),

@@ -89,7 +89,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: row.publicStatus ? '不公开' : '公开',
               type: 'link',
               icon: row.publicStatus ? 'lucide:eye-off' : 'lucide:eye',
-              auth: ['ai1:video:update'],
+              auth: ['ai:video:update'],
               disabled:
                 !row.publicStatus && row.status !== AiVideoStatusEnum.SUCCESS,
               onClick: handlePublicStatus.bind(null, row),

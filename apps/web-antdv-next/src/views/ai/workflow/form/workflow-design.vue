@@ -75,7 +75,7 @@ async function validateBeforeRun(graph: WorkflowGraph) {
   // 有校验权限时以后端的完整校验为准（错误带节点、连线、字段，可以定位）；前端基础校验的错误后端没有报出时追加在后面
   let errors: AiWorkflowGraphError[] = [];
   const errorMessage = validateWorkflowGraph(graph);
-  if (hasAccessByCodes(['ai1:workflow:create', 'ai1:workflow:update'])) {
+  if (hasAccessByCodes(['ai:workflow:create', 'ai:workflow:update'])) {
     const result = await validateWorkflowApi({ graph: JSON.stringify(graph) });
     errors = result.valid ? [] : result.errors || [];
   }
@@ -131,7 +131,7 @@ function openDebug() {
 
 /** 单节点试跑：按当前画布（可未保存修改）只执行一个节点；与调试一样需工作流已保存、有调试权限 */
 function openNodeDebug(nodeId: string) {
-  if (!hasAccessByCodes(['ai1:workflow:test'])) {
+  if (!hasAccessByCodes(['ai:workflow:test'])) {
     message.warning('没有调试权限，无法试跑节点');
     return;
   }

@@ -257,7 +257,7 @@ function markDirty() {
   dirty.value = true;
   saveFailed.value = false;
   cancelAutoSave();
-  if (isUpdate.value && hasAccessByCodes(['ai1:workflow:update'])) {
+  if (isUpdate.value && hasAccessByCodes(['ai:workflow:update'])) {
     autoSaveTimer = setTimeout(() => saveWorkflow(true), AUTO_SAVE_DELAY_MS);
   }
 }
@@ -577,7 +577,7 @@ onMounted(initData);
             基本信息
           </Button>
           <Button
-            v-if="hasAccessByCodes(['ai1:workflow:query'])"
+            v-if="hasAccessByCodes(['ai:workflow:query'])"
             :disabled="!isUpdate"
             @click="workflowDesignRef?.openRecords()"
           >
@@ -593,7 +593,7 @@ onMounted(initData);
             校验
           </Button>
           <Button
-            v-if="hasAccessByCodes(['ai1:workflow:test'])"
+            v-if="hasAccessByCodes(['ai:workflow:test'])"
             :disabled="!workflowDesignRef"
             type="primary"
             ghost
@@ -605,13 +605,13 @@ onMounted(initData);
           </Button>
           <template v-if="isUpdate">
             <Button
-              v-if="hasAccessByCodes(['ai1:workflow:query'])"
+              v-if="hasAccessByCodes(['ai:workflow:query'])"
               @click="openVersion"
             >
               版本
             </Button>
             <Button
-              v-if="hasAccessByCodes(['ai1:workflow:update'])"
+              v-if="hasAccessByCodes(['ai:workflow:update'])"
               class="border-green-500 text-green-600"
               @click="handlePublish"
             >

@@ -104,14 +104,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '预览',
               type: 'link',
               icon: 'lucide:eye',
-              auth: ['ai1:mcp:query'],
+              auth: ['ai:mcp:query'],
               onClick: handlePreview.bind(null, row),
             },
             {
               label: row.publicStatus ? '不公开' : '公开',
               type: 'link',
               icon: row.publicStatus ? 'lucide:lock' : 'lucide:globe',
-              auth: ['ai1:mcp:public'],
+              auth: ['ai:mcp:public'],
               onClick: handlePublicStatus.bind(null, row),
             },
           ]"

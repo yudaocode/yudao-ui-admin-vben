@@ -109,7 +109,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               icon: ACTION_ICON.VIEW,
-              auth: ['ai1:ocr:query'],
+              auth: ['ai:ocr:query'],
               onClick: handleDetail.bind(null, row),
             },
             {
@@ -117,7 +117,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'danger',
               link: true,
               icon: ACTION_ICON.DELETE,
-              auth: ['ai1:ocr:delete'],
+              auth: ['ai:ocr:delete'],
               popConfirm: {
                 title: $t('ui.actionMessage.deleteConfirm', [row.fileName]),
                 confirm: handleDelete.bind(null, row),

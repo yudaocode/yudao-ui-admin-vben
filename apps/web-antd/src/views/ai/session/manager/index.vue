@@ -22,7 +22,7 @@ defineOptions({ name: 'AiSessionManager' });
 
 const route = useRoute();
 const { hasAccessByCodes } = useAccess();
-const sandboxQueryable = hasAccessByCodes(['ai1:sandbox:query']); // 沙箱配置筛选：有沙箱查询权限时展示
+const sandboxQueryable = hasAccessByCodes(['ai:sandbox:query']); // 沙箱配置筛选：有沙箱查询权限时展示
 const sandboxConfigList = ref<AiSandboxConfigRespVO[]>([]); // 沙箱配置列表（含已停用），用于展示名称
 
 /** 沙箱配置名称：已删除或无权查看时显示编号 */
@@ -137,7 +137,7 @@ onMounted(async () => {
               label: '查看',
               type: 'link',
               icon: ACTION_ICON.VIEW,
-              auth: ['ai1:session:query'],
+              auth: ['ai:session:query'],
               onClick: handleDetail.bind(null, row),
             },
           ]"

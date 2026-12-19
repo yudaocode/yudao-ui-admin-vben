@@ -235,7 +235,7 @@ export function useGridColumns(
         attrs: { beforeChange: onStatusChange },
         name: 'CellSwitch',
         props: {
-          disabled: !hasAccessByCodes(['ai1:sensitive-word-config:update']),
+          disabled: !hasAccessByCodes(['ai:sensitive-word-config:update']),
           checkedValue: CommonStatusEnum.ENABLE,
           unCheckedValue: CommonStatusEnum.DISABLE,
         },

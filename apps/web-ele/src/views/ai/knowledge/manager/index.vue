@@ -111,7 +111,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               icon: ACTION_ICON.VIEW,
-              auth: ['ai1:knowledge:query'],
+              auth: ['ai:knowledge:query'],
               onClick: handleDetail.bind(null, row),
             },
             {
@@ -119,7 +119,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               icon: row.publicStatus ? 'lucide:eye-off' : 'lucide:eye',
-              auth: ['ai1:knowledge:update'],
+              auth: ['ai:knowledge:update'],
               onClick: handlePublicStatus.bind(null, row),
             },
           ]"

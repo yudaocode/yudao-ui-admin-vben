@@ -143,7 +143,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '下架',
               type: 'link',
               danger: true,
-              auth: ['ai1:workflow:update', 'ai1:workflow:manage'],
+              auth: ['ai:workflow:update', 'ai:workflow:manage'],
               disabled: !row.publicStatus,
               onClick: handleUnpublic.bind(null, row),
             },

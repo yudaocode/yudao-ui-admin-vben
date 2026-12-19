@@ -50,7 +50,7 @@ const confirmTools = ref<string[]>([]); // 调用前需要用户确认的工具
 const transportOptions = AI_MCP_TRANSPORT_OPTIONS.filter(
   (item) =>
     item.value !== AiMcpTransportEnum.STDIO ||
-    hasAccessByCodes(['ai1:mcp:stdio']),
+    hasAccessByCodes(['ai:mcp:stdio']),
 ); // 传输方式：没有权限时不提供本地进程，服务端同样校验
 
 /** 组装 MCP 配置：必填项为空时返回 undefined */
@@ -335,7 +335,7 @@ watch([saveDisabled, testing], ([disabled, isTesting]) => {
         </div>
         <div class="min-w-0 flex-1">
           <Button
-            v-if="hasAccessByCodes(['ai1:mcp:update'])"
+            v-if="hasAccessByCodes(['ai:mcp:update'])"
             :loading="testing"
             @click="handleTest"
           >

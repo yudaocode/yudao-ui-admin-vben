@@ -128,7 +128,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('ui.actionTitle.create', ['技能']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              auth: ['ai1:skill:create'],
+              auth: ['ai:skill:create'],
               onClick: () => handleForm(),
             },
             {
@@ -141,7 +141,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '导入',
               type: 'primary',
               icon: ACTION_ICON.UPLOAD,
-              auth: ['ai1:skill:create'],
+              auth: ['ai:skill:create'],
               onClick: handleImport,
             },
           ]"
@@ -179,7 +179,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               icon: ACTION_ICON.EDIT,
-              auth: ['ai1:skill:update'],
+              auth: ['ai:skill:update'],
               onClick: handleForm.bind(null, row),
             },
             {
@@ -187,7 +187,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'danger',
               link: true,
               icon: ACTION_ICON.DELETE,
-              auth: ['ai1:skill:delete'],
+              auth: ['ai:skill:delete'],
               popConfirm: {
                 title: getDeleteConfirmTitle(row),
                 confirm: handleDelete.bind(null, row),

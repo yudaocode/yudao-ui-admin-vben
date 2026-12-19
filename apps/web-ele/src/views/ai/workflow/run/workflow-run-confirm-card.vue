@@ -258,7 +258,7 @@ onBeforeUnmount(() => {
       </ElForm>
       <div class="flex gap-2">
         <ElButton
-          v-if="hasAccessByCodes(['ai1:workflow:confirm'])"
+          v-if="hasAccessByCodes(['ai:workflow:confirm'])"
           type="primary"
           :loading="submitting"
           :disabled="!loaded || expired"
@@ -269,7 +269,7 @@ onBeforeUnmount(() => {
         </ElButton>
         <ElButton
           type="danger"
-          v-if="hasAccessByCodes(['ai1:workflow:test'])"
+          v-if="hasAccessByCodes(['ai:workflow:test'])"
           :disabled="submitting"
           @click="emit('stop')"
         >

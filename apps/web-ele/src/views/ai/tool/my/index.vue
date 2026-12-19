@@ -103,7 +103,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('ui.actionTitle.create', ['工具']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              auth: ['ai1:tool:create'],
+              auth: ['ai:tool:create'],
               onClick: () => handleForm(),
             },
             {
@@ -146,7 +146,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               icon: ACTION_ICON.EDIT,
-              auth: ['ai1:tool:update'],
+              auth: ['ai:tool:update'],
               onClick: handleForm.bind(null, row),
             },
             {
@@ -154,7 +154,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'danger',
               link: true,
               icon: ACTION_ICON.DELETE,
-              auth: ['ai1:tool:delete'],
+              auth: ['ai:tool:delete'],
               popConfirm: {
                 title: `是否确认删除工具【${row.name}】？`,
                 confirm: handleDelete.bind(null, row),

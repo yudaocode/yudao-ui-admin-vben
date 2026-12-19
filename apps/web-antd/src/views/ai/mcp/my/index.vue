@@ -109,7 +109,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('ui.actionTitle.create', ['MCP']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              auth: ['ai1:mcp:create'],
+              auth: ['ai:mcp:create'],
               onClick: () => handleForm(),
             },
             {
@@ -141,7 +141,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('common.edit'),
               type: 'link',
               icon: ACTION_ICON.EDIT,
-              auth: ['ai1:mcp:update'],
+              auth: ['ai:mcp:update'],
               onClick: handleForm.bind(null, row),
             },
             {
@@ -149,7 +149,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               danger: true,
               icon: ACTION_ICON.DELETE,
-              auth: ['ai1:mcp:delete'],
+              auth: ['ai:mcp:delete'],
               popConfirm: {
                 title: getDeleteConfirmTitle(row),
                 confirm: handleDelete.bind(null, row),

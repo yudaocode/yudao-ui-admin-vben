@@ -153,7 +153,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '重新提交',
               type: 'primary',
               link: true,
-              auth: ['ai1:drama:task'],
+              auth: ['ai:drama:task'],
               ifShow: row.status === AiDramaStatusEnum.FAIL,
               onClick: handleAction.bind(null, 'resubmit', row),
             },
@@ -161,7 +161,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '同步状态',
               type: 'primary',
               link: true,
-              auth: ['ai1:drama:task'],
+              auth: ['ai:drama:task'],
               ifShow:
                 row.type === AiDramaTaskTypeEnum.STORYBOARD &&
                 isSyncable(row.status),
@@ -171,7 +171,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '标记失败',
               type: 'danger',
               link: true,
-              auth: ['ai1:drama:task'],
+              auth: ['ai:drama:task'],
               ifShow: isAiDramaRunning(row.status),
               onClick: handleAction.bind(null, 'updateFail', row),
             },

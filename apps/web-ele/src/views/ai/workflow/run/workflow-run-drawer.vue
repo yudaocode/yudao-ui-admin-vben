@@ -248,7 +248,7 @@ function handleRunChange(
 
     <div class="mt-3 flex gap-2">
       <ElButton
-        v-if="hasAccessByCodes(['ai1:workflow:test'])"
+        v-if="hasAccessByCodes(['ai:workflow:test'])"
         class="flex-1"
         type="primary"
         :loading="starting || running"
@@ -266,7 +266,7 @@ function handleRunChange(
       </ElButton>
       <ElButton
         type="danger"
-        v-if="running && hasAccessByCodes(['ai1:workflow:test'])"
+        v-if="running && hasAccessByCodes(['ai:workflow:test'])"
         @click="detailRef?.stop()"
       >
         停止

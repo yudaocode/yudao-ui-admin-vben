@@ -255,7 +255,7 @@ onBeforeUnmount(() => {
       </Form>
       <div class="flex gap-2">
         <Button
-          v-if="hasAccessByCodes(['ai1:workflow:confirm'])"
+          v-if="hasAccessByCodes(['ai:workflow:confirm'])"
           type="primary"
           :loading="submitting"
           :disabled="!loaded || expired"
@@ -265,7 +265,7 @@ onBeforeUnmount(() => {
           提交并继续
         </Button>
         <Button
-          v-if="hasAccessByCodes(['ai1:workflow:test'])"
+          v-if="hasAccessByCodes(['ai:workflow:test'])"
           danger
           :disabled="submitting"
           @click="emit('stop')"

@@ -54,7 +54,7 @@ function jsonObjectRule(message: string) {
     });
 }
 
-/** 新增/修改的表单：transportOptions 已按 ai1:mcp:stdio 权限过滤 */
+/** 新增/修改的表单：transportOptions 已按 ai:mcp:stdio 权限过滤 */
 export function useFormSchema(
   transportOptions: typeof AI_MCP_TRANSPORT_OPTIONS,
 ): VbenFormSchema[] {
@@ -88,7 +88,7 @@ export function useFormSchema(
         options: transportOptions,
       },
       description:
-        '本地进程（stdio）默认关闭，仅开启后由拥有 ai1:mcp:stdio 权限的平台管理员登记；服务端会再次校验',
+        '本地进程（stdio）默认关闭，仅开启后由拥有 ai:mcp:stdio 权限的平台管理员登记；服务端会再次校验',
     },
     // 远程配置
     {

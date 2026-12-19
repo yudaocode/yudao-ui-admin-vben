@@ -36,7 +36,7 @@ const emit = defineEmits<{
 
 const { hasAccessByCodes } = useAccess();
 const editable = computed(
-  () => !props.readonly && hasAccessByCodes(['ai1:skill:update']),
+  () => !props.readonly && hasAccessByCodes(['ai:skill:update']),
 ); // 是否可编辑：非只读，且有修改权限
 
 const loading = ref(false); // 树的加载中

@@ -105,14 +105,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '预览',
               type: 'link',
               icon: 'lucide:eye',
-              auth: ['ai1:skill:publish'],
+              auth: ['ai:skill:publish'],
               onClick: handlePreview.bind(null, row),
             },
             {
               label: row.publicStatus ? '不公开' : '公开',
               type: 'link',
               icon: row.publicStatus ? 'lucide:lock' : 'lucide:globe',
-              auth: ['ai1:skill:publish'],
+              auth: ['ai:skill:publish'],
               onClick: handlePublicStatus.bind(null, row),
             },
           ]"

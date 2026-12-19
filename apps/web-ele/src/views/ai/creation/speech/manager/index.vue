@@ -109,7 +109,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               icon: ACTION_ICON.VIEW,
-              auth: ['ai1:speech:query'],
+              auth: ['ai:speech:query'],
               onClick: handleDetail.bind(null, row),
             },
             {
@@ -117,7 +117,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'danger',
               link: true,
               icon: ACTION_ICON.DELETE,
-              auth: ['ai1:speech:delete'],
+              auth: ['ai:speech:delete'],
               disabled: isSpeechRunning(row),
               popConfirm: {
                 title: $t('ui.actionMessage.deleteConfirm', [row.id]),

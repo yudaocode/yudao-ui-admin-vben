@@ -114,14 +114,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
             {
               label: '详情',
               type: 'link',
-              auth: ['ai1:workflow:query', 'ai1:workflow:manage'],
+              auth: ['ai:workflow:query', 'ai:workflow:manage'],
               onClick: handleDetail.bind(null, row),
             },
             {
               label: '停止',
               type: 'link',
               danger: true,
-              auth: ['ai1:workflow:test'],
+              auth: ['ai:workflow:test'],
               ifShow:
                 isAiWorkflowRunning(row.status) ||
                 isAiWorkflowWaiting(row.status),

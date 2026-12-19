@@ -355,7 +355,7 @@ export function useGridColumns(
         name: 'CellSwitch',
         props: {
           disabled: !hasAccessByCodes([
-            manager ? 'ai1:channel:manage' : 'ai1:channel:update',
+            manager ? 'ai:channel:manage' : 'ai:channel:update',
           ]),
           activeValue: CommonStatusEnum.ENABLE,
           inactiveValue: CommonStatusEnum.DISABLE,

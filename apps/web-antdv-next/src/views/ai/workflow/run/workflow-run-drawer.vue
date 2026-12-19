@@ -240,7 +240,7 @@ function handleRunChange(
 
     <div class="mt-3 flex gap-2">
       <Button
-        v-if="hasAccessByCodes(['ai1:workflow:test'])"
+        v-if="hasAccessByCodes(['ai:workflow:test'])"
         class="flex-1"
         type="primary"
         :loading="starting || running"
@@ -257,7 +257,7 @@ function handleRunChange(
         }}
       </Button>
       <Button
-        v-if="running && hasAccessByCodes(['ai1:workflow:test'])"
+        v-if="running && hasAccessByCodes(['ai:workflow:test'])"
         danger
         @click="detailRef?.stop()"
       >

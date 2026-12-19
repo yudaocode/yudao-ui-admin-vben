@@ -107,7 +107,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   label: $t('common.detail'),
                   type: 'link',
                   icon: ACTION_ICON.VIEW,
-                  auth: ['ai1:request-log:query'],
+                  auth: ['ai:request-log:query'],
                   onClick: handleDetail.bind(null, row),
                 },
               ]"

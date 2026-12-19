@@ -183,7 +183,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                     label: '新增模型',
                     type: 'primary',
                     icon: ACTION_ICON.ADD,
-                    auth: ['ai1:model:create'],
+                    auth: ['ai:model:create'],
                     disabled: !isSelectedProviderEnabled,
                     onClick: () => handleForm(),
                   },
@@ -193,8 +193,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
                     plain: true,
                     icon: ACTION_ICON.DOWNLOAD,
                     ifShow:
-                      hasAccessByCodes(['ai1:model:create']) &&
-                      hasAccessByCodes(['ai1:model-provider:update']),
+                      hasAccessByCodes(['ai:model:create']) &&
+                      hasAccessByCodes(['ai:model-provider:update']),
                     onClick: handleImport,
                   },
                 ]"
@@ -219,14 +219,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
                     type: 'primary',
                     link: true,
                     icon: ACTION_ICON.EDIT,
-                    auth: ['ai1:model:update'],
+                    auth: ['ai:model:update'],
                     onClick: () => handleForm(row.id),
                   },
                   {
                     label: '验证',
                     type: 'primary',
                     link: true,
-                    auth: ['ai1:model:update'],
+                    auth: ['ai:model:update'],
                     loading: testingId === row.id,
                     disabled: !isSelectedProviderEnabled,
                     onClick: handleTest.bind(null, row),
@@ -236,7 +236,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                     type: 'danger',
                     link: true,
                     icon: ACTION_ICON.DELETE,
-                    auth: ['ai1:model:delete'],
+                    auth: ['ai:model:delete'],
                     popConfirm: {
                       title: $t('ui.actionMessage.deleteConfirm', [row.name]),
                       confirm: handleDelete.bind(null, row),

@@ -92,7 +92,7 @@ onMounted(async () => {
               type: 'primary',
               link: true,
               icon: row.publicStatus ? 'lucide:eye-off' : 'lucide:eye',
-              auth: ['ai1:image:update'],
+              auth: ['ai:image:update'],
               disabled:
                 !row.publicStatus && row.status !== AiImageStatusEnum.SUCCESS,
               onClick: handlePublicStatus.bind(null, row),

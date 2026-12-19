@@ -227,7 +227,7 @@ onMounted(handleRefresh);
                     </div>
                   </div>
                   <Button
-                    v-if="hasAccessByCodes(['ai1:workflow:test'])"
+                    v-if="hasAccessByCodes(['ai:workflow:test'])"
                     type="link"
                     size="small"
                     :disabled="!isRunnable(item)"
@@ -239,7 +239,7 @@ onMounted(handleRefresh);
                     运行记录
                   </Button>
                   <Button
-                    v-if="hasAccessByCodes(['ai1:workflow:create'])"
+                    v-if="hasAccessByCodes(['ai:workflow:create'])"
                     type="link"
                     size="small"
                     @click="handleCopy(item)"

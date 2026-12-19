@@ -135,7 +135,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('ui.actionTitle.deleteBatch'),
               type: 'danger',
               icon: ACTION_ICON.DELETE,
-              auth: ['ai1:memory:delete'],
+              auth: ['ai:memory:delete'],
               disabled: isEmpty(checkedIds),
               onClick: handleDeleteBatch,
             },
@@ -150,7 +150,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               icon: ACTION_ICON.VIEW,
-              auth: ['ai1:memory:query'],
+              auth: ['ai:memory:query'],
               onClick: handleDetail.bind(null, row),
             },
             {
@@ -158,7 +158,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               icon: ACTION_ICON.EDIT,
-              auth: ['ai1:memory:update'],
+              auth: ['ai:memory:update'],
               onClick: () => handleForm(row.id),
             },
             {
@@ -166,7 +166,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'danger',
               link: true,
               icon: ACTION_ICON.DELETE,
-              auth: ['ai1:memory:delete'],
+              auth: ['ai:memory:delete'],
               onClick: handleDelete.bind(null, row),
             },
           ]"

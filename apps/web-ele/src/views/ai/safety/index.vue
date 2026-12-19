@@ -118,7 +118,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('ui.actionTitle.create', ['敏感词配置']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              auth: ['ai1:sensitive-word-config:create'],
+              auth: ['ai:sensitive-word-config:create'],
               onClick: () => handleForm(),
             },
           ]"
@@ -141,7 +141,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               icon: ACTION_ICON.EDIT,
-              auth: ['ai1:sensitive-word-config:update'],
+              auth: ['ai:sensitive-word-config:update'],
               onClick: handleForm.bind(null, row),
             },
             {
@@ -149,7 +149,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'danger',
               link: true,
               icon: ACTION_ICON.DELETE,
-              auth: ['ai1:sensitive-word-config:delete'],
+              auth: ['ai:sensitive-word-config:delete'],
               popConfirm: {
                 title: $t('ui.actionMessage.deleteConfirm', [row.name]),
                 confirm: handleDelete.bind(null, row),

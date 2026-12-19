@@ -122,7 +122,7 @@ const [Grid] = useVbenVxeGrid({
             {
               label: '查看会话',
               type: 'link',
-              auth: ['ai1:session:query'],
+              auth: ['ai:session:query'],
               disabled: !row.sessions?.length,
               onClick: handleOpenSession.bind(null, row),
             },

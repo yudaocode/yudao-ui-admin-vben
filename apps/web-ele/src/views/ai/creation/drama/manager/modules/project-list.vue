@@ -101,7 +101,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               icon: row.publicStatus ? 'lucide:eye-off' : 'lucide:eye',
-              auth: ['ai1:drama:update'],
+              auth: ['ai:drama:update'],
               disabled:
                 !row.publicStatus &&
                 row.composeStatus !== AiDramaStatusEnum.SUCCESS,

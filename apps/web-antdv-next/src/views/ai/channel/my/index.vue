@@ -139,7 +139,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('ui.actionTitle.create', ['消息渠道']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              auth: ['ai1:channel:create'],
+              auth: ['ai:channel:create'],
               onClick: () => handleForm(),
             },
           ]"
@@ -151,7 +151,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             {
               label: '检测连接',
               type: 'link',
-              auth: ['ai1:channel:update'],
+              auth: ['ai:channel:update'],
               loading: checkingId === row.id,
               onClick: handleCheck.bind(null, row),
             },
@@ -159,7 +159,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('common.edit'),
               type: 'link',
               icon: ACTION_ICON.EDIT,
-              auth: ['ai1:channel:update'],
+              auth: ['ai:channel:update'],
               onClick: () => handleForm(row.id),
             },
             {
@@ -167,7 +167,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               danger: true,
               icon: ACTION_ICON.DELETE,
-              auth: ['ai1:channel:delete'],
+              auth: ['ai:channel:delete'],
               onClick: handleDelete.bind(null, row),
             },
           ]"

@@ -153,7 +153,7 @@ onMounted(async () => {
     <div class="mb-2.5 flex items-center justify-between">
       <span class="text-base font-bold">模型供应商</span>
       <Button
-        v-access:code="['ai1:model-provider:create']"
+        v-access:code="['ai:model-provider:create']"
         type="primary"
         ghost
         size="small"
@@ -209,7 +209,7 @@ onMounted(async () => {
               <!-- 操作：悬停、键盘聚焦时显示；触摸设备与窄屏常显 -->
               <span class="provider-actions flex flex-shrink-0">
                 <Button
-                  v-access:code="['ai1:model-provider:update']"
+                  v-access:code="['ai:model-provider:update']"
                   type="link"
                   size="small"
                   class="!px-1"
@@ -218,7 +218,7 @@ onMounted(async () => {
                   编辑
                 </Button>
                 <Button
-                  v-access:code="['ai1:model-provider:update']"
+                  v-access:code="['ai:model-provider:update']"
                   type="link"
                   size="small"
                   class="!px-1"
@@ -227,7 +227,7 @@ onMounted(async () => {
                   测试
                 </Button>
                 <Button
-                  v-access:code="['ai1:model-provider:delete']"
+                  v-access:code="['ai:model-provider:delete']"
                   type="link"
                   danger
                   size="small"

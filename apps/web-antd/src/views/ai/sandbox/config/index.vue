@@ -149,7 +149,7 @@ onMounted(async () => {
               label: $t('ui.actionTitle.create', ['沙箱配置']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              auth: ['ai1:sandbox:create'],
+              auth: ['ai:sandbox:create'],
               onClick: () => handleForm(),
             },
           ]"
@@ -201,20 +201,20 @@ onMounted(async () => {
               label: '查看容器',
               type: 'link',
               icon: ACTION_ICON.VIEW,
-              auth: ['ai1:sandbox:query'],
+              auth: ['ai:sandbox:query'],
               onClick: handleOpenInstance.bind(null, row),
             },
             {
               label: '查看会话',
               type: 'link',
-              auth: ['ai1:session:query'],
+              auth: ['ai:session:query'],
               onClick: handleOpenSession.bind(null, row),
             },
             {
               label: $t('common.edit'),
               type: 'link',
               icon: ACTION_ICON.EDIT,
-              auth: ['ai1:sandbox:update'],
+              auth: ['ai:sandbox:update'],
               onClick: () => handleForm(row.id),
             },
             {
@@ -222,7 +222,7 @@ onMounted(async () => {
               type: 'link',
               danger: true,
               icon: ACTION_ICON.DELETE,
-              auth: ['ai1:sandbox:delete'],
+              auth: ['ai:sandbox:delete'],
               onClick: handleDelete.bind(null, row),
             },
           ]"

@@ -103,7 +103,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: row.publicStatus ? 'warning' : 'success',
               link: true,
               icon: row.publicStatus ? 'lucide:eye-off' : 'lucide:eye',
-              auth: ['ai1:agent:update'],
+              auth: ['ai:agent:update'],
               onClick: handlePublicStatus.bind(null, row),
             },
           ]"
