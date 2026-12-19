@@ -105,6 +105,33 @@ function isRowDisabled(row: HrmEmployeeRespVO) {
   return false;
 }
 
+/** 处理多选变化：只替换当前页的选中行，保留其他页已选员工 */
+function handleCheckboxChange({ records }: { records: HrmEmployeeRespVO[] }) {
+  for (const row of gridApi.grid?.getData() || []) {
+    if (row.id) {
+      selectedRowMap.value.delete(row.id);
+    }
+  }
+  for (const row of records) {
+    if (row.id) {
+      selectedRowMap.value.set(row.id, row);
+    }
+  }
+}
+
+/** 回显当前页的选中状态 */
+async function applyCurrentPageSelection() {
+  if (!multiple.value || !gridApi.grid) {
+    return;
+  }
+  await nextTick();
+  const rows = (gridApi.grid.getData() as HrmEmployeeRespVO[]).filter(
+    (row) => row.id && selectedRowMap.value.has(row.id),
+  );
+  await gridApi.grid.clearCheckboxRow();
+  await gridApi.grid.setCheckboxRow(rows, true);
+}
+
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: { schema: useGridFormSchema() },
   gridOptions: {
@@ -123,6 +150,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             entryStatus: entryStatus.value,
             ...formValues,
           }),
+        querySuccess: applyCurrentPageSelection,
       },
     },
     rowConfig: { keyField: 'id', isHover: true },
@@ -131,26 +159,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
   },
   gridEvents: {
-    checkboxChange: ({ records }: { records: HrmEmployeeRespVO[] }) => {
-      for (const row of gridApi.grid?.getData() || []) {
-        if (row.id) {
-          selectedRowMap.value.delete(row.id);
-        }
-      }
-      for (const row of records) {
-        if (row.id) {
-          selectedRowMap.value.set(row.id, row);
-        }
-      }
-    },
-    checkboxAll: ({ records }: { records: HrmEmployeeRespVO[] }) => {
-      selectedRowMap.value.clear();
-      for (const row of records) {
-        if (row.id) {
-          selectedRowMap.value.set(row.id, row);
-        }
-      }
-    },
+    checkboxChange: handleCheckboxChange,
+    checkboxAll: handleCheckboxChange,
     cellClick: ({ row }: { row: HrmEmployeeRespVO }) => {
       if (multiple.value || isRowDisabled(row) || !row.id) {
         return;
