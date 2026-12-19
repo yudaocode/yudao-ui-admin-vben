@@ -163,6 +163,10 @@ const [Modal, modalApi] = useVbenModal({
       const products: Partial<PointProductSaveReqVO>[] = cloneDeep(
         spuAndSkuListRef.value?.getSkuConfigs('productConfig') || [],
       );
+      if (products.length === 0) {
+        ElMessage.error('请选择积分商城商品');
+        return;
+      }
       // 价格需要转为分
       products.forEach((item) => {
         item.price = yuanToFen(item.price);

@@ -243,6 +243,10 @@ const [Modal, modalApi] = useVbenModal({
       const products = cloneDeep(
         spuAndSkuListRef.value?.getSkuConfigs('productConfig') || [],
       );
+      if (products.length === 0) {
+        message.warning('请选择活动商品');
+        return;
+      }
       // 折扣百分数转基点、金额元转分
       products.forEach((item) => {
         item.discountPercent = percentToBasisPoints(item.discountPercent);
@@ -294,6 +298,8 @@ const [Modal, modalApi] = useVbenModal({
         }
       }
       await formApi.setValues(activityData);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

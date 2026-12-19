@@ -7,7 +7,7 @@ import type {
 } from '#/views/mall/product/spu/components';
 
 import { nextTick, onMounted, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 import { useTabs } from '@vben/hooks';
@@ -32,6 +32,7 @@ import ProductPropertyAddForm from './modules/product-property-add-form.vue';
 
 const spuId = ref<number>();
 const { params, name } = useRoute();
+const { currentRoute } = useRouter();
 const { closeCurrentTab } = useTabs();
 const activeTabName = ref('info');
 const formLoading = ref(false);
@@ -190,6 +191,10 @@ async function handleSubmit() {
   if (formLoading.value) {
     return;
   }
+  // 编辑时商品详情未加载成功，不提交
+  if (spuId.value && !formData.value.id) {
+    return;
+  }
   const forms = [
     ['info', infoFormApi],
     ['sku', skuFormApi],
@@ -267,6 +272,7 @@ async function getDetail() {
   }
   // 将 SKU 的属性，整理成 PropertyAndValues 数组
   propertyList.value = getPropertyList(formData.value);
+  const tab = currentRoute.value; // 发起加载的商品页，失败时只关闭它
   formLoading.value = true;
   try {
     const res = await getSpuDetail(spuId.value!);
@@ -291,6 +297,9 @@ async function getDetail() {
     void otherFormApi.setValues(res);
     await nextTick();
     await nextTick();
+  } catch (error) {
+    await closeCurrentTab(tab);
+    throw error;
   } finally {
     initializingForm.value = false;
     formLoading.value = false;

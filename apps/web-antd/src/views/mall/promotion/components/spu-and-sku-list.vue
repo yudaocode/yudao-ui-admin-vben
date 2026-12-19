@@ -9,9 +9,9 @@ import type {
 import { ref, watch } from 'vue';
 
 import { confirm } from '@vben/common-ui';
-import { formatFenToYuan } from '@vben/utils';
+import { formatFenToYuan, getNestedValue, isEmpty } from '@vben/utils';
 
-import { Button, Image } from 'ant-design-vue';
+import { Button, Image, message } from 'ant-design-vue';
 
 import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
 import { SkuList } from '#/views/mall/product/spu/components';
@@ -35,9 +35,34 @@ const emit = defineEmits<{
 }>();
 
 const spuData = ref<ProductSpuRespVO[]>([]); // spu 详情数据列表
-const skuListRef = ref<InstanceType<typeof SkuList> | undefined>(); // 商品属性列表Ref
 const spuPropertyList = ref<SpuProperty<T>[]>([]); // spuId 对应的 sku 的属性列表
 const expandRowKeys = ref<string[]>([]); // 控制展开行需要设置 row-key 属性才能使用，该属性为展开行的 keys 数组。
+
+/** 校验全部商品的属性和 SKU 配置：直接遍历数据，折叠行和多商品都不漏校验 */
+function validateSkus() {
+  for (const item of spuPropertyList.value) {
+    // 校验商品属性属性值是否为空，有一个为空都不给过
+    if (
+      item.propertyList?.some(
+        (property) => !property.values || isEmpty(property.values),
+      )
+    ) {
+      const warningInfo = '存在属性属性值为空，请先检查完善属性值后重试！！！';
+      message.warning(warningInfo);
+      throw new Error(warningInfo);
+    }
+    for (const sku of item.spuDetail.skus ?? []) {
+      const failedRule = props.ruleConfig.find(
+        (rule) => !rule.rule(getNestedValue(sku, rule.name)),
+      );
+      if (failedRule) {
+        const warningInfo = `请检查商品各行相关属性配置，${failedRule.message}`;
+        message.warning(warningInfo);
+        throw new Error(warningInfo);
+      }
+    }
+  }
+}
 
 /**
  * 获取所有 sku 活动配置
@@ -45,10 +70,7 @@ const expandRowKeys = ref<string[]>([]); // 控制展开行需要设置 row-key 
  * @param extendedAttribute 在 sku 上扩展的属性，例：秒杀活动 sku 扩展属性 productConfig 请参考 seckillActivity.ts
  */
 function getSkuConfigs(extendedAttribute: string) {
-  // 验证 SKU 数据
-  if (skuListRef.value) {
-    skuListRef.value.validateSku();
-  }
+  validateSkus();
   const seckillProducts: unknown[] = [];
   spuPropertyList.value.forEach((item) => {
     item.spuDetail.skus?.forEach((sku) => {
@@ -118,7 +140,6 @@ defineExpose({ getSkuConfigs });
     <VxeColumn type="expand" width="30">
       <template #content="{ row }">
         <SkuList
-          ref="skuListRef"
           :is-activity-component="true"
           :prop-form-data="
             spuPropertyList.find((item) => item.spuId === row.id)?.spuDetail
