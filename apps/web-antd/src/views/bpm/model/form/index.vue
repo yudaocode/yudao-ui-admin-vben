@@ -457,11 +457,17 @@ onBeforeUnmount(() => {
             v-if="actionType === 'update'"
             type="primary"
             :loading="deployLoading"
+            :disabled="currentStep < 0"
             @click="handleDeploy"
           >
             发 布
           </Button>
-          <Button type="primary" @click="handleSave" :loading="saveLoading">
+          <Button
+            type="primary"
+            @click="handleSave"
+            :loading="saveLoading"
+            :disabled="currentStep < 0"
+          >
             <span v-if="actionType === 'definition'">恢 复</span>
             <span v-else>保 存</span>
           </Button>
