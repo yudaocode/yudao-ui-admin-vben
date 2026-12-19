@@ -1,9 +1,12 @@
 <!-- 生产排产列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProWorkOrderRespVO } from '#/api/mes/pro/work-order';
+import type {
+  MesProWorkOrderPageReqVO,
+  MesProWorkOrderRespVO,
+} from '#/api/mes/pro/work-order';
 
-import { onMounted, ref } from 'vue';
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
@@ -33,15 +36,11 @@ const [ScheduleModal, scheduleModalApi] = useVbenModal({
 /** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
-  loadGanttPreview();
 }
 
 /** 加载甘特图预览数据 */
-async function loadGanttPreview() {
-  ganttTasks.value = await getGanttTaskList({
-    status: MesProWorkOrderStatusEnum.CONFIRMED,
-    type: MesProWorkOrderTypeEnum.SELF,
-  });
+async function loadGanttPreview(params: MesProWorkOrderPageReqVO) {
+  ganttTasks.value = await getGanttTaskList(params);
 }
 
 /** 查看工单详情 */
@@ -68,14 +67,20 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) =>
-          getWorkOrderPage({
-            pageNo: page.currentPage,
-            pageSize: page.pageSize,
+        query: async ({ page }, formValues) => {
+          const params = {
             status: MesProWorkOrderStatusEnum.CONFIRMED,
             type: MesProWorkOrderTypeEnum.SELF,
             ...formValues,
-          }),
+          };
+          // 甘特图预览按同一搜索条件刷新
+          loadGanttPreview(params);
+          return getWorkOrderPage({
+            pageNo: page.currentPage,
+            pageSize: page.pageSize,
+            ...params,
+          });
+        },
       },
     },
     rowConfig: {
@@ -95,9 +100,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
   } as VxeTableGridOptions<MesProWorkOrderRespVO>,
 });
-
-/** 初始化 */
-onMounted(loadGanttPreview);
 </script>
 
 <template>
