@@ -3,7 +3,15 @@ import type { HoverCardContentProps } from '@vben-core/shadcn-ui';
 
 import type { MenuItemRegistered, MenuProvider, SubMenuProps } from '../types';
 
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import {
+  computed,
+  getCurrentInstance,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+} from 'vue';
 
 import { useNamespace } from '@vben-core/composables';
 import { VbenHoverCard } from '@vben-core/shadcn-ui';
@@ -15,6 +23,7 @@ import {
   useMenuStyle,
   useSubMenuContext,
 } from '../hooks';
+import { findComponentUpward } from '../utils';
 import CollapseTransition from './collapse-transition.vue';
 import SubMenuContent from './sub-menu-content.vue';
 
@@ -173,6 +182,96 @@ const menuIcon = computed(() =>
   active.value ? props.activeIcon || props.icon : props.icon,
 );
 
+/**
+ * 水平弹出菜单的键盘操作：HoverCard 会把弹层里的菜单项设为不可 Tab，
+ * 因此由触发器打开弹层并聚焦首项，弹层内用方向键移动、Escape 关闭
+ */
+const keyboardPopup = computed(
+  () => Boolean(rootMenu?.isMenuPopup) && mode.value === 'horizontal',
+);
+const triggerAttrs = computed(() => {
+  if (!keyboardPopup.value) {
+    return {};
+  }
+  return {
+    'aria-expanded': opened.value,
+    'aria-haspopup': 'menu',
+    role: 'menuitem',
+    tabindex: isTopLevelMenuSubmenu.value ? 0 : -1,
+  };
+});
+const popupRef = ref<HTMLElement>();
+let keyboardTrigger: HTMLElement | undefined;
+const instance = getCurrentInstance();
+
+/** 横向菜单里的顶层分组触发器；嵌套弹层渲染在 body 下，沿组件链向上找 */
+function getTopLevelTrigger() {
+  let current = instance;
+  while (current) {
+    const parent = findComponentUpward(current, ['MenuUI', 'SubMenu']);
+    if (!parent || parent.type.name === 'MenuUI') {
+      break;
+    }
+    current = parent;
+  }
+  const el = current?.vnode.el as HTMLElement | null | undefined;
+  return el?.querySelector<HTMLElement>('[aria-haspopup="menu"]');
+}
+
+/** 当前弹层这一级的菜单项；更深一级的弹层渲染在 body 下，不会被选中 */
+function getPopupItems(): HTMLElement[] {
+  if (!popupRef.value) {
+    return [];
+  }
+  return [...popupRef.value.querySelectorAll<HTMLElement>('[role=menuitem]')];
+}
+
+async function handleTriggerKeydown(event: KeyboardEvent) {
+  const openKeys = isTopLevelMenuSubmenu.value
+    ? ['ArrowDown', 'Enter', ' ']
+    : ['ArrowRight', 'Enter', ' '];
+  if (!keyboardPopup.value || props.disabled || !openKeys.includes(event.key)) {
+    return;
+  }
+  event.preventDefault();
+  event.stopPropagation();
+  keyboardTrigger = event.currentTarget as HTMLElement;
+  rootMenu?.openMenu(props.path, parentPaths.value);
+  await nextTick();
+  getPopupItems()[0]?.focus();
+}
+
+function handlePopupKeydown(event: KeyboardEvent) {
+  if (!keyboardPopup.value) {
+    return;
+  }
+  if (event.key === 'Tab') {
+    // 不阻止默认行为：先由内向外收起整条弹层链并把焦点交还顶层触发器，浏览器再从那里前进或后退
+    for (const path of parentPaths.value.toReversed()) {
+      rootMenu?.closeMenu(path, parentPaths.value);
+    }
+    getTopLevelTrigger()?.focus();
+    return;
+  }
+  const items = getPopupItems();
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault();
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    const index = items.indexOf(document.activeElement as HTMLElement);
+    items[(index + step + items.length) % items.length]?.focus();
+    return;
+  }
+  const closeKeys = isTopLevelMenuSubmenu.value
+    ? ['Escape']
+    : ['ArrowLeft', 'Escape'];
+  if (closeKeys.includes(event.key)) {
+    event.preventDefault();
+    event.stopPropagation();
+    rootMenu?.closeMenu(props.path, parentPaths.value);
+    keyboardTrigger?.focus();
+  }
+}
+
 const item = reactive({
   active,
   parentPaths,
@@ -224,7 +323,9 @@ onBeforeUnmount(() => {
             :is-top-level-menu-submenu="isTopLevelMenuSubmenu"
             :level="currentLevel"
             :path="path"
+            v-bind="triggerAttrs"
             @click.stop="handleClick"
+            @keydown="handleTriggerKeydown"
           >
             <template #title>
               <slot name="title"></slot>
@@ -232,7 +333,9 @@ onBeforeUnmount(() => {
           </SubMenuContent>
         </template>
         <div
+          ref="popupRef"
           :class="[nsMenu.is(mode, true), nsMenu.e('popup')]"
+          @keydown="handlePopupKeydown"
           @focus="(e) => handleMouseenter(e, 100)"
           @mouseenter="(e) => handleMouseenter(e, 100)"
           @mouseleave="() => handleMouseleave(true)"

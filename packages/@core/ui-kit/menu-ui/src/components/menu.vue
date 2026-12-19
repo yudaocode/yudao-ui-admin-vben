@@ -21,7 +21,7 @@ import {
   watchEffect,
 } from 'vue';
 
-import { useNamespace } from '@vben-core/composables';
+import { useNamespace, useSimpleLocale } from '@vben-core/composables';
 import { Ellipsis } from '@vben-core/icons';
 
 import { useResizeObserver } from '@vueuse/core';
@@ -55,6 +55,7 @@ const emit = defineEmits<{
 }>();
 
 const { b, is } = useNamespace('menu');
+const { $t } = useSimpleLocale();
 const menuStyle = useMenuStyle();
 const slots: SetupContext['slots'] = useSlots();
 const menu = ref<HTMLUListElement>();
@@ -357,6 +358,7 @@ function getActivePaths() {
       <SubMenu is-sub-menu-more path="sub-menu-more">
         <template #title>
           <Ellipsis class="size-4" />
+          <span class="sr-only">{{ $t('common.more') }}</span>
         </template>
         <template v-for="(item, index) in getSlot.slotMore" :key="index">
           <component :is="item" />
@@ -864,6 +866,12 @@ $namespace: vben;
 
   &.is-more {
     padding-right: 12px !important;
+  }
+
+  // 水平弹出菜单的分组触发器可被键盘聚焦，覆盖 menu-item 的 outline: none 提供焦点反馈
+  &[aria-haspopup='menu']:focus {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: -2px;
   }
 
   &:not(.is-active):hover {
