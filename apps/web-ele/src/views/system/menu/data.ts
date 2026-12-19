@@ -141,18 +141,16 @@ export function useFormSchema(): VbenFormSchema[] {
             values.type,
           ),
         rules: (values) => {
+          // 外链按当前输入值判断，path 不在 triggerFields 内
           const schema = z.string().min(1, '路由地址不能为空');
-          if (isHttpUrl(values.path)) {
-            return schema;
-          }
           if (values.parentId === 0) {
             return schema.refine(
-              (path) => path.charAt(0) === '/',
+              (path) => isHttpUrl(path) || path.charAt(0) === '/',
               '路径必须以 / 开头',
             );
           }
           return schema.refine(
-            (path) => path.charAt(0) !== '/',
+            (path) => isHttpUrl(path) || path.charAt(0) !== '/',
             '路径不能以 / 开头',
           );
         },
