@@ -465,7 +465,7 @@ export const AiSpeechStatusLabels: Record<number, string> = {
 }; // AI 语音的状态名字
 
 /**
- * AI 写作类型（写作场景）的枚举，对应字典 ai1_write_type
+ * AI 写作类型（写作场景）的枚举，对应字典 ai_write_type
  */
 export enum AiWriteTypeEnum {
   WRITING = 1, // 文章写作
@@ -478,7 +478,7 @@ export enum AiWriteTypeEnum {
 }
 
 /**
- * AI 写作选项的枚举：字典 ai1_write_format / ai1_write_tone / ai1_write_length / ai1_write_language 的值 1 都是“自动”
+ * AI 写作选项的枚举：字典 ai_write_format / ai_write_tone / ai_write_length / ai_write_language 的值 1 都是“自动”
  */
 export const AiWriteOptionEnum = {
   AUTO: 1, // 自动
@@ -916,8 +916,8 @@ export const AiUsageGranularityEnum = {
  * AI 沙箱执行后端的枚举
  */
 export const AiSandboxBackendTypeEnum = {
-  RUNNER_LOCAL: 1, // 本机 Runner：在服务所在主机上直接执行，需部署开启 yudao.ai1.sandbox.runner-enabled
-  RUNNER_REMOTE: 2, // 远程 Runner：经 SSH 在远程 Linux 主机执行，SFTP 同步工作文件；同受 runner-enabled 开关控制
+  RUNNER_LOCAL: 1, // 本机 Runner：在服务所在主机上直接执行，需部署开启 yudao.ai.sandbox.runner-enabled
+  RUNNER_REMOTE: 2, // 远程 Runner：经 SSH 在远程 Linux 或 Windows 主机执行（自动识别），SFTP 同步工作文件；同受 runner-enabled 开关控制
   DOCKER: 10, // Docker：Linux 容器
 } as const;
 
@@ -1072,7 +1072,7 @@ export const AiWorkflowNodeTypeLabels: Record<string, string> = {
 }; // AI 工作流节点类型的名称；节点类型与画布、代码结构绑定，不做成字典
 
 /**
- * AI 工作流运行状态的枚举，对应字典 ai1_workflow_run_status
+ * AI 工作流运行状态的枚举，对应字典 ai_workflow_run_status
  */
 export const AiWorkflowRunStatusEnum = {
   RUNNING: 10, // 运行中
@@ -1091,7 +1091,7 @@ export const isAiWorkflowWaiting = (status?: number) =>
   status === AiWorkflowRunStatusEnum.WAITING;
 
 /**
- * AI 工作流节点运行状态的枚举，对应字典 ai1_workflow_node_run_status
+ * AI 工作流节点运行状态的枚举，对应字典 ai_workflow_node_run_status
  *
  * 与运行状态含义相同的取相同的值；没有运行记录的节点前端按未执行展示
  */

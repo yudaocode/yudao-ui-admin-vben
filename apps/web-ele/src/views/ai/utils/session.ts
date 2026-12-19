@@ -81,7 +81,7 @@ const STATUS_COLORS: Record<string, string> = {
   warning: 'var(--el-color-warning)',
 }; // 字典颜色类型对应的主题色
 
-/** 获得会话消息状态的展示：名称与颜色按字典 ai1_session_message_status；字典里没有时为空 */
+/** 获得会话消息状态的展示：名称与颜色按字典 ai_session_message_status；字典里没有时为空 */
 export function getSessionMessageStatusInfo(status?: number) {
   const dict =
     status === undefined || status === null

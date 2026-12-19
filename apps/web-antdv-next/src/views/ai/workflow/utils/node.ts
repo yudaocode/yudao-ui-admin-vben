@@ -5,7 +5,7 @@
  * 配置放在 data.config；
  * 条件分支、意图识别的出边通过 edge.sourceHandle 区分：case:<分支编号 / 意图编号> 或 default。
  * 节点类型及名称见 utils/constants 的 AiWorkflowNodeTypeEnum、AiWorkflowNodeTypeLabels；
- * 检索模式复用字典 ai1_knowledge_retrieval_mode
+ * 检索模式复用字典 ai_knowledge_retrieval_mode
  */
 import {
   AiMusicGenerateModeEnum,

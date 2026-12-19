@@ -1,4 +1,4 @@
-/** AI 知识库的文档状态判断、默认配置与分段预设；选项文案走字典 ai1_knowledge_* */
+/** AI 知识库的文档状态判断、默认配置与分段预设；选项文案走字典 ai_knowledge_* */
 
 import {
   KnowledgeDedupActionEnum,

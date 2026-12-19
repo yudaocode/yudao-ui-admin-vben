@@ -59,7 +59,7 @@ const sceneOptions = computed(() =>
   getNumberDictOptions(DICT_TYPE.AI_WRITE_TYPE).filter(
     (item) => item.value in AI_WRITE_EXAMPLES,
   ),
-); // 场景选项：字典 ai1_write_type 中前端已支持（有示例）的场景
+); // 场景选项：字典 ai_write_type 中前端已支持（有示例）的场景
 const sourceLanguageOptions = computed(() =>
   getNumberDictOptions(DICT_TYPE.AI_WRITE_LANGUAGE),
 ); // 含“自动”检测
