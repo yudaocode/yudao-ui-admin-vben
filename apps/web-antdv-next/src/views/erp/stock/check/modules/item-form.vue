@@ -201,6 +201,9 @@ function validate() {
       if (item.actualCount === null || item.actualCount === undefined) {
         throw new Error(`第 ${i + 1} 行：实际库存不能为空`);
       }
+      if (item.actualCount < 0) {
+        throw new Error(`第 ${i + 1} 行：实际库存不能小于 0`);
+      }
     }
   }
 }
@@ -250,7 +253,6 @@ defineExpose({
       <InputNumber
         v-if="!disabled"
         v-model:value="row.actualCount"
-        :min="0"
         :precision="3"
         @change="handleActualCountChange($event, row)"
       />
