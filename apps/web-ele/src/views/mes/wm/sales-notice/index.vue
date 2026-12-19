@@ -161,7 +161,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '执行出库',
               type: 'primary',
               link: true,
-              auth: ['mes:wm-sales-notice:update'],
+              auth: ['mes:wm-product-sales:create'],
               ifShow: row.status === MesWmSalesNoticeStatusEnum.APPROVED,
               onClick: handleFinish.bind(null, row),
             },

@@ -3,9 +3,13 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesWmProductSalesRespVO } from '#/api/mes/wm/product-sales';
 
+import { onMounted, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
+import { useAccess } from '@vben/access';
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmProductSalesStatusEnum } from '@vben/constants';
-import { download } from '@vben/utils';
+import { download, parseId } from '@vben/utils';
 
 import { Button, message } from 'ant-design-vue';
 
@@ -20,6 +24,10 @@ import { $t } from '#/locales';
 
 import { WmProductSalesForm as Form } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
+
+const route = useRoute();
+const router = useRouter();
+const { hasAccessByCodes } = useAccess();
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -115,6 +123,23 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
   } as VxeTableGridOptions<MesWmProductSalesRespVO>,
 });
+
+/** 从发货通知执行出库时，带入通知单打开新增；用后清除参数，避免刷新重复打开 */
+function openNoticeCreate() {
+  const noticeId = parseId(route.query.noticeId);
+  if (!noticeId) {
+    return;
+  }
+  router.replace({ query: {} });
+  if (!hasAccessByCodes(['mes:wm-product-sales:create'])) {
+    return;
+  }
+  formModalApi.setData({ formType: 'create', noticeId }).open();
+}
+
+watch(() => route.query.noticeId, openNoticeCreate);
+
+onMounted(openNoticeCreate);
 </script>
 
 <template>

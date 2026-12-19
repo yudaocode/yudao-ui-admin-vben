@@ -11,7 +11,10 @@ import { computed, ref } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { confirm, useVbenModal } from '@vben/common-ui';
-import { MesWmProductSalesStatusEnum } from '@vben/constants';
+import {
+  MesWmProductSalesStatusEnum,
+  MesWmSalesNoticeStatusEnum,
+} from '@vben/constants';
 
 import { ElButton, ElDivider, ElMessage, ElPopconfirm } from 'element-plus';
 
@@ -26,6 +29,7 @@ import {
   submitProductSales,
   updateProductSales,
 } from '#/api/mes/wm/product-sales';
+import { getSalesNotice } from '#/api/mes/wm/sales-notice';
 import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
@@ -202,7 +206,11 @@ const [Modal, modalApi] = useVbenModal({
       originalSnapshot.value = '';
       return;
     }
-    const data = modalApi.getData() as { formType: FormType; id?: number };
+    const data = modalApi.getData() as {
+      formType: FormType;
+      id?: number;
+      noticeId?: number;
+    };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(formType.value, formApi) });
     formApi.setDisabled(false);
@@ -214,6 +222,27 @@ const [Modal, modalApi] = useVbenModal({
         await formApi.setValues(formData.value);
       } catch {
         await modalApi.close();
+      } finally {
+        modalApi.unlock();
+      }
+    } else if (data?.noticeId) {
+      // 从发货通知执行出库时，回填通知单信息
+      modalApi.lock();
+      try {
+        const notice = await getSalesNotice(data.noticeId);
+        if (notice.status !== MesWmSalesNoticeStatusEnum.APPROVED) {
+          ElMessage.warning('发货通知单不是待出库状态，无法执行出库');
+          await modalApi.close();
+          return;
+        }
+        await formApi.setValues({
+          clientId: notice.clientId,
+          contactAddress: notice.recipientAddress,
+          contactName: notice.recipientName,
+          contactTelephone: notice.recipientTelephone,
+          noticeId: notice.id,
+          salesOrderCode: notice.salesOrderCode,
+        });
       } finally {
         modalApi.unlock();
       }

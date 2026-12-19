@@ -8,7 +8,9 @@ import type {
 } from '#/api/mes/wm/sales-notice';
 
 import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
+import { useAccess } from '@vben/access';
 import { useVbenModal } from '@vben/common-ui';
 import { MesWmSalesNoticeStatusEnum } from '@vben/constants';
 
@@ -27,13 +29,20 @@ import { useFormSchema } from '../data';
 import LineList from './line-list.vue';
 
 const emit = defineEmits<{ success: [] }>();
+const router = useRouter();
+const { hasAccessByCodes } = useAccess();
 const formType = ref<FormType>('create');
 const formData = ref<Partial<MesWmSalesNoticeRespVO>>();
 const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
 const isEditable = computed(() =>
   ['create', 'update'].includes(formType.value),
 );
-const isFinish = computed(() => formType.value === 'finish'); // 是否为执行出库模式
+const canFinish = computed(
+  () =>
+    formType.value === 'finish' &&
+    formData.value?.status === MesWmSalesNoticeStatusEnum.APPROVED &&
+    hasAccessByCodes(['mes:wm-product-sales:create']),
+);
 const canSubmit = computed(
   () =>
     formType.value === 'update' &&
@@ -86,9 +95,14 @@ async function handleSubmit() {
   }
 }
 
-/** 执行出库（后端暂未实现，提示用户） */
-function handleFinish() {
-  ElMessage.info('执行出库功能暂时不支持，敬请期待！');
+/** 执行出库：带入发货通知单，打开销售出库新增 */
+async function handleFinish() {
+  const noticeId = formData.value?.id;
+  await modalApi.close();
+  await router.push({
+    name: 'MesWmProductSales',
+    query: { noticeId: String(noticeId) },
+  });
 }
 
 const [Modal, modalApi] = useVbenModal({
@@ -174,7 +188,7 @@ const [Modal, modalApi] = useVbenModal({
             <ElButton type="primary">提交</ElButton>
           </template>
         </ElPopconfirm>
-        <ElButton v-if="isFinish" type="primary" @click="handleFinish">
+        <ElButton v-if="canFinish" type="primary" @click="handleFinish">
           执行出库
         </ElButton>
       </div>
