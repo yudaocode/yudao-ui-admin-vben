@@ -74,10 +74,15 @@ function handleInsert(reference: string) {
     </div>
     <div class="text-muted-foreground mb-2 text-xs leading-[18px]">
       使用与 Agent
-      联网搜索相同的配置（yudao.ai1.web-search），未启用时节点失败；只搜索，不读取网页正文
+      联网搜索相同的配置（yudao.ai.web-search），未启用时节点失败；只搜索，不读取网页正文
     </div>
     <div class="text-muted-foreground text-xs">
-      输出：<code v-pre>{{ 节点编号.text }}</code>（带 [n] 编号的结果文本）、<code v-pre>{{ 节点编号.results }}</code>（数组）、<code v-pre>{{ 节点编号.total }}</code>
+      输出：
+      <code v-pre>{{ 节点编号.text }}</code>
+      （带 [n] 编号的结果文本）、
+      <code v-pre>{{ 节点编号.results }}</code>
+      （数组）、
+      <code v-pre>{{ 节点编号.total }}</code>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </ElForm>

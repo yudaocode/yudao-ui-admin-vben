@@ -45,7 +45,7 @@ export function formatToolSchema(schema?: string) {
 /** 获得脚本代码的说明 */
 function getScriptCodeTip(type?: number) {
   return type === AiScriptTypeEnum.GROOVY
-    ? 'Groovy 脚本与后端同进程执行、没有隔离：需要平台开启 yudao.ai1.custom-tool.groovy-enabled'
+    ? 'Groovy 脚本与后端同进程执行、没有隔离：需要平台开启 yudao.ai.custom-tool.groovy-enabled'
     : 'JavaScript 只做数据转换：定义 function main(input)，返回值作为工具结果';
 }
 

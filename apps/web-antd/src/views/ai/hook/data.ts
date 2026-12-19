@@ -98,7 +98,7 @@ export function useFormSchema(onFillExample: () => void): VbenFormSchema[] {
         }),
       description: () =>
         h('span', [
-          '一个实现 AiAgentHook 接口的 Groovy 类，按需重写 beforeModel、afterModel、beforeTool、afterTool。脚本与后端同进程执行、没有隔离，保存时预编译；需要平台开启 yudao.ai1.custom-tool.groovy-enabled。',
+          '一个实现 AiAgentHook 接口的 Groovy 类，按需重写 beforeModel、afterModel、beforeTool、afterTool。脚本与后端同进程执行、没有隔离，保存时预编译；需要平台开启 yudao.ai.custom-tool.groovy-enabled。',
           h(
             Button,
             { type: 'link', size: 'small', onClick: onFillExample },
@@ -195,7 +195,7 @@ export function useGridColumns(
         attrs: { beforeChange: onStatusChange },
         name: 'CellSwitch',
         props: {
-          disabled: !hasAccessByCodes(['ai1:hook:update']),
+          disabled: !hasAccessByCodes(['ai:hook:update']),
           checkedValue: CommonStatusEnum.ENABLE,
           unCheckedValue: CommonStatusEnum.DISABLE,
         },

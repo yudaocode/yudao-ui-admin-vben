@@ -18,8 +18,8 @@ defineOptions({ name: 'AiHookForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-const SCRIPT_EXAMPLE = `import cn.iocoder.yudao.module.ai1.hook.AiAgentHook;
-import cn.iocoder.yudao.module.ai1.hook.AiHookContext;
+const SCRIPT_EXAMPLE = `import cn.iocoder.yudao.module.ai.hook.AiAgentHook;
+import cn.iocoder.yudao.module.ai.hook.AiHookContext;
 
 public class DemoHook implements AiAgentHook {
 

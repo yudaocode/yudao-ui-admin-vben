@@ -154,9 +154,9 @@ watch(testing, (value) => {
 <template>
   <Modal :title="title" class="w-[860px]">
     <Form class="mx-4" />
-    <!-- 试运行：按已保存的配置执行，需要 ai1:tool:update 权限 -->
+    <!-- 试运行：按已保存的配置执行，需要 ai:tool:update 权限 -->
     <div
-      v-if="formData?.id && hasAccessByCodes(['ai1:tool:update'])"
+      v-if="formData?.id && hasAccessByCodes(['ai:tool:update'])"
       class="mx-4"
     >
       <Divider orientation="left">试运行</Divider>
