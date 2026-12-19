@@ -13,6 +13,7 @@ import {
 
 import { ElButton } from 'element-plus';
 
+import { z } from '#/adapter/form';
 import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { MdItemSelect } from '#/views/mes/md/item/components';
 import { MdWorkstationSelect } from '#/views/mes/md/workstation/components';
@@ -351,6 +352,22 @@ export function useProcessFormSchema(): VbenFormSchema[] {
         type: 'datetime',
         valueFormat: 'x',
       },
+      dependencies: {
+        triggerFields: ['inputTime', 'outputTime'],
+        rules(values) {
+          return z
+            .any()
+            .refine(
+              (value) =>
+                value == null ||
+                value === '' ||
+                values.outputTime == null ||
+                values.outputTime === '' ||
+                Number(value) <= Number(values.outputTime),
+              '进入工序时间不能晚于出工序时间',
+            );
+        },
+      },
     },
     {
       fieldName: 'outputTime',
@@ -397,6 +414,20 @@ export function useProcessFormSchema(): VbenFormSchema[] {
         min: 0,
         placeholder: '请输入不合格数量',
         precision: 2,
+      },
+      dependencies: {
+        triggerFields: ['outputQuantity', 'unqualifiedQuantity'],
+        rules(values) {
+          return z
+            .any()
+            .refine(
+              (value) =>
+                value == null ||
+                values.outputQuantity == null ||
+                value <= values.outputQuantity,
+              '不合格数量不能大于产出数量',
+            );
+        },
       },
     },
     {
