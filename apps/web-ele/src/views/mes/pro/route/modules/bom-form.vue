@@ -104,6 +104,8 @@ const [Modal, modalApi] = useVbenModal({
     try {
       formData.value = await getRouteProductBom(data.id);
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

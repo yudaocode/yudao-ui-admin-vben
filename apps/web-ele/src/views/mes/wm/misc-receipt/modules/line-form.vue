@@ -79,6 +79,8 @@ const [Modal, modalApi] = useVbenModal({
     try {
       formData.value = await getMiscReceiptLine(data.id);
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

@@ -93,6 +93,8 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getKnowledgeChunk(data.id);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

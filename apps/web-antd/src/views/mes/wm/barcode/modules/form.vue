@@ -95,6 +95,8 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
       formData.value = await getBarcode(data.id);
       await formApi.setValues(formData.value);
       await loadCascadeData(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

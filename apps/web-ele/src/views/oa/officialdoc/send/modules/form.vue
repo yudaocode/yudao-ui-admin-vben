@@ -124,6 +124,8 @@ const [Modal, modalApi] = useVbenModal({
           formData.value.templateId,
         );
       }
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

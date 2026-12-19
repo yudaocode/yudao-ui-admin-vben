@@ -146,6 +146,8 @@ const [Modal, modalApi] = useVbenModal({
         minAge: ageUnlimited ? undefined : formData.value.minAge,
         maxAge: ageUnlimited ? undefined : formData.value.maxAge,
       });
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

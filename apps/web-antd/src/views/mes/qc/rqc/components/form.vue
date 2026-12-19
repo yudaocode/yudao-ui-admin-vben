@@ -162,6 +162,8 @@ const [Modal, modalApi] = useVbenModal({
       try {
         formData.value = await getRqc(data.id);
         await formApi.setValues(formData.value);
+      } catch {
+        await modalApi.close();
       } finally {
         modalApi.unlock();
       }

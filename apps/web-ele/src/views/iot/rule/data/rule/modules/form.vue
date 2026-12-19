@@ -86,6 +86,8 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
       // 设置数据源配置
       await nextTick();
       sourceConfigRef.value?.setData(formData.value.sourceConfigs || []);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

@@ -114,6 +114,8 @@ const [Modal, modalApi] = useVbenModal({
           value,
         })),
       });
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

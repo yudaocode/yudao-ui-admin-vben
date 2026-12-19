@@ -137,6 +137,8 @@ const [Modal, modalApi] = useVbenModal({
           await advancedFormApi.setValues(formData.value);
         }
       }
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

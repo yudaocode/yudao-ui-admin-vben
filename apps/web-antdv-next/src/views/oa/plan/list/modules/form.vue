@@ -107,6 +107,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value.fileUrls ??= [];
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       syncingPeriod = false;
       modalApi.unlock();

@@ -108,6 +108,8 @@ const [Modal, modalApi] = useVbenModal({
       const processedData = await processLoadData(formData.value as any);
       // 设置到表单
       await formApi.setValues(processedData);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

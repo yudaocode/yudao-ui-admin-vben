@@ -110,6 +110,8 @@ const [Modal, modalApi] = useVbenModal({
         dayjs(formData.value.closingTime, 'HH:mm'),
       ];
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

@@ -96,6 +96,8 @@ const [Modal, modalApi] = useVbenModal({
       };
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

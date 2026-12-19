@@ -82,6 +82,8 @@ const [Modal, modalApi] = useVbenModal({
         receiverUserIds:
           formData.value.receivers?.map((receiver) => receiver.userId) || [],
       });
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

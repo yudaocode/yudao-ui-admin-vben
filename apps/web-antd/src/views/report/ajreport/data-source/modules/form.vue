@@ -231,6 +231,8 @@ const [Modal, modalApi] = useVbenModal({
           });
         }
       }
+    } catch {
+      await modalApi.close();
     } finally {
       testPassed.value = false;
       modalApi.unlock();

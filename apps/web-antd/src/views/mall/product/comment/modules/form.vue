@@ -126,6 +126,8 @@ const [Modal, modalApi] = useVbenModal({
       } else {
         selectedSku.value = undefined;
       }
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

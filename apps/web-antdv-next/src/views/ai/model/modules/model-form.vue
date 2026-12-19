@@ -118,6 +118,8 @@ const [Modal, modalApi] = useVbenModal({
         ...formData.value,
         reasoningConfig: buildReasoningFormValue(formData.value),
       });
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

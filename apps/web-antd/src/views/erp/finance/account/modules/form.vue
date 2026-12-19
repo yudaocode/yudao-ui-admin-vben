@@ -72,6 +72,8 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     try {
       formData.value = await getAccount(data.id);
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

@@ -79,6 +79,8 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     try {
       formData.value = await getUnitMeasure(data.id);
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

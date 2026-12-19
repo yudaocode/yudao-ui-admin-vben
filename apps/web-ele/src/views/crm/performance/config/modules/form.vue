@@ -87,6 +87,8 @@ const [Modal, modalApi] = useVbenModal({
     try {
       formData.value = await getPerformanceConfig(data.id);
       await formApi.setValues(buildFormValues(formData.value));
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

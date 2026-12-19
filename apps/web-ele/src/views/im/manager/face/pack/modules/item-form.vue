@@ -106,6 +106,8 @@ const [Modal, modalApi] = useVbenModal<{ id?: number; packId?: number }>({
       formData.value = await getManagerFacePackItem(data.id);
       lastUrl.value = formData.value.url;
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

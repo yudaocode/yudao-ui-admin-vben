@@ -73,6 +73,8 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     try {
       formData.value = await getManagerSensitiveWord(data.id);
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

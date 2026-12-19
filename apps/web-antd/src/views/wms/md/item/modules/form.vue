@@ -87,6 +87,8 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
       formData.value = await getItem(data.id);
       await formApi.setValues(formData.value);
       await resetSkuForm(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

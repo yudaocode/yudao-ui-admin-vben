@@ -186,6 +186,8 @@ const [Modal, modalApi] = useVbenModal<{ formType: FormType; id?: number }>({
     try {
       formData.value = await getFinanceReceipt(data.id);
       await formApi.setValues(formData.value, false);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

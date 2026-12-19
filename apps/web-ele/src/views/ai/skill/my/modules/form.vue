@@ -75,6 +75,8 @@ const [Modal, modalApi] = useVbenModal({
         version: formData.value.version,
         status: formData.value.status,
       });
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

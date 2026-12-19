@@ -91,6 +91,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = await getOvertimeApply(data.id);
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

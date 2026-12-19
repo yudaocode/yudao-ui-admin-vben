@@ -69,6 +69,8 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     try {
       formData.value = await getDefect(data.id);
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

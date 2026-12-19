@@ -83,6 +83,8 @@ const [Modal, modalApi] = useVbenModal({
         quantityMax = stock?.quantity;
       }
       await formApi.setValues({ ...formData.value, quantityMax });
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

@@ -252,6 +252,8 @@ const [Modal, modalApi] = useVbenModal({
             ? fenToYuan(formData.value.randomMaxPrice)
             : undefined,
       });
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

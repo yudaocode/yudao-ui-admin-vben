@@ -73,6 +73,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = await getRecruitCandidate(data.id);
       formData.value.resumeUrls ??= [];
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

@@ -224,6 +224,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value.items ||= [];
       formData.value.fileUrls ||= [];
       await reloadItems();
+    } catch {
+      await modalApi.close();
     } finally {
       formLoading.value = false;
       modalApi.unlock();

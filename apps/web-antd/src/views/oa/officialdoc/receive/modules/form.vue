@@ -96,6 +96,8 @@ const [Modal, modalApi] = useVbenModal({
           ? formatDate(formData.value.issueTime, 'YYYY-MM-DD')
           : '',
       });
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

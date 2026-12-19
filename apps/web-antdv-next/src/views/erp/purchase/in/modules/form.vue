@@ -204,6 +204,8 @@ const [Modal, modalApi] = useVbenModal<{ formType: FormType; id?: number }>({
     try {
       formData.value = await getPurchaseIn(data.id);
       await formApi.setValues(formData.value, false);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

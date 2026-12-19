@@ -101,6 +101,8 @@ const [Modal, modalApi] = useVbenModal({
     try {
       formData.value = await getAutoCodePart(data.id);
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }

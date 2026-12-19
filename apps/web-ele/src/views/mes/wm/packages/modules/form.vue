@@ -158,6 +158,8 @@ const [Modal, modalApi] = useVbenModal({
       try {
         formData.value = await getPackage(data.id);
         await formApi.setValues(formData.value);
+      } catch {
+        await modalApi.close();
       } finally {
         modalApi.unlock();
       }
