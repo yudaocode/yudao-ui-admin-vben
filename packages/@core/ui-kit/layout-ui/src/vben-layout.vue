@@ -262,7 +262,8 @@ const showSidebar = computed(() => {
  * 遮罩可见性
  */
 const maskVisible = computed(
-  () => !activeSidebarCollapse.value && props.isMobile,
+  () =>
+    !activeSidebarCollapse.value && props.isMobile && sidebarEnableState.value,
 );
 
 const mainStyle = computed(() => {
@@ -391,7 +392,10 @@ const headerWrapperStyle = computed((): CSSProperties => {
 
   return {
     height: isFullContent.value ? '0' : `${headerWrapperHeight.value}px`,
-    left: isMixedNav.value ? 0 : mainStyle.value.sidebarAndExtraWidth,
+    left:
+      props.isMobile || isMixedNav.value
+        ? 0
+        : mainStyle.value.sidebarAndExtraWidth,
     position: fixed ? 'fixed' : 'static',
     top: 0,
     transform: fixed
@@ -443,12 +447,13 @@ const sidebarHeaderHeight = computed(() => {
 
 const showHeaderToggleButton = computed(() => {
   return (
-    props.isMobile ||
-    (props.headerToggleSidebarButton &&
-      isSideMode.value &&
-      !isSidebarMixedNav.value &&
-      !isMixedNav.value &&
-      !props.isMobile)
+    sidebarEnableState.value &&
+    (props.isMobile ||
+      (props.headerToggleSidebarButton &&
+        isSideMode.value &&
+        !isSidebarMixedNav.value &&
+        !isMixedNav.value &&
+        !props.isMobile))
   );
 });
 
@@ -469,6 +474,15 @@ watch(
 );
 
 watch(
+  () => sidebarEnableState.value,
+  (enabled) => {
+    if (!enabled) {
+      mobileSidebarOpen.value = false;
+    }
+  },
+);
+
+watch(
   [() => headerWrapperHeight.value, () => isFullContent.value],
   ([height]) => {
     setLayoutHeaderHeight(isFullContent.value ? 0 : height);
@@ -478,10 +492,38 @@ watch(
   },
 );
 
+const contentOverlayTop = computed(() => {
+  if (isFullContent.value) {
+    return 0;
+  }
+  if (!headerFixed.value) {
+    return Math.max(0, headerWrapperHeight.value - scrollY.value);
+  }
+  return headerIsHidden.value ? 0 : headerWrapperHeight.value;
+});
+
+const contentOverlayBottom = computed(() => {
+  if (!props.footerEnable || !props.footerFixed || isFullContent.value) {
+    return 0;
+  }
+  return props.footerHeight;
+});
+
+const contentOverlayStyle = computed((): CSSProperties => {
+  return {
+    bottom: `${contentOverlayBottom.value}px`,
+    top: `${contentOverlayTop.value}px`,
+  };
+});
+
 watch(
-  () => props.footerHeight,
-  (height: number) => {
-    setLayoutFooterHeight(height);
+  [
+    () => props.footerEnable,
+    () => props.footerHeight,
+    () => isFullContent.value,
+  ],
+  ([enable, height, fullContent]) => {
+    setLayoutFooterHeight(enable && !fullContent ? height : 0);
   },
   {
     immediate: true,
@@ -717,10 +759,6 @@ const layoutStaticHeaderTarget = `#${idLayoutStaticHeader}`;
           :style="contentStyle"
         >
           <slot name="content"></slot>
-
-          <template #overlay>
-            <slot name="content-overlay"></slot>
-          </template>
         </LayoutContent>
 
         <LayoutFooter
@@ -733,6 +771,20 @@ const layoutStaticHeaderTarget = `#${idLayoutStaticHeader}`;
         >
           <slot name="footer"></slot>
         </LayoutFooter>
+      </div>
+
+      <div
+        v-if="$slots['content-overlay']"
+        data-layout-region="content-overlay"
+        :style="contentOverlayStyle"
+        class="pointer-events-none absolute right-0 left-0 z-150 min-h-0"
+      >
+        <div
+          data-layout-region="overlay-viewport"
+          class="pointer-events-none relative size-full min-h-0"
+        >
+          <slot name="content-overlay"></slot>
+        </div>
       </div>
     </div>
     <slot name="extra"></slot>
