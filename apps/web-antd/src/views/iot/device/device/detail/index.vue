@@ -23,6 +23,7 @@ import DeviceDetailsHeader from './modules/header.vue';
 import DeviceDetailsInfo from './modules/info.vue';
 import DeviceDetailsMessage from './modules/message.vue';
 import DeviceModbusConfig from './modules/modbus-config.vue';
+import DeviceOpcUaConfig from './modules/opcua-config.vue';
 import DeviceDetailsShadow from './modules/shadow.vue';
 import DeviceDetailsSimulator from './modules/simulator.vue';
 import DeviceDetailsSubDevice from './modules/sub-device.vue';
@@ -169,6 +170,17 @@ onMounted(async () => {
           v-if="activeTab === 'modbus' && detailData.id"
           :device="detailData"
           :product="product"
+          :thing-model-list="thingModelList"
+        />
+      </Tabs.TabPane>
+      <Tabs.TabPane
+        v-if="product.protocolType === ProtocolTypeEnum.OPC_UA_CLIENT"
+        key="opcua"
+        tab="OPC UA 配置"
+      >
+        <DeviceOpcUaConfig
+          v-if="activeTab === 'opcua' && detailData.id"
+          :device="detailData"
           :thing-model-list="thingModelList"
         />
       </Tabs.TabPane>
