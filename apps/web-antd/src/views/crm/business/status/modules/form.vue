@@ -57,17 +57,26 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
+    // 去掉末尾三个默认结束状态，只校验并提交自定义阶段
+    const statuses = formData.value!.statuses.slice(0, -3);
+    if (
+      statuses.length === 0 ||
+      statuses.some(
+        (item) =>
+          !item.name?.trim() ||
+          !/^(100(\.0{1,2})?|\d{1,2}(\.\d{1,2})?)$/.test(
+            String(item.percent ?? ''),
+          ),
+      )
+    ) {
+      message.warning('请完整填写阶段名称和赢单率（0-100，最多两位小数）');
+      return;
+    }
     modalApi.lock();
     try {
       // 提交请求
       const data = (await formApi.getValues()) as CrmBusinessStatusSaveReqVO;
-      // 去掉末尾三个默认结束状态，只提交自定义阶段
-      if (formData.value?.statuses && formData.value.statuses.length > 0) {
-        data.statuses = formData.value.statuses.slice(
-          0,
-          -3,
-        ) as CrmBusinessStatusSaveReqVO['statuses'];
-      }
+      data.statuses = statuses as CrmBusinessStatusSaveReqVO['statuses'];
       await (formData.value?.id
         ? updateBusinessStatus(data)
         : createBusinessStatus(data));
@@ -205,6 +214,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   type: 'link',
                   danger: true,
                   ifShow: () => !row.endStatus,
+                  disabled:
+                    formData!.statuses.length <= DEFAULT_STATUSES.length + 1,
                   popConfirm: {
                     title: $t('ui.actionMessage.deleteConfirm', [row.name]),
                     confirm: handleStatusRemove.bind(null, row, rowIndex),
