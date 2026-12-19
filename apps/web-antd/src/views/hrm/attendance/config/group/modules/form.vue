@@ -406,14 +406,17 @@ const [Modal, modalApi] = useVbenModal({
     const data = modalApi.getData() as { id?: number };
     formData.value = { ...createDefault(), id: data?.id };
     if (data?.id) {
+      modalApi.lock();
       try {
         formData.value = {
           ...createDefault(),
           ...(await getAttendanceGroup(data.id)),
         };
-      } catch (error) {
+      } catch {
         await modalApi.close();
-        throw error;
+        return;
+      } finally {
+        modalApi.unlock();
       }
     }
     await baseFormApi.setValues({
