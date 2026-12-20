@@ -28,6 +28,7 @@ vi.mock('#/locales', () => ({
   antdLocale: ref({}),
   setupI18n: vi.fn(),
 }));
+vi.mock('#/plugins/form-create', () => ({ setupFormCreate: vi.fn() }));
 vi.mock('antdv-next', async () => {
   const [app, cfg, msg, thm] = await Promise.all([
     import('antdv-next/dist/app/index'),
