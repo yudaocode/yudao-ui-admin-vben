@@ -1,5 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { WmsItemBrandRespVO } from '#/api/wms/md/item/brand';
 
 import { h } from 'vue';
 
@@ -79,7 +80,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<WmsItemBrandRespVO>['columns'] {
   return [
     {
       field: 'code',

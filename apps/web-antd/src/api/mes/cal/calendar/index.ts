@@ -26,7 +26,7 @@ export interface MesCalCalendarTeamShiftItemRespVO {
   sort?: number; // 排序
 }
 
-/** 查询排班日历 */
+/** 查询排班日历列表 */
 export function getCalendarList(params: MesCalCalendarListReqVO) {
   return requestClient.get<MesCalCalendarRespVO[]>('/mes/cal/calendar/list', {
     params,

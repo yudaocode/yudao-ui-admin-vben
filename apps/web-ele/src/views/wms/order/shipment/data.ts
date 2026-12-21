@@ -1,6 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { WmsWarehouseRespVO } from '#/api/wms/md/warehouse';
+import type { WmsShipmentOrderRespVO } from '#/api/wms/order/shipment';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
@@ -150,7 +151,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<WmsShipmentOrderRespVO>['columns'] {
   return [
     {
       fixed: 'left',

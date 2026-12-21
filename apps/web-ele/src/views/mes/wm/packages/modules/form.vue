@@ -34,7 +34,7 @@ const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看装箱单';
   }
-  return formType.value === 'update' ? '编辑装箱单' : '新增装箱单';
+  return `${formType.value === 'update' ? '编辑' : '新增'}装箱单`;
 });
 
 const formData = ref<MesWmPackageRespVO>();

@@ -28,16 +28,16 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create'); // 表单模式：新增 / 处置 / 详情
-const formData = ref<MesProAndonRecordRespVO>();
-const userStore = useUserStore();
-
-const isUpdate = computed(() => formType.value === 'update'); // 是否处置模式
 const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看安灯呼叫';
   }
   return `${formType.value === 'update' ? '编辑' : '新增'}安灯呼叫`;
 });
+const formData = ref<MesProAndonRecordRespVO>();
+const userStore = useUserStore();
+
+const isUpdate = computed(() => formType.value === 'update'); // 是否处置模式
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

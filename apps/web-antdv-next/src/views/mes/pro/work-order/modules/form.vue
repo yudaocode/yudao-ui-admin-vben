@@ -32,25 +32,6 @@ import ItemList from './item-list.vue';
 
 const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
-const formData = ref<MesProWorkOrderRespVO>();
-const originalSnapshot = ref(''); // 表单原始数据快照，用于确认时跳过未变更的保存请求
-const subTabsName = ref('bom'); // 当前选中的子表 Tab
-const workOrderTabItems = [
-  { key: 'bom', label: '工单 BOM' },
-  { key: 'item', label: '物料需求' },
-];
-const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
-
-const isEditable = computed(() =>
-  ['create', 'update'].includes(formType.value),
-);
-const isConfirm = computed(() => formType.value === 'confirm'); // 是否为确认模式
-const isFinish = computed(() => formType.value === 'finish'); // 是否为完成模式
-const canConfirm = computed(
-  () =>
-    formType.value === 'update' &&
-    formData.value?.status === MesProWorkOrderStatusEnum.PREPARE,
-); // 编辑态草稿可确认
 const title = computed(() => {
   const isChild = !!formData.value?.parentId;
   switch (formType.value) {
@@ -71,6 +52,25 @@ const title = computed(() => {
     }
   }
 });
+const formData = ref<MesProWorkOrderRespVO>();
+const originalSnapshot = ref(''); // 表单原始数据快照，用于确认时跳过未变更的保存请求
+const subTabsName = ref('bom'); // 当前选中的子表 Tab
+const workOrderTabItems = [
+  { key: 'bom', label: '工单 BOM' },
+  { key: 'item', label: '物料需求' },
+];
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
+
+const isEditable = computed(() =>
+  ['create', 'update'].includes(formType.value),
+);
+const isConfirm = computed(() => formType.value === 'confirm'); // 是否为确认模式
+const isFinish = computed(() => formType.value === 'finish'); // 是否为完成模式
+const canConfirm = computed(
+  () =>
+    formType.value === 'update' &&
+    formData.value?.status === MesProWorkOrderStatusEnum.PREPARE,
+); // 编辑态草稿可确认
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

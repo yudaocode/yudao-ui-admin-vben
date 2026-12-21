@@ -38,6 +38,18 @@ type FeedbackFormValues = MesProFeedbackSaveReqVO &
 
 const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
+const title = computed(() => {
+  if (formType.value === 'detail') {
+    return '查看生产报工';
+  }
+  if (formType.value === 'approve') {
+    return '审批生产报工';
+  }
+  if (formType.value === 'submit') {
+    return '提交生产报工';
+  }
+  return `${formType.value === 'update' ? '编辑' : '新增'}生产报工`;
+});
 const formData = ref<MesProFeedbackRespVO>();
 const userStore = useUserStore();
 const subTabsName = ref('itemConsume');
@@ -62,18 +74,6 @@ const feedbackTabItems = [
   { key: 'itemConsume', label: 'BOM 物资消耗' },
   { key: 'productProduce', label: '产品产出' },
 ];
-const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看生产报工';
-  }
-  if (formType.value === 'approve') {
-    return '审批生产报工';
-  }
-  if (formType.value === 'submit') {
-    return '提交生产报工';
-  }
-  return `${formType.value === 'update' ? '编辑' : '新增'}生产报工`;
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

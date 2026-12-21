@@ -26,15 +26,15 @@ import ContentList from './content-list.vue';
 
 const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
-const formData = ref<MesProProcessRespVO>();
-
-const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 const title = computed(() => {
   if (formType.value === 'detail') {
     return '详情生产工序';
   }
   return `${formType.value === 'update' ? '编辑' : '新增'}生产工序`;
 });
+const formData = ref<MesProProcessRespVO>();
+
+const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

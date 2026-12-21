@@ -40,7 +40,7 @@ const title = computed(() => {
   if (formType.value === 'finish') {
     return '完成入库';
   }
-  return formType.value === 'update' ? '编辑外协入库单' : '新增外协入库单';
+  return `${formType.value === 'update' ? '编辑' : '新增'}外协入库单`;
 });
 const formType = ref<FormType>('create');
 const formData = ref<MesWmOutsourceReceiptRespVO>();

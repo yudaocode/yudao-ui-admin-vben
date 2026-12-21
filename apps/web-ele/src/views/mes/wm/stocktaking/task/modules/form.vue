@@ -52,7 +52,7 @@ const title = computed(() => {
   if (formType.value === 'submit') {
     return '提交盘点任务';
   }
-  return formType.value === 'update' ? '编辑盘点任务' : '新增盘点任务';
+  return `${formType.value === 'update' ? '编辑' : '新增'}盘点任务`;
 });
 
 const formData = ref<MesWmStockTakingTaskRespVO>();

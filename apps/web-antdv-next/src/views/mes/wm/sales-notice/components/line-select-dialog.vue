@@ -27,7 +27,7 @@ function useGridColumns(): VxeTableGridOptions<MesWmSalesNoticeLineRespVO>['colu
   return [
     {
       type: 'checkbox',
-      width: 50,
+      width: 40,
     },
     {
       field: 'itemCode',

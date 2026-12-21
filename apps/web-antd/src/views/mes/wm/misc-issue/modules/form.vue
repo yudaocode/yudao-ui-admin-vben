@@ -29,6 +29,15 @@ import LineList from './line-list.vue';
 
 const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
+const title = computed(() => {
+  if (formType.value === 'detail') {
+    return '查看杂项出库单';
+  }
+  if (formType.value === 'finish') {
+    return '执行出库';
+  }
+  return `${formType.value === 'update' ? '编辑' : '新增'}杂项出库单`;
+});
 const formData = ref<Partial<MesWmMiscIssueRespVO>>();
 const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
 const isEditable = computed(() =>
@@ -40,15 +49,6 @@ const canSubmit = computed(
     formType.value === 'update' &&
     formData.value?.status === MesWmMiscIssueStatusEnum.PREPARE,
 );
-const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看杂项出库单';
-  }
-  if (formType.value === 'finish') {
-    return '执行出库';
-  }
-  return `${formType.value === 'update' ? '编辑' : '新增'}杂项出库单`;
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

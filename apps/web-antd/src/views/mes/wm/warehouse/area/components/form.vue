@@ -33,7 +33,7 @@ const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看库位';
   }
-  return formType.value === 'update' ? '编辑库位' : '新增库位';
+  return `${formType.value === 'update' ? '编辑' : '新增'}库位`;
 });
 
 const formData = ref<MesWmWarehouseAreaRespVO>();

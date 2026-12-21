@@ -40,7 +40,7 @@ const title = computed(() => {
   if (formType.value === 'finish') {
     return '执行入库';
   }
-  return formType.value === 'update' ? '编辑采购入库单' : '新增采购入库单';
+  return `${formType.value === 'update' ? '编辑' : '新增'}采购入库单`;
 });
 const formType = ref<FormType>('create');
 const formData = ref<MesWmItemReceiptRespVO>();

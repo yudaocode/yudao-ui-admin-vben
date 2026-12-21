@@ -216,7 +216,7 @@ export function useInventorySelectGridFormSchema(): VbenFormSchema[] {
 /** 库存选择弹窗列表字段 */
 export function useInventorySelectGridColumns(): VxeTableGridOptions['columns'] {
   return [
-    { type: 'checkbox', width: 50 },
+    { type: 'checkbox', width: 40 },
     {
       field: 'itemInfo',
       title: '商品信息',

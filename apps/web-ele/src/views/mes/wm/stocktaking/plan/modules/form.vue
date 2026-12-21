@@ -32,7 +32,7 @@ const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看盘点方案';
   }
-  return formType.value === 'update' ? '编辑盘点方案' : '新增盘点方案';
+  return `${formType.value === 'update' ? '编辑' : '新增'}盘点方案`;
 });
 
 const formData = ref<MesWmStockTakingPlanRespVO>();

@@ -32,7 +32,7 @@ const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看到货通知单';
   }
-  return formType.value === 'update' ? '编辑到货通知单' : '新增到货通知单';
+  return `${formType.value === 'update' ? '编辑' : '新增'}到货通知单`;
 });
 const formType = ref<FormType>('create');
 const formData = ref<MesWmArrivalNoticeRespVO>();

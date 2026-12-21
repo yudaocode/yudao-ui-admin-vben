@@ -27,6 +27,15 @@ import ProcessList from './process-list.vue';
 
 const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
+const title = computed(() => {
+  if (formType.value === 'detail') {
+    return '查看流转卡';
+  }
+  if (formType.value === 'finish') {
+    return '完成流转卡';
+  }
+  return `${formType.value === 'update' ? '编辑' : '新增'}流转卡`;
+});
 const formData = ref<MesProCardRespVO>();
 const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
@@ -40,15 +49,6 @@ const canSubmit = computed(
     formType.value === 'update' &&
     formData.value?.status === MesProCardStatusEnum.PREPARE,
 ); // 编辑态草稿可提交
-const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看流转卡';
-  }
-  if (formType.value === 'finish') {
-    return '完成流转卡';
-  }
-  return `${formType.value === 'update' ? '编辑' : '新增'}流转卡`;
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

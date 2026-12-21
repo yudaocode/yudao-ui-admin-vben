@@ -31,19 +31,6 @@ import LineList from './line-list.vue';
 
 const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
-const formData = ref<Partial<MesWmTransferRespVO>>();
-const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
-const isEditable = computed(() =>
-  ['create', 'update'].includes(formType.value),
-);
-const isConfirm = computed(() => formType.value === 'confirm'); // 是否为到货确认模式
-const isStock = computed(() => formType.value === 'stock'); // 是否为上架模式
-const isFinish = computed(() => formType.value === 'finish'); // 是否为执行转移模式
-const canSubmit = computed(
-  () =>
-    formType.value === 'update' &&
-    formData.value?.status === MesWmTransferStatusEnum.PREPARE,
-); // 编辑态草稿可提交
 const title = computed(() => {
   switch (formType.value) {
     case 'confirm': {
@@ -66,6 +53,19 @@ const title = computed(() => {
     }
   }
 });
+const formData = ref<Partial<MesWmTransferRespVO>>();
+const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
+const isEditable = computed(() =>
+  ['create', 'update'].includes(formType.value),
+);
+const isConfirm = computed(() => formType.value === 'confirm'); // 是否为到货确认模式
+const isStock = computed(() => formType.value === 'stock'); // 是否为上架模式
+const isFinish = computed(() => formType.value === 'finish'); // 是否为执行转移模式
+const canSubmit = computed(
+  () =>
+    formType.value === 'update' &&
+    formData.value?.status === MesWmTransferStatusEnum.PREPARE,
+); // 编辑态草稿可提交
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

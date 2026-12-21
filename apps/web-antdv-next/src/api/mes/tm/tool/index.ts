@@ -56,7 +56,7 @@ export function getToolPage(params: MesTmToolPageReqVO) {
 }
 
 /** 查询工具精简列表 */
-export function getToolSimpleList() {
+export function getSimpleToolList() {
   return requestClient.get<MesTmToolRespVO[]>('/mes/tm/tool/simple-list');
 }
 

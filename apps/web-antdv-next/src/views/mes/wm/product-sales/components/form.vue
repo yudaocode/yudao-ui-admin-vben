@@ -38,20 +38,6 @@ import LineList from './line-list.vue';
 const emit = defineEmits<{ success: [] }>();
 const { hasAccessByCodes } = useAccess();
 const formType = ref<FormType>('create');
-const formData = ref<Partial<MesWmProductSalesRespVO>>();
-const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
-const isEditable = computed(() =>
-  ['create', 'update'].includes(formType.value),
-);
-const isStock = computed(() => formType.value === 'stock'); // 是否为拣货模式
-const isShipping = computed(() => formType.value === 'shipping'); // 是否为填写运单模式
-const isFinish = computed(() => formType.value === 'finish'); // 是否为执行出库模式
-const canSubmit = computed(
-  () =>
-    formType.value === 'update' &&
-    formData.value?.status === MesWmProductSalesStatusEnum.PREPARE &&
-    hasAccessByCodes(['mes:wm-product-sales:submit']),
-);
 const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看销售出库单';
@@ -67,6 +53,20 @@ const title = computed(() => {
   }
   return `${formType.value === 'update' ? '编辑' : '新增'}销售出库单`;
 });
+const formData = ref<Partial<MesWmProductSalesRespVO>>();
+const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
+const isEditable = computed(() =>
+  ['create', 'update'].includes(formType.value),
+);
+const isStock = computed(() => formType.value === 'stock'); // 是否为拣货模式
+const isShipping = computed(() => formType.value === 'shipping'); // 是否为填写运单模式
+const isFinish = computed(() => formType.value === 'finish'); // 是否为执行出库模式
+const canSubmit = computed(
+  () =>
+    formType.value === 'update' &&
+    formData.value?.status === MesWmProductSalesStatusEnum.PREPARE &&
+    hasAccessByCodes(['mes:wm-product-sales:submit']),
+);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

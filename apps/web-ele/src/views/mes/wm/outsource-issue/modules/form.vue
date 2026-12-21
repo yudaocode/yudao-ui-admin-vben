@@ -41,7 +41,7 @@ const title = computed(() => {
   if (formType.value === 'finish') {
     return '执行领出';
   }
-  return formType.value === 'update' ? '编辑外协发料单' : '新增外协发料单';
+  return `${formType.value === 'update' ? '编辑' : '新增'}外协发料单`;
 });
 const formType = ref<FormType>('create');
 const formData = ref<MesWmOutsourceIssueRespVO>();

@@ -24,15 +24,15 @@ import ProductList from './product-list.vue';
 const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
 const subTab = ref('process'); // 当前激活的子表 Tab
-const formData = ref<MesProRouteRespVO>();
-
-const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 const title = computed(() => {
   if (formType.value === 'detail') {
     return '详情工艺路线';
   }
   return `${formType.value === 'update' ? '编辑' : '新增'}工艺路线`;
 });
+const formData = ref<MesProRouteRespVO>();
+
+const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

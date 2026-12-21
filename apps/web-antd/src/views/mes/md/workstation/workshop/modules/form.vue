@@ -33,7 +33,7 @@ const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看车间';
   }
-  return formType.value === 'update' ? '编辑车间' : '新增车间';
+  return `${formType.value === 'update' ? '编辑' : '新增'}车间`;
 });
 const formData = ref<Partial<MesMdWorkshopRespVO>>();
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();

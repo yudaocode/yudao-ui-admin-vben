@@ -40,7 +40,7 @@ export function getDefectPage(params: MesQcDefectPageReqVO) {
 }
 
 /** 查询缺陷类型精简列表 */
-export function getDefectSimpleList() {
+export function getSimpleDefectList() {
   return requestClient.get<MesQcDefectRespVO[]>('/mes/qc/defect/simple-list');
 }
 

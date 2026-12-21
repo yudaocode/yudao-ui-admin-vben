@@ -32,7 +32,7 @@ const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看仓库';
   }
-  return formType.value === 'update' ? '编辑仓库' : '新增仓库';
+  return `${formType.value === 'update' ? '编辑' : '新增'}仓库`;
 });
 
 const formData = ref<MesWmWarehouseRespVO>();

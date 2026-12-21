@@ -520,7 +520,7 @@ export function useGridColumns(): VxeTableGridOptions<MesWmBarcodeRespVO>['colum
   return [
     {
       type: 'checkbox',
-      width: 50,
+      width: 40,
     },
     {
       field: 'content',

@@ -39,7 +39,7 @@ export function getRoutePage(params: MesProRoutePageReqVO) {
 }
 
 /** 查询工艺路线精简列表 */
-export function getRouteSimpleList() {
+export function getSimpleRouteList() {
   return requestClient.get<MesProRouteRespVO[]>('/mes/pro/route/simple-list');
 }
 

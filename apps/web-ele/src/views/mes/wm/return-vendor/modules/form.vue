@@ -31,18 +31,6 @@ import LineList from './line-list.vue';
 
 const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
-const formData = ref<Partial<MesWmReturnVendorRespVO>>();
-const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
-const isEditable = computed(() =>
-  ['create', 'update'].includes(formType.value),
-);
-const isStock = computed(() => formType.value === 'stock'); // 是否为拣货模式
-const isFinish = computed(() => formType.value === 'finish'); // 是否为完成退货模式
-const canSubmit = computed(
-  () =>
-    formType.value === 'update' &&
-    formData.value?.status === MesWmReturnVendorStatusEnum.PREPARE,
-);
 const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看供应商退货单';
@@ -55,6 +43,18 @@ const title = computed(() => {
   }
   return `${formType.value === 'update' ? '编辑' : '新增'}供应商退货单`;
 });
+const formData = ref<Partial<MesWmReturnVendorRespVO>>();
+const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
+const isEditable = computed(() =>
+  ['create', 'update'].includes(formType.value),
+);
+const isStock = computed(() => formType.value === 'stock'); // 是否为拣货模式
+const isFinish = computed(() => formType.value === 'finish'); // 是否为完成退货模式
+const canSubmit = computed(
+  () =>
+    formType.value === 'update' &&
+    formData.value?.status === MesWmReturnVendorStatusEnum.PREPARE,
+);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

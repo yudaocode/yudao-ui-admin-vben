@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { WmsCheckOrderRespVO } from '#/api/wms/order/check';
 import type { DescriptionItemSchema } from '#/components/description';
 import type { NumberRangeValue } from '#/components/number-range-input';
 
@@ -210,7 +211,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<WmsCheckOrderRespVO>['columns'] {
   return [
     {
       fixed: 'left',

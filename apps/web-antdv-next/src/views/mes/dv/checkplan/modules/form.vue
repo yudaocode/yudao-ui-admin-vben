@@ -39,7 +39,7 @@ const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看点检保养方案';
   }
-  return formType.value === 'update' ? '编辑点检保养方案' : '新增点检保养方案';
+  return `${formType.value === 'update' ? '编辑' : '新增'}点检保养方案`;
 });
 const formData = ref<MesDvCheckPlanRespVO>();
 const isDetail = computed(() => formType.value === 'detail');

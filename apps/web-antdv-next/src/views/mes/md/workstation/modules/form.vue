@@ -42,7 +42,7 @@ const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看工作站';
   }
-  return formType.value === 'update' ? '编辑工作站' : '新增工作站';
+  return `${formType.value === 'update' ? '编辑' : '新增'}工作站`;
 });
 const formData = ref<Partial<MesMdWorkstationRespVO>>();
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();

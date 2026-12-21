@@ -34,7 +34,7 @@ const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看客户';
   }
-  return formType.value === 'update' ? '编辑客户' : '新增客户';
+  return `${formType.value === 'update' ? '编辑' : '新增'}客户`;
 });
 const formData = ref<Partial<MesMdClientRespVO>>();
 

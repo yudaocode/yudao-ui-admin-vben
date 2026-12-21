@@ -40,7 +40,7 @@ const title = computed(() => {
   if (formType.value === 'finish') {
     return '执行退料';
   }
-  return formType.value === 'update' ? '编辑生产退料单' : '新增生产退料单';
+  return `${formType.value === 'update' ? '编辑' : '新增'}生产退料单`;
 });
 const formType = ref<FormType>('create');
 const formData = ref<MesWmReturnIssueRespVO>();

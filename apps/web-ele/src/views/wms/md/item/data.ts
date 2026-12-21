@@ -224,7 +224,7 @@ export function useSkuSelectGridFormSchema(): VbenFormSchema[] {
 /** SKU 选择弹窗列表字段 */
 export function useSkuSelectGridColumns(): VxeTableGridOptions['columns'] {
   return [
-    { type: 'checkbox', width: 50 },
+    { type: 'checkbox', width: 40 },
     {
       field: 'itemInfo',
       title: '商品信息',

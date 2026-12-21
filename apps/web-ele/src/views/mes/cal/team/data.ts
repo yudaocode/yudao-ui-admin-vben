@@ -189,7 +189,7 @@ export function useTeamSelectGridFormSchema(): VbenFormSchema[] {
 /** 班组选择弹窗字段 */
 export function useTeamSelectGridColumns(): VxeTableGridOptions<MesCalTeamRespVO>['columns'] {
   return [
-    { type: 'checkbox', width: 50 },
+    { type: 'checkbox', width: 40 },
     { field: 'code', title: '班组编码', minWidth: 140 },
     { field: 'name', title: '班组名称', minWidth: 140 },
     { field: 'remark', title: '备注', minWidth: 160 },

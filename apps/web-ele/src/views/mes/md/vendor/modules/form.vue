@@ -30,7 +30,7 @@ const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看供应商';
   }
-  return formType.value === 'update' ? '编辑供应商' : '新增供应商';
+  return `${formType.value === 'update' ? '编辑' : '新增'}供应商`;
 });
 const formData = ref<Partial<MesMdVendorRespVO>>();
 
