@@ -826,12 +826,14 @@ onBeforeRouteUpdate(async (to, from) => {
   if (to.query.id === from.query.id || !dirty.value) {
     return true;
   }
-  return await confirm({
-    content: '当前模板有未保存的修改，切换后将丢失，确定切换吗？',
-  }).then(
-    () => true,
-    () => false,
-  );
+  try {
+    await confirm({
+      content: '当前模板有未保存的修改，切换后将丢失，确定切换吗？',
+    });
+  } catch {
+    return false;
+  }
+  return true;
 });
 
 /** 卸载 */

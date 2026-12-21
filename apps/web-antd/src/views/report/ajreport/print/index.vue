@@ -100,7 +100,11 @@ function handleShare(row: AjReportRespVO) {
 
 /** 删除打印模板 */
 async function handleDelete(row: AjReportRespVO) {
-  await confirm(`是否确认删除打印模板「${row.name}」？`);
+  try {
+    await confirm(`是否确认删除打印模板「${row.name}」？`);
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,

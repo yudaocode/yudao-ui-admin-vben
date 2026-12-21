@@ -543,13 +543,11 @@ function pushDataSet(data: AjDataSetCodeRespVO) {
 
 /** 移除已加入的数据集：先确认（同 Word） */
 async function confirmRemoveDataSet(target: BoundDataSet) {
-  const confirmed = await confirm({
-    content: `确定删除${target.name}吗？`,
-  }).then(
-    () => true,
-    () => false,
-  );
-  if (!confirmed) {
+  try {
+    await confirm({
+      content: `确定删除${target.name}吗？`,
+    });
+  } catch {
     return;
   }
   dataSet.value = dataSet.value.filter((item) => item.code !== target.code);

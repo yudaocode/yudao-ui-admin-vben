@@ -406,17 +406,18 @@ async function handleExport(mode: string) {
       const snapshot = current.snapshot;
       const runtime = await loadUniverDocsRuntime();
       const report = runtime.io.inspectDocx(snapshot);
-      const confirmed = await confirm({
-        title: '浏览器处理导出',
-        content:
-          `浏览器处理只把当前预览（${(report.snapshotByteSize / 1024).toFixed(1)} KiB，表格 ${report.tableCount}、图片 ${report.imageCount}、页眉 ${report.headerCount}、页脚 ${report.footerCount}）编码成 docx，不重新取数；` +
-          '复杂样式、多组页眉页脚、浮动对象的保真度不如服务端，要保真请用服务端处理。继续吗？',
-      }).then(
-        () => true,
-        () => false,
-      );
-      // 取消确认时不提示；确认期间离开页面（换页、分享失效）时不下载；预览已换版时不编码旧快照
-      if (!confirmed || unmounted) {
+      try {
+        await confirm({
+          title: '浏览器处理导出',
+          content:
+            `浏览器处理只把当前预览（${(report.snapshotByteSize / 1024).toFixed(1)} KiB，表格 ${report.tableCount}、图片 ${report.imageCount}、页眉 ${report.headerCount}、页脚 ${report.footerCount}）编码成 docx，不重新取数；` +
+            '复杂样式、多组页眉页脚、浮动对象的保真度不如服务端，要保真请用服务端处理。继续吗？',
+        });
+      } catch {
+        return;
+      }
+      // 确认期间离开页面（换页、分享失效）时不下载；预览已换版时不编码旧快照
+      if (unmounted) {
         return;
       }
       if (!outputReady.value || rendered.value !== current) {

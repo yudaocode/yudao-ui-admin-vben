@@ -106,7 +106,11 @@ function handleShare(row: AjReportRespVO) {
 
 /** 删除打印模板 */
 async function handleDelete(row: AjReportRespVO) {
-  await confirm(`是否确认删除打印模板「${row.name}」？`);
+  try {
+    await confirm(`是否确认删除打印模板「${row.name}」？`);
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });

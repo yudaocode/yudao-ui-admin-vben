@@ -110,9 +110,13 @@ function handleShare(row: AjReportRespVO) {
 
 /** 删除大屏：后端连带删除大屏内容，并同时撤销该大屏的全部分享 */
 async function handleDelete(row: AjReportRespVO) {
-  await confirm(
-    `是否确认删除大屏「${row.name}」？删除会同时撤销该大屏的全部分享，分享链接将无法访问。`,
-  );
+  try {
+    await confirm(
+      `是否确认删除大屏「${row.name}」？删除会同时撤销该大屏的全部分享，分享链接将无法访问。`,
+    );
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });

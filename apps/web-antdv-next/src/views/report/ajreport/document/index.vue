@@ -134,7 +134,11 @@ const DELETE_CONFIRM =
 
 /** 删除报表：后端会连带删除报表内容，并同时撤销该报表的全部分享 */
 async function handleDelete(row: AjReportRespVO) {
-  await confirm(DELETE_CONFIRM);
+  try {
+    await confirm(DELETE_CONFIRM);
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -150,7 +154,11 @@ async function handleDelete(row: AjReportRespVO) {
 
 /** 批量删除报表 */
 async function handleDeleteBatch() {
-  await confirm(DELETE_CONFIRM);
+  try {
+    await confirm(DELETE_CONFIRM);
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deletingBatch'),
     duration: 0,
