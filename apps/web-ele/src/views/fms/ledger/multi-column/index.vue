@@ -67,7 +67,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
           if (!accountSetId.value || !queryParams.subjectId) {
             result.columns = [];
             result.rows = [];
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           Object.assign(result, await getLedgerMultiColumn(queryParams));
           gridApi.setGridOptions({

@@ -116,7 +116,10 @@ async function handleSend() {
         conversation,
       });
       if (!cardOk) {
-        return { conversation, ok: false };
+        return {
+          conversation,
+          ok: false,
+        };
       }
       const ok = leaveText ? await send(leaveText, { conversation }) : true;
       return { conversation, ok };

@@ -125,7 +125,10 @@ async function handleUserChange(users: undefined | UserRespVO | UserRespVO[]) {
   employees.value = list.map((user, index) => {
     const old = oldMap.get(user.id!);
     if (old) {
-      return { ...old, index };
+      return {
+        ...old,
+        index,
+      };
     }
     return {
       index,

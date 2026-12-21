@@ -137,7 +137,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
               ) !== reportWeek
             ) {
               ElMessage.warning('周次格式为 yyyy-ww');
-              return { list: [], total: 0 };
+              return {
+                list: [],
+                total: 0,
+              };
             }
             const weekStartTime = getWorkReportWeekStart(reportWeek);
             periodTime = [

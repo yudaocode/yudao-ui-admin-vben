@@ -65,7 +65,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       ajax: {
         query: async ({ page }) => {
           if (!props.taskId) {
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           return await getOtaTaskRecordPage({
             pageNo: page.currentPage,

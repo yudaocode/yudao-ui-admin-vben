@@ -146,7 +146,12 @@ async function cropped() {
 function getSourceImageCoordinates(selection: HTMLElement) {
   const cropperImage = cropper.value?.getCropperImage();
   if (!cropperImage) {
-    return { x: 0, y: 0, width: 0, height: 0 };
+    return {
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+    };
   }
   const selectionRect = selection.getBoundingClientRect();
   const imageRect = cropperImage.getBoundingClientRect();
@@ -158,7 +163,12 @@ function getSourceImageCoordinates(selection: HTMLElement) {
     !naturalWidth ||
     !naturalHeight
   ) {
-    return { x: 0, y: 0, width: 0, height: 0 };
+    return {
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+    };
   }
   const scaleX = naturalWidth / imageRect.width;
   const scaleY = naturalHeight / imageRect.height;
@@ -174,7 +184,12 @@ function getSourceImageCoordinates(selection: HTMLElement) {
     imageRect.top + imageRect.height,
   );
   if (right <= left || bottom <= top) {
-    return { x: 0, y: 0, width: 0, height: 0 };
+    return {
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+    };
   }
   const x = Math.min(
     naturalWidth - 1,

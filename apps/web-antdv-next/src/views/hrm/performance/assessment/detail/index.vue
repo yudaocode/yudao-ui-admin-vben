@@ -209,7 +209,10 @@ function getScoreSpanMethod({ columnIndex, rowIndex }: any) {
 /** 计算行合并数 */
 function getRowSpan(rowIndex: number, matcher: (row: any) => boolean) {
   if (rowIndex > 0 && matcher(scoreRows.value[rowIndex - 1]!)) {
-    return { rowspan: 0, colspan: 0 };
+    return {
+      rowspan: 0,
+      colspan: 0,
+    };
   }
   let rowSpan = 1;
   while (

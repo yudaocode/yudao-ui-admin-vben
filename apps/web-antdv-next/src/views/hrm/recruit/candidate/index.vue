@@ -379,7 +379,10 @@ function getPrimaryAction(
     candidate.interviewId &&
     candidate.interviewResult === HrmRecruitInterviewResult.CANCELED
   ) {
-    return { command: 'interview-change', label: '重新安排' };
+    return {
+      command: 'interview-change',
+      label: '重新安排',
+    };
   }
   if (
     hasAccessByCodes(['hrm:recruit:interview:update']) &&
@@ -387,14 +390,20 @@ function getPrimaryAction(
     candidate.interviewId &&
     candidate.interviewResult !== HrmRecruitInterviewResult.CANCELED
   ) {
-    return { command: 'interview-result', label: '登记结果' };
+    return {
+      command: 'interview-result',
+      label: '登记结果',
+    };
   }
   if (
     hasAccessByCodes(['hrm:employee:update']) &&
     candidate.status === HrmRecruitCandidateStatus.PENDING_ENTRY &&
     candidate.employeeId
   ) {
-    return { command: 'confirm-entry', label: '确认入职' };
+    return {
+      command: 'confirm-entry',
+      label: '确认入职',
+    };
   }
   if (
     hasAccessByCodes(['hrm:recruit:candidate:update']) &&
@@ -402,7 +411,10 @@ function getPrimaryAction(
       candidate.status === HrmRecruitCandidateStatus.OFFER_SENT) &&
     !candidate.employeeId
   ) {
-    return { command: 'convert-employee', label: '转为员工' };
+    return {
+      command: 'convert-employee',
+      label: '转为员工',
+    };
   }
   if (
     hasAccessByCodes(['hrm:recruit:interview:create']) &&
@@ -410,7 +422,10 @@ function getPrimaryAction(
       candidate.status === HrmRecruitCandidateStatus.PRIMARY_PASS ||
       candidate.status === HrmRecruitCandidateStatus.INTERVIEW_PASS)
   ) {
-    return { command: 'interview', label: '安排面试' };
+    return {
+      command: 'interview',
+      label: '安排面试',
+    };
   }
   return undefined;
 }

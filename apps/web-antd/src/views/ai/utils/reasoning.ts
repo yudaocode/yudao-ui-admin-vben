@@ -73,7 +73,11 @@ export function buildReasoningFormValue(
 ): AiReasoningFormValue {
   const levels = model?.reasoningConfig?.levels ?? [];
   if (levels.length === 0) {
-    return { enabled: false, rows: [], defaultLevel: undefined };
+    return {
+      enabled: false,
+      rows: [],
+      defaultLevel: undefined,
+    };
   }
   return {
     enabled: true,
@@ -153,7 +157,9 @@ export function buildReasoningSaveData(
   value?: AiReasoningFormValue,
 ): Required<AiReasoningModelFields> {
   if (!value?.enabled) {
-    return { reasoningConfig: { levels: [] } };
+    return {
+      reasoningConfig: { levels: [] },
+    };
   }
   const levels = getReasoningFormLevels(value).map((level, index) => ({
     level,

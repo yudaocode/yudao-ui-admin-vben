@@ -121,7 +121,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
           // 按选中的供应商分页
           const providerId = selectedProvider.value?.id;
           if (!providerId) {
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           return await getModelPage({
             pageNo: page.currentPage,

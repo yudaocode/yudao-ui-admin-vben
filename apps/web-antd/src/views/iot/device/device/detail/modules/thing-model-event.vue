@@ -82,7 +82,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       ajax: {
         query: async ({ page }) => {
           if (!props.deviceId) {
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           return await getDeviceMessagePairPage({
             pageNo: page.currentPage,

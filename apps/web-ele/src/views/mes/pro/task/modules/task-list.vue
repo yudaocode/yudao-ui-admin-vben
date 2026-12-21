@@ -78,7 +78,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       ajax: {
         query: async () => {
           if (!props.workOrderId) {
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           return await getTaskPage({
             pageNo: 1,

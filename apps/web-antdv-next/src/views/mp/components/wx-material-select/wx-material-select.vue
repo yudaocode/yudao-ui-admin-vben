@@ -214,7 +214,10 @@ const [VoiceGrid, voiceGridApi] = useVbenVxeGrid({
         query: async ({ page }, { accountId }) => {
           const finalAccountId = accountId ?? props.accountId;
           if (!finalAccountId) {
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           return await getMaterialPage({
             pageNo: page.currentPage,
@@ -250,7 +253,10 @@ const [VideoGrid, videoGridApi] = useVbenVxeGrid({
         query: async ({ page }, { accountId }) => {
           const finalAccountId = accountId ?? props.accountId;
           if (finalAccountId === undefined || finalAccountId === null) {
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           return await getMaterialPage({
             pageNo: page.currentPage,

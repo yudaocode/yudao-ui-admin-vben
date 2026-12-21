@@ -19,7 +19,9 @@ export function syncAntdGlobalConfig() {
       : [theme.defaultAlgorithm];
 
     // antd 紧凑模式算法
-    if (preferences.app.compact) algorithm.push(theme.compactAlgorithm);
+    if (preferences.app.compact) {
+      algorithm.push(theme.compactAlgorithm);
+    }
     return { algorithm, token: tokens };
   });
 

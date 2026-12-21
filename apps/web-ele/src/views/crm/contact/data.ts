@@ -163,7 +163,10 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
         disabled: (values) => !values.customerId,
         async componentProps(values) {
           if (!values.customerId) {
-            return { options: [], placeholder: '请先选择客户' };
+            return {
+              options: [],
+              placeholder: '请先选择客户',
+            };
           }
           const contacts = await getContactListByCustomer(values.customerId);
           return {

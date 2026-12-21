@@ -74,7 +74,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       ajax: {
         query: async () => {
           if (!props.receiptId) {
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           const list = await getMiscReceiptLineListByReceiptId(props.receiptId);
           return { list, total: list.length };

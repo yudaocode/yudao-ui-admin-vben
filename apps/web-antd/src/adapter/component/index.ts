@@ -208,7 +208,9 @@ function isImageFile(file: UploadFile): boolean {
  */
 function createDefaultUploadSlots(listType: string, placeholder: string) {
   if (listType === 'picture-card') {
-    return { default: () => placeholder };
+    return {
+      default: () => placeholder,
+    };
   }
   return {
     default: () =>

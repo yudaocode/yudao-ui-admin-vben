@@ -55,7 +55,10 @@ export function gcj02ToBd09(
   latitude: number,
 ): MapCoordinate {
   if (isOutsideChina(longitude, latitude)) {
-    return { longitude, latitude };
+    return {
+      longitude,
+      latitude,
+    };
   }
   const z = Math.hypot(longitude, latitude) + 2e-5 * Math.sin(latitude * X_PI);
   const theta =
@@ -72,7 +75,10 @@ export function bd09ToGcj02(
   latitude: number,
 ): MapCoordinate {
   if (isOutsideChina(longitude, latitude)) {
-    return { longitude, latitude };
+    return {
+      longitude,
+      latitude,
+    };
   }
   const x = longitude - 0.0065;
   const y = latitude - 0.006;

@@ -58,7 +58,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       ajax: {
         query: async ({ page }) => {
           if (!props.rqcId) {
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           return await getRqcLinePage({
             rqcId: props.rqcId,

@@ -327,7 +327,10 @@ export function getCardLabelInfo(
   label: string;
 } {
   if (card?.targetType === ImConversationType.GROUP) {
-    return { label: '群名片', icon: 'ant-design:usergroup-outlined' };
+    return {
+      label: '群名片',
+      icon: 'ant-design:usergroup-outlined',
+    };
   }
   return { label: '个人名片', icon: 'ant-design:user-outlined' };
 }
@@ -671,31 +674,58 @@ export function getFileIconInfo(filename: string | undefined): {
 } {
   const ext = (filename || '').split('.').pop()?.toLowerCase() || '';
   if (ext === 'pdf') {
-    return { icon: 'ant-design:file-pdf-filled', color: '#ed5757' };
+    return {
+      icon: 'ant-design:file-pdf-filled',
+      color: '#ed5757',
+    };
   }
   if (['doc', 'docx'].includes(ext)) {
-    return { icon: 'ant-design:file-word-filled', color: '#2b7cd3' };
+    return {
+      icon: 'ant-design:file-word-filled',
+      color: '#2b7cd3',
+    };
   }
   if (['xls', 'xlsx'].includes(ext)) {
-    return { icon: 'ant-design:file-excel-filled', color: '#1f7244' };
+    return {
+      icon: 'ant-design:file-excel-filled',
+      color: '#1f7244',
+    };
   }
   if (['ppt', 'pptx'].includes(ext)) {
-    return { icon: 'ant-design:file-ppt-filled', color: '#d24726' };
+    return {
+      icon: 'ant-design:file-ppt-filled',
+      color: '#d24726',
+    };
   }
   if (['7z', 'gz', 'rar', 'tar', 'zip'].includes(ext)) {
-    return { icon: 'ant-design:file-zip-filled', color: '#f0ad4e' };
+    return {
+      icon: 'ant-design:file-zip-filled',
+      color: '#f0ad4e',
+    };
   }
   if (['bmp', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp'].includes(ext)) {
-    return { icon: 'ant-design:file-image-filled', color: '#9c27b0' };
+    return {
+      icon: 'ant-design:file-image-filled',
+      color: '#9c27b0',
+    };
   }
   if (['avi', 'flv', 'mkv', 'mov', 'mp4', 'wmv'].includes(ext)) {
-    return { icon: 'ant-design:video-camera-filled', color: '#9c27b0' };
+    return {
+      icon: 'ant-design:video-camera-filled',
+      color: '#9c27b0',
+    };
   }
   if (['aac', 'flac', 'mp3', 'ogg', 'wav'].includes(ext)) {
-    return { icon: 'ant-design:audio-filled', color: '#9c27b0' };
+    return {
+      icon: 'ant-design:audio-filled',
+      color: '#9c27b0',
+    };
   }
   if (['json', 'log', 'md', 'txt', 'xml'].includes(ext)) {
-    return { icon: 'ant-design:file-text-filled', color: '#909399' };
+    return {
+      icon: 'ant-design:file-text-filled',
+      color: '#909399',
+    };
   }
   return { icon: 'ant-design:file-filled', color: '#909399' };
 }
@@ -719,11 +749,9 @@ export const formatJson = (content?: string): string => {
 // 群广播事件 payload；聚合各子类的字段
 export type GroupNotificationPayload = {
   addSource?: number;
-  // 全群封禁
-  banned?: boolean;
+  banned?: boolean; // 全群封禁
   displayUserName?: string;
-  // 自由进群事件
-  entrantUserId?: number;
+  entrantUserId?: number; // 自由进群事件
   memberUserIds?: number[];
   // PIN 事件携带的被置顶消息展示数据
   message?: {
@@ -737,8 +765,7 @@ export type GroupNotificationPayload = {
     type: number;
   };
   messageId?: number;
-  // 禁言事件
-  mutedUserId?: number;
+  mutedUserId?: number; // 禁言事件
   muteEndTime?: Date;
   newAvatar?: string;
   newJoinApproval?: boolean;

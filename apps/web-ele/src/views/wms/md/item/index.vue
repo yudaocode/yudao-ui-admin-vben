@@ -104,11 +104,17 @@ function handleSpanMethod({
 }) {
   const field = column.field || column.property;
   if (!['actions', 'itemInfo'].includes(field || '')) {
-    return { colspan: 1, rowspan: 1 };
+    return {
+      colspan: 1,
+      rowspan: 1,
+    };
   }
   const row = currentRows.value[rowIndex];
   if (rowIndex > 0 && currentRows.value[rowIndex - 1]?.itemId === row?.itemId) {
-    return { colspan: 0, rowspan: 0 };
+    return {
+      colspan: 0,
+      rowspan: 0,
+    };
   }
   let rowspan = 1;
   for (let index = rowIndex + 1; index < currentRows.value.length; index += 1) {

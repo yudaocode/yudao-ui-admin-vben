@@ -125,7 +125,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       ajax: {
         query: async ({ page }) => {
           if (!props.issueId) {
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           return await getProductIssueLinePage({
             issueId: props.issueId,

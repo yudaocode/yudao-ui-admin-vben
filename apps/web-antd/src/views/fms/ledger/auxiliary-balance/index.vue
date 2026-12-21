@@ -64,7 +64,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
             !queryParams.auxiliaryTypeId ||
             monthRange.value.length !== 2
           ) {
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           Object.assign(queryParams, {
             accountSetId: accountSetId.value,

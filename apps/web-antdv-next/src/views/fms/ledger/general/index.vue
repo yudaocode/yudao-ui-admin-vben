@@ -48,7 +48,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
         query: async () => {
           if (!accountSetId.value) {
             list.value = [];
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           list.value = await getLedgerGeneralList(queryParams);
           return { list: list.value, total: list.value.length };

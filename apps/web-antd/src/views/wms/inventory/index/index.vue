@@ -82,7 +82,10 @@ function handleSpanMethod({
 }) {
   const property = column.field || column.property;
   if (!property || !getRowSpanProperties().includes(property)) {
-    return { colspan: 1, rowspan: 1 };
+    return {
+      colspan: 1,
+      rowspan: 1,
+    };
   }
   const row = currentRows.value[rowIndex];
   if (
@@ -90,7 +93,10 @@ function handleSpanMethod({
     getRowPropertyValue(currentRows.value[rowIndex - 1], property) ===
       getRowPropertyValue(row, property)
   ) {
-    return { colspan: 0, rowspan: 0 };
+    return {
+      colspan: 0,
+      rowspan: 0,
+    };
   }
   let rowspan = 1;
   for (let index = rowIndex + 1; index < currentRows.value.length; index += 1) {

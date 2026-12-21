@@ -108,7 +108,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
           const queryParams = buildQueryParams(formValues, page);
           if (!queryParams) {
             lastQuery.value = undefined;
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           lastQuery.value = queryParams;
           const data = await getVoucherPage(queryParams);

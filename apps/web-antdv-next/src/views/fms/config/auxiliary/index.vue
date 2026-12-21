@@ -262,7 +262,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       ajax: {
         query: async ({ page }, formValues) => {
           if (!accountSetId.value || !currentAuxiliaryType.value?.id) {
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           return await getAuxiliaryItemPage({
             pageNo: page.currentPage,

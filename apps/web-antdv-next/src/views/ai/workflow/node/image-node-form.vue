@@ -192,7 +192,9 @@ onMounted(async () => {
       .filter((model) => isImagePlatform(model.platform))
       .map((model) => {
         if (model.platform === AiImagePlatformEnum.MIDJOURNEY) {
-          return { model };
+          return {
+            model,
+          };
         }
         const current = getImageModelCapability(model.platform, model.model);
         return {
@@ -386,7 +388,11 @@ onMounted(async () => {
       需配置回调或同步任务
     </div>
     <div class="text-muted-foreground text-xs">
-      输出：<code v-pre>{{ 节点编号.url }}</code>、<code v-pre>{{ 节点编号.urls }}</code>、<code v-pre>{{ 节点编号.imageId }}</code>、<code v-pre>{{ 节点编号.width }}</code>、<code v-pre>{{ 节点编号.height }}</code>
+      输出：<code v-pre>{{ 节点编号.url }}</code><!--
+      -->、<code v-pre>{{ 节点编号.urls }}</code><!--
+      -->、<code v-pre>{{ 节点编号.imageId }}</code><!--
+      -->、<code v-pre>{{ 节点编号.width }}</code><!--
+      -->、<code v-pre>{{ 节点编号.height }}</code>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </Form>

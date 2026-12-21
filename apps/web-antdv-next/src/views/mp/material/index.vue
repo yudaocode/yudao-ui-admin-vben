@@ -72,7 +72,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
         query: async ({ page }, formValues) => {
           const finalAccountId = formValues?.accountId ?? accountId.value;
           if (!finalAccountId || finalAccountId === -1) {
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           return await getMaterialPage({
             pageNo: page.currentPage,

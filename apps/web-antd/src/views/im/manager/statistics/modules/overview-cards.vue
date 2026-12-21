@@ -20,7 +20,10 @@ const props = withDefaults(
 /** 计算环比 */
 function calcRatio(today: number, yesterday: number) {
   if (!yesterday) {
-    return { label: '无昨日数据', className: 'text-gray-400' };
+    return {
+      label: '无昨日数据',
+      className: 'text-gray-400',
+    };
   }
   const diff = ((today - yesterday) / yesterday) * 100;
   const sign = diff >= 0 ? '+' : '';

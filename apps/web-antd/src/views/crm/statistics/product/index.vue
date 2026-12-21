@@ -394,18 +394,27 @@ function spanMethod({ columnIndex, row }: any) {
     row.rowType === ProductSalesRowTypeEnum.CATEGORY_SUMMARY
   ) {
     if (columnIndex === SUMMARY_LABEL_COLUMN_INDEX) {
-      return { rowspan: 1, colspan: SUMMARY_VALUE_COLUMN_INDEX };
+      return {
+        rowspan: 1,
+        colspan: SUMMARY_VALUE_COLUMN_INDEX,
+      };
     }
     if (
       columnIndex > SUMMARY_LABEL_COLUMN_INDEX &&
       columnIndex < SUMMARY_VALUE_COLUMN_INDEX
     ) {
-      return { rowspan: 0, colspan: 0 };
+      return {
+        rowspan: 0,
+        colspan: 0,
+      };
     }
   }
   if (columnIndex === CATEGORY_COLUMN_INDEX) {
     if (row.rowType !== ProductSalesRowTypeEnum.DETAIL) {
-      return { rowspan: 0, colspan: 0 };
+      return {
+        rowspan: 0,
+        colspan: 0,
+      };
     }
     return row.categoryRowspan
       ? { rowspan: row.categoryRowspan, colspan: 1 }

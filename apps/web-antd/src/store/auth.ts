@@ -53,7 +53,9 @@ export const useAuthStore = defineStore('auth', () => {
       if (!isPositiveId(tenantId)) {
         accessStore.setTenantId(null);
         notification.warning({ message: '请选择有效租户' });
-        return { userInfo: null };
+        return {
+          userInfo: null,
+        };
       }
       accessStore.setTenantId(tenantId);
     }

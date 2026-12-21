@@ -59,7 +59,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       ajax: {
         query: async () => {
           if (!accountSetId.value || !queryParams.subjectId) {
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           const list = await getLedgerQuantityDetailList(queryParams);
           return { list, total: list.length };

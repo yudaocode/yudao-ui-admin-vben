@@ -223,7 +223,10 @@ function isJsonObjectText(text: string): boolean {
  */
 function parseHttpConfig(query?: string): HttpConfig {
   if (!query || !query.trim()) {
-    return { ...createHttpConfig(), header: '' };
+    return {
+      ...createHttpConfig(),
+      header: '',
+    };
   }
   let config: unknown;
   try {
@@ -233,7 +236,10 @@ function parseHttpConfig(query?: string): HttpConfig {
   }
   if (config === null || typeof config !== 'object' || Array.isArray(config)) {
     message.warning('HTTP 请求配置不是标准 JSON 对象，按原文编辑');
-    return { ...createHttpConfig(), raw: query };
+    return {
+      ...createHttpConfig(),
+      raw: query,
+    };
   }
   const { apiUrl, method, header, body } = config as Record<string, unknown>;
   if (
@@ -242,7 +248,10 @@ function parseHttpConfig(query?: string): HttpConfig {
     !isJsonObjectText(header)
   ) {
     message.warning('HTTP 请求头不是标准 JSON 对象，按原文编辑');
-    return { ...createHttpConfig(), raw: query };
+    return {
+      ...createHttpConfig(),
+      raw: query,
+    };
   }
   return {
     apiUrl: toHttpText(apiUrl),

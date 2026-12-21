@@ -269,7 +269,11 @@ setupVbenVxeTable({
                     ...defaultProps,
                   };
             } else {
-              return { ...defaultProps, ...presets[opt.code], ...opt };
+              return {
+                ...defaultProps,
+                ...presets[opt.code],
+                ...opt,
+              };
             }
           })
           .map((opt) => {

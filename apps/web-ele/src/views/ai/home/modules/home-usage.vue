@@ -54,7 +54,9 @@ const { renderEcharts: renderShareChart } = useEcharts(shareChartRef);
 
 const usageRoute = computed(() => {
   if (router.hasRoute('AiUsage')) {
-    return { name: 'AiUsage' };
+    return {
+      name: 'AiUsage',
+    };
   }
   const matched = router
     .getRoutes()

@@ -900,7 +900,10 @@ async function refreshSessionMessages() {
         item.status === AiSessionMessageStatusEnum.FAILED &&
         local?.errorMessage
       ) {
-        return { ...item, errorMessage: local.errorMessage };
+        return {
+          ...item,
+          errorMessage: local.errorMessage,
+        };
       }
       if (
         item.status === AiSessionMessageStatusEnum.GENERATING &&

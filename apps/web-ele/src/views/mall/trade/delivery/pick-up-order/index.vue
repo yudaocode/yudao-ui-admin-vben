@@ -169,7 +169,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
               afterSalePrice: 0,
             };
             ElMessage.warning('当前登录人没绑定任何自提点');
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           const selectedStore =
             stores.find((store) => store.id === formValues.pickUpStoreIds) ??

@@ -21,9 +21,13 @@ export function parseCoverUploadChange<T>(
 ): UploadChangeResult<T> {
   if (info.file.status === 'done' || info.file.status === 'success') {
     if (!isRecord(info.file.response)) {
-      return { error: new Error('上传响应格式错误') };
+      return {
+        error: new Error('上传响应格式错误'),
+      };
     }
-    return { response: info.file.response as T };
+    return {
+      response: info.file.response as T,
+    };
   }
   if (info.file.status === 'error') {
     return {

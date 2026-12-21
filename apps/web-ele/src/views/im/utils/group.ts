@@ -121,7 +121,10 @@ async function resolveCell(member: GroupAvatarMember): Promise<Cell> {
   if (member.avatar) {
     const img = await loadImage(member.avatar);
     if (img) {
-      return { kind: 'image', img };
+      return {
+        kind: 'image',
+        img,
+      };
     }
   }
   return {

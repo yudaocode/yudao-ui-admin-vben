@@ -60,14 +60,20 @@ function toggleExpanded() {
 /** 状态展示：成功时不展示；没有执行的（用户拒绝、没有确认就发了新消息、等待确认时停止）给出原因 */
 const statusInfo = computed(() => {
   if (pending.value) {
-    return { label: '已失效', class: 'text-muted-foreground' };
+    return {
+      label: '已失效',
+      class: 'text-muted-foreground',
+    };
   }
   // 发起确认的分块只记录决定：允许后的执行过程在续接的回复里
   if (
     props.toolCall.ask?.confirm &&
     props.toolCall.confirmStatus === AiToolConfirmStatusEnum.APPROVED
   ) {
-    return { label: '已允许', class: 'text-success' };
+    return {
+      label: '已允许',
+      class: 'text-success',
+    };
   }
   switch (props.toolCall.confirmStatus) {
     case AiToolConfirmStatusEnum.CANCELED: {

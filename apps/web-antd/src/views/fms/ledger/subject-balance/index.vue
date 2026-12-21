@@ -55,7 +55,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
         query: async () => {
           if (!accountSetId.value) {
             isExpandAll.value = false;
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           const tree = await getLedgerSubjectBalanceList(queryParams);
           const list = flattenSubjectBalanceTree(tree);

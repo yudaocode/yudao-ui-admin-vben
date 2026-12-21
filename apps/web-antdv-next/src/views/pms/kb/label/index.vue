@@ -56,7 +56,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
           // 未选中标签时不查询文档列表
           if (!selectedLabelId.value) {
             total.value = 0;
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           const data = await getKnowledgeDocumentPageByLabel({
             pageNo: page.currentPage,

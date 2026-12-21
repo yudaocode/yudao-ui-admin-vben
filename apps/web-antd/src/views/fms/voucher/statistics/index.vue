@@ -75,7 +75,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
           const [startMonth, endMonth] = formValues?.monthRange || [];
           if (!accountSetId.value || !startMonth || !endMonth) {
             lastQuery.value = undefined;
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           const queryParams: FmsVoucherStatisticsReqVO = {
             accountSetId: accountSetId.value,

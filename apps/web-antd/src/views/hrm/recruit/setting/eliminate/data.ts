@@ -26,10 +26,14 @@ export function parseRecruitEliminateReasons(rows: any[]): {
 } {
   const reasons = rows.map((row) => row.reason.trim());
   if (reasons.some((reason) => !reason)) {
-    return { error: '淘汰原因不能为空' };
+    return {
+      error: '淘汰原因不能为空',
+    };
   }
   if (new Set(reasons).size !== reasons.length) {
-    return { error: '淘汰原因不能重复' };
+    return {
+      error: '淘汰原因不能重复',
+    };
   }
   return { reasons };
 }

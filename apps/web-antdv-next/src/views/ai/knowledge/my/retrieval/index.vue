@@ -203,20 +203,35 @@ function getCompareState(column: CompareColumn): {
   text: string;
 } {
   if (column.status === 'idle') {
-    return { text: '未运行', color: 'default' };
+    return {
+      text: '未运行',
+      color: 'default',
+    };
   }
   if (column.status === 'loading') {
-    return { text: '检索中', color: 'default' };
+    return {
+      text: '检索中',
+      color: 'default',
+    };
   }
   if (column.status === 'error') {
-    return { text: '失败', color: 'error' };
+    return {
+      text: '失败',
+      color: 'error',
+    };
   }
   const count = column.resp?.list?.length || 0;
   if (column.resp?.degraded) {
-    return { text: `已降级 · ${count} 条`, color: 'warning' };
+    return {
+      text: `已降级 · ${count} 条`,
+      color: 'warning',
+    };
   }
   if (count === 0) {
-    return { text: '无命中', color: 'default' };
+    return {
+      text: '无命中',
+      color: 'default',
+    };
   }
   return { text: `${count} 条`, color: 'success' };
 }
