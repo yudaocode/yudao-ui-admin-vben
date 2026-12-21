@@ -198,16 +198,17 @@ const submitting = ref(false);
 
 /** 提交创作或续写 */
 async function handleSubmit() {
-  try {
-    await formRef.value?.validate();
-  } catch (error: any) {
+  // 校验表单
+  const valid = await formRef.value?.validate((isValid, invalidFields) => {
     // 普通创作补一条全局提示；续写只在字段下提示
-    if (!extendSource.value) {
-      const first = Object.values(error || {})[0] as any[] | undefined;
+    if (!isValid && !extendSource.value) {
+      const first = Object.values(invalidFields || {})[0];
       if (first?.[0]?.message) {
         ElMessage.error(first[0].message);
       }
     }
+  });
+  if (!valid) {
     return;
   }
   submitting.value = true;

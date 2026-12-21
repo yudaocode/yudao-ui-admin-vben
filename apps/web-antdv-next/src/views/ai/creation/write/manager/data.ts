@@ -1,6 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiWriteSceneParams } from '#/api/ai/creation/write';
+import type {
+  AiWriteRespVO,
+  AiWriteSceneParams,
+} from '#/api/ai/creation/write';
 import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { DICT_TYPE } from '@vben/constants';
@@ -106,7 +109,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<AiWriteRespVO>['columns'] {
   return [
     {
       field: 'id',

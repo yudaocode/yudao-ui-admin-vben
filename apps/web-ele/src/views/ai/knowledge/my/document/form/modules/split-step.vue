@@ -430,9 +430,9 @@ function removeRejected() {
 
 /** 保存操作 */
 async function handleSave() {
-  try {
-    await ruleFormRef.value?.validate();
-  } catch {
+  // 校验表单
+  const valid = await ruleFormRef.value?.validate(() => undefined);
+  if (!valid) {
     return;
   }
   submitLoading.value = true;

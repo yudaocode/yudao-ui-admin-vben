@@ -47,7 +47,7 @@ export function useGridColumns(
     newStatus: number,
     row: AiKnowledgeChunkRespVO,
   ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<AiKnowledgeChunkRespVO>['columns'] {
   return [
     {
       field: 'sort',

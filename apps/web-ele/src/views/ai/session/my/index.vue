@@ -279,7 +279,7 @@ async function handleSessionPin(session: AiSessionRespVO) {
 }
 
 /** 右上角菜单 */
-function handleMenuCommand(command: string) {
+async function handleMenuCommand(command: string) {
   if (command === 'memory') {
     if (activeAgentId.value) {
       memoryDrawerApi.setData({ agentId: activeAgentId.value }).open();
@@ -287,7 +287,7 @@ function handleMenuCommand(command: string) {
   } else if (command === 'pin' && activeSession.value) {
     handleSessionPin(activeSession.value);
   } else if (command === 'delete' && activeSession.value) {
-    handleSessionDelete(activeSession.value);
+    await handleSessionDelete(activeSession.value);
   }
 }
 
@@ -295,13 +295,15 @@ function handleMenuCommand(command: string) {
 async function handleSessionDelete(session: AiSessionRespVO) {
   try {
     await confirm(`确认删除会话「${session.title}」？`);
-    await deleteSessionMy(session.id);
-    if (session.id === activeSessionId.value) {
-      resetSession();
-    }
-    ElMessage.success($t('ui.actionMessage.deleteSuccess', [session.title]));
-    await getSessionList();
-  } catch {}
+  } catch {
+    return;
+  }
+  await deleteSessionMy(session.id);
+  if (session.id === activeSessionId.value) {
+    resetSession();
+  }
+  ElMessage.success($t('ui.actionMessage.deleteSuccess', [session.title]));
+  await getSessionList();
 }
 
 // ==================== 输入区：模型、思考档位、联网、附件 ====================

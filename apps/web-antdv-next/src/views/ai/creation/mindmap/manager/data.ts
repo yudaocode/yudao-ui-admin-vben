@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { AiMindMapRespVO } from '#/api/ai/creation/mindmap';
 import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { getSimpleUserList } from '#/api/system/user';
@@ -50,7 +51,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<AiMindMapRespVO>['columns'] {
   return [
     {
       field: 'id',

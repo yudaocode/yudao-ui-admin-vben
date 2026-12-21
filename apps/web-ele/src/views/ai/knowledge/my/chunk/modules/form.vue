@@ -30,6 +30,12 @@ type FormType = 'create' | 'update' | 'view';
 
 const formType = ref<FormType>('create'); // 表单的类型：view - 查看；create - 新增；update - 修改
 const isView = computed(() => formType.value === 'view');
+const title = computed(() => {
+  if (isView.value) {
+    return '查看分段';
+  }
+  return `${formType.value === 'create' ? '新增' : '编辑'}分段`;
+});
 const formData = ref<
   Partial<AiKnowledgeChunkRespVO> & { documentName?: string }
 >({});
@@ -38,18 +44,11 @@ const formRules: FormRules = {
   content: [{ required: true, message: '分段内容不能为空', trigger: 'blur' }],
 };
 
-const title = computed(() => {
-  if (isView.value) {
-    return '查看分段';
-  }
-  return `${formType.value === 'create' ? '新增' : '编辑'}分段`;
-});
-
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    try {
-      await formRef.value?.validate();
-    } catch {
+    // 校验表单
+    const valid = await formRef.value?.validate(() => undefined);
+    if (!valid) {
       return;
     }
     modalApi.lock();

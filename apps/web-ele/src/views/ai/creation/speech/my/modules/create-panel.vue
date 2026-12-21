@@ -136,9 +136,9 @@ watch(
 
 /** 提交 */
 async function handleSubmit() {
-  try {
-    await formRef.value?.validate();
-  } catch {
+  // 校验表单
+  const valid = await formRef.value?.validate(() => undefined);
+  if (!valid) {
     return;
   }
   if (textOverflow.value) {

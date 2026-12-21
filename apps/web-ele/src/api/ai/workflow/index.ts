@@ -106,9 +106,7 @@ export function getSimpleWorkflowList() {
   return requestClient.get<AiWorkflowRespVO[]>('/ai/workflow/simple-list');
 }
 
-/**
- * 查询 AI 工作流：copy 为 true 时读取复制的来源：自己的返回草稿，他人已公开的返回线上版本的图
- */
+/** 查询 AI 工作流；copy 为 true 时读取复制的来源：自己的返回草稿，他人已公开的返回线上版本的图 */
 export function getWorkflow(id: number, copy?: boolean) {
   return requestClient.get<AiWorkflowRespVO>('/ai/workflow/get', {
     params: { id, copy },

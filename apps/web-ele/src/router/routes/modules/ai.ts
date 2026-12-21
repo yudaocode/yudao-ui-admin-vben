@@ -14,7 +14,7 @@ const routes: RouteRecordRaw[] = [
         component: () => import('#/views/ai/knowledge/my/document/index.vue'),
         name: 'AiKnowledgeDocument',
         meta: {
-          hidden: true,
+          hideInMenu: true,
           canTo: true,
           title: '知识库文档',
           activePath: '/ai/knowledge',
@@ -27,7 +27,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiKnowledgeDocumentCreate',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           canTo: true,
           title: '创建文档',
           activePath: '/ai/knowledge',
@@ -40,7 +40,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiKnowledgeDocumentUpdate',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           canTo: true,
           title: '修改文档',
           activePath: '/ai/knowledge',
@@ -52,7 +52,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiKnowledgeRetrieval',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           canTo: true,
           title: '文档召回测试',
           activePath: '/ai/knowledge',
@@ -64,7 +64,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiKnowledgeChunk',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           canTo: true,
           title: '知识库分段',
           activePath: '/ai/knowledge',
@@ -76,7 +76,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiWorkflowCreate',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           canTo: true,
           title: '设计 AI 工作流',
           activePath: '/ai/workflow',
@@ -88,7 +88,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiWorkflowUpdate',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           canTo: true,
           title: '设计 AI 工作流',
           activePath: '/ai/workflow',
@@ -100,7 +100,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiSkillFile',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           canTo: true,
           title: '技能文件',
           activePath: '/ai/skill',
@@ -112,7 +112,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiAgentDesignCreate',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           canTo: true,
           title: '编排 Agent',
           activePath: '/ai/agent',
@@ -124,7 +124,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiAgentDesign',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           canTo: true,
           title: '编排 Agent',
           activePath: '/ai/agent',
@@ -138,7 +138,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiAgentMarket',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           title: 'Agent 市场',
           activePath: '/ai/agent',
         },
@@ -149,7 +149,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiSkillMarket',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           title: 'Skills 市场',
           activePath: '/ai/skill',
         },
@@ -160,7 +160,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiMcpMarket',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           title: 'MCP 市场',
           activePath: '/ai/mcp',
         },
@@ -171,7 +171,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiWorkflowMarket',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           title: '工作流广场',
           activePath: '/ai/workflow',
         },
@@ -182,7 +182,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiToolMarket',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           title: '工具市场',
           activePath: '/ai/tool',
         },
@@ -193,7 +193,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiKnowledgeMarket',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           title: '知识库市场',
           activePath: '/ai/knowledge',
         },
@@ -204,7 +204,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiImageMarket',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           title: '图片市场',
           activePath: '/ai/creation/image',
         },
@@ -215,7 +215,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiMusicMarket',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           title: '音乐市场',
           activePath: '/ai/creation/music',
         },
@@ -226,7 +226,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiVideoMarket',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           title: '视频市场',
           activePath: '/ai/creation/video',
         },
@@ -237,7 +237,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiDramaMarket',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           title: '短剧市场',
           activePath: '/ai/creation/drama',
         },
@@ -250,7 +250,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiDramaProjectCreate',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           canTo: true,
           title: '新建短剧',
           activePath: '/ai/creation/drama',
@@ -263,7 +263,7 @@ const routes: RouteRecordRaw[] = [
         name: 'AiDramaProject',
         meta: {
           noCache: true,
-          hidden: true,
+          hideInMenu: true,
           canTo: true,
           title: '短剧项目',
           activePath: '/ai/creation/drama',

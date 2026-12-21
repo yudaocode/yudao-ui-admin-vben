@@ -364,7 +364,7 @@ export function useImportGridFormSchema(): VbenFormSchema[] {
 /** 远程模型导入的字段 */
 export function useImportGridColumns(): VxeTableGridOptions['columns'] {
   return [
-    { type: 'checkbox', width: 55 },
+    { type: 'checkbox', width: 40 },
     { type: 'seq', title: '序号', width: 60 },
     {
       field: 'model',

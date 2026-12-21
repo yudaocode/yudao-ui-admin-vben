@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { AiImageRespVO } from '#/api/ai/creation/image';
 import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { DICT_TYPE } from '@vben/constants';
@@ -96,7 +97,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<AiImageRespVO>['columns'] {
   return [
     {
       field: 'id',

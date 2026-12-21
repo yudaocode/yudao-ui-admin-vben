@@ -66,9 +66,9 @@ const [Modal, modalApi] = useVbenModal({
     if (!publishable.value) {
       return;
     }
-    try {
-      await formRef.value?.validate();
-    } catch {
+    // 校验表单
+    const valid = await formRef.value?.validate(() => undefined);
+    if (!valid) {
       return;
     }
     modalApi.lock();
