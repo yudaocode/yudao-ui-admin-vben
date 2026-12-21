@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaNoteRespVO } from '#/api/oa/note';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
@@ -257,7 +258,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(scene: number): VxeTableGridOptions['columns'] {
+export function useGridColumns(
+  scene: number,
+): VxeTableGridOptions<OaNoteRespVO>['columns'] {
   const isMine = scene === OA_NOTE_SCENE_TYPE.MINE;
   return [
     ...(isMine ? [{ type: 'checkbox', width: 40 }] : []),

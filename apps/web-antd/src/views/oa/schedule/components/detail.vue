@@ -24,12 +24,12 @@ const emit = defineEmits<{
 const { hasAccessByCodes } = useAccess();
 const userStore = useUserStore(); // 当前用户信息
 
-const formData = ref<OaScheduleRespVO>(); // 日程详情
+const detailData = ref<OaScheduleRespVO>(); // 日程详情
 const modalOpened = ref(false); // 弹窗是否打开，关闭后不继续标记已读
 
 const canEdit = computed(
   () =>
-    formData.value?.creator === String(userStore.userInfo?.id) &&
+    detailData.value?.creator === String(userStore.userInfo?.id) &&
     hasAccessByCodes(['oa:schedule:update']),
 ); // 是否允许修改，仅创建人且有修改权限时展示
 
@@ -41,11 +41,11 @@ const [Descriptions] = useDescription({
 
 /** 修改日程 */
 function handleEdit() {
-  if (!formData.value?.id) {
+  if (!detailData.value?.id) {
     return;
   }
   modalApi.close();
-  emit('edit', formData.value.id);
+  emit('edit', detailData.value.id);
 }
 
 const [Modal, modalApi] = useVbenModal({
@@ -55,7 +55,7 @@ const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
     modalOpened.value = isOpen;
     if (!isOpen) {
-      formData.value = undefined;
+      detailData.value = undefined;
       return;
     }
     const data = modalApi.getData() as { id: number };
@@ -64,14 +64,14 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      formData.value = await getSchedule(data.id);
+      detailData.value = await getSchedule(data.id);
       // 仅本人参与且尚未阅读时提交，列表、日历和编辑表单不调用此接口
-      const participant = formData.value?.participants?.find(
+      const participant = detailData.value?.participants?.find(
         (item) => item.userId === userStore.userInfo?.id,
       );
       if (modalOpened.value && participant && !participant.readStatus) {
         await updateScheduleReadStatus(data.id);
-        formData.value = await getSchedule(data.id);
+        detailData.value = await getSchedule(data.id);
       }
     } finally {
       modalApi.unlock();
@@ -87,12 +87,12 @@ const [Modal, modalApi] = useVbenModal({
     :show-cancel-button="false"
     confirm-text="关 闭"
   >
-    <Descriptions :data="formData" />
+    <Descriptions :data="detailData" />
     <!-- 参与人阅读情况 -->
     <div class="mt-5">
       <div class="mb-3 font-semibold">参与人阅读情况</div>
       <Table
-        :data-source="formData?.participants || []"
+        :data-source="detailData?.participants || []"
         :pagination="false"
         bordered
         row-key="userId"

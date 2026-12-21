@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaReimbursementRespVO } from '#/api/oa/reimbursement';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
@@ -113,7 +114,8 @@ export function useFormSchema(): VbenFormSchema[] {
           message: '费用发生时间不能为空',
         })
         .refine(
-          (items) => items.every((item) => typeof item.expenseType === 'number'),
+          (items) =>
+            items.every((item) => typeof item.expenseType === 'number'),
           { message: '费用类型不能为空' },
         )
         .refine((items) => items.every((item) => item.description?.trim()), {
@@ -169,7 +171,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaReimbursementRespVO>['columns'] {
   return [
     {
       field: 'title',

@@ -28,7 +28,7 @@ export interface OaMailAccountConnectionResult {
   smtp: boolean; // SMTP 是否连接成功
 }
 
-/** 查询当前租户启用邮箱及归属人姓名 */
+/** 查询当前租户邮箱地址精简列表 */
 export function getSimpleMailAccountList() {
   return requestClient.get<OaMailAccountRespVO[]>(
     '/oa/mail-account/simple-list',

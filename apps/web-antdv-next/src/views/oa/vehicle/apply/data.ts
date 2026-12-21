@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaVehicleApplyRespVO } from '#/api/oa/vehicle/apply';
 
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
@@ -204,7 +205,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaVehicleApplyRespVO>['columns'] {
   return [
     {
       field: 'no',

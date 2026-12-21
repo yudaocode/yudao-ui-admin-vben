@@ -53,7 +53,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaFileNodeRespVO>['columns'] {
   return [
     {
       field: 'name',

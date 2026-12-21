@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaContactRespVO } from '#/api/oa/contact';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
@@ -239,8 +240,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(scene: number): VxeTableGridOptions['columns'] {
-  const columns: VxeTableGridOptions['columns'] = [
+export function useGridColumns(
+  scene: number,
+): VxeTableGridOptions<OaContactRespVO>['columns'] {
+  const columns: VxeTableGridOptions<OaContactRespVO>['columns'] = [
     {
       field: 'name',
       title: '姓名',

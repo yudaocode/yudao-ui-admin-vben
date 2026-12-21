@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaAttendanceRespVO } from '#/api/oa/attendance';
 
 import { markRaw } from 'vue';
 
@@ -150,7 +151,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaAttendanceRespVO>['columns'] {
   return [
     {
       field: 'userName',

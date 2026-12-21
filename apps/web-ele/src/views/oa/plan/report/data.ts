@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaPlanReportRespVO } from '#/api/oa/plan';
 
 import { DICT_TYPE, OA_PLAN_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
@@ -61,7 +62,7 @@ export function useGridFormSchema(events: ReportFormEvents): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaPlanReportRespVO>['columns'] {
   return [
     {
       field: 'deptName',

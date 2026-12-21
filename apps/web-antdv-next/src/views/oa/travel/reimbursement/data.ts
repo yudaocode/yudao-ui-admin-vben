@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaTravelReimbursementRespVO } from '#/api/oa/travel/reimbursement';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getBoolDictOptions } from '@vben/hooks';
@@ -68,7 +69,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaTravelReimbursementRespVO>['columns'] {
   return [
     {
       field: 'no',

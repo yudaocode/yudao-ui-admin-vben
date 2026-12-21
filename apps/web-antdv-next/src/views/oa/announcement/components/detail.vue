@@ -17,7 +17,7 @@ const emit = defineEmits<{
   read: [id: number];
 }>();
 
-const formData = ref<OaAnnouncementRespVO>(); // 公告详情
+const detailData = ref<OaAnnouncementRespVO>(); // 公告详情
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -28,7 +28,7 @@ const [Descriptions] = useDescription({
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = undefined;
+      detailData.value = undefined;
       return;
     }
     const data = modalApi.getData() as { id: number; markAsRead?: boolean };
@@ -37,11 +37,11 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      formData.value = await getAnnouncement(data.id);
+      detailData.value = await getAnnouncement(data.id);
       // 接收人阅读未读公告时，同步阅读状态
-      if (data.markAsRead && !formData.value.readStatus) {
+      if (data.markAsRead && !detailData.value.readStatus) {
         await updateAnnouncementReadStatus(data.id);
-        formData.value.readStatus = true;
+        detailData.value.readStatus = true;
         emit('read', data.id);
       }
     } finally {
@@ -58,7 +58,7 @@ const [Modal, modalApi] = useVbenModal({
     :show-cancel-button="false"
     :show-confirm-button="false"
   >
-    <Descriptions :data="formData">
+    <Descriptions :data="detailData">
       <template #content="{ data }">
         <div
           class="min-h-[120px] break-words [&_img]:max-w-full [&_p]:my-2"

@@ -34,8 +34,8 @@ const dayBookings = computed(() => {
   );
 }); // 当前日期的预定，包含跨日会议
 
-const slots = computed(() => {
-  return Array.from({ length: 48 }, (_, index) => {
+const slots = computed(() =>
+  Array.from({ length: 48 }, (_, index) => {
     const startTime = selectedDate.value + index * 30 * 60 * 1000;
     const endTime = startTime + 30 * 60 * 1000;
     const booking = dayBookings.value.find(
@@ -51,8 +51,8 @@ const slots = computed(() => {
     }
     const title = `${formatDate(startTime, 'HH:mm')}-${formatDate(endTime, 'HH:mm')} - ${status}`;
     return { startTime, booking, expired, title };
-  });
-}); // 生成半小时占用格，审批中的预定也占用时段
+  }),
+); // 生成半小时占用格，审批中的预定也占用时段
 
 /** 打开预定信息 */
 async function openModal(roomId: number, roomName: string) {

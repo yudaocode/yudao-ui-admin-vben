@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaMailAccountRespVO } from '#/api/oa/mail/account';
 
 import { markRaw } from 'vue';
 
@@ -36,7 +37,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaMailAccountRespVO>['columns'] {
   return [
     {
       field: 'mail',

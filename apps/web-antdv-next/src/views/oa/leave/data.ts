@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaLeaveApplyRespVO } from '#/api/oa/leave';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
@@ -138,7 +139,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaLeaveApplyRespVO>['columns'] {
   return [
     {
       field: 'title',

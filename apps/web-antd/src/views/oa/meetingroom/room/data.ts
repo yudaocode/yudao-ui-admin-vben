@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaMeetingRoomRespVO } from '#/api/oa/meetingroom/room';
 import type { UserRespVO } from '#/api/system/user';
 
 import { markRaw } from 'vue';
@@ -244,7 +245,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaMeetingRoomRespVO>['columns'] {
   return [
     {
       field: 'picUrl',

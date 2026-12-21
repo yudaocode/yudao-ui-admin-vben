@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaWorkReportRespVO } from '#/api/oa/workreport';
 
 import { DICT_TYPE, OA_WORK_REPORT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
@@ -245,8 +246,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
 /** 表格列配置 */
 export function useGridColumns(
   type: number = OA_WORK_REPORT_TYPE.DAILY,
-): VxeTableGridOptions['columns'] {
-  const columns: VxeTableGridOptions['columns'] = [
+): VxeTableGridOptions<OaWorkReportRespVO>['columns'] {
+  const columns: VxeTableGridOptions<OaWorkReportRespVO>['columns'] = [
     {
       field: 'no',
       title: '单据编号',

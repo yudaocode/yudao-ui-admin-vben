@@ -21,7 +21,7 @@ export interface OaFilePermissionSaveReqVO {
   expireTime?: Date; // 到期时间
 }
 
-/** 查询共享权限 */
+/** 查询文件共享权限列表 */
 export function getFilePermissionList(nodeId: number) {
   return requestClient.get<OaFilePermissionRespVO[]>(
     '/oa/file-permission/list',
