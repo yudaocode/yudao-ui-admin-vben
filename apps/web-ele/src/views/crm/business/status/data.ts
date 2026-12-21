@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmBusinessStatusRespVO } from '#/api/crm/business/status';
 
 import { handleTree } from '@vben/utils';
 
@@ -53,7 +54,7 @@ export function useFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<CrmBusinessStatusRespVO>['columns'] {
   return [
     {
       field: 'name',

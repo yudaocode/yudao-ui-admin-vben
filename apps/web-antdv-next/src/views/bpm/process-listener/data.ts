@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { BpmProcessListenerRespVO } from '#/api/bpm/process-listener';
 
 import {
   BPM_PROCESS_LISTENER_EXECUTION_EVENT_OPTIONS,
@@ -153,7 +154,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<BpmProcessListenerRespVO>['columns'] {
   return [
     {
       field: 'id',

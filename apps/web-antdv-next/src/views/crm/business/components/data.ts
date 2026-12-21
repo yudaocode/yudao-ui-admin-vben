@@ -5,7 +5,7 @@ export function useBusinessDetailListColumns(): VxeTableGridOptions['columns'] {
   return [
     {
       type: 'checkbox',
-      width: 50,
+      width: 40,
       fixed: 'left',
     },
     {

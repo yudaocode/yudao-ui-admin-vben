@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmStatisticsRankRespVO } from '#/api/crm/statistics/rank';
 
 import { useUserStore } from '@vben/stores';
 import { beginOfDay, endOfDay, formatDateTime, handleTree } from '@vben/utils';
@@ -83,7 +84,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 /** 列表的字段 */
 export function useGridColumns(
   activeTabName: any,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<CrmStatisticsRankRespVO>['columns'] {
   switch (activeTabName) {
     case 'contactCountRank': {
       return [

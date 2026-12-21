@@ -1,11 +1,12 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { BpmProcessListenerRespVO } from '#/api/bpm/process-listener';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 /** 选择监听器弹窗的列表字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<BpmProcessListenerRespVO>['columns'] {
   return [
     { field: 'name', title: '名字', minWidth: 160 },
     {

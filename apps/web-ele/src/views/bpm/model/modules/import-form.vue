@@ -30,7 +30,11 @@ const [Modal, modalApi] = useVbenModal({
       ElMessage.warning('请上传流程模型文件');
       return;
     }
-    await formRef.value?.validate();
+    // 校验表单
+    const valid = await formRef.value?.validate(() => undefined);
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       await importModel(file.value, formData.key, formData.name);

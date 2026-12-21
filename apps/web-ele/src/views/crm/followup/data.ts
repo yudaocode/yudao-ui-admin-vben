@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmFollowUpRecordRespVO } from '#/api/crm/followup';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
@@ -98,7 +99,7 @@ export function useFormSchema(): VbenFormSchema[] {
 /** 列表的字段 */
 export function useGridColumns(
   bizType: BizTypeEnum,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<CrmFollowUpRecordRespVO>['columns'] {
   return [
     {
       field: 'createTime',

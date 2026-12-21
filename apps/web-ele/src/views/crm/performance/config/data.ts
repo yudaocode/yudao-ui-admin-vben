@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmPerformanceConfigRespVO } from '#/api/crm/performance/config';
 
 import { BizTypeEnum, PerformanceConfigObjectTypeEnum } from '@vben/constants';
 import { handleTree } from '@vben/utils';
@@ -204,7 +205,7 @@ export function useFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<CrmPerformanceConfigRespVO>['columns'] {
   return [
     { field: 'year', title: '年份', width: 90, fixed: 'left' },
     {

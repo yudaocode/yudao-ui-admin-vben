@@ -1,9 +1,10 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { BpmProcessDefinitionRespVO } from '#/api/bpm/definition';
 
 import { DICT_TYPE } from '@vben/constants';
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<BpmProcessDefinitionRespVO>['columns'] {
   return [
     {
       field: 'id',

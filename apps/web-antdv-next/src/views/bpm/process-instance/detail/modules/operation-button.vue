@@ -144,23 +144,19 @@ const approveReasonForm: any = reactive({
   nextAssignees: {},
   attachments: [],
 });
-const approveReasonRule: Record<string, any> = computed(() => {
-  return {
-    reason: [
-      {
-        required: reasonRequire.value,
-        message: `${nodeTypeName.value}意见不能为空`,
-        trigger: 'blur',
-      },
-    ],
-    signPicUrl: [
-      { required: true, message: '签名不能为空', trigger: 'change' },
-    ],
-    nextAssignees: [
-      { required: true, message: '审批人不能为空', trigger: 'blur' },
-    ],
-  };
-});
+const approveReasonRule: Record<string, any> = computed(() => ({
+  reason: [
+    {
+      required: reasonRequire.value,
+      message: `${nodeTypeName.value}意见不能为空`,
+      trigger: 'blur',
+    },
+  ],
+  signPicUrl: [{ required: true, message: '签名不能为空', trigger: 'change' }],
+  nextAssignees: [
+    { required: true, message: '审批人不能为空', trigger: 'blur' },
+  ],
+}));
 
 const rejectFormRef = ref<FormInstance>();
 const rejectUploadRef = ref<InstanceType<typeof FileUpload>>();

@@ -2,6 +2,7 @@ import type { Ref } from 'vue';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmBusinessRespVO } from '#/api/crm/business';
 
 import { useUserStore } from '@vben/stores';
 import { multiplyAmount, percentToRatio } from '@vben/utils';
@@ -194,7 +195,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<CrmBusinessRespVO>['columns'] {
   return [
     {
       field: 'name',

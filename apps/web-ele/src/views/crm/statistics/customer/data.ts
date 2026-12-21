@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmStatisticsCustomerSummaryByUserRespVO } from '#/api/crm/statistics/customer';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
@@ -129,7 +130,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 /** 列表的字段 */
 export function useGridColumns(
   activeTabName: any,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<CrmStatisticsCustomerSummaryByUserRespVO>['columns'] {
   switch (activeTabName) {
     case 'conversionStat': {
       return [

@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmPermissionRespVO } from '#/api/crm/permission';
 
 import { BizTypeEnum, DICT_TYPE, PermissionLevelEnum } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
@@ -195,11 +196,11 @@ export function useFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<CrmPermissionRespVO>['columns'] {
   return [
     {
       type: 'checkbox',
-      width: 50,
+      width: 40,
     },
     {
       field: 'nickname',

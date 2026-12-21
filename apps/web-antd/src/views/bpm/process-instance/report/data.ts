@@ -171,7 +171,7 @@ export function useGridFormSchema(
 /** 列表的字段 */
 export function useGridColumns(
   formFields: FormField[] = [],
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<BpmProcessInstanceRespVO>['columns'] {
   // 基础列配置
   const baseColumns: VxeGridPropTypes.Columns<BpmProcessInstanceRespVO> = [
     {

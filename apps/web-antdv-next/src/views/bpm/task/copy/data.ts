@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { BpmProcessInstanceCopyRespVO } from '#/api/bpm/process-instance';
 
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -28,7 +29,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<BpmProcessInstanceCopyRespVO>['columns'] {
   return [
     {
       field: 'processInstanceName',

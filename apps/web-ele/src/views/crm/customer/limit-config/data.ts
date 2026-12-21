@@ -1,6 +1,7 @@
 import type { VbenFormSchema } from '@vben/common-ui';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmCustomerLimitConfigRespVO } from '#/api/crm/customer/limit-config';
 
 import { DICT_TYPE, LimitConfType } from '@vben/constants';
 import { getBoolDictOptions } from '@vben/hooks';
@@ -97,7 +98,7 @@ export function useFormSchema(confType: LimitConfType): VbenFormSchema[] {
 /** 列表的字段 */
 export function useGridColumns(
   confType: LimitConfType,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<CrmCustomerLimitConfigRespVO>['columns'] {
   return [
     {
       field: 'id',
