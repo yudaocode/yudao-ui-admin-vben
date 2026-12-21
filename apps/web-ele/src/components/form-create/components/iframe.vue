@@ -4,6 +4,8 @@ import { computed } from 'vue';
 
 import { isUrl } from '@vben/utils';
 
+import { ElEmpty } from 'element-plus';
+
 defineOptions({ name: 'IframeComponent' });
 
 const props = withDefaults(defineProps<Props>(), {
@@ -56,7 +58,7 @@ const showPreview = computed(() => displayUrl.value && isUrl(displayUrl.value));
 
     <!-- 无 URL 或无效 URL 提示 -->
     <div v-else class="iframe-placeholder">
-      <el-empty description="请在右侧属性面板配置 URL 地址" />
+      <ElEmpty description="请在右侧属性面板配置 URL 地址" />
     </div>
   </div>
 </template>
