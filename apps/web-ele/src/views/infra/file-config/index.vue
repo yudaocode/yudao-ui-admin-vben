@@ -58,7 +58,11 @@ async function handleDelete(row: FileConfigRespVO) {
 
 /** 批量删除文件配置 */
 async function handleDeleteBatch() {
-  await confirm($t('ui.actionMessage.deleteBatchConfirm'));
+  try {
+    await confirm($t('ui.actionMessage.deleteBatchConfirm'));
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deletingBatch'),
   });
@@ -99,20 +103,24 @@ async function handleTest(row: FileConfigRespVO) {
   const loadingInstance = ElLoading.service({
     text: '测试上传中...',
   });
+  let response: string;
   try {
-    const response = await testFileConfig(row.id);
-    // 确认是否访问该文件
-    confirm({
+    response = await testFileConfig(row.id);
+  } finally {
+    loadingInstance.close();
+  }
+  // 确认是否访问该文件
+  try {
+    await confirm({
       title: '测试上传成功',
       content: '是否要访问该文件？',
       confirmText: '访问',
       cancelText: '取消',
-    }).then(() => {
-      openWindow(response);
     });
-  } finally {
-    loadingInstance.close();
+  } catch {
+    return;
   }
+  openWindow(response);
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

@@ -72,7 +72,11 @@ function handleForm(id?: number, parentId?: number) {
 
 /** 删除示例分类 */
 async function handleDelete(row: Demo02CategoryRespVO) {
-  await confirm($t('ui.actionMessage.deleteConfirm', [row.id]));
+  try {
+    await confirm($t('ui.actionMessage.deleteConfirm', [row.id]));
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,

@@ -43,9 +43,13 @@ async function handleExport() {
 
 /** 更新 API 错误日志的处理状态 */
 async function handleProcess(id: number, processStatus: number) {
-  await confirm(
-    `确认标记为${processStatus === InfraApiErrorLogProcessStatusEnum.DONE ? '已处理' : '已忽略'}?`,
-  );
+  try {
+    await confirm(
+      `确认标记为${processStatus === InfraApiErrorLogProcessStatusEnum.DONE ? '已处理' : '已忽略'}?`,
+    );
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: '正在处理中...',
   });

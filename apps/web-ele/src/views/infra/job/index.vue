@@ -75,7 +75,11 @@ async function handleDelete(row: JobRespVO) {
 
 /** 批量删除定时任务 */
 async function handleDeleteBatch() {
-  await confirm($t('ui.actionMessage.deleteBatchConfirm'));
+  try {
+    await confirm($t('ui.actionMessage.deleteBatchConfirm'));
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deletingBatch'),
   });
@@ -110,7 +114,11 @@ async function handleUpdateStatus(row: JobRespVO) {
       : InfraJobStatusEnum.STOP;
   const statusText = status === InfraJobStatusEnum.NORMAL ? '启用' : '停用';
 
-  await confirm(`确定${statusText} ${row.name} 吗？`);
+  try {
+    await confirm(`确定${statusText} ${row.name} 吗？`);
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: `正在${statusText}中...`,
   });
@@ -126,7 +134,11 @@ async function handleUpdateStatus(row: JobRespVO) {
 
 /** 执行一次定时任务 */
 async function handleTrigger(row: JobRespVO) {
-  await confirm(`确定执行一次 ${row.name} 吗？`);
+  try {
+    await confirm(`确定执行一次 ${row.name} 吗？`);
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: '正在执行中...',
   });
@@ -142,7 +154,11 @@ async function handleTrigger(row: JobRespVO) {
 
 /** 同步定时任务到 Quartz */
 async function handleSyncJob() {
-  await confirm('确认要同步所有任务到调度器？');
+  try {
+    await confirm('确认要同步所有任务到调度器？');
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: '正在同步任务...',
   });

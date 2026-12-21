@@ -96,7 +96,11 @@ function handle(row: Demo03StudentNormalRespVO) {
 
 /** 删除学生 */
 async function handleDelete(row: Demo03StudentNormalRespVO) {
-  await confirm($t('ui.actionMessage.deleteConfirm', [row.id]));
+  try {
+    await confirm($t('ui.actionMessage.deleteConfirm', [row.id]));
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,
@@ -116,7 +120,11 @@ async function handleDelete(row: Demo03StudentNormalRespVO) {
 
 /** 批量删除学生 */
 async function handleDeleteBatch() {
-  await confirm($t('ui.actionMessage.deleteBatchConfirm'));
+  try {
+    await confirm($t('ui.actionMessage.deleteBatchConfirm'));
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting'),
     duration: 0,

@@ -77,7 +77,11 @@ async function handleDelete(row: CodegenTableRespVO) {
 
 /** 批量删除代码生成配置 */
 async function handleDeleteBatch() {
-  await confirm($t('ui.actionMessage.deleteBatchConfirm'));
+  try {
+    await confirm($t('ui.actionMessage.deleteBatchConfirm'));
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deletingBatch'),
     duration: 0,
@@ -115,9 +119,13 @@ function handlePreview(row: CodegenTableRespVO) {
 
 /** 同步数据库表结构 */
 async function handleSync(row: CodegenTableRespVO) {
-  await confirm(
-    '确认要强制同步数据库结构到代码生成配置吗？这会覆盖已有字段配置。',
-  );
+  try {
+    await confirm(
+      '确认要强制同步数据库结构到代码生成配置吗？这会覆盖已有字段配置。',
+    );
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.updating', [row.tableName]),
     duration: 0,
