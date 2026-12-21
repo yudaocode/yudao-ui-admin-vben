@@ -26,12 +26,26 @@ defineProps<{
   references: string[]; // 可引用变量
 }>();
 
+const emit = defineEmits<{
+  resourceName: [id: number, name: string]; // 选择了消息渠道：用于画布的节点摘要
+}>();
+
 const config = defineModel<Record<string, any>>('config', { required: true });
 
 const timeout = WORKFLOW_TOOL_TIMEOUTS[AiWorkflowNodeTypeEnum.CHANNEL]!;
 const channels = ref<AiChannelRespVO[]>([]);
 const loading = ref(false);
 const focusedField = ref<'content' | 'title'>('content');
+
+/** 选择消息渠道：回传名称 */
+function handleChannelChange() {
+  const channel = channels.value.find(
+    (item) => item.id === config.value.channelId,
+  );
+  if (channel) {
+    emit('resourceName', channel.id, channel.name);
+  }
+}
 
 /** 点击变量：追加到最近聚焦的标题或内容 */
 function handleInsert(reference: string) {
@@ -66,6 +80,7 @@ onMounted(async () => {
           }))
         "
         data-testid="workflow-channel-select"
+        @change="handleChannelChange"
       />
       <div class="text-muted-foreground mt-1 text-xs leading-[18px]">
         列出你自己的、已启用的消息渠道；运行时按发起用户校验，其他人运行这个工作流时不能使用你的渠道

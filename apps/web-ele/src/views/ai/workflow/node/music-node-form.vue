@@ -30,7 +30,13 @@ defineProps<{
   references: string[]; // 可引用变量
 }>();
 
+const emit = defineEmits<{
+  resourceName: [id: number, name: string]; // 选择了模型：用于画布的节点摘要
+}>();
+
 const config = defineModel<Record<string, any>>('config', { required: true });
+
+const modelSelectRef = ref<InstanceType<typeof ModelSelect>>();
 
 const timeout = WORKFLOW_MEDIA_TIMEOUTS[AiWorkflowNodeTypeEnum.MUSIC]!;
 
@@ -40,6 +46,14 @@ const isCustom = computed(
 
 type FocusedField = 'lyric' | 'prompt' | 'tags' | 'title';
 const focused = ref<FocusedField>(); // 最近编辑的输入框
+
+/** 选择模型：回传名称 */
+function handleModelChange() {
+  const name = modelSelectRef.value?.format(config.value.modelId);
+  if (name) {
+    emit('resourceName', config.value.modelId, name);
+  }
+}
 
 /** 点击变量：追加到最近编辑的输入框；没有时按模式追加到歌曲描述或歌词 */
 function handleInsert(reference: string) {
@@ -58,10 +72,12 @@ function handleInsert(reference: string) {
     <ElFormItem label="音乐模型" required>
       <!-- 音乐只支持 Suno（中转），与音乐创作页一致 -->
       <ModelSelect
+        ref="modelSelectRef"
         v-model="config.modelId"
         :type="AiModelTypeEnum.MUSIC"
         :platform="AiPlatformEnum.SUNO"
         placeholder="请选择音乐模型"
+        @change="handleModelChange"
       />
     </ElFormItem>
     <ElFormItem label="生成模式">
@@ -136,7 +152,20 @@ function handleInsert(reference: string) {
       依赖音乐的同步任务查询、转存结果；停止、超时只中断等待，歌曲可能稍后完成
     </div>
     <div class="text-muted-foreground text-xs">
-      输出：<code v-pre>{{ 节点编号.url }}</code>（第一首音频）、<code v-pre>{{ 节点编号.urls }}</code>、<code v-pre>{{ 节点编号.musicId }}</code>、<code v-pre>{{ 节点编号.musicIds }}</code>、<code v-pre>{{ 节点编号.title }}</code>、<code v-pre>{{ 节点编号.coverUrl }}</code>、<code v-pre>{{ 节点编号.duration }}</code>
+      输出：
+      <code v-pre>{{ 节点编号.url }}</code>
+      （第一首音频）、
+      <code v-pre>{{ 节点编号.urls }}</code>
+      、
+      <code v-pre>{{ 节点编号.musicId }}</code>
+      、
+      <code v-pre>{{ 节点编号.musicIds }}</code>
+      、
+      <code v-pre>{{ 节点编号.title }}</code>
+      、
+      <code v-pre>{{ 节点编号.coverUrl }}</code>
+      、
+      <code v-pre>{{ 节点编号.duration }}</code>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </ElForm>

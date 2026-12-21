@@ -8,7 +8,10 @@ import type {
   WorkflowRunRecordData,
 } from '../run/types';
 
-import type { AiWorkflowGraphError } from '#/api/ai/workflow';
+import type {
+  AiWorkflowGraphError,
+  AiWorkflowResourceNames,
+} from '#/api/ai/workflow';
 import type { AiWorkflowRunRespVO } from '#/api/ai/workflow/run';
 import type { WorkflowGraph } from '#/views/ai/workflow/utils';
 
@@ -32,6 +35,7 @@ defineOptions({ name: 'AiWorkflowDesign' });
 
 defineProps<{
   fullscreen?: boolean; // 设计页是否全屏
+  resourceNames?: AiWorkflowResourceNames; // 工作流图引用资源的名称，只用于节点摘要
 }>();
 
 const emit = defineEmits<{
@@ -186,6 +190,7 @@ defineExpose({ validateGraph, openDebug, openRecords, getData: getEditorData });
     <WorkflowGraphEditor
       ref="graphEditorRef"
       :graph="workflowData"
+      :resource-names="resourceNames"
       :fullscreen="fullscreen"
       @ready="emit('ready')"
       @change="emit('change')"

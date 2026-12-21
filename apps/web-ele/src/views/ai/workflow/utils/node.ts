@@ -7,6 +7,8 @@
  * 节点类型及名称见 utils/constants 的 AiWorkflowNodeTypeEnum、AiWorkflowNodeTypeLabels；
  * 检索模式复用字典 ai_knowledge_retrieval_mode
  */
+import type { AiWorkflowResourceNames } from '#/api/ai/workflow';
+
 import {
   AiMusicGenerateModeEnum,
   AiVideoModeEnum,
@@ -769,25 +771,18 @@ export function getWorkflowRouteHandles(
   return [];
 }
 
-/** 节点卡片上的配置摘要 */
+/** 节点卡片上的配置摘要；resourceNames 中没有的资源显示为「类型 #编号」 */
 export function summarizeWorkflowExtraNode(
   type: string,
   config: Record<string, any>,
-  names?: {
-    models?: Map<number, string>;
-    knowledges?: Map<number, string>;
-    agents?: Map<number, string>;
-    mcps?: Map<number, string>;
-    tools?: Map<number, string>;
-    channels?: Map<number, string>;
-  },
+  resourceNames?: AiWorkflowResourceNames,
 ): string {
   if (type === AiWorkflowNodeTypeEnum.LLM) {
     if (!config.modelId) {
       return '未选择模型';
     }
     const model =
-      names?.models?.get(config.modelId) || `模型 #${config.modelId}`;
+      resourceNames?.models?.[config.modelId] || `模型 #${config.modelId}`;
     return `${model}：${config.userPrompt || '未填写提示词'}`;
   }
   if (type === AiWorkflowNodeTypeEnum.KNOWLEDGE) {
@@ -795,7 +790,7 @@ export function summarizeWorkflowExtraNode(
       return '未选择知识库';
     }
     const name =
-      names?.knowledges?.get(config.knowledgeId) ||
+      resourceNames?.knowledges?.[config.knowledgeId] ||
       `知识库 #${config.knowledgeId}`;
     return `${name}：${config.query || '未填写查询'}`;
   }
@@ -818,7 +813,7 @@ export function summarizeWorkflowExtraNode(
       return '未选择 Agent';
     }
     const name =
-      names?.agents?.get(config.agentId) || `Agent #${config.agentId}`;
+      resourceNames?.agents?.[config.agentId] || `Agent #${config.agentId}`;
     return `${name}：${config.prompt || '未填写输入提示'}`;
   }
   if (type === AiWorkflowNodeTypeEnum.SEARCH) {
@@ -839,19 +834,19 @@ export function summarizeWorkflowExtraNode(
       return '未选择模型';
     }
     const model =
-      names?.models?.get(config.modelId) || `模型 #${config.modelId}`;
+      resourceNames?.models?.[config.modelId] || `模型 #${config.modelId}`;
     return `${model}：${config.prompt || '未填写提示词'}`;
   }
   if (type === AiWorkflowNodeTypeEnum.MCP) {
     if (!config.mcpId) {
       return '未选择 MCP 服务';
     }
-    const name = names?.mcps?.get(config.mcpId) || `MCP #${config.mcpId}`;
+    const name = resourceNames?.mcps?.[config.mcpId] || `MCP #${config.mcpId}`;
     return `${name}：${config.toolName || '未选择工具'}`;
   }
   if (type === AiWorkflowNodeTypeEnum.TOOL) {
     return config.toolId
-      ? names?.tools?.get(config.toolId) || `工具 #${config.toolId}`
+      ? resourceNames?.tools?.[config.toolId] || `工具 #${config.toolId}`
       : '未选择工具';
   }
   if (type === AiWorkflowNodeTypeEnum.INTENT) {
@@ -862,7 +857,8 @@ export function summarizeWorkflowExtraNode(
       return '未选择消息渠道';
     }
     const name =
-      names?.channels?.get(config.channelId) || `渠道 #${config.channelId}`;
+      resourceNames?.channels?.[config.channelId] ||
+      `渠道 #${config.channelId}`;
     return `${name}：${config.title || config.content || '未填写内容'}`;
   }
   const mediaSummary = summarizeWorkflowMediaNode(type, config);
@@ -871,7 +867,7 @@ export function summarizeWorkflowExtraNode(
       return '未选择模型';
     }
     const model =
-      names?.models?.get(config.modelId) || `模型 #${config.modelId}`;
+      resourceNames?.models?.[config.modelId] || `模型 #${config.modelId}`;
     return `${model}：${mediaSummary}`;
   }
   return '';
@@ -921,10 +917,11 @@ export function getWorkflowNodeLabel(node: {
   );
 }
 
-/** 全部节点类型的配置摘要，用于运行回放等只读画布 */
+/** 全部节点类型的配置摘要；resourceNames 为引用资源的名称 */
 export function summarizeWorkflowNode(
   type: string,
   config: Record<string, any> = {},
+  resourceNames?: AiWorkflowResourceNames,
 ): string {
   if (type === AiWorkflowNodeTypeEnum.START) {
     const names = (config.parameters || [])
@@ -941,7 +938,15 @@ export function summarizeWorkflowNode(
     );
     return names.length > 0 ? `输出：${names.join('、')}` : '未配置输出';
   }
-  return summarizeWorkflowExtraNode(type, config);
+  return summarizeWorkflowExtraNode(type, config, resourceNames);
+}
+
+/** 从工作流详情、版本中只取引用资源的名称，供画布节点摘要使用 */
+export function pickWorkflowResourceNames(
+  source: AiWorkflowResourceNames,
+): AiWorkflowResourceNames {
+  const { models, agents, knowledges, mcps, tools, channels } = source;
+  return { models, agents, knowledges, mcps, tools, channels };
 }
 
 /** 保存前的基础校验；引用、连线等完整校验由后端 validate 负责。通过时返回 undefined */

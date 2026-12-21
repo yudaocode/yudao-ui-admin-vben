@@ -1,12 +1,10 @@
 <!-- AI 工作流：Agent 节点配置 -->
 <script lang="ts" setup>
-import {
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElInputNumber,
-  ElSelect,
-} from 'element-plus';
+import { ref } from 'vue';
+
+import { ElForm, ElFormItem, ElInput, ElInputNumber } from 'element-plus';
+
+import { AgentSelect } from '#/views/ai/agent/components';
 
 import NodeReferenceTags from './node-reference-tags.vue';
 import StructuredOutputField from './structured-output-field.vue';
@@ -14,11 +12,24 @@ import StructuredOutputField from './structured-output-field.vue';
 defineOptions({ name: 'AiWorkflowAgentNodeForm' });
 
 defineProps<{
-  options: { label: string; value: number }[]; // Agent 选项，由画布提供
   references: string[]; // 可引用变量
 }>();
 
+const emit = defineEmits<{
+  resourceName: [id: number, name: string]; // 选择了 Agent：用于画布的节点摘要
+}>();
+
 const config = defineModel<Record<string, any>>('config', { required: true });
+
+const agentSelectRef = ref<InstanceType<typeof AgentSelect>>();
+
+/** 选择 Agent：回传名称 */
+function handleAgentChange(id: number) {
+  const name = agentSelectRef.value?.format(id);
+  if (name) {
+    emit('resourceName', id, name);
+  }
+}
 
 /** 点击变量：追加到输入提示 */
 function handleInsert(reference: string) {
@@ -29,12 +40,10 @@ function handleInsert(reference: string) {
 <template>
   <ElForm label-position="top">
     <ElFormItem label="Agent" required>
-      <ElSelect
+      <AgentSelect
+        ref="agentSelectRef"
         v-model="config.agentId"
-        class="w-full"
-        placeholder="请选择 Agent"
-        filterable
-        :options="options"
+        @change="handleAgentChange"
       />
       <div class="text-muted-foreground mt-1 text-xs leading-[18px]">
         列出你可用的 Agent（启用，且已公开或由你创建）；运行时按发起用户再次校验

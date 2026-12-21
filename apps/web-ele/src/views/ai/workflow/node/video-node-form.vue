@@ -43,6 +43,10 @@ defineProps<{
   references: string[]; // 可引用变量
 }>();
 
+const emit = defineEmits<{
+  resourceName: [id: number, name: string]; // 选择了模型：用于画布的节点摘要
+}>();
+
 const config = defineModel<Record<string, any>>('config', { required: true });
 
 const timeout = WORKFLOW_MEDIA_TIMEOUTS[AiWorkflowNodeTypeEnum.VIDEO]!;
@@ -168,11 +172,12 @@ function handleTypeChange() {
   handleModelChange();
 }
 
-/** 切换模型：生成方式、参数重置为模型的默认值，与视频创作页一致 */
+/** 切换模型：生成方式、参数重置为模型的默认值，与视频创作页一致；并回传名称 */
 function handleModelChange() {
   if (!selectedModel.value) {
     return;
   }
+  emit('resourceName', selectedModel.value.id, selectedModel.value.name);
   if (isGenerate.value && !capability.value.modes.includes(config.value.mode)) {
     config.value.mode = capability.value.modes[0];
   }
@@ -390,7 +395,12 @@ onMounted(async () => {
       依赖视频的同步任务查询、转存结果；停止、超时只中断等待，服务商任务撤不回，视频可能稍后完成
     </div>
     <div class="text-muted-foreground text-xs">
-      输出：<code v-pre>{{ 节点编号.url }}</code>（视频地址）、<code v-pre>{{ 节点编号.videoId }}</code>、<code v-pre>{{ 节点编号.duration }}</code>
+      输出：
+      <code v-pre>{{ 节点编号.url }}</code>
+      （视频地址）、
+      <code v-pre>{{ 节点编号.videoId }}</code>
+      、
+      <code v-pre>{{ 节点编号.duration }}</code>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </ElForm>
