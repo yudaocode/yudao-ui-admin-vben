@@ -17,9 +17,23 @@ defineProps<{
   references: string[]; // 可引用变量
 }>();
 
+const emit = defineEmits<{
+  resourceName: [id: number, name: string]; // 选择了模型：用于画布的节点摘要
+}>();
+
 const config = defineModel<Record<string, any>>('config', { required: true });
 
+const modelSelectRef = ref<InstanceType<typeof ModelSelect>>();
+
 const focusedField = ref<'systemPrompt' | 'userPrompt'>('userPrompt');
+
+/** 选择模型：回传名称 */
+function handleModelChange() {
+  const name = modelSelectRef.value?.format(config.value.modelId);
+  if (name) {
+    emit('resourceName', config.value.modelId, name);
+  }
+}
 
 /** 点击变量：追加到最近聚焦的提示词 */
 function handleInsert(reference: string) {
@@ -32,9 +46,11 @@ function handleInsert(reference: string) {
   <Form layout="vertical">
     <Form.Item label="对话模型" required>
       <ModelSelect
+        ref="modelSelectRef"
         v-model="config.modelId"
         :type="AiModelTypeEnum.CHAT"
         placeholder="请选择对话模型"
+        @change="handleModelChange"
       />
     </Form.Item>
     <Form.Item label="系统提示词">
@@ -100,7 +116,10 @@ function handleInsert(reference: string) {
     </div>
     <StructuredOutputField v-model:config="config" />
     <div class="text-muted-foreground text-xs">
-      输出：<code v-pre>{{ 节点编号.text }}</code>（模型回复）、<code v-pre>{{ 节点编号.usage.totalTokens }}</code>
+      输出：
+      <code v-pre>{{ 节点编号.text }}</code>
+      （模型回复）、
+      <code v-pre>{{ 节点编号.usage.totalTokens }}</code>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </Form>

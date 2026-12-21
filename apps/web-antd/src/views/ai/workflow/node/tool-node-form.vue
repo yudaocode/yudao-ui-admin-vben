@@ -25,6 +25,10 @@ defineProps<{
   references: string[]; // 可引用变量
 }>();
 
+const emit = defineEmits<{
+  resourceName: [id: number, name: string]; // 选择了工具：用于画布的节点摘要
+}>();
+
 const config = defineModel<Record<string, any>>('config', { required: true });
 
 const timeout = WORKFLOW_TOOL_TIMEOUTS[AiWorkflowNodeTypeEnum.TOOL]!;
@@ -48,8 +52,11 @@ const schemaArguments = computed(() =>
   getWorkflowSchemaArguments(selectedTool.value?.inputSchema),
 ); // 选中工具的入参结构
 
-/** 切换工具：按入参结构重建入参，保留同名入参已填写的值 */
+/** 切换工具：按入参结构重建入参，保留同名入参已填写的值，并回传名称 */
 function handleToolChange() {
+  if (selectedTool.value) {
+    emit('resourceName', selectedTool.value.id, selectedTool.value.name);
+  }
   const current: WorkflowNameValue[] = config.value.arguments || [];
   config.value.arguments = schemaArguments.value.map((item) => ({
     name: item.name,
@@ -123,7 +130,11 @@ onMounted(async () => {
       调用前需要用户确认的工具不能执行，需要人工把关时在前面加「人工确认」节点；不重试
     </div>
     <div class="text-muted-foreground text-xs">
-      输出：<code v-pre>{{ 节点编号.text }}</code>（结果文本）、<code v-pre>{{ 节点编号.json }}</code>（结果是 JSON 时的解析结果）
+      输出：
+      <code v-pre>{{ 节点编号.text }}</code>
+      （结果文本）、
+      <code v-pre>{{ 节点编号.json }}</code>
+      （结果是 JSON 时的解析结果）
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </Form>

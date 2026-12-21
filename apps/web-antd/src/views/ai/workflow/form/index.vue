@@ -6,6 +6,7 @@ import type {
 } from '../version/types';
 
 import type {
+  AiWorkflowResourceNames,
   AiWorkflowRespVO,
   AiWorkflowVersionRespVO,
 } from '#/api/ai/workflow';
@@ -42,6 +43,7 @@ import {
 import { createWorkflow, getWorkflow, updateWorkflow } from '#/api/ai/workflow';
 import {
   isVueFlowGraph,
+  pickWorkflowResourceNames,
   validateWorkflowGraph,
 } from '#/views/ai/workflow/utils';
 
@@ -77,6 +79,7 @@ const formData = ref<any>({
 });
 const workflowData = ref<any>({}); // 画布加载时使用的工作流图，提供给画布设计
 provide('workflowData', workflowData);
+const resourceNames = ref<AiWorkflowResourceNames>(); // workflowData 引用资源的名称，只用于节点摘要，不随保存提交
 const designKey = ref(0); // 画布的 key：恢复版本后加 1，让画布按新的草稿重新加载
 const loaded = ref(false); // 数据是否加载完成
 const fullscreen = ref(false); // 是否全屏：设计页铺满整个窗口
@@ -88,14 +91,15 @@ const isUpdate = computed(() => !!formData.value.id); // 是否已保存过（�
 const graphUnreadable = ref(false); // 已保存的图非空但无法读取：禁止进入设计和保存，避免覆盖原数据
 
 /**
- * 加载已保存的工作流图
+ * 加载已保存的工作流图，以及图引用资源的名称
  *
  * 1. 空图（空串、null、没有节点）：按新图继续设计
  * 2. Vue Flow 图：正常编辑
  * 3. 其它（解析失败、不是对象、节点无法读取）：标记为无法读取
  */
-function loadWorkflowGraph(graph?: string) {
+function loadWorkflowGraph(graph?: string, names?: AiWorkflowResourceNames) {
   workflowData.value = {};
+  resourceNames.value = names;
   if (!graph?.trim()) {
     return;
   }
@@ -154,7 +158,7 @@ async function loadCopyData(copyId: number) {
     workflow.name.slice(0, NAME_MAX_LENGTH - COPY_NAME_SUFFIX.length) +
     COPY_NAME_SUFFIX;
   formData.value.remark = workflow.remark;
-  loadWorkflowGraph(workflow.graph);
+  loadWorkflowGraph(workflow.graph, pickWorkflowResourceNames(workflow));
   checkGraphUnreadable();
   return true;
 }
@@ -168,7 +172,10 @@ async function initData() {
       return;
     }
     formData.value = await getWorkflow(id);
-    loadWorkflowGraph(formData.value.graph);
+    loadWorkflowGraph(
+      formData.value.graph,
+      pickWorkflowResourceNames(formData.value),
+    );
     checkGraphUnreadable();
   } else if (route.query.copyId) {
     const copyId = parseId(route.query.copyId);
@@ -462,7 +469,7 @@ function handleRestored(version: AiWorkflowVersionRespVO) {
   graphUnreadable.value = false;
   dirty.value = false;
   saveFailed.value = false;
-  loadWorkflowGraph(version.graph);
+  loadWorkflowGraph(version.graph, pickWorkflowResourceNames(version));
   designKey.value++;
 }
 
@@ -653,6 +660,7 @@ onMounted(initData);
           :key="designKey"
           ref="workflowDesignRef"
           v-model="formData"
+          :resource-names="resourceNames"
           :fullscreen="fullscreen"
           @ready="handleGraphReady"
           @change="refreshDirty"

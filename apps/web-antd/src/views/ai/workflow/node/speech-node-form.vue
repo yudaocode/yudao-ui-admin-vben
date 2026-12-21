@@ -27,6 +27,10 @@ defineProps<{
   references: string[]; // 可引用变量
 }>();
 
+const emit = defineEmits<{
+  resourceName: [id: number, name: string]; // 选择了模型：用于画布的节点摘要
+}>();
+
 const config = defineModel<Record<string, any>>('config', { required: true });
 
 const timeout = WORKFLOW_MEDIA_TIMEOUTS[AiWorkflowNodeTypeEnum.SPEECH]!;
@@ -65,6 +69,7 @@ function handleModelChange() {
   if (!model) {
     return;
   }
+  emit('resourceName', model.id, model.name);
   if (!model.voices.some((item) => item.value === config.value.voice)) {
     config.value.voice = model.voices[0]?.value || '';
   }
@@ -189,7 +194,12 @@ onMounted(async () => {
       停止、超时只中断等待，语音可能稍后完成；腾讯云长文本由语音的同步任务继续查询结果
     </div>
     <div class="text-muted-foreground text-xs">
-      输出：<code v-pre>{{ 节点编号.url }}</code>（音频地址）、<code v-pre>{{ 节点编号.speechId }}</code>、<code v-pre>{{ 节点编号.format }}</code>
+      输出：
+      <code v-pre>{{ 节点编号.url }}</code>
+      （音频地址）、
+      <code v-pre>{{ 节点编号.speechId }}</code>
+      、
+      <code v-pre>{{ 节点编号.format }}</code>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </Form>

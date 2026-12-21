@@ -29,10 +29,22 @@ const options = computed(() =>
   })),
 ); // 下拉选项：名称后带线上版本号
 
+/** 格式化选中值 */
+function format(value?: number | number[]) {
+  const ids = arguments.length > 0 ? value : modelValue.value;
+  return (Array.isArray(ids) ? ids : [ids])
+    .map((id) => list.value.find((item) => item.id === id)?.name)
+    .filter(Boolean)
+    .join('、');
+}
+
 /** 初始化 */
 onMounted(async () => {
   list.value = await getSimpleWorkflowList();
 });
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

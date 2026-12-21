@@ -44,6 +44,10 @@ defineProps<{
   references: string[]; // 可引用变量
 }>();
 
+const emit = defineEmits<{
+  resourceName: [id: number, name: string]; // 选择了模型：用于画布的节点摘要
+}>();
+
 const config = defineModel<Record<string, any>>('config', { required: true });
 
 const MJ_MODE_CONSISTENCY = AiImageModeEnum.MIDJOURNEY_CONSISTENCY;
@@ -114,8 +118,11 @@ type FocusedField =
   | number;
 const focused = ref<FocusedField>('prompt'); // 最近编辑的输入框；数字为参考图下标
 
-/** 切换模型：按模型类型重置参数，保留提示词与超时 */
+/** 切换模型：按模型类型重置参数，保留提示词与超时，并回传名称 */
 function handleModelChange() {
+  if (selectedModel.value) {
+    emit('resourceName', selectedModel.value.id, selectedModel.value.name);
+  }
   const keep = {
     modelId: config.value.modelId,
     prompt: config.value.prompt || '',

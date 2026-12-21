@@ -1,5 +1,7 @@
 <!-- AI 工作流：思维导图节点配置。复用思维导图创作的系统提示词，输出最多四级标题的 Markdown -->
 <script lang="ts" setup>
+import { ref } from 'vue';
+
 import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@vben/constants';
 
 import { Form, FormItem, InputNumber, Textarea } from 'ant-design-vue';
@@ -15,9 +17,23 @@ defineProps<{
   references: string[]; // 可引用变量
 }>();
 
+const emit = defineEmits<{
+  resourceName: [id: number, name: string]; // 选择了模型：用于画布的节点摘要
+}>();
+
 const config = defineModel<Record<string, any>>('config', { required: true });
 
+const modelSelectRef = ref<InstanceType<typeof ModelSelect>>();
+
 const timeout = WORKFLOW_MEDIA_TIMEOUTS[AiWorkflowNodeTypeEnum.MINDMAP]!;
+
+/** 选择模型：回传名称 */
+function handleModelChange() {
+  const name = modelSelectRef.value?.format(config.value.modelId);
+  if (name) {
+    emit('resourceName', config.value.modelId, name);
+  }
+}
 
 /** 点击变量：追加到主题 */
 function handleInsert(reference: string) {
@@ -29,9 +45,11 @@ function handleInsert(reference: string) {
   <Form layout="vertical">
     <FormItem label="对话模型" required>
       <ModelSelect
+        ref="modelSelectRef"
         v-model="config.modelId"
         :type="AiModelTypeEnum.CHAT"
         placeholder="请选择对话模型"
+        @change="handleModelChange"
       />
     </FormItem>
     <FormItem label="主题" required>
@@ -55,7 +73,12 @@ function handleInsert(reference: string) {
       复用思维导图：记录在「我的思维导图」，用量记入请求日志；失败不重试，停止、超时会取消生成
     </div>
     <div class="text-muted-foreground text-xs">
-      输出：<code v-pre>{{ 节点编号.text }}</code>（Markdown）、<code v-pre>{{ 节点编号.mindMapId }}</code>、<code v-pre>{{ 节点编号.usage.totalTokens }}</code>
+      输出：
+      <code v-pre>{{ 节点编号.text }}</code>
+      （Markdown）、
+      <code v-pre>{{ 节点编号.mindMapId }}</code>
+      、
+      <code v-pre>{{ 节点编号.usage.totalTokens }}</code>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </Form>

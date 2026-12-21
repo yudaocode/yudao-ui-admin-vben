@@ -25,6 +25,10 @@ defineProps<{
   references: string[]; // 可引用变量
 }>();
 
+const emit = defineEmits<{
+  resourceName: [id: number, name: string]; // 选择了 MCP 服务：用于画布的节点摘要
+}>();
+
 const config = defineModel<Record<string, any>>('config', { required: true });
 
 const timeout = WORKFLOW_TOOL_TIMEOUTS[AiWorkflowNodeTypeEnum.MCP]!;
@@ -43,8 +47,12 @@ const schemaArguments = computed(() =>
   getWorkflowSchemaArguments(selectedTool.value?.inputSchema),
 ); // 选中工具的入参结构
 
-/** 切换 MCP 服务：清空工具与入参 */
+/** 切换 MCP 服务：清空工具与入参，并回传名称 */
 function handleMcpChange() {
+  const mcp = mcps.value.find((item) => item.id === config.value.mcpId);
+  if (mcp) {
+    emit('resourceName', mcp.id, mcp.name);
+  }
   config.value.toolName = undefined;
   config.value.arguments = [];
   focusedIndex.value = undefined;
@@ -152,7 +160,11 @@ onMounted(async () => {
       入参的值整串只是一个引用时保留原始类型，其它文本按工具的入参结构转成数字、布尔、对象、数组；不重试
     </div>
     <div class="text-muted-foreground text-xs">
-      输出：<code v-pre>{{ 节点编号.text }}</code>（结果文本）、<code v-pre>{{ 节点编号.json }}</code>（结果是 JSON 时的解析结果）
+      输出：
+      <code v-pre>{{ 节点编号.text }}</code>
+      （结果文本）、
+      <code v-pre>{{ 节点编号.json }}</code>
+      （结果是 JSON 时的解析结果）
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </Form>
