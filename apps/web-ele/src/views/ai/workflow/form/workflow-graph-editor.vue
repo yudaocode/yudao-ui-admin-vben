@@ -244,30 +244,44 @@ const agentNames = ref(new Map<number, string>());
 const mcpNames = ref(new Map<number, string>());
 const toolNames = ref(new Map<number, string>());
 const channelNames = ref(new Map<number, string>());
+const knowledgeOptions = computed(() =>
+  formatSelectOptions(knowledgeNames.value),
+); // 知识检索节点的知识库选项
+const agentOptions = computed(() => formatSelectOptions(agentNames.value)); // Agent 节点的 Agent 选项
 
-/** 加载摘要用的模型、知识库、Agent、MCP、工具、消息渠道名称：任一接口失败不影响画布 */
+/** 名称映射转为下拉选项 */
+function formatSelectOptions(names: Map<number, string>) {
+  return Array.from(names, ([value, label]) => ({ label, value }));
+}
+
+/** 加载摘要用的模型、知识库、Agent、MCP、工具、消息渠道名称：任一接口失败不影响画布；知识库、Agent 也是节点下拉选项，各自返回即赋值 */
 async function loadSummaryNames() {
-  const [modelLists, knowledges, agents, mcps, tools, channels] =
-    await Promise.all([
-      Promise.all(
-        SUMMARY_MODEL_TYPES.map((type) =>
-          getSimpleModelList(type).catch(() => []),
-        ),
+  const [modelLists, mcps, tools, channels] = await Promise.all([
+    Promise.all(
+      SUMMARY_MODEL_TYPES.map((type) =>
+        getSimpleModelList(type).catch(() => []),
       ),
-      getSimpleKnowledgeList().catch(() => []),
-      getSimpleAgentList().catch(() => []),
-      getSimpleMcpList().catch(() => []),
-      getSimpleToolList().catch(() => []),
-      getSimpleChannelList().catch(() => []),
-    ]);
+    ),
+    getSimpleMcpList().catch(() => []),
+    getSimpleToolList().catch(() => []),
+    getSimpleChannelList().catch(() => []),
+    getSimpleKnowledgeList()
+      .catch(() => [])
+      .then((knowledges) => {
+        knowledgeNames.value = new Map(
+          knowledges.map((item) => [item.id as number, item.name]),
+        );
+      }),
+    getSimpleAgentList()
+      .catch(() => [])
+      .then((agents) => {
+        agentNames.value = new Map(
+          agents.map((item) => [item.id as number, item.name]),
+        );
+      }),
+  ]);
   modelNames.value = new Map(
     modelLists.flat().map((item) => [item.id, item.name]),
-  );
-  knowledgeNames.value = new Map(
-    knowledges.map((item) => [item.id as number, item.name]),
-  );
-  agentNames.value = new Map(
-    agents.map((item) => [item.id as number, item.name]),
   );
   mcpNames.value = new Map(mcps.map((item) => [item.id as number, item.name]));
   toolNames.value = new Map(
@@ -1461,6 +1475,7 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus });
           v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.KNOWLEDGE"
           :key="`knowledge-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
+          :options="knowledgeOptions"
           :references="references"
         />
         <ConditionNodeForm
@@ -1487,6 +1502,7 @@ defineExpose({ getData, markErrors, selectNode, setRunStatus });
           v-else-if="selectedNode.type === AiWorkflowNodeTypeEnum.AGENT"
           :key="`agent-${selectedNode.id}`"
           v-model:config="selectedNode.data.config"
+          :options="agentOptions"
           :references="references"
         />
         <!-- 联网搜索、循环、人工确认、生图 -->

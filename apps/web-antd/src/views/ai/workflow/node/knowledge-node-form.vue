@@ -1,28 +1,20 @@
 <!-- AI 工作流：知识检索节点配置；检索参数留空时使用知识库自身配置 -->
 <script lang="ts" setup>
-import type { AiKnowledgeRespVO } from '#/api/ai/knowledge';
-
-import { onMounted, ref } from 'vue';
-
 import { DICT_TYPE } from '@vben/constants';
 import { getStringDictOptions } from '@vben/hooks';
 
 import { Form, Input, InputNumber, Select } from 'ant-design-vue';
-
-import { getSimpleKnowledgeList } from '#/api/ai/knowledge';
 
 import NodeReferenceTags from './node-reference-tags.vue';
 
 defineOptions({ name: 'AiWorkflowKnowledgeNodeForm' });
 
 defineProps<{
+  options: { label: string; value: number }[]; // 知识库选项，由画布提供
   references: string[]; // 可引用变量
 }>();
 
 const config = defineModel<Record<string, any>>('config', { required: true });
-
-const knowledges = ref<AiKnowledgeRespVO[]>([]);
-const knowledgeLoading = ref(false);
 
 /** 点击变量：追加到查询内容 */
 function handleInsert(reference: string) {
@@ -33,16 +25,6 @@ function handleInsert(reference: string) {
 function handleRetrievalModeChange(value: any) {
   config.value.retrievalMode = value ?? undefined;
 }
-
-/** 初始化 */
-onMounted(async () => {
-  knowledgeLoading.value = true;
-  try {
-    knowledges.value = await getSimpleKnowledgeList();
-  } finally {
-    knowledgeLoading.value = false;
-  }
-});
 </script>
 
 <template>
@@ -54,10 +36,7 @@ onMounted(async () => {
         placeholder="请选择知识库"
         show-search
         option-filter-prop="label"
-        :loading="knowledgeLoading"
-        :options="
-          knowledges.map((item) => ({ label: item.name, value: item.id }))
-        "
+        :options="options"
       />
     </Form.Item>
     <Form.Item label="查询内容" required>

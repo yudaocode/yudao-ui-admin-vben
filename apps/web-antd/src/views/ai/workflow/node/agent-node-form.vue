@@ -1,12 +1,6 @@
 <!-- AI 工作流：Agent 节点配置 -->
 <script lang="ts" setup>
-import type { AiAgentRespVO } from '#/api/ai/agent';
-
-import { onMounted, ref } from 'vue';
-
 import { Form, Input, InputNumber, Select } from 'ant-design-vue';
-
-import { getSimpleAgentList } from '#/api/ai/agent';
 
 import NodeReferenceTags from './node-reference-tags.vue';
 import StructuredOutputField from './structured-output-field.vue';
@@ -14,28 +8,16 @@ import StructuredOutputField from './structured-output-field.vue';
 defineOptions({ name: 'AiWorkflowAgentNodeForm' });
 
 defineProps<{
+  options: { label: string; value: number }[]; // Agent 选项，由画布提供
   references: string[]; // 可引用变量
 }>();
 
 const config = defineModel<Record<string, any>>('config', { required: true });
 
-const agents = ref<AiAgentRespVO[]>([]);
-const agentLoading = ref(false);
-
 /** 点击变量：追加到输入提示 */
 function handleInsert(reference: string) {
   config.value.prompt = (config.value.prompt || '') + reference;
 }
-
-/** 初始化 */
-onMounted(async () => {
-  agentLoading.value = true;
-  try {
-    agents.value = await getSimpleAgentList();
-  } finally {
-    agentLoading.value = false;
-  }
-});
 </script>
 
 <template>
@@ -47,8 +29,7 @@ onMounted(async () => {
         placeholder="请选择 Agent"
         show-search
         option-filter-prop="label"
-        :loading="agentLoading"
-        :options="agents.map((item) => ({ label: item.name, value: item.id }))"
+        :options="options"
       />
       <div class="text-muted-foreground mt-1 text-xs leading-[18px]">
         列出你可用的 Agent（启用，且已公开或由你创建）；运行时按发起用户再次校验
