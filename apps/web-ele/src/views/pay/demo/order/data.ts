@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { PayDemoOrderRespVO } from '#/api/pay/demo/order';
 
 import { DICT_TYPE } from '@vben/constants';
 import { formatDateTime } from '@vben/utils';
@@ -36,7 +37,7 @@ export function useFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<PayDemoOrderRespVO>['columns'] {
   return [
     {
       field: 'id',

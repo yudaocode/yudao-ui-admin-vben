@@ -1,5 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
-import type { VxeGridPropTypes } from '#/adapter/vxe-table';
+import type {
+  VxeGridPropTypes,
+  VxeTableGridOptions,
+} from '#/adapter/vxe-table';
+import type { MpAutoReplyRespVO } from '#/api/mp/auto-reply';
 
 import { markRaw } from 'vue';
 
@@ -15,7 +19,7 @@ import { WxReply } from '#/views/mp/components';
 /** 列表的字段 */
 export function useGridColumns(
   msgType: AutoReplyMsgType,
-): VxeGridPropTypes.Columns {
+): VxeTableGridOptions<MpAutoReplyRespVO>['columns'] {
   const columns: VxeGridPropTypes.Columns = [];
   // 请求消息类型列（仅消息回复显示）
   if (msgType === AutoReplyMsgType.Message) {

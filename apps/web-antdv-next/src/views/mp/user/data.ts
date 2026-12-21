@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { MpUserRespVO } from '#/api/mp/user';
 
 import { getSimpleTagList } from '#/api/mp/tag';
 
@@ -76,7 +77,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MpUserRespVO>['columns'] {
   return [
     {
       field: 'id',

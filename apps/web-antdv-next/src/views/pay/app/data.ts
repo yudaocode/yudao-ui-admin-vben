@@ -51,7 +51,7 @@ export function useGridColumns(
     newStatus: number,
     row: PayAppRespVO,
   ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<PayAppRespVO>['columns'] {
   return [
     {
       field: 'appKey',

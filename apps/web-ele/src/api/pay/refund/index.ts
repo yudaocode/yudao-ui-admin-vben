@@ -40,7 +40,7 @@ export interface PayRefundPageItemRespVO {
   notifyUrl: string; // 异步通知地址
   status: number; // 退款状态，参见 PayRefundStatusEnum 枚举
   payPrice: number; // 支付金额
-  refundPrice: number; // 退款金额,单位分
+  refundPrice: number; // 退款金额，单位分
   reason: string; // 退款原因
   userIp: string; // 用户 IP
   channelOrderNo: string; // 渠道订单号
@@ -66,7 +66,7 @@ export interface PayRefundDetailsRespVO {
   notifyUrl: string; // 异步通知地址
   status: number; // 退款状态，参见 PayRefundStatusEnum 枚举
   payPrice: number; // 支付金额
-  refundPrice: number; // 退款金额,单位分
+  refundPrice: number; // 退款金额，单位分
   reason: string; // 退款原因
   userIp: string; // 用户 IP
   channelOrderNo: string; // 渠道订单号

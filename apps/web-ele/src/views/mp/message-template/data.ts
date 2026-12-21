@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
-import type { VxeGridPropTypes } from '#/adapter/vxe-table';
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { MpMessageTemplateRespVO } from '#/api/mp/message-template';
 
 import { ref } from 'vue';
 
@@ -104,7 +105,7 @@ export function useSendFormSchema(accountId?: number): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeGridPropTypes.Columns {
+export function useGridColumns(): VxeTableGridOptions<MpMessageTemplateRespVO>['columns'] {
   return [
     {
       title: '公众号模板 ID',
