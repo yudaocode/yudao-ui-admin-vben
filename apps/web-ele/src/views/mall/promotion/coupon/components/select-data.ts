@@ -39,7 +39,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 /** 优惠券选择的表格列 */
 export function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
-    { type: 'checkbox', width: 55 },
+    { type: 'checkbox', width: 40 },
     {
       field: 'name',
       title: '优惠券名称',

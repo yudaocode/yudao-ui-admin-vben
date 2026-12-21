@@ -343,7 +343,7 @@ export function useGridColumns(
     newStatus: number,
     row: CouponTemplateRespVO,
   ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<CouponTemplateRespVO>['columns'] {
   return [
     {
       field: 'name',

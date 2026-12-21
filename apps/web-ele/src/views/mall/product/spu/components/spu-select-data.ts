@@ -64,7 +64,7 @@ export function useGridColumns(
       visible: isSelectSku,
       slots: { content: 'expand_content' },
     },
-    { type: 'checkbox', width: 55 },
+    { type: 'checkbox', width: 40 },
     {
       field: 'id',
       title: '商品编号',

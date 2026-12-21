@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { MemberSignInRecordRespVO } from '#/api/member/signin/record';
 
 import { h } from 'vue';
 
@@ -41,7 +42,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MemberSignInRecordRespVO>['columns'] {
   return [
     {
       field: 'id',

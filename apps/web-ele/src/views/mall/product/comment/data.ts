@@ -153,7 +153,7 @@ export function useGridColumns(
     newStatus: boolean,
     row: ProductCommentRespVO,
   ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<ProductCommentRespVO>['columns'] {
   const { hasAccessByCodes } = useAccess();
   return [
     {

@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { RewardActivityRespVO } from '#/api/mall/promotion/reward/reward-activity';
 
 import {
   DICT_TYPE,
@@ -37,7 +38,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<RewardActivityRespVO>['columns'] {
   return [
     {
       field: 'name',

@@ -83,7 +83,7 @@ const formSchema = computed<VbenFormSchema[]>(() => [
 const gridColumns = computed<VxeGridProps['columns']>(() => {
   const columns: VxeGridProps['columns'] = [];
   if (props.multiple) {
-    columns.push({ type: 'checkbox', width: 55 });
+    columns.push({ type: 'checkbox', width: 40 });
   } else {
     columns.push({ type: 'radio', width: 55 });
   }

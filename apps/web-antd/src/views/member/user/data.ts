@@ -239,7 +239,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
       type: 'checkbox',
-      width: 50,
+      width: 40,
     },
     {
       field: 'id',

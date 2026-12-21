@@ -53,7 +53,7 @@ export function useGridColumns(
     newEnabled: boolean,
     row: BrokerageUserRespVO,
   ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<BrokerageUserRespVO>['columns'] {
   const { hasAccessByCodes } = useAccess();
   return [
     {

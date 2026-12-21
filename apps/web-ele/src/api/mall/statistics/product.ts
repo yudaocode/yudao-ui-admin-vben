@@ -36,7 +36,7 @@ export function getProductStatisticsAnalyse(params: ProductStatisticsReqVO) {
   );
 }
 
-/** 查询商品统计明细（日期维度） */
+/** 查询商品统计明细列表（日期维度） */
 export function getProductStatisticsList(params: ProductStatisticsReqVO) {
   return requestClient.get<ProductStatisticsRespVO[]>(
     '/statistics/product/list',

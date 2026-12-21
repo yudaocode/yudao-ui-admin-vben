@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { DiyPageRespVO } from '#/api/mall/promotion/diy/page';
 
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -69,7 +70,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<DiyPageRespVO>['columns'] {
   return [
     {
       field: 'id',

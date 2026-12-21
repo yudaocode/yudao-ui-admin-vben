@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { DeliveryPickUpStoreRespVO } from '#/api/mall/trade/delivery/pick-up-store';
 
 import { markRaw } from 'vue';
 
@@ -204,7 +205,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<DeliveryPickUpStoreRespVO>['columns'] {
   return [
     {
       field: 'id',

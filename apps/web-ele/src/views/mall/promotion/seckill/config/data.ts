@@ -98,7 +98,7 @@ export function useGridColumns(
     newStatus: number,
     row: SeckillConfigRespVO,
   ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<SeckillConfigRespVO>['columns'] {
   return [
     {
       title: '秒杀时段名称',

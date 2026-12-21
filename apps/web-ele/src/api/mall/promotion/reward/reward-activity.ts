@@ -12,7 +12,7 @@ export interface RewardActivitySaveReqVO {
   conditionType: number; // 条件类型
   productScope: number; // 商品范围
   productScopeValues?: number[]; // 商品范围编号的数组
-  rules?: RewardActivityRuleVO[];
+  rules?: RewardActivityRuleVO[]; // 优惠规则的数组
 }
 
 /** 优惠规则 */
@@ -39,7 +39,7 @@ export interface RewardActivityRespVO {
   conditionType: number; // 条件类型
   productScope: number; // 商品范围
   productScopeValues?: number[]; // 商品范围编号的数组
-  rules?: RewardActivityRuleVO[];
+  rules?: RewardActivityRuleVO[]; // 优惠规则的数组
   id: number; // 活动编号
   status: number; // 活动状态
   createTime: Date; // 创建时间

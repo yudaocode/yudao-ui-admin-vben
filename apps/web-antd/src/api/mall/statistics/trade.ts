@@ -72,7 +72,7 @@ export function getTradeStatisticsAnalyse(params: TradeTrendReqVO) {
   );
 }
 
-/** 查询交易状况明细 */
+/** 查询交易状况明细列表 */
 export function getTradeStatisticsList(params: TradeTrendReqVO) {
   return requestClient.get<TradeTrendSummaryRespVO[]>(
     '/statistics/trade/list',
