@@ -277,7 +277,11 @@ function handlePointForm(id?: number) {
 
 /** 删除点位 */
 async function handleDeletePoint(row: IotDeviceModbusPointRespVO) {
-  await confirm(`确定要删除点位【${row.name}】吗？`);
+  try {
+    await confirm(`确定要删除点位【${row.name}】吗？`);
+  } catch {
+    return;
+  }
   await deleteDeviceModbusPoint(row.id!);
   ElMessage.success('删除成功');
   await gridApi.query();

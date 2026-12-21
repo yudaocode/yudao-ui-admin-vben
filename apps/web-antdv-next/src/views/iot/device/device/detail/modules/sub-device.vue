@@ -123,7 +123,11 @@ function handleRowCheckboxChange({ records }: { records: IotDeviceRespVO[] }) {
 
 /** 解绑子设备 */
 async function handleUnbind(row: IotDeviceRespVO) {
-  await confirm(`确定要解绑子设备【${row.deviceName}】吗？`);
+  try {
+    await confirm(`确定要解绑子设备【${row.deviceName}】吗？`);
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: `正在解绑【${row.deviceName}】...`,
     duration: 0,
@@ -139,7 +143,11 @@ async function handleUnbind(row: IotDeviceRespVO) {
 
 /** 批量解绑子设备 */
 async function handleUnbindBatch() {
-  await confirm(`确定要解绑选中的 ${checkedIds.value.length} 个子设备吗？`);
+  try {
+    await confirm(`确定要解绑选中的 ${checkedIds.value.length} 个子设备吗？`);
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: '正在批量解绑...',
     duration: 0,

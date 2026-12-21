@@ -145,7 +145,11 @@ async function handleDeleteBatch() {
     message.warning('请选择要删除的设备');
     return;
   }
-  await confirm($t('ui.actionMessage.deleteBatchConfirm'));
+  try {
+    await confirm($t('ui.actionMessage.deleteBatchConfirm'));
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deletingBatch'),
     duration: 0,
