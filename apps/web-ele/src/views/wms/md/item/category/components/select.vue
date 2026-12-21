@@ -3,7 +3,7 @@ import type { WmsItemCategoryRespVO } from '#/api/wms/md/item/category';
 
 import { computed, onMounted, ref } from 'vue';
 
-import { handleTree } from '@vben/utils';
+import { handleTree, traverseTreeValues } from '@vben/utils';
 
 import { ElTreeSelect } from 'element-plus';
 
@@ -45,8 +45,21 @@ async function getCategoryTree() {
   categoryTree.value = handleTree(data, 'id', 'parentId');
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return (
+    traverseTreeValues(categoryTree.value, (node) => node).find(
+      (item) => item.id === id,
+    )?.name ?? ''
+  );
+}
+
 /** 初始化 */
 onMounted(getCategoryTree);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

@@ -64,8 +64,17 @@ function handleSelected(rows: MesCalTeamRespVO[]) {
   emit('change', row);
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return teamList.value.find((item) => item.id === id)?.name ?? '';
+}
+
 /** 初始化 */
 onMounted(loadTeamList);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>
