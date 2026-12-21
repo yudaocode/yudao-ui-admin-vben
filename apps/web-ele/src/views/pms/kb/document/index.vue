@@ -327,20 +327,24 @@ async function handleNodeAction(node: KnowledgeTreeNode, command: string) {
 async function handleFolderDelete(folder: PmsKnowledgeFolderRespVO) {
   try {
     await confirm(`确认删除文件夹“${folder.title}”吗？`);
-    await deleteKnowledgeFolder(folder.id);
-    ElMessage.success('删除成功');
-    await getTree();
-  } catch {}
+  } catch {
+    return;
+  }
+  await deleteKnowledgeFolder(folder.id);
+  ElMessage.success('删除成功');
+  await getTree();
 }
 
 /** 删除文档并刷新目录树 */
 async function handleDocumentDelete(document: PmsKnowledgeDocumentRespVO) {
   try {
     await confirm(`确认删除文档“${document.title}”吗？`);
-    await deleteKnowledgeDocument(document.id);
-    ElMessage.success('删除成功');
-    await getTree();
-  } catch {}
+  } catch {
+    return;
+  }
+  await deleteKnowledgeDocument(document.id);
+  ElMessage.success('删除成功');
+  await getTree();
 }
 
 /** 从知识库主页进入限定当前知识库的搜索 */
@@ -504,15 +508,16 @@ async function handleDocumentLike() {
 /** 退出知识库 */
 async function handleExitLibrary() {
   try {
-    // 退出的二次确认
     await confirm(
       `确认退出知识库“${library.value?.name}”吗？退出后将无法访问私有内容。`,
     );
-    // 发起退出
-    await exitKnowledgeLibrary(libraryId.value);
-    ElMessage.success('已退出知识库');
-    await router.push('/pms/kb/library');
-  } catch {}
+  } catch {
+    return;
+  }
+  // 发起退出
+  await exitKnowledgeLibrary(libraryId.value);
+  ElMessage.success('已退出知识库');
+  await router.push('/pms/kb/library');
 }
 
 /** 内容变化后刷新目录与选中内容 */

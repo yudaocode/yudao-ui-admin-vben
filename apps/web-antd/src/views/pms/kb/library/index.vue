@@ -130,24 +130,25 @@ async function handleDelete(library: PmsKnowledgeLibraryRespVO) {
 /** 退出知识库 */
 async function handleExit(library: PmsKnowledgeLibraryRespVO) {
   try {
-    // 退出的二次确认
     await confirm(
       `确认退出知识库“${library.name}”吗？退出后将无法访问私有内容。`,
     );
-    // 发起退出
-    await exitKnowledgeLibrary(library.id);
-    message.success('已退出知识库');
-    // 刷新分组和列表
-    await getGroupList();
-    handleRefresh();
-  } catch {}
+  } catch {
+    return;
+  }
+  // 发起退出
+  await exitKnowledgeLibrary(library.id);
+  message.success('已退出知识库');
+  // 刷新分组和列表
+  await getGroupList();
+  handleRefresh();
 }
 
 /** 修改知识库关注状态 */
 async function handleFavoriteStatusChange(library: PmsKnowledgeLibraryRespVO) {
+  // 修改关注状态的二次确认
+  const text = library.favoriteStatus ? '关注' : '取消关注';
   try {
-    // 修改关注状态的二次确认
-    const text = library.favoriteStatus ? '关注' : '取消关注';
     await confirm(`确认${text}知识库“${library.name}”吗？`);
     // 发起修改关注状态
     await (library.favoriteStatus
@@ -156,11 +157,13 @@ async function handleFavoriteStatusChange(library: PmsKnowledgeLibraryRespVO) {
           entityId: library.id!,
         })
       : deleteKnowledgeFavorite(PmsKnowledgeObjectType.LIBRARY, library.id!));
-    // 刷新列表
-    handleRefresh();
   } catch {
+    // 取消或写入失败时恢复开关
     library.favoriteStatus = !library.favoriteStatus;
+    return;
   }
+  // 刷新列表
+  handleRefresh();
 }
 
 /** 加载知识库分组 */

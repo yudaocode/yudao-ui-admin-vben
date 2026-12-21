@@ -229,7 +229,7 @@ const [IterationStartFormModal, iterationStartFormModalApi] = useVbenModal({
 });
 
 /** 处理迭代更多操作 */
-function handleIterationCommand(command: 'delete' | 'edit') {
+async function handleIterationCommand(command: 'delete' | 'edit') {
   if (!iteration.value) {
     return;
   }
@@ -242,7 +242,7 @@ function handleIterationCommand(command: 'delete' | 'edit') {
       .open();
     return;
   }
-  handleDelete();
+  await handleDelete();
 }
 
 /** 完成迭代 */
@@ -252,10 +252,12 @@ async function handleComplete() {
   }
   try {
     await confirm(`确认完成迭代“${iteration.value.name}”吗？`);
-    await completeIteration(iteration.value.id!);
-    message.success('迭代已完成');
-    await handleIterationChanged();
-  } catch {}
+  } catch {
+    return;
+  }
+  await completeIteration(iteration.value.id!);
+  message.success('迭代已完成');
+  await handleIterationChanged();
 }
 
 /** 删除迭代 */
@@ -265,10 +267,12 @@ async function handleDelete() {
   }
   try {
     await confirm(`确认删除迭代“${iteration.value.name}”吗？`);
-    await deleteIteration(iteration.value.id!);
-    message.success('删除成功');
-    close();
-  } catch {}
+  } catch {
+    return;
+  }
+  await deleteIteration(iteration.value.id!);
+  message.success('删除成功');
+  close();
 }
 
 /** 刷新迭代详情和概览 */

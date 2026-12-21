@@ -286,11 +286,13 @@ async function handleExit(project: PmsProjectRespVO) {
     await confirm(
       `确认退出项目“${project.name}”吗？退出后将不能访问该项目，需要项目管理员重新邀请才能加入。`,
     );
-    // 发起退出
-    await exitProject(project.id);
-    message.success('已退出项目');
-    await handleProjectChanged();
-  } catch {}
+  } catch {
+    return;
+  }
+  // 发起退出
+  await exitProject(project.id);
+  message.success('已退出项目');
+  await handleProjectChanged();
 }
 
 /** 处理项目生命周期操作 */
@@ -313,18 +315,24 @@ async function handleProjectCommand(
     }
     return;
   }
-  try {
-    if (command === 'archive') {
+  if (command === 'archive') {
+    try {
       await confirm(`确认归档项目“${project.name}”吗？`);
-      await archiveProject(project.id);
-      message.success('项目已归档');
-    } else if (command === 'recycle') {
-      await confirm(`确认将项目“${project.name}”移入回收站吗？`);
-      await recycleProject(project.id);
-      message.success('项目已移入回收站');
+    } catch {
+      return;
     }
-    await handleProjectChanged();
-  } catch {}
+    await archiveProject(project.id);
+    message.success('项目已归档');
+  } else if (command === 'recycle') {
+    try {
+      await confirm(`确认将项目“${project.name}”移入回收站吗？`);
+    } catch {
+      return;
+    }
+    await recycleProject(project.id);
+    message.success('项目已移入回收站');
+  }
+  await handleProjectChanged();
 }
 
 /** 项目发生变化后刷新列表与个人分组 */

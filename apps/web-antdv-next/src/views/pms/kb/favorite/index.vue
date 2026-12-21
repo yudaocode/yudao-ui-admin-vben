@@ -73,11 +73,11 @@ async function handleCancelFavorite(
   }
   try {
     await confirm(`确认取消关注“${item.name}”吗？`);
-    await removeFavorite(item);
-    return true;
   } catch {
     return false;
   }
+  await removeFavorite(item);
+  return true;
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

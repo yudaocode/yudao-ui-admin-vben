@@ -405,13 +405,14 @@ function handleDetail(workItem: PmsWorkItemRespVO) {
 /** 归档工作项 */
 async function handleArchive(workItem: PmsWorkItemRespVO) {
   try {
-    // 归档的二次确认
     await confirm(`确认归档${workItemTypeName.value}“${workItem.name}”吗？`);
-    // 发起归档
-    await archiveWorkItem(workItem.id!);
-    message.success('归档成功');
-    await handleDataChanged();
-  } catch {}
+  } catch {
+    return;
+  }
+  // 发起归档
+  await archiveWorkItem(workItem.id!);
+  message.success('归档成功');
+  await handleDataChanged();
 }
 
 /** 将工作项移入回收站 */
@@ -420,23 +421,26 @@ async function handleRecycle(workItem: PmsWorkItemRespVO) {
     await confirm(
       `确认将${workItemTypeName.value}“${workItem.name}”移入回收站吗？`,
     );
-    // 发起删除
-    await recycleWorkItem(workItem.id!);
-    message.success('已移入回收站');
-    await handleDataChanged();
-  } catch {}
+  } catch {
+    return;
+  }
+  // 发起删除
+  await recycleWorkItem(workItem.id!);
+  message.success('已移入回收站');
+  await handleDataChanged();
 }
 
 /** 恢复工作项 */
 async function handleRestore(workItem: PmsWorkItemRespVO) {
   try {
-    // 恢复的二次确认
     await confirm(`确认恢复${workItemTypeName.value}“${workItem.name}”吗？`);
-    // 发起恢复
-    await restoreWorkItem(workItem.id!);
-    message.success('恢复成功');
-    await handleDataChanged();
-  } catch {}
+  } catch {
+    return;
+  }
+  // 发起恢复
+  await restoreWorkItem(workItem.id!);
+  message.success('恢复成功');
+  await handleDataChanged();
 }
 
 /** 彻底删除回收站中的工作项 */
@@ -445,11 +449,13 @@ async function handleDelete(workItem: PmsWorkItemRespVO) {
     await confirm(
       `确认彻底删除${workItemTypeName.value}“${workItem.name}”吗？`,
     );
-    // 发起删除
-    await deleteWorkItem(workItem.id!);
-    message.success('删除成功');
-    await handleDataChanged();
-  } catch {}
+  } catch {
+    return;
+  }
+  // 发起删除
+  await deleteWorkItem(workItem.id!);
+  message.success('删除成功');
+  await handleDataChanged();
 }
 
 /** 打开状态设置弹窗 */

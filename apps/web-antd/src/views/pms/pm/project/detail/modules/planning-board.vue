@@ -187,7 +187,7 @@ function handleWorkItemCommand(command: string, workItem: PmsWorkItemRespVO) {
   if (command === 'edit') {
     workItemFormModalApi.setData({ id: workItem.id }).open();
   } else if (command === 'recycle') {
-    handleRecycleWorkItem(workItem);
+    return handleRecycleWorkItem(workItem);
   }
 }
 
@@ -195,18 +195,23 @@ function handleWorkItemCommand(command: string, workItem: PmsWorkItemRespVO) {
 async function handleRecycleWorkItem(workItem: PmsWorkItemRespVO) {
   try {
     await confirm(`确认将事项“${workItem.name}”移入回收站吗？`);
-    await recycleWorkItem(workItem.id!);
-    message.success('已移入回收站');
-    await getPlanningData();
-  } catch {}
+  } catch {
+    return;
+  }
+  await recycleWorkItem(workItem.id!);
+  message.success('已移入回收站');
+  await getPlanningData();
 }
 
 /** 处理迭代操作 */
-function handleIterationCommand(command: string, iteration: PlanningIteration) {
+async function handleIterationCommand(
+  command: string,
+  iteration: PlanningIteration,
+) {
   if (command === 'start') {
     iterationStartFormModalApi.setData(iteration).open();
   } else if (command === 'complete') {
-    handleCompleteIteration(iteration);
+    await handleCompleteIteration(iteration);
   } else if (command === 'edit') {
     iterationFormModalApi
       .setData({
@@ -215,7 +220,7 @@ function handleIterationCommand(command: string, iteration: PlanningIteration) {
       })
       .open();
   } else if (command === 'delete') {
-    handleDeleteIteration(iteration);
+    await handleDeleteIteration(iteration);
   }
 }
 
@@ -223,22 +228,26 @@ function handleIterationCommand(command: string, iteration: PlanningIteration) {
 async function handleCompleteIteration(iteration: PlanningIteration) {
   try {
     await confirm(`确认完成迭代“${iteration.name}”吗？`);
-    await completeIteration(iteration.id);
-    expandedIterationIds.delete(iteration.id);
-    message.success('迭代已完成');
-    await getPlanningData();
-  } catch {}
+  } catch {
+    return;
+  }
+  await completeIteration(iteration.id);
+  expandedIterationIds.delete(iteration.id);
+  message.success('迭代已完成');
+  await getPlanningData();
 }
 
 /** 删除迭代 */
 async function handleDeleteIteration(iteration: PlanningIteration) {
   try {
     await confirm(`确认删除迭代“${iteration.name}”吗？`);
-    await deleteIteration(iteration.id);
-    expandedIterationIds.delete(iteration.id);
-    message.success('删除成功');
-    await getPlanningData();
-  } catch {}
+  } catch {
+    return;
+  }
+  await deleteIteration(iteration.id);
+  expandedIterationIds.delete(iteration.id);
+  message.success('删除成功');
+  await getPlanningData();
 }
 
 /** 记录当前拖拽工作项，支持投放到折叠迭代标题 */
