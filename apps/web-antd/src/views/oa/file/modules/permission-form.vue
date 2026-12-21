@@ -17,7 +17,7 @@ import { useVbenForm } from '#/adapter/form';
 import { saveFilePermission } from '#/api/oa/file/permission';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { $t } from '#/locales';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 import { usePermissionFormSchema } from '../data';
 
@@ -120,7 +120,7 @@ const [Modal, modalApi] = useVbenModal({
   <Modal :title="title" class="w-[700px]">
     <Form class="mx-4">
       <template #subjectId="slotProps">
-        <UserSelect
+        <UserDialogSelect
           v-if="subjectType === OA_FILE_SUBJECT_TYPE.USER"
           :model-value="slotProps.componentField.modelValue"
           :disabled="!!formData?.id"

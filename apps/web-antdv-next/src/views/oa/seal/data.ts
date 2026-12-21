@@ -13,7 +13,7 @@ import { z } from '#/adapter/form';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 部门树选择配置 */
 export function useDeptTreeSelectProps() {
@@ -87,8 +87,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'keeperUserId',
       label: '保管人',
-      component: markRaw(UserSelect),
-      // UserSelect 使用 modelValue 绑定，antd 适配层默认 v-model:value
+      component: markRaw(UserDialogSelect),
+      // UserDialogSelect 使用 modelValue 绑定，antd 适配层默认 v-model:value
       modelPropName: 'modelValue',
       rules: 'required',
     },
@@ -231,8 +231,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'keeperUserId',
       label: '保管人',
-      component: markRaw(UserSelect),
-      // UserSelect 使用 modelValue 绑定，antd 适配层默认 v-model:value
+      component: markRaw(UserDialogSelect),
+      // UserDialogSelect 使用 modelValue 绑定，antd 适配层默认 v-model:value
       modelPropName: 'modelValue',
     },
     {

@@ -17,7 +17,7 @@ import { formatDateTime } from '@vben/utils';
 import { z } from '#/adapter/form';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 import { OaNoteCategorySelect } from './components';
 
@@ -125,8 +125,8 @@ export function useShareFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'receiverUserIds',
       label: '共享给',
-      component: markRaw(UserSelect),
-      // UserSelect 使用 modelValue 绑定，antd 适配层默认 v-model:value
+      component: markRaw(UserDialogSelect),
+      // UserDialogSelect 使用 modelValue 绑定，antd 适配层默认 v-model:value
       modelPropName: 'modelValue',
       componentProps: {
         multiple: true,

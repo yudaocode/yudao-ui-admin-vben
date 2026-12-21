@@ -7,7 +7,7 @@ import { DICT_TYPE } from '@vben/constants';
 import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 好友关系搜索表单 */
 export function useFriendGridFormSchema(): VbenFormSchema[] {
@@ -15,12 +15,12 @@ export function useFriendGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '用户',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
     },
     {
       fieldName: 'friendUserId',
       label: '好友',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择好友',
       },
@@ -152,7 +152,7 @@ export function useFriendRequestGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'fromUserId',
       label: '发起方',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择发起方',
       },
@@ -160,7 +160,7 @@ export function useFriendRequestGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'toUserId',
       label: '接收方',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择接收方',
       },

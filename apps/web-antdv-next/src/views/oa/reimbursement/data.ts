@@ -11,7 +11,7 @@ import { formatDateTime } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { DictTag } from '#/components/dict-tag';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -49,8 +49,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'witnessUserId',
       label: '证明人',
-      component: markRaw(UserSelect),
-      // UserSelect 使用 modelValue 绑定，antd 适配层默认 v-model:value
+      component: markRaw(UserDialogSelect),
+      // UserDialogSelect 使用 modelValue 绑定，antd 适配层默认 v-model:value
       modelPropName: 'modelValue',
       componentProps: {
         placeholder: '请选择证明人',

@@ -13,7 +13,7 @@ import { ElTag } from 'element-plus';
 import { getResignApply } from '#/api/oa/resign';
 import { useDescription } from '#/components/description';
 import { DictTag } from '#/components/dict-tag';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 import { useDetailSchema } from '../data';
 
@@ -58,7 +58,7 @@ watch(
   <div v-loading="detailLoading">
     <Descriptions :data="detailData">
       <template #handoverUserId="{ data }">
-        <UserSelect :model-value="data?.handoverUserId" disabled />
+        <UserDialogSelect :model-value="data?.handoverUserId" disabled />
       </template>
       <template #status="{ data }">
         <ElTag

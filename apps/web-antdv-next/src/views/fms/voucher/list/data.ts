@@ -11,7 +11,7 @@ import { formatDate } from '@vben/utils';
 import { NumberRangeInput } from '#/components/number-range-input';
 import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
 import { FmsVoucherWordSelect } from '#/views/fms/config/voucher-word/components';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 const voucherStatusOptions = getIntDictOptions(DICT_TYPE.FMS_VOUCHER_STATUS);
 
@@ -98,8 +98,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'creatorUserId',
       label: '制单人',
-      component: markRaw(UserSelect),
-      // UserSelect 使用 modelValue 绑定，antd 适配层默认 v-model:value
+      component: markRaw(UserDialogSelect),
+      // UserDialogSelect 使用 modelValue 绑定，antd 适配层默认 v-model:value
       modelPropName: 'modelValue',
     },
     {

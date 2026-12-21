@@ -14,7 +14,7 @@ import {
 import { sendManagerChannelMessage } from '#/api/im/manager/channel/message';
 import { ChannelSelect } from '#/views/im/manager/channel/components';
 import { MaterialSelect } from '#/views/im/manager/channel/material/components';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 const emit = defineEmits<{ success: [] }>();
 
@@ -99,7 +99,7 @@ const [Modal, modalApi] = useVbenModal({
         label="接收用户"
         required
       >
-        <UserSelect
+        <UserDialogSelect
           v-model="formData.receiverUserIds"
           multiple
           placeholder="请选择接收用户"

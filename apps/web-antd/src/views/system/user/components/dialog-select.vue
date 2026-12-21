@@ -5,13 +5,13 @@ import { computed, ref, useAttrs, watch } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
 
-import { Input, Tooltip } from 'antdv-next';
+import { Input, Tooltip } from 'ant-design-vue';
 
 import { getUserList } from '#/api/system/user';
 
 import UserSelectDialog from './select-dialog.vue';
 
-defineOptions({ name: 'UserSelect', inheritAttrs: false });
+defineOptions({ name: 'UserDialogSelect', inheritAttrs: false });
 
 const props = withDefaults(
   defineProps<{
@@ -46,14 +46,10 @@ const displayLabel = computed(() =>
   selectedItems.value
     .map((item) => item.nickname || item.username || item.id)
     .join('、'),
-);
+); // 输入框显示文本
 
 const showClear = computed(
-  () =>
-    props.allowClear &&
-    !props.disabled &&
-    hovering.value &&
-    getSelectedIds(props.modelValue).length > 0,
+  () => props.allowClear && !props.disabled && hovering.value && hasValue(),
 );
 
 /** 获取已选用户编号 */
@@ -62,6 +58,11 @@ function getSelectedIds(value: null | number | number[] | undefined) {
     return props.multiple ? value : value.slice(0, 1);
   }
   return value === null || value === undefined ? [] : [value];
+}
+
+/** 是否已有选中值 */
+function hasValue() {
+  return getSelectedIds(props.modelValue).length > 0;
 }
 
 /** 根据编号查询用户信息（用于编辑回显） */

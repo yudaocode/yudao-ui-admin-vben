@@ -7,7 +7,7 @@ import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 通话记录搜索表单 */
 export function useRtcGridFormSchema(): VbenFormSchema[] {
@@ -15,7 +15,7 @@ export function useRtcGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'inviterUserId',
       label: '发起人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择发起人',
       },

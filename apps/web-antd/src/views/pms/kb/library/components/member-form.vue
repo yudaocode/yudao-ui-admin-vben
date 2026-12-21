@@ -26,7 +26,7 @@ import {
   updateKnowledgeLibraryMemberList,
 } from '#/api/pms/kb/library/member';
 import { getDeptList } from '#/api/system/dept';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 import {
   createEditableMember,
@@ -200,7 +200,7 @@ onMounted(async () => {
             </Avatar>
             <span>{{ row.nickname || `用户 ${row.userId}` }}</span>
           </div>
-          <UserSelect
+          <UserDialogSelect
             v-else-if="row.identityType === 'user'"
             v-model="row.userId"
             :disabled-ids="

@@ -3,19 +3,19 @@ import type { UserRespVO } from '#/api/system/user';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
-import { IconifyIcon } from '@vben/icons';
+import { CircleX, Search } from '@vben/icons';
 
-import { Input, Tooltip } from 'ant-design-vue';
+import { ElInput, ElTooltip } from 'element-plus';
 
 import { getUserList } from '#/api/system/user';
 
 import UserSelectDialog from './select-dialog.vue';
 
-defineOptions({ name: 'UserSelect', inheritAttrs: false });
+defineOptions({ name: 'UserDialogSelect', inheritAttrs: false });
 
 const props = withDefaults(
   defineProps<{
-    allowClear?: boolean;
+    clearable?: boolean;
     disabled?: boolean;
     disabledIds?: number[];
     modelValue?: null | number | number[];
@@ -23,7 +23,7 @@ const props = withDefaults(
     placeholder?: string;
   }>(),
   {
-    allowClear: true,
+    clearable: true,
     disabled: false,
     disabledIds: () => [],
     modelValue: undefined,
@@ -46,10 +46,10 @@ const displayLabel = computed(() =>
   selectedItems.value
     .map((item) => item.nickname || item.username || item.id)
     .join('、'),
-); // 输入框显示文本
+);
 
 const showClear = computed(
-  () => props.allowClear && !props.disabled && hovering.value && hasValue(),
+  () => props.clearable && !props.disabled && hovering.value && hasValue(),
 );
 
 /** 获取已选用户编号 */
@@ -110,7 +110,7 @@ function handleClick(event: MouseEvent) {
     return;
   }
   const target = event.target as HTMLElement;
-  if (showClear.value && target.closest('.ant-input-suffix')) {
+  if (showClear.value && target.closest('.el-input__suffix')) {
     event.stopPropagation();
     clearSelected();
     return;
@@ -153,11 +153,12 @@ function handleSelected(rows: UserRespVO[]) {
     @mouseenter="hovering = true"
     @mouseleave="hovering = false"
   >
-    <Tooltip
-      :mouse-enter-delay="0.5"
-      :open="selectedItems.length > 0 ? undefined : false"
+    <ElTooltip
+      :disabled="selectedItems.length === 0"
+      placement="top"
+      :show-after="500"
     >
-      <template #title>
+      <template #content>
         <div v-if="selectedItems.length > 0" class="flex gap-3">
           <div
             v-for="selectedItem in selectedItems"
@@ -171,20 +172,18 @@ function handleSelected(rows: UserRespVO[]) {
           </div>
         </div>
       </template>
-      <Input
+      <ElInput
         :disabled="disabled"
+        :model-value="displayLabel"
         :placeholder="placeholder"
-        :value="displayLabel"
         readonly
       >
         <template #suffix>
-          <IconifyIcon
-            class="size-4"
-            :icon="showClear ? 'lucide:circle-x' : 'lucide:search'"
-          />
+          <CircleX v-if="showClear" class="size-4" />
+          <Search v-else class="size-4" />
         </template>
-      </Input>
-    </Tooltip>
+      </ElInput>
+    </ElTooltip>
   </div>
   <UserSelectDialog ref="dialogRef" @selected="handleSelected" />
 </template>

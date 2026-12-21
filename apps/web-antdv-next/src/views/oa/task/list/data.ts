@@ -12,7 +12,7 @@ import { formatDateTime } from '@vben/utils';
 import { z } from '#/adapter/form';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -50,7 +50,7 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'receiverUserIds',
       label: '接收人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         multiple: true,
         placeholder: '请选择任务接收人',

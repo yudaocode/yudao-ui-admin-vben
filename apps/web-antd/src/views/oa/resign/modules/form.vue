@@ -18,7 +18,7 @@ import {
   updateResignApply,
 } from '#/api/oa/resign';
 import { $t } from '#/locales';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 import { useFormSchema } from '../data';
 
@@ -89,7 +89,7 @@ const [Modal, modalApi] = useVbenModal({
   <Modal :title="title" class="w-[800px]">
     <Form class="mx-4">
       <template #handoverUserId="slotProps">
-        <UserSelect
+        <UserDialogSelect
           :model-value="slotProps.componentField.modelValue"
           placeholder="请选择工作交接人"
           @update:model-value="slotProps.componentField['onUpdate:modelValue']"

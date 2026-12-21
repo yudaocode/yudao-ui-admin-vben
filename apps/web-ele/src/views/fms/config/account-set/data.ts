@@ -15,7 +15,7 @@ import {
 } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 列表字段 */
 export function useGridColumns(): VxeTableGridOptions<FmsAccountSetRespVO>['columns'] {
@@ -363,7 +363,7 @@ export function useAddMemberFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userIds',
       label: '选择用户',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       rules: 'required',
       defaultValue: [],
       componentProps: {

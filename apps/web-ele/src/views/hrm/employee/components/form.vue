@@ -25,7 +25,7 @@ import {
 import { getEmployeeCreateFieldConfigList } from '#/api/hrm/employee/config';
 import { convertRecruitCandidateToEmployee } from '#/api/hrm/recruit/candidate';
 import { $t } from '#/locales';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 import {
   createDefaultEmployeeFormData,
@@ -300,7 +300,7 @@ const [Modal, modalApi] = useVbenModal({
       <ElTabPane label="个人信息" name="personal">
         <Form class="mx-4 mt-2">
           <template #userId>
-            <UserSelect v-model="userId" placeholder="请选择后台用户" />
+            <UserDialogSelect v-model="userId" placeholder="请选择后台用户" />
           </template>
         </Form>
       </ElTabPane>

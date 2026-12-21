@@ -10,7 +10,7 @@ import { formatDate, formatDateWithPattern } from '@vben/utils';
 
 import dayjs from 'dayjs';
 
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 获得日期所在周的周一 */
 export function getWeekStartDate(date: dayjs.Dayjs) {
@@ -60,7 +60,7 @@ export function useWeekGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '员工',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择员工',
       },
@@ -127,7 +127,7 @@ export function useMonthGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '员工',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择员工',
       },

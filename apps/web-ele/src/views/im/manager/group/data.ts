@@ -8,7 +8,7 @@ import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 import { GroupSelect } from '#/views/im/manager/group/components';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 群搜索表单 */
 export function useGroupGridFormSchema(): VbenFormSchema[] {
@@ -25,7 +25,7 @@ export function useGroupGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'ownerUserId',
       label: '群主',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择群主',
       },
@@ -138,7 +138,7 @@ export function useGroupRequestGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '申请人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择申请人',
       },
@@ -146,7 +146,7 @@ export function useGroupRequestGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'inviterUserId',
       label: '邀请人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择邀请人',
       },

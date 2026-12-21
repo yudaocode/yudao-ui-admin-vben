@@ -14,7 +14,7 @@ import { ElTag } from 'element-plus';
 import { z } from '#/adapter/form';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 收文部门 ApiTreeSelect 配置 */
 function useDeptTreeSelectProps() {
@@ -173,7 +173,7 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'handlerUserId',
       label: '主办人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择主办人',
       },

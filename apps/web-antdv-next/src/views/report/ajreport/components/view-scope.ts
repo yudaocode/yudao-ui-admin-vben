@@ -5,7 +5,7 @@ import { markRaw } from 'vue';
 import { AJ_VIEW_SCOPE } from '@vben/plugins/ajreport';
 
 import { getSimpleRoleList } from '#/api/system/role';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /**
  * 报表的「可见范围」表单项（数据报表、大屏的新增/编辑表单共用）：
@@ -29,7 +29,7 @@ export function useViewScopeFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'viewUserIds',
       label: '可见用户',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         multiple: true,
         placeholder: '请选择可见用户',

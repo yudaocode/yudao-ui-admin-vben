@@ -15,7 +15,7 @@ import {
   updateKnowledgeDocumentShareMemberList,
 } from '#/api/pms/kb/interaction/share';
 import { Qrcode } from '#/components/qrcode';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 defineOptions({ name: 'PmsKnowledgeDocumentShareDialog' });
 
@@ -156,7 +156,7 @@ const [Modal, modalApi] = useVbenModal({
     </div>
     <div class="mb-4 flex items-start gap-3">
       <span class="w-[100px] shrink-0 pt-1 text-right">分享给成员</span>
-      <UserSelect
+      <UserDialogSelect
         v-model="shareUserIds"
         :multiple="true"
         class="!w-full"

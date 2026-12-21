@@ -13,7 +13,7 @@ import { Spin, Tag } from 'ant-design-vue';
 import { getResignApply } from '#/api/oa/resign';
 import { useDescription } from '#/components/description';
 import { DictTag } from '#/components/dict-tag';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 import { useDetailSchema } from '../data';
 
@@ -58,7 +58,7 @@ watch(
   <Spin :spinning="detailLoading">
     <Descriptions :data="detailData">
       <template #handoverUserId="{ data }">
-        <UserSelect :model-value="data?.handoverUserId" disabled />
+        <UserDialogSelect :model-value="data?.handoverUserId" disabled />
       </template>
       <template #status="{ data }">
         <Tag v-if="data?.status === BpmProcessInstanceStatus.NOT_START">

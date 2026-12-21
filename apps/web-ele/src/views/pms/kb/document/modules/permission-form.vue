@@ -37,7 +37,7 @@ import {
 import { getKnowledgeLibrary } from '#/api/pms/kb/library';
 import { getKnowledgeLibraryMemberList } from '#/api/pms/kb/library/member';
 import { getDeptList } from '#/api/system/dept';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 import { useGridColumns, usePermissionFormSchema } from '../data';
 
@@ -285,7 +285,7 @@ onMounted(async () => {
         </template>
         <template #member="{ row }">
           <span v-if="row.ownerStatus">{{ row.userName }}</span>
-          <UserSelect
+          <UserDialogSelect
             v-else-if="
               row.identityType === PmsKnowledgeContentIdentityType.USER &&
               libraryOpenStatus

@@ -28,7 +28,7 @@ import {
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { createEmployeeList, getBoundUserIdList } from '#/api/hrm/employee';
 import { getSimpleDeptList } from '#/api/system/dept';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 import { EmployeeSelect } from '../components';
 import { useCreateFromUserGridColumns } from '../data';
@@ -167,7 +167,7 @@ async function removeRow(index: number) {
   <Modal class="w-[96%]" :loading="loading">
     <div class="mb-4 flex flex-wrap items-center gap-3">
       <span class="whitespace-nowrap">选择未建档用户</span>
-      <UserSelect
+      <UserDialogSelect
         v-model="selectedUserIds"
         :exclude-ids="boundUserIds"
         multiple

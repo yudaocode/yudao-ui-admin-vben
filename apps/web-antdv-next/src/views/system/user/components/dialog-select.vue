@@ -3,19 +3,19 @@ import type { UserRespVO } from '#/api/system/user';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
-import { CircleX, Search } from '@vben/icons';
+import { IconifyIcon } from '@vben/icons';
 
-import { ElInput, ElTooltip } from 'element-plus';
+import { Input, Tooltip } from 'antdv-next';
 
 import { getUserList } from '#/api/system/user';
 
 import UserSelectDialog from './select-dialog.vue';
 
-defineOptions({ name: 'UserSelect', inheritAttrs: false });
+defineOptions({ name: 'UserDialogSelect', inheritAttrs: false });
 
 const props = withDefaults(
   defineProps<{
-    clearable?: boolean;
+    allowClear?: boolean;
     disabled?: boolean;
     disabledIds?: number[];
     modelValue?: null | number | number[];
@@ -23,7 +23,7 @@ const props = withDefaults(
     placeholder?: string;
   }>(),
   {
-    clearable: true,
+    allowClear: true,
     disabled: false,
     disabledIds: () => [],
     modelValue: undefined,
@@ -49,7 +49,11 @@ const displayLabel = computed(() =>
 );
 
 const showClear = computed(
-  () => props.clearable && !props.disabled && hovering.value && hasValue(),
+  () =>
+    props.allowClear &&
+    !props.disabled &&
+    hovering.value &&
+    getSelectedIds(props.modelValue).length > 0,
 );
 
 /** 获取已选用户编号 */
@@ -58,11 +62,6 @@ function getSelectedIds(value: null | number | number[] | undefined) {
     return props.multiple ? value : value.slice(0, 1);
   }
   return value === null || value === undefined ? [] : [value];
-}
-
-/** 是否已有选中值 */
-function hasValue() {
-  return getSelectedIds(props.modelValue).length > 0;
 }
 
 /** 根据编号查询用户信息（用于编辑回显） */
@@ -110,7 +109,7 @@ function handleClick(event: MouseEvent) {
     return;
   }
   const target = event.target as HTMLElement;
-  if (showClear.value && target.closest('.el-input__suffix')) {
+  if (showClear.value && target.closest('.ant-input-suffix')) {
     event.stopPropagation();
     clearSelected();
     return;
@@ -153,12 +152,11 @@ function handleSelected(rows: UserRespVO[]) {
     @mouseenter="hovering = true"
     @mouseleave="hovering = false"
   >
-    <ElTooltip
-      :disabled="selectedItems.length === 0"
-      placement="top"
-      :show-after="500"
+    <Tooltip
+      :mouse-enter-delay="0.5"
+      :open="selectedItems.length > 0 ? undefined : false"
     >
-      <template #content>
+      <template #title>
         <div v-if="selectedItems.length > 0" class="flex gap-3">
           <div
             v-for="selectedItem in selectedItems"
@@ -172,18 +170,20 @@ function handleSelected(rows: UserRespVO[]) {
           </div>
         </div>
       </template>
-      <ElInput
+      <Input
         :disabled="disabled"
-        :model-value="displayLabel"
         :placeholder="placeholder"
+        :value="displayLabel"
         readonly
       >
         <template #suffix>
-          <CircleX v-if="showClear" class="size-4" />
-          <Search v-else class="size-4" />
+          <IconifyIcon
+            class="size-4"
+            :icon="showClear ? 'lucide:circle-x' : 'lucide:search'"
+          />
         </template>
-      </ElInput>
-    </ElTooltip>
+      </Input>
+    </Tooltip>
   </div>
   <UserSelectDialog ref="dialogRef" @selected="handleSelected" />
 </template>

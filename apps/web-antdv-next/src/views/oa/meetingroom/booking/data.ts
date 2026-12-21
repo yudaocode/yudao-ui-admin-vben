@@ -17,7 +17,7 @@ import { z } from '#/adapter/form';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -106,7 +106,7 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'moderatorUserId',
       label: '主持人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择主持人',
       },
@@ -125,7 +125,7 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'attendeeUserIds',
       label: '参会人员',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         multiple: true,
         placeholder: '请选择参会人员',
@@ -267,7 +267,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'creator',
       label: '创建人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择创建人',
       },

@@ -10,7 +10,7 @@ import { PmsKnowledgeLibraryMemberLevel } from '@vben/constants';
 
 import { z } from '#/adapter/form';
 import { ImageUpload } from '#/components/upload';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -257,7 +257,7 @@ export function useLibraryFormSchema(currentUserId?: number): VbenFormSchema[] {
       rules: z.boolean({ message: '请选择可见范围' }),
     },
     {
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         disabledIds: currentUserId === undefined ? [] : [currentUserId],
         multiple: true,
@@ -273,7 +273,7 @@ export function useLibraryFormSchema(currentUserId?: number): VbenFormSchema[] {
       label: '初始管理员',
     },
     {
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         disabledIds: currentUserId === undefined ? [] : [currentUserId],
         multiple: true,

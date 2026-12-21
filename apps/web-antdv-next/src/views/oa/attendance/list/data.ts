@@ -12,7 +12,7 @@ import {
 import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 获得考勤状态选项：上班打卡可选正常、迟到；下班打卡可选正常、早退；请假、出差分别仅可选对应状态 */
 export function getAttendanceStatusOptions(type?: number) {
@@ -113,7 +113,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '员工',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择员工',
       },

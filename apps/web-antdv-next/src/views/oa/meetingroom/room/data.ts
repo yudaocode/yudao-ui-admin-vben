@@ -13,7 +13,7 @@ import {
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(options: {
@@ -62,7 +62,7 @@ export function useFormSchema(options: {
     {
       fieldName: 'managerUserId',
       label: '负责人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择负责人',
         onChange: options.onManagerChange,
@@ -148,7 +148,7 @@ export function useFormSchema(options: {
     {
       fieldName: 'bookingUserIds',
       label: '指定成员',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         multiple: true,
         placeholder: '请选择指定成员',

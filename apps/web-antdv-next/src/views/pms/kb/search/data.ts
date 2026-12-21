@@ -8,7 +8,7 @@ import { DICT_TYPE } from '@vben/constants';
 
 import { getRangePickerDefaultProps } from '#/utils';
 import { KnowledgeLibrarySelect } from '#/views/pms/kb/library/components';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(defaultValues: any): VbenFormSchema[] {
@@ -35,7 +35,7 @@ export function useGridFormSchema(defaultValues: any): VbenFormSchema[] {
     {
       fieldName: 'creatorUserId',
       label: '创建人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择创建人',
       },

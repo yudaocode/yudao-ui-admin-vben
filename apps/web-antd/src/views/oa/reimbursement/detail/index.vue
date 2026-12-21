@@ -13,7 +13,7 @@ import { Button, Spin, Tag } from 'ant-design-vue';
 import { getReimbursement } from '#/api/oa/reimbursement';
 import { useDescription } from '#/components/description';
 import { DictTag } from '#/components/dict-tag';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 import { useDetailSchema } from '../data';
 import ItemForm from '../modules/item-form.vue';
@@ -58,7 +58,7 @@ watch(
   <Spin :spinning="detailLoading">
     <Descriptions :data="detailData">
       <template #witnessUserId="{ data }">
-        <UserSelect :model-value="data?.witnessUserId" disabled />
+        <UserDialogSelect :model-value="data?.witnessUserId" disabled />
       </template>
       <template #fileUrls="{ data }">
         <div v-if="data?.fileUrls?.length" class="flex flex-col items-start">

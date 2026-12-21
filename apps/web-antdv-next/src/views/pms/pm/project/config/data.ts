@@ -9,7 +9,7 @@ import { DICT_TYPE, PmsProjectMemberLevel } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 公告列表的字段 */
 export function useAnnouncementColumns(
@@ -154,7 +154,7 @@ export function useProjectMemberFormSchema(
     {
       fieldName: 'userIds',
       label: '项目成员',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: () => ({
         disabledIds: getDisabledUserIds(),
         multiple: true,

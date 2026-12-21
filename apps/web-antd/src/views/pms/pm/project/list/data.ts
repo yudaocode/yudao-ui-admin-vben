@@ -12,7 +12,7 @@ import {
 } from '@vben/constants';
 
 import { z } from '#/adapter/form';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(
@@ -245,7 +245,7 @@ export function useProjectFormSchema(): VbenFormSchema[] {
       rules: z.boolean({ message: '请选择项目可见范围' }),
     },
     {
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         multiple: true,
         placeholder: '请选择项目成员；创建人会自动加入',

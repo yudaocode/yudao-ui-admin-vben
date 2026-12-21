@@ -8,7 +8,7 @@ import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 import { GroupSelect } from '#/views/im/manager/group/components';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 私聊消息搜索表单 */
 export function usePrivateGridFormSchema(): VbenFormSchema[] {
@@ -16,7 +16,7 @@ export function usePrivateGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'senderId',
       label: '发送人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择发送人',
       },
@@ -24,7 +24,7 @@ export function usePrivateGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'receiverId',
       label: '接收人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择接收人',
       },
@@ -144,7 +144,7 @@ export function useGroupGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'senderId',
       label: '发送人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择发送人',
       },

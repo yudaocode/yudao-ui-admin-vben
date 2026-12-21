@@ -7,7 +7,7 @@ import { ElMessage } from 'element-plus';
 
 import { getContact, shareContact } from '#/api/oa/contact';
 import { $t } from '#/locales';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 const emit = defineEmits<{
   success: [];
@@ -74,7 +74,7 @@ const [Modal, modalApi] = useVbenModal({
     <div class="mx-4">
       <div class="flex items-center gap-2">
         <span class="w-20 shrink-0">共享接收人</span>
-        <UserSelect
+        <UserDialogSelect
           v-model="shareUserIds"
           class="flex-1"
           multiple

@@ -28,7 +28,7 @@ import { ProCardSelect } from '#/views/mes/pro/card/components';
 import { ProWorkOrderSelect } from '#/views/mes/pro/work-order/components';
 import { TmToolSelect } from '#/views/mes/tm/tool/components';
 import { WmBatchSelect } from '#/views/mes/wm/batch/components';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 import { WmMaterialStockSelect } from '../material-stock/components';
 import { WmPackageSelect } from '../packages/components';
@@ -378,7 +378,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
     {
       fieldName: 'bizId',
       label: '人员',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         onChange: (item: any) => syncBizDetail(formApi, item),
       },
