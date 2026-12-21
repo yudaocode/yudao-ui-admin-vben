@@ -49,7 +49,7 @@ export function getOutsourceIssueDetailListByLineId(lineId: number) {
 
 /** 查询外协发料单明细 */
 export function getOutsourceIssueDetail(id: number) {
-  return requestClient.get<MesWmOutsourceIssueDetailRespVO>(
+  return requestClient.get<MesWmOutsourceIssueDetailRespVO | null>(
     `/mes/wm/outsource-issue-detail/get?id=${id}`,
   );
 }

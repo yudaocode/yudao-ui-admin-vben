@@ -54,6 +54,9 @@ async function loadLocationName() {
   }
   try {
     const location = await getWarehouseLocation(currentLocation.value.id);
+    if (!location) {
+      return;
+    }
     currentLocation.value.name = location.name || '';
     currentLocation.value.warehouseId = location.warehouseId || 0;
     currentLocation.value.warehouseName = location.warehouseName || '';

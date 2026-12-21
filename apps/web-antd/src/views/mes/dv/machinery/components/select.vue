@@ -34,7 +34,7 @@ const emit = defineEmits<{
 const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof DvMachinerySelectDialog>>(); // 设备选择弹窗
 const hovering = ref(false);
-const selectedItem = ref<MesDvMachineryRespVO>(); // 当前选中设备
+const selectedItem = ref<MesDvMachineryRespVO | null>(); // 当前选中设备
 
 const displayLabel = computed(() => selectedItem.value?.name ?? ''); // 选择器展示名称
 const showClear = computed(

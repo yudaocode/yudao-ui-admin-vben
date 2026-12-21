@@ -50,7 +50,7 @@ export function getReturnVendorDetailListByLineId(lineId: number) {
 
 /** 查询供应商退货明细 */
 export function getReturnVendorDetail(id: number) {
-  return requestClient.get<MesWmReturnVendorDetailRespVO>(
+  return requestClient.get<MesWmReturnVendorDetailRespVO | null>(
     `/mes/wm/return-vendor-detail/get?id=${id}`,
   );
 }

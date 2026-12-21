@@ -64,7 +64,7 @@ export function getStockTakingResultPage(
 
 /** 查询盘点结果 */
 export function getStockTakingResult(id: number) {
-  return requestClient.get<MesWmStockTakingTaskResultRespVO>(
+  return requestClient.get<MesWmStockTakingTaskResultRespVO | null>(
     '/mes/wm/stocktaking-task-result/get',
     { params: { id } },
   );

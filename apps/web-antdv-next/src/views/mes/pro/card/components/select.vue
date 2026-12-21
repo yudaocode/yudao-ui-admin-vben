@@ -36,7 +36,7 @@ const emit = defineEmits<{
 const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof ProCardSelectDialog>>();
 const hovering = ref(false);
-const selectedItem = ref<MesProCardRespVO>();
+const selectedItem = ref<MesProCardRespVO | null>();
 
 const displayLabel = computed(() => selectedItem.value?.code ?? '');
 

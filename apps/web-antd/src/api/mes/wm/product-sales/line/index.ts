@@ -52,7 +52,7 @@ export function getProductSalesLinePage(
 
 /** 查询销售出库单行 */
 export function getProductSalesLine(id: number) {
-  return requestClient.get<MesWmProductSalesLineRespVO>(
+  return requestClient.get<MesWmProductSalesLineRespVO | null>(
     `/mes/wm/product-sales-line/get?id=${id}`,
   );
 }

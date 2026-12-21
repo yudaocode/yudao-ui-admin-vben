@@ -43,7 +43,7 @@ export function getRepairLinePage(params: MesDvRepairLinePageReqVO) {
 
 /** 查询维修工单行 */
 export function getRepairLine(id: number) {
-  return requestClient.get<MesDvRepairLineRespVO>(
+  return requestClient.get<MesDvRepairLineRespVO | null>(
     `/mes/dv/repair-line/get?id=${id}`,
   );
 }

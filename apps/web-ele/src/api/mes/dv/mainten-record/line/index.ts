@@ -43,7 +43,7 @@ export function getMaintenRecordLinePage(
 
 /** 查询设备保养记录明细 */
 export function getMaintenRecordLine(id: number) {
-  return requestClient.get<MesDvMaintenRecordLineRespVO>(
+  return requestClient.get<MesDvMaintenRecordLineRespVO | null>(
     `/mes/dv/mainten-record-line/get?id=${id}`,
   );
 }

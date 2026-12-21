@@ -53,7 +53,7 @@ export function getOutsourceReceiptLinePage(
 
 /** 查询外协入库单行 */
 export function getOutsourceReceiptLine(id: number) {
-  return requestClient.get<MesWmOutsourceReceiptLineRespVO>(
+  return requestClient.get<MesWmOutsourceReceiptLineRespVO | null>(
     `/mes/wm/outsource-receipt-line/get?id=${id}`,
   );
 }

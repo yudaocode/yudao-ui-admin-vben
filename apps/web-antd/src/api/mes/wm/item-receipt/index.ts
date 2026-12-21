@@ -51,7 +51,7 @@ export function getItemReceiptPage(params: MesWmItemReceiptPageReqVO) {
 
 /** 查询采购入库单 */
 export function getItemReceipt(id: number) {
-  return requestClient.get<MesWmItemReceiptRespVO>(
+  return requestClient.get<MesWmItemReceiptRespVO | null>(
     `/mes/wm/item-receipt/get?id=${id}`,
   );
 }

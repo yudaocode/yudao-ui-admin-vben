@@ -53,7 +53,7 @@ export function getSalesNoticePage(params: MesWmSalesNoticePageReqVO) {
 
 /** 查询发货通知单 */
 export function getSalesNotice(id: number) {
-  return requestClient.get<MesWmSalesNoticeRespVO>(
+  return requestClient.get<MesWmSalesNoticeRespVO | null>(
     `/mes/wm/sales-notice/get?id=${id}`,
   );
 }

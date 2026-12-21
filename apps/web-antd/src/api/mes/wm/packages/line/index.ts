@@ -48,7 +48,7 @@ export function getPackageLinePage(params: MesWmPackageLinePageReqVO) {
 
 /** 查询装箱明细 */
 export function getPackageLine(id: number) {
-  return requestClient.get<MesWmPackageLineRespVO>(
+  return requestClient.get<MesWmPackageLineRespVO | null>(
     `/mes/wm/package-line/get?id=${id}`,
   );
 }

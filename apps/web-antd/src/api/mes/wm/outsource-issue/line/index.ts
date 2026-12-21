@@ -48,7 +48,7 @@ export function getOutsourceIssueLinePage(
 
 /** 查询外协发料单行 */
 export function getOutsourceIssueLine(id: number) {
-  return requestClient.get<MesWmOutsourceIssueLineRespVO>(
+  return requestClient.get<MesWmOutsourceIssueLineRespVO | null>(
     `/mes/wm/outsource-issue-line/get?id=${id}`,
   );
 }

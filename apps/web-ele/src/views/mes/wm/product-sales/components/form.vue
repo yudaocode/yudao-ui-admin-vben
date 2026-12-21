@@ -218,7 +218,13 @@ const [Modal, modalApi] = useVbenModal({
     if (data?.id) {
       modalApi.lock();
       try {
-        formData.value = await getProductSales(data.id);
+        const detail = await getProductSales(data.id);
+        if (!detail) {
+          ElMessage.warning('记录不存在或已删除');
+          await modalApi.close();
+          return;
+        }
+        formData.value = detail;
         await formApi.setValues(formData.value);
       } catch {
         await modalApi.close();
@@ -230,6 +236,11 @@ const [Modal, modalApi] = useVbenModal({
       modalApi.lock();
       try {
         const notice = await getSalesNotice(data.noticeId);
+        if (!notice) {
+          ElMessage.warning('记录不存在或已删除');
+          await modalApi.close();
+          return;
+        }
         if (notice.status !== MesWmSalesNoticeStatusEnum.APPROVED) {
           ElMessage.warning('发货通知单不是待出库状态，无法执行出库');
           await modalApi.close();

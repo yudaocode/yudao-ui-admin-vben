@@ -100,7 +100,13 @@ const [Modal, modalApi] = useVbenModal({
     routeProcessList.value = [];
     modalApi.lock();
     try {
-      workOrder.value = await getWorkOrder(data.id);
+      const detail = await getWorkOrder(data.id);
+      if (!detail) {
+        ElMessage.warning('记录不存在或已删除');
+        await modalApi.close();
+        return;
+      }
+      workOrder.value = detail;
       await formApi.setValues(workOrder.value);
       if (workOrder.value.productId) {
         await loadRouteProcesses(workOrder.value.productId);

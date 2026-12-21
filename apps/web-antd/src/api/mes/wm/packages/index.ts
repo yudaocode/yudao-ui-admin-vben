@@ -69,7 +69,9 @@ export function getPackagePage(params: MesWmPackagePageReqVO) {
 
 /** 查询装箱单 */
 export function getPackage(id: number) {
-  return requestClient.get<MesWmPackageRespVO>(`/mes/wm/package/get?id=${id}`);
+  return requestClient.get<MesWmPackageRespVO | null>(
+    `/mes/wm/package/get?id=${id}`,
+  );
 }
 
 /** 新增装箱单 */

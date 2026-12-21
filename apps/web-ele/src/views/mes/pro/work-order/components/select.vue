@@ -40,7 +40,7 @@ const emit = defineEmits<{
 const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof ProWorkOrderSelectDialog>>(); // 工单选择弹窗
 const hovering = ref(false);
-const selectedItem = ref<MesProWorkOrderRespVO>(); // 当前选中工单
+const selectedItem = ref<MesProWorkOrderRespVO | null>(); // 当前选中工单
 
 const displayLabel = computed(() => selectedItem.value?.code ?? ''); // 选择器展示编码
 const showClear = computed(

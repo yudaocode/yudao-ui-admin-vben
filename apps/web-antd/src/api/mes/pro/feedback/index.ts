@@ -97,7 +97,7 @@ export function getFeedbackPage(params: MesProFeedbackPageReqVO) {
 
 /** 查询生产报工 */
 export function getFeedback(id: number) {
-  return requestClient.get<MesProFeedbackRespVO>(
+  return requestClient.get<MesProFeedbackRespVO | null>(
     `/mes/pro/feedback/get?id=${id}`,
   );
 }

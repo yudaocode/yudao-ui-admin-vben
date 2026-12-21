@@ -66,7 +66,7 @@ export function getSimpleStockTakingTaskLineList(taskId: number) {
 
 /** 查询盘点任务行 */
 export function getStockTakingTaskLine(id: number) {
-  return requestClient.get<MesWmStockTakingTaskLineRespVO>(
+  return requestClient.get<MesWmStockTakingTaskLineRespVO | null>(
     '/mes/wm/stocktaking-task-line/get',
     { params: { id } },
   );

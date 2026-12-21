@@ -49,7 +49,7 @@ export function getReturnIssuePage(params: MesWmReturnIssuePageReqVO) {
 
 /** 查询生产退料单 */
 export function getReturnIssue(id: number) {
-  return requestClient.get<MesWmReturnIssueRespVO>(
+  return requestClient.get<MesWmReturnIssueRespVO | null>(
     `/mes/wm/return-issue/get?id=${id}`,
   );
 }

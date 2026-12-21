@@ -70,7 +70,7 @@ export function getSimpleMachineryList() {
 
 /** 查询设备 */
 export function getMachinery(id: number) {
-  return requestClient.get<MesDvMachineryRespVO>(
+  return requestClient.get<MesDvMachineryRespVO | null>(
     `/mes/dv/machinery/get?id=${id}`,
   );
 }

@@ -43,7 +43,7 @@ export function getCheckRecordLinePage(params: MesDvCheckRecordLinePageReqVO) {
 
 /** 查询设备点检记录明细 */
 export function getCheckRecordLine(id: number) {
-  return requestClient.get<MesDvCheckRecordLineRespVO>(
+  return requestClient.get<MesDvCheckRecordLineRespVO | null>(
     `/mes/dv/check-record-line/get?id=${id}`,
   );
 }

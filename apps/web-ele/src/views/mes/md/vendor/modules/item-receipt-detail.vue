@@ -9,7 +9,7 @@ import { nextTick, ref } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { formatDateTime } from '@vben/utils';
 
-import { ElDescriptions, ElDescriptionsItem } from 'element-plus';
+import { ElDescriptions, ElDescriptionsItem, ElMessage } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getItemReceipt } from '#/api/mes/wm/item-receipt';
@@ -101,7 +101,13 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     loading.value = true;
     modalApi.lock();
     try {
-      receipt.value = await getItemReceipt(data.id);
+      const detail = await getItemReceipt(data.id);
+      if (!detail) {
+        ElMessage.warning('记录不存在或已删除');
+        await modalApi.close();
+        return;
+      }
+      receipt.value = detail;
       await nextTick();
       await gridApi.query();
     } finally {

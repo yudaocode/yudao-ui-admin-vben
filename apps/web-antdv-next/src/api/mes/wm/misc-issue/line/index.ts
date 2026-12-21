@@ -57,7 +57,7 @@ export function getMiscIssueLinePage(params: MesWmMiscIssueLinePageReqVO) {
 
 /** 查询杂项出库单行 */
 export function getMiscIssueLine(id: number) {
-  return requestClient.get<MesWmMiscIssueLineRespVO>(
+  return requestClient.get<MesWmMiscIssueLineRespVO | null>(
     `/mes/wm/misc-issue-line/get?id=${id}`,
   );
 }

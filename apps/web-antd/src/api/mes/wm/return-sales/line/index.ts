@@ -49,7 +49,7 @@ export function getReturnSalesLinePage(params: MesWmReturnSalesLinePageReqVO) {
 
 /** 查询销售退货单行 */
 export function getReturnSalesLine(id: number) {
-  return requestClient.get<MesWmReturnSalesLineRespVO>(
+  return requestClient.get<MesWmReturnSalesLineRespVO | null>(
     `/mes/wm/return-sales-line/get?id=${id}`,
   );
 }

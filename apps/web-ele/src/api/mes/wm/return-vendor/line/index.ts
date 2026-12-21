@@ -46,7 +46,7 @@ export function getReturnVendorLinePage(
 
 /** 查询供应商退货单行 */
 export function getReturnVendorLine(id: number) {
-  return requestClient.get<MesWmReturnVendorLineRespVO>(
+  return requestClient.get<MesWmReturnVendorLineRespVO | null>(
     `/mes/wm/return-vendor-line/get?id=${id}`,
   );
 }

@@ -162,18 +162,20 @@ async function handleForm(
   type: 'create' | 'update',
   row?: MesDvCheckRecordLineRespVO,
 ) {
+  const detail = row ? await getCheckRecordLine(row.id) : undefined;
+  if (row && !detail) {
+    return;
+  }
   formOpen.value = true;
   lineFormType.value = type;
   await formApi.reset();
   await formApi.setValues(
-    row
-      ? await getCheckRecordLine(row.id)
-      : {
-          recordId: props.recordId,
-          checkStatus: MesDvCheckResultEnum.NORMAL,
-          checkResult: '',
-          remark: '',
-        },
+    detail ?? {
+      recordId: props.recordId,
+      checkStatus: MesDvCheckResultEnum.NORMAL,
+      checkResult: '',
+      remark: '',
+    },
   );
 }
 

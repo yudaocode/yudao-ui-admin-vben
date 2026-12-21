@@ -269,7 +269,13 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      formData.value = await getFeedback(data.id);
+      const detail = await getFeedback(data.id);
+      if (!detail) {
+        ElMessage.warning('记录不存在或已删除');
+        await modalApi.close();
+        return;
+      }
+      formData.value = detail;
       const checkFlag = await resolveCheckFlag(
         formData.value.routeId,
         formData.value.processId,

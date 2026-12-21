@@ -64,7 +64,7 @@ export function getTaskIssuePage(params: MesProTaskIssuePageReqVO) {
 
 /** 查询生产任务投料 */
 export function getTaskIssue(id: number) {
-  return requestClient.get<MesProTaskIssueRespVO>(
+  return requestClient.get<MesProTaskIssueRespVO | null>(
     `/mes/pro/task-issue/get?id=${id}`,
   );
 }

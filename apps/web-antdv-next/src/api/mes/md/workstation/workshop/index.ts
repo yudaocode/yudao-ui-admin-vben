@@ -50,7 +50,7 @@ export function getSimpleWorkshopList() {
 
 /** 查询车间 */
 export function getWorkshop(id: number) {
-  return requestClient.get<MesMdWorkshopRespVO>(
+  return requestClient.get<MesMdWorkshopRespVO | null>(
     `/mes/md-workshop/get?id=${id}`,
   );
 }

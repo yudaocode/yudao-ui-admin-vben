@@ -60,7 +60,7 @@ export function getCardProcessPage(params: MesProCardProcessPageReqVO) {
 
 /** 查询流转卡工序记录 */
 export function getCardProcess(id: number) {
-  return requestClient.get<MesProCardProcessRespVO>(
+  return requestClient.get<MesProCardProcessRespVO | null>(
     `/mes/pro/card-process/get?id=${id}`,
   );
 }

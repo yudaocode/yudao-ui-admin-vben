@@ -54,7 +54,7 @@ export function getProductIssuePage(params: MesWmProductIssuePageReqVO) {
 
 /** 查询领料出库单 */
 export function getProductIssue(id: number) {
-  return requestClient.get<MesWmProductIssueRespVO>(
+  return requestClient.get<MesWmProductIssueRespVO | null>(
     `/mes/wm/product-issue/get?id=${id}`,
   );
 }

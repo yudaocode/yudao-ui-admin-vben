@@ -40,7 +40,7 @@ const emit = defineEmits<{
 const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof WmPackageSelectDialog>>();
 const hovering = ref(false);
-const selectedItem = ref<MesWmPackageRespVO>();
+const selectedItem = ref<MesWmPackageRespVO | null>();
 
 const displayLabel = computed(() => selectedItem.value?.code ?? '');
 

@@ -46,7 +46,7 @@ export function getTransferDetailListByLineId(lineId: number) {
 
 /** 查询调拨明细 */
 export function getTransferDetail(id: number) {
-  return requestClient.get<MesWmTransferDetailRespVO>(
+  return requestClient.get<MesWmTransferDetailRespVO | null>(
     `/mes/wm/transfer-detail/get?id=${id}`,
   );
 }

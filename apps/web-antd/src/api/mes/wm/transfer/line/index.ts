@@ -46,7 +46,7 @@ export function getTransferLineList(transferId: number) {
 
 /** 查询转移单行 */
 export function getTransferLine(id: number) {
-  return requestClient.get<MesWmTransferLineRespVO>(
+  return requestClient.get<MesWmTransferLineRespVO | null>(
     `/mes/wm/transfer-line/get?id=${id}`,
   );
 }

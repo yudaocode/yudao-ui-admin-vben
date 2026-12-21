@@ -50,7 +50,9 @@ export function getCardPage(params: MesProCardPageReqVO) {
 
 /** 查询生产流转卡 */
 export function getCard(id: number) {
-  return requestClient.get<MesProCardRespVO>(`/mes/pro/card/get?id=${id}`);
+  return requestClient.get<MesProCardRespVO | null>(
+    `/mes/pro/card/get?id=${id}`,
+  );
 }
 
 /** 新增生产流转卡 */

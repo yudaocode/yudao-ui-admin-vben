@@ -79,7 +79,7 @@ export function getWorkOrderPage(params: MesProWorkOrderPageReqVO) {
 
 /** 查询生产工单 */
 export function getWorkOrder(id: number) {
-  return requestClient.get<MesProWorkOrderRespVO>(
+  return requestClient.get<MesProWorkOrderRespVO | null>(
     `/mes/pro/work-order/get?id=${id}`,
   );
 }

@@ -50,7 +50,7 @@ export function getReturnIssueLinePage(params: MesWmReturnIssueLinePageReqVO) {
 
 /** 查询生产退料单行 */
 export function getReturnIssueLine(id: number) {
-  return requestClient.get<MesWmReturnIssueLineRespVO>(
+  return requestClient.get<MesWmReturnIssueLineRespVO | null>(
     `/mes/wm/return-issue-line/get?id=${id}`,
   );
 }

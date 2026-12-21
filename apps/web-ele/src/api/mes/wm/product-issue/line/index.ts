@@ -44,7 +44,7 @@ export function getProductIssueLinePage(
 
 /** 查询领料出库单行 */
 export function getProductIssueLine(id: number) {
-  return requestClient.get<MesWmProductIssueLineRespVO>(
+  return requestClient.get<MesWmProductIssueLineRespVO | null>(
     `/mes/wm/product-issue-line/get?id=${id}`,
   );
 }

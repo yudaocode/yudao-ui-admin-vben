@@ -50,7 +50,7 @@ export function getReturnIssueDetailListByLineId(lineId: number) {
 
 /** 查询生产退料明细 */
 export function getReturnIssueDetail(id: number) {
-  return requestClient.get<MesWmReturnIssueDetailRespVO>(
+  return requestClient.get<MesWmReturnIssueDetailRespVO | null>(
     `/mes/wm/return-issue-detail/get?id=${id}`,
   );
 }

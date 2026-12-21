@@ -75,7 +75,13 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      formData.value = await getTransferLine(data.id);
+      const detail = await getTransferLine(data.id);
+      if (!detail) {
+        message.warning('记录不存在或已删除');
+        await modalApi.close();
+        return;
+      }
+      formData.value = detail;
       // 编辑时按当前库存在库量作为数量上限
       let quantityMax: number | undefined;
       if (formData.value.materialStockId) {

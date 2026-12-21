@@ -50,7 +50,7 @@ export function getProductSalesDetailListByLineId(lineId: number) {
 
 /** 查询销售出库明细 */
 export function getProductSalesDetail(id: number) {
-  return requestClient.get<MesWmProductSalesDetailRespVO>(
+  return requestClient.get<MesWmProductSalesDetailRespVO | null>(
     `/mes/wm/product-sales-detail/get?id=${id}`,
   );
 }

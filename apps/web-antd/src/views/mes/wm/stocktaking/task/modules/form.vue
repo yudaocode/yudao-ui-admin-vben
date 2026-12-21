@@ -141,10 +141,24 @@ const [Modal, modalApi] = useVbenModal({
       // 提交请求
       if (formData.value?.id) {
         await updateStockTaking({ ...formData.value, ...data });
-        formData.value = await getStockTaking(formData.value.id);
+        const detail = await getStockTaking(formData.value.id);
+        if (!detail) {
+          message.warning('保存成功，但未找到盘点任务');
+          emit('success');
+          await modalApi.close();
+          return;
+        }
+        formData.value = detail;
       } else {
         const id = await createStockTaking(data);
-        formData.value = await getStockTaking(id);
+        const detail = await getStockTaking(id);
+        if (!detail) {
+          message.warning('保存成功，但未找到盘点任务');
+          emit('success');
+          await modalApi.close();
+          return;
+        }
+        formData.value = detail;
         await formApi.setFieldValue('id', id);
         await formApi.setFieldValue('status', formData.value.status);
         formType.value = 'update';
@@ -172,7 +186,13 @@ const [Modal, modalApi] = useVbenModal({
     if (data?.id) {
       modalApi.lock();
       try {
-        formData.value = await getStockTaking(data.id);
+        const detail = await getStockTaking(data.id);
+        if (!detail) {
+          message.warning('记录不存在或已删除');
+          await modalApi.close();
+          return;
+        }
+        formData.value = detail;
         await formApi.setValues(formData.value);
       } catch {
         await modalApi.close();

@@ -155,18 +155,20 @@ async function handleForm(
   type: 'create' | 'update',
   row?: MesDvMaintenRecordLineRespVO,
 ) {
+  const detail = row ? await getMaintenRecordLine(row.id) : undefined;
+  if (row && !detail) {
+    return;
+  }
   formOpen.value = true;
   lineFormType.value = type;
   await formApi.reset();
   await formApi.setValues(
-    row
-      ? await getMaintenRecordLine(row.id)
-      : {
-          recordId: props.recordId,
-          status: MesDvMaintenStatusEnum.NORMAL,
-          result: '',
-          remark: '',
-        },
+    detail ?? {
+      recordId: props.recordId,
+      status: MesDvMaintenStatusEnum.NORMAL,
+      result: '',
+      remark: '',
+    },
   );
 }
 

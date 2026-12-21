@@ -44,7 +44,7 @@ const emit = defineEmits<{
 const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof WmMaterialStockSelectDialog>>();
 const hovering = ref(false);
-const selectedItem = ref<MesWmMaterialStockRespVO>();
+const selectedItem = ref<MesWmMaterialStockRespVO | null>();
 
 const displayLabel = computed(() => {
   const item = selectedItem.value;

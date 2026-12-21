@@ -52,7 +52,7 @@ export function getArrivalNoticePage(params: MesWmArrivalNoticePageReqVO) {
 
 /** 查询到货通知单 */
 export function getArrivalNotice(id: number) {
-  return requestClient.get<MesWmArrivalNoticeRespVO>(
+  return requestClient.get<MesWmArrivalNoticeRespVO | null>(
     `/mes/wm/arrival-notice/get?id=${id}`,
   );
 }

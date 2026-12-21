@@ -63,7 +63,7 @@ export function getAndonRecordPage(params: MesProAndonRecordPageReqVO) {
 
 /** 查询安灯呼叫记录 */
 export function getAndonRecord(id: number) {
-  return requestClient.get<MesProAndonRecordRespVO>(
+  return requestClient.get<MesProAndonRecordRespVO | null>(
     `/mes/pro/andon-record/get?id=${id}`,
   );
 }

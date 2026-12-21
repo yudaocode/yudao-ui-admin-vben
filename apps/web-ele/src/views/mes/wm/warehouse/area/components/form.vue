@@ -110,7 +110,13 @@ const [Modal, modalApi] = useVbenModal({
     if (data?.id) {
       modalApi.lock();
       try {
-        formData.value = await getWarehouseArea(data.id);
+        const detail = await getWarehouseArea(data.id);
+        if (!detail) {
+          ElMessage.warning('记录不存在或已删除');
+          await modalApi.close();
+          return;
+        }
+        formData.value = detail;
         await formApi.setValues(formData.value);
       } finally {
         modalApi.unlock();
@@ -123,7 +129,7 @@ const [Modal, modalApi] = useVbenModal({
       if (!warehouseId) {
         try {
           const location = await getWarehouseLocation(data.locationId);
-          warehouseId = location.warehouseId;
+          warehouseId = location?.warehouseId;
         } catch {
           // 忽略
         }

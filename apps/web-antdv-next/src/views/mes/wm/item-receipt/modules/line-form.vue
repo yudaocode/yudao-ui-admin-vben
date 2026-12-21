@@ -88,7 +88,13 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      formData.value = await getItemReceiptLine(data.id);
+      const detail = await getItemReceiptLine(data.id);
+      if (!detail) {
+        message.warning('记录不存在或已删除');
+        await modalApi.close();
+        return;
+      }
+      formData.value = detail;
       await formApi.setValues({ ...formData.value, noticeId: noticeId.value });
     } catch {
       await modalApi.close();

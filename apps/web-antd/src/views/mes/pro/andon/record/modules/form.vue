@@ -145,7 +145,13 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      formData.value = await getAndonRecord(data.id);
+      const detail = await getAndonRecord(data.id);
+      if (!detail) {
+        message.warning('记录不存在或已删除');
+        await modalApi.close();
+        return;
+      }
+      formData.value = detail;
       const initial: MesProAndonRecordRespVO = { ...formData.value };
       // 处置模式下，默认填充处置时间和处置人，方便快速保存
       if (isUpdate.value && !initial.handlerUserId) {

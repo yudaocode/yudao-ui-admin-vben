@@ -50,7 +50,7 @@ export function getOutsourceReceiptPage(
 
 /** 查询外协入库单 */
 export function getOutsourceReceipt(id: number) {
-  return requestClient.get<MesWmOutsourceReceiptRespVO>(
+  return requestClient.get<MesWmOutsourceReceiptRespVO | null>(
     `/mes/wm/outsource-receipt/get?id=${id}`,
   );
 }

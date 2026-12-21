@@ -51,7 +51,7 @@ export function getReturnSalesDetailListByLineId(lineId: number) {
 
 /** 查询销售退货明细 */
 export function getReturnSalesDetail(id: number) {
-  return requestClient.get<MesWmReturnSalesDetailRespVO>(
+  return requestClient.get<MesWmReturnSalesDetailRespVO | null>(
     `/mes/wm/return-sales-detail/get?id=${id}`,
   );
 }

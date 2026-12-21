@@ -43,7 +43,7 @@ export function getMiscReceiptLineListByReceiptId(receiptId: number) {
 
 /** 查询杂项入库单行 */
 export function getMiscReceiptLine(id: number) {
-  return requestClient.get<MesWmMiscReceiptLineRespVO>(
+  return requestClient.get<MesWmMiscReceiptLineRespVO | null>(
     `/mes/wm/misc-receipt-line/get?id=${id}`,
   );
 }

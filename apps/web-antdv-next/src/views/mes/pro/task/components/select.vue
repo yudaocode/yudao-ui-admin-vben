@@ -40,7 +40,7 @@ const emit = defineEmits<{
 const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof ProTaskSelectDialog>>(); // 任务选择弹窗
 const hovering = ref(false);
-const selectedItem = ref<MesProTaskRespVO>(); // 选中的任务
+const selectedItem = ref<MesProTaskRespVO | null>(); // 选中的任务
 
 const displayLabel = computed(() => selectedItem.value?.code ?? ''); // 选择器展示编号
 const showClear = computed(

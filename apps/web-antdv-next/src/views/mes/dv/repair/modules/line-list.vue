@@ -149,19 +149,21 @@ async function handleForm(
   type: 'create' | 'update',
   row?: MesDvRepairLineRespVO,
 ) {
+  const detail = row ? await getRepairLine(row.id) : undefined;
+  if (row && !detail) {
+    return;
+  }
   formOpen.value = true;
   lineFormType.value = type;
   await formApi.reset();
   await formApi.setValues(
-    row
-      ? await getRepairLine(row.id)
-      : {
-          repairId: props.repairId,
-          malfunction: '',
-          malfunctionUrl: '',
-          description: '',
-          remark: '',
-        },
+    detail ?? {
+      repairId: props.repairId,
+      malfunction: '',
+      malfunctionUrl: '',
+      description: '',
+      remark: '',
+    },
   );
 }
 

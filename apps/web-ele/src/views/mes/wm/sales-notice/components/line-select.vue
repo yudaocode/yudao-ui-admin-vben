@@ -39,7 +39,7 @@ const emit = defineEmits<{
 const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof WmSalesNoticeLineSelectDialog>>();
 const hovering = ref(false);
-const selectedItem = ref<MesWmSalesNoticeLineRespVO>();
+const selectedItem = ref<MesWmSalesNoticeLineRespVO | null>();
 
 const displayLabel = computed(() => {
   const item = selectedItem.value;
