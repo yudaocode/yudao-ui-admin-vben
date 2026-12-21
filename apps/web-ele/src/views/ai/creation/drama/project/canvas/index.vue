@@ -267,7 +267,7 @@ function handleMore(command: string) {
   if (command === 'compose') {
     handleCompose();
   } else if (command === 'reload') {
-    handleReload();
+    return handleReload();
   }
 }
 

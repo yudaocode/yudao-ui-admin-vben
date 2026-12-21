@@ -59,7 +59,11 @@ async function handleStatusChange(
 
 /** 删除消息渠道 */
 async function handleDelete(row: AiChannelRespVO) {
-  await confirm(`是否确认删除渠道【${row.name}】？`);
+  try {
+    await confirm(`是否确认删除渠道【${row.name}】？`);
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });

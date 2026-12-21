@@ -129,7 +129,7 @@ function handleMenuClick({ key }: { key: number | string }) {
   }
   const button = otherButtons.value.find((item) => item.customId === key);
   if (button) {
-    handleAction(button);
+    return handleAction(button);
   }
 }
 

@@ -55,7 +55,11 @@ function handleForm(id?: number) {
 
 /** 删除沙箱配置：仍被 Agent 绑定、或仍有未回收的容器时由后端拒绝 */
 async function handleDelete(row: AiSandboxConfigRespVO) {
-  await confirm(`确认要删除沙箱配置【${row.name}】吗？`);
+  try {
+    await confirm(`确认要删除沙箱配置【${row.name}】吗？`);
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,

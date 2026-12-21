@@ -128,7 +128,7 @@ function handleCommand(command: number | string) {
   }
   const button = otherButtons.value.find((item) => item.customId === command);
   if (button) {
-    handleAction(button);
+    return handleAction(button);
   }
 }
 

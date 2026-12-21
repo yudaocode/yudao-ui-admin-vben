@@ -49,7 +49,11 @@ function handleForm(id?: number) {
 
 /** 删除定时任务 */
 async function handleDelete(row: AiAutomationRespVO) {
-  await confirm(`是否确认删除任务【${row.name}】？执行日志会一起删除。`);
+  try {
+    await confirm(`是否确认删除任务【${row.name}】？执行日志会一起删除。`);
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -89,7 +93,11 @@ async function handleExecute(row: AiAutomationRespVO) {
   if (executingId.value === row.id) {
     return;
   }
-  await confirm(`确认要立即执行一次任务【${row.name}】吗？`);
+  try {
+    await confirm(`确认要立即执行一次任务【${row.name}】吗？`);
+  } catch {
+    return;
+  }
   executingId.value = row.id;
   try {
     await executeAutomation(row.id);

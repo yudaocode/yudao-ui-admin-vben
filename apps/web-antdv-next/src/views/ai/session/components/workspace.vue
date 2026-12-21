@@ -341,11 +341,15 @@ async function handleDelete(paths: string[]) {
   if (!props.sessionId || paths.length === 0) {
     return;
   }
-  await confirm(
-    paths.length === 1
-      ? `确认删除「${paths[0]}」吗？目录会连同其下的文件一起删除`
-      : `确认删除选中的 ${paths.length} 项吗？目录会连同其下的文件一起删除`,
-  );
+  try {
+    await confirm(
+      paths.length === 1
+        ? `确认删除「${paths[0]}」吗？目录会连同其下的文件一起删除`
+        : `确认删除选中的 ${paths.length} 项吗？目录会连同其下的文件一起删除`,
+    );
+  } catch {
+    return;
+  }
   await deleteSessionWorkspaceFileListMy({ sessionId: props.sessionId, paths });
   message.success('删除成功');
   await refresh();
@@ -356,7 +360,11 @@ async function handleClear() {
   if (!props.sessionId) {
     return;
   }
-  await confirm('确认清空工作空间吗？其中的全部文件都会删除，不能恢复');
+  try {
+    await confirm('确认清空工作空间吗？其中的全部文件都会删除，不能恢复');
+  } catch {
+    return;
+  }
   await clearSessionWorkspaceMy(props.sessionId);
   message.success('已清空');
   await refresh();

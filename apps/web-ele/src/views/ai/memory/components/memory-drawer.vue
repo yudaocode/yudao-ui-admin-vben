@@ -31,7 +31,11 @@ async function getMemory() {
 
 /** 清空：已有对话不会再被归档 */
 async function handleClear() {
-  await confirm('清空后，已有对话不会再被归档为记忆，确认清空？');
+  try {
+    await confirm('清空后，已有对话不会再被归档为记忆，确认清空？');
+  } catch {
+    return;
+  }
   await clearMemoryMy(agentId.value!);
   ElMessage.success('已清空');
   await getMemory();

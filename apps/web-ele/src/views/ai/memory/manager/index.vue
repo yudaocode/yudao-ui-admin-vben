@@ -47,7 +47,11 @@ function handleForm(id: number) {
 
 /** 删除长期记忆 */
 async function handleDelete(row: AiAgentMemoryRespVO) {
-  await confirm('删除后将根据历史对话重新生成该记忆，是否确认删除？');
+  try {
+    await confirm('删除后将根据历史对话重新生成该记忆，是否确认删除？');
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -62,7 +66,11 @@ async function handleDelete(row: AiAgentMemoryRespVO) {
 
 /** 批量删除长期记忆 */
 async function handleDeleteBatch() {
-  await confirm('删除后将根据历史对话重新生成所选记忆，是否确认删除？');
+  try {
+    await confirm('删除后将根据历史对话重新生成所选记忆，是否确认删除？');
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deletingBatch'),
   });
