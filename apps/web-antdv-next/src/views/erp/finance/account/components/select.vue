@@ -28,6 +28,7 @@ const emit = defineEmits<{
 
 const ApiSelect = globalShareState.getComponents().ApiSelect; // 当前应用注册的 ApiSelect
 const hasValue = ref(false); // 曾经有值（含回填后清空）就不再补默认账户
+const apiSelectRef = ref<{ getOptions: () => ApiComponentOptionsItem[] }>();
 
 /** 获取默认账户选项：禁用、曾有值或默认账户不唯一时不选 */
 function getDefaultAccount(options: ApiComponentOptionsItem[]) {
@@ -36,6 +37,13 @@ function getDefaultAccount(options: ApiComponentOptionsItem[]) {
   }
   const defaultOptions = options.filter((option) => option.defaultStatus);
   return defaultOptions.length === 1 ? defaultOptions[0] : undefined;
+}
+
+/** 格式化选中值 */
+function format(value?: null | number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  const options = apiSelectRef.value?.getOptions() ?? [];
+  return options.find((option) => option.value === id)?.label ?? '';
 }
 
 watch(
@@ -47,10 +55,14 @@ watch(
   },
   { immediate: true },
 );
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>
   <ApiSelect
+    ref="apiSelectRef"
     v-bind="$attrs"
     :api="getSimpleAccountList"
     :auto-select="autoSelect ? getDefaultAccount : false"

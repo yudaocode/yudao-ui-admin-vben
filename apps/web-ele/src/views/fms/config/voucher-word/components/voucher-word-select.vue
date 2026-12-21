@@ -42,6 +42,15 @@ const voucherWordOptions = computed(() =>
       item.id !== undefined,
   ),
 ); // 过滤掉缺少编号的凭证字，保证选项 key 稳定
+
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return voucherWordOptions.value.find((item) => item.id === id)?.name ?? '';
+}
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

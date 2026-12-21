@@ -35,6 +35,15 @@ const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value),
 });
+
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return props.categories.find((item) => item.id === id)?.name ?? '';
+}
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>
