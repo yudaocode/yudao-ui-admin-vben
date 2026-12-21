@@ -151,8 +151,8 @@ export function lockCustomer(id: number, lockStatus: boolean) {
 
 /** 领取公海客户 */
 export function receiveCustomer(ids: number[]) {
-  return requestClient.put<boolean>('/crm/customer/receive', {
-    ids: ids.join(','),
+  return requestClient.put<boolean>('/crm/customer/receive', undefined, {
+    params: { ids: ids.join(',') },
   });
 }
 
