@@ -2,7 +2,9 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MpUserRespVO } from '#/api/mp/user';
 
-import { getSimpleTagList } from '#/api/mp/tag';
+import { markRaw } from 'vue';
+
+import { MpTagSelect } from '#/views/mp/components';
 
 /** 修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -26,13 +28,9 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'tagIds',
       label: '标签',
-      component: 'ApiSelect',
+      component: markRaw(MpTagSelect),
       componentProps: {
-        api: getSimpleTagList,
-        labelField: 'name',
-        valueField: 'tagId',
         multiple: true,
-        placeholder: '请选择标签',
       },
       defaultValue: [],
     },

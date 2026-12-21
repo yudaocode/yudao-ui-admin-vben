@@ -14,7 +14,7 @@ import { Button, message, TabPane, Tabs } from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deletePermanentMaterial, getMaterialPage } from '#/api/mp/material';
-import { WxAccountSelect } from '#/views/mp/components';
+import { MpAccountSelect } from '#/views/mp/components';
 
 import {
   useGridFormSchema,
@@ -160,7 +160,7 @@ async function handleDelete(id: number) {
     </template>
     <Grid class="material-grid">
       <template #form-accountId>
-        <WxAccountSelect @change="handleAccountChange" />
+        <MpAccountSelect auto-select @change="handleAccountChange" />
       </template>
       <template #toolbar-actions>
         <Tabs v-model:active-key="type" class="w-full" @change="onTabChange">

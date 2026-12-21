@@ -10,58 +10,64 @@ import { message, Select } from 'antdv-next';
 
 import { getSimpleAccountList } from '#/api/mp/account';
 
-defineOptions({ name: 'WxAccountSelect' });
+defineOptions({ name: 'MpAccountSelect' });
+
+const props = withDefaults(
+  defineProps<{
+    autoSelect?: boolean; // 首次加载且无值时选中第一个公众号；没有公众号时提示并跳转账号管理
+  }>(),
+  {
+    autoSelect: false,
+  },
+);
 
 const emit = defineEmits<{
   change: [id: number, name: string];
 }>();
 
+const modelValue = defineModel<number>(); // 公众号编号
+
 const { push } = useRouter();
 
-const account = ref<MpAccountSimpleRespVO>({
-  id: -1,
-  name: '',
-}); // 当前选中的公众号
-const accountList = ref<MpAccountSimpleRespVO[]>([]); // 公众号列表
+const accountList = ref<MpAccountSimpleRespVO[]>([]);
 
-/** 查询公众号列表 */
-async function handleQuery() {
+/** 选中公众号 */
+function handleChange(value: SelectValue) {
+  const account = accountList.value.find((item) => item.id === value);
+  if (!account) {
+    return;
+  }
+  modelValue.value = account.id;
+  emit('change', account.id, account.name);
+}
+
+/** 加载公众号选项 */
+async function getList() {
   accountList.value = await getSimpleAccountList();
+  if (!props.autoSelect) {
+    return;
+  }
   if (accountList.value.length === 0) {
     message.error('未配置公众号，请在【公众号管理 -> 账号管理】菜单，进行配置');
     await push({ name: 'MpAccount' });
     return;
   }
-
-  // 默认选中第一个，如无数据则不执行
-  const first = accountList.value[0];
-  if (first) {
-    account.value.id = first.id;
-    account.value.name = first.name;
-    emit('change', account.value.id, account.value.name);
-  }
-}
-
-/** 切换选中公众号 */
-function onChanged(id: SelectValue) {
-  const found = accountList.value.find((v) => v.id === id);
-  if (found) {
-    account.value.name = found.name;
-    emit('change', account.value.id, account.value.name);
+  if (modelValue.value === undefined) {
+    handleChange(accountList.value[0]!.id);
   }
 }
 
 /** 初始化 */
-onMounted(handleQuery);
+onMounted(getList);
 </script>
 
 <template>
   <Select
-    v-model:value="account.id"
+    :value="modelValue"
     placeholder="请选择公众号"
     class="!w-full"
-    @change="onChanged"
     :options="accountList"
     :field-names="{ label: 'name', value: 'id' }"
+    @change="handleChange"
   />
 </template>

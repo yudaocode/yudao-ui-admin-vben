@@ -12,7 +12,7 @@ import { Image, message, Typography } from 'ant-design-vue';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteFreePublish, getFreePublishPage } from '#/api/mp/free-publish';
 import { $t } from '#/locales';
-import { WxAccountSelect } from '#/views/mp/components';
+import { MpAccountSelect } from '#/views/mp/components';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
@@ -115,7 +115,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     </template>
     <Grid table-title="发表记录">
       <template #form-accountId>
-        <WxAccountSelect @change="handleAccountChange" />
+        <MpAccountSelect auto-select @change="handleAccountChange" />
       </template>
       <template #cover="{ row }">
         <div

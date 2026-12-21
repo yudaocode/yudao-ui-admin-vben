@@ -1,5 +1,6 @@
 <!-- 公众号粉丝编辑表单 -->
 <script lang="ts" setup>
+import type { MpTagSimpleRespVO } from '#/api/mp/tag';
 import type { MpUserRespVO, MpUserUpdateReqVO } from '#/api/mp/user';
 
 import { ref } from 'vue';
@@ -57,13 +58,26 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as { id: number };
+    const data = modalApi.getData() as {
+      id: number;
+      tagList?: MpTagSimpleRespVO[];
+    };
     if (!data?.id) {
       return;
     }
     modalApi.lock();
     try {
       formData.value = await getUser(data.id);
+      // 标签选项限定为粉丝所属公众号，列表页已加载的同公众号标签直接复用
+      formApi.updateSchema([
+        {
+          fieldName: 'tagIds',
+          componentProps: {
+            accountId: formData.value.accountId,
+            options: data.tagList,
+          },
+        },
+      ]);
       // 设置到 values
       await formApi.setValues(formData.value);
     } catch {

@@ -14,7 +14,7 @@ import { ElDialog, ElImage, ElTag } from 'element-plus';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getMessagePage } from '#/api/mp/message';
 import {
-  WxAccountSelect,
+  MpAccountSelect,
   WxLocation,
   WxMsg,
   WxMusic,
@@ -86,7 +86,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   <Page auto-content-height>
     <Grid>
       <template #form-accountId>
-        <WxAccountSelect @change="handleAccountChange" />
+        <MpAccountSelect auto-select @change="handleAccountChange" />
       </template>
       <template #createTime="{ row }">
         {{ formatDateWithPattern(row.createTime) }}

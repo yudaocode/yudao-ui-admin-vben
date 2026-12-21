@@ -16,7 +16,7 @@ import {
   syncMessageTemplate,
 } from '#/api/mp/message-template';
 import { $t } from '#/locales';
-import { WxAccountSelect } from '#/views/mp/components';
+import { MpAccountSelect } from '#/views/mp/components';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import SendForm from './modules/send-form.vue';
@@ -137,7 +137,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     <SendFormModal @success="handleRefresh" />
     <Grid table-title="公众号消息模板列表">
       <template #form-accountId>
-        <WxAccountSelect @change="handleAccountChange" />
+        <MpAccountSelect auto-select @change="handleAccountChange" />
       </template>
       <template #toolbar-tools>
         <TableAction

@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MpTagSimpleRespVO } from '#/api/mp/tag';
 import type { MpUserRespVO } from '#/api/mp/user';
 
-import { onMounted, ref } from 'vue';
+import { ref } from 'vue';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -14,7 +14,7 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleTagList } from '#/api/mp/tag';
 import { getUserPage, syncUser } from '#/api/mp/user';
 import { $t } from '#/locales';
-import { WxAccountSelect } from '#/views/mp/components';
+import { MpAccountSelect } from '#/views/mp/components';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
@@ -36,13 +36,19 @@ function handleRefresh() {
 /** 公众号变化时查询数据 */
 async function handleAccountChange(accountId: number) {
   selectedAccountId.value = accountId;
+  tagList.value = [];
   await gridApi.formApi.setValues({ accountId });
+  try {
+    tagList.value = await getSimpleTagList(accountId);
+  } catch {
+    // 标签只用于展示名称，加载失败时仍按新公众号查询粉丝
+  }
   await gridApi.formApi.submitForm();
 }
 
 /** 编辑公众号粉丝 */
 function handleForm(id: number) {
-  formModalApi.setData({ id }).open();
+  formModalApi.setData({ id, tagList: tagList.value }).open();
 }
 
 /** 同步公众号粉丝 */
@@ -108,11 +114,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
   } as VxeTableGridOptions<MpUserRespVO>,
 });
-
-/** 初始化 */
-onMounted(async () => {
-  tagList.value = await getSimpleTagList();
-});
 </script>
 
 <template>
@@ -125,7 +126,7 @@ onMounted(async () => {
 
     <Grid table-title="粉丝列表">
       <template #form-accountId>
-        <WxAccountSelect @change="handleAccountChange" />
+        <MpAccountSelect auto-select @change="handleAccountChange" />
       </template>
       <template #toolbar-tools>
         <TableAction

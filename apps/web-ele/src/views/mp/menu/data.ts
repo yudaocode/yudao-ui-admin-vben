@@ -1,7 +1,5 @@
 import type { VbenFormSchema } from '#/adapter/form';
 
-import { getSimpleAccountList } from '#/api/mp/account';
-
 export const MENU_NOT_SELECTED = '__MENU_NOT_SELECTED__'; // 菜单未选中标识
 
 /** 菜单级别枚举 */
@@ -17,14 +15,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'accountId',
       label: '公众号',
-      component: 'ApiSelect',
-      componentProps: {
-        api: getSimpleAccountList,
-        labelField: 'name',
-        valueField: 'id',
-        autoSelect: 'first',
-        placeholder: '请选择公众号',
-      },
+      component: 'Input',
     },
   ];
 }

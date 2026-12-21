@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { Menu, RawMenu } from './modules/types';
 
-import { nextTick, onMounted, ref } from 'vue';
+import { ref } from 'vue';
 
 import { confirm, ContentWrap, DocAlert, Page } from '@vben/common-ui';
 import { handleTree } from '@vben/utils';
@@ -10,8 +10,8 @@ import { handleTree } from '@vben/utils';
 import { Button, message } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
-import { getSimpleAccountList } from '#/api/mp/account';
 import { deleteMenu, getMenuList, saveMenu } from '#/api/mp/menu';
+import { MpAccountSelect } from '#/views/mp/components';
 
 import iphoneBackImg from './assets/iphone-back-img.png';
 import menuFootImg from './assets/menu-foot.png';
@@ -29,22 +29,11 @@ const accountId = ref(-1);
 const accountName = ref<string>('');
 const menuList = ref<Menu[]>([]);
 
-const [AccountForm, accountFormApi] = useVbenForm({
-  commonConfig: {
-    componentProps: {
-      class: 'w-[240px]',
-    },
-  },
+const [AccountForm] = useVbenForm({
   layout: 'horizontal',
   schema: useGridFormSchema(),
   wrapperClass: 'grid-cols-1',
   showDefaultActions: false,
-  handleValuesChange: async (values, changedFields) => {
-    // 当 accountId 字段变化时（包括 autoSelect 自动选择），同步更新 accountId
-    if (changedFields.includes('accountId') && values.accountId) {
-      await onAccountChanged(values);
-    }
-  },
 });
 
 // ======================== 菜单操作 ========================
@@ -78,23 +67,10 @@ const tempSelfObj = ref<{
 const dialogNewsVisible = ref(false); // 跳转图文时的素材选择弹窗
 
 /** 侦听公众号变化 */
-async function onAccountChanged(values: Record<string, any>) {
-  accountId.value = values.accountId;
-  // 从 API 获取公众号列表并查找对应的公众号名称
-  const accountList = await getSimpleAccountList();
-  const account = accountList.find((item) => item.id === values.accountId);
-  accountName.value = account?.name || '';
+async function onAccountChanged(id: number, name: string) {
+  accountId.value = id;
+  accountName.value = name;
   await getList();
-}
-
-/** 初始化账号ID - 作为备用方案，防止 handleValuesChange 未触发 */
-async function initAccountId() {
-  await nextTick(); // 等待表单初始化完成
-  const values = await accountFormApi.getValues();
-  if (values?.accountId && accountId.value === -1) {
-    // 如果表单有值但 accountId 还是初始值，则手动触发一次
-    await onAccountChanged(values);
-  }
 }
 
 /** 查询并转换菜单 */
@@ -299,12 +275,6 @@ function menuToBackend(menu: any) {
     replyHqMusicUrl: menu.reply.hqMusicUrl,
   };
 }
-
-/** 初始化 */
-onMounted(async () => {
-  await nextTick();
-  await initAccountId();
-});
 </script>
 
 <template>
@@ -314,7 +284,13 @@ onMounted(async () => {
     </template>
 
     <!-- 搜索工作栏 -->
-    <AccountForm class="-mb-15px w-240px" />
+    <AccountForm class="-mb-15px w-240px">
+      <template #accountId>
+        <div class="w-[240px]">
+          <MpAccountSelect auto-select @change="onAccountChanged" />
+        </div>
+      </template>
+    </AccountForm>
 
     <ContentWrap>
       <div

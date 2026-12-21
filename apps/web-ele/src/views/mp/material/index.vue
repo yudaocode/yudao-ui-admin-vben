@@ -19,7 +19,7 @@ import {
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deletePermanentMaterial, getMaterialPage } from '#/api/mp/material';
-import { WxAccountSelect } from '#/views/mp/components';
+import { MpAccountSelect } from '#/views/mp/components';
 
 import {
   useGridFormSchema,
@@ -165,7 +165,7 @@ async function handleDelete(id: number) {
     </template>
     <Grid class="material-grid">
       <template #form-accountId>
-        <WxAccountSelect @change="handleAccountChange" />
+        <MpAccountSelect auto-select @change="handleAccountChange" />
       </template>
       <template #toolbar-actions>
         <ElTabs v-model="type" class="w-full" @tab-change="onTabChange">

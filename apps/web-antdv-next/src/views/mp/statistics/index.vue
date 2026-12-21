@@ -17,7 +17,7 @@ import {
   getUserCumulate,
   getUserSummary,
 } from '#/api/mp/statistics';
-import { WxAccountSelect } from '#/views/mp/components';
+import { MpAccountSelect } from '#/views/mp/components';
 
 import {
   interfaceSummaryOption,
@@ -124,7 +124,7 @@ const [QueryForm, queryFormApi] = useVbenForm({
     <ContentWrap class="h-full w-full">
       <QueryForm>
         <template #accountId>
-          <WxAccountSelect @change="handleAccountChange" />
+          <MpAccountSelect auto-select @change="handleAccountChange" />
         </template>
       </QueryForm>
 
