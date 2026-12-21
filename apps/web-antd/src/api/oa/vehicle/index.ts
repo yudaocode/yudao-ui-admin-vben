@@ -77,7 +77,7 @@ export function createVehicle(data: OaVehicleSaveReqVO) {
   return requestClient.post<number>('/oa/vehicle/create', data);
 }
 
-/** 修改车辆 */
+/** 更新车辆 */
 export function updateVehicle(data: OaVehicleSaveReqVO) {
   return requestClient.put<boolean>('/oa/vehicle/update', data);
 }

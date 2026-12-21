@@ -6,7 +6,7 @@ export interface HrmEmployeePersonalNoteCreateReqVO {
   reminderTime: Date | number; // 提醒时间
 }
 
-/** 创建员工个人备忘 */
+/** 新增员工个人备忘 */
 export function createEmployeePersonalNote(
   data: HrmEmployeePersonalNoteCreateReqVO,
 ) {

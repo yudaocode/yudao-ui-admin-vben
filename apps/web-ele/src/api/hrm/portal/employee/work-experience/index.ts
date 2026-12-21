@@ -2,7 +2,7 @@ import type { HrmEmployeeWorkExperienceRespVO } from '#/api/hrm/employee/work-ex
 
 import { requestClient } from '#/api/request';
 
-/** 获得当前员工的工作经历列表 */
+/** 查询当前员工的工作经历列表 */
 export function getEmployeeWorkExperienceList() {
   return requestClient.get<HrmEmployeeWorkExperienceRespVO[]>(
     '/hrm/portal/employee/work-experience/list',

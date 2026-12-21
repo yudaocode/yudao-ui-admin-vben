@@ -95,7 +95,7 @@ export function createSchedule(data: OaScheduleSaveReqVO) {
   return requestClient.post<number>('/oa/schedule/create', data);
 }
 
-/** 修改日程 */
+/** 更新日程 */
 export function updateSchedule(data: OaScheduleSaveReqVO) {
   return requestClient.put<boolean>('/oa/schedule/update', data);
 }

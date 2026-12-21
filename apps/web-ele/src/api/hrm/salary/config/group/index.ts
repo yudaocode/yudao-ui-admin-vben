@@ -37,7 +37,7 @@ export function createSalaryGroup(data: HrmSalaryGroupSaveReqVO) {
   return requestClient.post<number>('/hrm/salary/group/create', data);
 }
 
-/** 修改薪资组 */
+/** 更新薪资组 */
 export function updateSalaryGroup(data: HrmSalaryGroupSaveReqVO) {
   return requestClient.put<boolean>('/hrm/salary/group/update', data);
 }

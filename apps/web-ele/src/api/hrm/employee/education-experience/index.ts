@@ -47,7 +47,7 @@ export function createEmployeeEducationExperience(
   );
 }
 
-/** 修改员工教育经历 */
+/** 更新员工教育经历 */
 export function updateEmployeeEducationExperience(
   data: HrmEmployeeEducationExperienceSaveReqVO,
 ) {

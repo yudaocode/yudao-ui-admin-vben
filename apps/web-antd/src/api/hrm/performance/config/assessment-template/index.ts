@@ -65,7 +65,7 @@ export function createPerformanceAssessmentTemplate(
   );
 }
 
-/** 修改考核指标模板 */
+/** 更新考核指标模板 */
 export function updatePerformanceAssessmentTemplate(
   data: HrmPerformanceAssessmentTemplateSaveReqVO,
 ) {

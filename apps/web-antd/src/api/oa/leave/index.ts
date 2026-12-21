@@ -54,12 +54,12 @@ export function getLeaveApply(id: number) {
   });
 }
 
-/** 创建请假申请草稿 */
+/** 新增请假申请草稿 */
 export function createLeaveApply(data: OaLeaveApplySaveReqVO) {
   return requestClient.post<number>('/oa/leave-apply/create', data);
 }
 
-/** 修改请假申请草稿 */
+/** 更新请假申请草稿 */
 export function updateLeaveApply(data: OaLeaveApplySaveReqVO) {
   return requestClient.put<boolean>('/oa/leave-apply/update', data);
 }

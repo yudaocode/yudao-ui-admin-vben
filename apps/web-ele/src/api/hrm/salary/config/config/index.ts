@@ -29,7 +29,7 @@ export function createSalaryConfig(data: HrmSalaryConfigCreateReqVO) {
   return requestClient.post<number>('/hrm/salary/config/create', data);
 }
 
-/** 修改计薪设置 */
+/** 更新计薪设置 */
 export function updateSalaryConfig(data: HrmSalaryConfigUpdateReqVO) {
   return requestClient.put<boolean>('/hrm/salary/config/update', data);
 }

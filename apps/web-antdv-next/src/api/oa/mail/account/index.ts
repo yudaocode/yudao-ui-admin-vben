@@ -54,7 +54,7 @@ export function createMailAccount(data: OaMailAccountSaveReqVO) {
   return requestClient.post<number>('/oa/mail-account/create', data);
 }
 
-/** 修改本人账号 */
+/** 更新本人账号 */
 export function updateMailAccount(data: OaMailAccountSaveReqVO) {
   return requestClient.put<boolean>('/oa/mail-account/update', data);
 }

@@ -96,7 +96,7 @@ export function getRecruitPost(id: number) {
   );
 }
 
-/** 获得招聘职位精简列表 */
+/** 查询招聘职位精简列表 */
 export function getRecruitPostSimpleList() {
   return requestClient.get<HrmRecruitPostRespVO[]>(
     '/hrm/recruit/post/simple-list',
@@ -116,7 +116,7 @@ export function createRecruitPost(data: HrmRecruitPostSaveReqVO) {
   return requestClient.post<number>('/hrm/recruit/post/create', data);
 }
 
-/** 修改招聘职位 */
+/** 更新招聘职位 */
 export function updateRecruitPost(data: HrmRecruitPostSaveReqVO) {
   return requestClient.put<boolean>('/hrm/recruit/post/update', data);
 }

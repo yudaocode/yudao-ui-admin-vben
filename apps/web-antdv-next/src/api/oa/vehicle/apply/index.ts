@@ -94,7 +94,7 @@ export function createVehicleApply(data: OaVehicleApplySaveReqVO) {
   return requestClient.post<number>('/oa/vehicle-apply/create', data);
 }
 
-/** 修改用车申请草稿 */
+/** 更新用车申请草稿 */
 export function updateVehicleApply(data: OaVehicleApplySaveReqVO) {
   return requestClient.put<boolean>('/oa/vehicle-apply/update', data);
 }

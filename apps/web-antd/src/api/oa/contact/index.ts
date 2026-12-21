@@ -99,7 +99,7 @@ export function createContact(data: OaContactSaveReqVO) {
   return requestClient.post<number>('/oa/contact/create', data);
 }
 
-/** 修改联系人 */
+/** 更新联系人 */
 export function updateContact(data: OaContactSaveReqVO) {
   return requestClient.put<boolean>('/oa/contact/update', data);
 }

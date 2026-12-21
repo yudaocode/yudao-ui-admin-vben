@@ -79,7 +79,7 @@ export function createSupplyItem(data: OaSupplyItemSaveReqVO) {
   return requestClient.post<number>('/oa/supply-item/create', data);
 }
 
-/** 修改办公用品 */
+/** 更新办公用品 */
 export function updateSupplyItem(data: OaSupplyItemSaveReqVO) {
   return requestClient.put<boolean>('/oa/supply-item/update', data);
 }

@@ -12,14 +12,14 @@ export interface HrmAttendanceLeaveCreateReqVO {
   remark?: string; // 备注
 }
 
-/** 获得我的请假申请列表 */
+/** 查询我的请假申请列表 */
 export function getMyAttendanceLeaveList() {
   return requestClient.get<HrmAttendanceLeaveRespVO[]>(
     '/hrm/portal/attendance/leave/list',
   );
 }
 
-/** 创建我的请假申请 */
+/** 新增我的请假申请 */
 export function createMyAttendanceLeave(data: HrmAttendanceLeaveCreateReqVO) {
   return requestClient.post<number>(
     '/hrm/portal/attendance/leave/create',

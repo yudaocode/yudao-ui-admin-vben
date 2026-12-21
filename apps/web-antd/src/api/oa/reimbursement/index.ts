@@ -66,12 +66,12 @@ export function getReimbursement(id: number) {
   });
 }
 
-/** 创建费用报销草稿 */
+/** 新增费用报销草稿 */
 export function createReimbursement(data: OaReimbursementSaveReqVO) {
   return requestClient.post<number>('/oa/reimbursement/create', data);
 }
 
-/** 修改费用报销草稿 */
+/** 更新费用报销草稿 */
 export function updateReimbursement(data: OaReimbursementSaveReqVO) {
   return requestClient.put<boolean>('/oa/reimbursement/update', data);
 }

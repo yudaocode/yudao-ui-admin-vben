@@ -45,7 +45,7 @@ export function createSalaryChangeTemplate(
   return requestClient.post<number>('/hrm/salary/change-template/create', data);
 }
 
-/** 修改调薪模板 */
+/** 更新调薪模板 */
 export function updateSalaryChangeTemplate(
   data: HrmSalaryChangeTemplateSaveReqVO,
 ) {

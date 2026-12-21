@@ -142,7 +142,7 @@ export function getWorkflowRunNode(
   );
 }
 
-/** 获得运行记录分页 */
+/** 查询运行记录分页 */
 export function getWorkflowRunPage(params: AiWorkflowRunPageReqVO) {
   return requestClient.get<PageResult<AiWorkflowRunRespVO>>(
     '/ai/workflow/run/page',

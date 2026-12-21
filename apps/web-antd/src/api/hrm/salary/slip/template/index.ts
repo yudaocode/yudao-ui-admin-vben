@@ -29,7 +29,7 @@ export interface HrmSalarySlipTemplateSaveReqVO {
   options?: HrmSalarySlipTemplateOptionVO[]; // 选项列表
 }
 
-/** 创建工资条模板 */
+/** 新增工资条模板 */
 export function createSalarySlipTemplate(data: HrmSalarySlipTemplateSaveReqVO) {
   return requestClient.post<number>('/hrm/salary/slip-template/create', data);
 }
@@ -46,7 +46,7 @@ export function deleteSalarySlipTemplate(id: number) {
   });
 }
 
-/** 获得工资条模板详情 */
+/** 查询工资条模板详情 */
 export function getSalarySlipTemplate(id: number) {
   return requestClient.get<HrmSalarySlipTemplateRespVO>(
     '/hrm/salary/slip-template/get',
@@ -54,7 +54,7 @@ export function getSalarySlipTemplate(id: number) {
   );
 }
 
-/** 获得工资条模板列表 */
+/** 查询工资条模板列表 */
 export function getSalarySlipTemplateList() {
   return requestClient.get<HrmSalarySlipTemplateRespVO[]>(
     '/hrm/salary/slip-template/list',

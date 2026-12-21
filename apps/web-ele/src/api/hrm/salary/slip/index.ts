@@ -51,7 +51,7 @@ export interface HrmSalarySlipPageReqVO extends PageParam {
   remark?: string; // 备注
 }
 
-/** 获得工资条分页 */
+/** 查询工资条分页 */
 export function getSalarySlipPage(params: HrmSalarySlipPageReqVO) {
   return requestClient.get<PageResult<HrmSalarySlipRespVO>>(
     '/hrm/salary/slip/page',
@@ -59,7 +59,7 @@ export function getSalarySlipPage(params: HrmSalarySlipPageReqVO) {
   );
 }
 
-/** 获得工资条详情 */
+/** 查询工资条详情 */
 export function getSalarySlip(id: number) {
   return requestClient.get<HrmSalarySlipRespVO>('/hrm/salary/slip/get', {
     params: { id },

@@ -83,7 +83,7 @@ export function createInsuranceScheme(data: HrmInsuranceSchemeSaveReqVO) {
   return requestClient.post<number>('/hrm/insurance/scheme/create', data);
 }
 
-/** 修改社保方案 */
+/** 更新社保方案 */
 export function updateInsuranceScheme(data: HrmInsuranceSchemeSaveReqVO) {
   return requestClient.put<boolean>('/hrm/insurance/scheme/update', data);
 }

@@ -42,7 +42,7 @@ export function createContactCategory(data: OaContactCategorySaveReqVO) {
   return requestClient.post<number>('/oa/contact-category/create', data);
 }
 
-/** 修改联系人分类 */
+/** 更新联系人分类 */
 export function updateContactCategory(data: OaContactCategorySaveReqVO) {
   return requestClient.put<boolean>('/oa/contact-category/update', data);
 }

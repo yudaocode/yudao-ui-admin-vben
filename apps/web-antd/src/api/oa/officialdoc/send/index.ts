@@ -83,7 +83,7 @@ export function createOfficialDocSend(data: OaOfficialDocSendSaveReqVO) {
   return requestClient.post<number>('/oa/officialdoc-send/create', data);
 }
 
-/** 修改公文发文 */
+/** 更新公文发文 */
 export function updateOfficialDocSend(data: OaOfficialDocSendSaveReqVO) {
   return requestClient.put<boolean>('/oa/officialdoc-send/update', data);
 }

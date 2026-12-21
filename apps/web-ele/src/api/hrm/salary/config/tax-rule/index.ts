@@ -29,7 +29,7 @@ export function createSalaryTaxRule(data: HrmSalaryTaxRuleSaveReqVO) {
   return requestClient.post<number>('/hrm/salary/tax-rule/create', data);
 }
 
-/** 修改计税规则 */
+/** 更新计税规则 */
 export function updateSalaryTaxRule(data: HrmSalaryTaxRuleSaveReqVO) {
   return requestClient.put<boolean>('/hrm/salary/tax-rule/update', data);
 }

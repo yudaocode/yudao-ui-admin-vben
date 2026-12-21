@@ -129,7 +129,7 @@ export function createWorkReport(data: OaWorkReportSaveReqVO) {
   return requestClient.post<number>('/oa/work-report/create', data);
 }
 
-/** 修改工作汇报草稿 */
+/** 更新工作汇报草稿 */
 export function updateWorkReport(data: OaWorkReportSaveReqVO) {
   return requestClient.put<boolean>('/oa/work-report/update', data);
 }

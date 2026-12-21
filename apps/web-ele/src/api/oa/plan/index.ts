@@ -94,7 +94,7 @@ export function createPlan(data: OaPlanSaveReqVO) {
   return requestClient.post<number>('/oa/plan/create', data);
 }
 
-/** 修改工作计划 */
+/** 更新工作计划 */
 export function updatePlan(data: OaPlanSaveReqVO) {
   return requestClient.put<boolean>('/oa/plan/update', data);
 }

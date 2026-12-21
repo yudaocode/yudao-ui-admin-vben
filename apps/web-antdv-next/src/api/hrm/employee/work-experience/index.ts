@@ -49,7 +49,7 @@ export function createEmployeeWorkExperience(
   );
 }
 
-/** 修改员工工作经历 */
+/** 更新员工工作经历 */
 export function updateEmployeeWorkExperience(
   data: HrmEmployeeWorkExperienceSaveReqVO,
 ) {

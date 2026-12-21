@@ -50,7 +50,7 @@ export function createEmployeeContract(data: HrmEmployeeContractSaveReqVO) {
   return requestClient.post<number>('/hrm/employee/contract/create', data);
 }
 
-/** 修改员工合同 */
+/** 更新员工合同 */
 export function updateEmployeeContract(data: HrmEmployeeContractSaveReqVO) {
   return requestClient.put<boolean>('/hrm/employee/contract/update', data);
 }

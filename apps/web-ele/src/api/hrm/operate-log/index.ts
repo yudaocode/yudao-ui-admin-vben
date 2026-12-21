@@ -12,7 +12,7 @@ export interface HrmOperateLogPageReqVO {
   pageSize?: number;
 }
 
-/** 获得操作日志 */
+/** 查询操作日志分页 */
 export function getOperateLogPage(params: HrmOperateLogPageReqVO) {
   return requestClient.get<PageResult<OperateLogRespVO>>(
     '/hrm/operate-log/page',

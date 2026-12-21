@@ -133,7 +133,7 @@ export function createPerformancePlan(data: HrmPerformancePlanSaveReqVO) {
   return requestClient.post<number>('/hrm/performance/plan/create', data);
 }
 
-/** 修改绩效计划 */
+/** 更新绩效计划 */
 export function updatePerformancePlan(data: HrmPerformancePlanSaveReqVO) {
   return requestClient.put<boolean>('/hrm/performance/plan/update', data);
 }

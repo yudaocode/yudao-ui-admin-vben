@@ -32,7 +32,7 @@ export interface HrmPortalInsuranceRecordRespVO {
   projects?: HrmPortalInsuranceProjectRespVO[]; // 社保项目列表
 }
 
-/** 获得我的社保记录列表 */
+/** 查询我的社保记录列表 */
 export function getInsuranceRecordList(params?: { year?: number }) {
   return requestClient.get<HrmPortalInsuranceRecordRespVO[]>(
     '/hrm/portal/insurance/record/list',
@@ -40,7 +40,7 @@ export function getInsuranceRecordList(params?: { year?: number }) {
   );
 }
 
-/** 获得我的社保记录详情 */
+/** 查询我的社保记录详情 */
 export function getInsuranceRecord(id: number) {
   return requestClient.get<HrmPortalInsuranceRecordRespVO>(
     '/hrm/portal/insurance/record/get',

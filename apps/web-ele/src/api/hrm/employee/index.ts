@@ -280,7 +280,7 @@ export function sendEmployeeProfileFillMessage(employeeIds: number[]) {
   );
 }
 
-/** 修改员工档案 */
+/** 更新员工档案 */
 export function updateEmployee(data: HrmEmployeeSaveReqVO) {
   return requestClient.put<boolean>('/hrm/employee/update', data);
 }

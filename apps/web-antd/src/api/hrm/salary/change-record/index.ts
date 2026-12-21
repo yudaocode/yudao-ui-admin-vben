@@ -20,7 +20,7 @@ export interface HrmSalaryChangeRecordRespVO {
   createTime?: Date; // 创建时间
 }
 
-/** 获得员工调薪记录 */
+/** 查询员工调薪记录 */
 export function getSalaryChangeRecord(id: number) {
   return requestClient.get<HrmSalaryChangeRecordRespVO>(
     '/hrm/salary/change-record/get',
@@ -28,7 +28,7 @@ export function getSalaryChangeRecord(id: number) {
   );
 }
 
-/** 获得员工调薪记录列表 */
+/** 查询员工调薪记录列表 */
 export function getSalaryChangeRecordList(employeeId: number) {
   return requestClient.get<HrmSalaryChangeRecordRespVO[]>(
     '/hrm/salary/change-record/list',

@@ -60,12 +60,12 @@ export function getRegularApply(id: number) {
   });
 }
 
-/** 创建转正申请草稿 */
+/** 新增转正申请草稿 */
 export function createRegularApply(data: OaRegularApplySaveReqVO) {
   return requestClient.post<number>('/oa/regular-apply/create', data);
 }
 
-/** 修改转正申请草稿 */
+/** 更新转正申请草稿 */
 export function updateRegularApply(data: OaRegularApplySaveReqVO) {
   return requestClient.put<boolean>('/oa/regular-apply/update', data);
 }

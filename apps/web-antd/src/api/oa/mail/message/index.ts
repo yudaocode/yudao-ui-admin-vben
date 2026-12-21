@@ -53,7 +53,7 @@ export function syncMailMessageList(accountId: number) {
   });
 }
 
-/** 获得邮件分页 */
+/** 查询邮件分页 */
 export function getMailMessagePage(params: OaMailMessagePageReqVO) {
   return requestClient.get<PageResult<OaMailMessageRespVO>>(
     '/oa/mail-message/page',
@@ -61,7 +61,7 @@ export function getMailMessagePage(params: OaMailMessagePageReqVO) {
   );
 }
 
-/** 获得邮件详情 */
+/** 查询邮件详情 */
 export function getMailMessage(id: number) {
   return requestClient.get<OaMailMessageRespVO>('/oa/mail-message/get', {
     params: { id },

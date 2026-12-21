@@ -40,7 +40,7 @@ export interface HrmPortalSalarySlipUnreadSummaryRespVO {
   reminder?: string; // 最新未读工资条提醒
 }
 
-/** 获得我的工资条列表 */
+/** 查询我的工资条列表 */
 export function getSalarySlipList(params?: HrmPortalSalarySlipListReqVO) {
   return requestClient.get<HrmPortalSalarySlipRespVO[]>(
     '/hrm/portal/salary/slip/list',

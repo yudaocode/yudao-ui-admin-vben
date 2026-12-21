@@ -52,12 +52,12 @@ export function getOvertimeApply(id: number) {
   });
 }
 
-/** 创建加班申请草稿 */
+/** 新增加班申请草稿 */
 export function createOvertimeApply(data: OaOvertimeApplySaveReqVO) {
   return requestClient.post<number>('/oa/overtime-apply/create', data);
 }
 
-/** 修改加班申请草稿 */
+/** 更新加班申请草稿 */
 export function updateOvertimeApply(data: OaOvertimeApplySaveReqVO) {
   return requestClient.put<boolean>('/oa/overtime-apply/update', data);
 }

@@ -52,12 +52,12 @@ export function getResignApply(id: number) {
   });
 }
 
-/** 创建离职申请草稿 */
+/** 新增离职申请草稿 */
 export function createResignApply(data: OaResignApplySaveReqVO) {
   return requestClient.post<number>('/oa/resign-apply/create', data);
 }
 
-/** 修改离职申请草稿 */
+/** 更新离职申请草稿 */
 export function updateResignApply(data: OaResignApplySaveReqVO) {
   return requestClient.put<boolean>('/oa/resign-apply/update', data);
 }

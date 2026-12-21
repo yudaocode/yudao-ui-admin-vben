@@ -72,7 +72,7 @@ export function createVehicleReturn(data: OaVehicleReturnSaveReqVO) {
   return requestClient.post<number>('/oa/vehicle-return/create', data);
 }
 
-/** 修改还车申请草稿 */
+/** 更新还车申请草稿 */
 export function updateVehicleReturn(data: OaVehicleReturnSaveReqVO) {
   return requestClient.put<boolean>('/oa/vehicle-return/update', data);
 }

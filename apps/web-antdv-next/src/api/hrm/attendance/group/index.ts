@@ -112,7 +112,7 @@ export function createAttendanceGroup(data: HrmAttendanceGroupSaveReqVO) {
   return requestClient.post<number>('/hrm/attendance/group/create', data);
 }
 
-/** 修改考勤组 */
+/** 更新考勤组 */
 export function updateAttendanceGroup(data: HrmAttendanceGroupSaveReqVO) {
   return requestClient.put<boolean>('/hrm/attendance/group/update', data);
 }

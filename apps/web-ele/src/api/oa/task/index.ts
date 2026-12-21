@@ -111,7 +111,7 @@ export function createTask(data: OaTaskSaveReqVO) {
   return requestClient.post<number>('/oa/task/create', data);
 }
 
-/** 修改任务 */
+/** 更新任务 */
 export function updateTask(data: OaTaskSaveReqVO) {
   return requestClient.put<boolean>('/oa/task/update', data);
 }

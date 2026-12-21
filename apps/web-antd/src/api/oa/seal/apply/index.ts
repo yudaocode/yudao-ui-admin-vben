@@ -118,7 +118,7 @@ export function createSealApply(data: OaSealApplySaveReqVO) {
   return requestClient.post<number>('/oa/seal-apply/create', data);
 }
 
-/** 修改用印申请 */
+/** 更新用印申请 */
 export function updateSealApply(data: OaSealApplySaveReqVO) {
   return requestClient.put<boolean>('/oa/seal-apply/update', data);
 }

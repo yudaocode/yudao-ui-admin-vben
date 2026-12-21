@@ -74,7 +74,7 @@ export function createSeal(data: OaSealSaveReqVO) {
   return requestClient.post<number>('/oa/seal/create', data);
 }
 
-/** 修改印章 */
+/** 更新印章 */
 export function updateSeal(data: OaSealSaveReqVO) {
   return requestClient.put<boolean>('/oa/seal/update', data);
 }

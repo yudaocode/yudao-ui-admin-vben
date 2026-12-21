@@ -46,7 +46,7 @@ export function createAttendanceHoliday(data: HrmAttendanceHolidaySaveReqVO) {
   return requestClient.post<number>('/hrm/attendance/holiday/create', data);
 }
 
-/** 修改节假日 */
+/** 更新节假日 */
 export function updateAttendanceHoliday(data: HrmAttendanceHolidaySaveReqVO) {
   return requestClient.put<boolean>('/hrm/attendance/holiday/update', data);
 }

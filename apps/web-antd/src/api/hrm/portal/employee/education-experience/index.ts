@@ -2,7 +2,7 @@ import type { HrmEmployeeEducationExperienceRespVO } from '#/api/hrm/employee/ed
 
 import { requestClient } from '#/api/request';
 
-/** 获得当前员工的教育经历列表 */
+/** 查询当前员工的教育经历列表 */
 export function getEmployeeEducationExperienceList() {
   return requestClient.get<HrmEmployeeEducationExperienceRespVO[]>(
     '/hrm/portal/employee/education-experience/list',

@@ -63,7 +63,7 @@ export function createOfficialDocTemplate(
   return requestClient.post<number>('/oa/officialdoc-template/create', data);
 }
 
-/** 修改套红模板 */
+/** 更新套红模板 */
 export function updateOfficialDocTemplate(
   data: OaOfficialDocTemplateSaveReqVO,
 ) {

@@ -70,7 +70,7 @@ export function createAnnouncement(data: OaAnnouncementSaveReqVO) {
   return requestClient.post<number>('/oa/announcement/create', data);
 }
 
-/** 修改公告 */
+/** 更新公告 */
 export function updateAnnouncement(data: OaAnnouncementSaveReqVO) {
   return requestClient.put<boolean>('/oa/announcement/update', data);
 }

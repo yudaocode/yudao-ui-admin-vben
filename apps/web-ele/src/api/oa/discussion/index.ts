@@ -78,7 +78,7 @@ export function createDiscussion(data: OaDiscussionSaveReqVO) {
   return requestClient.post<number>('/oa/discussion/create', data);
 }
 
-/** 修改讨论 */
+/** 更新讨论 */
 export function updateDiscussion(data: OaDiscussionSaveReqVO) {
   return requestClient.put<boolean>('/oa/discussion/update', data);
 }

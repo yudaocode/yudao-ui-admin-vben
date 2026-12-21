@@ -32,12 +32,12 @@ export interface UserProfileUpdateReqVO {
   avatar?: string;
 }
 
-/** 获取登录用户信息 */
+/** 查询登录用户信息 */
 export function getUserProfile() {
   return requestClient.get<UserProfileRespVO>('/system/user/profile/get');
 }
 
-/** 修改用户个人信息 */
+/** 更新用户个人信息 */
 export function updateUserProfile(data: UserProfileUpdateReqVO) {
   return requestClient.put<boolean>('/system/user/profile/update', data);
 }

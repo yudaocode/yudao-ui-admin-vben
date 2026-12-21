@@ -49,7 +49,7 @@ export function createEmployeeTrainingExperience(
   );
 }
 
-/** 修改员工培训经历 */
+/** 更新员工培训经历 */
 export function updateEmployeeTrainingExperience(
   data: HrmEmployeeTrainingExperienceSaveReqVO,
 ) {

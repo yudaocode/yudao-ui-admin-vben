@@ -65,7 +65,7 @@ export function createNote(data: OaNoteSaveReqVO) {
   return requestClient.post<number>('/oa/note/create', data);
 }
 
-/** 修改笔记 */
+/** 更新笔记 */
 export function updateNote(data: OaNoteSaveReqVO) {
   return requestClient.put<boolean>('/oa/note/update', data);
 }

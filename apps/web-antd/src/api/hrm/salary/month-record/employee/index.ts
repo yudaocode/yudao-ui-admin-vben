@@ -79,7 +79,7 @@ export function updateSalaryMonthEmployeeRecordList(
   );
 }
 
-/** 获得员工月度工资分页 */
+/** 查询员工月度工资分页 */
 export function getSalaryMonthEmployeeRecordPage(
   params: HrmSalaryMonthEmployeeRecordPageReqVO,
 ) {
@@ -99,7 +99,7 @@ export function getSalaryEmployeeMonthRecordPage(
   );
 }
 
-/** 获得员工月度工资列表 */
+/** 查询员工月度工资列表 */
 export function getSalaryMonthEmployeeRecordList(
   params: HrmSalaryMonthEmployeeRecordListReqVO,
 ) {

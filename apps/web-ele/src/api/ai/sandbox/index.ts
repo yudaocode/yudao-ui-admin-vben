@@ -100,7 +100,7 @@ export function createSandboxConfig(data: AiSandboxConfigSaveReqVO) {
   return requestClient.post<number>('/ai/sandbox/create', data);
 }
 
-/** 修改沙箱配置 */
+/** 更新沙箱配置 */
 export function updateSandboxConfig(data: AiSandboxConfigSaveReqVO) {
   return requestClient.put<boolean>('/ai/sandbox/update', data);
 }

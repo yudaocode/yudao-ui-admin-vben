@@ -67,7 +67,7 @@ export function createSupplyApply(data: OaSupplyApplySaveReqVO) {
   return requestClient.post<number>('/oa/supply-apply/create', data);
 }
 
-/** 修改领用申请 */
+/** 更新领用申请 */
 export function updateSupplyApply(data: OaSupplyApplySaveReqVO) {
   return requestClient.put<boolean>('/oa/supply-apply/update', data);
 }

@@ -85,7 +85,7 @@ export function createOfficialDocReceive(data: OaOfficialDocReceiveSaveReqVO) {
   return requestClient.post<number>('/oa/officialdoc-receive/create', data);
 }
 
-/** 修改公文收文 */
+/** 更新公文收文 */
 export function updateOfficialDocReceive(data: OaOfficialDocReceiveSaveReqVO) {
   return requestClient.put<boolean>('/oa/officialdoc-receive/update', data);
 }

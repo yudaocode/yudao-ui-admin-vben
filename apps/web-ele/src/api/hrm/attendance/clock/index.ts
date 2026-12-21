@@ -64,7 +64,7 @@ export interface HrmAttendanceClockPageReqVO extends PageParam {
   clockTime?: Date[]; // 实际打卡时间范围
 }
 
-/** 获得考勤打卡分页 */
+/** 查询考勤打卡分页 */
 export function getAttendanceClockPage(params: HrmAttendanceClockPageReqVO) {
   return requestClient.get<PageResult<HrmAttendanceClockRespVO>>(
     '/hrm/attendance/clock/page',
@@ -72,7 +72,7 @@ export function getAttendanceClockPage(params: HrmAttendanceClockPageReqVO) {
   );
 }
 
-/** 获得考勤打卡详情 */
+/** 查询考勤打卡详情 */
 export function getAttendanceClock(id: number) {
   return requestClient.get<HrmAttendanceClockRespVO>(
     `/hrm/attendance/clock/get?id=${id}`,
@@ -102,7 +102,7 @@ export function createAttendanceClock(data: HrmAttendanceClockSaveReqVO) {
   return requestClient.post<number>('/hrm/attendance/clock/create', data);
 }
 
-/** 修改考勤打卡 */
+/** 更新考勤打卡 */
 export function updateAttendanceClock(data: HrmAttendanceClockSaveReqVO) {
   return requestClient.put<boolean>('/hrm/attendance/clock/update', data);
 }

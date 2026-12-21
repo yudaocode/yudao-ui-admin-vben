@@ -74,7 +74,7 @@ export function createMeetingRoom(data: OaMeetingRoomSaveReqVO) {
   return requestClient.post<number>('/oa/meeting-room/create', data);
 }
 
-/** 修改会议室 */
+/** 更新会议室 */
 export function updateMeetingRoom(data: OaMeetingRoomSaveReqVO) {
   return requestClient.put<boolean>('/oa/meeting-room/update', data);
 }

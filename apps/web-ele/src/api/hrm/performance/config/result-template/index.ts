@@ -44,7 +44,7 @@ export function createPerformanceResultTemplate(
   );
 }
 
-/** 修改考核结果模板 */
+/** 更新考核结果模板 */
 export function updatePerformanceResultTemplate(
   data: HrmPerformanceResultTemplateSaveReqVO,
 ) {

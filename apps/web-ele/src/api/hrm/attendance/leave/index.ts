@@ -35,7 +35,7 @@ export interface HrmAttendanceLeavePageReqVO extends PageParam {
   sortingFields?: { field: string; order: string }[]; // 排序字段
 }
 
-/** 获得请假分页 */
+/** 查询请假分页 */
 export function getAttendanceLeavePage(params: HrmAttendanceLeavePageReqVO) {
   return requestClient.get<PageResult<HrmAttendanceLeaveRespVO>>(
     '/hrm/attendance/leave/page',
@@ -50,7 +50,7 @@ export function exportAttendanceLeave(params: HrmAttendanceLeavePageReqVO) {
   });
 }
 
-/** 获得请假详情 */
+/** 查询请假详情 */
 export function getAttendanceLeave(id: number) {
   return requestClient.get<HrmAttendanceLeaveRespVO>(
     `/hrm/attendance/leave/get?id=${id}`,
