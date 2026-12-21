@@ -103,7 +103,9 @@ export function getStockMovePage(params: ErpStockMovePageReqVO) {
 
 /** 查询库存调拨单 */
 export function getStockMove(id: number) {
-  return requestClient.get<ErpStockMoveRespVO>(`/erp/stock-move/get?id=${id}`);
+  return requestClient.get<ErpStockMoveRespVO | null>(
+    `/erp/stock-move/get?id=${id}`,
+  );
 }
 
 /** 新增库存调拨单 */

@@ -102,7 +102,9 @@ export function getStockOutPage(params: ErpStockOutPageReqVO) {
 
 /** 查询其它出库单 */
 export function getStockOut(id: number) {
-  return requestClient.get<ErpStockOutRespVO>(`/erp/stock-out/get?id=${id}`);
+  return requestClient.get<ErpStockOutRespVO | null>(
+    `/erp/stock-out/get?id=${id}`,
+  );
 }
 
 /** 新增其它出库单 */

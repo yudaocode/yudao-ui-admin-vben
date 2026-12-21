@@ -184,7 +184,13 @@ const [Modal, modalApi] = useVbenModal<{ formType: FormType; id?: number }>({
     }
     modalApi.lock();
     try {
-      formData.value = await getFinanceReceipt(data.id);
+      const detail = await getFinanceReceipt(data.id);
+      if (!detail) {
+        ElMessage.warning('记录不存在或已删除');
+        await modalApi.close();
+        return;
+      }
+      formData.value = detail;
       await formApi.setValues(formData.value, false);
     } catch {
       await modalApi.close();

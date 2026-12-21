@@ -102,7 +102,7 @@ export function getPurchaseInPage(params: ErpPurchaseInPageReqVO) {
 
 /** 查询采购入库 */
 export function getPurchaseIn(id: number) {
-  return requestClient.get<ErpPurchaseInRespVO>(
+  return requestClient.get<ErpPurchaseInRespVO | null>(
     `/erp/purchase-in/get?id=${id}`,
   );
 }

@@ -83,7 +83,7 @@ export function getFinancePaymentPage(params: ErpFinancePaymentPageReqVO) {
 
 /** 查询付款单 */
 export function getFinancePayment(id: number) {
-  return requestClient.get<ErpFinancePaymentRespVO>(
+  return requestClient.get<ErpFinancePaymentRespVO | null>(
     `/erp/finance-payment/get?id=${id}`,
   );
 }

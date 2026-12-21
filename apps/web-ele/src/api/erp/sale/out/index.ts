@@ -101,7 +101,9 @@ export function getSaleOutPage(params: ErpSaleOutPageReqVO) {
 
 /** 查询销售出库 */
 export function getSaleOut(id: number) {
-  return requestClient.get<ErpSaleOutRespVO>(`/erp/sale-out/get?id=${id}`);
+  return requestClient.get<ErpSaleOutRespVO | null>(
+    `/erp/sale-out/get?id=${id}`,
+  );
 }
 
 /** 新增销售出库 */

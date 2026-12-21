@@ -202,7 +202,13 @@ const [Modal, modalApi] = useVbenModal<{ formType: FormType; id?: number }>({
     }
     modalApi.lock();
     try {
-      formData.value = await getPurchaseIn(data.id);
+      const detail = await getPurchaseIn(data.id);
+      if (!detail) {
+        message.warning('记录不存在或已删除');
+        await modalApi.close();
+        return;
+      }
+      formData.value = detail;
       await formApi.setValues(formData.value, false);
     } catch {
       await modalApi.close();
