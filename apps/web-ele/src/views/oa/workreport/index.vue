@@ -86,10 +86,12 @@ async function handleStatusChange(row: OaWorkReportRespVO) {
     await confirm(
       isDraft ? '确认提交该工作汇报吗？' : '确认取消提交并恢复为草稿吗？',
     );
-    await (isDraft ? submitWorkReport(row.id!) : cancelWorkReport(row.id!));
-    ElMessage.success(isDraft ? '提交成功' : '取消提交成功');
-    handleRefresh();
-  } catch {}
+  } catch {
+    return;
+  }
+  await (isDraft ? submitWorkReport(row.id!) : cancelWorkReport(row.id!));
+  ElMessage.success(isDraft ? '提交成功' : '取消提交成功');
+  handleRefresh();
 }
 
 /** 删除工作汇报 */

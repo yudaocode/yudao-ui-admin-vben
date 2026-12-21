@@ -60,12 +60,12 @@ function handleProcessDetail(row: OaResignApplyRespVO) {
 async function handleSubmit(row: OaResignApplyRespVO) {
   try {
     await confirm({ content: '确认提交申请？' });
-    await submitResignApply(row.id!, {});
-    message.success('提交成功');
-    handleRefresh();
   } catch {
-    // 取消确认或请求失败
+    return;
   }
+  await submitResignApply(row.id!, {});
+  message.success('提交成功');
+  handleRefresh();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

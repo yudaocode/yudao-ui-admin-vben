@@ -194,19 +194,19 @@ async function submitReply(target?: OaDiscussionReplyRespVO) {
 async function handleDeleteReply(id: number) {
   try {
     await confirm($t('ui.actionMessage.deleteConfirm', [id]));
-    await deleteDiscussionReply(id);
-    message.success($t('ui.actionMessage.deleteSuccess', [id]));
-    replyTarget.value = undefined;
-    await getReplyList();
-    // 删除最后一层后返回上一页
-    if (replyList.value.length === 0 && replyQueryParams.pageNo > 1) {
-      replyQueryParams.pageNo--;
-      await getReplyList();
-    }
-    emit('success');
   } catch {
-    // 取消确认或请求失败
+    return;
   }
+  await deleteDiscussionReply(id);
+  message.success($t('ui.actionMessage.deleteSuccess', [id]));
+  replyTarget.value = undefined;
+  await getReplyList();
+  // 删除最后一层后返回上一页
+  if (replyList.value.length === 0 && replyQueryParams.pageNo > 1) {
+    replyQueryParams.pageNo--;
+    await getReplyList();
+  }
+  emit('success');
 }
 
 /** 初始化回复列表 */

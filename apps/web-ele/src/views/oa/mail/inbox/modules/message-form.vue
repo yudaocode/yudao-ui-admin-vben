@@ -74,7 +74,11 @@ async function submitForm() {
     return;
   }
   // 发送的二次确认
-  await confirm('确认发送这封邮件？');
+  try {
+    await confirm('确认发送这封邮件？');
+  } catch {
+    return;
+  }
   // 提交请求
   formLoading.value = true;
   try {
@@ -109,7 +113,11 @@ async function handleDelete() {
   if (!formData.value.draftId) {
     return;
   }
-  await confirm('确认将这封草稿移至已删除？');
+  try {
+    await confirm('确认将这封草稿移至已删除？');
+  } catch {
+    return;
+  }
   formLoading.value = true;
   try {
     await deleteMailMessage(formData.value.draftId);
@@ -122,7 +130,11 @@ async function handleDelete() {
 
 /** 关闭前确认，避免丢失未保存内容 */
 async function handleClose() {
-  await confirm('确认关闭写信？未保存的内容将丢失。');
+  try {
+    await confirm('确认关闭写信？未保存的内容将丢失。');
+  } catch {
+    return;
+  }
   emit('close');
 }
 </script>
