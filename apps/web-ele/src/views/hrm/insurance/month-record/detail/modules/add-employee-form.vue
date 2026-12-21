@@ -99,6 +99,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
+/** 供父组件打开添加参保人员弹窗 */
 defineExpose({
   open: (recordId: number) => {
     modalApi.setData({ recordId }).open();

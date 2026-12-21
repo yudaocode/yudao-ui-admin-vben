@@ -50,8 +50,7 @@ export interface ImRtcParticipantConnectedNotification {
   userId: number;
   conversationType: number;
   groupId?: number;
-  // 群聊场景非邀请成员首次填充胶囊条用
-  mediaType?: number;
+  mediaType?: number; // 群聊场景非邀请成员首次填充胶囊条用
   inviterUserId?: number;
 }
 

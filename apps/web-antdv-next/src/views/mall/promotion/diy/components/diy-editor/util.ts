@@ -32,20 +32,17 @@ export interface ComponentStyle {
   bgType: 'color' | 'img'; // 背景类型
   bgColor: string; // 背景颜色
   bgImg: string; // 背景图片
-  // 外边距
-  margin: number;
+  margin: number; // 外边距
   marginTop: number;
   marginRight: number;
   marginBottom: number;
   marginLeft: number;
-  // 内边距
-  padding: number;
+  padding: number; // 内边距
   paddingTop: number;
   paddingRight: number;
   paddingBottom: number;
   paddingLeft: number;
-  // 边框圆角
-  borderRadius: number;
+  borderRadius: number; // 边框圆角
   borderTopLeftRadius: number;
   borderTopRightRadius: number;
   borderBottomRightRadius: number;

@@ -15,7 +15,6 @@ export interface PromotionPointProperty {
     imgUrl: string; // 角标图片
     show: boolean; // 是否显示
   }; // 角标
-  // 按钮
   btnBuy: {
     bgBeginColor: string; // 文字按钮：背景渐变起始颜色
     bgEndColor: string; // 文字按钮：背景渐变结束颜色

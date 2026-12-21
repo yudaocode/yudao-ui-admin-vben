@@ -17,7 +17,7 @@ const props = withDefaults(defineProps<Props>(), {
   sandbox: '',
 });
 
-// 接受父组件参数
+/** 接受父组件参数 */
 interface Props {
   modelValue?: string;
   url?: string;

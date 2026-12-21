@@ -37,8 +37,7 @@ const props = withDefaults(
     scaleNum: number | string;
     // 导入 ZIP：选中文件后调用
     importRequest: (file: File) => Promise<unknown>;
-    // 吸附对齐是否开启
-    snapEnabled?: boolean;
+    snapEnabled?: boolean; // 吸附对齐是否开启
     // 操作历史列表（utils/revoke.ts 的 list），打开面板时由设计器刷新
     historyItems?: HistoryItem[];
   }>(),

@@ -23,8 +23,7 @@ export interface ActionItem extends ButtonProps {
   popConfirm?: PopConfirm;
   disabled?: boolean;
   divider?: boolean;
-  // 权限编码控制是否显示
-  auth?: string[];
+  auth?: string[]; // 权限编码控制是否显示
   ifShow?: ((action: ActionItem) => boolean) | boolean; // 业务控制是否显示
   tooltip?: string | TooltipProps;
 }

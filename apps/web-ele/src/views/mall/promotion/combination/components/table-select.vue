@@ -258,6 +258,7 @@ onMounted(async () => {
   categoryTreeList.value = handleTree(categoryList.value, 'id', 'parentId');
 });
 
+/** 供父组件打开选择活动弹窗 */
 defineExpose({
   open: (data?: CombinationActivityRespVO | CombinationActivityRespVO[]) => {
     modalApi.setData(data).open();

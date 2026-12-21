@@ -28,23 +28,19 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<Emits>();
 
 interface JsonParamsConfig {
-  // 服务配置
   service?: {
     inputParams?: any[];
     name: string;
-  };
-  // 事件配置
+  }; // 服务配置
   event?: {
     name: string;
     outputParams?: any[];
-  };
-  // 属性配置
-  properties?: any[];
-  // 自定义配置
+  }; // 事件配置
+  properties?: any[]; // 属性配置
   custom?: {
     name: string;
     params: any[];
-  };
+  }; // 自定义配置
 }
 
 interface Props {

@@ -28,7 +28,7 @@ const emit = defineEmits<{
   ): void;
 }>();
 
-// 地区数据接口
+/** 地区数据接口 */
 interface AreaVO {
   id: number;
   name: string;
@@ -39,7 +39,7 @@ interface AreaVO {
   children?: AreaVO[];
 }
 
-// 接受父组件参数
+/** 接受父组件参数 */
 interface Props {
   modelValue?: number[] | string[];
   value?: number[] | string[];

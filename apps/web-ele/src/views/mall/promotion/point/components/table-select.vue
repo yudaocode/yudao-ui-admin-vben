@@ -215,6 +215,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
+/** 供父组件打开选择活动弹窗 */
 defineExpose({
   open: (data?: PointActivityRespVO | PointActivityRespVO[]) => {
     modalApi.setData(data).open();

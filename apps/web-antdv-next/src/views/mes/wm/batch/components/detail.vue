@@ -40,6 +40,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
+/** 供父组件打开批次详情弹窗 */
 defineExpose({
   open: (id: number) => modalApi.setData({ id }).open(),
 });
