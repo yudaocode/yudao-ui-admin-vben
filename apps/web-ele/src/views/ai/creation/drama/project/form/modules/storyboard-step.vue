@@ -47,6 +47,7 @@ import {
 } from '#/api/ai/creation/drama/script';
 import { generateDramaStoryboardVideoBatch } from '#/api/ai/creation/drama/storyboard';
 import { getSimpleModelList } from '#/api/ai/model';
+import { ModelSelect } from '#/views/ai/model/components';
 import { getVideoModelCapability, isVideoModelOfType } from '#/views/ai/utils';
 
 import AudioForm from './asset/audio-form.vue';
@@ -71,7 +72,6 @@ const frameBatchRef = ref<InstanceType<typeof FrameBatchForm>>();
 const musicRef = ref<InstanceType<typeof MusicDialog>>();
 const motionFormRef = ref<InstanceType<typeof MotionReferenceForm>>();
 const generatingDetail = ref(''); // 生成中的镜头设计名称
-const chatModels = ref<AiModelRespVO[]>([]);
 const chatModelId = ref<number>();
 const imageModels = ref<AiModelRespVO[]>([]); // 绘画模型
 const imageModelId = ref<number>(); // 默认绘画模型
@@ -267,7 +267,6 @@ async function handleDeleteAudio(id: number) {
 
 /** 初始化 */
 onMounted(async () => {
-  chatModels.value = await getSimpleModelList(AiModelTypeEnum.CHAT);
   // Midjourney 不支持，不展示
   const imageModelList = await getSimpleModelList(AiModelTypeEnum.IMAGE);
   imageModels.value = imageModelList.filter(
@@ -302,20 +301,13 @@ onMounted(async () => {
           <IconifyIcon icon="lucide:wand-sparkles" class="mr-1 inline" />
           从剧本生成分镜
         </ElButton>
-        <ElSelect
+        <ModelSelect
           v-model="chatModelId"
+          :type="AiModelTypeEnum.CHAT"
           clearable
-          filterable
           placeholder="默认对话模型"
           class="!w-60"
-        >
-          <ElOption
-            v-for="item in chatModels"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </ElSelect>
+        />
         <ElDropdown
           :disabled="!!generatingDetail"
           trigger="click"

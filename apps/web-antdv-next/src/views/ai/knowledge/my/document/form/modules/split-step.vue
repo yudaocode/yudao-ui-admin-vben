@@ -5,7 +5,6 @@ import type { PropType } from 'vue';
 
 import type { AiKnowledgeRespVO } from '#/api/ai/knowledge';
 import type { AiKnowledgeDocumentImportPreviewRespVO } from '#/api/ai/knowledge/document';
-import type { AiModelRespVO } from '#/api/ai/model';
 
 import {
   computed,
@@ -41,7 +40,6 @@ import {
   message,
   RadioButton,
   RadioGroup,
-  Select,
   Spin,
   Table,
   Tag,
@@ -55,7 +53,7 @@ import {
   rechunkKnowledgeDocument,
   updateKnowledgeDocument,
 } from '#/api/ai/knowledge/document';
-import { getSimpleModelList } from '#/api/ai/model';
+import { ModelSelect } from '#/views/ai/model/components';
 import {
   getDefaultParseConfig,
   KnowledgeDelimiterPresets,
@@ -91,7 +89,6 @@ const splitLoading = ref(false);
 const currentFile = ref<any>(null);
 const submitLoading = ref(false);
 const ruleFormRef = ref<FormInstance>();
-const chatModelList = ref<AiModelRespVO[]>([]); // 智能分段模型
 const previewList = ref<AiKnowledgeDocumentImportPreviewRespVO[]>([]); // 最近一次导入预览的结果，与 modelData.list 顺序一一对应
 const previewChanged = ref(false); // 是否因提交时结果变化而重新预览
 
@@ -475,7 +472,6 @@ async function handleSave() {
 
 /** 初始化 */
 onMounted(async () => {
-  chatModelList.value = await getSimpleModelList(AiModelTypeEnum.CHAT);
   if (
     !currentFile.value &&
     modelData.value.list &&
@@ -604,10 +600,9 @@ onMounted(async () => {
               </Tooltip>
             </span>
           </template>
-          <Select
-            v-model:value="modelData.chunkModelId"
-            :options="chatModelList"
-            :field-names="{ label: 'name', value: 'id' }"
+          <ModelSelect
+            v-model="modelData.chunkModelId"
+            :type="AiModelTypeEnum.CHAT"
             placeholder="请选择对话模型"
             class="w-full"
           />

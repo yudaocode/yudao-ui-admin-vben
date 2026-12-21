@@ -5,7 +5,6 @@ import type { PropType } from 'vue';
 
 import type { AiKnowledgeRespVO } from '#/api/ai/knowledge';
 import type { AiKnowledgeDocumentImportPreviewRespVO } from '#/api/ai/knowledge/document';
-import type { AiModelRespVO } from '#/api/ai/model';
 
 import {
   computed,
@@ -39,10 +38,8 @@ import {
   ElInput,
   ElInputNumber,
   ElMessage,
-  ElOption,
   ElRadioButton,
   ElRadioGroup,
-  ElSelect,
   ElTable,
   ElTableColumn,
   ElTag,
@@ -56,7 +53,7 @@ import {
   rechunkKnowledgeDocument,
   updateKnowledgeDocument,
 } from '#/api/ai/knowledge/document';
-import { getSimpleModelList } from '#/api/ai/model';
+import { ModelSelect } from '#/views/ai/model/components';
 import {
   getDefaultParseConfig,
   KnowledgeDelimiterPresets,
@@ -90,7 +87,6 @@ const splitLoading = ref(false);
 const currentFile = ref<any>(null);
 const submitLoading = ref(false);
 const ruleFormRef = ref<FormInstance>();
-const chatModelList = ref<AiModelRespVO[]>([]); // 智能分段模型
 const previewList = ref<AiKnowledgeDocumentImportPreviewRespVO[]>([]); // 最近一次导入预览的结果，与 modelData.list 顺序一一对应
 const previewChanged = ref(false); // 是否因提交时结果变化而重新预览
 
@@ -470,7 +466,6 @@ async function handleSave() {
 
 /** 初始化 */
 onMounted(async () => {
-  chatModelList.value = await getSimpleModelList(AiModelTypeEnum.CHAT);
   if (
     !currentFile.value &&
     modelData.value.list &&
@@ -598,18 +593,12 @@ onMounted(async () => {
               </ElTooltip>
             </span>
           </template>
-          <ElSelect
+          <ModelSelect
             v-model="modelData.chunkModelId"
+            :type="AiModelTypeEnum.CHAT"
             placeholder="请选择对话模型"
             class="!w-full"
-          >
-            <ElOption
-              v-for="item in chatModelList"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id!"
-            />
-          </ElSelect>
+          />
           <div
             v-if="smartEstimatedCalls !== undefined"
             class="w-full text-xs text-orange-500"

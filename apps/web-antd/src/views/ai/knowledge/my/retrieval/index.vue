@@ -8,7 +8,6 @@ import type {
   AiKnowledgeChunkSearchReqVO,
   AiKnowledgeChunkSearchRespVO,
 } from '#/api/ai/knowledge/chunk';
-import type { AiModelRespVO } from '#/api/ai/model';
 
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -43,8 +42,8 @@ import {
   searchKnowledgeChunk,
   searchKnowledgeChunkForCompare,
 } from '#/api/ai/knowledge/chunk';
-import { getSimpleModelList } from '#/api/ai/model';
 import { DictTag } from '#/components/dict-tag';
+import { ModelSelect } from '#/views/ai/model/components';
 import { getDefaultSearchConfig } from '#/views/ai/utils';
 
 type SearchItem = AiKnowledgeChunkSearchRespVO['list'][number]; // 召回命中结果
@@ -58,7 +57,6 @@ const router = useRouter();
 
 const knowledgeId = ref<number>();
 const knowledge = ref<AiKnowledgeRespVO>();
-const rerankModelList = ref<AiModelRespVO[]>([]);
 const loading = ref(false);
 const saving = ref(false);
 const searched = ref(false);
@@ -339,7 +337,6 @@ onMounted(async () => {
     router.back();
     return;
   }
-  rerankModelList.value = await getSimpleModelList(AiModelTypeEnum.RERANK);
   await loadKnowledge();
 });
 </script>
@@ -426,10 +423,9 @@ onMounted(async () => {
             />
           </Form.Item>
           <Form.Item label="重排模型">
-            <Select
-              v-model:value="rerankModelId"
-              :options="rerankModelList"
-              :field-names="{ label: 'name', value: 'id' }"
+            <ModelSelect
+              v-model="rerankModelId"
+              :type="AiModelTypeEnum.RERANK"
               allow-clear
               placeholder="沿用库配置"
               class="w-full"
