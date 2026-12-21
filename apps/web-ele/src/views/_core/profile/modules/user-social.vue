@@ -115,15 +115,18 @@ const [Grid, gridApi] = useVbenVxeGrid({
 });
 
 /** 解绑账号 */
-function onUnbind(row: BindSocialUser) {
-  confirm(
-    `确定解绑[${getDictLabel(DICT_TYPE.SYSTEM_SOCIAL_TYPE, row.type)}]平台的[${row.openid}]账号吗？`,
-  ).then(async () => {
-    await unbindSocialUser({ type: row.type, openid: row.openid });
-    // 提示成功
-    ElMessage.success($t('ui.actionMessage.operationSuccess'));
-    await gridApi.reload();
-  });
+async function onUnbind(row: BindSocialUser) {
+  try {
+    await confirm(
+      `确定解绑[${getDictLabel(DICT_TYPE.SYSTEM_SOCIAL_TYPE, row.type)}]平台的[${row.openid}]账号吗？`,
+    );
+  } catch {
+    return;
+  }
+  await unbindSocialUser({ type: row.type, openid: row.openid });
+  // 提示成功
+  ElMessage.success($t('ui.actionMessage.operationSuccess'));
+  await gridApi.reload();
 }
 
 /** 绑定账号（跳转授权页面） */

@@ -69,7 +69,11 @@ async function handleDelete(row: RoleRespVO) {
 
 /** 批量删除角色 */
 async function handleDeleteBatch() {
-  await confirm($t('ui.actionMessage.deleteBatchConfirm'));
+  try {
+    await confirm($t('ui.actionMessage.deleteBatchConfirm'));
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deletingBatch'),
   });
