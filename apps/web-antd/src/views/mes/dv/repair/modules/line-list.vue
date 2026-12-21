@@ -151,6 +151,7 @@ async function handleForm(
 ) {
   const detail = row ? await getRepairLine(row.id) : undefined;
   if (row && !detail) {
+    message.warning('记录不存在或已删除');
     return;
   }
   formOpen.value = true;
