@@ -361,6 +361,11 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
       modalApi.lock();
       try {
         const order = await getShipmentOrder(data.id);
+        if (!order) {
+          message.error('出库单不存在');
+          await modalApi.close();
+          return;
+        }
         const orderDetails =
           order.details || (await getShipmentOrderDetailListByOrderId(data.id));
         formData.value = { ...order, details: orderDetails };

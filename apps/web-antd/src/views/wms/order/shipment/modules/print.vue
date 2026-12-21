@@ -9,6 +9,8 @@ import { DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { formatDate, formatDateTime, formatYuan } from '@vben/utils';
 
+import { message } from 'ant-design-vue';
+
 import { getShipmentOrder } from '#/api/wms/order/shipment';
 import { getShipmentOrderDetailListByOrderId } from '#/api/wms/order/shipment/detail';
 import {
@@ -70,6 +72,10 @@ async function print(id: number) {
     printData.value = {};
     await nextTick();
     const order = await getShipmentOrder(id);
+    if (!order) {
+      message.error('出库单不存在');
+      return;
+    }
     const details =
       order.details || (await getShipmentOrderDetailListByOrderId(id));
     printData.value = { ...order, details };

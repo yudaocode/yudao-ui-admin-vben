@@ -7,6 +7,8 @@ import { computed, ref } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { formatYuan } from '@vben/utils';
 
+import { ElMessage } from 'element-plus';
+
 import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
 import { getCheckOrder } from '#/api/wms/order/check';
 import { getCheckOrderDetailListByOrderId } from '#/api/wms/order/check/detail';
@@ -59,6 +61,11 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     modalApi.lock();
     try {
       const order = await getCheckOrder(data.id);
+      if (!order) {
+        ElMessage.error('盘库单不存在');
+        await modalApi.close();
+        return;
+      }
       const details =
         order.details || (await getCheckOrderDetailListByOrderId(data.id));
       detailData.value = { ...order, details };

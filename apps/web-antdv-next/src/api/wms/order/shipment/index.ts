@@ -79,7 +79,7 @@ export function getShipmentOrderPage(params: WmsShipmentOrderPageReqVO) {
 
 /** 查询出库单 */
 export function getShipmentOrder(id: number) {
-  return requestClient.get<WmsShipmentOrderRespVO>(
+  return requestClient.get<null | WmsShipmentOrderRespVO>(
     `/wms/shipment-order/get?id=${id}`,
   );
 }

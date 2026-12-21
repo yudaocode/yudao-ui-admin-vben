@@ -541,6 +541,11 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
       modalApi.lock();
       try {
         const order = await getCheckOrder(data.id);
+        if (!order) {
+          message.error('盘库单不存在');
+          await modalApi.close();
+          return;
+        }
         const orderDetails =
           order.details || (await getCheckOrderDetailListByOrderId(data.id));
         formData.value = { ...order, details: orderDetails };

@@ -79,7 +79,7 @@ export function getReceiptOrderPage(params: WmsReceiptOrderPageReqVO) {
 
 /** 查询入库单 */
 export function getReceiptOrder(id: number) {
-  return requestClient.get<WmsReceiptOrderRespVO>(
+  return requestClient.get<null | WmsReceiptOrderRespVO>(
     `/wms/receipt-order/get?id=${id}`,
   );
 }

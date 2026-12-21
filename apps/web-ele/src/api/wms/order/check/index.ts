@@ -74,7 +74,7 @@ export function getCheckOrderPage(params: WmsCheckOrderPageReqVO) {
 
 /** 查询盘库单 */
 export function getCheckOrder(id: number) {
-  return requestClient.get<WmsCheckOrderRespVO>(
+  return requestClient.get<null | WmsCheckOrderRespVO>(
     `/wms/check-order/get?id=${id}`,
   );
 }

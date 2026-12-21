@@ -73,7 +73,7 @@ export function getMovementOrderPage(params: WmsMovementOrderPageReqVO) {
 
 /** 查询移库单 */
 export function getMovementOrder(id: number) {
-  return requestClient.get<WmsMovementOrderRespVO>(
+  return requestClient.get<null | WmsMovementOrderRespVO>(
     `/wms/movement-order/get?id=${id}`,
   );
 }

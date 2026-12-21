@@ -322,6 +322,11 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
       modalApi.lock();
       try {
         const order = await getReceiptOrder(data.id);
+        if (!order) {
+          message.error('入库单不存在');
+          await modalApi.close();
+          return;
+        }
         const orderDetails =
           order.details || (await getReceiptOrderDetailListByOrderId(data.id));
         formData.value = { ...order, details: orderDetails };

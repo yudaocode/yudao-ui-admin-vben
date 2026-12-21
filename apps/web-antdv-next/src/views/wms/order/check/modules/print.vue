@@ -9,6 +9,8 @@ import { DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { formatDate, formatDateTime, formatYuan } from '@vben/utils';
 
+import { message } from 'antdv-next';
+
 import { getCheckOrder } from '#/api/wms/order/check';
 import { getCheckOrderDetailListByOrderId } from '#/api/wms/order/check/detail';
 import {
@@ -89,6 +91,10 @@ async function print(id: number) {
     printData.value = {};
     await nextTick();
     const order = await getCheckOrder(id);
+    if (!order) {
+      message.error('盘库单不存在');
+      return;
+    }
     const details =
       order.details || (await getCheckOrderDetailListByOrderId(id));
     printData.value = { ...order, details };

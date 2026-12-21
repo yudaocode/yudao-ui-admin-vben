@@ -373,6 +373,11 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
       modalApi.lock();
       try {
         const order = await getMovementOrder(data.id);
+        if (!order) {
+          ElMessage.error('移库单不存在');
+          await modalApi.close();
+          return;
+        }
         const orderDetails =
           order.details || (await getMovementOrderDetailListByOrderId(data.id));
         formData.value = { ...order, details: orderDetails };

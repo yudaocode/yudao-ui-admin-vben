@@ -9,6 +9,8 @@ import { DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { formatDate, formatDateTime, formatYuan } from '@vben/utils';
 
+import { ElMessage } from 'element-plus';
+
 import { getMovementOrder } from '#/api/wms/order/movement';
 import { getMovementOrderDetailListByOrderId } from '#/api/wms/order/movement/detail';
 import {
@@ -70,6 +72,10 @@ async function print(id: number) {
     printData.value = {};
     await nextTick();
     const order = await getMovementOrder(id);
+    if (!order) {
+      ElMessage.error('移库单不存在');
+      return;
+    }
     const details =
       order.details || (await getMovementOrderDetailListByOrderId(id));
     printData.value = { ...order, details };

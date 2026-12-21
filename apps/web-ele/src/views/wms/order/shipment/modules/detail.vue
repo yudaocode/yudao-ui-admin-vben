@@ -7,6 +7,8 @@ import { computed, ref } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { formatYuan } from '@vben/utils';
 
+import { ElMessage } from 'element-plus';
+
 import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
 import { getShipmentOrder } from '#/api/wms/order/shipment';
 import { getShipmentOrderDetailListByOrderId } from '#/api/wms/order/shipment/detail';
@@ -50,6 +52,11 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     modalApi.lock();
     try {
       const order = await getShipmentOrder(data.id);
+      if (!order) {
+        ElMessage.error('出库单不存在');
+        await modalApi.close();
+        return;
+      }
       const details =
         order.details || (await getShipmentOrderDetailListByOrderId(data.id));
       detailData.value = { ...order, details };
