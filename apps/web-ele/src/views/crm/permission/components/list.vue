@@ -139,7 +139,11 @@ async function handleQuit() {
     ElMessage.warning('你不是团队成员！');
     return;
   }
-  await confirm('确定要退出团队吗？');
+  try {
+    await confirm('确定要退出团队吗？');
+  } catch {
+    return;
+  }
   await deleteSelfPermission(userPermission.id);
   ElMessage.success('退出团队成员成功！');
   emit('quitTeam');
