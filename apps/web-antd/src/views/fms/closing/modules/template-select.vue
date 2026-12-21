@@ -142,12 +142,12 @@ async function handleDelete(template: FmsClosingTemplateRespVO) {
   }
   try {
     await confirm(`确认删除结账模板“${template.name}”吗？`);
-    await deleteClosingTemplate(data.accountSetId, template.id);
-    message.success('删除成功');
-    await handleRefresh();
   } catch {
-    // 取消删除
+    return;
   }
+  await deleteClosingTemplate(data.accountSetId, template.id);
+  message.success('删除成功');
+  await handleRefresh();
 }
 </script>
 

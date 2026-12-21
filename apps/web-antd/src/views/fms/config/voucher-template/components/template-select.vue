@@ -90,12 +90,12 @@ async function handleDelete(row: FmsVoucherTemplateRespVO) {
   }
   try {
     await confirm(`确认删除凭证模板“${row.name}”吗？`);
-    await deleteVoucherTemplate(accountSetId.value, row.id!);
-    message.success($t('ui.actionMessage.deleteSuccess'));
-    await handleRefresh();
   } catch {
-    // 取消删除
+    return;
   }
+  await deleteVoucherTemplate(accountSetId.value, row.id!);
+  message.success($t('ui.actionMessage.deleteSuccess'));
+  await handleRefresh();
 }
 
 /** 供父组件打开选择器 */

@@ -105,12 +105,12 @@ async function handleDeleteCategory(row: FmsVoucherTemplateCategoryRespVO) {
   }
   try {
     await confirm(`确认删除凭证模板分类“${row.name}”吗？`);
-    await deleteVoucherTemplateCategory(accountSetId.value, row.id!);
-    message.success($t('ui.actionMessage.deleteSuccess'));
-    await handleRefresh();
   } catch {
-    // 取消删除
+    return;
   }
+  await deleteVoucherTemplateCategory(accountSetId.value, row.id!);
+  message.success($t('ui.actionMessage.deleteSuccess'));
+  await handleRefresh();
 }
 
 /** 编辑凭证模板：复用录凭证页的分录编辑和校验 */
@@ -128,12 +128,12 @@ async function handleDeleteTemplate(row: FmsVoucherTemplateRespVO) {
   }
   try {
     await confirm(`确认删除凭证模板“${row.name}”吗？`);
-    await deleteVoucherTemplate(accountSetId.value, row.id!);
-    message.success($t('ui.actionMessage.deleteSuccess'));
-    await handleRefresh();
   } catch {
-    // 取消删除
+    return;
   }
+  await deleteVoucherTemplate(accountSetId.value, row.id!);
+  message.success($t('ui.actionMessage.deleteSuccess'));
+  await handleRefresh();
 }
 
 watch(accountSetId, handleRefresh, { immediate: true });
