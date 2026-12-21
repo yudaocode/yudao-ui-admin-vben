@@ -61,7 +61,7 @@ export function getProductPage(params: ErpProductPageReqVO) {
 }
 
 /** 查询产品精简列表 */
-export function getProductSimpleList() {
+export function getSimpleProductList() {
   return requestClient.get<ErpProductRespVO[]>('/erp/product/simple-list');
 }
 

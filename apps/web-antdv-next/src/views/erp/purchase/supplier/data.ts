@@ -1,6 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpSupplierSaveReqVO } from '#/api/erp/purchase/supplier';
+import type {
+  ErpSupplierRespVO,
+  ErpSupplierSaveReqVO,
+} from '#/api/erp/purchase/supplier';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
@@ -180,7 +183,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<ErpSupplierRespVO>['columns'] {
   return [
     {
       field: 'name',

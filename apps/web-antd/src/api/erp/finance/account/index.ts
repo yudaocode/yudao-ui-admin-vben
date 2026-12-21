@@ -39,7 +39,7 @@ export function getAccountPage(params: ErpAccountPageReqVO) {
 }
 
 /** 查询结算账户精简列表 */
-export function getAccountSimpleList() {
+export function getSimpleAccountList() {
   return requestClient.get<ErpAccountRespVO[]>('/erp/account/simple-list');
 }
 

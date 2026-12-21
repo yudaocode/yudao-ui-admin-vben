@@ -1,13 +1,16 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpFinanceReceiptItemRespVO } from '#/api/erp/finance/receipt';
+import type {
+  ErpFinanceReceiptItemRespVO,
+  ErpFinanceReceiptRespVO,
+} from '#/api/erp/finance/receipt';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { formatYuan } from '@vben/utils';
 
-import { getAccountSimpleList } from '#/api/erp/finance/account';
-import { getCustomerSimpleList } from '#/api/erp/sale/customer';
+import { getSimpleAccountList } from '#/api/erp/finance/account';
+import { getSimpleCustomerList } from '#/api/erp/sale/customer';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -55,7 +58,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         placeholder: '请选择客户',
         allowClear: true,
         showSearch: true,
-        api: getCustomerSimpleList,
+        api: getSimpleCustomerList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -121,7 +124,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         placeholder: '请选择收款账户',
         allowClear: true,
         showSearch: true,
-        api: getAccountSimpleList,
+        api: getSimpleAccountList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -256,7 +259,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择客户',
         allowClear: true,
         showSearch: true,
-        api: getCustomerSimpleList,
+        api: getSimpleCustomerList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -295,7 +298,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择收款账户',
         allowClear: true,
         showSearch: true,
-        api: getAccountSimpleList,
+        api: getSimpleAccountList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -332,11 +335,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<ErpFinanceReceiptRespVO>['columns'] {
   return [
     {
       type: 'checkbox',
-      width: 50,
+      width: 40,
       fixed: 'left',
     },
     {
@@ -450,7 +453,7 @@ export function useSaleOutGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
       type: 'checkbox',
-      width: 50,
+      width: 40,
       fixed: 'left',
     },
     {
@@ -544,7 +547,7 @@ export function useSaleReturnGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
       type: 'checkbox',
-      width: 50,
+      width: 40,
       fixed: 'left',
     },
     {

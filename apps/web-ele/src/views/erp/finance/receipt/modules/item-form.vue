@@ -39,22 +39,20 @@ const emit = defineEmits<{
 
 const tableData = ref<FinanceReceiptItemRow[]>([]);
 
-const summaries = computed(() => {
-  return {
-    totalPrice: tableData.value.reduce(
-      (sum, item) => sum + (item.totalPrice || 0),
-      0,
-    ),
-    receiptedPrice: tableData.value.reduce(
-      (sum, item) => sum + (item.receiptedPrice || 0),
-      0,
-    ),
-    receiptPrice: tableData.value.reduce(
-      (sum, item) => sum + (item.receiptPrice || 0),
-      0,
-    ),
-  };
-});
+const summaries = computed(() => ({
+  totalPrice: tableData.value.reduce(
+    (sum, item) => sum + (item.totalPrice || 0),
+    0,
+  ),
+  receiptedPrice: tableData.value.reduce(
+    (sum, item) => sum + (item.receiptedPrice || 0),
+    0,
+  ),
+  receiptPrice: tableData.value.reduce(
+    (sum, item) => sum + (item.receiptPrice || 0),
+    0,
+  ),
+}));
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {

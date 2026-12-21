@@ -12,7 +12,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
-import { getAccountSimpleList } from '#/api/erp/finance/account';
+import { getSimpleAccountList } from '#/api/erp/finance/account';
 import { createSaleOut, getSaleOut, updateSaleOut } from '#/api/erp/sale/out';
 import { $t } from '#/locales';
 
@@ -187,7 +187,7 @@ const [Modal, modalApi] = useVbenModal<{ formType: FormType; id?: number }>({
     formApi.updateSchema(useFormSchema(formType.value));
     if (!data.id) {
       // 新增时，默认选中账户
-      const accountList = await getAccountSimpleList();
+      const accountList = await getSimpleAccountList();
       const defaultAccount = accountList.find((item) => item.defaultStatus);
       if (defaultAccount) {
         await formApi.setValues({ accountId: defaultAccount.id });

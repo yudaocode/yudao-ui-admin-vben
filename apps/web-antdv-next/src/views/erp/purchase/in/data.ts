@@ -1,16 +1,19 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpPurchaseInItemRespVO } from '#/api/erp/purchase/in';
+import type {
+  ErpPurchaseInItemRespVO,
+  ErpPurchaseInRespVO,
+} from '#/api/erp/purchase/in';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { formatYuan } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getAccountSimpleList } from '#/api/erp/finance/account';
-import { getProductSimpleList } from '#/api/erp/product/product';
-import { getSupplierSimpleList } from '#/api/erp/purchase/supplier';
-import { getWarehouseSimpleList } from '#/api/erp/stock/warehouse';
+import { getSimpleAccountList } from '#/api/erp/finance/account';
+import { getSimpleProductList } from '#/api/erp/product/product';
+import { getSimpleSupplierList } from '#/api/erp/purchase/supplier';
+import { getSimpleWarehouseList } from '#/api/erp/stock/warehouse';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -69,7 +72,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         placeholder: '请选择供应商',
         allowClear: true,
         showSearch: true,
-        api: getSupplierSimpleList,
+        api: getSimpleSupplierList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -185,7 +188,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         placeholder: '请选择结算账户',
         allowClear: true,
         showSearch: true,
-        api: getAccountSimpleList,
+        api: getSimpleAccountList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -334,7 +337,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择产品',
         allowClear: true,
         showSearch: true,
-        api: getProductSimpleList,
+        api: getSimpleProductList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -356,7 +359,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择供应商',
         allowClear: true,
         showSearch: true,
-        api: getSupplierSimpleList,
+        api: getSimpleSupplierList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -369,7 +372,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择仓库',
         allowClear: true,
         showSearch: true,
-        api: getWarehouseSimpleList,
+        api: getSimpleWarehouseList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -404,7 +407,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择结算账户',
         allowClear: true,
         showSearch: true,
-        api: getAccountSimpleList,
+        api: getSimpleAccountList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -446,11 +449,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<ErpPurchaseInRespVO>['columns'] {
   return [
     {
       type: 'checkbox',
-      width: 50,
+      width: 40,
       fixed: 'left',
     },
     {
@@ -544,7 +547,7 @@ export function useOrderGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择产品',
         allowClear: true,
         showSearch: true,
-        api: getProductSimpleList,
+        api: getSimpleProductList,
         labelField: 'name',
         valueField: 'id',
       },

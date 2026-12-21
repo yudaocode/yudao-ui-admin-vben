@@ -1,13 +1,16 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpFinancePaymentItemRespVO } from '#/api/erp/finance/payment';
+import type {
+  ErpFinancePaymentItemRespVO,
+  ErpFinancePaymentRespVO,
+} from '#/api/erp/finance/payment';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { formatYuan } from '@vben/utils';
 
-import { getAccountSimpleList } from '#/api/erp/finance/account';
-import { getSupplierSimpleList } from '#/api/erp/purchase/supplier';
+import { getSimpleAccountList } from '#/api/erp/finance/account';
+import { getSimpleSupplierList } from '#/api/erp/purchase/supplier';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -57,7 +60,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         placeholder: '请选择供应商',
         clearable: true,
         filterable: true,
-        api: getSupplierSimpleList,
+        api: getSimpleSupplierList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -123,7 +126,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         placeholder: '请选择付款账户',
         clearable: true,
         filterable: true,
-        api: getAccountSimpleList,
+        api: getSimpleAccountList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -261,7 +264,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择供应商',
         clearable: true,
         filterable: true,
-        api: getSupplierSimpleList,
+        api: getSimpleSupplierList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -300,7 +303,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择付款账户',
         clearable: true,
         filterable: true,
-        api: getAccountSimpleList,
+        api: getSimpleAccountList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -337,11 +340,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<ErpFinancePaymentRespVO>['columns'] {
   return [
     {
       type: 'checkbox',
-      width: 50,
+      width: 40,
       fixed: 'left',
     },
     {
@@ -455,7 +458,7 @@ export function usePurchaseInGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
       type: 'checkbox',
-      width: 50,
+      width: 40,
       fixed: 'left',
     },
     {
@@ -549,7 +552,7 @@ export function usePurchaseReturnGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
       type: 'checkbox',
-      width: 50,
+      width: 40,
       fixed: 'left',
     },
     {

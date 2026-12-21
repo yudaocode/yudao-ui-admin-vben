@@ -1,13 +1,16 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpStockInItemRespVO } from '#/api/erp/stock/in';
+import type {
+  ErpStockInItemRespVO,
+  ErpStockInRespVO,
+} from '#/api/erp/stock/in';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
-import { getProductSimpleList } from '#/api/erp/product/product';
-import { getSupplierSimpleList } from '#/api/erp/purchase/supplier';
-import { getWarehouseSimpleList } from '#/api/erp/stock/warehouse';
+import { getSimpleProductList } from '#/api/erp/product/product';
+import { getSimpleSupplierList } from '#/api/erp/purchase/supplier';
+import { getSimpleWarehouseList } from '#/api/erp/stock/warehouse';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -55,7 +58,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         placeholder: '请选择供应商',
         clearable: true,
         filterable: true,
-        api: getSupplierSimpleList,
+        api: getSimpleSupplierList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -193,7 +196,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择产品',
         clearable: true,
         filterable: true,
-        api: getProductSimpleList,
+        api: getSimpleProductList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -215,7 +218,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择供应商',
         clearable: true,
         filterable: true,
-        api: getSupplierSimpleList,
+        api: getSimpleSupplierList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -228,7 +231,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择仓库',
         clearable: true,
         filterable: true,
-        api: getWarehouseSimpleList,
+        api: getSimpleWarehouseList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -269,11 +272,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<ErpStockInRespVO>['columns'] {
   return [
     {
       type: 'checkbox',
-      width: 50,
+      width: 40,
       fixed: 'left',
     },
     {

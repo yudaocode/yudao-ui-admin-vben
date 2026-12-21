@@ -133,7 +133,7 @@ export function useGridColumns(
     newStatus: boolean,
     row: ErpWarehouseRespVO,
   ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<ErpWarehouseRespVO>['columns'] {
   return [
     {
       field: 'name',

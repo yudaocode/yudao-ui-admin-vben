@@ -14,7 +14,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import { getAccountSimpleList } from '#/api/erp/finance/account';
+import { getSimpleAccountList } from '#/api/erp/finance/account';
 import {
   createFinancePayment,
   getFinancePayment,
@@ -160,7 +160,7 @@ const [Modal, modalApi] = useVbenModal<{ formType: FormType; id?: number }>({
     formApi.updateSchema(useFormSchema(formType.value));
     if (!data.id) {
       // 新增时，默认选中账户
-      const accountList = await getAccountSimpleList();
+      const accountList = await getSimpleAccountList();
       const defaultAccount = accountList.find((item) => item.defaultStatus);
       if (defaultAccount) {
         await formApi.setValues({ accountId: defaultAccount.id });

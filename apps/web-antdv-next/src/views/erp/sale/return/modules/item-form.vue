@@ -13,9 +13,9 @@ import {
 import { Input, InputNumber, Select } from 'antdv-next';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getProductSimpleList } from '#/api/erp/product/product';
+import { getSimpleProductList } from '#/api/erp/product/product';
 import { getStockCount } from '#/api/erp/stock/stock';
-import { getWarehouseSimpleList } from '#/api/erp/stock/warehouse';
+import { getSimpleWarehouseList } from '#/api/erp/stock/warehouse';
 
 import { useFormItemColumns } from '../data';
 
@@ -44,23 +44,21 @@ const tableData = ref<SaleReturnItemRow[]>([]);
 const productOptions = ref<any[]>([]);
 const warehouseOptions = ref<any[]>([]);
 
-const summaries = computed(() => {
-  return {
-    count: tableData.value.reduce((sum, item) => sum + (item.count || 0), 0),
-    totalProductPrice: tableData.value.reduce(
-      (sum, item) => sum + (item.totalProductPrice || 0),
-      0,
-    ),
-    taxPrice: tableData.value.reduce(
-      (sum, item) => sum + (item.taxPrice || 0),
-      0,
-    ),
-    totalPrice: tableData.value.reduce(
-      (sum, item) => sum + (item.totalPrice || 0),
-      0,
-    ),
-  };
-});
+const summaries = computed(() => ({
+  count: tableData.value.reduce((sum, item) => sum + (item.count || 0), 0),
+  totalProductPrice: tableData.value.reduce(
+    (sum, item) => sum + (item.totalProductPrice || 0),
+    0,
+  ),
+  taxPrice: tableData.value.reduce(
+    (sum, item) => sum + (item.taxPrice || 0),
+    0,
+  ),
+  totalPrice: tableData.value.reduce(
+    (sum, item) => sum + (item.totalPrice || 0),
+    0,
+  ),
+}));
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -230,8 +228,8 @@ function validate() {
 
 /** 初始化 */
 onMounted(async () => {
-  productOptions.value = await getProductSimpleList();
-  warehouseOptions.value = await getWarehouseSimpleList();
+  productOptions.value = await getSimpleProductList();
+  warehouseOptions.value = await getSimpleWarehouseList();
   if (await applyDefaultWarehouse(tableData.value)) {
     emit('update:items', [...tableData.value]);
   }

@@ -15,7 +15,7 @@ import {
 import { Input, InputNumber, Select } from 'antdv-next';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getProductSimpleList } from '#/api/erp/product/product';
+import { getSimpleProductList } from '#/api/erp/product/product';
 import { getStockCount } from '#/api/erp/stock/stock';
 
 import { useFormItemColumns } from '../data';
@@ -42,23 +42,21 @@ const emit = defineEmits<{
 const tableData = ref<SaleOrderItemRow[]>([]);
 const productOptions = ref<ErpProductRespVO[]>([]);
 
-const summaries = computed(() => {
-  return {
-    count: tableData.value.reduce((sum, item) => sum + (item.count || 0), 0),
-    totalProductPrice: tableData.value.reduce(
-      (sum, item) => sum + (item.totalProductPrice || 0),
-      0,
-    ),
-    taxPrice: tableData.value.reduce(
-      (sum, item) => sum + (item.taxPrice || 0),
-      0,
-    ),
-    totalPrice: tableData.value.reduce(
-      (sum, item) => sum + (item.totalPrice || 0),
-      0,
-    ),
-  };
-});
+const summaries = computed(() => ({
+  count: tableData.value.reduce((sum, item) => sum + (item.count || 0), 0),
+  totalProductPrice: tableData.value.reduce(
+    (sum, item) => sum + (item.totalProductPrice || 0),
+    0,
+  ),
+  taxPrice: tableData.value.reduce(
+    (sum, item) => sum + (item.taxPrice || 0),
+    0,
+  ),
+  totalPrice: tableData.value.reduce(
+    (sum, item) => sum + (item.totalPrice || 0),
+    0,
+  ),
+}));
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -215,7 +213,7 @@ function validate() {
 
 /** 初始化 */
 onMounted(async () => {
-  productOptions.value = await getProductSimpleList();
+  productOptions.value = await getSimpleProductList();
   // 目的：新增时，默认添加一行
   if (tableData.value.length === 0) {
     handleAdd();

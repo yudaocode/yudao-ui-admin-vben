@@ -1,15 +1,18 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpPurchaseOrderItemRespVO } from '#/api/erp/purchase/order';
+import type {
+  ErpPurchaseOrderItemRespVO,
+  ErpPurchaseOrderRespVO,
+} from '#/api/erp/purchase/order';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { formatYuan } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getAccountSimpleList } from '#/api/erp/finance/account';
-import { getProductSimpleList } from '#/api/erp/product/product';
-import { getSupplierSimpleList } from '#/api/erp/purchase/supplier';
+import { getSimpleAccountList } from '#/api/erp/finance/account';
+import { getSimpleProductList } from '#/api/erp/product/product';
+import { getSimpleSupplierList } from '#/api/erp/purchase/supplier';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -57,7 +60,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         placeholder: '请选择供应商',
         clearable: true,
         filterable: true,
-        api: getSupplierSimpleList,
+        api: getSimpleSupplierList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -150,7 +153,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         placeholder: '请选择结算账户',
         clearable: true,
         filterable: true,
-        api: getAccountSimpleList,
+        api: getSimpleAccountList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -276,7 +279,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择产品',
         clearable: true,
         filterable: true,
-        api: getProductSimpleList,
+        api: getSimpleProductList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -298,7 +301,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择供应商',
         clearable: true,
         filterable: true,
-        api: getSupplierSimpleList,
+        api: getSimpleSupplierList,
         labelField: 'name',
         valueField: 'id',
       },
@@ -367,11 +370,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<ErpPurchaseOrderRespVO>['columns'] {
   return [
     {
       type: 'checkbox',
-      width: 50,
+      width: 40,
       fixed: 'left',
     },
     {

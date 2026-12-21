@@ -108,7 +108,7 @@ export function useGridColumns(
     newStatus: boolean,
     row: ErpAccountRespVO,
   ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<ErpAccountRespVO>['columns'] {
   return [
     {
       field: 'name',

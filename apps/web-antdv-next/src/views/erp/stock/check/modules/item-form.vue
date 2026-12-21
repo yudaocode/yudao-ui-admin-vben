@@ -10,9 +10,9 @@ import { formatCount, formatYuan, multiplyAmount } from '@vben/utils';
 import { Input, InputNumber, Select } from 'antdv-next';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getProductSimpleList } from '#/api/erp/product/product';
+import { getSimpleProductList } from '#/api/erp/product/product';
 import { getStockCount } from '#/api/erp/stock/stock';
-import { getWarehouseSimpleList } from '#/api/erp/stock/warehouse';
+import { getSimpleWarehouseList } from '#/api/erp/stock/warehouse';
 
 import { useFormItemColumns } from '../data';
 
@@ -210,8 +210,8 @@ function validate() {
 
 /** 初始化 */
 onMounted(async () => {
-  productOptions.value = await getProductSimpleList();
-  warehouseOptions.value = await getWarehouseSimpleList();
+  productOptions.value = await getSimpleProductList();
+  warehouseOptions.value = await getSimpleWarehouseList();
   // 目的：新增时，默认添加一行
   if (tableData.value.length === 0) {
     handleAdd();
