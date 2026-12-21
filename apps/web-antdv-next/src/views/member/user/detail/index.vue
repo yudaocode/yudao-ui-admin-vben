@@ -47,7 +47,13 @@ async function getDetail() {
     await closeCurrentTab();
     return;
   }
-  detailData.value = await getUser(userId);
+  const user = await getUser(userId);
+  if (!user) {
+    message.error('会员不存在');
+    await closeCurrentTab();
+    return;
+  }
+  detailData.value = user;
   wallet.value = (await getWallet({ userId })) || {
     balance: 0,
     totalExpense: 0,

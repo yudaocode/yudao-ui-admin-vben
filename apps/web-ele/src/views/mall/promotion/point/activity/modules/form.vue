@@ -198,7 +198,13 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      formData.value = await getPointActivity(data.id);
+      const res = await getPointActivity(data.id);
+      if (!res) {
+        ElMessage.warning('记录不存在或已删除');
+        await modalApi.close();
+        return;
+      }
+      formData.value = res;
       await getSpuDetails(
         formData.value.spuId,
         formData.value.products?.map((sku) => sku.skuId),

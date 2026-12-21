@@ -279,6 +279,11 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       const activityData = await getDiscountActivity(data.id);
+      if (!activityData) {
+        message.warning('记录不存在或已删除');
+        await modalApi.close();
+        return;
+      }
       formData.value = activityData;
       // 加载商品详情
       if (activityData.products && activityData.products.length > 0) {

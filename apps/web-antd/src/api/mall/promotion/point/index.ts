@@ -101,7 +101,7 @@ export function getPointActivityPage(params: PointActivityPageReqVO) {
 
 /** 查询积分商城活动 */
 export function getPointActivity(id: number) {
-  return requestClient.get<PointActivityRespVO>(
+  return requestClient.get<null | PointActivityRespVO>(
     `/promotion/point-activity/get?id=${id}`,
   );
 }

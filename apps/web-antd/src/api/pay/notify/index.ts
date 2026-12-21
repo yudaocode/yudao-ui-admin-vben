@@ -46,7 +46,7 @@ export interface PayNotifyTaskDetailRespVO extends PayNotifyTaskRespVO {
 
 /** 查询回调通知详情 */
 export function getNotifyTaskDetail(id: number) {
-  return requestClient.get<PayNotifyTaskDetailRespVO>(
+  return requestClient.get<null | PayNotifyTaskDetailRespVO>(
     `/pay/notify/get-detail?id=${id}`,
   );
 }

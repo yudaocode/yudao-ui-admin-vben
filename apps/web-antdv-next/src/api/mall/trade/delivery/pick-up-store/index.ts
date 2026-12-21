@@ -77,7 +77,7 @@ export function getDeliveryPickUpStorePage(
 
 /** 查询自提门店 */
 export function getDeliveryPickUpStore(id: number) {
-  return requestClient.get<DeliveryPickUpStoreRespVO>(
+  return requestClient.get<DeliveryPickUpStoreRespVO | null>(
     `/trade/delivery/pick-up-store/get?id=${id}`,
   );
 }

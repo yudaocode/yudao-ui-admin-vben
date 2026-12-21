@@ -73,7 +73,7 @@ async function openModal(data?: SpuData) {
     return;
   }
   const spu = await getSpuDetail(spuId.value);
-  gridApi.grid?.reloadData(spu.skus || []);
+  gridApi.grid?.reloadData(spu?.skus || []);
 }
 
 /** 供父组件打开选择器 */

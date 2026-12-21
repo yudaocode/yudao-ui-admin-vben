@@ -153,7 +153,7 @@ export function updateSpuStatus(data: ProductSpuUpdateStatusReqVO) {
 
 /** 查询商品 SPU 详情 */
 export function getSpuDetail(id: number) {
-  return requestClient.get<ProductSpuRespVO>(
+  return requestClient.get<null | ProductSpuRespVO>(
     `/product/spu/get-detail?id=${id}`,
   );
 }

@@ -119,7 +119,10 @@ async function expandChange(
   if (row.id === undefined) {
     return;
   }
-  const res = (await getSpuDetail(row.id)) as ProductSpuRespVO;
+  const res = await getSpuDetail(row.id);
+  if (!res) {
+    return;
+  }
   res.skus?.forEach((item) => {
     if (typeof item.price === 'number') {
       item.price = fenToYuan(item.price);

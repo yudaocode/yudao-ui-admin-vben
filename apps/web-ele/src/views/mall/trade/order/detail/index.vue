@@ -196,7 +196,8 @@ async function getDetail() {
       res.deliveryType === DeliveryTypeEnum.PICK_UP.type &&
       res.pickUpStoreId
     ) {
-      pickUpStore.value = await getDeliveryPickUpStore(res.pickUpStoreId);
+      pickUpStore.value =
+        (await getDeliveryPickUpStore(res.pickUpStoreId)) ?? undefined;
     }
   } finally {
     loading.value = false;

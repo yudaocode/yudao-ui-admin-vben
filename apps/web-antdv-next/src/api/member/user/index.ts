@@ -96,7 +96,9 @@ export function updateUserPoint(data: MemberUserUpdatePointReqVO) {
 
 /** 查询会员用户 */
 export function getUser(id: number) {
-  return requestClient.get<MemberUserRespVO>(`/member/user/get?id=${id}`);
+  return requestClient.get<MemberUserRespVO | null>(
+    `/member/user/get?id=${id}`,
+  );
 }
 
 /** 查询会员用户分页 */

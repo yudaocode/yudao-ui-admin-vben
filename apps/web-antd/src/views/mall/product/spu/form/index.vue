@@ -276,6 +276,11 @@ async function getDetail() {
   formLoading.value = true;
   try {
     const res = await getSpuDetail(spuId.value!);
+    if (!res) {
+      message.warning('记录不存在或已删除');
+      await closeCurrentTab(tab);
+      return;
+    }
     // 金额转换：分转元
     res.skus = res.skus?.map((item) => ({
       ...item,

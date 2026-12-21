@@ -31,7 +31,7 @@ export function getConversationList() {
 
 /** 查询客服会话 */
 export function getConversation(id: number) {
-  return requestClient.get<KeFuConversationRespVO>(
+  return requestClient.get<KeFuConversationRespVO | null>(
     `/promotion/kefu-conversation/get?id=${id}`,
   );
 }

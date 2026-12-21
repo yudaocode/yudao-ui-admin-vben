@@ -6,7 +6,7 @@ import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { Divider } from 'ant-design-vue';
+import { Divider, message } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getNotifyTaskDetail } from '#/api/pay/notify';
@@ -53,7 +53,13 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      detailData.value = await getNotifyTaskDetail(data.id);
+      const res = await getNotifyTaskDetail(data.id);
+      if (!res) {
+        message.warning('记录不存在或已删除');
+        await modalApi.close();
+        return;
+      }
+      detailData.value = res;
       logGridApi.grid?.reloadData(detailData.value?.logs || []);
     } finally {
       modalApi.unlock();

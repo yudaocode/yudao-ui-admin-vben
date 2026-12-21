@@ -104,7 +104,13 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      formData.value = await getDeliveryPickUpStore(data.id);
+      const res = await getDeliveryPickUpStore(data.id);
+      if (!res) {
+        message.warning('记录不存在或已删除');
+        await modalApi.close();
+        return;
+      }
+      formData.value = res;
       formData.value.rangeTime = [
         dayjs(formData.value.openingTime, 'HH:mm'),
         dayjs(formData.value.closingTime, 'HH:mm'),

@@ -119,7 +119,9 @@ const [Modal, modalApi] = useVbenModal({
       // 回显已选的商品规格
       if (formData.value?.spuId && formData.value?.skuId) {
         const spu = await getSpuDetail(formData.value.spuId);
-        const sku = spu.skus?.find((item) => item.id === formData.value!.skuId);
+        const sku = spu?.skus?.find(
+          (item) => item.id === formData.value!.skuId,
+        );
         if (sku) {
           selectedSku.value = sku;
         }
