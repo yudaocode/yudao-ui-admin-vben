@@ -100,8 +100,12 @@ async function loadProductStatisticsList() {
 async function handleExport() {
   try {
     await confirm('确认导出商品状况数据吗？');
-    // 发起导出
-    exportLoading.value = true;
+  } catch {
+    return;
+  }
+  // 发起导出
+  exportLoading.value = true;
+  try {
     const data = await exportProductStatistics({
       times: searchTimes.value.length > 0 ? searchTimes.value : undefined,
     });

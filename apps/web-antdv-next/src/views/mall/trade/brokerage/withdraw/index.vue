@@ -33,7 +33,11 @@ function handleRefresh() {
 
 /** 审核通过 */
 async function handleApprove(row: BrokerageWithdrawRespVO) {
-  await confirm('确定要审核通过吗？');
+  try {
+    await confirm('确定要审核通过吗？');
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: '审核通过中 ...',
     duration: 0,
@@ -70,7 +74,11 @@ async function handleReject(row: BrokerageWithdrawRespVO) {
 
 /** 重新转账 */
 async function handleRetryTransfer(row: BrokerageWithdrawRespVO) {
-  await confirm('确定要重新转账吗？');
+  try {
+    await confirm('确定要重新转账吗？');
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: '审核通过中 ...',
     duration: 0,

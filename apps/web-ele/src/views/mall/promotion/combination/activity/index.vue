@@ -37,7 +37,11 @@ function handleForm(id?: number) {
 
 /** 关闭拼团活动 */
 async function handleClose(row: CombinationActivityPageItemRespVO) {
-  await confirm('确认关闭该拼团活动吗？');
+  try {
+    await confirm('确认关闭该拼团活动吗？');
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: '关闭中...',
   });

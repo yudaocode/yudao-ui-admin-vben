@@ -226,7 +226,11 @@ function handleUpdatePrice() {
 
 /** 核销 */
 async function handlePickUp() {
-  await confirm('确认核销订单吗？');
+  try {
+    await confirm('确认核销订单吗？');
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: '正在处理中...',
   });

@@ -37,7 +37,11 @@ function handleForm(id?: number) {
 
 /** 关闭限时折扣活动 */
 async function handleClose(row: DiscountActivityRespVO) {
-  await confirm('确认关闭该限时折扣活动吗？');
+  try {
+    await confirm('确认关闭该限时折扣活动吗？');
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: '正在关闭中...',
     duration: 0,

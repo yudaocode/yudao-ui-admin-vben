@@ -85,7 +85,11 @@ function getSkuConfigs(extendedAttribute: string) {
 
 /** 多选时可以删除 SPU */
 async function deleteSpu(spuId: number) {
-  await confirm(`是否删除商品编号为${spuId}的数据？`);
+  try {
+    await confirm(`是否删除商品编号为${spuId}的数据？`);
+  } catch {
+    return;
+  }
   const index = spuData.value.findIndex((item) => item.id === spuId);
   if (index !== -1) {
     spuData.value.splice(index, 1);

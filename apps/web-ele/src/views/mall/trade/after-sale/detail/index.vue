@@ -134,7 +134,11 @@ async function getDetail() {
 
 /** 同意售后 */
 async function handleAgree() {
-  await confirm('是否同意售后？');
+  try {
+    await confirm('是否同意售后？');
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: '正在处理中...',
   });
@@ -154,7 +158,11 @@ function handleDisagree() {
 
 /** 确认收货 */
 async function handleReceive() {
-  await confirm('是否确认收货？');
+  try {
+    await confirm('是否确认收货？');
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: '正在处理中...',
   });
@@ -169,7 +177,11 @@ async function handleReceive() {
 
 /** 拒绝收货 */
 async function handleRefuse() {
-  await confirm('是否拒绝收货？');
+  try {
+    await confirm('是否拒绝收货？');
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: '正在处理中...',
   });
@@ -184,7 +196,11 @@ async function handleRefuse() {
 
 /** 确认退款 */
 async function handleRefund() {
-  await confirm('是否确认退款？');
+  try {
+    await confirm('是否确认退款？');
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: '正在处理中...',
   });

@@ -103,8 +103,12 @@ async function loadTradeStatisticsList() {
 async function handleExport() {
   try {
     await confirm('确认导出交易状况数据吗？');
-    // 发起导出
-    exportLoading.value = true;
+  } catch {
+    return;
+  }
+  // 发起导出
+  exportLoading.value = true;
+  try {
     const data = await exportTradeStatistics({
       times: searchTimes.value.length > 0 ? searchTimes.value : undefined,
     });

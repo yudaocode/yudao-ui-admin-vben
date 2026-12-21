@@ -153,7 +153,11 @@ async function handleStatus02Change(row: ProductSpuRespVO, newStatus: number) {
     newStatus === ProductSpuStatusEnum.RECYCLE.status
       ? '加入到回收站'
       : '恢复到仓库';
-  await confirm(`确认要"${row.name}"${text}吗？`);
+  try {
+    await confirm(`确认要"${row.name}"${text}吗？`);
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: `正在${text}中...`,
     duration: 0,

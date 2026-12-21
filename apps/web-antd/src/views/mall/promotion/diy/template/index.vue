@@ -63,7 +63,11 @@ async function handleDelete(row: DiyTemplateRespVO) {
 
 /** 使用模板 */
 async function handleUse(row: DiyTemplateRespVO) {
-  await confirm(`是否使用模板"${row.name}"?`);
+  try {
+    await confirm(`是否使用模板"${row.name}"?`);
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: `正在使用模板"${row.name}"...`,
     duration: 0,
