@@ -18,12 +18,7 @@ export interface HrmPortalAttendanceRecordRespVO {
   remark?: string; // 备注
 }
 
-/**
- * 获得我的考勤记录列表
- *
- * 说明：源 vue3 已提供该 API，当前 Portal 页面未引用（日明细由 statistics 承接）。
- * 保留迁移以与源 API 目录对齐，避免被误判为遗漏。
- */
+/** 查询我的考勤记录列表 */
 export function getAttendanceRecordList(year?: number, month?: number) {
   return requestClient.get<HrmPortalAttendanceRecordRespVO[]>(
     '/hrm/portal/attendance/clock/list',

@@ -396,7 +396,10 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-    await formRef.value?.validate();
+    const formValid = await formRef.value?.validate(() => undefined);
+    if (!formValid) {
+      return;
+    }
     if (formData.value.id) {
       try {
         await confirm('编辑参保方案后，不会变更现有参保信息，确定提交吗？');

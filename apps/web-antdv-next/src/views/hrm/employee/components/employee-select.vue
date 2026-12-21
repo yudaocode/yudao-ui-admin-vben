@@ -7,7 +7,7 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Input, Tooltip } from 'antdv-next';
 
-import { getEmployeeSimpleList } from '#/api/hrm/employee';
+import { getSimpleEmployeeList } from '#/api/hrm/employee';
 
 import EmployeeSelectDialog from './employee-select-dialog.vue';
 
@@ -73,7 +73,7 @@ async function resolveItems(value?: number | number[]) {
     return;
   }
   try {
-    const items = await getEmployeeSimpleList(ids);
+    const items = await getSimpleEmployeeList(ids);
     selectedItems.value = items;
   } catch {
     selectedItems.value = [];

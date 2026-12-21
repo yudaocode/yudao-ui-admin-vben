@@ -5,7 +5,7 @@ import { ElOption, ElSelect } from 'element-plus';
 
 import {
   getPerformanceAssessmentTemplate,
-  getPerformanceAssessmentTemplateSimpleList,
+  getSimplePerformanceAssessmentTemplateList,
 } from '#/api/hrm/performance/config/assessment-template';
 
 defineOptions({ name: 'HrmPerformanceAssessmentTemplateSelect' });
@@ -29,7 +29,7 @@ const options = ref<{ label: string; value: number }[]>([]);
 
 /** 加载考核模板选项 */
 async function loadOptions() {
-  const list = await getPerformanceAssessmentTemplateSimpleList();
+  const list = await getSimplePerformanceAssessmentTemplateList();
   options.value = list.map((item) => ({
     label: item.name,
     value: item.id!,

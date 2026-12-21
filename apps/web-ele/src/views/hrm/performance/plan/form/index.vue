@@ -37,7 +37,7 @@ import {
   ElSteps,
 } from 'element-plus';
 
-import { getPerformanceResultTemplateSimpleList } from '#/api/hrm/performance/config/result-template';
+import { getSimplePerformanceResultTemplateList } from '#/api/hrm/performance/config/result-template';
 import {
   createPerformancePlan,
   getPerformancePlan,
@@ -565,7 +565,7 @@ async function submitForm() {
 async function initForm() {
   formLoading.value = true;
   try {
-    resultTemplateList.value = await getPerformanceResultTemplateSimpleList({
+    resultTemplateList.value = await getSimplePerformanceResultTemplateList({
       status: CommonStatusEnum.ENABLE,
     });
     if (route.query.type !== 'update' && !viewMode.value) {

@@ -47,7 +47,7 @@ export function saveEmployeeCreateFieldConfig(
   );
 }
 
-/** 查询员工档案字段配置 */
+/** 查询员工档案字段配置列表 */
 export function getEmployeeArchiveFieldConfigList() {
   return requestClient.get<HrmEmployeeFieldConfigRespVO[]>(
     '/hrm/employee/config/archive-field/list',

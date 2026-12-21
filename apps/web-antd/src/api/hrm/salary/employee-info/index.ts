@@ -55,8 +55,8 @@ export interface HrmSalaryEmployeeInfoUpdateListReqVO {
 
 /** 员工薪资信息批量更新响应 */
 export interface HrmSalaryEmployeeInfoUpdateListRespVO {
-  successEmployeeIds: number[];
-  failureEmployeeReasons: Record<number, string>;
+  successEmployeeIds: number[]; // 成功员工编号数组
+  failureEmployeeReasons: Record<number, string>; // 失败员工及原因
 }
 
 /** 员工薪资导入结果 */
@@ -78,7 +78,7 @@ export interface HrmSalaryEmployeeInfoPageReqVO extends PageParam {
   statusCategory?: number; // 员工状态页签
 }
 
-/** 获得员工薪资信息分页 */
+/** 查询员工薪资信息分页 */
 export function getSalaryEmployeeInfoPage(
   params: HrmSalaryEmployeeInfoPageReqVO,
 ) {
@@ -98,7 +98,7 @@ export function getSalaryEmployeeInfoStatusCount(
   );
 }
 
-/** 获得员工薪资信息 */
+/** 查询员工薪资信息 */
 export function getSalaryEmployeeInfo(employeeId: number) {
   return requestClient.get<HrmSalaryEmployeeInfoRespVO | null>(
     '/hrm/salary/employee-info/get',
@@ -113,7 +113,7 @@ export function getSalaryAdjustmentMinEffectDate() {
   );
 }
 
-/** 修改员工薪资信息 */
+/** 更新员工薪资信息 */
 export function updateSalaryEmployeeInfo(
   data: HrmSalaryEmployeeInfoUpdateReqVO,
 ) {

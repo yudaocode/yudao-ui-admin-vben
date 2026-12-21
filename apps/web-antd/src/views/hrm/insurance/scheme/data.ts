@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
-import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { HrmInsuranceSchemeRespVO } from '#/api/hrm/insurance/scheme';
 
 import { markRaw } from 'vue';
 
@@ -67,7 +68,7 @@ export function useInsuranceBaseFormSchema(
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeGridProps['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmInsuranceSchemeRespVO>['columns'] {
   return [
     { field: 'name', title: '方案名称', minWidth: 180 },
     { field: 'areaName', title: '参保城市', minWidth: 180 },

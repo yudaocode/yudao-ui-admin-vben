@@ -36,7 +36,7 @@ import {
 } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getSalaryOptionSimpleList } from '#/api/hrm/salary/config/option';
+import { getSimpleSalaryOptionList } from '#/api/hrm/salary/config/option';
 import {
   getSalaryAdjustmentMinEffectDate,
   updateSalaryEmployeeInfoList,
@@ -168,7 +168,7 @@ const [Modal, modalApi] = useVbenModal({
     optionGridApi.setLoading(true);
     try {
       const [options, adjustmentMinEffectDate, deptList] = await Promise.all([
-        getSalaryOptionSimpleList(true),
+        getSimpleSalaryOptionList(true),
         getSalaryAdjustmentMinEffectDate(),
         getSimpleDeptList(),
       ]);

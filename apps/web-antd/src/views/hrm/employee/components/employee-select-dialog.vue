@@ -12,8 +12,8 @@ import { Button, message, Modal, Radio } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
-  getEmployeeSimpleList,
   getEmployeeSimplePage,
+  getSimpleEmployeeList,
 } from '#/api/hrm/employee';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
@@ -193,7 +193,7 @@ async function handleOpen(options: {
     (id) => !disabledIds.value.includes(id),
   );
   if (preselectedIds.length > 0) {
-    const rows = await getEmployeeSimpleList(preselectedIds);
+    const rows = await getSimpleEmployeeList(preselectedIds);
     for (const row of rows) {
       if (row.id) {
         selectedRowMap.value.set(row.id, row);

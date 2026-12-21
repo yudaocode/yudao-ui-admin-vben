@@ -356,10 +356,12 @@ async function handleMoreCommand(command: string, employee: HrmEmployeeRespVO) {
 async function handleDelete(id: number) {
   try {
     await confirm($t('ui.actionMessage.deleteConfirm'));
-    await deleteEmployee(id);
-    ElMessage.success($t('ui.actionMessage.deleteSuccess'));
-    await handleRefresh();
-  } catch {}
+  } catch {
+    return;
+  }
+  await deleteEmployee(id);
+  ElMessage.success($t('ui.actionMessage.deleteSuccess'));
+  await handleRefresh();
 }
 
 /** 批量删除员工档案 */

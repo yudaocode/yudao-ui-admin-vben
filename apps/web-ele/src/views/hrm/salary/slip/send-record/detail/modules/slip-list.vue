@@ -131,7 +131,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
   gridOptions: {
     columns: [
-      { type: 'checkbox', width: 50, fixed: 'left' },
+      { type: 'checkbox', width: 40, fixed: 'left' },
       {
         field: 'employeeName',
         title: '员工姓名',

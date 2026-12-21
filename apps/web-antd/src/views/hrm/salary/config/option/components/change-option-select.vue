@@ -5,7 +5,7 @@ import { computed, ref, watch } from 'vue';
 
 import { Select } from 'ant-design-vue';
 
-import { getSalaryOptionSimpleList } from '#/api/hrm/salary/config/option';
+import { getSimpleSalaryOptionList } from '#/api/hrm/salary/config/option';
 
 defineOptions({ name: 'HrmSalaryChangeOptionSelect' });
 
@@ -48,7 +48,7 @@ async function init(selectAll = false) {
   if (optionList.value.length === 0) {
     loading.value = true;
     try {
-      optionList.value = await getSalaryOptionSimpleList(true);
+      optionList.value = await getSimpleSalaryOptionList(true);
     } finally {
       loading.value = false;
     }

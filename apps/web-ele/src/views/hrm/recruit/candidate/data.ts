@@ -359,7 +359,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 /** 列表的字段 */
 export function useGridColumns(): VxeTableGridOptions<HrmRecruitCandidateRespVO>['columns'] {
   return [
-    { type: 'checkbox', width: 50, fixed: 'left' },
+    { type: 'checkbox', width: 40, fixed: 'left' },
     {
       field: 'name',
       title: '姓名',

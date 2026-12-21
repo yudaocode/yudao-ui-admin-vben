@@ -57,7 +57,7 @@ export interface HrmInsuranceSchemeSaveReqVO {
 }
 
 /** 查询社保方案精简列表 */
-export function getInsuranceSchemeSimpleList() {
+export function getSimpleInsuranceSchemeList() {
   return requestClient.get<HrmInsuranceSchemeRespVO[]>(
     '/hrm/insurance/scheme/simple-list',
   );

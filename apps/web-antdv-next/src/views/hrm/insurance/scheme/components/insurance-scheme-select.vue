@@ -5,7 +5,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 
 import { Select } from 'antdv-next';
 
-import { getInsuranceSchemeSimpleList } from '#/api/hrm/insurance/scheme';
+import { getSimpleInsuranceSchemeList } from '#/api/hrm/insurance/scheme';
 
 defineOptions({ name: 'HrmInsuranceSchemeSelect' });
 
@@ -58,7 +58,7 @@ function handleChange(value: number | undefined) {
 async function loadSchemeList() {
   loading.value = true;
   try {
-    schemeList.value = await getInsuranceSchemeSimpleList();
+    schemeList.value = await getSimpleInsuranceSchemeList();
   } finally {
     loading.value = false;
   }

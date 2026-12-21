@@ -137,7 +137,7 @@ export function getSalaryEmployeeTotal(row: HrmSalaryEmployeeInfoRespVO) {
 /** 列表字段 */
 export function useGridColumns(): VxeTableGridOptions<HrmSalaryEmployeeInfoRespVO>['columns'] {
   return [
-    { type: 'checkbox', width: 50, fixed: 'left' },
+    { type: 'checkbox', width: 40, fixed: 'left' },
     {
       field: 'employeeName',
       title: '员工姓名',

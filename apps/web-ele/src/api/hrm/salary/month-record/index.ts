@@ -68,8 +68,8 @@ export interface HrmSalaryMonthEmployeeRecordListReqVO {
   jobNumber?: string; // 工号
   deptId?: number; // 部门编号
   employeeChangeType?: number; // 员工异动类型
-  employeeIds?: number[];
-  salarySlipSent?: boolean;
+  employeeIds?: number[]; // 员工编号列表
+  salarySlipSent?: boolean; // 工资条是否已发放
 }
 
 /** HRM 月度工资表分页 Request VO */
@@ -100,7 +100,7 @@ export function deleteSalaryMonthRecord(id: number) {
   });
 }
 
-/** 获得月度工资表详情 */
+/** 查询月度工资表 */
 export function getSalaryMonthRecord(id: number) {
   return requestClient.get<HrmSalaryMonthRecordRespVO>(
     '/hrm/salary/month-record/get',
@@ -149,7 +149,7 @@ export function getSalaryAdditionalDeductionImportTemplate(
   );
 }
 
-/** 获得月度工资表分页 */
+/** 查询月度工资表分页 */
 export function getSalaryMonthRecordPage(
   params: HrmSalaryMonthRecordPageReqVO,
 ) {

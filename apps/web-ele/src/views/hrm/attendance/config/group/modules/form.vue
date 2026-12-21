@@ -363,9 +363,10 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-    try {
-      await deductionFormRef.value?.validate();
-    } catch {
+    const deductionValid = await deductionFormRef.value?.validate(
+      () => undefined,
+    );
+    if (!deductionValid) {
       return;
     }
     if (

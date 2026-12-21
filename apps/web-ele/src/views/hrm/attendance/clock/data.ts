@@ -131,7 +131,7 @@ export function useRecordGridFormSchema(): VbenFormSchema[] {
 /** 打卡明细列表字段 */
 export function useRecordGridColumns(): VxeTableGridOptions<HrmAttendanceClockRespVO>['columns'] {
   return [
-    { type: 'checkbox', width: 48 },
+    { type: 'checkbox', width: 40 },
     { field: 'employeeName', title: '员工', width: 100, showOverflow: true },
     { field: 'jobNumber', title: '工号', width: 100, showOverflow: true },
     { field: 'deptName', title: '部门', width: 120, showOverflow: true },

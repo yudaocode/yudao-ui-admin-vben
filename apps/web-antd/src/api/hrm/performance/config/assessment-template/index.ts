@@ -33,21 +33,21 @@ export interface HrmPerformanceAssessmentTemplateConfig {
 
 /** 考核指标模板 */
 export interface HrmPerformanceAssessmentTemplateRespVO extends HrmPerformanceAssessmentTemplateConfig {
-  id?: number;
-  illustrate?: string;
-  dimensionCount?: number;
-  quotaCount?: number;
+  id?: number; // 模板编号
+  illustrate?: string; // 模板说明
+  dimensionCount?: number; // 维度数量
+  quotaCount?: number; // 指标数量
   status?: number; // 状态，参见 CommonStatusEnum 枚举
-  creator?: string;
-  creatorName?: string;
-  createTime?: Date;
-  updateTime?: Date;
+  creator?: string; // 创建人
+  creatorName?: string; // 创建人名称
+  createTime?: Date; // 创建时间
+  updateTime?: Date; // 更新时间
 }
 
 /** HRM 绩效考核模板保存 Request VO */
 export interface HrmPerformanceAssessmentTemplateSaveReqVO extends HrmPerformanceAssessmentTemplateConfig {
-  id?: number;
-  illustrate?: string;
+  id?: number; // 模板编号
+  illustrate?: string; // 模板说明
 }
 
 /** HRM 绩效考核模板分页 Request VO */
@@ -108,7 +108,7 @@ export function getPerformanceAssessmentTemplatePage(
 }
 
 /** 查询考核指标模板精简列表 */
-export function getPerformanceAssessmentTemplateSimpleList() {
+export function getSimplePerformanceAssessmentTemplateList() {
   return requestClient.get<HrmPerformanceAssessmentTemplateRespVO[]>(
     '/hrm/performance/assessment-template/simple-list',
   );

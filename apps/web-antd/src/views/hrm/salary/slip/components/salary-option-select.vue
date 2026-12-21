@@ -7,7 +7,7 @@ import { HrmSalaryOptionCategoryCode } from '@vben/constants';
 
 import { Select } from 'ant-design-vue';
 
-import { getSalaryOptionSimpleList } from '#/api/hrm/salary/config/option';
+import { getSimpleSalaryOptionList } from '#/api/hrm/salary/config/option';
 
 defineOptions({ name: 'HrmSalaryOptionSelect' });
 
@@ -51,7 +51,7 @@ async function init() {
   if (optionList.value.length === 0) {
     loading.value = true;
     try {
-      optionList.value = await getSalaryOptionSimpleList(props.adjustable);
+      optionList.value = await getSimpleSalaryOptionList(props.adjustable);
     } finally {
       loading.value = false;
     }

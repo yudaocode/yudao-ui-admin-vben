@@ -7,7 +7,7 @@ import { ElOption, ElSelect } from 'element-plus';
 
 import {
   getRecruitPost,
-  getRecruitPostSimpleList,
+  getSimpleRecruitPostList,
 } from '#/api/hrm/recruit/post';
 
 defineOptions({ name: 'HrmRecruitPostSelect' });
@@ -91,7 +91,7 @@ function handleChange(value: number | undefined) {
 async function getPostList() {
   loading.value = true;
   try {
-    postList.value = await getRecruitPostSimpleList();
+    postList.value = await getSimpleRecruitPostList();
     await ensureSelectedPost();
   } finally {
     loading.value = false;

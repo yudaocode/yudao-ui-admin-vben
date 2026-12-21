@@ -107,7 +107,7 @@ export function getInsuranceMonthEmployeeRecord(id: number) {
   );
 }
 
-/** 修改社保员工月度记录 */
+/** 更新员工月度参保项目 */
 export function updateInsuranceMonthEmployeeRecord(
   data: HrmInsuranceMonthEmployeeRecordUpdateReqVO,
 ) {

@@ -97,7 +97,7 @@ export function getRecruitPost(id: number) {
 }
 
 /** 查询招聘职位精简列表 */
-export function getRecruitPostSimpleList() {
+export function getSimpleRecruitPostList() {
   return requestClient.get<HrmRecruitPostRespVO[]>(
     '/hrm/recruit/post/simple-list',
   );

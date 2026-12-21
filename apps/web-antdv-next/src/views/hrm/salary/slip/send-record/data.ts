@@ -111,7 +111,7 @@ export function useSlipOptionGridColumns(): VxeTableGridOptions<HrmSalarySlipOpt
 /** 工资条发放员工字段 */
 export function useSendEmployeeGridColumns(): VxeTableGridOptions<HrmSalarySlipSendEmployeeRespVO>['columns'] {
   return [
-    { type: 'checkbox', width: 50, fixed: 'left' },
+    { type: 'checkbox', width: 40, fixed: 'left' },
     { field: 'employeeName', title: '员工', minWidth: 120, showOverflow: true },
     { field: 'jobNumber', title: '工号', width: 110, showOverflow: true },
     { field: 'deptName', title: '部门', minWidth: 130, showOverflow: true },

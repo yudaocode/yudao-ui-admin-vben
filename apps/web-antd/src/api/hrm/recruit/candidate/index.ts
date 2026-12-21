@@ -99,7 +99,7 @@ export interface HrmRecruitCandidateUpdateEliminateReqVO {
 
 /** 转员工 */
 export interface HrmRecruitCandidateEntryReqVO extends HrmEmployeeSaveReqVO {
-  candidateId: number;
+  candidateId: number; // 候选人编号
 }
 
 /** HRM 招聘候选人分页 Request VO */

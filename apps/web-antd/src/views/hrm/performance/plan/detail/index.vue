@@ -333,7 +333,7 @@ function useEmployeeColumns(
   isEditableMode: boolean,
 ): VxeTableGridOptions['columns'] {
   return [
-    ...(isEditableMode ? [{ type: 'checkbox', width: 50 }] : []),
+    ...(isEditableMode ? [{ type: 'checkbox', width: 40 }] : []),
     {
       field: 'employeeName',
       title: '员工姓名',

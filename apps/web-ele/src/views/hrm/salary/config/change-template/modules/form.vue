@@ -10,7 +10,7 @@ import {
   getSalaryChangeTemplate,
   updateSalaryChangeTemplate,
 } from '#/api/hrm/salary/config/change-template';
-import { getSalaryOptionSimpleList } from '#/api/hrm/salary/config/option';
+import { getSimpleSalaryOptionList } from '#/api/hrm/salary/config/option';
 import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
@@ -61,7 +61,7 @@ const [Modal, modalApi] = useVbenModal({
           : {
               defaultStatus: false,
               name: '',
-              options: await getSalaryOptionSimpleList(true),
+              options: await getSimpleSalaryOptionList(true),
             },
       );
     } catch (error) {

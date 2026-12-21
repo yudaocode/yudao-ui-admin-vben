@@ -48,7 +48,7 @@ export interface HrmSalaryMonthEmployeeRecordListReqVO {
   jobNumber?: string; // 工号
   deptId?: number; // 部门编号
   employeeChangeType?: number; // 员工异动类型
-  salarySlipSent?: boolean;
+  salarySlipSent?: boolean; // 工资条是否已发放
 }
 
 /** HRM 员工工资表分页 Request VO */
@@ -60,7 +60,7 @@ export interface HrmSalaryMonthEmployeeRecordPageReqVO extends PageParam {
   deptId?: number; // 部门编号
   employeeChangeType?: number; // 员工异动类型
   employeeIds?: number[]; // 员工编号列表
-  salarySlipSent?: boolean;
+  salarySlipSent?: boolean; // 工资条是否已发放
 }
 
 /** HRM 员工月度工资分页 Request VO */

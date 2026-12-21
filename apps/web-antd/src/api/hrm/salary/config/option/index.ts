@@ -33,7 +33,7 @@ export interface HrmSalaryOptionSaveReqVO {
 }
 
 /** 查询工资项精简列表 */
-export function getSalaryOptionSimpleList(adjustable?: boolean) {
+export function getSimpleSalaryOptionList(adjustable?: boolean) {
   return requestClient.get<HrmSalaryOptionRespVO[]>(
     '/hrm/salary/option/simple-list',
     {

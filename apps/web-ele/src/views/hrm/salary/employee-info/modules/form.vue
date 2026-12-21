@@ -44,7 +44,7 @@ import {
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSalaryChangeRecord } from '#/api/hrm/salary/change-record';
 import { getSalaryChangeTemplateList } from '#/api/hrm/salary/config/change-template';
-import { getSalaryOptionSimpleList } from '#/api/hrm/salary/config/option';
+import { getSimpleSalaryOptionList } from '#/api/hrm/salary/config/option';
 import {
   getSalaryAdjustmentMinEffectDate,
   getSalaryEmployeeInfo,
@@ -257,7 +257,7 @@ function selectDefaultTemplate() {
 /** 加载薪资项、调薪模板和最早生效日期 */
 async function loadSimpleData() {
   const [options, templates, adjustmentMinEffectDate] = await Promise.all([
-    getSalaryOptionSimpleList(true),
+    getSimpleSalaryOptionList(true),
     getSalaryChangeTemplateList(),
     getSalaryAdjustmentMinEffectDate(),
   ]);
@@ -319,7 +319,11 @@ function resetForm() {
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    await formRef.value?.validate();
+    // 校验表单
+    const valid = await formRef.value?.validate(() => undefined);
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       formLoading.value = true;

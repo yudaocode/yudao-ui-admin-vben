@@ -87,7 +87,7 @@ export function getPerformanceResultTemplatePage(
 }
 
 /** 查询考核结果模板精简列表 */
-export function getPerformanceResultTemplateSimpleList(params?: {
+export function getSimplePerformanceResultTemplateList(params?: {
   status?: number;
 }) {
   return requestClient.get<HrmPerformanceResultTemplateRespVO[]>(

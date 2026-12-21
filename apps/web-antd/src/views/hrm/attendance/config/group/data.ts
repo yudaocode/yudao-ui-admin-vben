@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
-import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { HrmAttendanceGroupRespVO } from '#/api/hrm/attendance/group';
 
 import { markRaw } from 'vue';
 
@@ -263,7 +264,7 @@ export function useGridFormSchema() {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeGridProps['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmAttendanceGroupRespVO>['columns'] {
   return [
     { field: 'name', title: '考勤组', minWidth: 160, fixed: 'left' },
     {

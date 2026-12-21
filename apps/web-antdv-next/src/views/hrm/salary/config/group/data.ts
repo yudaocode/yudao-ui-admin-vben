@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
-import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { HrmSalaryGroupRespVO } from '#/api/hrm/salary/config/group';
 
 import { markRaw } from 'vue';
 
@@ -74,7 +75,7 @@ export function useFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeGridProps['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmSalaryGroupRespVO>['columns'] {
   return [
     { field: 'name', title: '薪资组名称', minWidth: 150 },
     {

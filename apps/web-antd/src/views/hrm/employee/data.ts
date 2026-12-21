@@ -32,8 +32,8 @@ import { handleTree } from '@vben/utils';
 import dayjs from 'dayjs';
 
 import { z } from '#/adapter/form';
-import { getInsuranceSchemeSimpleList } from '#/api/hrm/insurance/scheme';
-import { getRecruitChannelSimpleList } from '#/api/hrm/recruit/channel';
+import { getSimpleInsuranceSchemeList } from '#/api/hrm/insurance/scheme';
+import { getSimpleRecruitChannelList } from '#/api/hrm/recruit/channel';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getRangePickerDefaultProps } from '#/utils';
 import { AreaCascader } from '#/views/system/area/components';
@@ -181,7 +181,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '招聘渠道',
       component: 'ApiSelect',
       componentProps: {
-        api: getRecruitChannelSimpleList,
+        api: getSimpleRecruitChannelList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择招聘渠道',
@@ -205,7 +205,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 /** 列表字段 */
 export function useGridColumns(): VxeTableGridOptions<HrmEmployeeRespVO>['columns'] {
   return [
-    { type: 'checkbox', width: 50, fixed: 'left' },
+    { type: 'checkbox', width: 40, fixed: 'left' },
     {
       field: 'name',
       title: '员工姓名',
@@ -416,7 +416,7 @@ export function useInsuranceSchemeFormSchema(): VbenFormSchema[] {
       component: 'ApiSelect',
       rules: 'required',
       componentProps: {
-        api: getInsuranceSchemeSimpleList,
+        api: getSimpleInsuranceSchemeList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择社保方案',
@@ -1074,7 +1074,7 @@ export function useEmployeeEntryFormSchema(
       label: '招聘渠道',
       component: 'ApiSelect',
       componentProps: {
-        api: getRecruitChannelSimpleList,
+        api: getSimpleRecruitChannelList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择招聘渠道',
@@ -1746,7 +1746,7 @@ export function useInsuranceInfoFormSchema(): VbenFormSchema[] {
       label: '参保方案',
       component: 'ApiSelect',
       componentProps: {
-        api: getInsuranceSchemeSimpleList,
+        api: getSimpleInsuranceSchemeList,
         labelField: 'name',
         valueField: 'id',
         allowClear: true,

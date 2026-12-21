@@ -45,7 +45,7 @@ import dayjs from 'dayjs';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSalaryChangeRecord } from '#/api/hrm/salary/change-record';
 import { getSalaryChangeTemplateList } from '#/api/hrm/salary/config/change-template';
-import { getSalaryOptionSimpleList } from '#/api/hrm/salary/config/option';
+import { getSimpleSalaryOptionList } from '#/api/hrm/salary/config/option';
 import {
   getSalaryAdjustmentMinEffectDate,
   getSalaryEmployeeInfo,
@@ -256,7 +256,7 @@ function selectDefaultTemplate() {
 /** 加载薪资项、调薪模板和最早生效日期 */
 async function loadSimpleData() {
   const [options, templates, adjustmentMinEffectDate] = await Promise.all([
-    getSalaryOptionSimpleList(true),
+    getSimpleSalaryOptionList(true),
     getSalaryChangeTemplateList(),
     getSalaryAdjustmentMinEffectDate(),
   ]);

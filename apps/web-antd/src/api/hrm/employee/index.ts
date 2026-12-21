@@ -108,7 +108,7 @@ export interface HrmEmployeeDeptStatisticsRespVO {
 
 /** 员工再入职 */
 export interface HrmEmployeeRehireReqVO extends HrmEmployeeSaveReqVO {
-  employeeId?: number;
+  employeeId?: number; // 员工编号
 }
 
 /** 员工转正 */
@@ -135,7 +135,7 @@ export type HrmEmployeeDemoteReqVO = HrmEmployeeRegularReqVO;
 
 /** 员工转为全职 */
 export interface HrmEmployeeConvertToFullTimeReqVO extends HrmEmployeeRegularReqVO {
-  probation?: number;
+  probation?: number; // 试用期，单位月
 }
 
 /** 从后台用户批量创建员工 */
@@ -235,7 +235,7 @@ export function getEmployeeSimplePage(params: HrmEmployeePageReqVO) {
 }
 
 /** 查询指定员工精简精简列表 */
-export function getEmployeeSimpleList(ids: number[]) {
+export function getSimpleEmployeeList(ids: number[]) {
   return requestClient.get<HrmEmployeeRespVO[]>('/hrm/employee/simple-list', {
     params: { ids: ids.join(',') },
   });

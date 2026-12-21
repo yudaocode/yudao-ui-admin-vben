@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
-import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { HrmAttendanceHolidayRespVO } from '#/api/hrm/attendance/holiday';
 
 import { DICT_TYPE, HrmAttendanceHolidayType } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
@@ -67,7 +68,7 @@ export function useGridFormSchema() {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeGridProps['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmAttendanceHolidayRespVO>['columns'] {
   return [
     { field: 'id', title: '编号', width: 100, align: 'center' },
     {

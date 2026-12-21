@@ -25,7 +25,7 @@ export function useArchiveGridFormSchema(): VbenFormSchema[] {
 /** 档案员工列表列 */
 export function useArchiveGridColumns(): VxeTableGridOptions<HrmPerformanceArchiveEmployeeRespVO>['columns'] {
   return [
-    { type: 'checkbox', width: 46 },
+    { type: 'checkbox', width: 40 },
     {
       field: 'employeeName',
       title: '员工姓名',
@@ -72,7 +72,7 @@ export function useArchiveGridColumns(): VxeTableGridOptions<HrmPerformanceArchi
 /** 员工历史考核列表列 */
 export function useEmployeeArchiveGridColumns(): VxeTableGridOptions<HrmPerformanceAssessmentRespVO>['columns'] {
   return [
-    { type: 'checkbox', width: 46 },
+    { type: 'checkbox', width: 40 },
     {
       field: 'name',
       title: '方案名称',

@@ -7,7 +7,7 @@ import { ElOption, ElSelect } from 'element-plus';
 
 import {
   getRecruitChannel,
-  getRecruitChannelSimpleList,
+  getSimpleRecruitChannelList,
 } from '#/api/hrm/recruit/channel';
 
 defineOptions({ name: 'HrmRecruitChannelSelect' });
@@ -93,7 +93,7 @@ function handleChange(value: number | undefined) {
 async function getChannelList() {
   loading.value = true;
   try {
-    channelList.value = await getRecruitChannelSimpleList();
+    channelList.value = await getSimpleRecruitChannelList();
     await ensureSelectedChannel();
   } finally {
     loading.value = false;

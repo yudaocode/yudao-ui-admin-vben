@@ -25,7 +25,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 /** 列表列 */
 export function useGridColumns(): VxeTableGridOptions<HrmPerformanceAssessmentTemplateRespVO>['columns'] {
   return [
-    { type: 'checkbox', width: 50 },
+    { type: 'checkbox', width: 40 },
     { field: 'name', title: '模板名称', minWidth: 180 },
     { field: 'illustrate', title: '描述', minWidth: 200 },
     {

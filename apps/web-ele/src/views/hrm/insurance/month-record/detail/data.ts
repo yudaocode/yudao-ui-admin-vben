@@ -64,7 +64,7 @@ export function useGridColumns(
   editable: boolean,
 ): VxeTableGridOptions<HrmInsuranceMonthEmployeeRecordRespVO>['columns'] {
   return [
-    { type: 'checkbox', width: 45, visible: editable },
+    { type: 'checkbox', width: 40, visible: editable },
     {
       field: 'employeeName',
       title: '姓名',

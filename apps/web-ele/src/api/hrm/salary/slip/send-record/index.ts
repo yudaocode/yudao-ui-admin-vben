@@ -77,7 +77,7 @@ export function getSalarySlipSendEmployeePage(
   );
 }
 
-/** 获得工资条发放记录分页 */
+/** 查询工资条发放记录分页 */
 export function getSalarySlipSendRecordPage(
   params: HrmSalarySlipSendRecordPageReqVO,
 ) {
@@ -87,7 +87,7 @@ export function getSalarySlipSendRecordPage(
   );
 }
 
-/** 获得工资条发放记录详情 */
+/** 查询工资条发放记录 */
 export function getSalarySlipSendRecord(id: number) {
   return requestClient.get<HrmSalarySlipSendRecordRespVO | null>(
     '/hrm/salary/slip-send-record/get',
