@@ -44,7 +44,20 @@ async function getList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number | number[]) {
+  const ids = arguments.length > 0 ? value : modelValue.value;
+  const tags = props.options ?? tagList.value;
+  return (Array.isArray(ids) ? ids : [ids])
+    .map((id) => tags.find((item) => item.tagId === id)?.name)
+    .filter(Boolean)
+    .join('、');
+}
+
 watch(() => props.accountId, getList, { immediate: true });
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

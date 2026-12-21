@@ -44,8 +44,20 @@ function filterOption(input: string, option: any) {
   );
 }
 
+/** 格式化选中值 */
+function format(value?: number | number[]) {
+  const ids = arguments.length > 0 ? value : modelValue.value;
+  return (Array.isArray(ids) ? ids : [ids])
+    .map((id) => list.value.find((item) => item.id === id)?.name)
+    .filter(Boolean)
+    .join('、');
+}
+
 /** 初始化 */
 onMounted(getList);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>
