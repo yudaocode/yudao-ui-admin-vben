@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { UReport2FileRespVO } from '#/api/report/ureport';
 
 import { useAccessStore } from '@vben/stores';
 
@@ -48,7 +49,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<UReport2FileRespVO>['columns'] {
   return [
     {
       field: 'name',

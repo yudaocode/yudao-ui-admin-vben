@@ -197,7 +197,7 @@ export interface FmsLedgerQuantityGeneralRespVO {
   children?: FmsLedgerQuantityGeneralRespVO[]; // 下级科目
 }
 
-/** 查询明细账 */
+/** 查询明细账列表 */
 export function getLedgerDetailList(params: FmsLedgerListReqVO) {
   return requestClient.get<FmsLedgerDetailRespVO[]>('/fms/ledger/detail/list', {
     params,
@@ -217,7 +217,7 @@ export function exportLedgerDetail(params: FmsLedgerListReqVO) {
   return requestClient.download('/fms/ledger/detail/export-excel', { params });
 }
 
-/** 查询总账 */
+/** 查询总账列表 */
 export function getLedgerGeneralList(params: FmsLedgerListReqVO) {
   return requestClient.get<FmsLedgerGeneralRespVO[]>(
     '/fms/ledger/general/list',
@@ -230,7 +230,7 @@ export function exportLedgerGeneral(params: FmsLedgerListReqVO) {
   return requestClient.download('/fms/ledger/general/export-excel', { params });
 }
 
-/** 查询科目余额表 */
+/** 查询科目余额列表 */
 export function getLedgerSubjectBalanceList(params: FmsLedgerListReqVO) {
   return requestClient.get<FmsLedgerSubjectBalanceRespVO[]>(
     '/fms/ledger/subject-balance/list',
@@ -260,7 +260,7 @@ export function exportLedgerMultiColumn(params: FmsLedgerListReqVO) {
   });
 }
 
-/** 查询核算项目明细账 */
+/** 查询核算项目明细账列表 */
 export function getLedgerAuxiliaryDetailList(
   params: FmsLedgerAuxiliaryListReqVO,
 ) {
@@ -279,7 +279,7 @@ export function exportLedgerAuxiliaryDetail(
   });
 }
 
-/** 查询核算项目余额表 */
+/** 查询核算项目余额列表 */
 export function getLedgerAuxiliaryBalanceList(
   params: FmsLedgerAuxiliaryListReqVO,
 ) {
@@ -298,7 +298,7 @@ export function exportLedgerAuxiliaryBalance(
   });
 }
 
-/** 查询数量金额明细账 */
+/** 查询数量金额明细账列表 */
 export function getLedgerQuantityDetailList(params: FmsLedgerListReqVO) {
   return requestClient.get<FmsLedgerQuantityDetailRespVO[]>(
     '/fms/ledger/quantity-detail/list',
@@ -313,7 +313,7 @@ export function exportLedgerQuantityDetail(params: FmsLedgerListReqVO) {
   });
 }
 
-/** 查询数量金额总账 */
+/** 查询数量金额总账列表 */
 export function getLedgerQuantityGeneralList(params: FmsLedgerListReqVO) {
   return requestClient.get<FmsLedgerQuantityGeneralRespVO[]>(
     '/fms/ledger/quantity-general/list',

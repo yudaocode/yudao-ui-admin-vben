@@ -60,10 +60,12 @@ async function handleDelete(row: FmsVoucherWordRespVO) {
   }
   try {
     await confirm(`是否确认删除凭证字“${row.name}”？`);
-    await deleteVoucherWord(accountSetId.value, row.id!);
-    message.success($t('ui.actionMessage.deleteSuccess'));
-    handleRefresh();
-  } catch {}
+  } catch {
+    return;
+  }
+  await deleteVoucherWord(accountSetId.value, row.id!);
+  message.success($t('ui.actionMessage.deleteSuccess'));
+  handleRefresh();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

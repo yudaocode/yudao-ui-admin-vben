@@ -150,10 +150,12 @@ async function handleDelete(row: FmsDigestRespVO) {
   }
   try {
     await confirm(`是否确认删除常用摘要“${row.content}”？`);
-    await deleteDigest(accountSetId.value, row.id!);
-    ElMessage.success($t('ui.actionMessage.deleteSuccess'));
-    gridApi.query();
-  } catch {}
+  } catch {
+    return;
+  }
+  await deleteDigest(accountSetId.value, row.id!);
+  ElMessage.success($t('ui.actionMessage.deleteSuccess'));
+  gridApi.query();
 }
 
 /** 套用常用摘要 */

@@ -102,12 +102,14 @@ async function handleMoreCommand(command: string) {
 async function handleDelete() {
   try {
     await confirm(`确认删除文件夹“${props.folder.title}”及其全部内容吗？`);
-    // 发起删除
-    await deleteKnowledgeFolder(props.folder.id);
-    ElMessage.success('删除成功');
-    // 通知父组件刷新目录树
-    emit('delete');
-  } catch {}
+  } catch {
+    return;
+  }
+  // 发起删除
+  await deleteKnowledgeFolder(props.folder.id);
+  ElMessage.success('删除成功');
+  // 通知父组件刷新目录树
+  emit('delete');
 }
 </script>
 

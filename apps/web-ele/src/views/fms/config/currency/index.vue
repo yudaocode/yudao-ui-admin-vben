@@ -50,10 +50,12 @@ async function handleDelete(row: FmsCurrencyRespVO) {
   }
   try {
     await confirm(`是否确认删除币别“${row.name}”？`);
-    await deleteCurrency(accountSetId.value, row.id!);
-    ElMessage.success($t('ui.actionMessage.deleteSuccess'));
-    handleRefresh();
-  } catch {}
+  } catch {
+    return;
+  }
+  await deleteCurrency(accountSetId.value, row.id!);
+  ElMessage.success($t('ui.actionMessage.deleteSuccess'));
+  handleRefresh();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

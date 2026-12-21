@@ -52,10 +52,12 @@ async function handleDelete(row: FmsDigestRespVO) {
   }
   try {
     await confirm(`是否确认删除常用摘要“${row.content}”？`);
-    await deleteDigest(accountSetId.value, row.id!);
-    message.success($t('ui.actionMessage.deleteSuccess'));
-    handleRefresh();
-  } catch {}
+  } catch {
+    return;
+  }
+  await deleteDigest(accountSetId.value, row.id!);
+  message.success($t('ui.actionMessage.deleteSuccess'));
+  handleRefresh();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

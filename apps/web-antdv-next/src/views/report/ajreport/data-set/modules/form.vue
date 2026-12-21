@@ -85,7 +85,7 @@ const dataSetType = ref<string>(AJ_DATA_SET_TYPE.SQL); // 数据集类型：打�
 const isSql = computed(() => dataSetType.value === AJ_DATA_SET_TYPE.SQL);
 const title = computed(
   () =>
-    `${isUpdate.value ? '编辑数据集' : '新增数据集'}${isSql.value ? '（SQL）' : '（HTTP）'}`,
+    `${isUpdate.value ? '编辑' : '新增'}数据集${isSql.value ? '（SQL）' : '（HTTP）'}`,
 );
 
 const dataSources = ref<AjDataSourceRespVO[]>([]); // 数据源精简列表（含 type）

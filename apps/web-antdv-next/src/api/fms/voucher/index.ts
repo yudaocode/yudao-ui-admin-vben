@@ -199,10 +199,7 @@ export function getVoucherAuxiliaryBalance(
   );
 }
 
-/**
- * 查询下一凭证号
- * voucherTime 格式为 YYYY-MM-DD HH:mm:ss
- */
+/** 查询下一凭证号，voucherTime 格式为 YYYY-MM-DD HH:mm:ss */
 export function getNextVoucherNumber(
   accountSetId: number,
   voucherWordId: number,

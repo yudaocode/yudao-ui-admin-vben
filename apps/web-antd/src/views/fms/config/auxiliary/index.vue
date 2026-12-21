@@ -193,11 +193,13 @@ async function handleDeleteBatch() {
     await confirm(
       `确认删除选中的 ${checkedIds.value.length} 个辅助核算项目吗？`,
     );
-    await deleteAuxiliaryItemList(accountSetId.value, checkedIds.value);
-    checkedIds.value = [];
-    message.success($t('ui.actionMessage.deleteSuccess'));
-    handleRefresh();
-  } catch {}
+  } catch {
+    return;
+  }
+  await deleteAuxiliaryItemList(accountSetId.value, checkedIds.value);
+  checkedIds.value = [];
+  message.success($t('ui.actionMessage.deleteSuccess'));
+  handleRefresh();
 }
 
 /** 导入辅助核算项目 */

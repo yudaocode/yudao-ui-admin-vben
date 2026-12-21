@@ -97,10 +97,12 @@ async function handleDelete(row: FmsSubjectRespVO) {
   }
   try {
     await confirm(`确认删除科目“${row.code} ${row.name}”吗？`);
-    await deleteSubjectList(accountSetId.value, [row.id!]);
-    message.success('删除成功');
-    handleRefresh();
-  } catch {}
+  } catch {
+    return;
+  }
+  await deleteSubjectList(accountSetId.value, [row.id!]);
+  message.success('删除成功');
+  handleRefresh();
 }
 
 /** 批量删除科目 */

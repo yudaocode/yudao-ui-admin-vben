@@ -355,10 +355,12 @@ async function handleDelete(row: FmsVoucherRespVO) {
     await confirm(
       `确认删除凭证“${row.voucherWordName}-${row.voucherNumber}”吗？删除后会产生断号`,
     );
-    await deleteVoucherList(accountSetId.value, [row.id]);
-    message.success('删除成功');
-    gridApi.query();
-  } catch {}
+  } catch {
+    return;
+  }
+  await deleteVoucherList(accountSetId.value, [row.id]);
+  message.success('删除成功');
+  gridApi.query();
 }
 
 /** 批量删除凭证 */
@@ -373,13 +375,15 @@ async function handleDeleteBatch() {
   }
   try {
     await confirm(`确认删除选中的 ${rows.length} 张凭证吗？删除后会产生断号`);
-    await deleteVoucherList(
-      accountSetId.value,
-      rows.map((row) => row.id),
-    );
-    message.success('删除成功');
-    gridApi.query();
-  } catch {}
+  } catch {
+    return;
+  }
+  await deleteVoucherList(
+    accountSetId.value,
+    rows.map((row) => row.id),
+  );
+  message.success('删除成功');
+  gridApi.query();
 }
 
 /** 处理凭证选择变化 */
@@ -425,10 +429,12 @@ async function handleReview(row: FmsVoucherRespVO, status: number) {
         ? '确认审核该凭证吗？'
         : '确认反审核该凭证吗？',
     );
-    await updateVoucherReviewStatus(accountSetId.value, [row.id], status);
-    message.success('操作成功');
-    gridApi.query();
-  } catch {}
+  } catch {
+    return;
+  }
+  await updateVoucherReviewStatus(accountSetId.value, [row.id], status);
+  message.success('操作成功');
+  gridApi.query();
 }
 
 /** 批量审核或反审核凭证 */
@@ -451,14 +457,16 @@ async function handleBatchReview(status: number) {
         ? `确认审核选中的 ${rows.length} 张凭证吗？`
         : `确认反审核选中的 ${rows.length} 张凭证吗？`,
     );
-    await updateVoucherReviewStatus(
-      accountSetId.value,
-      rows.map((row) => row.id),
-      status,
-    );
-    message.success('操作成功');
-    gridApi.query();
-  } catch {}
+  } catch {
+    return;
+  }
+  await updateVoucherReviewStatus(
+    accountSetId.value,
+    rows.map((row) => row.id),
+    status,
+  );
+  message.success('操作成功');
+  gridApi.query();
 }
 
 /** 初始化 */

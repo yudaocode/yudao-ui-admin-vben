@@ -1164,10 +1164,12 @@ async function handleReview(status: number) {
         ? '确认审核该凭证吗？'
         : '确认反审核该凭证吗？',
     );
-    await updateVoucherReviewStatus(accountSetId.value, [formData.id], status);
-    ElMessage.success('操作成功');
-    await loadDetail(formData.id);
-  } catch {}
+  } catch {
+    return;
+  }
+  await updateVoucherReviewStatus(accountSetId.value, [formData.id], status);
+  ElMessage.success('操作成功');
+  await loadDetail(formData.id);
 }
 
 /** 删除凭证 */
@@ -1177,10 +1179,12 @@ async function handleDelete() {
   }
   try {
     await confirm('确认删除该凭证吗？删除后会产生凭证断号');
-    await deleteVoucherList(accountSetId.value, [formData.id]);
-    ElMessage.success('删除成功');
-    await resetForm();
-  } catch {}
+  } catch {
+    return;
+  }
+  await deleteVoucherList(accountSetId.value, [formData.id]);
+  ElMessage.success('删除成功');
+  await resetForm();
 }
 
 /** 复制凭证 */

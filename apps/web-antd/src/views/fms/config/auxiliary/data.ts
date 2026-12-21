@@ -53,7 +53,7 @@ export function useGridColumns(options: {
   }
   // 只读账套或无删除权限时，隐藏多选列
   if (options.showCheckbox) {
-    columns.unshift({ type: 'checkbox', width: 55 });
+    columns.unshift({ type: 'checkbox', width: 40 });
   }
   return columns;
 }
