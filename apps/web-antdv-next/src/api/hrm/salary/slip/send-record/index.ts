@@ -89,7 +89,7 @@ export function getSalarySlipSendRecordPage(
 
 /** 获得工资条发放记录详情 */
 export function getSalarySlipSendRecord(id: number) {
-  return requestClient.get<HrmSalarySlipSendRecordRespVO>(
+  return requestClient.get<HrmSalarySlipSendRecordRespVO | null>(
     '/hrm/salary/slip-send-record/get',
     { params: { id } },
   );

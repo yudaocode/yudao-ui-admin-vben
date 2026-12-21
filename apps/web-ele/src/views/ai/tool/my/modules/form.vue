@@ -120,7 +120,13 @@ const [Modal, modalApi] = useVbenModal({
     formData.value = { id: data.id } as AiToolRespVO;
     modalApi.lock();
     try {
-      formData.value = await getToolMy(data.id);
+      const tool = await getToolMy(data.id);
+      if (!tool) {
+        ElMessage.error('工具不存在或无权查看');
+        await modalApi.close();
+        return;
+      }
+      formData.value = tool;
       // 设置到 values：只回显表单字段
       await formApi.setValues({
         id: formData.value.id,

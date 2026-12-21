@@ -103,7 +103,13 @@ const [Modal, modalApi] = useVbenModal({
         };
         await handleStatusAdd();
       } else {
-        formData.value = await getBusinessStatus(data.id);
+        const detail = await getBusinessStatus(data.id);
+        if (!detail) {
+          ElMessage.warning('记录不存在或已删除');
+          await modalApi.close();
+          return;
+        }
+        formData.value = detail;
         if (
           !formData.value?.statuses?.length ||
           formData.value?.statuses?.length === 0

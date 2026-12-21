@@ -76,7 +76,13 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      formData.value = await getOtaFirmware(data.id);
+      const firmware = await getOtaFirmware(data.id);
+      if (!firmware) {
+        ElMessage.warning('记录不存在或已删除');
+        await modalApi.close();
+        return;
+      }
+      formData.value = firmware;
       await formApi.setValues(formData.value);
     } catch {
       await modalApi.close();

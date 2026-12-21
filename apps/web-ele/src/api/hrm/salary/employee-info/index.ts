@@ -100,7 +100,7 @@ export function getSalaryEmployeeInfoStatusCount(
 
 /** 获得员工薪资信息 */
 export function getSalaryEmployeeInfo(employeeId: number) {
-  return requestClient.get<HrmSalaryEmployeeInfoRespVO>(
+  return requestClient.get<HrmSalaryEmployeeInfoRespVO | null>(
     '/hrm/salary/employee-info/get',
     { params: { employeeId } },
   );

@@ -268,7 +268,13 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      formData.value = await getDeviceOpcUaPoint(data.id);
+      const point = await getDeviceOpcUaPoint(data.id);
+      if (!point) {
+        ElMessage.warning('记录不存在或已删除');
+        await modalApi.close();
+        return;
+      }
+      formData.value = point;
       // 设置到 values
       await formApi.setValues(formData.value);
     } catch {

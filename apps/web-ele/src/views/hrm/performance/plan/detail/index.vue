@@ -135,6 +135,7 @@ async function getPlan() {
   try {
     const data = await getPerformancePlan(planId);
     if (!data) {
+      ElMessage.warning('记录不存在或已删除');
       close();
       return;
     }

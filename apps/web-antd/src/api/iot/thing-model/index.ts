@@ -283,7 +283,10 @@ export function deleteThingModel(id: number) {
 
 /** 查询产品物模型 TSL */
 export function getThingModelTSLByProductId(productId: number) {
-  return requestClient.get<IotThingModelTSLRespVO>('/iot/thing-model/get-tsl', {
-    params: { productId },
-  });
+  return requestClient.get<IotThingModelTSLRespVO | null>(
+    '/iot/thing-model/get-tsl',
+    {
+      params: { productId },
+    },
+  );
 }

@@ -48,7 +48,7 @@ export function getDeviceOpcUaPointPage(params: IotDeviceOpcUaPointPageReqVO) {
 
 /** 查询设备 OPC UA 点位配置 */
 export function getDeviceOpcUaPoint(id: number) {
-  return requestClient.get<IotDeviceOpcUaPointRespVO>(
+  return requestClient.get<IotDeviceOpcUaPointRespVO | null>(
     `/iot/device-opc-ua-point/get?id=${id}`,
   );
 }

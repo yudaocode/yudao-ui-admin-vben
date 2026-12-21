@@ -101,7 +101,7 @@ export function getInsuranceMonthEmployeeRecordPage(
 
 /** 查询社保员工月度记录 */
 export function getInsuranceMonthEmployeeRecord(id: number) {
-  return requestClient.get<HrmInsuranceMonthEmployeeRecordRespVO>(
+  return requestClient.get<HrmInsuranceMonthEmployeeRecordRespVO | null>(
     '/hrm/insurance/month-employee-record/get',
     { params: { id } },
   );

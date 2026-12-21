@@ -117,7 +117,7 @@ export function getLastSalaryMonthRecord() {
 
 /** 获得薪资核算就绪状态 */
 export function getSalaryPayrollReadiness(monthRecordId?: number) {
-  return requestClient.get<HrmSalaryPayrollReadinessRespVO>(
+  return requestClient.get<HrmSalaryPayrollReadinessRespVO | null>(
     '/hrm/salary/month-record/payroll-readiness',
     { params: { monthRecordId } },
   );

@@ -57,7 +57,7 @@ export function removeGroupMember(data: ImGroupMemberRemoveReqVO) {
 
 /** 查询群成员 */
 export function getGroupMember(groupId: number, userId: number) {
-  return requestClient.get<ImGroupMemberRespVO>('/im/group-member/get', {
+  return requestClient.get<ImGroupMemberRespVO | null>('/im/group-member/get', {
     params: { groupId, userId },
   });
 }

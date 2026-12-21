@@ -38,7 +38,7 @@ export interface BpmProcessDefinitionRespVO {
 
 /** 查询流程定义 */
 export function getProcessDefinition(id?: string, key?: string) {
-  return requestClient.get<BpmProcessDefinitionRespVO>(
+  return requestClient.get<BpmProcessDefinitionRespVO | null>(
     '/bpm/process-definition/get',
     {
       params: { id, key },

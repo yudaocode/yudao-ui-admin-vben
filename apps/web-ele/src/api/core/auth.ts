@@ -141,7 +141,7 @@ export async function getTenantSimpleList() {
 
 /** 使用租户域名，获得租户信息 */
 export async function getTenantByWebsite(website: string) {
-  return requestClient.get<TenantRespVO>(
+  return requestClient.get<null | TenantRespVO>(
     `/system/tenant/get-by-website?website=${website}`,
   );
 }

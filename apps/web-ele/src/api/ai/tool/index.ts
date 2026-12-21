@@ -91,7 +91,7 @@ export function getTool(id: number) {
 
 /** 查询【我的】工具 */
 export function getToolMy(id: number) {
-  return requestClient.get<AiToolRespVO>(`/ai/tool/get-my?id=${id}`);
+  return requestClient.get<AiToolRespVO | null>(`/ai/tool/get-my?id=${id}`);
 }
 
 /** 查询可用工具精简列表 */

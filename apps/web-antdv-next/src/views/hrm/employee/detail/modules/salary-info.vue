@@ -12,7 +12,7 @@ import { DictTag } from '#/components/dict-tag';
 import { formatHrmDate, formatHrmMoney } from '#/views/hrm/utils';
 const props = defineProps<{ employeeId: number }>();
 const loading = ref(false);
-const salaryInfo = ref<HrmSalaryEmployeeInfoRespVO>();
+const salaryInfo = ref<HrmSalaryEmployeeInfoRespVO | null>();
 
 /** 初始化 */
 onMounted(async () => {

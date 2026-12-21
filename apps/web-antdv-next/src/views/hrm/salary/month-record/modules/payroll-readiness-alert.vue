@@ -17,7 +17,7 @@ const props = defineProps<{
   monthRecordId?: number;
 }>();
 
-const readiness = ref<HrmSalaryPayrollReadinessRespVO>();
+const readiness = ref<HrmSalaryPayrollReadinessRespVO | null>();
 
 const [NoSalaryGroupModal, noSalaryGroupModalApi] = useVbenModal({
   destroyOnClose: true,

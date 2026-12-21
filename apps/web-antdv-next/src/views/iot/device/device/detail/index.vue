@@ -79,7 +79,10 @@ async function getDetail(deviceId: number) {
 /** 加载产品详情 */
 async function getProductData(productId: number) {
   try {
-    product.value = await getProduct(productId);
+    const data = await getProduct(productId);
+    if (data) {
+      product.value = data;
+    }
   } catch {
     // 产品加载失败不阻断物模型加载
   }

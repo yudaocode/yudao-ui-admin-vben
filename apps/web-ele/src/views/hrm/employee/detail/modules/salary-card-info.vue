@@ -22,7 +22,7 @@ import SalaryCardForm from './salary-card-form.vue';
 
 const props = defineProps<{ employeeId: number }>();
 const loading = ref(false);
-const salaryCard = ref<HrmEmployeeSalaryCardRespVO>();
+const salaryCard = ref<HrmEmployeeSalaryCardRespVO | null>();
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: SalaryCardForm,

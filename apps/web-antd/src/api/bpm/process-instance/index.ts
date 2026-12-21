@@ -215,7 +215,7 @@ export function cancelProcessInstanceByAdmin(id: string, reason: string) {
 
 /** 查询流程实例 */
 export function getProcessInstance(id: string) {
-  return requestClient.get<BpmProcessInstanceRespVO>(
+  return requestClient.get<BpmProcessInstanceRespVO | null>(
     `/bpm/process-instance/get?id=${id}`,
   );
 }

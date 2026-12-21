@@ -67,7 +67,7 @@ export function getDataSourcePage(params: AjDataSourcePageReqVO) {
 
 /** 查询数据源 */
 export function getDataSource(id: number) {
-  return requestClient.get<AjDataSourceRespVO>(
+  return requestClient.get<AjDataSourceRespVO | null>(
     `/report/aj/data-source/get?id=${id}`,
   );
 }

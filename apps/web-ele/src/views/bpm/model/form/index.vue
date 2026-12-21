@@ -147,6 +147,11 @@ async function initData() {
     // 情况一：流程定义场景（恢复）
     const definitionId = route.params.id as string;
     const data = await getProcessDefinition(definitionId);
+    if (!data) {
+      ElMessage.error('流程定义不存在');
+      handleBack();
+      return;
+    }
     const processDefinition: BpmProcessDefinitionType = data;
     // 将 definition => model
     processDefinition.type = data.modelType;

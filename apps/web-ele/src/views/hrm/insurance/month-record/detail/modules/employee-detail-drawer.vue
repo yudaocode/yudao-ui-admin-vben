@@ -21,7 +21,7 @@ const emit = defineEmits<{
   edit: [detail: HrmInsuranceMonthEmployeeRecordRespVO];
 }>();
 
-const detail = ref<HrmInsuranceMonthEmployeeRecordRespVO>();
+const detail = ref<HrmInsuranceMonthEmployeeRecordRespVO | null>();
 const projects = computed(() => [
   ...(detail.value?.socialSecurityProjectList || []),
   ...(detail.value?.providentFundProjectList || []),

@@ -84,7 +84,7 @@ export function updateBusinessStatus(data: CrmBusinessStatusSaveReqVO) {
 
 /** 查询商机状态 */
 export function getBusinessStatus(id: number) {
-  return requestClient.get<CrmBusinessStatusRespVO>(
+  return requestClient.get<CrmBusinessStatusRespVO | null>(
     `/crm/business-status/get?id=${id}`,
   );
 }

@@ -35,7 +35,14 @@ async function getDetail(productId: number) {
   loading.value = true;
   try {
     const deviceCount = detailData.value.deviceCount; // 保留已查询的设备数量
-    detailData.value = await getProduct(productId);
+    const product = await getProduct(productId);
+    if (!product) {
+      detailData.value = {} as IotProductRespVO;
+      message.warning('产品不存在');
+      router.back();
+      return;
+    }
+    detailData.value = product;
     if (deviceCount !== undefined) {
       detailData.value.deviceCount = deviceCount;
     }
@@ -81,6 +88,7 @@ onMounted(async () => {
 <template>
   <Page>
     <ProductDetailsHeader
+      v-if="detailData.id"
       :loading="loading"
       :product="detailData"
       @refresh="() => getDetail(id)"

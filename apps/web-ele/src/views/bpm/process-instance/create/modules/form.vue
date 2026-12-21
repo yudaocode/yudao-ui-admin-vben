@@ -1,6 +1,5 @@
 <!-- 发起流程的表单 -->
 <script lang="ts" setup>
-import type { BpmProcessDefinitionRespVO } from '#/api/bpm/definition';
 import type { BpmApprovalDetailActivityNode } from '#/api/bpm/process-instance';
 
 import { computed, nextTick, ref, watch } from 'vue';
@@ -179,8 +178,7 @@ async function initProcessInfo(row: any, formVariables?: any) {
     });
 
     // 加载流程图
-    const processDefinitionDetail: BpmProcessDefinitionRespVO =
-      await getProcessDefinition(row.id);
+    const processDefinitionDetail = await getProcessDefinition(row.id);
     if (processDefinitionDetail) {
       bpmnXML.value = processDefinitionDetail.bpmnXml || '';
       simpleJson.value = processDefinitionDetail.simpleModel;

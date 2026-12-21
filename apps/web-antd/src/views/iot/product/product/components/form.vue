@@ -120,7 +120,13 @@ const [Modal, modalApi] = useVbenModal({
     // 编辑：加载数据
     modalApi.lock();
     try {
-      formData.value = await getProduct(data.id);
+      const product = await getProduct(data.id);
+      if (!product) {
+        message.warning('记录不存在或已删除');
+        await modalApi.close();
+        return;
+      }
+      formData.value = product;
       await formApi.setValues(formData.value);
       // 如果存在高级字段数据，自动展开 Collapse
       if (

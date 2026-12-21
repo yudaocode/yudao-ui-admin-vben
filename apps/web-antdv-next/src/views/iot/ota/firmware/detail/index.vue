@@ -27,7 +27,7 @@ const firmwareStatistics = ref<Record<string, number>>({});
 async function getDetail() {
   firmwareLoading.value = true;
   try {
-    detailData.value = await getOtaFirmware(firmwareId.value);
+    detailData.value = (await getOtaFirmware(firmwareId.value)) ?? undefined;
   } finally {
     firmwareLoading.value = false;
   }

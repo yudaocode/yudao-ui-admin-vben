@@ -217,7 +217,13 @@ const [Modal, modalApi] = useVbenModal({
       });
       if (data?.id) {
         // 修改时，设置数据
-        formData.value = await getDataSource(data.id);
+        const dataSource = await getDataSource(data.id);
+        if (!dataSource) {
+          message.warning('记录不存在或已删除');
+          await modalApi.close();
+          return;
+        }
+        formData.value = dataSource;
         await formApi.setValues(buildFormValues(formData.value));
       } else {
         // 新增时，默认选中字典的第一个类型，并设置它的连接项、第三方鉴权默认值
