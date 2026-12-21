@@ -1,6 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OAuth2ClientSaveReqVO } from '#/api/system/oauth2/client';
+import type {
+  OAuth2ClientRespVO,
+  OAuth2ClientSaveReqVO,
+} from '#/api/system/oauth2/client';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
@@ -196,7 +199,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OAuth2ClientRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {

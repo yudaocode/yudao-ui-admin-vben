@@ -331,7 +331,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 /** 列表的字段 */
 export function useGridColumns(
   getDataSourceConfigName?: (dataSourceConfigId: number) => string | undefined,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<CodegenTableRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {

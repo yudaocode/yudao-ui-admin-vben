@@ -1,6 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SocialClientSaveReqVO } from '#/api/system/social/client';
+import type {
+  SocialClientRespVO,
+  SocialClientSaveReqVO,
+} from '#/api/system/social/client';
 
 import {
   CommonStatusEnum,
@@ -160,7 +163,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<SocialClientRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {

@@ -1,6 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MailTemplateSaveReqVO } from '#/api/system/mail/template';
+import type {
+  MailTemplateRespVO,
+  MailTemplateSaveReqVO,
+} from '#/api/system/mail/template';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
@@ -192,7 +195,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 /** 列表的字段 */
 export function useGridColumns(
   getAccountMail?: (accountId: number) => string | undefined,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<MailTemplateRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {

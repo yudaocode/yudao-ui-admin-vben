@@ -1,6 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SmsChannelSaveReqVO } from '#/api/system/sms/channel';
+import type {
+  SmsChannelRespVO,
+  SmsChannelSaveReqVO,
+} from '#/api/system/sms/channel';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
@@ -119,7 +122,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<SmsChannelRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {

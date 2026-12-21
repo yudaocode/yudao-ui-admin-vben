@@ -1,6 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { NotifyTemplateSaveReqVO } from '#/api/system/notify/template';
+import type {
+  NotifyTemplateRespVO,
+  NotifyTemplateSaveReqVO,
+} from '#/api/system/notify/template';
 
 import { CommonStatusEnum, DICT_TYPE, UserTypeEnum } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
@@ -206,7 +209,7 @@ export function useSendNotifyFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<NotifyTemplateRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {

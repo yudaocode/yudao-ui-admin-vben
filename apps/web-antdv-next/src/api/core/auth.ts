@@ -134,7 +134,7 @@ export async function getAuthPermissionInfoApi() {
   );
 }
 
-/** 获取租户列表 */
+/** 查询租户精简列表 */
 export async function getTenantSimpleList() {
   return requestClient.get<TenantRespVO[]>(`/system/tenant/simple-list`);
 }

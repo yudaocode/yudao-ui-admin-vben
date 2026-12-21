@@ -36,7 +36,11 @@ const rules = reactive<FormRules>({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    await formRef.value?.validate();
+    // 校验表单
+    const valid = await formRef.value?.validate(() => undefined);
+    if (!valid) {
+      return;
+    }
 
     modalApi.lock();
     try {

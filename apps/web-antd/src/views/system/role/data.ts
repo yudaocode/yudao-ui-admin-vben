@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { RoleSaveReqVO } from '#/api/system/role';
+import type { RoleRespVO, RoleSaveReqVO } from '#/api/system/role';
 
 import {
   CommonStatusEnum,
@@ -205,7 +205,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<RoleRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {

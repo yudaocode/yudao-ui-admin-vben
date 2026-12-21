@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { TenantSaveReqVO } from '#/api/system/tenant';
+import type { TenantRespVO, TenantSaveReqVO } from '#/api/system/tenant';
 import type { TenantPackageSimpleRespVO } from '#/api/system/tenant/package';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
@@ -189,7 +189,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<TenantRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {

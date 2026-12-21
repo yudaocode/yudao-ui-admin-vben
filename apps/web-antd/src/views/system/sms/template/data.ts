@@ -1,7 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { SmsChannelSimpleRespVO } from '#/api/system/sms/channel';
-import type { SmsTemplateSaveReqVO } from '#/api/system/sms/template';
+import type {
+  SmsTemplateRespVO,
+  SmsTemplateSaveReqVO,
+} from '#/api/system/sms/template';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
@@ -216,7 +219,7 @@ export function useSendSmsFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<SmsTemplateRespVO>['columns'] {
   return [
     {
       field: 'channelCode',

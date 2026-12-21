@@ -278,7 +278,7 @@ export function useGridColumns(
     newStatus: number,
     row: UserRespVO,
   ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<UserRespVO>['columns'] {
   const { hasAccessByCodes } = useAccess();
   return [
     { type: 'checkbox', width: 40 },
