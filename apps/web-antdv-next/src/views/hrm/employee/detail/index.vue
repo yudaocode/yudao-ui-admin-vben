@@ -316,7 +316,7 @@ function handleMoreCommand(command: string) {
     handleCancelQuit();
   }
   if (command === 'delete') {
-    handleDelete();
+    return handleDelete();
   }
 }
 

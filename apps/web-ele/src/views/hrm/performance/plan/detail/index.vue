@@ -196,7 +196,11 @@ async function handleAction(
     archive: '归档计划',
     terminate: '终止计划',
   }[action];
-  await confirm(`确认${actionName}？`);
+  try {
+    await confirm(`确认${actionName}？`);
+  } catch {
+    return;
+  }
   if (action === 'start') {
     await startPerformancePlan(planId);
   } else if (action === 'open') {
@@ -218,7 +222,11 @@ async function handleAction(
 
 /** 删除绩效计划 */
 async function handleDelete() {
-  await confirm('确认删除该 KPI 考核？');
+  try {
+    await confirm('确认删除该 KPI 考核？');
+  } catch {
+    return;
+  }
   await deletePerformancePlan(planId);
   ElMessage.success($t('ui.actionMessage.deleteSuccess'));
   close();
@@ -229,9 +237,13 @@ async function handleRemoveEmployees() {
   if (checkedEmployeeIds.value.length === 0) {
     return;
   }
-  await confirm(
-    `确认移除选中的 ${checkedEmployeeIds.value.length} 名参评员工？`,
-  );
+  try {
+    await confirm(
+      `确认移除选中的 ${checkedEmployeeIds.value.length} 名参评员工？`,
+    );
+  } catch {
+    return;
+  }
   await removePerformancePlanEmployees({
     planId,
     employeeIds: checkedEmployeeIds.value,

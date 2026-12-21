@@ -76,7 +76,7 @@ function handleCreate() {
     firstMonthModalApi.open();
     return;
   }
-  handleCreateNext();
+  return handleCreateNext();
 }
 
 /** 首月社保创建成功后刷新 */

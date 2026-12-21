@@ -56,7 +56,11 @@ const [Modal, modalApi] = useVbenModal({
         ElMessage.warning('暂无可清理候选人');
         return;
       }
-      await confirm(`确认将 ${ids.length} 位候选人移至已淘汰状态吗？`);
+      try {
+        await confirm(`确认将 ${ids.length} 位候选人移至已淘汰状态吗？`);
+      } catch {
+        return;
+      }
       const hasSuccess = await executeBatch(
         ids.map((id) =>
           eliminateRecruitCandidate({
@@ -72,8 +76,6 @@ const [Modal, modalApi] = useVbenModal({
       // 关闭并提示
       await modalApi.close();
       emit('success');
-    } catch {
-      // 取消确认
     } finally {
       modalApi.unlock();
     }

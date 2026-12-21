@@ -75,7 +75,11 @@ function openDetail(id: number, tab?: string) {
 
 /** 删除绩效计划 */
 async function handleDelete(plan: HrmPerformancePlanRespVO) {
-  await confirm(`确认删除绩效计划"${plan.name}"？`);
+  try {
+    await confirm(`确认删除绩效计划"${plan.name}"？`);
+  } catch {
+    return;
+  }
   await deletePerformancePlan(plan.id!);
   ElMessage.success($t('ui.actionMessage.deleteSuccess'));
   handleRefresh();
@@ -92,7 +96,11 @@ async function handleAction(
     archive: '归档',
     terminate: '终止考核',
   }[action];
-  await confirm(`确认${actionName}"${plan.name}"？`);
+  try {
+    await confirm(`确认${actionName}"${plan.name}"？`);
+  } catch {
+    return;
+  }
   if (action === 'score') {
     await openPerformancePlanScoring(plan.id!);
   } else if (action === 'interview') {

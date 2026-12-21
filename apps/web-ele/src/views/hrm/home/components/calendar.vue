@@ -126,7 +126,11 @@ function openPersonalNoteForm() {
 
 /** 删除个人备忘 */
 async function handleDeletePersonalNote(id: number) {
-  await confirm($t('ui.actionMessage.deleteConfirm', ['备忘']));
+  try {
+    await confirm($t('ui.actionMessage.deleteConfirm', ['备忘']));
+  } catch {
+    return;
+  }
   await deleteEmployeePersonalNote(id);
   ElMessage.success('删除成功');
   await refreshCalendar();

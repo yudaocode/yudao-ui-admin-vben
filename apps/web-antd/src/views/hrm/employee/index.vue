@@ -404,11 +404,13 @@ async function handleSendArchiveFillMessage() {
     await confirm(
       `确定向选中的 ${checkedIds.value.length} 名员工发送填写档案通知吗？`,
     );
-    const result = await sendEmployeeProfileFillMessage([...checkedIds.value]);
-    message.success(
-      `通知发送完成：成功 ${result.successCount} 人，跳过 ${result.skippedCount} 人，失败 ${result.failureCount} 人`,
-    );
-  } catch {}
+  } catch {
+    return;
+  }
+  const result = await sendEmployeeProfileFillMessage([...checkedIds.value]);
+  message.success(
+    `通知发送完成：成功 ${result.successCount} 人，跳过 ${result.skippedCount} 人，失败 ${result.failureCount} 人`,
+  );
 }
 
 /** 处理批量操作 */

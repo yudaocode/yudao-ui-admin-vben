@@ -47,7 +47,11 @@ function handleForm(id?: number) {
 
 /** 删除节假日 */
 async function handleDelete(row: HrmAttendanceHolidayRespVO) {
-  await confirm('确认删除该节假日吗？');
+  try {
+    await confirm('确认删除该节假日吗？');
+  } catch {
+    return;
+  }
   await deleteAttendanceHoliday(row.id!);
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
   handleRefresh();

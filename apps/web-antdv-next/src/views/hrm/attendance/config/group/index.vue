@@ -37,7 +37,11 @@ function handleForm(id?: number) {
 
 /** 删除考勤组 */
 async function handleDelete(row: HrmAttendanceGroupRespVO) {
-  await confirm(`确认删除考勤组"${row.name}"吗？`);
+  try {
+    await confirm(`确认删除考勤组"${row.name}"吗？`);
+  } catch {
+    return;
+  }
   await deleteAttendanceGroup(row.id!);
   message.success($t('ui.actionMessage.operationSuccess'));
   handleRefresh();

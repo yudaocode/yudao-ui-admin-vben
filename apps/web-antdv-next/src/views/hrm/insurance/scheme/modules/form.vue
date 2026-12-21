@@ -412,14 +412,18 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     await formRef.value?.validate();
+    if (formData.value.id) {
+      try {
+        await confirm('编辑参保方案后，不会变更现有参保信息，确定提交吗？');
+      } catch {
+        return;
+      }
+    }
     modalApi.lock();
     try {
-      if (formData.value.id) {
-        await confirm('编辑参保方案后，不会变更现有参保信息，确定提交吗？');
-        await updateInsuranceScheme(formData.value);
-      } else {
-        await createInsuranceScheme(formData.value);
-      }
+      await (formData.value.id
+        ? updateInsuranceScheme(formData.value)
+        : createInsuranceScheme(formData.value));
       message.success($t('ui.actionMessage.operationSuccess'));
       await modalApi.close();
       emit('success');

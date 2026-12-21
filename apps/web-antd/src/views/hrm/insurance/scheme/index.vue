@@ -36,7 +36,11 @@ function handleForm(id?: number) {
 
 /** 删除参保方案 */
 async function handleDelete(row: HrmInsuranceSchemeRespVO) {
-  await confirm(`确认删除参保方案"${row.name}"吗？`);
+  try {
+    await confirm(`确认删除参保方案"${row.name}"吗？`);
+  } catch {
+    return;
+  }
   await deleteInsuranceScheme(row.id!);
   message.success($t('ui.actionMessage.operationSuccess'));
   handleRefresh();

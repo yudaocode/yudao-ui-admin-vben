@@ -37,7 +37,11 @@ function handleForm(id?: number) {
 
 /** 删除调薪模板 */
 async function handleDelete(row: HrmSalaryChangeTemplateRespVO) {
-  await confirm(`确认删除调薪模板"${row.name}"吗？`);
+  try {
+    await confirm(`确认删除调薪模板"${row.name}"吗？`);
+  } catch {
+    return;
+  }
   await deleteSalaryChangeTemplate(row.id!);
   message.success($t('ui.actionMessage.operationSuccess'));
   handleRefresh();

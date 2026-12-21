@@ -542,16 +542,16 @@ async function handleDeleteBatch() {
   }
   try {
     await confirm(`确认删除选中的 ${checkedIds.value.length} 位候选人吗？`);
-    const hasSuccess = await executeBatch(
-      checkedIds.value.map((id) => deleteRecruitCandidate(id)),
-    );
-    if (!hasSuccess) {
-      return;
-    }
-    await handleBatchSuccess();
   } catch {
-    // 取消确认
+    return;
   }
+  const hasSuccess = await executeBatch(
+    checkedIds.value.map((id) => deleteRecruitCandidate(id)),
+  );
+  if (!hasSuccess) {
+    return;
+  }
+  await handleBatchSuccess();
 }
 
 /** 确认入职 */

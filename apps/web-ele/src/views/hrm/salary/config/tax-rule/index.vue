@@ -38,7 +38,11 @@ function handleForm(id?: number) {
 
 /** 删除计税规则 */
 async function handleDelete(row: HrmSalaryTaxRuleRespVO) {
-  await confirm(`确认删除计税规则"${row.name}"吗？`);
+  try {
+    await confirm(`确认删除计税规则"${row.name}"吗？`);
+  } catch {
+    return;
+  }
   await deleteSalaryTaxRule(row.id!);
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
   handleRefresh();

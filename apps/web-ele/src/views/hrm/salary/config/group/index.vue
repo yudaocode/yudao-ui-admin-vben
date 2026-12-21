@@ -36,7 +36,11 @@ function handleForm(id?: number) {
 
 /** 删除薪资组 */
 async function handleDelete(row: HrmSalaryGroupRespVO) {
-  await confirm(`确认删除薪资组"${row.name}"吗？`);
+  try {
+    await confirm(`确认删除薪资组"${row.name}"吗？`);
+  } catch {
+    return;
+  }
   await deleteSalaryGroup(row.id!);
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
   handleRefresh();

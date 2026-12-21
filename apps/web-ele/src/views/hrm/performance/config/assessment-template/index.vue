@@ -41,7 +41,11 @@ function handleForm(id?: number) {
 
 /** 删除考核指标模板 */
 async function handleDelete(id: number) {
-  await confirm($t('ui.actionMessage.deleteConfirm'));
+  try {
+    await confirm($t('ui.actionMessage.deleteConfirm'));
+  } catch {
+    return;
+  }
   await deletePerformanceAssessmentTemplate(id);
   ElMessage.success($t('ui.actionMessage.deleteSuccess'));
   handleRefresh();
@@ -52,7 +56,11 @@ async function handleDeleteBatch() {
   if (checkedIds.value.length === 0) {
     return;
   }
-  await confirm($t('ui.actionMessage.deleteConfirm'));
+  try {
+    await confirm($t('ui.actionMessage.deleteConfirm'));
+  } catch {
+    return;
+  }
   await deletePerformanceAssessmentTemplateList(checkedIds.value);
   checkedIds.value = [];
   ElMessage.success($t('ui.actionMessage.deleteSuccess'));

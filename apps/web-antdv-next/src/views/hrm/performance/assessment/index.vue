@@ -37,7 +37,11 @@ async function handleDelete(employeeIds: number[]) {
   if (employeeIds.length === 0) {
     return;
   }
-  await confirm($t('ui.actionMessage.deleteConfirm'));
+  try {
+    await confirm($t('ui.actionMessage.deleteConfirm'));
+  } catch {
+    return;
+  }
   await deletePerformanceArchiveEmployeeRecords(employeeIds);
   message.success($t('ui.actionMessage.deleteSuccess'));
   gridApi.query();
