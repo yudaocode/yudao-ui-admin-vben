@@ -123,16 +123,16 @@ async function removeVariable(type: string, index: number) {
       title: '提示',
       content: '是否确认删除？',
     });
-    if (type === 'in') {
-      inVariableList.value.splice(index, 1);
-    }
-    if (type === 'out') {
-      outVariableList.value.splice(index, 1);
-    }
-    updateElementExtensions();
-  } catch (error: any) {
-    console.error(`[removeVariable error ]: ${error.message || error}`);
+  } catch {
+    return;
   }
+  if (type === 'in') {
+    inVariableList.value.splice(index, 1);
+  }
+  if (type === 'out') {
+    outVariableList.value.splice(index, 1);
+  }
+  updateElementExtensions();
 }
 
 /** 保存传入或传出参数 */

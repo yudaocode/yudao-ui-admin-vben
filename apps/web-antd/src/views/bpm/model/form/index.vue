@@ -331,12 +331,16 @@ async function handleSave() {
 
 /** 发布流程模型 */
 async function handleDeploy() {
-  try {
-    // 1.1 修改场景下直接发布，新增场景下需要先确认
-    if (!formData.value.id) {
+  // 1.1 修改场景下直接发布，新增场景下需要先确认
+  if (!formData.value.id) {
+    try {
       await confirm('是否确认发布该流程？');
+    } catch {
+      return;
     }
-    deployLoading.value = true;
+  }
+  deployLoading.value = true;
+  try {
     // 1.2 校验所有步骤
     if (!(await validateAllSteps())) {
       return;
@@ -358,8 +362,6 @@ async function handleDeploy() {
     // 3. 路由并提示
     message.success('发布成功');
     await router.push({ name: 'BpmModel' });
-  } catch (error: any) {
-    console.error('发布失败:', error);
   } finally {
     deployLoading.value = false;
   }

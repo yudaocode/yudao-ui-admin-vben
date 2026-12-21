@@ -216,7 +216,7 @@ function handleCommand(command: string) {
     // 打开重命名分类对话框
     categoryRenameModalApi.setData(props.categoryInfo).open();
   } else if (command === 'deleteCategory') {
-    handleDeleteCategory();
+    return handleDeleteCategory();
   }
 }
 
@@ -227,26 +227,30 @@ async function handleDeleteCategory() {
     return;
   }
 
-  await confirm({
-    beforeClose: async ({ isConfirm }) => {
-      if (!isConfirm) {
-        return;
-      }
-      // 发起删除
-      const hideLoading = message.loading({
-        content: `正在删除分类: "${props.categoryInfo.name}"...`,
-        duration: 0,
-      });
-      try {
-        await deleteCategory(props.categoryInfo.id);
-      } finally {
-        hideLoading();
-      }
-      return true;
-    },
-    content: `确定要删除[${props.categoryInfo.name}]吗？`,
-    icon: 'question',
-  });
+  try {
+    await confirm({
+      beforeClose: async ({ isConfirm }) => {
+        if (!isConfirm) {
+          return;
+        }
+        // 发起删除
+        const hideLoading = message.loading({
+          content: `正在删除分类: "${props.categoryInfo.name}"...`,
+          duration: 0,
+        });
+        try {
+          await deleteCategory(props.categoryInfo.id);
+        } finally {
+          hideLoading();
+        }
+        return true;
+      },
+      content: `确定要删除[${props.categoryInfo.name}]吗？`,
+      icon: 'question',
+    });
+  } catch {
+    return;
+  }
   message.success(
     $t('ui.actionMessage.deleteSuccess', [props.categoryInfo.name]),
   );
@@ -288,26 +292,30 @@ async function modelOperation(type: string, id: string) {
 
 /** 发布流程 */
 async function handleDeploy(row: any) {
-  await confirm({
-    beforeClose: async ({ isConfirm }) => {
-      if (!isConfirm) {
-        return;
-      }
-      // 发起部署
-      const hideLoading = message.loading({
-        content: `正在发布流程: "${row.name}"...`,
-        duration: 0,
-      });
-      try {
-        await deployModel(row.id);
-      } finally {
-        hideLoading();
-      }
-      return true;
-    },
-    content: `确认要发布[${row.name}]流程吗？`,
-    icon: 'question',
-  });
+  try {
+    await confirm({
+      beforeClose: async ({ isConfirm }) => {
+        if (!isConfirm) {
+          return;
+        }
+        // 发起部署
+        const hideLoading = message.loading({
+          content: `正在发布流程: "${row.name}"...`,
+          duration: 0,
+        });
+        try {
+          await deployModel(row.id);
+        } finally {
+          hideLoading();
+        }
+        return true;
+      },
+      content: `确认要发布[${row.name}]流程吗？`,
+      icon: 'question',
+    });
+  } catch {
+    return;
+  }
   message.success(`发布[${row.name}]流程成功`);
   // 刷新列表
   emit('success');
@@ -317,12 +325,10 @@ async function handleDeploy(row: any) {
 function handleModelCommand(command: string, row: any) {
   switch (command) {
     case 'handleChangeState': {
-      handleChangeState(row);
-      break;
+      return handleChangeState(row);
     }
     case 'handleClean': {
-      handleClean(row);
-      break;
+      return handleClean(row);
     }
     case 'handleCopy': {
       modelOperation('copy', row.id);
@@ -333,8 +339,7 @@ function handleModelCommand(command: string, row: any) {
       break;
     }
     case 'handleDelete': {
-      handleDelete(row);
-      break;
+      return handleDelete(row);
     }
     case 'handleExport': {
       handleExportModel(row);
@@ -370,26 +375,30 @@ async function handleChangeState(row: any) {
   const state = row.processDefinition.suspensionState;
   const newState = state === 1 ? 2 : 1;
   const statusState = state === 1 ? '停用' : '启用';
-  await confirm({
-    beforeClose: async ({ isConfirm }) => {
-      if (!isConfirm) {
-        return;
-      }
-      // 发起更新状态
-      const hideLoading = message.loading({
-        content: `正在${statusState}流程: "${row.name}"...`,
-        duration: 0,
-      });
-      try {
-        await updateModelState(row.id, newState);
-      } finally {
-        hideLoading();
-      }
-      return true;
-    },
-    content: `确认要${statusState}流程: "${row.name}" 吗？`,
-    icon: 'question',
-  });
+  try {
+    await confirm({
+      beforeClose: async ({ isConfirm }) => {
+        if (!isConfirm) {
+          return;
+        }
+        // 发起更新状态
+        const hideLoading = message.loading({
+          content: `正在${statusState}流程: "${row.name}"...`,
+          duration: 0,
+        });
+        try {
+          await updateModelState(row.id, newState);
+        } finally {
+          hideLoading();
+        }
+        return true;
+      },
+      content: `确认要${statusState}流程: "${row.name}" 吗？`,
+      icon: 'question',
+    });
+  } catch {
+    return;
+  }
   message.success(`${statusState} 流程: "${row.name}" 成功`);
   // 刷新列表
   emit('success');
@@ -397,26 +406,30 @@ async function handleChangeState(row: any) {
 
 /** 清理流程操作 */
 async function handleClean(row: any) {
-  await confirm({
-    beforeClose: async ({ isConfirm }) => {
-      if (!isConfirm) {
-        return;
-      }
-      // 发起清理操作
-      const hideLoading = message.loading({
-        content: `正在清理流程: "${row.name}"...`,
-        duration: 0,
-      });
-      try {
-        await cleanModel(row.id);
-      } finally {
-        hideLoading();
-      }
-      return true;
-    },
-    content: `确认要清理流程: "${row.name}" 吗？`,
-    icon: 'question',
-  });
+  try {
+    await confirm({
+      beforeClose: async ({ isConfirm }) => {
+        if (!isConfirm) {
+          return;
+        }
+        // 发起清理操作
+        const hideLoading = message.loading({
+          content: `正在清理流程: "${row.name}"...`,
+          duration: 0,
+        });
+        try {
+          await cleanModel(row.id);
+        } finally {
+          hideLoading();
+        }
+        return true;
+      },
+      content: `确认要清理流程: "${row.name}" 吗？`,
+      icon: 'question',
+    });
+  } catch {
+    return;
+  }
   message.success(`清理流程: "${row.name}" 成功`);
   // 刷新列表
   emit('success');
@@ -424,26 +437,30 @@ async function handleClean(row: any) {
 
 /** 删除流程操作 */
 async function handleDelete(row: any) {
-  await confirm({
-    beforeClose: async ({ isConfirm }) => {
-      if (!isConfirm) {
-        return;
-      }
-      // 发起删除操作
-      const hideLoading = message.loading({
-        content: $t('ui.actionMessage.deleting', [row.name]),
-        duration: 0,
-      });
-      try {
-        await deleteModel(row.id);
-      } finally {
-        hideLoading();
-      }
-      return true;
-    },
-    content: `确认要删除流程: "${row.name}" 吗？`,
-    icon: 'question',
-  });
+  try {
+    await confirm({
+      beforeClose: async ({ isConfirm }) => {
+        if (!isConfirm) {
+          return;
+        }
+        // 发起删除操作
+        const hideLoading = message.loading({
+          content: $t('ui.actionMessage.deleting', [row.name]),
+          duration: 0,
+        });
+        try {
+          await deleteModel(row.id);
+        } finally {
+          hideLoading();
+        }
+        return true;
+      },
+      content: `确认要删除流程: "${row.name}" 吗？`,
+      icon: 'question',
+    });
+  } catch {
+    return;
+  }
 
   message.success(`删除流程: "${row.name}" 成功`);
   // 刷新列表

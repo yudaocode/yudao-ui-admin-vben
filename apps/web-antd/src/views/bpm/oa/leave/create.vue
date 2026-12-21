@@ -155,17 +155,16 @@ async function onUpdate() {
 }
 
 /** 返回上一页 */
-function onBack() {
-  confirm({
-    content: '确定要返回上一页吗？请先保存您填写的信息！',
-    icon: 'warning',
-    beforeClose({ isConfirm }) {
-      if (isConfirm) {
-        closeCurrentTab();
-      }
-      return Promise.resolve(true);
-    },
-  });
+async function onBack() {
+  try {
+    await confirm({
+      content: '确定要返回上一页吗？请先保存您填写的信息！',
+      icon: 'warning',
+    });
+  } catch {
+    return;
+  }
+  closeCurrentTab();
 }
 
 /** 审批相关：加载审批详情 */

@@ -110,23 +110,26 @@ function openListenerForm(listener: any, index?: number) {
 }
 
 /** 移除监听器 */
-function removeListener(_: any, index: number) {
-  confirm({
-    title: '提示',
-    content: '确认移除该监听器吗？',
-  }).then(() => {
-    const instances = bpmnInstances();
-    if (!instances || !instances.bpmnElement) {
-      return;
-    }
+async function removeListener(_: any, index: number) {
+  try {
+    await confirm({
+      title: '提示',
+      content: '确认移除该监听器吗？',
+    });
+  } catch {
+    return;
+  }
+  const instances = bpmnInstances();
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
 
-    bpmnElementListeners.value.splice(index, 1);
-    elementListenersList.value.splice(index, 1);
-    updateElementExtensions(instances.bpmnElement, [
-      ...otherExtensionList.value,
-      ...bpmnElementListeners.value,
-    ]);
-  });
+  bpmnElementListeners.value.splice(index, 1);
+  elementListenersList.value.splice(index, 1);
+  updateElementExtensions(instances.bpmnElement, [
+    ...otherExtensionList.value,
+    ...bpmnElementListeners.value,
+  ]);
 }
 
 /** 保存监听器配置 */
@@ -232,14 +235,17 @@ async function saveListenerField(data: any) {
 }
 
 /** 移除监听器字段 */
-function removeListenerField(_: any, index: number) {
-  confirm({
-    title: '提示',
-    content: '确认移除该字段吗？',
-  }).then(() => {
-    fieldsListOfListener.value.splice(index, 1);
-    listenerForm.value.fields.splice(index, 1);
-  });
+async function removeListenerField(_: any, index: number) {
+  try {
+    await confirm({
+      title: '提示',
+      content: '确认移除该字段吗？',
+    });
+  } catch {
+    return;
+  }
+  fieldsListOfListener.value.splice(index, 1);
+  listenerForm.value.fields.splice(index, 1);
 }
 
 /** 打开监听器选择弹窗 */

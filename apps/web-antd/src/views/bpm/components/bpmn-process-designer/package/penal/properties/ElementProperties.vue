@@ -68,25 +68,28 @@ function resetAttributesList() {
 }
 
 /** 移除扩展属性 */
-function removeAttributes(
+async function removeAttributes(
   _attr: { name: string; value: string },
   index: number,
 ) {
-  confirm({
-    title: '提示',
-    content: '确认移除该属性吗？',
-  }).then(() => {
-    elementPropertyList.value.splice(index, 1);
-    bpmnElementPropertyList.value.splice(index, 1);
-    const propertiesObject = bpmnInstances().moddle.create(
-      `${prefix}:Properties`,
-      {
-        values: bpmnElementPropertyList.value,
-      },
-    );
-    updateElementExtensions(propertiesObject);
-    resetAttributesList();
-  });
+  try {
+    await confirm({
+      title: '提示',
+      content: '确认移除该属性吗？',
+    });
+  } catch {
+    return;
+  }
+  elementPropertyList.value.splice(index, 1);
+  bpmnElementPropertyList.value.splice(index, 1);
+  const propertiesObject = bpmnInstances().moddle.create(
+    `${prefix}:Properties`,
+    {
+      values: bpmnElementPropertyList.value,
+    },
+  );
+  updateElementExtensions(propertiesObject);
+  resetAttributesList();
 }
 
 /** 保存扩展属性 */

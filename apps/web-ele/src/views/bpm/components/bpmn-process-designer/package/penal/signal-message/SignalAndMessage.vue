@@ -131,23 +131,26 @@ function handleConfirm(formData: { id: string; name: string }) {
 }
 
 /** 补充"编辑"、"移除"功能。相关 issue：https://github.com/YunaiV/yudao-cloud/issues/270 */
-function removeObject(type: any, row: any) {
-  confirm({
-    title: '提示',
-    content: `确认移除该${type === 'message' ? '消息' : '信号'}吗？`,
-  }).then(() => {
-    // 从 rootElements 中移除
-    const targetType = type === 'message' ? 'bpmn:Message' : 'bpmn:Signal';
-    const elementIndex = rootElements.value.findIndex(
-      (el: any) => el.$type === targetType && el.id === row.id,
-    );
-    if (elementIndex !== -1) {
-      rootElements.value.splice(elementIndex, 1);
-    }
-    // 刷新列表
-    initDataList();
-    ElMessage.success('移除成功');
-  });
+async function removeObject(type: any, row: any) {
+  try {
+    await confirm({
+      title: '提示',
+      content: `确认移除该${type === 'message' ? '消息' : '信号'}吗？`,
+    });
+  } catch {
+    return;
+  }
+  // 从 rootElements 中移除
+  const targetType = type === 'message' ? 'bpmn:Message' : 'bpmn:Signal';
+  const elementIndex = rootElements.value.findIndex(
+    (el: any) => el.$type === targetType && el.id === row.id,
+  );
+  if (elementIndex !== -1) {
+    rootElements.value.splice(elementIndex, 1);
+  }
+  // 刷新列表
+  initDataList();
+  ElMessage.success('移除成功');
 }
 
 /** 触发建模器更新以保存更改 */
