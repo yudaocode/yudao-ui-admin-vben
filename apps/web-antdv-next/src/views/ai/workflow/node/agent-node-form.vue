@@ -79,7 +79,10 @@ onMounted(async () => {
       Agent、沙箱与长期记忆
     </div>
     <div class="text-muted-foreground text-xs">
-      输出：<code v-pre>{{ 节点编号.text }}</code>（回答）、<code v-pre>{{ 节点编号.usage.totalTokens }}</code>
+      输出：
+      <code v-pre>{{ 节点编号.text }}</code>
+      （回答）、
+      <code v-pre>{{ 节点编号.usage.totalTokens }}</code>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </Form>

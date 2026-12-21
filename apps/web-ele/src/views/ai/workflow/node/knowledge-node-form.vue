@@ -133,7 +133,10 @@ onMounted(async () => {
       </ElFormItem>
     </div>
     <div class="text-muted-foreground text-xs">
-      输出：<code v-pre>{{ 节点编号.text }}</code>（命中片段拼接）、<code v-pre>{{ 节点编号.chunks }}</code>
+      输出：
+      <code v-pre>{{ 节点编号.text }}</code>
+      （命中片段拼接）、
+      <code v-pre>{{ 节点编号.chunks }}</code>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </ElForm>
