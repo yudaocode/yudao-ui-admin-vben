@@ -1,20 +1,37 @@
 <!-- AI 工作流：知识检索节点配置；检索参数留空时使用知识库自身配置 -->
 <script lang="ts" setup>
+import { ref } from 'vue';
+
 import { DICT_TYPE } from '@vben/constants';
 import { getStringDictOptions } from '@vben/hooks';
 
 import { Form, FormItem, InputNumber, Select, TextArea } from 'antdv-next';
+
+import { KnowledgeSelect } from '#/views/ai/knowledge/components';
 
 import NodeReferenceTags from './node-reference-tags.vue';
 
 defineOptions({ name: 'AiWorkflowKnowledgeNodeForm' });
 
 defineProps<{
-  options: { label: string; value: number }[]; // 知识库选项，由画布提供
   references: string[]; // 可引用变量
 }>();
 
+const emit = defineEmits<{
+  resourceName: [id: number, name: string]; // 选择了知识库：用于画布的节点摘要
+}>();
+
 const config = defineModel<Record<string, any>>('config', { required: true });
+
+const knowledgeSelectRef = ref<InstanceType<typeof KnowledgeSelect>>();
+
+/** 选择知识库：回传名称 */
+function handleKnowledgeChange(id: number) {
+  const name = knowledgeSelectRef.value?.format(id);
+  if (name) {
+    emit('resourceName', id, name);
+  }
+}
 
 /** 点击变量：追加到查询内容 */
 function handleInsert(reference: string) {
@@ -30,13 +47,10 @@ function handleRetrievalModeChange(value: any) {
 <template>
   <Form layout="vertical">
     <FormItem label="知识库" required>
-      <Select
-        v-model:value="config.knowledgeId"
-        class="w-full"
-        placeholder="请选择知识库"
-        show-search
-        option-filter-prop="label"
-        :options="options"
+      <KnowledgeSelect
+        ref="knowledgeSelectRef"
+        v-model="config.knowledgeId"
+        @change="handleKnowledgeChange"
       />
     </FormItem>
     <FormItem label="查询内容" required>

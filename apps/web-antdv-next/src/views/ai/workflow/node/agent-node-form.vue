@@ -1,6 +1,10 @@
 <!-- AI 工作流：Agent 节点配置 -->
 <script lang="ts" setup>
-import { Form, FormItem, InputNumber, Select, TextArea } from 'antdv-next';
+import { ref } from 'vue';
+
+import { Form, FormItem, InputNumber, TextArea } from 'antdv-next';
+
+import { AgentSelect } from '#/views/ai/agent/components';
 
 import NodeReferenceTags from './node-reference-tags.vue';
 import StructuredOutputField from './structured-output-field.vue';
@@ -8,11 +12,24 @@ import StructuredOutputField from './structured-output-field.vue';
 defineOptions({ name: 'AiWorkflowAgentNodeForm' });
 
 defineProps<{
-  options: { label: string; value: number }[]; // Agent 选项，由画布提供
   references: string[]; // 可引用变量
 }>();
 
+const emit = defineEmits<{
+  resourceName: [id: number, name: string]; // 选择了 Agent：用于画布的节点摘要
+}>();
+
 const config = defineModel<Record<string, any>>('config', { required: true });
+
+const agentSelectRef = ref<InstanceType<typeof AgentSelect>>();
+
+/** 选择 Agent：回传名称 */
+function handleAgentChange(id: number) {
+  const name = agentSelectRef.value?.format(id);
+  if (name) {
+    emit('resourceName', id, name);
+  }
+}
 
 /** 点击变量：追加到输入提示 */
 function handleInsert(reference: string) {
@@ -23,13 +40,10 @@ function handleInsert(reference: string) {
 <template>
   <Form layout="vertical">
     <FormItem label="Agent" required>
-      <Select
-        v-model:value="config.agentId"
-        class="w-full"
-        placeholder="请选择 Agent"
-        show-search
-        option-filter-prop="label"
-        :options="options"
+      <AgentSelect
+        ref="agentSelectRef"
+        v-model="config.agentId"
+        @change="handleAgentChange"
       />
       <div class="text-muted-foreground mt-1 text-xs leading-[18px]">
         列出你可用的 Agent（启用，且已公开或由你创建）；运行时按发起用户再次校验

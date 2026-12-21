@@ -1,5 +1,7 @@
 <!-- AI 工作流：运行图回放。只读展示本次运行使用的图，按节点运行状态着色，未执行的节点置灰 -->
 <script lang="ts" setup>
+import type { AiWorkflowResourceNames } from '#/api/ai/workflow';
+
 import { computed } from 'vue';
 
 import {
@@ -29,6 +31,7 @@ defineOptions({ name: 'AiWorkflowRunGraphViewer' });
 const props = defineProps<{
   finished?: boolean; // 运行已结束：没有状态的节点视为未执行
   graph: { edges: any[]; nodes: any[] }; // 本次运行使用的图
+  resourceNames?: AiWorkflowResourceNames; // 图引用资源的名称，只用于节点摘要；没有时显示编号
   selectedKey?: string;
   statusMap: Record<string, number>; // nodeKey → 节点运行状态
 }>();
@@ -53,7 +56,11 @@ const flowNodes = computed(() =>
     position: node.position || { x: 0, y: 0 },
     data: {
       label: getWorkflowNodeLabel(node),
-      summary: summarizeWorkflowNode(node.type, node.data?.config),
+      summary: summarizeWorkflowNode(
+        node.type,
+        node.data?.config,
+        props.resourceNames,
+      ),
       config: node.data?.config || {},
     },
     ...(node.type === AiWorkflowNodeTypeEnum.LOOP

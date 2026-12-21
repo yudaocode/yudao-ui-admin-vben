@@ -2,7 +2,10 @@
 <script lang="ts" setup>
 import type { WorkflowVersionListData } from './types';
 
-import type { AiWorkflowVersionRespVO } from '#/api/ai/workflow';
+import type {
+  AiWorkflowResourceNames,
+  AiWorkflowVersionRespVO,
+} from '#/api/ai/workflow';
 import type { WorkflowGraph } from '#/views/ai/workflow/utils';
 
 import { ref } from 'vue';
@@ -17,7 +20,10 @@ import {
   getWorkflowVersionList,
   restoreWorkflowVersion,
 } from '#/api/ai/workflow';
-import { parseWorkflowRunGraph } from '#/views/ai/workflow/utils';
+import {
+  parseWorkflowRunGraph,
+  pickWorkflowResourceNames,
+} from '#/views/ai/workflow/utils';
 
 import WorkflowRunGraphViewer from '../run/workflow-run-graph-viewer.vue';
 
@@ -36,6 +42,7 @@ const restorable = ref(false); // 是否可以恢复为草稿：只有所有者�
 const list = ref<AiWorkflowVersionRespVO[]>([]); // 版本列表，含图
 const current = ref<AiWorkflowVersionRespVO>(); // 正在预览的版本
 const graph = ref<WorkflowGraph>(); // 正在预览的画布快照
+const resourceNames = ref<AiWorkflowResourceNames>(); // 正在预览的版本引用资源的名称
 let pendingList: Promise<AiWorkflowVersionRespVO[]> | undefined; // 进行中的版本列表请求：重新打开弹窗时丢弃，未返回的列表不再回写
 
 const [Modal, modalApi] = useVbenModal({
@@ -54,6 +61,7 @@ const [Modal, modalApi] = useVbenModal({
     list.value = [];
     current.value = undefined;
     graph.value = undefined;
+    resourceNames.value = undefined;
     loading.value = true;
     const request = (pendingList = getWorkflowVersionList(data.workflowId));
     try {
@@ -82,6 +90,7 @@ function handleSelect(version: AiWorkflowVersionRespVO) {
   }
   current.value = version;
   graph.value = parseWorkflowRunGraph(version.graph);
+  resourceNames.value = pickWorkflowResourceNames(version);
 }
 
 /** 恢复为草稿：用版本的图覆盖草稿，线上版本不变 */
@@ -180,6 +189,7 @@ async function handleRestore() {
               v-if="graph"
               :key="current?.id"
               :graph="graph"
+              :resource-names="resourceNames"
               :status-map="{}"
             />
           </div>
