@@ -98,6 +98,13 @@ async function getPostList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  const item = postOptions.value.find((option) => option.id === id);
+  return item ? formatPostLabel(item) : '';
+}
+
 watch(
   () => props.modelValue,
   () => {
@@ -107,6 +114,9 @@ watch(
 
 /** 初始化 */
 onMounted(getPostList);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

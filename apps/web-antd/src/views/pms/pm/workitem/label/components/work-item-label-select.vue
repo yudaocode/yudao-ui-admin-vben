@@ -9,7 +9,7 @@ import { getWorkItemLabelList } from '#/api/pms/pm/workitem/label';
 
 defineOptions({ name: 'PmsWorkItemLabelSelect' });
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     allowClear?: boolean;
     disabled?: boolean;
@@ -41,10 +41,20 @@ async function getLabelList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number[]) {
+  const ids = (arguments.length > 0 ? value : props.modelValue) ?? [];
+  return ids
+    .map((id) => labelList.value.find((label) => label.id === id)?.name)
+    .filter(Boolean)
+    .join('、');
+}
+
 /** 初始化 */
 onMounted(getLabelList);
 
-defineExpose({ getLabelList });
+/** format 供父组件获取选项的显示文本 */
+defineExpose({ format, getLabelList });
 </script>
 
 <template>

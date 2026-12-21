@@ -48,6 +48,12 @@ async function ensureSelectedOption(id: number) {
   options.value.push({ label: detail.name, value: detail.id! });
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : modelValue.value;
+  return options.value.find((item) => item.value === id)?.label ?? '';
+}
+
 watch(modelValue, async (id) => {
   if (id) {
     await ensureSelectedOption(id);
@@ -56,6 +62,9 @@ watch(modelValue, async (id) => {
 
 /** 初始化 */
 onMounted(loadOptions);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

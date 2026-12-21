@@ -11,7 +11,7 @@ import { getKnowledgeLibraryPage } from '#/api/pms/kb/library';
 
 defineOptions({ name: 'PmsKnowledgeLibrarySelect' });
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     clearable?: boolean;
     disabled?: boolean;
@@ -56,8 +56,20 @@ async function getLibraryList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number | number[]) {
+  const ids = arguments.length > 0 ? value : props.modelValue;
+  return (Array.isArray(ids) ? ids : [ids])
+    .map((id) => libraryList.value.find((item) => item.id === id)?.name)
+    .filter(Boolean)
+    .join('、');
+}
+
 /** 初始化 */
 onMounted(getLibraryList);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

@@ -11,7 +11,7 @@ import { getProjectPage } from '#/api/pms/pm/project';
 
 defineOptions({ name: 'PmsProjectSelect' });
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     allowClear?: boolean;
     disabled?: boolean;
@@ -52,8 +52,17 @@ async function getProjectList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return projectList.value.find((item) => item.id === id)?.name ?? '';
+}
+
 /** 初始化 */
 onMounted(getProjectList);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

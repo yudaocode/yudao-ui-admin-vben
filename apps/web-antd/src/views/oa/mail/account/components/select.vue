@@ -22,6 +22,15 @@ const options = computed(() =>
     value: account.id!,
   })),
 );
+
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : selectValue.value;
+  return props.accounts.find((item) => item.id === id)?.mail ?? '';
+}
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>
