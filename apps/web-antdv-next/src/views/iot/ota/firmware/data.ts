@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { IotOtaFirmwareRespVO } from '#/api/iot/ota/firmware';
 import type { IotProductRespVO } from '#/api/iot/product/product';
 import type { DescriptionItemSchema } from '#/components/description';
 
@@ -159,7 +160,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<IotOtaFirmwareRespVO>['columns'] {
   return [
     {
       field: 'id',

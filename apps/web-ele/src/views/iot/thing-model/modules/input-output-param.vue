@@ -36,9 +36,9 @@ const formData = ref<any>(buildEmptyFormData());
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    try {
-      await paramFormRef.value?.validate();
-    } catch {
+    // 校验表单
+    const valid = await paramFormRef.value?.validate(() => undefined);
+    if (!valid) {
       return;
     }
     if (!thingModelParams.value) {

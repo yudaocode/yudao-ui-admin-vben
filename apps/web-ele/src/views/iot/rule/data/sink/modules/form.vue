@@ -51,9 +51,8 @@ const formData = ref<IotDataSinkSaveReqVO>(buildEmptyFormData());
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
-    try {
-      await formRef.value?.validate();
-    } catch {
+    const valid = await formRef.value?.validate(() => undefined);
+    if (!valid) {
       return;
     }
     modalApi.lock();

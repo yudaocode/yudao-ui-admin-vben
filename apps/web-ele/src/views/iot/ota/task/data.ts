@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { IotOtaTaskRespVO } from '#/api/iot/ota/task';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { DICT_TYPE, IoTOtaTaskDeviceScopeEnum } from '@vben/constants';
@@ -94,7 +95,7 @@ export function useFormSchema(): VbenFormSchema[] {
 }
 
 /** 任务列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<IotOtaTaskRespVO>['columns'] {
   return [
     {
       field: 'id',

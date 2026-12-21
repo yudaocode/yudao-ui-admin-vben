@@ -44,9 +44,9 @@ function validateStructSpecsList(_rule: any, _value: any) {
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    try {
-      await structFormRef.value?.validate();
-    } catch {
+    // 校验表单
+    const valid = await structFormRef.value?.validate(() => undefined);
+    if (!valid) {
       return;
     }
     const data = formData.value;

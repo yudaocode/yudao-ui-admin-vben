@@ -73,8 +73,8 @@ const isDisabled = computed(
   () => shadow.value.status === CommonStatusEnum.DISABLE,
 ); // 影子是否已关闭
 
-const writableProperties = computed(() => {
-  return props.thingModelList.filter((item) => {
+const writableProperties = computed(() =>
+  props.thingModelList.filter((item) => {
     if (item.type !== IoTThingModelTypeEnum.PROPERTY) {
       return false;
     }
@@ -83,8 +83,8 @@ const writableProperties = computed(() => {
       accessMode === IoTThingModelAccessModeEnum.READ_WRITE.value ||
       accessMode === IoTThingModelAccessModeEnum.WRITE_ONLY.value
     );
-  });
-}); // 可写属性列表（引导填写 desired）
+  }),
+); // 可写属性列表（引导填写 desired）
 
 const rawJson = computed(() =>
   JSON.stringify(

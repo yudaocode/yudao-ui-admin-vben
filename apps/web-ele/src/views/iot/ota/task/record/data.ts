@@ -1,9 +1,10 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { IotOtaTaskRecordRespVO } from '#/api/iot/ota/task/record';
 
 import { DICT_TYPE } from '@vben/constants';
 
 /** 升级记录的列表字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<IotOtaTaskRecordRespVO>['columns'] {
   return [
     {
       field: 'deviceName',

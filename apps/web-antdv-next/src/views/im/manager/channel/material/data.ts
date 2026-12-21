@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { ImChannelMaterialRespVO } from '#/api/im/manager/channel/material';
 
 import { markRaw } from 'vue';
 
@@ -111,7 +112,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<ImChannelMaterialRespVO>['columns'] {
   return [
     {
       field: 'id',

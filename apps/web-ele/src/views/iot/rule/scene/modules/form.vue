@@ -42,9 +42,8 @@ const formData = ref<IotSceneRuleSaveReqVO>(buildEmptyFormData());
 const [Drawer, drawerApi] = useVbenDrawer({
   async onConfirm() {
     // 校验表单
-    try {
-      await formRef.value?.validate();
-    } catch {
+    const valid = await formRef.value?.validate(() => undefined);
+    if (!valid) {
       return;
     }
     const triggerError = validateSceneRuleTriggers(formData.value.triggers);
