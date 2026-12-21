@@ -86,7 +86,9 @@ function handleSelectPackItem(item: ImFacePackUserItemRespVO) {
 
 /** 长按 / 右键删除个人表情 */
 async function handleDeleteUserItem(item: ImFaceUserItemRespVO) {
-  if (!confirm('确认删除该表情？')) {
+  try {
+    await confirm('确认删除该表情？');
+  } catch {
     return;
   }
   await faceStore.removeFaceUserItem(item.id);

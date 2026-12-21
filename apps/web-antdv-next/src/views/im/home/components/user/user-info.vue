@@ -256,14 +256,16 @@ async function handleDeleteFriend() {
   } catch {
     return;
   }
-  try {
-    await friendStore.deleteFriend(target.id, clearConversation.value);
-  } catch (error) {
-    console.warn('[IM UserInfo] 删除好友失败', error);
-    return;
-  }
+  await friendStore.deleteFriend(target.id, clearConversation.value);
   message.success('已删除好友');
   emit('deleted', target);
+}
+
+/** 更多菜单点击：Menu.Item 不转发返回值，删除联系人经 Menu 分发 */
+function handleMoreMenuClick({ key }: { key: number | string }) {
+  if (key === 'delete') {
+    return handleDeleteFriend();
+  }
 }
 </script>
 
@@ -329,7 +331,7 @@ async function handleDeleteFriend() {
             />
           </div>
           <template #popupRender>
-            <Menu>
+            <Menu @click="handleMoreMenuClick">
               <!-- 把他推荐给朋友：以个人名片消息形式发到选中的会话 -->
               <Menu.Item @click="handleRecommend">把他推荐给朋友</Menu.Item>
               <!-- 拉黑 / 移出黑名单：按 friendInfo.blocked 切换文案 -->
@@ -339,7 +341,7 @@ async function handleDeleteFriend() {
               <Menu.Item v-else divided @click="handleUnblock">
                 移出黑名单
               </Menu.Item>
-              <Menu.Item divided @click="handleDeleteFriend">
+              <Menu.Item key="delete" divided>
                 <span class="text-[var(--ant-color-error)]">删除联系人</span>
               </Menu.Item>
             </Menu>

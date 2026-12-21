@@ -346,13 +346,9 @@ async function handleQuit() {
     return;
   }
   const groupId = props.group.id;
-  try {
-    await groupStore.quitGroup(groupId);
-    ElMessage.success('已退出群聊');
-    visible.value = false;
-  } catch (error) {
-    console.warn('[IM ConversationGroupSide] 退出群聊失败', error);
-  }
+  await groupStore.quitGroup(groupId);
+  ElMessage.success('已退出群聊');
+  visible.value = false;
 }
 
 /** 解散群聊（仅群主入口） */
@@ -369,13 +365,9 @@ async function handleDissolve() {
     return;
   }
   const groupId = props.group.id;
-  try {
-    await groupStore.dissolveGroup(groupId);
-    ElMessage.success('群聊已解散');
-    visible.value = false;
-  } catch (error) {
-    console.warn('[IM ConversationGroupSide] 解散群聊失败', error);
-  }
+  await groupStore.dissolveGroup(groupId);
+  ElMessage.success('群聊已解散');
+  visible.value = false;
 }
 
 // ==================== 群主操作 ====================

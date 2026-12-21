@@ -59,7 +59,11 @@ function handleBan(row: ImGroupManagerRespVO) {
 
 /** 解封群 */
 async function handleUnban(row: ImGroupManagerRespVO) {
-  await confirm(`确认解封群「${row.name}」吗？`);
+  try {
+    await confirm(`确认解封群「${row.name}」吗？`);
+  } catch {
+    return;
+  }
   await unbanManagerGroup(row.id);
   ElMessage.success('解封成功');
   handleRefresh();
@@ -67,7 +71,11 @@ async function handleUnban(row: ImGroupManagerRespVO) {
 
 /** 解散群 */
 async function handleDissolve(row: ImGroupManagerRespVO) {
-  await confirm(`确认解散群「${row.name}」吗？`);
+  try {
+    await confirm(`确认解散群「${row.name}」吗？`);
+  } catch {
+    return;
+  }
   await dissolveManagerGroup(row.id);
   ElMessage.success('解散成功');
   handleRefresh();
