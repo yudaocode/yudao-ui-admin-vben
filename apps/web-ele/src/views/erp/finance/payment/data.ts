@@ -5,6 +5,8 @@ import type {
   ErpFinancePaymentRespVO,
 } from '#/api/erp/finance/payment';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { formatYuan } from '@vben/utils';
@@ -13,6 +15,7 @@ import { getSimpleAccountList } from '#/api/erp/finance/account';
 import { getSimpleSupplierList } from '#/api/erp/purchase/supplier';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
+import { ErpAccountSelect } from '#/views/erp/finance/account/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'edit';
@@ -121,14 +124,12 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
     {
       fieldName: 'accountId',
       label: '付款账户',
-      component: 'ApiSelect',
+      component: markRaw(ErpAccountSelect),
       componentProps: {
         placeholder: '请选择付款账户',
         clearable: true,
         filterable: true,
-        api: getSimpleAccountList,
-        labelField: 'name',
-        valueField: 'id',
+        autoSelect: formType === 'create',
       },
       rules: 'required',
     },

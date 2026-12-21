@@ -5,17 +5,19 @@ import type {
   ErpPurchaseReturnRespVO,
 } from '#/api/erp/purchase/return';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { formatYuan } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getSimpleAccountList } from '#/api/erp/finance/account';
 import { getSimpleProductList } from '#/api/erp/product/product';
 import { getSimpleSupplierList } from '#/api/erp/purchase/supplier';
 import { getSimpleWarehouseList } from '#/api/erp/stock/warehouse';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
+import { ErpAccountSelect } from '#/views/erp/finance/account/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'edit';
@@ -182,14 +184,12 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
     {
       fieldName: 'accountId',
       label: '结算账户',
-      component: 'ApiSelect',
+      component: markRaw(ErpAccountSelect),
       componentProps: {
         placeholder: '请选择结算账户',
         allowClear: true,
         showSearch: true,
-        api: getSimpleAccountList,
-        labelField: 'name',
-        valueField: 'id',
+        autoSelect: formType === 'create',
       },
       rules: 'selectRequired',
     },

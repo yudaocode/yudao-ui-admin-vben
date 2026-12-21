@@ -14,7 +14,6 @@ import { useVbenModal } from '@vben/common-ui';
 import { ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
-import { getSimpleAccountList } from '#/api/erp/finance/account';
 import {
   createFinanceReceipt,
   getFinanceReceipt,
@@ -172,14 +171,9 @@ const [Modal, modalApi] = useVbenModal<{ formType: FormType; id?: number }>({
     const data = modalApi.getData()!;
     formType.value = data.formType;
     formApi.setDisabled(formType.value === 'detail');
-    formApi.updateSchema(useFormSchema(formType.value));
+    // 整体替换 schema，避免 updateSchema 深合并复制结算账户组件
+    formApi.setState({ schema: useFormSchema(formType.value) });
     if (!data.id) {
-      // 新增时，默认选中账户
-      const accountList = await getSimpleAccountList();
-      const defaultAccount = accountList.find((item) => item.defaultStatus);
-      if (defaultAccount) {
-        await formApi.setValues({ accountId: defaultAccount.id });
-      }
       return;
     }
     modalApi.lock();
