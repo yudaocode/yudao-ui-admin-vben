@@ -71,7 +71,11 @@ async function handleSync() {
     return;
   }
 
-  await confirm('是否确认同步标签？');
+  try {
+    await confirm('是否确认同步标签？');
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: '正在同步标签...',
   });

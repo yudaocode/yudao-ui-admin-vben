@@ -48,7 +48,11 @@ async function handleSync() {
     return;
   }
 
-  await confirm('是否确认同步消息模板？');
+  try {
+    await confirm('是否确认同步消息模板？');
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: '正在同步消息模板...',
     duration: 0,

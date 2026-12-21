@@ -75,7 +75,11 @@ function moveUpNews(index: number) {
 
 /** 删除指定 index 的图文 */
 async function removeNews(index: number) {
-  await confirm('确定删除该图文吗?');
+  try {
+    await confirm('确定删除该图文吗?');
+  } catch {
+    return;
+  }
   newsList.value.splice(index, 1);
   if (activeNewsIndex.value === index) {
     activeNewsIndex.value = 0;

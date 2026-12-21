@@ -99,11 +99,15 @@ async function handlePublish(row: MpDraftItem) {
     message.warning('请先选择公众号');
     return;
   }
-  await confirm(
-    '你正在通过发布的方式发表内容。 发布不占用群发次数，一天可多次发布。' +
-      '已发布内容不会推送给用户，也不会展示在公众号主页中。 ' +
-      '发布后，你可以前往发表记录获取链接，也可以将发布内容添加到自定义菜单、自动回复、话题和页面模板中。',
-  );
+  try {
+    await confirm(
+      '你正在通过发布的方式发表内容。 发布不占用群发次数，一天可多次发布。' +
+        '已发布内容不会推送给用户，也不会展示在公众号主页中。 ' +
+        '发布后，你可以前往发表记录获取链接，也可以将发布内容添加到自定义菜单、自动回复、话题和页面模板中。',
+    );
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: '发布中...',
     duration: 0,

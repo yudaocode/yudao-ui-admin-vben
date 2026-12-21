@@ -134,7 +134,11 @@ async function handleRefresh() {
 
 /** 删除素材 */
 async function handleDelete(id: number) {
-  await confirm('此操作将永久删除该文件, 是否继续?');
+  try {
+    await confirm('此操作将永久删除该文件, 是否继续?');
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: '正在删除...',
     duration: 0,

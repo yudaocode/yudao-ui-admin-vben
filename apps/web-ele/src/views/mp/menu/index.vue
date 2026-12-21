@@ -190,7 +190,11 @@ function subMenuClicked(child: Menu, x: number, y: number) {
 
 /** 删除当前菜单 */
 async function onDeleteMenu() {
-  await confirm('确定要删除吗?');
+  try {
+    await confirm('确定要删除吗?');
+  } catch {
+    return;
+  }
   if (tempSelfObj.value.grand === Level.Parent) {
     // 一级菜单的删除方法
     menuList.value.splice(tempSelfObj.value.x, 1);
@@ -214,7 +218,11 @@ async function onDeleteMenu() {
 
 /** 保存菜单 */
 async function onSave() {
-  await confirm('确定要保存吗?');
+  try {
+    await confirm('确定要保存吗?');
+  } catch {
+    return;
+  }
   const hideLoading = ElLoading.service({
     text: '保存中...',
   });
@@ -229,7 +237,11 @@ async function onSave() {
 
 /** 清空菜单 */
 async function onClear() {
-  await confirm('确定要删除吗?');
+  try {
+    await confirm('确定要删除吗?');
+  } catch {
+    return;
+  }
   const hideLoading = ElLoading.service({
     text: '删除中...',
   });

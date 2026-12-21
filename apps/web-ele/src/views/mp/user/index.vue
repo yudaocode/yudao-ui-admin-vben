@@ -54,7 +54,11 @@ async function handleSync() {
     return;
   }
 
-  await confirm('是否确认同步粉丝？');
+  try {
+    await confirm('是否确认同步粉丝？');
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: '正在同步粉丝...',
   });
