@@ -27,7 +27,7 @@ export interface OaAttendanceUpdateReqVO {
 /** OA 考勤周报 */
 export interface OaAttendanceWeekReportRespVO {
   userId: number; // 用户编号
-  userName?: string; // 用户名称
+  userName?: string; // 用户昵称
   deptId?: number; // 部门编号
   deptName?: string; // 部门名称
   dailyAttendances: {
@@ -44,7 +44,7 @@ export interface OaAttendanceWeekReportRespVO {
 /** OA 考勤月报 */
 export interface OaAttendanceMonthReportRespVO {
   userId: number; // 用户编号
-  userName?: string; // 用户名称
+  userName?: string; // 用户昵称
   deptId?: number; // 部门编号
   deptName?: string; // 部门名称
   clockInCount: number; // 上班打卡次数

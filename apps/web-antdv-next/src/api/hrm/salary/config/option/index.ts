@@ -9,19 +9,19 @@ export interface HrmSalaryOptionValueVO {
 
 /** 工资项 */
 export interface HrmSalaryOptionRespVO {
-  id: number; // 编号
-  code: number; // 编码
+  id: number; // 薪资项编号
+  code: number; // 薪资项编码
   parentCode: number; // 父薪资项编码
   name: string; // 薪资项名称
   remark?: string; // 备注
-  systemFlag: boolean; // 是否系统内置
+  systemFlag: boolean; // 是否系统默认项
   type: number; // 薪资项类型
   taxEnabled: boolean; // 是否计税
   visible: boolean; // 是否显示
   calculateEnabled: boolean; // 是否参与计算
   enabled: boolean; // 是否启用
   templateId?: number; // 标准薪资项目录编号
-  children?: HrmSalaryOptionRespVO[]; // 子工资条项
+  children?: HrmSalaryOptionRespVO[]; // 子薪资项
   createTime: Date; // 创建时间
 }
 

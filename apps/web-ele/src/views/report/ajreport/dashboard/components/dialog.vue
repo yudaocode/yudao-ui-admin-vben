@@ -18,14 +18,11 @@ const props = withDefaults(
     title?: string;
     fullscreen?: boolean;
     defaultFullscreen?: boolean;
-    // 未传时不设默认值，由 ElDialog 使用 Element Plus 默认宽度 50%
-    width?: number | string;
+    width?: number | string; // 未传时不设默认值，由 ElDialog 使用 Element Plus 默认宽度 50%
     scroll?: boolean; // 是否开启滚动条。如果是的话，按照 maxHeight 设置最大高度
     maxHeight?: number | string;
     loading?: boolean;
-    // 点击遮罩是否关闭：默认 false。声明为 prop 后，未传与显式 undefined 都取默认值，
-    // close-on-click-modal / closeOnClickModal 由 Vue 统一归一化，空布尔属性按 true 处理
-    closeOnClickModal?: boolean;
+    closeOnClickModal?: boolean; // 点击遮罩是否关闭，默认 false；未传与显式 undefined 都取默认值，close-on-click-modal / closeOnClickModal 由 Vue 归一化，空布尔属性按 true 处理
   }>(),
   {
     modelValue: false,

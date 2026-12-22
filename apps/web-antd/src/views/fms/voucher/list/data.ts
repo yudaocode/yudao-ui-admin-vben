@@ -99,7 +99,6 @@ export function useGridFormSchema(): VbenFormSchema[] {
       fieldName: 'creatorUserId',
       label: '制单人',
       component: markRaw(UserDialogSelect),
-      // UserDialogSelect 使用 modelValue 绑定，antd 适配层默认 v-model:value
       modelPropName: 'modelValue',
     },
     {

@@ -18,7 +18,7 @@ export interface AiWorkflowSaveReqVO {
   code: string; // 工作流标识
   name: string; // 工作流名称
   remark?: string; // 备注
-  graph: string; // 工作流图 JSON 字符串
+  graph: string; // 工作流模型
   status: number; // 状态，参见 CommonStatusEnum 枚举
 }
 
@@ -39,7 +39,7 @@ export interface AiWorkflowRespVO {
   name: string; // 工作流名称
   remark: string; // 备注
   status: number; // 状态，参见 CommonStatusEnum 枚举
-  graph?: string; // 工作流图 JSON 字符串：所有者、管理员读到草稿，其他用户读到线上版本；分页不返回
+  graph?: string; // 工作流模型 JSON：所有者、管理员读到草稿，其他用户读到线上版本；分页不返回
   version?: null | number; // 线上版本号；为空表示还没有发布
   userId?: number; // 所属用户编号
   userNickname?: string; // 所属用户昵称
@@ -83,7 +83,7 @@ export interface AiWorkflowVersionRespVO {
 
 /** AI 工作流图校验 Request VO */
 export interface AiWorkflowValidateReqVO {
-  graph: string; // 工作流图 JSON 字符串，可未保存
+  graph: string; // 工作流模型（Vue Flow 图的 JSON 字符串，可未保存）
 }
 
 /** AI 工作流图校验错误：nodeId、edgeId 为空表示整图问题 */

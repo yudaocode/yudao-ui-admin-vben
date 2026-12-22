@@ -17,13 +17,11 @@ const props = defineProps<{
   activeRow: AjWordActiveRow;
   dataSetOptions: string[];
   form: RowForm;
-  // 提示文字的字号：工作台气泡里更小
-  hintClass?: string;
+  hintClass?: string; // 提示文字的字号：工作台气泡里更小
 }>();
 
 const emit = defineEmits<{
-  // 提交修改：宿主合并后写回当前行
-  change: [patch: Partial<RowForm>];
+  change: [patch: Partial<RowForm>]; // 提交修改：宿主合并后写回当前行
 }>();
 
 // 提示文字输入中的草稿：失焦或回车时才提交（同 el-input 的 change）

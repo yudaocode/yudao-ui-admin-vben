@@ -28,8 +28,8 @@ export interface HrmPortalSalarySlipRespVO {
 
 /** 工资条列表查询 */
 export interface HrmPortalSalarySlipListReqVO {
-  startMonth?: string; // 工资开始月份
-  endMonth?: string; // 结束月份
+  startMonth?: string; // 开始月份，格式 YYYY-MM
+  endMonth?: string; // 结束月份，格式 YYYY-MM
   orderType?: number; // 排序类型
   order?: number; // 排序方向
 }

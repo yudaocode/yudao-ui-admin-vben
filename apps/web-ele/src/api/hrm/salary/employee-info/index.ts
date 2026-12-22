@@ -7,14 +7,14 @@ import { requestClient } from '#/api/request';
 
 /** 员工薪资档案 */
 export interface HrmSalaryEmployeeInfoRespVO {
-  id?: number; // 编号
+  id?: number; // 员工薪资编号
   employeeId?: number; // 员工编号
   employeeName?: string; // 员工姓名
   jobNumber?: string; // 工号
   mobile?: string; // 手机号
   deptId?: number; // 部门编号
   deptName?: string; // 部门名称
-  postName?: string; // 职位名称
+  postName?: string; // 岗位名称
   entryStatus?: number; // 入职状态
   status?: number; // 员工状态
   entryTime?: Date; // 入职时间
@@ -32,10 +32,10 @@ export interface HrmSalaryEmployeeInfoRespVO {
 
 /** 员工薪资信息修改 Request */
 export interface HrmSalaryEmployeeInfoUpdateReqVO {
-  id?: number; // 编号
+  id?: number; // 定薪/调薪记录编号；编辑待生效或已取消记录时传入
   employeeId?: number; // 员工编号
   recordType?: number; // 记录类型
-  changeReason?: number; // 调整原因
+  changeReason?: number; // 调整原因，参见 HrmSalaryChangeReasonEnum 枚举
   effectTime?: Date | number; // 生效日期
   remark?: string; // 备注
   salaryOptions?: HrmSalaryOptionValueVO[]; // 薪资项列表
@@ -46,8 +46,8 @@ export interface HrmSalaryEmployeeInfoUpdateReqVO {
 export interface HrmSalaryEmployeeInfoUpdateListReqVO {
   employeeIds: number[]; // 员工编号列表
   deptIds: number[]; // 部门编号数组
-  type: number; // 聘用形式
-  changeReason?: number; // 调整原因
+  type: number; // 调薪方式，参见 HrmSalaryBatchAdjustTypeEnum 枚举
+  changeReason?: number; // 调整原因，参见 HrmSalaryChangeReasonEnum 枚举
   effectTime?: Date | number; // 生效日期
   remark?: string; // 备注
   salaryOptions: HrmSalaryOptionValueVO[]; // 薪资项列表

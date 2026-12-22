@@ -23,8 +23,8 @@ export interface HrmRecruitChannelSaveReqVO {
 
 /** 渠道状态修改 */
 export interface HrmRecruitChannelStatusReqVO {
-  id: number; // 候选人编号
-  status: number; // 候选人状态
+  id: number; // 招聘渠道编号
+  status: number; // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 渠道删除 */

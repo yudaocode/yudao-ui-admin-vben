@@ -8,8 +8,8 @@ import { requestClient } from '#/api/request';
 export interface BpmTaskPageReqVO extends PageParam {
   name?: string; // 流程任务名
   category?: string; // 流程分类
-  processDefinitionKey?: string; // 流程定义的标识，精准匹配
-  status?: number; // 审批状态，仅【已办】使用
+  processDefinitionKey?: string; // 流程定义的标识
+  status?: number; // 审批状态，参见 BpmTaskStatusEnum 枚举
   createTime?: string[]; // 创建时间
 }
 
@@ -28,7 +28,7 @@ export interface BpmTaskProcessInstance {
 
 /** 流程任务 Response VO */
 export interface BpmTaskRespVO {
-  id: string; // 编号
+  id: string; // 任务编号
   name: string; // 任务名字
   status: number; // 任务状态，参见 BpmTaskStatusEnum 枚举
   createTime: Date; // 创建时间
@@ -36,23 +36,23 @@ export interface BpmTaskRespVO {
   durationInMillis: number; // 持续时间
   reason: string; // 审批理由
   attachments?: string[]; // 审批附件
-  signPicUrl?: string; // 签名图片
-  ownerUser: any; // 负责人
-  assigneeUser: any; // 处理人
+  signPicUrl?: string; // 签名
+  ownerUser: any; // 负责人的用户信息
+  assigneeUser: any; // 审核的用户信息
   taskDefinitionKey: string; // 任务定义的标识
-  processInstanceId: string; // 流程实例id
-  processInstance: BpmTaskProcessInstance; // 流程实例
-  parentTaskId: any; // 父任务id
-  children: any; // 子任务
-  formId: any; // 表单id
-  formName: any; // 表单名称
-  formConf: any; // 表单配置
-  formFields: any; // 表单字段
-  formVariables: any; // 表单变量
-  buttonsSetting: any; // 按钮设置
-  signEnable: any; // 签名设置
-  reasonRequire: any; // 原因设置
-  nodeType: any; // 节点类型
+  processInstanceId: string; // 所属流程实例编号
+  processInstance: BpmTaskProcessInstance; // 所属流程实例
+  parentTaskId: any; // 父任务编号
+  children: any; // 子任务列表（由加签生成）
+  formId: any; // 表单编号
+  formName: any; // 表单名字
+  formConf: any; // 表单的配置，JSON 字符串
+  formFields: any; // 表单项的数组
+  formVariables: any; // 提交的表单值
+  buttonsSetting: any; // 操作按钮设置值
+  signEnable: any; // 是否需要签名
+  reasonRequire: any; // 是否填写审批意见
+  nodeType: any; // 节点类型，参见 BpmSimpleModelNodeTypeEnum 枚举
   revisionId?: string; // 退回修改的批次编号
 }
 
@@ -71,7 +71,7 @@ export interface BpmTaskApproveReqVO {
   attachments?: string[]; // 附件
   variables?: Record<string, any>; // 变量实例（动态表单）
   nextAssignees?: Record<string, number[]>; // 下一个节点审批人
-  revisionId?: string; // 退回修改的批次编号，任务退回修改过时必须传递
+  revisionId?: string; // 退回修改的批次编号，来自待办任务；任务退回修改过时必须传递
 }
 
 /** 不通过任务 Request VO */
@@ -79,7 +79,7 @@ export interface BpmTaskRejectReqVO {
   id: string; // 任务编号
   reason: string; // 审批意见
   attachments?: string[]; // 附件
-  revisionId?: string; // 退回修改的批次编号，任务退回修改过时必须传递
+  revisionId?: string; // 退回修改的批次编号，来自待办任务；任务退回修改过时必须传递
 }
 
 /** 退回任务 Request VO */

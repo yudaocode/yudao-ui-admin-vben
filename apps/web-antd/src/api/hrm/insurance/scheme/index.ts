@@ -16,7 +16,7 @@ export interface HrmInsuranceSchemeProjectRespVO {
 
 /** 社保方案 */
 export interface HrmInsuranceSchemeRespVO {
-  id?: number; // 编号
+  id?: number; // 社保方案编号
   name?: string; // 方案名称
   areaId?: number; // 参保地区编号
   areaName?: string; // 参保地区
@@ -48,7 +48,7 @@ export interface HrmInsuranceSchemeProjectSaveReqVO {
 
 /** HRM 社保方案保存 Request VO */
 export interface HrmInsuranceSchemeSaveReqVO {
-  id?: number; // 编号
+  id?: number; // 社保方案编号
   name?: string; // 方案名称
   areaId?: number; // 参保地区编号
   householdType?: string; // 户籍类型

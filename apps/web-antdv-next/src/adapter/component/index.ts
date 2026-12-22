@@ -714,7 +714,7 @@ function withPreviewUpload() {
   });
 }
 
-// 这里需要自行根据业务组件库进行适配，需要用到的组件都需要在这里类型说明
+/** 业务组件库可用的组件类型，用到的组件都要在这里声明 */
 export type ComponentType =
   | 'ApiCascader'
   | 'ApiSelect'

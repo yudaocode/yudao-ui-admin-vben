@@ -15,7 +15,7 @@ export interface HrmPortalInsuranceProjectRespVO {
 /** 员工端社保记录 */
 export interface HrmPortalInsuranceRecordRespVO {
   id: number; // 编号
-  monthRecordId?: number; // 工资表编号
+  monthRecordId?: number; // 月度社保记录编号
   employeeId: number; // 员工编号
   schemeId?: number; // 社保方案编号
   schemeName?: string; // 社保方案名称

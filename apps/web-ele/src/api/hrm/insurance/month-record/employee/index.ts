@@ -18,8 +18,8 @@ export interface HrmInsuranceMonthEmployeeProjectRespVO {
 
 /** 社保员工月度记录 */
 export interface HrmInsuranceMonthEmployeeRecordRespVO {
-  id?: number; // 编号
-  monthRecordId?: number; // 工资表编号
+  id?: number; // 记录编号
+  monthRecordId?: number; // 社保表编号
   employeeId?: number; // 员工编号
   employeeName?: string; // 员工姓名
   jobNumber?: string; // 工号
@@ -38,9 +38,9 @@ export interface HrmInsuranceMonthEmployeeRecordRespVO {
   areaId?: number; // 参保地区编号
   areaName?: string; // 参保地区
   houseType?: string; // 户籍类型
-  schemeType?: number; // 社保方案类型
-  socialSecurityNumber?: string; // 个人社保账号
-  accumulationFundNumber?: string; // 个人公积金账号
+  schemeType?: number; // 社保方案类型，参见 HrmInsuranceSchemeTypeEnum 枚举
+  socialSecurityNumber?: string; // 个人社保号
+  accumulationFundNumber?: string; // 个人公积金号
   year?: number; // 年份
   month?: number; // 月份
   personalInsuranceAmount?: number; // 个人社保金额
@@ -63,19 +63,19 @@ export interface HrmInsuranceMonthEmployeeProjectUpdateReqVO {
 
 /** 修改请求 */
 export interface HrmInsuranceMonthEmployeeRecordUpdateReqVO {
-  id: number; // 编号
+  id: number; // 员工月度社保记录编号
   schemeId: number; // 社保方案编号
   projects: HrmInsuranceMonthEmployeeProjectUpdateReqVO[]; // 社保项目列表
 }
 
 /** StopListReq */
 export interface HrmInsuranceMonthEmployeeRecordStopListReqVO {
-  ids: number[]; // 员工编号列表
+  ids: number[]; // 员工月度社保记录编号列表
 }
 
 /** CreateListReq */
 export interface HrmInsuranceMonthEmployeeRecordCreateListReqVO {
-  monthRecordId: number; // 工资表编号
+  monthRecordId: number; // 月度社保表编号
   employeeIds: number[]; // 员工编号列表
 }
 

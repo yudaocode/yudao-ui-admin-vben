@@ -32,7 +32,7 @@ export interface HrmEmployeeRespVO {
   probation?: number; // 试用期，单位月
   regularTime?: Date; // 转正时间
   leaveTime?: Date; // 离职时间
-  postName?: string; // 岗位
+  postName?: string; // 职位名称
   postLevel?: string; // 岗位职级
   workCity?: string; // 工作城市
   workAddress?: string; // 工作地点
@@ -80,7 +80,7 @@ export interface HrmEmployeeSaveReqVO {
   probation?: number; // 试用期，单位月
   regularTime?: Date; // 转正时间
   leaveTime?: Date; // 离职时间
-  postName?: string; // 岗位
+  postName?: string; // 职位名称
   postLevel?: string; // 岗位职级
   workCity?: string; // 工作城市
   workAddress?: string; // 工作地点
@@ -94,8 +94,8 @@ export interface HrmEmployeeSaveReqVO {
 
 /** 员工状态数量 */
 export interface HrmEmployeeStatusCountRespVO {
-  status: number; // 候选人状态
-  count: number; // 候选人数量
+  status: number; // 状态页签
+  count: number; // 数量
 }
 
 /** 员工部门统计 */
@@ -117,7 +117,7 @@ export interface HrmEmployeeRegularReqVO {
   reason?: number; // 异动原因
   newDeptId?: number; // 新部门编号；未填写表示不变
   newPostName?: string; // 新岗位名称；未填写表示不变
-  newPostLevel?: string; // 新岗位职级；未填写表示不变
+  newPostLevel?: string; // 新职级；未填写表示不变
   newWorkAddress?: string; // 新工作地点；未填写表示不变
   newLeaderEmployeeId?: number; // 新直属上级员工编号；未填写表示不变
   effectTime?: Date; // 生效时间
@@ -149,7 +149,7 @@ export interface HrmEmployeeCreateFromUserReqVO {
   status?: number; // 非正式员工状态
   entryTime: Date | number; // 入职时间
   probation?: number; // 试用期，单位月
-  postName?: string; // 岗位
+  postName?: string; // 职位名称
   postLevel?: string; // 岗位职级
   workCity?: string; // 工作城市
   workAddress?: string; // 工作地点

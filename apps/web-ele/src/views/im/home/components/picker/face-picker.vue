@@ -25,10 +25,9 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   selectEmoji: [emoji: string]; // 选中 Unicode emoji（如 😀），调用方应插入到输入框走 TEXT 通道
-  /** 选中表情贴图，调用方应走 FACE 消息发送 */
   selectFace: [
     face: { height: number; name?: string; url: string; width: number },
-  ];
+  ]; // 选中表情贴图，调用方应走 FACE 消息发送
   'update:visible': [value: boolean];
 }>();
 

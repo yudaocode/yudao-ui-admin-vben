@@ -21,10 +21,8 @@ import { useMessageStore } from '../../../../store/message-store';
 defineOptions({ name: 'ImMessageReadStatus' });
 
 const props = defineProps<{
-  // 当前群编号；供 loadReadUsers 作为 /im/message/group/get-read-user-ids 的入参
-  groupId: number;
-  // 当前群所有成员（外部 MessagePanel.groupMembers 传入；没有就传空数组，未读列表会变空但不报错）
-  groupMembers: GroupMemberLite[];
+  groupId: number; // 当前群编号；供 loadReadUsers 作为 /im/message/group/get-read-user-ids 的入参
+  groupMembers: GroupMemberLite[]; // 当前群所有成员（外部 MessagePanel.groupMembers 传入；没有就传空数组，未读列表会变空但不报错）
   message: Message;
 }>();
 

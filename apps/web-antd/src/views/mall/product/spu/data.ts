@@ -105,6 +105,7 @@ export function useGridColumns(
           if (row.status < 0) {
             return h(Tag, {}, () => '回收站');
           }
+          // 同适配器 CellSwitch，用 __loading_<字段> 记录行内切换状态
           return h(Switch, {
             checkedValue: 1,
             unCheckedValue: 0,

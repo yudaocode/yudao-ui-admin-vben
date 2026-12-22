@@ -37,13 +37,11 @@ import {
 defineOptions({ name: 'ReportAjExcelChartPanel' });
 
 const props = defineProps<{
-  // 图表设置 chartOptions
-  options: Record<string, any>;
+  options: Record<string, any>; // 图表设置 chartOptions
 }>();
 
 const emit = defineEmits<{
-  // 设置有修改：完整的新设置
-  change: [options: Record<string, any>];
+  change: [options: Record<string, any>]; // 设置有修改：完整的新设置
   remove: [];
   useSelection: []; // 把表格里当前选中的区域设为数据区域
 }>();

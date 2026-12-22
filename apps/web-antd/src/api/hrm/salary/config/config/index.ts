@@ -2,7 +2,7 @@ import { requestClient } from '#/api/request';
 
 /** 计薪设置 */
 export interface HrmSalaryConfigRespVO {
-  id?: number; // 编号
+  id?: number; // 配置编号
   cycleStartDay?: number; // 计薪周期开始日
   cycleEndDay?: number; // 计薪周期结束日
   socialSecurityMonthType?: number; // 社保对应月份类型

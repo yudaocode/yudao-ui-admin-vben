@@ -746,14 +746,13 @@ export const formatJson = (content?: string): string => {
 
 // ==================== 群广播事件 payload + 文案 ====================
 
-// 群广播事件 payload；聚合各子类的字段
+/** 群广播事件 payload；聚合各子类的字段 */
 export type GroupNotificationPayload = {
   addSource?: number;
   banned?: boolean; // 全群封禁
   displayUserName?: string;
   entrantUserId?: number; // 自由进群事件
   memberUserIds?: number[];
-  // PIN 事件携带的被置顶消息展示数据
   message?: {
     atUserIds?: number[];
     content: string;
@@ -763,7 +762,7 @@ export type GroupNotificationPayload = {
     senderId: number;
     sendTime: string;
     type: number;
-  };
+  }; // PIN 事件携带的被置顶消息展示数据
   messageId?: number;
   mutedUserId?: number; // 禁言事件
   muteEndTime?: Date;
@@ -972,7 +971,7 @@ export function resolveFriendNotificationText(message: {
 
 // ==================== RTC 通话事件 ====================
 
-// RTC_CALL_START payload；仅群聊；用于聊天 tip 文案「{inviter} 发起了{voice/video}通话」
+/** RTC_CALL_START payload；仅群聊；用于聊天 tip 文案「{inviter} 发起了{voice/video}通话」 */
 export type RtcCallStartPayload = {
   conversationType?: number;
   inviterAvatar?: string;
@@ -982,7 +981,7 @@ export type RtcCallStartPayload = {
   room?: string;
 };
 
-// RTC_CALL_END payload；私聊准气泡 + 群聊「通话已结束 [时长 X]」共用
+/** RTC_CALL_END payload；私聊准气泡 + 群聊「通话已结束 [时长 X]」共用 */
 export type RtcCallEndPayload = {
   conversationType?: number;
   durationSeconds?: number;

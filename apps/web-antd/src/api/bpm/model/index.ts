@@ -40,9 +40,9 @@ export interface BpmModelRespVO {
   processDefinition: BpmProcessDefinitionRespVO; // 最新部署的流程定义
   createTime: Date; // 创建时间
   bpmnXml: string; // BPMN XML
-  simpleModel?: Record<string, unknown>; // 仿钉钉流程设计模型
-  startUsers?: UserSimpleBaseVO[]; // 可发起的用户
-  startDepts?: DeptSimpleBaseVO[]; // 可发起的部门
+  simpleModel?: Record<string, unknown>; // 仿钉钉流程设计模型对象
+  startUsers?: UserSimpleBaseVO[]; // 可发起的用户数组
+  startDepts?: DeptSimpleBaseVO[]; // 可发起的部门数组
 }
 
 /** 流程模型的元数据 VO */
@@ -79,7 +79,7 @@ export interface BpmModelSaveReqVO extends BpmModelMetaInfoVO {
   name: string; // 流程名称
   category?: string; // 流程分类
   bpmnXml?: string; // BPMN XML
-  simpleModel?: Record<string, unknown>; // 仿钉钉流程设计模型
+  simpleModel?: Record<string, unknown>; // 仿钉钉流程设计模型对象
 }
 
 /** 流程模型更新状态 Request VO */

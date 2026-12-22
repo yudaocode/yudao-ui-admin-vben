@@ -13,12 +13,12 @@ import { requestClient } from '#/api/request';
 /** 流程实例分页 Request VO */
 export interface BpmProcessInstancePageReqVO extends PageParam {
   name?: string; // 流程名称
-  processDefinitionKey?: string; // 流程定义的标识，精准匹配
+  processDefinitionKey?: string; // 流程定义的标识
   status?: number; // 流程实例的状态，参见 BpmProcessInstanceStatusEnum 枚举
   category?: string; // 流程分类
   createTime?: string[]; // 创建时间
   endTime?: string[]; // 结束时间
-  startUserId?: number; // 发起用户编号，只有【流程实例】菜单使用
+  startUserId?: number; // 发起用户编号
   formFieldsParams?: string; // 动态表单字段查询 JSON 字符串
 }
 
@@ -37,20 +37,20 @@ export interface BpmProcessInstanceRespVO {
   summary?: {
     key: string;
     value: string;
-  }[]; // 流程摘要，只有流程表单才有
+  }[]; // 流程摘要
   category: string; // 流程分类
   categoryName?: string; // 流程分类名称
   status: number; // 流程实例的状态，参见 BpmProcessInstanceStatusEnum 枚举
   startTime?: Date; // 发起时间
   endTime: Date; // 结束时间
   durationInMillis?: number; // 持续时间
-  createTime: string; // 创建时间
-  formVariables: Record<string, any>; // 表单值
+  createTime: string; // 创建时间，仅任务列表的 processInstance 返回
+  formVariables: Record<string, any>; // 提交的表单值
   businessKey: string; // 业务的唯一标识
-  startUser?: UserSimpleBaseVO; // 发起的用户
+  startUser?: UserSimpleBaseVO; // 发起流程的用户
   processDefinitionId: string; // 流程定义的编号
   processDefinition?: BpmProcessDefinitionRespVO; // 流程定义
-  tasks?: BpmProcessInstanceTask[]; // 当前审批中的任务，仅在流程实例分页才返回
+  tasks?: BpmProcessInstanceTask[]; // 当前审批中的任务
 }
 
 /** 新增流程实例 Request VO */
@@ -68,11 +68,11 @@ export interface BpmProcessInstanceCancelReqVO {
 
 /** 审批详情 Request VO */
 export interface BpmApprovalDetailReqVO {
-  processDefinitionId?: string; // 流程定义的编号，发起流程时传
-  processVariablesStr?: string; // 流程变量 JSON 字符串，用于流程预测
-  processInstanceId?: string; // 流程实例的编号，流程已发起时传
-  activityId?: string; // 流程活动编号，用于获取表单权限
-  taskId?: string; // 流程任务编号，用于获取表单权限
+  processDefinitionId?: string; // 流程定义的编号
+  processVariablesStr?: string; // 流程变量
+  processInstanceId?: string; // 流程实例的编号
+  activityId?: string; // 流程活动编号
+  taskId?: string; // 流程任务编号
 }
 
 /** 审批详情的节点的任务 */
@@ -113,8 +113,8 @@ export interface BpmApprovalDetailRespVO {
   activityNodes: BpmApprovalDetailActivityNode[]; // 活动节点列表
   formFieldsPermission: Record<string, string>; // 表单字段权限
   todoTask: BpmTaskRespVO; // 待办任务
-  revisionTaskId?: string; // 退回修改中的任务编号：当前用户是修改人时返回
-  revisionId?: string; // 退回修改的批次编号：重新提交时传递
+  revisionTaskId?: string; // 退回修改中的任务编号，当前用户是修改人时返回
+  revisionId?: string; // 退回修改的批次编号，重新提交时传递
   processDefinition: BpmProcessDefinitionRespVO; // 流程定义
   processInstance: BpmProcessInstanceRespVO; // 流程实例
 }
@@ -124,11 +124,11 @@ export interface BpmProcessInstanceBpmnModelViewRespVO {
   processInstance: BpmProcessInstanceRespVO; // 流程实例
   tasks: BpmTaskRespVO[]; // 任务列表
   bpmnXml: string; // BPMN XML
-  simpleModel?: Record<string, any>; // 仿钉钉流程设计模型
-  unfinishedTaskActivityIds: string[]; // 进行中的活动编号集合
-  finishedTaskActivityIds: string[]; // 已经完成的活动编号集合
-  finishedSequenceFlowActivityIds: string[]; // 已经完成的连线编号集合
-  rejectedTaskActivityIds: string[]; // 已经拒绝的活动编号集合
+  simpleModel?: Record<string, any>; // SIMPLE 模型
+  unfinishedTaskActivityIds: string[]; // 进行中的活动节点编号集合
+  finishedTaskActivityIds: string[]; // 已经完成的活动节点编号集合
+  finishedSequenceFlowActivityIds: string[]; // 已经完成的连线节点编号集合
+  rejectedTaskActivityIds: string[]; // 已经拒绝的活动节点编号集合
 }
 
 /** 抄送流程实例分页 Request VO */
@@ -144,9 +144,9 @@ export interface BpmProcessInstanceCopyRespVO {
   processInstanceId: string; // 流程实例编号
   processInstanceName: string; // 流程实例的名称
   processInstanceStartTime: Date; // 流程实例的发起时间
-  activityId: string; // 抄送的节点编号
-  activityName: string; // 抄送的节点名称
-  taskId: string; // 抄送的任务编号
+  activityId: string; // 流程活动的编号
+  activityName: string; // 流程活动的名字
+  taskId: string; // 流程任务的编号
   reason: string; // 抄送意见
   createUser: UserSimpleBaseVO; // 抄送人
   createTime: Date; // 抄送时间

@@ -89,7 +89,7 @@ export interface HrmPerformanceAssessmentRespVO {
   cycle?: string; // 考核周期
   startTime?: Date; // 开始日期
   endTime?: Date; // 结束日期
-  upperLimitScore?: number; // 分数上限
+  upperLimitScore?: number; // 单项评分上限
   employeeId?: number; // 员工编号
   employeeName?: string; // 员工姓名
   jobNumber?: string; // 工号
@@ -127,7 +127,7 @@ export interface HrmPerformanceAssessmentRespVO {
   appealTime?: Date; // 申诉处理时间
   appealComment?: string; // 申诉处理意见
   archiveTime?: Date; // 归档时间
-  dimensions?: HrmPerformanceAssessmentDimensionRespVO[]; // 考核维度列表
+  dimensions?: HrmPerformanceAssessmentDimensionRespVO[]; // 指标维度列表
   quotas?: HrmPerformanceAssessmentQuotaRespVO[]; // 指标列表
   reviewStages?: HrmPerformanceAssessmentStageRespVO[]; // 评分阶段列表
   currentReviewStage?: HrmPerformanceAssessmentStageRespVO; // 当前评分阶段
@@ -144,7 +144,7 @@ export interface HrmPerformanceArchiveEmployeeRespVO {
   deptId?: number; // 部门编号
   deptName?: string; // 部门名称
   postName?: string; // 职位名称
-  mobile?: string; // 手机号
+  mobile?: string; // 手机号码
   employeeStatus?: number; // 员工状态
   employeeType?: number; // 聘用形式
   latestAssessmentId?: number; // 最近考核编号
@@ -157,12 +157,12 @@ export interface HrmPerformanceArchiveEmployeeRespVO {
 /** PerformanceProcessRecord */
 export interface HrmPerformanceProcessRecordRespVO {
   title?: string; // 标题
-  content?: string; // 事项内容
+  content?: string; // 内容
   source?: 'ACTION' | 'BUSINESS' | 'STAGE'; // 来源
   status?: number; // 流程状态
   operatorName?: string; // 操作人姓名
   operateTime?: Date; // 操作时间
-  fileUrls?: string[]; // 附件地址数组
+  fileUrls?: string[]; // 附件地址列表
 }
 
 /** HRM 绩效计划员工分页 Request VO */
@@ -193,7 +193,7 @@ export interface HrmPerformanceArchiveEmployeePageReqVO extends PageParam {
   search?: string; // 员工姓名或工号，模糊匹配
 }
 
-/** addPerformancePlanEmployees */
+/** 添加员工绩效考核 */
 export function addPerformancePlanEmployees(data: {
   employeeIds?: number[];
   planId?: number;
@@ -204,7 +204,7 @@ export function addPerformancePlanEmployees(data: {
   );
 }
 
-/** removePerformancePlanEmployees */
+/** 移除员工绩效考核 */
 export function removePerformancePlanEmployees(data: {
   employeeIds?: number[];
   planId?: number;

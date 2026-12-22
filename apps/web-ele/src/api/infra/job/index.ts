@@ -25,7 +25,7 @@ export interface JobSaveReqVO {
 export interface JobRespVO {
   id: number; // 任务编号
   name: string; // 任务名称
-  status: number; // 任务状态
+  status: number; // 任务状态，参见 JobStatusEnum 枚举
   handlerName: string; // 处理器的名字
   handlerParam?: string; // 处理器的参数
   cronExpression: string; // CRON 表达式

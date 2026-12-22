@@ -2,7 +2,7 @@ import { requestClient } from '#/api/request';
 
 /** 社保月度记录 */
 export interface HrmInsuranceMonthRecordRespVO {
-  id?: number; // 编号
+  id?: number; // 月度社保表编号
   title?: string; // 标题
   year?: number; // 年份
   month?: number; // 月份

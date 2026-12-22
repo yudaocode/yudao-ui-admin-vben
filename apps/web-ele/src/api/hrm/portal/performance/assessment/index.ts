@@ -59,7 +59,7 @@ export interface HrmPortalPerformanceAppealReqVO {
   assessmentId: number; // 员工绩效考核编号
   appealReason: string; // 申诉原因
   appealFileUrls?: string[]; // 申诉附件地址列表
-  reviewStageIds: number[]; // 退回评分阶段编号列表
+  reviewStageIds: number[]; // 退回评分节点编号列表
 }
 
 /** 流程响应 */
@@ -73,7 +73,7 @@ export interface HrmPortalPerformanceHandleStageReqVO {
   assessmentId: number; // 员工绩效考核编号
   stageId: number; // 运行阶段编号
   pass: number; // 是否通过
-  comment?: string; // 说明
+  comment?: string; // 处理意见
   reviewStageIds?: number[]; // 退回评分阶段编号列表
 }
 

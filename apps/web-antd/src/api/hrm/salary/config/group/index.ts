@@ -4,26 +4,26 @@ import { requestClient } from '#/api/request';
 
 /** 薪资组 */
 export interface HrmSalaryGroupRespVO {
-  id?: number; // 编号
+  id?: number; // 薪资组编号
   name: string; // 薪资组名称
   salaryStandard?: number; // 月计薪标准
   changeRule?: string; // 转正、调薪月规则
   taxRuleId?: number; // 计税规则编号
   taxRuleName?: string; // 计税规则名称
-  deptIds?: number[]; // 部门编号数组
-  deptNames?: string[]; // 适用部门名称
-  employeeIds?: number[]; // 员工编号列表
-  employeeNames?: string[]; // 适用员工名称
+  deptIds?: number[]; // 适用部门编号列表
+  deptNames?: string[]; // 适用部门名称列表
+  employeeIds?: number[]; // 适用员工编号列表
+  employeeNames?: string[]; // 适用员工名称列表
   createTime?: Date; // 创建时间
 }
 
 /** HRM 薪资组保存 Request VO */
 export interface HrmSalaryGroupSaveReqVO {
-  id?: number; // 编号
+  id?: number; // 薪资组编号
   name: string; // 薪资组名称
   taxRuleId?: number; // 计税规则编号
-  deptIds?: number[]; // 部门编号数组
-  employeeIds?: number[]; // 员工编号列表
+  deptIds?: number[]; // 适用部门编号列表
+  employeeIds?: number[]; // 适用员工编号列表
 }
 
 /** HRM 薪资组分页 Request VO */

@@ -43,7 +43,7 @@ defineOptions({ name: 'PromotionSeckillActivityForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-// 秒杀商品配置：后端 SeckillProductSaveReqVO，spuId 沿用原提交结构（后端不接收）
+/** 秒杀商品配置：spuId 仅在前端记录 SKU 所属的 SPU，后端不接收 */
 type SeckillProductConfig = SeckillProductSaveReqVO & { spuId?: number };
 
 const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}秒杀活动`);

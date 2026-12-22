@@ -2,7 +2,7 @@ import { requestClient } from '#/api/request';
 
 /** 计税规则 */
 export interface HrmSalaryTaxRuleRespVO {
-  id?: number; // 编号
+  id?: number; // 计税规则编号
   name: string; // 计税规则名称
   type?: number; // 计税类型
   taxEnabled?: boolean; // 是否计税
@@ -15,7 +15,7 @@ export interface HrmSalaryTaxRuleRespVO {
 
 /** HRM 计税规则保存 Request VO */
 export interface HrmSalaryTaxRuleSaveReqVO {
-  id?: number; // 编号
+  id?: number; // 计税规则编号
   name: string; // 计税规则名称
   type?: number; // 计税类型
   taxEnabled?: boolean; // 是否计税

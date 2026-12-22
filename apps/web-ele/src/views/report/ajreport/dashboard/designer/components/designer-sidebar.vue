@@ -17,14 +17,10 @@ import { ElInput, ElOption, ElSelect, ElTabPane, ElTabs } from 'element-plus';
 defineOptions({ name: 'AjDesignerSidebar' });
 
 const props = defineProps<{
-  // 左侧栏宽度（px）
-  width: number;
-  // 工具栏分组：[{ name, list: [{ code, label, icon }] }]，来自 tools/index.ts
-  widgetTools: any[];
-  // 图层列表：[{ key, icon, code, widgetId, groupId, label }]，由 index.vue 按画布组件生成（v-model:layer-widget）
-  layerWidget: any[];
-  // 当前选中组件的下标，用来高亮图层
-  widgetIndex: number;
+  width: number; // 左侧栏宽度（px）
+  widgetTools: any[]; // 工具栏分组：[{ name, list: [{ code, label, icon }] }]，来自 tools/index.ts
+  layerWidget: any[]; // 图层列表：[{ key, icon, code, widgetId, groupId, label }]，由 index.vue 按画布组件生成（v-model:layer-widget）
+  widgetIndex: number; // 当前选中组件的下标，用来高亮图层
 }>();
 const emit = defineEmits<{
   dragStart: [code: any];

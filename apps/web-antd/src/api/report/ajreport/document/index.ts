@@ -19,7 +19,7 @@ export interface AjDocumentDesignRespVO {
   reportName?: string; // 报表名称
   reportType?: string; // 报表类型：excel、word、pdf
   setCodes?: string[]; // 数据集编码
-  setParam?: string; // 查询参数 JSON：{ 数据集编码: { 参数名: 值 } }；预览返回本次实际使用的参数
+  setParam?: string; // 查询参数 JSON：按数据集编码分组，每组是参数名到参数值的映射；预览返回本次实际使用的参数
   content?: string; // Univer 快照 JSON
   version?: number; // 版本号：始终返回，0 是合法值；保存设计时带回
   createTime?: Date; // 创建时间

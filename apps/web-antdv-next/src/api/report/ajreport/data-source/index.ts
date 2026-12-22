@@ -7,15 +7,15 @@ import { AJ_DATA_REQUEST_TIMEOUT } from '../constants';
 /** AJ 数据源 Response VO */
 export interface AjDataSourceRespVO {
   id?: number; // 编号，精简列表不返回
-  code: string; // 数据源编码，唯一，创建后不可改；数据集通过 sourceCode 引用
+  code: string; // 数据源编码
   name: string; // 数据源名称
   description?: string; // 数据源描述
-  type: string; // 数据源类型，取值见 type-list 的 type，创建后不可改
+  type: string; // 数据源类型，参见 AjDataSourceTypeEnum 枚举
   config?: string; // 连接配置 JSON 字符串，分页不返回
   status?: number; // 状态，参见 CommonStatusEnum 枚举
   createTime?: Date; // 创建时间
   updateTime?: Date; // 更新时间
-  version?: number; // 乐观锁版本号，修改时必须带回
+  version?: number; // 版本号，修改时带回
 }
 
 /** AJ 数据源新增/修改 Request VO */

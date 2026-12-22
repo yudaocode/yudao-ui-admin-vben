@@ -13,16 +13,13 @@ import DynamicForm from './setting/dynamic-form.vue';
 defineOptions({ name: 'AjDesignerOptionsPanel' });
 
 defineProps<{
-  // 当前页签：first 配置、second 数据、third 坐标
-  activeName: string;
-  // 当前组件（或大屏）的配置项：{ setup, collapse?, data, position }
-  widgetOptions: Record<string, any>;
+  activeName: string; // 当前页签：first 配置、second 数据、third 坐标
+  widgetOptions: Record<string, any>; // 当前组件（或大屏）的配置项：{ setup, collapse?, data, position }
   // 图层列表、当前组件下标、各组件动态数据集的参数：配置页签里的组件联动用
   layerWidget: any[];
   widgetIndex: number;
   widgetParamsConfig: any[];
-  // 数据面板所属的组件：选中其他组件时数据面板重建，未点「刷新」的修改不留到新组件上
-  dataPanelOwner: string;
+  dataPanelOwner: string; // 数据面板所属的组件：选中其他组件时数据面板重建，未点「刷新」的修改不留到新组件上
 }>();
 const emit = defineEmits<{
   changed: [kind: 'data' | 'position' | 'setup', value: any];

@@ -10,9 +10,9 @@ export interface OaOfficialDocSendRespVO {
   noPrefix?: string; // 字号
   year?: number; // 年份
   sequence?: number; // 第几号文
-  secrecyLevel?: number; // 密级
-  urgencyLevel?: number; // 紧急程度
-  disclosureType?: number; // 公开类别
+  secrecyLevel?: number; // 密级，字典 oa_official_doc_secret_level
+  urgencyLevel?: number; // 紧急程度，字典 oa_official_doc_urgency_level
+  disclosureType?: number; // 公开类别，字典 oa_official_doc_public_category
   issueTime?: Date; // 发文日期
   sendDeptId?: number; // 发文部门编号
   mainDeptIds?: number[]; // 主送部门编号列表
@@ -28,7 +28,7 @@ export interface OaOfficialDocSendRespVO {
   sendDeptName?: string; // 发文部门
   mainDeptNames?: string[]; // 主送部门
   copyDeptNames?: string[]; // 抄送部门
-  status?: number; // 审批状态
+  status?: number; // 审批状态，参见 BpmProcessInstanceStatusEnum 枚举
   processInstanceId?: string; // 流程实例编号
   creator?: string; // 创建人编号
   createTime?: Date; // 创建时间
@@ -42,9 +42,9 @@ export interface OaOfficialDocSendSaveReqVO {
   noPrefix?: string; // 字号
   year?: number; // 年份
   sequence?: number; // 第几号文
-  secrecyLevel?: number; // 密级
-  urgencyLevel?: number; // 紧急程度
-  disclosureType?: number; // 公开类别
+  secrecyLevel?: number; // 密级，字典 oa_official_doc_secret_level
+  urgencyLevel?: number; // 紧急程度，字典 oa_official_doc_urgency_level
+  disclosureType?: number; // 公开类别，字典 oa_official_doc_public_category
   issueTime?: Date; // 发文日期
   sendDeptId?: number; // 发文部门编号
   mainDeptIds?: number[]; // 主送部门编号列表

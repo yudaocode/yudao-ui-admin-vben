@@ -4,7 +4,7 @@ import { requestClient } from '#/api/request';
 
 /** 调薪记录 */
 export interface HrmSalaryChangeRecordRespVO {
-  id?: number; // 编号
+  id?: number; // 记录编号
   employeeId?: number; // 员工编号
   recordType?: number; // 记录类型
   changeReason?: number; // 调整原因

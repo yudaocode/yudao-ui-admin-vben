@@ -6,9 +6,9 @@ import { requestClient } from '#/api/request';
 export interface AiWorkflowRunRespVO {
   id: number; // 运行编号
   workflowId: number; // 工作流编号
-  workflowName?: null | string; // 当前工作流名称；已删除时为空
+  workflowName?: null | string; // 工作流名称；工作流已删除时为空
   version?: null | number; // 版本号：正式运行使用的工作流版本；为空表示草稿调试
-  status: number; // 运行状态，见 AiWorkflowRunStatusEnum
+  status: number; // 状态，参见 AiWorkflowRunStatusEnum 枚举
   userId?: null | number; // 触发用户编号
   inputs?: null | Record<string, any>; // 调用参数；分页不返回
   outputs?: null | Record<string, any>; // 结束节点输出，仅成功时有值；分页不返回
@@ -34,17 +34,17 @@ export interface AiWorkflowRunNode {
 
 /** 节点运行详情：解析引用后的输入与输出 */
 export interface AiWorkflowNodeRunRespVO extends AiWorkflowRunNode {
-  nodeName?: null | string; // 快照中节点 data.name
-  nodeType: string; // 快照中节点 type
-  inputs?: null | Record<string, any>; // 输入，完整保存
+  nodeName?: null | string; // 节点名称，取自本次运行的图
+  nodeType: string; // 节点类型，参见 AiWorkflowNodeTypeEnum 枚举；取自本次运行的图
+  inputs?: null | Record<string, any>; // 解析引用后的输入，完整保存
   outputs?: null | Record<string, any>; // 输出，完整保存
 }
 
 /** 画布调试：运行当前画布（可未保存修改），工作流需已保存 */
 export interface AiWorkflowRunDebugReqVO {
-  workflowId: number; // 工作流编号，运行记录关联该工作流
-  graph: string; // 当前画布的图 JSON
-  inputs?: Record<string, any>; // 开始节点参数
+  workflowId: number; // 工作流编号
+  graph: string; // 当前画布的图 JSON，可以是未保存的修改
+  inputs?: Record<string, any>; // 调用参数
 }
 
 /** 单节点试跑：按当前画布只执行一个节点，上游输出手填；不落运行记录 */
@@ -57,7 +57,7 @@ export interface AiWorkflowNodeDebugReqVO {
 
 /** 单节点试跑结果 */
 export interface AiWorkflowNodeDebugRespVO {
-  status: number; // 节点状态，见 AiWorkflowNodeRunStatusEnum：成功或失败
+  status: number; // 状态，参见 AiWorkflowNodeRunStatusEnum 枚举：成功、失败
   inputs?: null | Record<string, any>; // 解析引用后的输入
   outputs?: null | Record<string, any>; // 输出，仅成功时有值
   errorMessage?: null | string; // 失败原因
@@ -67,15 +67,15 @@ export interface AiWorkflowNodeDebugRespVO {
 /** 正式运行：运行工作流的线上版本 */
 export interface AiWorkflowRunCreateReqVO {
   workflowId: number; // 工作流编号
-  inputs?: Record<string, any>; // 开始节点参数
+  inputs?: Record<string, any>; // 调用参数
 }
 
 /** 人工确认：提交表单值，第一个有效提交生效并从挂起处继续 */
 export interface AiWorkflowRunConfirmReqVO {
   runId: number; // 运行编号
-  nodeKey: string; // 等待确认的节点编号
-  iterationIndex?: number; // 循环轮次；循环外为 -1
-  values?: Record<string, any>; // 表单值，key 为字段名
+  nodeKey: string; // 确认节点编号
+  iterationIndex?: number; // 循环轮次，从 0 开始；循环外为 -1，缺省为 -1
+  values?: Record<string, any>; // 表单字段的值，key 为字段名
 }
 
 /** AI 工作流运行分页 Request VO */

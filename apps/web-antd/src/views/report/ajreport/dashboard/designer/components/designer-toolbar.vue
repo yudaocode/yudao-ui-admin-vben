@@ -31,17 +31,12 @@ defineOptions({ name: 'AjDesignerToolbar' });
 
 const props = withDefaults(
   defineProps<{
-    // 当前缩放档位在 sizeRange 里的下标；0 是最小档、8 是最大档
-    currentSizeRangeIndex: number;
-    // 「默认比例」对应的档位下标（index.vue 的 defaultSize.index）
-    defaultSizeIndex: number;
-    // 当前缩放百分比，可能是小数或字符串
-    scaleNum: number | string;
-    // 导入 ZIP：选中文件后调用
-    importRequest: (file: File) => Promise<unknown>;
+    currentSizeRangeIndex: number; // 当前缩放档位在 sizeRange 里的下标；0 是最小档、8 是最大档
+    defaultSizeIndex: number; // 「默认比例」对应的档位下标（index.vue 的 defaultSize.index）
+    scaleNum: number | string; // 当前缩放百分比，可能是小数或字符串
+    importRequest: (file: File) => Promise<unknown>; // 导入 ZIP：选中文件后调用
     snapEnabled?: boolean; // 吸附对齐是否开启
-    // 操作历史列表（utils/revoke.ts 的 list），打开面板时由设计器刷新
-    historyItems?: HistoryItem[];
+    historyItems?: HistoryItem[]; // 操作历史列表（utils/revoke.ts 的 list），打开面板时由设计器刷新
   }>(),
   {
     snapEnabled: false,

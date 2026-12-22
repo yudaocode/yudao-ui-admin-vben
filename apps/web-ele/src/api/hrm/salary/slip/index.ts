@@ -24,7 +24,7 @@ export interface HrmSalarySlipRespVO {
   mobile?: string; // 手机号
   deptId?: number; // 部门编号
   deptName?: string; // 部门名称
-  postName?: string; // 职位名称
+  postName?: string; // 岗位名称
   year?: number; // 年份
   month?: number; // 月份
   readStatus?: number; // 已读状态
@@ -36,7 +36,7 @@ export interface HrmSalarySlipRespVO {
 
 /** 备注请求 */
 export interface HrmSalarySlipRemarkReqVO {
-  id: number; // 编号
+  id: number; // 工资条编号
   remark?: string; // 备注
 }
 

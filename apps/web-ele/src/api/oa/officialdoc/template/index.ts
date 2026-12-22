@@ -10,8 +10,8 @@ export interface OaOfficialDocTemplateRespVO {
   fontSize?: number; // 红头字号
   noPrefix?: string; // 发文字号前缀
   sealPicUrl?: string; // 印章图片地址
-  separatorType?: number; // 分隔线类型
-  status?: number; // 状态
+  separatorType?: number; // 分隔线类型，字典 oa_official_doc_separator_type
+  status?: number; // 状态，参见 CommonStatusEnum 枚举
   sort?: number; // 显示顺序
   remark?: string; // 备注
   creator?: string; // 创建人编号
@@ -26,8 +26,8 @@ export interface OaOfficialDocTemplateSaveReqVO {
   fontSize?: number; // 红头字号
   noPrefix?: string; // 发文字号前缀
   sealPicUrl?: string; // 印章图片地址
-  separatorType?: number; // 分隔线类型
-  status?: number; // 状态
+  separatorType?: number; // 分隔线类型，字典 oa_official_doc_separator_type
+  status?: number; // 状态，参见 CommonStatusEnum 枚举
   sort?: number; // 显示顺序
   remark?: string; // 备注
 }

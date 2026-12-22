@@ -2,7 +2,7 @@ import { requestClient } from '#/api/request';
 
 /** Type */
 export interface HrmInsuranceStandardTypeRespVO {
-  code: string; // 编码
+  code: string; // 参保方案编码
   name: string; // 参保方案名称
 }
 

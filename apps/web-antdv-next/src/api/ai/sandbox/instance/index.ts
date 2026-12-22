@@ -15,7 +15,7 @@ export interface AiSandboxInstanceRespVO {
   containerId?: string; // 容器编号，已回收时为空
   workspacePath?: string; // 宿主目录（挂载为 /workspace），会话删除并清理后为空
   shared: boolean; // 是否共享实例：同一用户、同一 Agent 的会话复用
-  status: number; // 状态，参见 AiSandboxInstanceStatusEnum
+  status: number; // 状态，参见 AiSandboxInstanceStatusEnum 枚举
   lastActiveTime: Date; // 最后活跃时间
   createTime: Date; // 创建时间
   sessions?: AiSandboxInstanceSession[]; // 关联的未删除会话

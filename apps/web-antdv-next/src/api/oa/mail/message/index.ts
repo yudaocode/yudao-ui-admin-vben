@@ -15,7 +15,7 @@ export interface OaMailMessageRespVO {
   hasAttach?: boolean; // 是否有附件
   content?: string; // 安全 HTML 正文
   replyTos?: string[]; // 回复地址
-  attachments?: { name: string; part: string; size: number }[]; // 附件（part 为远端 MIME 部件路径，size 单位为字节）
+  attachments?: { name: string; part: string; size: number }[]; // 附件信息
   attachmentParts?: string[]; // 保留的原附件路径（空数组表示移除）
   draftId?: number; // 原草稿编号
   sourceId?: number; // 原邮件编号

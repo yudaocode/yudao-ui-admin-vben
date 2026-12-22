@@ -14,7 +14,7 @@ export interface HrmSalaryMonthEmployeeRecordRespVO {
   employeeName?: string; // 员工姓名
   jobNumber?: string; // 工号
   deptId?: number; // 部门编号
-  deptName?: string; // 部门名称
+  deptName?: string; // 部门
   postName?: string; // 职位名称
   actualWorkDay?: number; // 计薪出勤天数
   needWorkDay?: number; // 应出勤天数
@@ -28,7 +28,7 @@ export interface HrmSalaryMonthEmployeeRecordRespVO {
 
 /** HRM 员工工资项修改 Request VO */
 export interface HrmSalaryMonthEmployeeRecordUpdateReqVO {
-  id?: number; // 编号
+  id?: number; // 员工月度工资记录编号
   optionValues?: HrmSalaryOptionValueVO[]; // 薪资项值列表
 }
 

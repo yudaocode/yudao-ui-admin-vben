@@ -95,7 +95,7 @@ export interface HrmPerformancePlanSaveReqVO {
   assessmentConfig?: HrmPerformanceAssessmentTemplateConfig; // 考核配置快照
   resultTemplateId?: number; // 结果模板编号
   resultConfig?: HrmPerformancePlanResultConfig; // 结果配置快照
-  quotaSettingType?: number; // 指标设置类型
+  quotaSettingType?: number; // 指标设置类型，参见 HrmPerformanceQuotaSettingTypeEnum 枚举
   targetConfirmation?: boolean; // 是否需要目标确认
   targetConfirmationStage?: HrmPerformancePlanHandlerStage; // 目标确认节点
   reviewStages?: HrmPerformancePlanReviewStage[]; // 评分阶段列表
@@ -104,7 +104,7 @@ export interface HrmPerformancePlanSaveReqVO {
   resultConfirmation?: boolean; // 是否需要结果确认
   appealStages?: HrmPerformancePlanHandlerStage[]; // 申诉处理节点列表
   appealTimeoutDays?: number; // 申诉超期天数
-  appealTimeoutAction?: number; // 申诉超期处理方式
+  appealTimeoutAction?: number; // 申诉超期处理方式，参见 HrmPerformanceAppealTimeoutActionEnum 枚举
   syncToSalary?: boolean; // 是否同步薪资
   paidForMonth?: string; // 计薪月份
 }

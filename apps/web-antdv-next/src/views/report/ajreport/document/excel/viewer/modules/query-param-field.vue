@@ -18,8 +18,7 @@ defineOptions({ name: 'AjQueryParamField' });
 const props = withDefaults(
   defineProps<{
     config?: AjExcelParamConfig;
-    // null（模板已有的 NULL、清空的日期）、undefined 不做类型检查
-    modelValue?: any;
+    modelValue?: any; // null（模板已有的 NULL、清空的日期）、undefined 不做类型检查
     placeholder?: string;
     size?: 'large' | 'middle' | 'small';
     widthClass?: string;
