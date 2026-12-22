@@ -80,7 +80,9 @@ const fallbackText = computed(() => {
     if (parsed && typeof parsed === 'object' && parsed.content) {
       return String(parsed.content);
     }
-  } catch {}
+  } catch {
+    return raw;
+  }
   return raw;
 });
 

@@ -57,15 +57,16 @@ type ProjectDetailTab =
 const { push, replace } = useRouter();
 const route = useRoute();
 const loading = ref(true);
-const project = ref<PmsProjectRespVO>({} as PmsProjectRespVO);
+const project = ref<PmsProjectRespVO>();
 const activeTab = ref<ProjectDetailTab>('task');
 const agileProject = computed(
-  () => project.value.type === PmsProjectType.AGILE,
+  () => project.value?.type === PmsProjectType.AGILE,
 );
-const editable = computed(
-  () =>
-    project.value.writeStatus &&
+const editable = computed(() =>
+  Boolean(
+    project.value?.writeStatus &&
     project.value.status === PmsProjectStatus.ACTIVE,
+  ),
 ); // 当前用户是否可以编辑项目业务数据
 const agileTabs: ProjectDetailTab[] = [
   'overview',
@@ -115,47 +116,51 @@ function handleTabChange(tab: number | string) {
 }
 
 /** 切换项目关注状态 */
-async function handleCollect() {
-  await (project.value.favoriteStatus
-    ? deleteProjectFavorite(project.value.id)
-    : createProjectFavorite(project.value.id));
-  project.value.favoriteStatus = !project.value.favoriteStatus;
-  ElMessage.success(project.value.favoriteStatus ? '收藏成功' : '已取消收藏');
+async function handleCollect(currentProject: PmsProjectRespVO) {
+  await (currentProject.favoriteStatus
+    ? deleteProjectFavorite(currentProject.id)
+    : createProjectFavorite(currentProject.id));
+  currentProject.favoriteStatus = !currentProject.favoriteStatus;
+  ElMessage.success(currentProject.favoriteStatus ? '收藏成功' : '已取消收藏');
 }
 
 /** 处理项目更多操作 */
 function handleProjectCommand(command: string) {
+  const currentProject = project.value;
+  if (!currentProject) {
+    return;
+  }
   if (command === 'favorite') {
-    handleCollect();
+    handleCollect(currentProject);
   } else if (command === 'config') {
-    handleConfig();
+    handleConfig(currentProject);
   } else if (command === 'exit') {
-    return handleExit();
+    return handleExit(currentProject);
   }
 }
 
 /** 打开项目设置 */
-function handleConfig() {
+function handleConfig(currentProject: PmsProjectRespVO) {
   push({
     name: 'PmsProjectConfig',
     params: {
-      id: project.value.id,
+      id: currentProject.id,
     },
     query: { pageKey: 'PmsProjectConfig' },
   });
 }
 
 /** 主动退出项目 */
-async function handleExit() {
+async function handleExit(currentProject: PmsProjectRespVO) {
   try {
     await confirm(
-      `确认退出项目“${project.value.name}”吗？退出后将不能访问该项目，需要项目管理员重新邀请才能加入。`,
+      `确认退出项目“${currentProject.name}”吗？退出后将不能访问该项目，需要项目管理员重新邀请才能加入。`,
     );
   } catch {
     return;
   }
   // 发起退出
-  await exitProject(project.value.id);
+  await exitProject(currentProject.id);
   ElMessage.success('已退出项目');
   close();
 }
@@ -169,7 +174,7 @@ function close() {
 watch(
   () => route.query.tabs,
   () => {
-    if (project.value.id) {
+    if (project.value?.id) {
       initActiveTab();
     }
   },
@@ -197,15 +202,15 @@ onMounted(() => {
           </ElButton>
           <div class="min-w-0">
             <h2 class="m-0 truncate text-xl font-semibold">
-              {{ project.name }}
+              {{ project?.name }}
             </h2>
             <div class="mt-1 text-[13px] text-[var(--el-text-color-secondary)]">
-              {{ project.description || '暂无项目描述' }}
+              {{ project?.description || '暂无项目描述' }}
             </div>
           </div>
         </div>
         <ElDropdown
-          v-if="project.id"
+          v-if="project?.id"
           trigger="click"
           @command="handleProjectCommand"
         >
@@ -230,7 +235,7 @@ onMounted(() => {
       </div>
 
       <ElTabs
-        v-if="project.id"
+        v-if="project?.id"
         v-model="activeTab"
         class="[&_.el-tabs__header]:!mb-5"
         @tab-change="handleTabChange"

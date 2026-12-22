@@ -140,14 +140,12 @@ onMounted(async () => {
   if (chunkId) {
     await gridApi.formApi.setFieldValue('id', chunkId);
   }
-  // 加载所属文档：用于展示文档名称、返回文档列表
-  try {
-    const document = await getKnowledgeDocument(documentId.value);
-    documentName.value = document.name;
-    knowledgeId.value = document.knowledgeId;
-  } catch {}
-  // 查询分段列表
+  // 先查询分段列表，所属文档加载失败不影响分段展示
   await gridApi.query();
+  // 加载所属文档：用于展示文档名称、返回文档列表
+  const document = await getKnowledgeDocument(documentId.value);
+  documentName.value = document.name;
+  knowledgeId.value = document.knowledgeId;
 });
 </script>
 

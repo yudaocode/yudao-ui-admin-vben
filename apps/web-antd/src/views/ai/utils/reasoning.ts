@@ -63,7 +63,9 @@ export function parseReasoningOptions(
     if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
       return value;
     }
-  } catch {}
+  } catch {
+    return undefined;
+  }
   return undefined;
 }
 

@@ -26,13 +26,14 @@ type ProjectConfigTab = 'announcement' | 'basic' | 'configuration' | 'member';
 const route = useRoute();
 const { push, replace } = useRouter();
 const loading = ref(false);
-const project = ref<PmsProjectRespVO>({} as PmsProjectRespVO);
+const project = ref<PmsProjectRespVO>();
 const activeTab = ref<ProjectConfigTab>('basic');
 const projectId = computed(() => parseId(route.params.id) as number);
-const editable = computed(
-  () =>
-    project.value.writeStatus &&
+const editable = computed(() =>
+  Boolean(
+    project.value?.writeStatus &&
     project.value.status === PmsProjectStatus.ACTIVE,
+  ),
 ); // 当前项目是否允许编辑
 
 /** 查询项目详情 */
@@ -91,12 +92,12 @@ onMounted(() => {
         <div
           class="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-solid border-border bg-accent text-primary"
         >
-          <IconifyIcon :icon="project.icon || 'lucide:folder'" :size="30" />
+          <IconifyIcon :icon="project?.icon || 'lucide:folder'" :size="30" />
         </div>
         <div class="min-w-0">
           <h2 class="m-0 truncate text-xl font-semibold">项目设置</h2>
           <div class="mt-1 text-[13px] text-muted-foreground">
-            {{ project.name || '项目' }}
+            {{ project?.name || '项目' }}
           </div>
         </div>
       </div>
@@ -105,7 +106,7 @@ onMounted(() => {
       <Tabs v-model:active-key="activeTab" @change="handleTabChange">
         <Tabs.TabPane key="basic" tab="基本信息">
           <ProjectBasicInfo
-            v-if="project.id"
+            v-if="project?.id"
             :editable="editable"
             :project="project"
             @success="getProjectDetail"
@@ -113,21 +114,21 @@ onMounted(() => {
         </Tabs.TabPane>
         <Tabs.TabPane key="member" tab="成员" lazy>
           <ProjectMemberList
-            v-if="project.id"
+            v-if="project?.id"
             :editable="editable"
             :project="project"
           />
         </Tabs.TabPane>
         <Tabs.TabPane key="announcement" tab="项目公告" lazy>
           <ProjectAnnouncementList
-            v-if="project.id"
+            v-if="project?.id"
             :editable="editable"
             :project-id="project.id"
           />
         </Tabs.TabPane>
         <Tabs.TabPane key="configuration" tab="协作配置">
           <ProjectCollaborationConfig
-            v-if="project.id"
+            v-if="project?.id"
             :project-id="project.id"
             :project-type="project.type"
           />
