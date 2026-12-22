@@ -425,6 +425,16 @@ export function useGridFormSchema(): VbenFormSchema[] {
       },
     },
     {
+      fieldName: 'accountId',
+      label: '结算账户',
+      component: markRaw(ErpAccountSelect),
+      componentProps: {
+        placeholder: '请选择结算账户',
+        allowClear: true,
+        showSearch: true,
+      },
+    },
+    {
       fieldName: 'receiptStatus',
       label: '收款状态',
       component: 'Select',

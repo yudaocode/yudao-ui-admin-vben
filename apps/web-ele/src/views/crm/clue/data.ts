@@ -359,6 +359,11 @@ export function useGridColumns(): VxeTableGridOptions<CrmClueRespVO>['columns'] 
       minWidth: 180,
     },
     {
+      field: 'creatorName',
+      title: '创建人',
+      minWidth: 100,
+    },
+    {
       title: '操作',
       width: 140,
       fixed: 'right',

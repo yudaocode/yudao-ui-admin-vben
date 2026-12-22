@@ -235,6 +235,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择客户',
+        allowClear: true,
       },
     },
     {

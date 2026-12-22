@@ -44,6 +44,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '分类',
       component: 'ApiTreeSelect',
       componentProps: {
+        checkStrictly: true,
         api: async () => {
           const data = await getSimpleProductCategoryList();
           return handleTree(data);
@@ -175,6 +176,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '分类',
       component: 'ApiTreeSelect',
       componentProps: {
+        checkStrictly: true,
         api: async () => {
           const data = await getSimpleProductCategoryList();
           return handleTree(data);

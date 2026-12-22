@@ -150,6 +150,11 @@ export function useGridColumns(): VxeTableGridOptions<MailLogRespVO>['columns'] 
       },
     },
     {
+      field: 'templateId',
+      title: '模板编号',
+      minWidth: 100,
+    },
+    {
       field: 'templateCode',
       title: '模板编码',
       minWidth: 120,
@@ -227,14 +232,25 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       label: '模板编码',
     },
     {
+      field: 'templateNickname',
+      label: '模版发送人名称',
+    },
+    {
       field: 'templateTitle',
       label: '邮件标题',
+      span: 2,
     },
     {
       field: 'templateContent',
       label: '邮件内容',
       span: 2,
-      render: (val) => h('div', { innerHTML: val || '' }),
+      slot: 'templateContent',
+    },
+    {
+      field: 'templateParams',
+      label: '邮件参数',
+      span: 2,
+      render: (val) => (val ? JSON.stringify(val, null, 2) : ''),
     },
     {
       field: 'sendStatus',

@@ -51,6 +51,11 @@ function handleDetail(row: CrmContactRespVO) {
   push({ name: 'CrmContactDetail', params: { id: row.id } });
 }
 
+/** 查看直属上级详情 */
+function handleParentDetail(row: CrmContactRespVO) {
+  push({ name: 'CrmContactDetail', params: { id: row.parentId } });
+}
+
 /** 查看客户详情 */
 function handleCustomerDetail(row: CrmContactRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
@@ -176,7 +181,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </ElButton>
       </template>
       <template #parentId="{ row }">
-        <ElButton type="primary" link @click="handleDetail(row)">
+        <ElButton
+          v-if="row.parentName"
+          type="primary"
+          link
+          @click="handleParentDetail(row)"
+        >
           {{ row.parentName }}
         </ElButton>
       </template>

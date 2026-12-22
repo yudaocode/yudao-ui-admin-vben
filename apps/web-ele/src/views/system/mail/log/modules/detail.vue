@@ -48,6 +48,10 @@ const [Modal, modalApi] = useVbenModal<MailLogRespVO>({
     :show-cancel-button="false"
     :show-confirm-button="false"
   >
-    <Descriptions :data="detailData" />
+    <Descriptions :data="detailData">
+      <template #templateContent="{ data }">
+        <div v-dompurify-html="data?.templateContent || ''"></div>
+      </template>
+    </Descriptions>
   </Modal>
 </template>
