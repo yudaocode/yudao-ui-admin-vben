@@ -5,44 +5,31 @@ import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
 
-import { useAccess } from '@vben/access';
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 import { formatDateTime, formatFenToYuan } from '@vben/utils';
 
 import { Tag } from 'antdv-next';
 
-import { getAppList } from '#/api/pay/app';
+import { getSimpleAppList } from '#/api/pay/app';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
-  const { hasAccessByCodes } = useAccess();
   return [
-    // 支付应用列表需要单独的查询权限，没有时手动输入应用编号
-    hasAccessByCodes(['pay:merchant:query'])
-      ? {
-          fieldName: 'appId',
-          label: '应用编号',
-          component: 'ApiSelect',
-          componentProps: {
-            api: getAppList,
-            labelField: 'name',
-            valueField: 'id',
-            allowClear: true,
-            placeholder: '请选择应用编号',
-          },
-        }
-      : {
-          fieldName: 'appId',
-          label: '应用编号',
-          component: 'Input',
-          componentProps: {
-            allowClear: true,
-            placeholder: '请输入应用编号',
-          },
-        },
+    {
+      fieldName: 'appId',
+      label: '应用编号',
+      component: 'ApiSelect',
+      componentProps: {
+        api: getSimpleAppList,
+        labelField: 'name',
+        valueField: 'id',
+        allowClear: true,
+        placeholder: '请选择应用编号',
+      },
+    },
     {
       fieldName: 'channelCode',
       label: '退款渠道',

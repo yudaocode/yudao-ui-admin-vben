@@ -97,6 +97,12 @@ export enum SerializeTypeEnum {
   JSON = 'json',
 }
 
+/** IoT 产品数据解析脚本方向枚举 */
+export enum IotProductScriptDirectionEnum {
+  DECODE = 'decode', // 上行解码
+  ENCODE = 'encode', // 下行编码
+}
+
 // ========== IOT - 告警模块 ==========
 /** IoT 告警接收方式枚举 */
 export const IotAlertReceiveTypeEnum = {

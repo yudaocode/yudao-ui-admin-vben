@@ -10,6 +10,7 @@ import { computed, ref, watch } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { confirm, JsonViewer } from '@vben/common-ui';
+import { IotProductScriptDirectionEnum } from '@vben/constants';
 import { CodeEditor, MODE } from '@vben/plugins/code-editor';
 
 import {
@@ -145,7 +146,9 @@ function handleRestore() {
 
 // ========== 调试 ==========
 
-const debugDirection = ref<'decode' | 'encode'>('decode');
+const debugDirection = ref<IotProductScriptDirectionEnum>(
+  IotProductScriptDirectionEnum.DECODE,
+);
 const debugInputHex = ref(''); // 上行解码：输入 HEX
 const debugInputJson = ref(
   JSON.stringify(
@@ -157,7 +160,9 @@ const debugInputJson = ref(
 const debugMessageError = ref(''); // 下行编码输入消息的 JSON 校验错误
 const debugLoading = ref(false);
 const debugResult = ref<IotProductScriptDebugRespVO>();
-const debugResultDirection = ref<'decode' | 'encode'>('decode'); // 调试结果对应的方向
+const debugResultDirection = ref<IotProductScriptDirectionEnum>(
+  IotProductScriptDirectionEnum.DECODE,
+); // 调试结果对应的方向
 
 /** 格式化 HEX 展示 */
 function formatHex(hex?: string) {
@@ -180,7 +185,7 @@ async function handleDebug() {
     scriptContent: editorContent.value,
     direction,
   };
-  if (direction === 'decode') {
+  if (direction === IotProductScriptDirectionEnum.DECODE) {
     if (!hexToBytes(debugInputHex.value)) {
       ElMessage.warning('请输入合法的 HEX，例如 01 03 02 00 FA');
       return;
@@ -305,14 +310,18 @@ async function handleDebug() {
     <ElCol v-if="canEdit" :span="24" :xl="10">
       <ElCard header="调试">
         <ElRadioGroup v-model="debugDirection">
-          <ElRadioButton value="decode">上行解码</ElRadioButton>
-          <ElRadioButton value="encode">下行编码</ElRadioButton>
+          <ElRadioButton :value="IotProductScriptDirectionEnum.DECODE">
+            上行解码
+          </ElRadioButton>
+          <ElRadioButton :value="IotProductScriptDirectionEnum.ENCODE">
+            下行编码
+          </ElRadioButton>
         </ElRadioGroup>
         <div class="my-2 text-sm text-gray-500">
           调试对象：当前编辑内容（未保存也可以），不会发送给设备
         </div>
         <ElInput
-          v-if="debugDirection === 'decode'"
+          v-if="debugDirection === IotProductScriptDirectionEnum.DECODE"
           v-model="debugInputHex"
           :input-style="{ fontFamily: 'monospace' }"
           :placeholder="DEBUG_HEX_PLACEHOLDER"
@@ -364,7 +373,10 @@ async function handleDebug() {
             </span>
           </div>
           <template
-            v-if="debugResult.success && debugResultDirection === 'decode'"
+            v-if="
+              debugResult.success &&
+              debugResultDirection === IotProductScriptDirectionEnum.DECODE
+            "
           >
             <div>
               <div class="mb-1 text-sm text-gray-500">解析消息</div>
