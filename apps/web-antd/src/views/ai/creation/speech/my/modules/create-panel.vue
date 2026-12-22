@@ -154,7 +154,7 @@ watch(
 /** 提交 */
 async function handleSubmit() {
   try {
-    await formRef.value?.validate();
+    await formRef.value!.validate();
   } catch {
     return;
   }

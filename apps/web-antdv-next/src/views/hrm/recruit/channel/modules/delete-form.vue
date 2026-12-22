@@ -33,12 +33,12 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-    const values = await formApi.getValues();
-    if (!values.id || !values.transferChannelId) {
-      return;
-    }
     modalApi.lock();
     try {
+      const values = await formApi.getValues();
+      if (!values.id || !values.transferChannelId) {
+        return;
+      }
       await deleteRecruitChannel({
         id: values.id,
         transferChannelId: values.transferChannelId,

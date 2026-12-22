@@ -23,7 +23,7 @@ const [Modal, modalApi] = useVbenModal({
       message.warning('请上传流程模型文件');
       return;
     }
-    await formRef.value?.validate();
+    await formRef.value!.validate();
     modalApi.lock();
     try {
       await importModel(file.value, formData.key, formData.name);

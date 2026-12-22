@@ -37,7 +37,7 @@ const rules: Record<string, Rule[]> = {
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    await formRef.value?.validate();
+    await formRef.value!.validate();
 
     modalApi.lock();
     try {

@@ -68,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     try {
-      await formRef.value?.validate();
+      await formRef.value!.validate();
     } catch {
       return;
     }

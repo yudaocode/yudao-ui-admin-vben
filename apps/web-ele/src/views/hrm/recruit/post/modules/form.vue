@@ -52,31 +52,31 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-    const values = await formApi.getValues();
-    if (
-      !values.salaryNegotiable &&
-      values.minSalary !== undefined &&
-      values.minSalary !== null &&
-      values.maxSalary !== undefined &&
-      values.maxSalary !== null &&
-      values.minSalary > values.maxSalary
-    ) {
-      ElMessage.warning('最低薪资不能大于最高薪资');
-      return;
-    }
-    if (
-      !values.ageUnlimited &&
-      values.minAge !== undefined &&
-      values.minAge !== null &&
-      values.maxAge !== undefined &&
-      values.maxAge !== null &&
-      values.minAge > values.maxAge
-    ) {
-      ElMessage.warning('最小年龄不能大于最大年龄');
-      return;
-    }
     modalApi.lock();
     try {
+      const values = await formApi.getValues();
+      if (
+        !values.salaryNegotiable &&
+        values.minSalary !== undefined &&
+        values.minSalary !== null &&
+        values.maxSalary !== undefined &&
+        values.maxSalary !== null &&
+        values.minSalary > values.maxSalary
+      ) {
+        ElMessage.warning('最低薪资不能大于最高薪资');
+        return;
+      }
+      if (
+        !values.ageUnlimited &&
+        values.minAge !== undefined &&
+        values.minAge !== null &&
+        values.maxAge !== undefined &&
+        values.maxAge !== null &&
+        values.minAge > values.maxAge
+      ) {
+        ElMessage.warning('最小年龄不能大于最大年龄');
+        return;
+      }
       const data: HrmRecruitPostRespVO = {
         ...(values as HrmRecruitPostRespVO),
         postName: values.postName,

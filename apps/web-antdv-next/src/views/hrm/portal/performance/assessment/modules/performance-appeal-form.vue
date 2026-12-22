@@ -29,12 +29,12 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-    const values = await formApi.getValues();
-    if (!values.assessmentId) {
-      return;
-    }
     modalApi.lock();
     try {
+      const values = await formApi.getValues();
+      if (!values.assessmentId) {
+        return;
+      }
       await submitPerformanceAssessmentAppeal({
         assessmentId: values.assessmentId as number,
         appealReason: values.appealReason as string,

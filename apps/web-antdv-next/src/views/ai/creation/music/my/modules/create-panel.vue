@@ -195,7 +195,7 @@ const submitting = ref(false);
 /** 提交创作或续写 */
 async function handleSubmit() {
   try {
-    await formRef.value?.validate();
+    await formRef.value!.validate();
   } catch (error: any) {
     // 普通创作补一条全局提示；续写只在字段下提示
     const first = error?.errorFields?.[0]?.errors?.[0];

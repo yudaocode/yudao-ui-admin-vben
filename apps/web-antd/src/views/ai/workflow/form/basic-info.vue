@@ -22,7 +22,7 @@ const rules: Record<string, Rule[]> = {
 
 /** 表单校验：未通过时抛出异常 */
 async function validate() {
-  await formRef.value?.validate();
+  await formRef.value!.validate();
 }
 
 defineExpose({ validate });

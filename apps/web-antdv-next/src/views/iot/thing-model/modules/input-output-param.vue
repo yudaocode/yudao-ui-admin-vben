@@ -30,7 +30,7 @@ const formData = ref<any>(buildEmptyFormData());
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     try {
-      await paramFormRef.value?.validate();
+      await paramFormRef.value!.validate();
     } catch {
       return;
     }

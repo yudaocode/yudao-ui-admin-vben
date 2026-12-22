@@ -59,7 +59,7 @@ function resetForm() {
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    await formRef.value?.validate();
+    await formRef.value!.validate();
     modalApi.lock();
     try {
       // 提交表单

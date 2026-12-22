@@ -31,22 +31,22 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-    const values = await formApi.getValues();
-    const stopReason = String(values.stopReason ?? '').trim();
-    if (!stopReason) {
-      ElMessage.warning('停止原因不能为空');
-      return;
-    }
-    if (stopReason.length > 255) {
-      ElMessage.warning('停止原因不能超过 255 个字符');
-      return;
-    }
-    const data = modalApi.getData() as { id: number };
-    if (!data?.id) {
-      return;
-    }
     modalApi.lock();
     try {
+      const values = await formApi.getValues();
+      const stopReason = String(values.stopReason ?? '').trim();
+      if (!stopReason) {
+        ElMessage.warning('停止原因不能为空');
+        return;
+      }
+      if (stopReason.length > 255) {
+        ElMessage.warning('停止原因不能超过 255 个字符');
+        return;
+      }
+      const data = modalApi.getData() as { id: number };
+      if (!data?.id) {
+        return;
+      }
       await updateRecruitPostStatus({
         id: data.id,
         status: HrmRecruitPostStatus.STOPPED,

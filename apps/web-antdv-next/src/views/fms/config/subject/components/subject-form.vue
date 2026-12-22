@@ -79,8 +79,14 @@ const title = computed(() => {
 const formData = ref<SubjectFormData>(createEmptyFormData());
 const formRef = ref<FormInstance>();
 const formRules: Record<string, Rule[]> = {
-  code: [{ required: true, message: '科目编码不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '科目名称不能为空', trigger: 'blur' }],
+  code: [
+    { required: true, message: '科目编码不能为空', trigger: 'blur' },
+    { max: 64, message: '科目编码长度不能超过 64 个字符', trigger: 'blur' },
+  ],
+  name: [
+    { required: true, message: '科目名称不能为空', trigger: 'blur' },
+    { max: 255, message: '科目名称长度不能超过 255 个字符', trigger: 'blur' },
+  ],
   category: [
     { required: true, message: '科目类别不能为空', trigger: 'change' },
   ],
@@ -291,7 +297,7 @@ function resetForm(
 /** 提交表单 */
 async function submitForm() {
   // 校验表单
-  await formRef.value?.validate();
+  await formRef.value!.validate();
   // 提交请求
   modalApi.lock();
   try {

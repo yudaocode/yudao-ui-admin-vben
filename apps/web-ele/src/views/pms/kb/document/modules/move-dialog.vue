@@ -299,17 +299,17 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-    const values = await formApi.getValues();
-    const target = findTargetOption(targetOptions.value, values.targetKey);
-    if (!target || !values.targetLibraryId) {
-      return;
-    }
-    if (target.disabled) {
-      ElMessage.warning('当前账号不能移动到该位置');
-      return;
-    }
     modalApi.lock();
     try {
+      const values = await formApi.getValues();
+      const target = findTargetOption(targetOptions.value, values.targetKey);
+      if (!target || !values.targetLibraryId) {
+        return;
+      }
+      if (target.disabled) {
+        ElMessage.warning('当前账号不能移动到该位置');
+        return;
+      }
       // 提交请求
       if (contentKind.value === 'folder') {
         if (

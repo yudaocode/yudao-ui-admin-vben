@@ -67,10 +67,21 @@ const [Form, formApi] = useVbenForm({
 
 /** 子表变更后刷新主表头数据（缺陷统计等） */
 async function handleRefresh() {
-  if (!formData.value?.id) {
+  const id = formData.value?.id;
+  if (!id) {
     return;
   }
-  formData.value = await getIqc(formData.value.id);
+  const detail = await getIqc(id);
+  // 弹窗已关闭或切换记录时，忽略旧响应
+  if (formData.value?.id !== id) {
+    return;
+  }
+  if (!detail) {
+    message.warning('记录不存在或已删除');
+    await modalApi.close();
+    return;
+  }
+  formData.value = detail;
 }
 
 /** 提交表单 */
@@ -172,7 +183,13 @@ const [Modal, modalApi] = useVbenModal({
     if (data?.id) {
       modalApi.lock();
       try {
-        formData.value = await getIqc(data.id);
+        const detail = await getIqc(data.id);
+        if (!detail) {
+          message.warning('记录不存在或已删除');
+          await modalApi.close();
+          return;
+        }
+        formData.value = detail;
         await formApi.setValues(formData.value);
       } catch (error) {
         await modalApi.close();

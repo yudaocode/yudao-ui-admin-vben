@@ -47,34 +47,34 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
 
-    // 处理回复消息
-    const submitForm: any = await formApi.getValues();
-    // 确保 type 字段使用当前选中的 tab 值
-    submitForm.type = formData.value?.msgType;
-    // 确保 accountId 字段存在
-    submitForm.accountId = formData.value?.accountId;
-    // 编辑模式下，确保 id 字段存在（从 row 中获取，因为表单 schema 中没有 id 字段）
-    if (formData.value?.row?.id && !submitForm.id) {
-      submitForm.id = formData.value.row.id;
-    }
-    const reply = submitForm.reply as Reply;
-    if (reply) {
-      submitForm.responseMessageType = reply.type;
-      submitForm.responseContent = reply.content;
-      submitForm.responseMediaId = reply.mediaId;
-      submitForm.responseMediaUrl = reply.url;
-      submitForm.responseTitle = reply.title;
-      submitForm.responseDescription = reply.description;
-      submitForm.responseThumbMediaId = reply.thumbMediaId;
-      submitForm.responseThumbMediaUrl = reply.thumbMediaUrl;
-      submitForm.responseArticles = reply.articles;
-      submitForm.responseMusicUrl = reply.musicUrl;
-      submitForm.responseHqMusicUrl = reply.hqMusicUrl;
-    }
-    delete submitForm.reply;
-
     modalApi.lock();
     try {
+      // 处理回复消息
+      const submitForm: any = await formApi.getValues();
+      // 确保 type 字段使用当前选中的 tab 值
+      submitForm.type = formData.value?.msgType;
+      // 确保 accountId 字段存在
+      submitForm.accountId = formData.value?.accountId;
+      // 编辑模式下，确保 id 字段存在（从 row 中获取，因为表单 schema 中没有 id 字段）
+      if (formData.value?.row?.id && !submitForm.id) {
+        submitForm.id = formData.value.row.id;
+      }
+      const reply = submitForm.reply as Reply;
+      if (reply) {
+        submitForm.responseMessageType = reply.type;
+        submitForm.responseContent = reply.content;
+        submitForm.responseMediaId = reply.mediaId;
+        submitForm.responseMediaUrl = reply.url;
+        submitForm.responseTitle = reply.title;
+        submitForm.responseDescription = reply.description;
+        submitForm.responseThumbMediaId = reply.thumbMediaId;
+        submitForm.responseThumbMediaUrl = reply.thumbMediaUrl;
+        submitForm.responseArticles = reply.articles;
+        submitForm.responseMusicUrl = reply.musicUrl;
+        submitForm.responseHqMusicUrl = reply.hqMusicUrl;
+      }
+      delete submitForm.reply;
+
       if (submitForm.id === undefined) {
         await createAutoReply(submitForm);
         message.success('新增成功');

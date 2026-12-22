@@ -35,37 +35,22 @@ defineOptions({
   name: 'SimpleProcessDesigner',
 });
 
-const props = defineProps({
-  modelName: {
-    type: String,
-    required: false,
-    default: undefined,
+const props = withDefaults(
+  defineProps<{
+    modelFormId?: number; // 流程表单 ID
+    modelFormType?: number; // 表单类型
+    modelName?: string;
+    startDeptIds?: number[]; // 可发起流程的部门编号
+    startUserIds?: number[]; // 可发起流程的人员编号
+  }>(),
+  {
+    modelFormId: undefined,
+    modelFormType: BpmModelFormType.NORMAL,
+    modelName: undefined,
+    startDeptIds: undefined,
+    startUserIds: undefined,
   },
-  // 流程表单 ID
-  modelFormId: {
-    type: Number,
-    required: false,
-    default: undefined,
-  },
-  // 表单类型
-  modelFormType: {
-    type: Number,
-    required: false,
-    default: BpmModelFormType.NORMAL,
-  },
-  // 可发起流程的人员编号
-  startUserIds: {
-    type: Array,
-    required: false,
-    default: undefined,
-  },
-  // 可发起流程的部门编号
-  startDeptIds: {
-    type: Array,
-    required: false,
-    default: undefined,
-  },
-});
+);
 const emits = defineEmits<{
   success: [simpleModelNode: SimpleFlowNode];
 }>();

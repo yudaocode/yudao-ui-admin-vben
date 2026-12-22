@@ -430,7 +430,7 @@ function removeRejected() {
 /** 保存操作 */
 async function handleSave() {
   try {
-    await ruleFormRef.value?.validate();
+    await ruleFormRef.value!.validate();
   } catch {
     return;
   }

@@ -48,7 +48,10 @@ const formRules: FormProps['rules'] = {
   categoryId: [
     { required: true, message: '请选择模板分类', trigger: 'change' },
   ],
-  name: [{ required: true, message: '请输入模板名称', trigger: 'blur' }],
+  name: [
+    { required: true, message: '请输入模板名称', trigger: 'blur' },
+    { max: 255, message: '模板名称长度不能超过 255 个字符', trigger: 'blur' },
+  ],
 };
 
 /** 打开弹窗 */

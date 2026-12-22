@@ -64,7 +64,6 @@ const emit = defineEmits<{
 }>();
 
 const formRef = ref<FormInstance>();
-const formLoading = ref(false);
 const dialogTitle = ref('定薪/调薪');
 const employeeDisabled = ref(false);
 const salaryOptionList = ref<HrmSalaryOptionRespVO[]>([]);
@@ -275,33 +274,26 @@ async function loadSalaryEmployee() {
   if (!formData.value.employeeId) {
     return;
   }
-  formLoading.value = true;
-  try {
-    const salaryEmployee = await getSalaryEmployeeInfo(
-      formData.value.employeeId,
+  const salaryEmployee = await getSalaryEmployeeInfo(formData.value.employeeId);
+  if (salaryEmployee?.id) {
+    formData.value.recordType = HrmSalaryRecordType.CHANGE;
+    beforeTotal.value = salaryEmployee.regularSalary || 0;
+    probationBeforeTotal.value = salaryEmployee.probationSalary || 0;
+    resetDraftMaps(
+      salaryEmployee.salaryOptions?.length
+        ? salaryEmployee.salaryOptions
+        : buildDefaultOptionValues(),
+      salaryEmployee.probationSalaryOptions?.length
+        ? salaryEmployee.probationSalaryOptions
+        : buildDefaultOptionValues(),
     );
-    if (salaryEmployee?.id) {
-      formData.value.recordType = HrmSalaryRecordType.CHANGE;
-      beforeTotal.value = salaryEmployee.regularSalary || 0;
-      probationBeforeTotal.value = salaryEmployee.probationSalary || 0;
-      resetDraftMaps(
-        salaryEmployee.salaryOptions?.length
-          ? salaryEmployee.salaryOptions
-          : buildDefaultOptionValues(),
-        salaryEmployee.probationSalaryOptions?.length
-          ? salaryEmployee.probationSalaryOptions
-          : buildDefaultOptionValues(),
-      );
-    } else {
-      formData.value.recordType = HrmSalaryRecordType.FIXED;
-      beforeTotal.value = 0;
-      probationBeforeTotal.value = 0;
-      resetDraftMaps(buildDefaultOptionValues(), buildDefaultOptionValues());
-    }
-    applySelectedTemplate(false);
-  } finally {
-    formLoading.value = false;
+  } else {
+    formData.value.recordType = HrmSalaryRecordType.FIXED;
+    beforeTotal.value = 0;
+    probationBeforeTotal.value = 0;
+    resetDraftMaps(buildDefaultOptionValues(), buildDefaultOptionValues());
   }
+  applySelectedTemplate(false);
 }
 
 /** 重置表单 */
@@ -318,16 +310,14 @@ function resetForm() {
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    await formRef.value?.validate();
+    await formRef.value!.validate();
     modalApi.lock();
     try {
-      formLoading.value = true;
       await updateSalaryEmployeeInfo(formData.value);
       message.success($t('ui.actionMessage.updateSuccess'));
       await modalApi.close();
       emit('success');
     } finally {
-      formLoading.value = false;
       modalApi.unlock();
     }
   },
@@ -340,7 +330,6 @@ const [Modal, modalApi] = useVbenModal({
     dialogTitle.value = '定薪/调薪';
     resetForm();
     modalApi.setState({ title: dialogTitle.value });
-    formLoading.value = true;
     optionGridApi.setLoading(true);
     try {
       await loadSimpleData();
@@ -376,7 +365,6 @@ const [Modal, modalApi] = useVbenModal({
         applySelectedTemplate(false);
       }
     } finally {
-      formLoading.value = false;
       optionGridApi.setLoading(false);
     }
   },

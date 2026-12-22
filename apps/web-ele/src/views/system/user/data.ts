@@ -36,6 +36,15 @@ export function useFormSchema(): VbenFormSchema<UserSaveReqVO>[] {
       dependencies: {
         triggerFields: ['id'],
         disabled: (values) => !!values.id,
+        rules: (values) =>
+          values.id
+            ? 'required'
+            : z
+                .string({ message: '请输入用户名称' })
+                .min(1, '请输入用户名称')
+                .min(4, '用户名称长度为 4-30 个字符')
+                .max(30, '用户名称长度为 4-30 个字符')
+                .regex(/^[a-zA-Z0-9]+$/, '用户名称由数字、字母组成'),
       },
     },
     {
@@ -49,6 +58,13 @@ export function useFormSchema(): VbenFormSchema<UserSaveReqVO>[] {
       dependencies: {
         triggerFields: ['id'],
         show: (values) => !values.id,
+        // 动态返回规则，避免推导出空串初始值并在编辑时提交
+        rules: () =>
+          z
+            .string({ message: '请输入用户密码' })
+            .min(1, '请输入用户密码')
+            .min(4, '密码长度不能少于 4 个字符')
+            .max(16, '密码长度不能超过 16 个字符'),
       },
     },
     {

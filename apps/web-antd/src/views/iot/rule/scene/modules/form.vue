@@ -43,7 +43,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
   async onConfirm() {
     // 校验表单
     try {
-      await formRef.value?.validate();
+      await formRef.value!.validate();
     } catch {
       return;
     }

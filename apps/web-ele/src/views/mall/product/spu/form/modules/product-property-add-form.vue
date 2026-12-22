@@ -93,21 +93,21 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-    const values = await formApi.getValues();
-    // name 为数组，遍历数组，进行重复添加校验
-    const names = values.name;
-    for (const name of names) {
-      // 重复添加校验
-      for (const attrItem of attributeList.value) {
-        if (attrItem.name === name) {
-          ElMessage.error('该属性已存在，请勿重复添加');
-          return;
-        }
-      }
-    }
-
     modalApi.lock();
     try {
+      const values = await formApi.getValues();
+      // name 为数组，遍历数组，进行重复添加校验
+      const names = values.name;
+      for (const name of names) {
+        // 重复添加校验
+        for (const attrItem of attributeList.value) {
+          if (attrItem.name === name) {
+            ElMessage.error('该属性已存在，请勿重复添加');
+            return;
+          }
+        }
+      }
+
       for (const name of names) {
         const existProperty = attributeOptions.value.find(
           (item: ProductPropertyRespVO) => item.name === name,

@@ -55,7 +55,6 @@ const emit = defineEmits<{
 }>();
 
 const formRef = ref<FormInstance>();
-const formLoading = ref(false);
 const minEffectDate = ref<string>();
 const deptTree = ref<DeptSimpleRespVO[]>([]);
 const formData = ref<HrmSalaryEmployeeInfoUpdateListReqVO>(
@@ -131,7 +130,6 @@ const [Modal, modalApi] = useVbenModal({
     await formRef.value.validate();
     modalApi.lock();
     try {
-      formLoading.value = true;
       const data = await updateSalaryEmployeeInfoList(formData.value);
       const successCount = data.successEmployeeIds.length;
       const failureCount = Object.keys(data.failureEmployeeReasons).length;
@@ -148,7 +146,6 @@ const [Modal, modalApi] = useVbenModal({
         emit('success');
       }
     } finally {
-      formLoading.value = false;
       modalApi.unlock();
     }
   },
@@ -160,7 +157,6 @@ const [Modal, modalApi] = useVbenModal({
     }
     formData.value = createDefaultFormData();
     formData.value.employeeIds = [...((modalApi.getData() as number[]) || [])];
-    formLoading.value = true;
     optionGridApi.setLoading(true);
     try {
       const [options, adjustmentMinEffectDate, deptList] = await Promise.all([
@@ -177,7 +173,6 @@ const [Modal, modalApi] = useVbenModal({
         .map((option) => ({ code: option.code, name: option.name, value: 0 }));
       minEffectDate.value = adjustmentMinEffectDate || undefined;
     } finally {
-      formLoading.value = false;
       optionGridApi.setLoading(false);
     }
   },

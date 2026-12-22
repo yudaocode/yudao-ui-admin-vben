@@ -59,7 +59,7 @@ async function getDemo02CategoryTree() {
 const [Modal, modalApi] = useVbenModal<{ id?: number; parentId?: number }>({
   async onConfirm() {
     // 校验表单
-    await formRef.value?.validate();
+    await formRef.value!.validate();
     modalApi.lock();
     try {
       // 提交请求

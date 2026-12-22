@@ -77,12 +77,15 @@ async function handleSchemeChange(scheme?: HrmInsuranceSchemeRespVO) {
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    const values = await formApi.getValues();
-    if (!valid || !formData.value.id || !values.schemeId) {
+    if (!valid || !formData.value.id) {
       return;
     }
     modalApi.lock();
     try {
+      const values = await formApi.getValues();
+      if (!values.schemeId) {
+        return;
+      }
       await updateInsuranceMonthEmployeeRecord({
         id: formData.value.id,
         schemeId: values.schemeId as number,

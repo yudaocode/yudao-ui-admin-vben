@@ -52,7 +52,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     }
     // 校验数据源配置
     try {
-      await sourceConfigRef.value?.validate();
+      await sourceConfigRef.value!.validate();
     } catch {
       return;
     }

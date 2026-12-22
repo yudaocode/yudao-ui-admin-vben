@@ -199,7 +199,7 @@ const [BasicInfoModal, basicInfoModalApi] = useVbenModal({
   /** 确定基本信息：校验通过后关闭弹窗；修改随下一次保存提交 */
   async onConfirm() {
     try {
-      await basicInfoRef.value?.validate();
+      await basicInfoRef.value!.validate();
     } catch {
       return;
     }
