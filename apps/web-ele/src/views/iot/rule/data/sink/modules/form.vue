@@ -33,6 +33,7 @@ import {
 import { $t } from '#/locales';
 
 import DatabaseConfigForm from './config/database-config-form.vue';
+import DeviceConfigForm from './config/device-config-form.vue';
 import HttpConfigForm from './config/http-config-form.vue';
 import KafkaMqConfigForm from './config/kafka-mq-config-form.vue';
 import MqttConfigForm from './config/mqtt-config-form.vue';
@@ -40,6 +41,7 @@ import RabbitMqConfigForm from './config/rabbit-mq-config-form.vue';
 import RedisStreamConfigForm from './config/redis-stream-config-form.vue';
 import RocketMqConfigForm from './config/rocket-mq-config-form.vue';
 import TcpConfigForm from './config/tcp-config-form.vue';
+import TopicConfigForm from './config/topic-config-form.vue';
 import WebSocketConfigForm from './config/websocket-config-form.vue';
 
 const emit = defineEmits<{ success: [] }>();
@@ -178,6 +180,14 @@ function handleTypeChange(type: number) {
       />
       <RedisStreamConfigForm
         v-if="formData.type === IotDataSinkTypeEnum.REDIS_STREAM"
+        v-model="formData.config"
+      />
+      <DeviceConfigForm
+        v-if="formData.type === IotDataSinkTypeEnum.DEVICE"
+        v-model="formData.config"
+      />
+      <TopicConfigForm
+        v-if="formData.type === IotDataSinkTypeEnum.TOPIC"
         v-model="formData.config"
       />
       <ElFormItem

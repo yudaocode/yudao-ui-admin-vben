@@ -4,6 +4,9 @@ import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { onMounted, ref } from 'vue';
 
+import { DICT_TYPE } from '@vben/constants';
+import { getDictLabel } from '@vben/hooks';
+
 import { Select } from 'antdv-next';
 
 import { getSimpleProductList } from '#/api/iot/product/product';
@@ -12,7 +15,9 @@ defineOptions({ name: 'ProductSelect' });
 
 const props = defineProps<{
   deviceType?: number; // 设备类型过滤
+  filter?: (product: IotProductRespVO) => boolean; // 自定义过滤，返回 false 的产品不展示
   modelValue?: number;
+  showProtocol?: boolean; // 是否在产品名称后展示接入协议
 }>();
 
 const emit = defineEmits<{
@@ -33,23 +38,44 @@ function handleChange(value: any) {
 async function getProductList() {
   try {
     loading.value = true;
-    productList.value = (await getSimpleProductList(props.deviceType)) || [];
+    const list = (await getSimpleProductList(props.deviceType)) || [];
+    const filter = props.filter;
+    productList.value = filter
+      ? list.filter((product) => filter(product))
+      : list;
   } finally {
     loading.value = false;
   }
 }
 
+/** 获取产品的显示名称 */
+function getProductLabel(product: IotProductRespVO) {
+  if (!props.showProtocol) {
+    return product.name;
+  }
+  // 字典没有配置该协议时，展示协议编码
+  const protocolName =
+    getDictLabel(DICT_TYPE.IOT_PROTOCOL_TYPE, product.protocolType) ||
+    product.protocolType;
+  return protocolName ? `${product.name}（${protocolName}）` : product.name;
+}
+
+/** 获取已加载的产品 */
+function getProduct(id?: number) {
+  return productList.value.find((item) => item.id === id);
+}
+
 /** 格式化选中值 */
 function format(value?: number) {
-  const id = arguments.length > 0 ? value : props.modelValue;
-  return productList.value.find((item) => item.id === id)?.name ?? '';
+  const product = getProduct(arguments.length > 0 ? value : props.modelValue);
+  return product ? getProductLabel(product) : '';
 }
 
 /** 初始化 */
 onMounted(getProductList);
 
-/** 供父组件获取选项的显示文本 */
-defineExpose({ format });
+/** format 供父组件获取选项的显示文本 */
+defineExpose({ format, getProduct });
 </script>
 
 <template>
@@ -57,7 +83,7 @@ defineExpose({ format });
     :value="modelValue"
     :options="
       productList.map((product) => ({
-        label: product.name,
+        label: getProductLabel(product),
         value: product.id,
       }))
     "
