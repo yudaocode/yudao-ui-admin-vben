@@ -129,7 +129,7 @@ function handleChange(value: SelectValue) {
 }
 
 /** 初始化 */
-onMounted(() => handleSearch());
+onMounted(handleSearch);
 </script>
 
 <template>

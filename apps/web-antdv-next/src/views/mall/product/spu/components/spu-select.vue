@@ -151,7 +151,10 @@ const gridColumns = computed<VxeTableGridOptions['columns']>(() => {
   // 将 checkbox 替换为 radio
   return columns?.map((col) => {
     if (col.type === 'checkbox') {
-      return { ...col, type: 'radio' };
+      return {
+        ...col,
+        type: 'radio',
+      };
     }
     return col;
   });

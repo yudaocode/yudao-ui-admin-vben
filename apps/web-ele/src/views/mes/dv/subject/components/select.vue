@@ -119,7 +119,7 @@ function handleChange(value: number | string | undefined) {
 }
 
 /** 初始化 */
-onMounted(() => handleSearch());
+onMounted(handleSearch);
 </script>
 
 <template>

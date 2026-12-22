@@ -53,8 +53,8 @@ function isIfShow(action: ActionItem): boolean {
   return isIfShow;
 }
 
-const getActions = computed(() => {
-  return (toRaw(props.actions) || [])
+const getActions = computed(() =>
+  (toRaw(props.actions) || [])
     .filter((action) => isIfShow(action))
     .map((action) => {
       const { popConfirm } = action;
@@ -66,11 +66,11 @@ const getActions = computed(() => {
         onCancel: popConfirm?.cancel,
         enable: !!popConfirm,
       };
-    });
-}); // 处理按钮 actions
+    }),
+); // 处理按钮 actions
 
-const getDropdownList = computed((): any[] => {
-  return (toRaw(props.dropDownActions) || [])
+const getDropdownList = computed((): any[] =>
+  (toRaw(props.dropDownActions) || [])
     .filter((action) => isIfShow(action))
     .map((action, index) => {
       const { label, popConfirm } = action;
@@ -83,8 +83,8 @@ const getDropdownList = computed((): any[] => {
         divider:
           index < props.dropDownActions.length - 1 ? props.divider : false,
       };
-    });
-});
+    }),
+);
 
 /** 转换气泡确认框属性 */
 function getPopConfirmProps(attrs: PopConfirm) {
