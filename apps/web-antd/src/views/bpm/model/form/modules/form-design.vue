@@ -131,7 +131,7 @@ defineExpose({ validate });
           placeholder="请输入表单提交路由"
         />
         <Tooltip
-          title="自定义表单的提交路径，使用 Vue 的路由地址，例如说: /bpm/oa/leave/create.vue"
+          title="自定义表单的提交路径，使用 Vue 的路由地址，例如说: /bpm/oa/leave/create"
           placement="top"
         >
           <IconifyIcon

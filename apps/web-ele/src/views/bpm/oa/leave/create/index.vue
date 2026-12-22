@@ -32,7 +32,7 @@ import { $t } from '#/locales';
 import { router } from '#/router';
 import { ProcessInstanceTimeline } from '#/views/bpm/process-instance/components';
 
-import { useFormSchema } from './data';
+import { useFormSchema } from '../data';
 
 type LeaveCreateData = BpmOALeaveRespVO & {
   startUserSelectAssignees?: Record<string, number[]>;

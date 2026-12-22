@@ -15,7 +15,7 @@ import { useTabs } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { parseId } from '@vben/utils';
 
-import { Button, Card, Col, message, Row, Space } from 'antdv-next';
+import { Button, Card, Col, message, Row, Space } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
 import { getProcessDefinition } from '#/api/bpm/definition';
@@ -25,7 +25,7 @@ import { $t } from '#/locales';
 import { router } from '#/router';
 import { ProcessInstanceTimeline } from '#/views/bpm/process-instance/components';
 
-import { useFormSchema } from './data';
+import { useFormSchema } from '../data';
 
 type LeaveCreateData = BpmOALeaveRespVO & {
   startUserSelectAssignees?: Record<string, number[]>;
