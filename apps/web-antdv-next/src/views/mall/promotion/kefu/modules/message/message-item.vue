@@ -3,8 +3,6 @@ import type { KeFuMessageRespVO } from '#/api/mall/promotion/kefu/message';
 
 import { UserTypeEnum } from '@vben/constants';
 
-/** 消息组件 */
-
 defineProps<{
   message: KeFuMessageRespVO;
 }>();

@@ -261,8 +261,14 @@ async function handleDeleteFriend() {
   emit('deleted', target);
 }
 
-/** 更多菜单点击：Menu.Item 不转发返回值，删除联系人经 Menu 分发 */
+/** 更多菜单点击：Menu.Item 不转发返回值，异步操作经 Menu 分发 */
 function handleMoreMenuClick({ key }: { key: number | string }) {
+  if (key === 'block') {
+    return handleBlock();
+  }
+  if (key === 'unblock') {
+    return handleUnblock();
+  }
   if (key === 'delete') {
     return handleDeleteFriend();
   }
@@ -335,12 +341,10 @@ function handleMoreMenuClick({ key }: { key: number | string }) {
               <!-- 把他推荐给朋友：以个人名片消息形式发到选中的会话 -->
               <Menu.Item @click="handleRecommend">把他推荐给朋友</Menu.Item>
               <!-- 拉黑 / 移出黑名单：按 friendInfo.blocked 切换文案 -->
-              <Menu.Item v-if="!isBlocked" divided @click="handleBlock">
+              <Menu.Item v-if="!isBlocked" key="block" divided>
                 加入黑名单
               </Menu.Item>
-              <Menu.Item v-else divided @click="handleUnblock">
-                移出黑名单
-              </Menu.Item>
+              <Menu.Item v-else key="unblock" divided>移出黑名单</Menu.Item>
               <Menu.Item key="delete" divided>
                 <span class="text-[var(--ant-color-error)]">删除联系人</span>
               </Menu.Item>

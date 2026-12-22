@@ -50,8 +50,8 @@ function handleChange(val: any[]) {
   }
 }
 
-/** 删除优惠券 */
-function handleDelete(index: number) {
+/** 移除优惠券 */
+function handleRemove(index: number) {
   list.value.splice(index, 1);
 }
 
@@ -144,7 +144,7 @@ onMounted(async () => {
             type="danger"
             text
             size="small"
-            @click="handleDelete(index)"
+            @click="handleRemove(index)"
           >
             删除
           </ElButton>

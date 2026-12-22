@@ -16,8 +16,8 @@ import { Button, message, Tag } from 'antdv-next';
 import { useVbenForm } from '#/adapter/form';
 import { createFollowUpRecord } from '#/api/crm/followup';
 import { $t } from '#/locales';
-import BusinessListModal from '#/views/crm/business/components/detail-list-modal.vue';
-import ContactListModal from '#/views/crm/contact/components/detail-list-modal.vue';
+import { BusinessListModal } from '#/views/crm/business/components';
+import { ContactListModal } from '#/views/crm/contact/components';
 
 import { useFormSchema } from '../data';
 

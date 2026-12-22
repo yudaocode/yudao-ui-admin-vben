@@ -191,9 +191,7 @@ defineExpose({ calculationLastMessageTime });
           >
             <ElAvatar :src="item.userAvatar" alt="avatar" :size="30" />
           </div>
-          <div class="ml-2 text-sm font-semibold">
-            {{ item.userNickname || 'null' }}
-          </div>
+          <div class="ml-2 text-sm font-semibold">{{ item.userNickname }}</div>
           <!-- 最后聊天内容 -->
           <div
             v-dompurify-html="

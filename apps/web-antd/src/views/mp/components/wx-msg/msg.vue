@@ -17,7 +17,7 @@ withDefaults(
     item?: any;
   }>(),
   {
-    item: {},
+    item: () => ({}),
   },
 );
 </script>

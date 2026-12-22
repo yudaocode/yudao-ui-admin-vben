@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { UploadFile, UploadProps } from 'ant-design-vue';
+import type { FileType } from 'ant-design-vue/es/upload/interface';
 import type { UploadRequestOption } from 'ant-design-vue/lib/vc-upload/interface';
 
 import type { ImageUploadProps } from './types';
@@ -168,7 +169,7 @@ function handleCancel() {
  * @param file 待上传的文件
  * @returns 是否允许上传
  */
-async function beforeUpload(file: File) {
+async function beforeUpload(file: FileType) {
   // 检查文件数量限制
   if (limit.value !== undefined && fileList.value!.length >= limit.value) {
     message.error($t('ui.upload.maxNumber', [limit.value]));

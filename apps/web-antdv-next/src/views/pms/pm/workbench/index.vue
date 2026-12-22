@@ -17,16 +17,9 @@ import { DICT_TYPE, PmsWorkItemType } from '@vben/constants';
 import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
-import {
-  Badge,
-  Button,
-  DatePicker,
-  message,
-  Select,
-  TabPane,
-  Tabs,
-} from 'antdv-next';
+import { Badge, Button, message, Select, TabPane, Tabs } from 'antdv-next';
 
+import { DatePicker } from '#/adapter/component/date-picker';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getProjectMemberList } from '#/api/pms/pm/project/member';
 import {

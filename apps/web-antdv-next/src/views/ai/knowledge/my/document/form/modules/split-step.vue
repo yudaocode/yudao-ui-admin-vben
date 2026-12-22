@@ -676,12 +676,8 @@ onMounted(async () => {
             <IconifyIcon icon="lucide:chevron-down" class="ml-1" />
           </div>
           <template #popupRender>
-            <Menu>
-              <MenuItem
-                v-for="(file, index) in modelData.list"
-                :key="index"
-                @click="selectFile(Number(index))"
-              >
+            <Menu @click="({ key }) => selectFile(Number(key))">
+              <MenuItem v-for="(file, index) in modelData.list" :key="index">
                 {{ file.name }}
                 <span v-if="file.chunks" class="ml-1 text-xs text-gray-500">
                   ({{ file.chunks.length }}个分段)

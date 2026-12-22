@@ -204,13 +204,13 @@ async function startEditName() {
 
 const [BasicInfoModal, basicInfoModalApi] = useVbenModal({
   showCancelButton: false,
-  /** 确定基本信息：校验通过后关闭弹窗；修改随下一次保存提交 */
   async onConfirm() {
     try {
       await basicInfoRef.value!.validate();
     } catch {
       return;
     }
+    // 只关闭弹窗，修改随下一次保存提交
     await basicInfoModalApi.close();
   },
 });

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { UploadFile, UploadProps } from 'ant-design-vue';
+import type { FileType } from 'ant-design-vue/es/upload/interface';
 import type { UploadRequestOption } from 'ant-design-vue/lib/vc-upload/interface';
 
 import type { FileUploadProps } from './types';
@@ -166,7 +167,7 @@ function handleUploadError(error: any) {
  * @param files 本次选择的全部文件
  * @returns 是否允许上传
  */
-async function beforeUpload(file: File, files: File[] = [file]) {
+async function beforeUpload(file: FileType, files: FileType[] = [file]) {
   // 已有文件加本批文件超过数量限制时整批拒绝（只读取文件内容时不计数）
   if (
     !props.returnText &&

@@ -16,7 +16,6 @@ import { IconifyIcon } from '@vben/icons';
 
 import {
   Button,
-  DatePicker,
   Divider,
   Input,
   message,
@@ -26,6 +25,7 @@ import {
 } from 'antdv-next';
 import dayjs from 'dayjs';
 
+import { DatePicker } from '#/adapter/component/date-picker';
 import { useVbenForm } from '#/adapter/form';
 import {
   createWorkReport,

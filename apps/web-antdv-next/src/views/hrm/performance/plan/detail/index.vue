@@ -230,6 +230,16 @@ async function handleDelete() {
   close();
 }
 
+/** 更多菜单点击：Menu.Item 不转发返回值，异步操作经 Menu 分发 */
+function handleMoreMenuClick({ key }: { key: number | string }) {
+  if (key === 'interview' || key === 'archive' || key === 'terminate') {
+    return handleAction(key);
+  }
+  if (key === 'delete') {
+    return handleDelete();
+  }
+}
+
 /** 移除参评员工 */
 async function handleRemoveEmployees() {
   if (checkedEmployeeIds.value.length === 0) {
@@ -508,13 +518,13 @@ onMounted(async () => {
             <IconifyIcon class="ml-1" icon="lucide:chevron-down" />
           </Button>
           <template #popupRender>
-            <Menu>
+            <Menu @click="handleMoreMenuClick">
               <Menu.Item
                 v-if="
                   plan.status === HrmPerformancePlanStatus.RUNNING &&
                   plan.interviewReady
                 "
-                @click="handleAction('interview')"
+                key="interview"
               >
                 发起面谈
               </Menu.Item>
@@ -523,19 +533,17 @@ onMounted(async () => {
                   plan.status === HrmPerformancePlanStatus.RUNNING &&
                   plan.archiveReady
                 "
-                @click="handleAction('archive')"
+                key="archive"
               >
                 归档
               </Menu.Item>
               <Menu.Item
                 v-if="plan.status === HrmPerformancePlanStatus.RUNNING"
-                @click="handleAction('terminate')"
+                key="terminate"
               >
                 终止
               </Menu.Item>
-              <Menu.Item v-if="isEditable" @click="handleDelete">
-                删除
-              </Menu.Item>
+              <Menu.Item v-if="isEditable" key="delete">删除</Menu.Item>
             </Menu>
           </template>
         </Dropdown>

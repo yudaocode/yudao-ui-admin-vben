@@ -2,6 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
+import type { FileType } from 'ant-design-vue/es/upload/interface';
 import type { UploadRequestOption } from 'ant-design-vue/lib/vc-upload/interface';
 
 import type { AiMusicRespVO } from '#/api/ai/creation/music';
@@ -269,7 +270,7 @@ const uploading = ref(false);
 const { httpRequest } = useUpload();
 
 /** 上传前校验：模型、格式、大小 */
-function beforeUpload(file: File) {
+function beforeUpload(file: FileType) {
   if (!formData.modelId) {
     message.warning('请先选择模型');
     return false;

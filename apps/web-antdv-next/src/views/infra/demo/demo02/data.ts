@@ -92,12 +92,12 @@ export function useGridColumns(): VxeTableGridOptions<Demo02CategoryRespVO>['col
       field: 'id',
       title: '编号',
       minWidth: 120,
+      treeNode: true,
     },
     {
       field: 'name',
       title: '名字',
       minWidth: 120,
-      treeNode: true,
     },
     {
       field: 'parentId',

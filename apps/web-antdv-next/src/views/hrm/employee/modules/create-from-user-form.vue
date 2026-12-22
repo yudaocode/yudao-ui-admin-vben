@@ -15,15 +15,9 @@ import {
 import { getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
-import {
-  DatePicker,
-  Input,
-  InputNumber,
-  message,
-  Select,
-  TreeSelect,
-} from 'antdv-next';
+import { Input, InputNumber, message, Select, TreeSelect } from 'antdv-next';
 
+import { DatePicker } from '#/adapter/component/date-picker';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { createEmployeeList, getBoundUserIdList } from '#/api/hrm/employee';
 import { getSimpleDeptList } from '#/api/system/dept';
@@ -221,7 +215,7 @@ async function removeRow(index: number) {
           class="w-full"
           show-time
           value-format="x"
-          @update:value="(value) => (row.entryTime = Number(value))"
+          @update:value="row.entryTime = Number($event)"
         />
       </template>
       <template #type="{ row }">

@@ -19,7 +19,7 @@ withDefaults(
     item?: any;
   }>(),
   {
-    item: {},
+    item: () => ({}),
   },
 );
 </script>
@@ -57,7 +57,8 @@ withDefaults(
         <div
           class="mb-3 text-base text-[rgba(0,0,0,0.85)] hover:text-[#1890ff]"
         >
-          <IconifyIcon icon="ep:link" class="mr-1 inline-block" />{{ item.title }}
+          <IconifyIcon icon="ep:link" class="mr-1 inline-block" />
+          {{ item.title }}
         </div>
       </ElLink>
       <div

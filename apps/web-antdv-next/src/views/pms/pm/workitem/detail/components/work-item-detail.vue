@@ -21,7 +21,6 @@ import {
   Button,
   Collapse,
   CollapsePanel,
-  DatePicker,
   Dropdown,
   InputNumber,
   Menu,
@@ -33,6 +32,7 @@ import {
   Tooltip,
 } from 'antdv-next';
 
+import { DatePicker } from '#/adapter/component/date-picker';
 import { getProject } from '#/api/pms/pm/project';
 import {
   archiveWorkItem,

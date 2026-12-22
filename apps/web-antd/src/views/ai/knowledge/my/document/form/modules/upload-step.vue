@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
+import type { FileType } from 'ant-design-vue/es/upload/interface';
 import type { UploadRequestOption } from 'ant-design-vue/lib/vc-upload/interface';
 
 import type { PropType } from 'vue';
@@ -101,7 +102,7 @@ const isAllUploaded = computed(
 ); // 是否可以进入下一步：至少一个文件且没有上传中的文件
 
 /** 上传前检查文件类型和大小 */
-function beforeUpload(file: File) {
+function beforeUpload(file: FileType) {
   // 1.1 检查文件扩展名
   const fileName = file.name.toLowerCase();
   const fileExtension = fileName.slice(fileName.lastIndexOf('.') + 1);
