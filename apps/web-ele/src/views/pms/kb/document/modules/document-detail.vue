@@ -29,6 +29,7 @@ import {
 
 import { deleteKnowledgeDocument } from '#/api/pms/kb/content/document';
 import { FilePreview } from '#/components/file-preview';
+import { $t } from '#/locales';
 import {
   canDeleteKnowledgeContent,
   canEditKnowledgeContent,
@@ -94,7 +95,9 @@ async function handleDelete() {
   }
   // 发起删除
   await deleteKnowledgeDocument(props.document.id);
-  ElMessage.success('删除成功');
+  ElMessage.success(
+    $t('ui.actionMessage.deleteSuccess', [props.document.title]),
+  );
   // 通知父组件刷新目录树
   emit('delete');
 }

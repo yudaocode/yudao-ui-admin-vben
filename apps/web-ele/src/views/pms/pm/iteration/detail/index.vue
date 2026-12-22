@@ -57,6 +57,7 @@ import {
 } from '#/api/pms/pm/iteration';
 import { getProject } from '#/api/pms/pm/project';
 import { getWorkItemPage } from '#/api/pms/pm/workitem';
+import { $t } from '#/locales';
 import {
   IterationForm,
   IterationStartForm,
@@ -273,7 +274,9 @@ async function handleDelete() {
     return;
   }
   await deleteIteration(iteration.value.id!);
-  ElMessage.success('删除成功');
+  ElMessage.success(
+    $t('ui.actionMessage.deleteSuccess', [iteration.value.name]),
+  );
   close();
 }
 

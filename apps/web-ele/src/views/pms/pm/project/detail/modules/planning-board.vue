@@ -45,6 +45,7 @@ import {
   updateWorkItemIteration,
   updateWorkItemPlanningSort,
 } from '#/api/pms/pm/workitem';
+import { $t } from '#/locales';
 import {
   IterationForm,
   IterationStartForm,
@@ -247,7 +248,7 @@ async function handleDeleteIteration(iteration: PlanningIteration) {
   }
   await deleteIteration(iteration.id);
   expandedIterationIds.delete(iteration.id);
-  ElMessage.success('删除成功');
+  ElMessage.success($t('ui.actionMessage.deleteSuccess', [iteration.name]));
   await getPlanningData();
 }
 

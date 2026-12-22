@@ -78,6 +78,7 @@ import {
   updateVoucher,
   updateVoucherReviewStatus,
 } from '#/api/fms/voucher';
+import { $t } from '#/locales';
 import { FmsAuxiliaryItemForm as ItemForm } from '#/views/fms/config/auxiliary/components';
 import { FmsDigestLibrary } from '#/views/fms/config/digest/components';
 import { FmsSubjectForm as SubjectForm } from '#/views/fms/config/subject/components';
@@ -1198,7 +1199,7 @@ async function handleReview(status: number) {
     return;
   }
   await updateVoucherReviewStatus(accountSetId.value, [formData.id], status);
-  message.success('操作成功');
+  message.success($t('ui.actionMessage.operationSuccess'));
   await loadDetail(formData.id);
 }
 

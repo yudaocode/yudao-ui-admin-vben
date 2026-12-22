@@ -13,6 +13,7 @@ import {
   deleteKnowledgeDocumentLabel,
   getKnowledgeDocumentLabelList,
 } from '#/api/pms/kb/content/document/label';
+import { $t } from '#/locales';
 
 import { useLabelManageGridColumns } from '../data';
 import KnowledgeLabelForm from './form.vue';
@@ -60,7 +61,7 @@ function handleForm(label?: PmsKnowledgeDocumentLabelRespVO) {
 async function handleDelete(label: PmsKnowledgeDocumentLabelRespVO) {
   // 发起删除
   await deleteKnowledgeDocumentLabel(label.id);
-  message.success('删除成功');
+  message.success($t('ui.actionMessage.deleteSuccess', [label.name]));
   await gridApi.query();
   emit('success');
 }

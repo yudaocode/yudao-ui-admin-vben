@@ -30,6 +30,7 @@ import {
 } from '#/api/iot/device/opcua/point';
 import { useDescription } from '#/components/description';
 import { DictTag } from '#/components/dict-tag';
+import { $t } from '#/locales';
 
 import DeviceOpcUaConfigForm from './opcua-config-form.vue';
 import DeviceOpcUaPointForm from './opcua-point-form.vue';
@@ -267,7 +268,9 @@ function handlePointForm(id?: number) {
 /** 删除点位 */
 async function handleDeletePoint(row: IotDeviceOpcUaPointRespVO) {
   await deleteDeviceOpcUaPoint(row.id);
-  ElMessage.success('删除成功');
+  ElMessage.success(
+    $t('ui.actionMessage.deleteSuccess', [row.name || row.nodeId]),
+  );
   await gridApi.query();
 }
 

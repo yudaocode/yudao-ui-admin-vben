@@ -28,6 +28,7 @@ import {
 } from '#/api/iot/device/modbus/point';
 import { useDescription } from '#/components/description';
 import { DictTag } from '#/components/dict-tag';
+import { $t } from '#/locales';
 
 import DeviceModbusConfigForm from './modbus-config-form.vue';
 import DeviceModbusPointForm from './modbus-point-form.vue';
@@ -283,7 +284,7 @@ async function handleDeletePoint(row: IotDeviceModbusPointRespVO) {
     return;
   }
   await deleteDeviceModbusPoint(row.id!);
-  ElMessage.success('删除成功');
+  ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
   await gridApi.query();
 }
 

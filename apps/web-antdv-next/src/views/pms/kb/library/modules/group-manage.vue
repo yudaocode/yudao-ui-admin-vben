@@ -15,6 +15,7 @@ import {
   getKnowledgeGroupList,
   updateKnowledgeGroupSort,
 } from '#/api/pms/kb/library/group';
+import { $t } from '#/locales';
 
 import { useKnowledgeGroupGridColumns } from '../data';
 import KnowledgeGroupForm from './group-form.vue';
@@ -85,7 +86,7 @@ async function handleSaveSort() {
 async function handleDelete(row: PmsKnowledgeGroupRespVO) {
   // 发起删除
   await deleteKnowledgeGroup(row.id!);
-  message.success('删除成功');
+  message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
   // 刷新列表
   emit('success');
   await gridApi.query();

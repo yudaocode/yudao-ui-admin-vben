@@ -39,6 +39,7 @@ import {
   recycleFileNode,
   restoreFileNode,
 } from '#/api/oa/file/node';
+import { $t } from '#/locales';
 import { OA_FILE_SCOPE_OPTIONS } from '#/views/oa/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
@@ -203,7 +204,7 @@ async function handleDelete(row: OaFileNodeRespVO) {
   });
   try {
     await deleteFileNode(row.id!);
-    ElMessage.success('删除成功');
+    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
     await handleSuccess();
   } finally {
     loadingInstance.close();

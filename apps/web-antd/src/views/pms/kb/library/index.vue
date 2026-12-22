@@ -39,6 +39,7 @@ import {
   moveKnowledgeLibraryToGroup,
 } from '#/api/pms/kb/library/group';
 import { exitKnowledgeLibrary } from '#/api/pms/kb/library/member';
+import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import KnowledgeLibraryForm from './modules/form.vue';
@@ -122,7 +123,7 @@ function handleDetail(id: number) {
 async function handleDelete(library: PmsKnowledgeLibraryRespVO) {
   // 发起删除
   await deleteKnowledgeLibrary(library.id);
-  message.success('删除成功');
+  message.success($t('ui.actionMessage.deleteSuccess', [library.name]));
   // 刷新列表
   handleRefresh();
 }

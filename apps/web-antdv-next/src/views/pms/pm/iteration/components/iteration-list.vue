@@ -15,6 +15,7 @@ import {
   deleteIteration,
   getIterationPage,
 } from '#/api/pms/pm/iteration';
+import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from '../list/data';
 import IterationForm from './iteration-form.vue';
@@ -66,7 +67,7 @@ function handleDetail(iteration: PmsIterationRespVO) {
 /** 删除迭代 */
 async function handleDelete(iteration: PmsIterationRespVO) {
   await deleteIteration(iteration.id!);
-  message.success('删除成功');
+  message.success($t('ui.actionMessage.deleteSuccess', [iteration.name]));
   handleRefresh();
 }
 

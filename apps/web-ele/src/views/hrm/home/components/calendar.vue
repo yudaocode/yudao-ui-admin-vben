@@ -132,7 +132,7 @@ async function handleDeletePersonalNote(id: number) {
     return;
   }
   await deleteEmployeePersonalNote(id);
-  ElMessage.success('删除成功');
+  ElMessage.success($t('ui.actionMessage.deleteSuccess', ['备忘']));
   await refreshCalendar();
 }
 

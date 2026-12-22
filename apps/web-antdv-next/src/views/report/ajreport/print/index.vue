@@ -111,7 +111,7 @@ async function handleDelete(row: AjReportRespVO) {
   });
   try {
     await deletePrint(row.id!);
-    message.success('删除成功');
+    message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
     await refreshAfterDelete();
   } finally {
     hideLoading();

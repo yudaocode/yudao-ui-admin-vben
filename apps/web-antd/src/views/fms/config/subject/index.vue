@@ -32,6 +32,7 @@ import {
   updateSubjectStatus,
 } from '#/api/fms/config/subject';
 import { DictTag } from '#/components/dict-tag';
+import { $t } from '#/locales';
 import { useFmsStore } from '#/views/fms/store/fms';
 
 import { FmsSubjectForm as Form } from './components';
@@ -101,7 +102,7 @@ async function handleDelete(row: FmsSubjectRespVO) {
     return;
   }
   await deleteSubjectList(accountSetId.value, [row.id!]);
-  message.success('删除成功');
+  message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
   handleRefresh();
 }
 

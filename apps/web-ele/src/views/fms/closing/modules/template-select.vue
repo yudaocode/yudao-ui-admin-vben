@@ -26,6 +26,7 @@ import {
   deleteClosingTemplate,
   getClosingTemplateList,
 } from '#/api/fms/closing/template';
+import { $t } from '#/locales';
 import { useFmsStore } from '#/views/fms/store/fms';
 
 import TemplateForm from './template-form.vue';
@@ -143,7 +144,7 @@ async function handleDelete(template: FmsClosingTemplateRespVO) {
     return;
   }
   await deleteClosingTemplate(data.accountSetId, template.id);
-  ElMessage.success('删除成功');
+  ElMessage.success($t('ui.actionMessage.deleteSuccess', [template.name]));
   await handleRefresh();
 }
 </script>

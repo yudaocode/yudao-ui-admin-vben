@@ -24,6 +24,7 @@ import {
   getVoucherPrintList,
   updateVoucherReviewStatus,
 } from '#/api/fms/voucher';
+import { $t } from '#/locales';
 import { useFmsStore } from '#/views/fms/store/fms';
 import { formatFmsEntryAmount } from '#/views/fms/utils';
 
@@ -433,7 +434,7 @@ async function handleReview(row: FmsVoucherRespVO, status: number) {
     return;
   }
   await updateVoucherReviewStatus(accountSetId.value, [row.id], status);
-  message.success('操作成功');
+  message.success($t('ui.actionMessage.operationSuccess'));
   gridApi.query();
 }
 
@@ -465,7 +466,7 @@ async function handleBatchReview(status: number) {
     rows.map((row) => row.id),
     status,
   );
-  message.success('操作成功');
+  message.success($t('ui.actionMessage.operationSuccess'));
   gridApi.query();
 }
 

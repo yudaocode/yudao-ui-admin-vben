@@ -22,6 +22,7 @@ import {
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteKnowledgeFolder } from '#/api/pms/kb/content/folder';
+import { $t } from '#/locales';
 import {
   canDeleteKnowledgeContent,
   canEditKnowledgeContent,
@@ -107,7 +108,7 @@ async function handleDelete() {
   }
   // 发起删除
   await deleteKnowledgeFolder(props.folder.id);
-  ElMessage.success('删除成功');
+  ElMessage.success($t('ui.actionMessage.deleteSuccess', [props.folder.title]));
   // 通知父组件刷新目录树
   emit('delete');
 }

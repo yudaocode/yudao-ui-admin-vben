@@ -13,6 +13,7 @@ import {
   deleteWorkItemLabel,
   getWorkItemLabelList,
 } from '#/api/pms/pm/workitem/label';
+import { $t } from '#/locales';
 
 import { useLabelGridColumns } from '../data';
 import LabelForm from './label-form.vue';
@@ -66,7 +67,7 @@ async function handleDelete(label: PmsWorkItemLabelRespVO) {
     return;
   }
   await deleteWorkItemLabel(label.id);
-  ElMessage.success('删除成功');
+  ElMessage.success($t('ui.actionMessage.deleteSuccess', [label.name]));
   await gridApi.query();
   emit('success');
 }

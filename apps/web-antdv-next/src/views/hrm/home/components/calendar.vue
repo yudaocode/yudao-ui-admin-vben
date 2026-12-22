@@ -119,7 +119,7 @@ async function handleDeletePersonalNote(id: number) {
     return;
   }
   await deleteEmployeePersonalNote(id);
-  message.success('删除成功');
+  message.success($t('ui.actionMessage.deleteSuccess', ['备忘']));
   await refreshCalendar();
 }
 

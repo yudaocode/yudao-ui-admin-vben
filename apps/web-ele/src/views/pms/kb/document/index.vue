@@ -47,6 +47,7 @@ import {
 } from '#/api/pms/kb/interaction/like';
 import { getKnowledgeLibrary } from '#/api/pms/kb/library';
 import { exitKnowledgeLibrary } from '#/api/pms/kb/library/member';
+import { $t } from '#/locales';
 import {
   buildDocumentNode,
   buildFolderNode,
@@ -331,7 +332,7 @@ async function handleFolderDelete(folder: PmsKnowledgeFolderRespVO) {
     return;
   }
   await deleteKnowledgeFolder(folder.id);
-  ElMessage.success('删除成功');
+  ElMessage.success($t('ui.actionMessage.deleteSuccess', [folder.title]));
   await getTree();
 }
 
@@ -343,7 +344,7 @@ async function handleDocumentDelete(document: PmsKnowledgeDocumentRespVO) {
     return;
   }
   await deleteKnowledgeDocument(document.id);
-  ElMessage.success('删除成功');
+  ElMessage.success($t('ui.actionMessage.deleteSuccess', [document.title]));
   await getTree();
 }
 

@@ -18,6 +18,7 @@ import {
   getInsuranceMonthRecordList,
   getLastInsuranceMonthRecord,
 } from '#/api/hrm/insurance/month-record';
+import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import FirstMonthForm from './modules/first-month-form.vue';
@@ -110,7 +111,7 @@ async function handleDelete(row: HrmInsuranceMonthRecordRespVO) {
     return;
   }
   await deleteInsuranceMonthRecord(row.id);
-  message.success('删除成功');
+  message.success($t('ui.actionMessage.deleteSuccess', [row.title]));
   await loadLatestRecord();
   await gridApi.query();
 }

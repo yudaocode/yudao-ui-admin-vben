@@ -116,7 +116,7 @@ async function handleDelete(row: AjReportRespVO) {
   });
   try {
     await deletePrint(row.id!);
-    ElMessage.success('删除成功');
+    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
     await refreshAfterDelete();
   } finally {
     loadingInstance.close();

@@ -139,11 +139,9 @@ async function handleDeleteType(row: FmsAuxiliaryTypeRespVO) {
   if (!accountSetId.value) {
     return;
   }
-  try {
-    await deleteAuxiliaryType(accountSetId.value, row.id!);
-    ElMessage.success($t('ui.actionMessage.deleteSuccess'));
-    await getTypeList();
-  } catch {}
+  await deleteAuxiliaryType(accountSetId.value, row.id!);
+  ElMessage.success($t('ui.actionMessage.deleteSuccess'));
+  await getTypeList();
 }
 
 /** 新增或编辑辅助核算项目 */
@@ -177,11 +175,9 @@ async function handleStatusChange(
 
 /** 删除辅助核算项目 */
 async function handleDelete(row: FmsAuxiliaryItemRespVO) {
-  try {
-    await deleteAuxiliaryItemList(row.accountSetId!, [row.id!]);
-    ElMessage.success($t('ui.actionMessage.deleteSuccess'));
-    handleRefresh();
-  } catch {}
+  await deleteAuxiliaryItemList(row.accountSetId!, [row.id!]);
+  ElMessage.success($t('ui.actionMessage.deleteSuccess'));
+  handleRefresh();
 }
 
 /** 批量删除辅助核算项目 */
