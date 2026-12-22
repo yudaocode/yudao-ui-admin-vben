@@ -8,7 +8,7 @@ import { useVbenForm } from '#/adapter/form';
 import { useBasicInfoFormSchema } from '../data';
 
 const props = defineProps<{
-  table: CodegenTableRespVO;
+  table: Partial<CodegenTableRespVO>;
 }>();
 
 const [Form, formApi] = useVbenForm({

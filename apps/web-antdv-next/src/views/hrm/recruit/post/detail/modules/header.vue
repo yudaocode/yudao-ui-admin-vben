@@ -15,7 +15,7 @@ import { useHeaderSchema } from '../../data';
 const props = withDefaults(
   defineProps<{
     loading?: boolean;
-    post: HrmRecruitPostRespVO;
+    post: Partial<HrmRecruitPostRespVO>;
   }>(),
   {
     loading: false,

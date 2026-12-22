@@ -37,7 +37,7 @@ const tabs = useTabs();
 
 const recordId = parseId(route.params.id) as number;
 const recordLoading = ref(true);
-const record = ref<HrmSalaryMonthRecordRespVO>({});
+const record = ref<Partial<HrmSalaryMonthRecordRespVO>>({});
 const summaryList = ref<HrmSalaryOptionValueVO[]>([]);
 
 const summaryMap = computed<Record<number, number>>(() =>

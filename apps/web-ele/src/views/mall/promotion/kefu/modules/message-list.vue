@@ -43,7 +43,7 @@ dayjs.extend(relativeTime);
 const message = ref(''); // 消息弹窗
 const { replaceEmoji } = useEmoji();
 const messageList = ref<KeFuMessageRespVO[]>([]);
-const conversation = ref<KeFuConversationRespVO>({} as KeFuConversationRespVO); // 用户会话
+const conversation = ref<KeFuConversationRespVO>(); // 用户会话
 const showNewMessageTip = ref(false);
 const queryParams = reactive({
   conversationId: 0,
@@ -129,7 +129,9 @@ async function refreshMessageList(message?: any) {
 /** 获得新会话的消息列表, 点击切换时，读取缓存；然后异步获取新消息，merge 下； */
 async function getNewMessageList(val: KeFuConversationRespVO) {
   // 1. 缓存当前会话消息列表
-  kefuStore.saveMessageList(conversation.value.id, messageList.value);
+  if (conversation.value) {
+    kefuStore.saveMessageList(conversation.value.id, messageList.value);
+  }
   // 2.1 会话切换,重置相关参数
   messageList.value = kefuStore.getConversationMessageList(val.id) || [];
   total.value = messageList.value.length || 0;
@@ -156,6 +158,9 @@ function handleEmojiSelect(item: Emoji) {
 
 /** 处理图片发送 */
 async function handleSendPicture(picUrl: string) {
+  if (!conversation.value) {
+    return;
+  }
   // 组织发送消息
   const msg = {
     conversationId: conversation.value.id,
@@ -177,6 +182,9 @@ async function handleSendMessage(event: any) {
     message.value = '';
     return;
   }
+  if (!conversation.value) {
+    return;
+  }
   // 2. 组织发送消息
   const msg = {
     conversationId: conversation.value.id,
@@ -194,7 +202,7 @@ async function sendMessage(msg: KeFuMessageSendReqVO) {
   // 加载消息列表
   await refreshMessageList();
   // 更新会话缓存
-  await kefuStore.updateConversation(conversation.value.id);
+  await kefuStore.updateConversation(msg.conversationId);
 }
 
 const scrollbarRef = ref<HTMLElement | null>(null);
@@ -216,7 +224,9 @@ async function scrollToBottom() {
   y.value = scrollbarRef.value.scrollHeight - scrollbarRef.value!.clientHeight;
   showNewMessageTip.value = false;
   // 2.2 消息已读
-  await updateKeFuMessageReadStatus(conversation.value.id);
+  if (conversation.value) {
+    await updateKeFuMessageReadStatus(conversation.value.id);
+  }
 }
 
 /** 查看新消息 */
@@ -273,7 +283,7 @@ defineExpose({ getNewMessageList, refreshMessageList });
   >
     <div class="flex h-full flex-auto flex-shrink-0 flex-col">
       <div class="flex h-12 w-full flex-row items-center justify-between">
-        <span class="text-lg font-bold">{{ conversation.userNickname }}</span>
+        <span class="text-lg font-bold">{{ conversation?.userNickname }}</span>
       </div>
       <div
         ref="scrollbarRef"
@@ -317,7 +327,7 @@ defineExpose({ getNewMessageList, refreshMessageList });
             >
               <ElAvatar
                 v-if="item.senderType === UserTypeEnum.MEMBER"
-                :src="conversation.userAvatar"
+                :src="conversation?.userAvatar"
                 alt="avatar"
                 class="size-8"
               />

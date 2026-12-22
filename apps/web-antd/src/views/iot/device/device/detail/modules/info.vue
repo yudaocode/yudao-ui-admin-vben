@@ -37,7 +37,7 @@ const { hasAccessByCodes } = useAccess();
 
 const authDialogVisible = ref(false);
 const authPasswordVisible = ref(false);
-const authInfo = ref<IotDeviceAuthInfoRespVO>({} as IotDeviceAuthInfoRespVO);
+const authInfo = ref<Partial<IotDeviceAuthInfoRespVO>>({});
 const mapDialogRef = ref<InstanceType<typeof MapDialog>>();
 
 const hasLocation = computed(
@@ -54,9 +54,9 @@ function openMapDialog() {
 }
 
 /** 复制到剪贴板 */
-async function copyToClipboard(text: string) {
+async function copyToClipboard(text?: string) {
   try {
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(text ?? '');
     message.success('复制成功');
   } catch {
     message.error('复制失败');

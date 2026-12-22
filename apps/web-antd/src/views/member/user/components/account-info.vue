@@ -11,7 +11,7 @@ import { useDescription } from '#/components/description';
 const props = withDefaults(
   defineProps<{
     mode?: 'kefu' | 'member';
-    user: MemberUserRespVO;
+    user: Partial<MemberUserRespVO>;
     wallet: PayWalletRespVO;
   }>(),
   {

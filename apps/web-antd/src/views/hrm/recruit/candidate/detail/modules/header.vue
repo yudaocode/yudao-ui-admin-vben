@@ -14,7 +14,7 @@ import { useHeaderSchema } from '../data';
 
 const props = withDefaults(
   defineProps<{
-    candidate: HrmRecruitCandidateRespVO;
+    candidate: Partial<HrmRecruitCandidateRespVO>;
     loading?: boolean;
   }>(),
   {

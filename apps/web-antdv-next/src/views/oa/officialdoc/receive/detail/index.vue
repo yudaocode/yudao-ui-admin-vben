@@ -23,7 +23,7 @@ defineOptions({ name: 'OaOfficialDocReceiveBusinessDetail' });
 const props = defineProps<{ id?: number | string }>();
 const route = useRoute();
 const loading = ref(false); // 详情加载状态
-const detail = ref<OaOfficialDocReceiveRespVO>({}); // 公文详情
+const detail = ref<Partial<OaOfficialDocReceiveRespVO>>({}); // 公文详情
 
 const [Descriptions] = useDescription({
   bordered: true,

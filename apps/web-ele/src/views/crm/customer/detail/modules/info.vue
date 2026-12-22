@@ -9,7 +9,7 @@ import { useFollowUpDetailSchema } from '#/views/crm/followup/data';
 import { useDetailBaseSchema } from '../data';
 
 defineProps<{
-  customer: CrmCustomerRespVO; // 客户信息
+  customer: Partial<CrmCustomerRespVO>; // 客户信息
 }>();
 
 const [BaseDescriptions] = useDescription({

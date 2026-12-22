@@ -47,7 +47,7 @@ const tabs = useTabs();
 
 const monthRecordId = parseId(route.params.id) as number;
 const recordLoading = ref(true);
-const monthRecord = ref<HrmInsuranceMonthRecordRespVO>({});
+const monthRecord = ref<Partial<HrmInsuranceMonthRecordRespVO>>({});
 const checkedIds = ref<number[]>([]);
 const selectedRows = ref<HrmInsuranceMonthEmployeeRecordRespVO[]>([]);
 const activeStatus = ref<number>(HrmInsuranceEmployeeStatus.NORMAL);

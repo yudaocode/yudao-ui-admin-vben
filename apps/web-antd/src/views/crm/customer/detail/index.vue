@@ -47,7 +47,7 @@ const tabs = useTabs();
 
 const loading = ref(false);
 const customerId = ref(0);
-const detailData = ref<CrmCustomerRespVO>({} as CrmCustomerRespVO);
+const detailData = ref<Partial<CrmCustomerRespVO>>({});
 const logList = ref<CrmOperateLogRespVO[]>([]);
 const permissionListRef = ref<InstanceType<typeof PermissionList>>();
 

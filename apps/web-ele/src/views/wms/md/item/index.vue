@@ -1,5 +1,7 @@
 <!-- 商品列表页 -->
 <script lang="ts" setup>
+import type { ItemSkuRow } from './data';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { WmsItemRespVO } from '#/api/wms/md/item';
 import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
@@ -19,8 +21,6 @@ import { formatDimensionText, formatWeight } from '#/views/wms/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
-
-type ItemSkuRow = Partial<WmsItemSkuRespVO> & { rowKey: string };
 
 defineOptions({ name: 'WmsItem' });
 

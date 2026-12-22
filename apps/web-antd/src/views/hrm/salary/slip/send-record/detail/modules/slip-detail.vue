@@ -17,7 +17,7 @@ import { useSlipOptionGridColumns } from '../../data';
 
 defineOptions({ name: 'HrmSalarySlipDetail' });
 
-const detail = ref<HrmSalarySlipRespVO>({});
+const detail = ref<Partial<HrmSalarySlipRespVO>>({});
 
 /** 获取薪资项行的唯一键 */
 function getOptionRowKey(option: HrmSalarySlipOptionRespVO) {

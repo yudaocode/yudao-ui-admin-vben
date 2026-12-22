@@ -39,8 +39,10 @@ const steps = [
     title: '生成信息',
   },
 ];
-const formData = ref<CodegenDetailRespVO>({
-  table: {} as CodegenTableRespVO,
+const formData = ref<
+  Omit<CodegenDetailRespVO, 'table'> & { table: Partial<CodegenTableRespVO> }
+>({
+  table: {},
   columns: [],
 });
 

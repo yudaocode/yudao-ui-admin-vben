@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { SeckillActivityRespVO } from '#/api/mall/promotion/seckill/seckill-activity';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
@@ -148,7 +149,7 @@ export function useFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<SeckillActivityRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -196,11 +197,11 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '秒杀价',
       minWidth: 100,
       formatter: ({ row }) => {
-        if (!(row.products || row.products.length === 0)) {
+        if (!row.products?.length) {
           return '￥0.00';
         }
         const seckillPrice = Math.min(
-          ...row.products.map((item: any) => item.seckillPrice),
+          ...row.products.map((item) => item.seckillPrice),
         );
         return `￥${formatFenToYuan(seckillPrice)}`;
       },

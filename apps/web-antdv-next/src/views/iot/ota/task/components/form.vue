@@ -6,7 +6,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { message } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
-import { getDeviceListByProductId } from '#/api/iot/device/device';
+import { getSimpleDeviceList } from '#/api/iot/device/device';
 import { createOtaTask } from '#/api/iot/ota/task';
 import { $t } from '#/locales';
 
@@ -62,7 +62,8 @@ const [Modal, modalApi] = useVbenModal({
     try {
       await formApi.setValues({ firmwareId: data.firmwareId });
       // 加载产品下的设备列表
-      const devices = (await getDeviceListByProductId(data.productId)) || [];
+      const devices =
+        (await getSimpleDeviceList(undefined, data.productId)) || [];
       // 注入到 deviceIds 字段的 options
       formApi.updateSchema([
         {

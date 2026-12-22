@@ -58,7 +58,7 @@ const employeeId = parseId(route.params.id) as number;
 const loading = ref(true);
 const activeTab = ref('post');
 const postInfoRef = ref<InstanceType<typeof PostInfo>>();
-const employee = ref<HrmEmployeeRespVO>({} as HrmEmployeeRespVO);
+const employee = ref<HrmEmployeeRespVO>();
 const logList = ref<OperateLogRespVO[]>([]);
 
 const changeableEntryStatuses = [
@@ -88,7 +88,7 @@ const changeActionOptions = computed(() => {
       icon: ACTION_ICON.EDIT,
     },
   ];
-  if (employee.value.status === HrmEmployeeStatus.PROBATION) {
+  if (employee.value?.status === HrmEmployeeStatus.PROBATION) {
     actions.unshift({
       label: '办理转正',
       changeType: HrmEmployeeChangeType.REGULAR,
@@ -96,8 +96,8 @@ const changeActionOptions = computed(() => {
     });
   }
   if (
-    employee.value.status === HrmEmployeeStatus.INTERN ||
-    employee.value.status === HrmEmployeeStatus.PART_TIME
+    employee.value?.status === HrmEmployeeStatus.INTERN ||
+    employee.value?.status === HrmEmployeeStatus.PART_TIME
   ) {
     actions.push({
       label: '转为全职',
@@ -267,7 +267,7 @@ async function handleCancelQuit() {
 function getMoreActions() {
   const actions: Array<{ command: string; icon: string; label: string }> = [];
   if (
-    employee.value.entryStatus === HrmEmployeeEntryStatus.ACTIVE &&
+    employee.value?.entryStatus === HrmEmployeeEntryStatus.ACTIVE &&
     hasAccessByCodes(['hrm:employee:update'])
   ) {
     actions.push({
@@ -277,7 +277,7 @@ function getMoreActions() {
     });
   }
   if (
-    employee.value.entryStatus === HrmEmployeeEntryStatus.PENDING_LEAVE &&
+    employee.value?.entryStatus === HrmEmployeeEntryStatus.PENDING_LEAVE &&
     hasAccessByCodes(['hrm:employee:update'])
   ) {
     actions.push({
@@ -287,7 +287,7 @@ function getMoreActions() {
     });
   }
   if (
-    employee.value.entryStatus === HrmEmployeeEntryStatus.LEFT &&
+    employee.value?.entryStatus === HrmEmployeeEntryStatus.LEFT &&
     hasAccessByCodes(['hrm:employee:update'])
   ) {
     actions.push({
@@ -322,7 +322,7 @@ function handleMoreCommand(command: string) {
 /** 删除员工档案后返回列表 */
 async function handleDelete() {
   try {
-    await confirm(`确认删除员工“${employee.value.name}”的档案吗？`);
+    await confirm(`确认删除员工“${employee.value?.name}”的档案吗？`);
   } catch {
     return;
   }
@@ -350,7 +350,7 @@ onMounted(() => {
     <FullTimeModal @success="handleEmployeeChangeSuccess" />
     <QuitModal @success="handleEmployeeQuitSuccess" />
 
-    <EmployeeDetailHeader :employee="employee" :loading="loading">
+    <EmployeeDetailHeader :employee="employee || {}" :loading="loading">
       <div class="flex flex-wrap gap-2">
         <TableAction
           :actions="[
@@ -359,14 +359,14 @@ onMounted(() => {
               type: 'primary',
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:employee:update'],
-              disabled: !employee.id,
+              disabled: !employee?.id,
               onClick: openEmployeeForm,
             },
           ]"
         />
         <Button
           v-if="
-            employee.entryStatus === HrmEmployeeEntryStatus.PENDING_ENTRY &&
+            employee?.entryStatus === HrmEmployeeEntryStatus.PENDING_ENTRY &&
             hasAccessByCodes(['hrm:employee:update'])
           "
           type="primary"
@@ -376,7 +376,7 @@ onMounted(() => {
         </Button>
         <Button
           v-if="
-            employee.entryStatus === HrmEmployeeEntryStatus.LEFT &&
+            employee?.entryStatus === HrmEmployeeEntryStatus.LEFT &&
             hasAccessByCodes(['hrm:employee:update'])
           "
           @click="openRehire"
@@ -386,7 +386,7 @@ onMounted(() => {
         <Dropdown
           v-if="
             (changeableEntryStatuses as readonly number[]).includes(
-              employee.entryStatus || 0,
+              employee?.entryStatus || 0,
             ) && hasAccessByCodes(['hrm:employee:update'])
           "
         >
@@ -423,6 +423,7 @@ onMounted(() => {
     <Tabs v-model:active-key="activeTab">
       <Tabs.TabPane key="post" tab="岗位信息">
         <PostInfo
+          v-if="employee"
           ref="postInfoRef"
           :employee="employee"
           :employee-id="employeeId"
@@ -431,7 +432,11 @@ onMounted(() => {
         />
       </Tabs.TabPane>
       <Tabs.TabPane key="basic" tab="基本信息" :force-render="false">
-        <BasicInfo :employee="employee" :employee-id="employeeId" />
+        <BasicInfo
+          v-if="employee"
+          :employee="employee"
+          :employee-id="employeeId"
+        />
       </Tabs.TabPane>
       <Tabs.TabPane key="contract" tab="员工合同" :force-render="false">
         <Card title="合同信息" :style="{ marginBottom: '15px' }">

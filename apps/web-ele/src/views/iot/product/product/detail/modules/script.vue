@@ -174,12 +174,13 @@ async function handleDebug() {
     ElMessage.warning('请先输入脚本内容');
     return;
   }
+  const direction = debugDirection.value;
   const data: IotProductScriptDebugReqVO = {
     id: props.product.id!,
     scriptContent: editorContent.value,
-    direction: debugDirection.value,
+    direction,
   };
-  if (debugDirection.value === 'decode') {
+  if (direction === 'decode') {
     if (!hexToBytes(debugInputHex.value)) {
       ElMessage.warning('请输入合法的 HEX，例如 01 03 02 00 FA');
       return;
@@ -207,7 +208,7 @@ async function handleDebug() {
   debugLoading.value = true;
   try {
     debugResult.value = await debugProductScript(data);
-    debugResultDirection.value = data.direction;
+    debugResultDirection.value = direction;
   } finally {
     debugLoading.value = false;
   }

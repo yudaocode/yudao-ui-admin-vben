@@ -34,7 +34,7 @@ const tabs = useTabs();
 
 const loading = ref(false);
 const clueId = ref(0);
-const detailData = ref<CrmClueRespVO>({} as CrmClueRespVO);
+const detailData = ref<Partial<CrmClueRespVO>>({});
 const logList = ref<CrmOperateLogRespVO[]>([]);
 const permissionListRef = ref<InstanceType<typeof PermissionList>>();
 const activeTabName = ref('1');

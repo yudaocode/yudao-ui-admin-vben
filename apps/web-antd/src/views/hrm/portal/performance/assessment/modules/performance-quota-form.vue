@@ -42,7 +42,7 @@ interface DimensionGroup {
 
 const loading = ref(false);
 const submitting = ref(false);
-const detail = ref<HrmPerformanceAssessmentRespVO>({});
+const detail = ref<Partial<HrmPerformanceAssessmentRespVO>>({});
 
 const dimensionGroups = computed<DimensionGroup[]>(() => {
   const groups = new Map<string, DimensionGroup>();

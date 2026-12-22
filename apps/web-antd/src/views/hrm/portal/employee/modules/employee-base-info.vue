@@ -34,7 +34,7 @@ import {
 defineOptions({ name: 'HrmPortalEmployeeBaseInfo' });
 
 const props = defineProps<{
-  employee: HrmPortalEmployeeRespVO;
+  employee: Partial<HrmPortalEmployeeRespVO>;
   fieldConfigList: HrmEmployeeFieldConfigRespVO[];
 }>();
 

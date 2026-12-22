@@ -28,7 +28,7 @@ const tabs = useTabs();
 
 const deptId = parseId(route.params.id) as number;
 const loading = ref(true);
-const dept = ref<DeptRespVO>({} as DeptRespVO);
+const dept = ref<Partial<DeptRespVO>>({});
 const parentDeptName = ref<string>();
 const leaderUserName = ref<string>();
 const statistics = ref({

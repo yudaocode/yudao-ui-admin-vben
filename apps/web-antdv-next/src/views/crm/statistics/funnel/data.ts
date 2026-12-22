@@ -1,5 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmBusinessRespVO } from '#/api/crm/business';
+import type { CrmStatisticsBusinessSummaryByStatusRespVO } from '#/api/crm/statistics/funnel';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
@@ -114,7 +116,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
 /** 列表的字段 */
 export function useGridColumns(
   activeTabName: any,
-): VxeTableGridOptions['columns'] {
+):
+  | VxeTableGridOptions<CrmBusinessRespVO>['columns']
+  | VxeTableGridOptions<CrmStatisticsBusinessSummaryByStatusRespVO>['columns'] {
   switch (activeTabName) {
     case 'businessInversionRateSummary': {
       return [
@@ -290,7 +294,7 @@ export function useGridColumns(
           minWidth: 200,
           formatter: 'formatYuan',
         },
-      ];
+      ] satisfies VxeTableGridOptions<CrmStatisticsBusinessSummaryByStatusRespVO>['columns'];
     }
     default: {
       return [];

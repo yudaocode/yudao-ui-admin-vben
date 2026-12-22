@@ -2,6 +2,8 @@
 <script lang="ts" setup>
 import type { InventoryDimension } from '@vben/constants';
 
+import type { InventoryRow } from './data';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { WmsInventoryRespVO } from '#/api/wms/inventory';
 
@@ -17,11 +19,6 @@ import { getInventoryPage } from '#/api/wms/inventory';
 import { formatQuantity } from '#/views/wms/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
-
-interface InventoryRow extends WmsInventoryRespVO {
-  skuWarehouseId?: string;
-  warehouseItemId?: string;
-}
 
 defineOptions({ name: 'WmsInventory' });
 

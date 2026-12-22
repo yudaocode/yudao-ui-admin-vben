@@ -20,7 +20,7 @@ import {
 defineOptions({ name: 'HrmPortalEmployeePostInfo' });
 
 defineProps<{
-  employee: HrmPortalEmployeeRespVO;
+  employee: Partial<HrmPortalEmployeeRespVO>;
 }>();
 
 const loading = ref(false);

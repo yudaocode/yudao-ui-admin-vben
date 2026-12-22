@@ -28,7 +28,7 @@ defineOptions({ name: 'HrmPortalPerformanceHandleForm' });
 
 const props = defineProps<{ mode: 'appeal' | 'result-audit' }>();
 const emit = defineEmits<{ success: [] }>();
-const detail = ref<HrmPerformanceAssessmentRespVO>({});
+const detail = ref<Partial<HrmPerformanceAssessmentRespVO>>({});
 
 type PerformanceQuota = NonNullable<
   HrmPerformanceAssessmentRespVO['quotas']

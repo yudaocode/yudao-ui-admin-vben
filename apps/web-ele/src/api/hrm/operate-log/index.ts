@@ -1,15 +1,13 @@
-import type { PageResult } from '@vben/request';
+import type { PageParam, PageResult } from '@vben/request';
 
 import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { requestClient } from '#/api/request';
 
-/** 操作日志查询 */
-export interface HrmOperateLogPageReqVO {
+/** 操作日志分页 Request VO */
+export interface HrmOperateLogPageReqVO extends PageParam {
   bizType: number; // 业务类型
   bizId: number; // 业务编号
-  pageNo?: number; // 页码，从 1 开始
-  pageSize?: number; // 每页条数，最大值为 200
 }
 
 /** 查询操作日志分页 */

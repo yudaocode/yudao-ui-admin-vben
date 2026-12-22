@@ -12,7 +12,7 @@ import {
 import { ElButton, ElEmpty } from 'element-plus';
 
 const props = defineProps<{
-  candidate: HrmRecruitCandidateRespVO;
+  candidate: Partial<HrmRecruitCandidateRespVO>;
 }>();
 
 const resumeUrls = computed(() => props.candidate.resumeUrls || []);

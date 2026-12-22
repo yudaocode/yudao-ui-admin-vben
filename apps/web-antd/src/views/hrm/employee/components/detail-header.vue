@@ -13,7 +13,7 @@ import { DictTag } from '#/components/dict-tag';
 import { useHeaderSchema } from '../data';
 
 const props = withDefaults(
-  defineProps<{ employee: HrmEmployeeRespVO; loading?: boolean }>(),
+  defineProps<{ employee: Partial<HrmEmployeeRespVO>; loading?: boolean }>(),
   { loading: false },
 );
 const headerData = computed(() => props.employee);

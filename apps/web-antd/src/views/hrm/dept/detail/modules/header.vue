@@ -14,7 +14,7 @@ import { useHeaderSchema } from '../data';
 
 const props = withDefaults(
   defineProps<{
-    dept: DeptRespVO;
+    dept: Partial<DeptRespVO>;
     leaderUserName?: string;
     loading?: boolean;
     parentDeptName?: string;

@@ -12,7 +12,7 @@ import {
 import { Button, Empty } from 'antdv-next';
 
 const props = defineProps<{
-  candidate: HrmRecruitCandidateRespVO;
+  candidate: Partial<HrmRecruitCandidateRespVO>;
 }>();
 
 const resumeUrls = computed(() => props.candidate.resumeUrls || []);

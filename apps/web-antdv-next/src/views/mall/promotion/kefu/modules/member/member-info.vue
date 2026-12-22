@@ -36,14 +36,17 @@ async function handleClick(tab: string) {
 
 /** 获得历史数据 */
 async function getHistoryList() {
+  if (!conversation.value) {
+    return;
+  }
   switch (activeTab.value) {
     case '交易订单': {
       await orderBrowsingHistoryRef.value?.getHistoryList(conversation.value);
       break;
     }
     case '会员信息': {
-      await getUserData();
-      await getUserWallet();
+      await getUserData(conversation.value.userId);
+      await getUserWallet(conversation.value.userId);
       break;
     }
     case '最近浏览': {
@@ -76,7 +79,7 @@ async function loadMore() {
   }
 }
 
-const conversation = ref<KeFuConversationRespVO>({} as KeFuConversationRespVO); // 用户会话
+const conversation = ref<KeFuConversationRespVO>(); // 用户会话
 
 /** 打开会话时加载会员历史记录 */
 async function initHistory(val: KeFuConversationRespVO) {
@@ -107,28 +110,26 @@ const WALLET_INIT_DATA = {
 const wallet = ref<PayWalletRespVO>(WALLET_INIT_DATA);
 
 /** 加载会员钱包 */
-async function getUserWallet() {
-  if (!conversation.value.userId) {
+async function getUserWallet(userId: number) {
+  if (!userId) {
     wallet.value = WALLET_INIT_DATA;
     return;
   }
-  wallet.value =
-    (await getWallet({ userId: conversation.value.userId })) ||
-    WALLET_INIT_DATA;
+  wallet.value = (await getWallet({ userId })) || WALLET_INIT_DATA;
 }
 
 const loading = ref(true);
-const user = ref<MemberUserRespVO>({} as MemberUserRespVO);
+const user = ref<Partial<MemberUserRespVO>>({});
 
 /** 加载会员信息 */
-async function getUserData() {
+async function getUserData(userId: number) {
   loading.value = true;
   try {
-    const res = await getUser(conversation.value.userId);
+    const res = await getUser(userId);
     if (res) {
       user.value = res;
     } else {
-      user.value = {} as MemberUserRespVO;
+      user.value = {};
       message.error('会员不存在！');
     }
   } finally {

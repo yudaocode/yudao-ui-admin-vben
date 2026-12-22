@@ -20,7 +20,7 @@ defineOptions({ name: 'HrmPortalPerformanceTargetConfirmForm' });
 
 const emit = defineEmits<{ success: [] }>();
 const submitting = ref(false);
-const detail = ref<HrmPerformanceAssessmentRespVO>({});
+const detail = ref<Partial<HrmPerformanceAssessmentRespVO>>({});
 const comment = ref('');
 
 type PerformanceQuota = NonNullable<

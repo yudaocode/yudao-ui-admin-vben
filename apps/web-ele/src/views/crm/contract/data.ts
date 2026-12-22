@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmContractRespVO } from '#/api/crm/contract';
 
 import { DICT_TYPE } from '@vben/constants';
 import { useUserStore } from '@vben/stores';
@@ -292,7 +293,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<CrmContractRespVO>['columns'] {
   return [
     {
       title: '合同编号',
@@ -370,7 +371,9 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'unReceivablePrice',
       minWidth: 140,
       formatter: ({ row }) =>
-        formatYuan(row.totalPrice - row.totalReceivablePrice),
+        row.totalPrice === undefined || row.totalReceivablePrice === undefined
+          ? ''
+          : formatYuan(row.totalPrice - row.totalReceivablePrice),
     },
     {
       title: '最后跟进时间',

@@ -1,6 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
-import type { VxeGridPropTypes } from '#/adapter/vxe-table';
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { DeliveryPickUpStoreSimpleRespVO } from '#/api/mall/trade/delivery/pick-up-store';
+import type { TradeOrderDetailRespVO } from '#/api/mall/trade/order';
 
 import { markRaw } from 'vue';
 
@@ -167,7 +168,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeGridPropTypes.Columns {
+export function useGridColumns(): VxeTableGridOptions<TradeOrderDetailRespVO>['columns'] {
   return [
     {
       type: 'expand',

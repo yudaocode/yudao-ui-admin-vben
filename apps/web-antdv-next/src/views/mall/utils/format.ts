@@ -8,7 +8,12 @@ import {
 import { formatDate, formatFenToYuan } from '@vben/utils';
 
 /** 格式化【优惠金额/折扣】 */
-export function discountFormat(row: CouponTemplateRespVO) {
+export function discountFormat(
+  row: Pick<
+    CouponTemplateRespVO,
+    'discountPercent' | 'discountPrice' | 'discountType'
+  >,
+) {
   if (row.discountType === PromotionDiscountTypeEnum.PRICE.type) {
     return `¥${formatFenToYuan(row.discountPrice)}`;
   }

@@ -60,7 +60,7 @@ const archived = route.query.archived === 'true';
 
 const loading = ref(false);
 const recordLoading = ref(false);
-const detail = ref<HrmPerformanceAssessmentRespVO>({});
+const detail = ref<Partial<HrmPerformanceAssessmentRespVO>>({});
 const processRecordList = ref<HrmPerformanceProcessRecordRespVO[]>([]);
 const activeTab = ref('score');
 

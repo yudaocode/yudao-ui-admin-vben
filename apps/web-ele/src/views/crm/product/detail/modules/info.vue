@@ -6,7 +6,7 @@ import { useDescription } from '#/components/description';
 import { useDetailBaseSchema } from '../data';
 
 defineProps<{
-  product: CrmProductRespVO;
+  product: Partial<CrmProductRespVO>;
 }>();
 
 const [ProductDescriptions] = useDescription({

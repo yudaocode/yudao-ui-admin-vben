@@ -47,7 +47,7 @@ const emit = defineEmits<{
 
 const loading = ref(false);
 const submitting = ref(false);
-const detail = ref<HrmPerformanceAssessmentRespVO>({});
+const detail = ref<Partial<HrmPerformanceAssessmentRespVO>>({});
 const stageComment = ref('');
 const scorePreview = ref<HrmPortalPerformanceScorePreviewRespVO>();
 

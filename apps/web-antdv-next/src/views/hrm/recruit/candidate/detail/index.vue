@@ -35,9 +35,7 @@ const tabs = useTabs();
 const candidateId = parseId(route.params.id) as number;
 const loading = ref(true);
 const activeTab = ref('detail');
-const candidate = ref<HrmRecruitCandidateRespVO>(
-  {} as HrmRecruitCandidateRespVO,
-);
+const candidate = ref<Partial<HrmRecruitCandidateRespVO>>({});
 const interviewList = ref<HrmRecruitInterviewRespVO[]>([]);
 const logList = ref<OperateLogRespVO[]>([]);
 

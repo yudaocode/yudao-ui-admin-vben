@@ -1,7 +1,7 @@
 import { requestClient } from '#/api/request';
 
 /** 产品分类新增/修改 Request VO */
-export interface CrmProductCategoryCreateReqVO {
+export interface CrmProductCategorySaveReqVO {
   id?: number; // 分类编号
   name: string; // 分类名称
   parentId: number; // 父级编号
@@ -30,12 +30,12 @@ export function getProductCategory(id: number) {
 }
 
 /** 新增产品分类 */
-export function createProductCategory(data: CrmProductCategoryCreateReqVO) {
+export function createProductCategory(data: CrmProductCategorySaveReqVO) {
   return requestClient.post<number>('/crm/product-category/create', data);
 }
 
 /** 更新产品分类 */
-export function updateProductCategory(data: CrmProductCategoryCreateReqVO) {
+export function updateProductCategory(data: CrmProductCategorySaveReqVO) {
   return requestClient.put<boolean>('/crm/product-category/update', data);
 }
 

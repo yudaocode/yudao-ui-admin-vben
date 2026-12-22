@@ -31,7 +31,7 @@ const tabs = useTabs();
 const postId = parseId(route.params.id) as number;
 const loading = ref(true);
 const activeTab = ref('detail');
-const post = ref<HrmRecruitPostRespVO>({} as HrmRecruitPostRespVO);
+const post = ref<Partial<HrmRecruitPostRespVO>>({});
 const logList = ref<OperateLogRespVO[]>([]);
 
 const [FormModal, formModalApi] = useVbenModal({

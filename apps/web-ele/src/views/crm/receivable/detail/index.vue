@@ -33,7 +33,7 @@ const tabs = useTabs();
 
 const loading = ref(false);
 const receivableId = ref(0);
-const detailData = ref<CrmReceivableRespVO>({} as CrmReceivableRespVO);
+const detailData = ref<Partial<CrmReceivableRespVO>>({});
 const logList = ref<CrmOperateLogRespVO[]>([]);
 const permissionListRef = ref<InstanceType<typeof PermissionList>>();
 const activeTabName = ref('1');

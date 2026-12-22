@@ -8,7 +8,7 @@ import { useDescription } from '#/components/description';
 import { useDetailBaseSchema, useDetailSystemSchema } from '../data';
 
 defineProps<{
-  receivablePlan: CrmReceivablePlanRespVO; // 收款计划信息
+  receivablePlan: Partial<CrmReceivablePlanRespVO>; // 收款计划信息
 }>();
 
 const [BaseDescriptions] = useDescription({

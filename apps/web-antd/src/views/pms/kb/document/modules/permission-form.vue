@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { EditableMember } from '../data';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type {
   PmsKnowledgeContentPermissionMemberRespVO,
@@ -43,15 +45,6 @@ import { useGridColumns, usePermissionFormSchema } from '../data';
 defineOptions({ name: 'PmsKnowledgeContentPermissionForm' });
 
 const emit = defineEmits<{ success: [] }>();
-
-interface EditableMember extends Omit<
-  PmsKnowledgeContentPermissionMemberRespVO,
-  'id'
-> {
-  id?: number; // 新增且未保存的协作者没有编号
-  identityType: (typeof PmsKnowledgeContentIdentityType)[keyof typeof PmsKnowledgeContentIdentityType];
-  ownerStatus?: boolean;
-}
 
 const creatorUserId = ref(0); // 权限拥有者用户编号
 const libraryOpenStatus = ref(true);

@@ -24,7 +24,7 @@ const router = useRouter();
 
 const id = parseId(route.params.id) as number;
 const loading = ref(true);
-const detailData = ref<IotProductRespVO>({} as IotProductRespVO);
+const detailData = ref<IotProductRespVO>();
 const activeTab = ref('info');
 const productTabItems = [
   { key: 'info', label: '产品信息' },
@@ -39,10 +39,10 @@ provide(IOT_PROVIDE_KEY.PRODUCT, detailData);
 async function getDetail(productId: number) {
   loading.value = true;
   try {
-    const deviceCount = detailData.value.deviceCount; // 保留已查询的设备数量
+    const deviceCount = detailData.value?.deviceCount; // 保留已查询的设备数量
     const product = await getProduct(productId);
     if (!product) {
-      detailData.value = {} as IotProductRespVO;
+      detailData.value = undefined;
       message.warning('产品不存在');
       router.back();
       return;
@@ -82,7 +82,7 @@ onMounted(async () => {
     activeTab.value = tab as string;
   }
   // 查询设备数量
-  if (detailData.value.id) {
+  if (detailData.value?.id) {
     detailData.value.deviceCount = await getDeviceCountData(
       detailData.value.id,
     );
@@ -93,7 +93,7 @@ onMounted(async () => {
 <template>
   <Page>
     <ProductDetailsHeader
-      v-if="detailData.id"
+      v-if="detailData?.id"
       :loading="loading"
       :product="detailData"
       @refresh="() => getDetail(id)"
@@ -101,15 +101,19 @@ onMounted(async () => {
     <Tabs v-model:active-key="activeTab" :items="productTabItems" class="mt-4">
       <template #contentRender="{ item }">
         <ProductDetailsInfo
-          v-if="item.key === 'info' && activeTab === 'info'"
+          v-if="item.key === 'info' && activeTab === 'info' && detailData"
           :product="detailData"
         />
         <IoTProductThingModel
-          v-else-if="item.key === 'thingModel' && activeTab === 'thingModel'"
+          v-else-if="
+            item.key === 'thingModel' &&
+            activeTab === 'thingModel' &&
+            detailData
+          "
         />
         <!-- 不随页签切换销毁，避免丢失未保存的修改 -->
         <ProductDetailsScript
-          v-else-if="item.key === 'script' && detailData.id"
+          v-else-if="item.key === 'script' && detailData?.id"
           :product="detailData"
           @refresh="() => getDetail(id)"
         />

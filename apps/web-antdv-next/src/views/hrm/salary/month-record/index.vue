@@ -57,7 +57,7 @@ const employeeChangeTabs = [
 
 const pageLoading = ref(false);
 const createLoading = ref(false);
-const record = ref<HrmSalaryMonthRecordRespVO>({});
+const record = ref<Partial<HrmSalaryMonthRecordRespVO>>({});
 const employeeChangeCount = ref<Record<number, number>>({});
 const summaryList = ref<HrmSalaryOptionValueVO[]>([]);
 const employeeChangeType = ref<number>(HrmSalaryEmployeeChangeType.ALL);

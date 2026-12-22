@@ -28,7 +28,7 @@ const props = defineProps<{ id?: number | string }>();
 const route = useRoute();
 const userStore = useUserStore();
 const loading = ref(false); // 详情加载状态
-const detail = ref<OaOfficialDocSendRespVO>({}); // 公文详情
+const detail = ref<Partial<OaOfficialDocSendRespVO>>({}); // 公文详情
 const template = ref<OaOfficialDocTemplateRespVO>(); // 套红模板
 
 const [Descriptions] = useDescription({

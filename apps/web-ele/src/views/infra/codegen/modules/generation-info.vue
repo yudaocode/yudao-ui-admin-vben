@@ -20,7 +20,7 @@ import {
 
 const props = defineProps<{
   columns?: CodegenColumnRespVO[];
-  table?: CodegenTableRespVO;
+  table?: Partial<CodegenTableRespVO>;
 }>();
 
 const tables = ref<CodegenTableRespVO[]>([]);

@@ -1,7 +1,10 @@
+import type { PmsKnowledgeContentIdentityType } from '@vben/constants';
+
 import type { KnowledgeTreeNode } from './types';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { PmsKnowledgeContentPermissionMemberRespVO } from '#/api/pms/kb/content/permission';
 import type { PmsKnowledgeRecycleRespVO } from '#/api/pms/kb/recycle';
 
 import { markRaw } from 'vue';
@@ -20,8 +23,18 @@ import { z } from '#/adapter/form';
 import KnowledgeDocumentLabelSelect from './modules/document-label-select.vue';
 import { getKnowledgeTreeNodeTypeName } from './types';
 
+/** 协作权限弹窗中可编辑的协作者行 */
+export interface EditableMember extends Omit<
+  PmsKnowledgeContentPermissionMemberRespVO,
+  'id'
+> {
+  id?: number; // 新增且未保存的协作者没有编号
+  identityType: (typeof PmsKnowledgeContentIdentityType)[keyof typeof PmsKnowledgeContentIdentityType];
+  ownerStatus?: boolean;
+}
+
 /** 协作者列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<EditableMember>['columns'] {
   return [
     {
       field: 'identityType',

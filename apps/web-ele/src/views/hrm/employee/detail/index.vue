@@ -60,7 +60,7 @@ const employeeId = parseId(route.params.id) as number;
 const loading = ref(true);
 const activeTab = ref('post');
 const postInfoRef = ref<InstanceType<typeof PostInfo>>();
-const employee = ref<HrmEmployeeRespVO>({} as HrmEmployeeRespVO);
+const employee = ref<HrmEmployeeRespVO>();
 const logList = ref<OperateLogRespVO[]>([]);
 
 const changeableEntryStatuses = [
@@ -90,7 +90,7 @@ const changeActionOptions = computed(() => {
       icon: ACTION_ICON.EDIT,
     },
   ];
-  if (employee.value.status === HrmEmployeeStatus.PROBATION) {
+  if (employee.value?.status === HrmEmployeeStatus.PROBATION) {
     actions.unshift({
       label: '办理转正',
       changeType: HrmEmployeeChangeType.REGULAR,
@@ -98,8 +98,8 @@ const changeActionOptions = computed(() => {
     });
   }
   if (
-    employee.value.status === HrmEmployeeStatus.INTERN ||
-    employee.value.status === HrmEmployeeStatus.PART_TIME
+    employee.value?.status === HrmEmployeeStatus.INTERN ||
+    employee.value?.status === HrmEmployeeStatus.PART_TIME
   ) {
     actions.push({
       label: '转为全职',
@@ -270,7 +270,7 @@ async function handleCancelQuit() {
 function getMoreActions() {
   const actions: Array<{ command: string; icon: string; label: string }> = [];
   if (
-    employee.value.entryStatus === HrmEmployeeEntryStatus.ACTIVE &&
+    employee.value?.entryStatus === HrmEmployeeEntryStatus.ACTIVE &&
     hasAccessByCodes(['hrm:employee:update'])
   ) {
     actions.push({
@@ -280,7 +280,7 @@ function getMoreActions() {
     });
   }
   if (
-    employee.value.entryStatus === HrmEmployeeEntryStatus.PENDING_LEAVE &&
+    employee.value?.entryStatus === HrmEmployeeEntryStatus.PENDING_LEAVE &&
     hasAccessByCodes(['hrm:employee:update'])
   ) {
     actions.push({
@@ -290,7 +290,7 @@ function getMoreActions() {
     });
   }
   if (
-    employee.value.entryStatus === HrmEmployeeEntryStatus.LEFT &&
+    employee.value?.entryStatus === HrmEmployeeEntryStatus.LEFT &&
     hasAccessByCodes(['hrm:employee:update'])
   ) {
     actions.push({
@@ -325,7 +325,7 @@ function handleMoreCommand(command: string) {
 /** 删除员工档案后返回列表 */
 async function handleDelete() {
   try {
-    await confirm(`确认删除员工“${employee.value.name}”的档案吗？`);
+    await confirm(`确认删除员工“${employee.value?.name}”的档案吗？`);
   } catch {
     return;
   }
@@ -353,7 +353,7 @@ onMounted(() => {
     <FullTimeModal @success="handleEmployeeChangeSuccess" />
     <QuitModal @success="handleEmployeeQuitSuccess" />
 
-    <EmployeeDetailHeader :employee="employee" :loading="loading">
+    <EmployeeDetailHeader :employee="employee || {}" :loading="loading">
       <div class="flex flex-wrap gap-2">
         <TableAction
           :actions="[
@@ -362,14 +362,14 @@ onMounted(() => {
               type: 'primary',
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:employee:update'],
-              disabled: !employee.id,
+              disabled: !employee?.id,
               onClick: openEmployeeForm,
             },
           ]"
         />
         <ElButton
           v-if="
-            employee.entryStatus === HrmEmployeeEntryStatus.PENDING_ENTRY &&
+            employee?.entryStatus === HrmEmployeeEntryStatus.PENDING_ENTRY &&
             hasAccessByCodes(['hrm:employee:update'])
           "
           type="primary"
@@ -379,7 +379,7 @@ onMounted(() => {
         </ElButton>
         <ElButton
           v-if="
-            employee.entryStatus === HrmEmployeeEntryStatus.LEFT &&
+            employee?.entryStatus === HrmEmployeeEntryStatus.LEFT &&
             hasAccessByCodes(['hrm:employee:update'])
           "
           @click="openRehire"
@@ -389,7 +389,7 @@ onMounted(() => {
         <ElDropdown
           v-if="
             (changeableEntryStatuses as readonly number[]).includes(
-              employee.entryStatus || 0,
+              employee?.entryStatus || 0,
             ) && hasAccessByCodes(['hrm:employee:update'])
           "
           trigger="click"
@@ -427,6 +427,7 @@ onMounted(() => {
     <ElTabs v-model="activeTab">
       <ElTabPane label="岗位信息" name="post">
         <PostInfo
+          v-if="employee"
           ref="postInfoRef"
           :employee="employee"
           :employee-id="employeeId"
@@ -435,7 +436,11 @@ onMounted(() => {
         />
       </ElTabPane>
       <ElTabPane label="基本信息" lazy name="basic">
-        <BasicInfo :employee="employee" :employee-id="employeeId" />
+        <BasicInfo
+          v-if="employee"
+          :employee="employee"
+          :employee-id="employeeId"
+        />
       </ElTabPane>
       <ElTabPane label="员工合同" lazy name="contract">
         <ElCard header="合同信息" :style="{ marginBottom: '15px' }">

@@ -9,7 +9,7 @@ import { useFollowUpDetailSchema } from '#/views/crm/followup/data';
 import { useDetailBaseSchema } from '../data';
 
 defineProps<{
-  clue: CrmClueRespVO;
+  clue: Partial<CrmClueRespVO>;
 }>();
 
 const [BaseDescriptions] = useDescription({

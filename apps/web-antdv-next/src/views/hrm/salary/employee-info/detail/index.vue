@@ -30,8 +30,8 @@ const tabs = useTabs();
 const employeeId = parseId(route.params.id) as number;
 const loading = ref(false);
 const activeTab = ref('salaryEmployee');
-const employee = ref({} as HrmEmployeeRespVO);
-const salaryEmployee = ref<HrmSalaryEmployeeInfoRespVO>({});
+const employee = ref<Partial<HrmEmployeeRespVO>>({});
+const salaryEmployee = ref<Partial<HrmSalaryEmployeeInfoRespVO>>({});
 const changeRecordListRef = ref<InstanceType<typeof ChangeRecordList>>();
 const [EmployeeInfoModal, employeeInfoModalApi] = useVbenModal({
   connectedComponent: Form,

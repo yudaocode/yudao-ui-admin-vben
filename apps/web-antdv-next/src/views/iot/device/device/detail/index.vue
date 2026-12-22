@@ -35,14 +35,14 @@ const { hasAccessByCodes } = useAccess();
 
 const id = parseId(route.params.id) as number;
 const loading = ref(true);
-const product = ref<IotProductRespVO>({} as IotProductRespVO);
-const detailData = ref<IotDeviceRespVO>({} as IotDeviceRespVO);
+const product = ref<IotProductRespVO>();
+const detailData = ref<IotDeviceRespVO>();
 const activeTab = ref('info');
 const thingModelList = ref<IotThingModelRespVO[]>([]);
 const deviceTabItems = computed(() => [
   { key: 'info', label: '设备信息' },
   { key: 'model', label: '物模型数据' },
-  ...(product.value.deviceType === DeviceTypeEnum.GATEWAY
+  ...(product.value?.deviceType === DeviceTypeEnum.GATEWAY
     ? [{ key: 'subDevice', label: '子设备管理' }]
     : []),
   { key: 'log', label: '设备消息' },
@@ -54,10 +54,10 @@ const deviceTabItems = computed(() => [
   ...([
     ProtocolTypeEnum.MODBUS_TCP_CLIENT,
     ProtocolTypeEnum.MODBUS_TCP_SERVER,
-  ].includes(product.value.protocolType as ProtocolTypeEnum)
+  ].includes(product.value?.protocolType as ProtocolTypeEnum)
     ? [{ key: 'modbus', label: 'Modbus 配置' }]
     : []),
-  ...(product.value.protocolType === ProtocolTypeEnum.OPC_UA_CLIENT
+  ...(product.value?.protocolType === ProtocolTypeEnum.OPC_UA_CLIENT
     ? [{ key: 'opcua', label: 'OPC UA 配置' }]
     : []),
 ]);
@@ -118,6 +118,7 @@ onMounted(async () => {
 <template>
   <Page>
     <DeviceDetailsHeader
+      v-if="detailData && product"
       :device="detailData"
       :loading="loading"
       :product="product"
@@ -127,13 +128,18 @@ onMounted(async () => {
     <Tabs v-model:active-key="activeTab" :items="deviceTabItems" class="mt-4">
       <template #contentRender="{ item }">
         <DeviceDetailsInfo
-          v-if="item.key === 'info' && activeTab === 'info' && detailData.id"
+          v-if="
+            item.key === 'info' &&
+            activeTab === 'info' &&
+            detailData?.id &&
+            product
+          "
           :device="detailData"
           :product="product"
         />
         <DeviceDetailsThingModel
           v-else-if="
-            item.key === 'model' && activeTab === 'model' && detailData.id
+            item.key === 'model' && activeTab === 'model' && detailData?.id
           "
           :device-id="detailData.id"
           :thing-model-list="thingModelList"
@@ -142,17 +148,19 @@ onMounted(async () => {
           v-else-if="
             item.key === 'subDevice' &&
             activeTab === 'subDevice' &&
-            detailData.id
+            detailData?.id
           "
           :device-id="detailData.id"
         />
         <DeviceDetailsMessage
-          v-else-if="item.key === 'log' && activeTab === 'log' && detailData.id"
+          v-else-if="
+            item.key === 'log' && activeTab === 'log' && detailData?.id
+          "
           :device-id="detailData.id"
         />
         <DeviceDetailsShadow
           v-else-if="
-            item.key === 'shadow' && activeTab === 'shadow' && detailData.id
+            item.key === 'shadow' && activeTab === 'shadow' && detailData?.id
           "
           :device-id="detailData.id"
           :thing-model-list="thingModelList"
@@ -161,7 +169,8 @@ onMounted(async () => {
           v-else-if="
             item.key === 'simulator' &&
             activeTab === 'simulator' &&
-            detailData.id
+            detailData?.id &&
+            product
           "
           :device="detailData"
           :product="product"
@@ -169,14 +178,17 @@ onMounted(async () => {
         />
         <DeviceDetailConfig
           v-else-if="
-            item.key === 'config' && activeTab === 'config' && detailData.id
+            item.key === 'config' && activeTab === 'config' && detailData?.id
           "
           :device="detailData"
           @success="() => getDetail(id)"
         />
         <DeviceModbusConfig
           v-else-if="
-            item.key === 'modbus' && activeTab === 'modbus' && detailData.id
+            item.key === 'modbus' &&
+            activeTab === 'modbus' &&
+            detailData?.id &&
+            product
           "
           :device="detailData"
           :product="product"
@@ -184,7 +196,7 @@ onMounted(async () => {
         />
         <DeviceOpcUaConfig
           v-else-if="
-            item.key === 'opcua' && activeTab === 'opcua' && detailData.id
+            item.key === 'opcua' && activeTab === 'opcua' && detailData?.id
           "
           :device="detailData"
           :thing-model-list="thingModelList"

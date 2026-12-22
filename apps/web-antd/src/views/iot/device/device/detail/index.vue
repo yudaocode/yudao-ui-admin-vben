@@ -35,8 +35,8 @@ const { hasAccessByCodes } = useAccess();
 
 const id = parseId(route.params.id) as number;
 const loading = ref(true);
-const product = ref<IotProductRespVO>({} as IotProductRespVO);
-const detailData = ref<IotDeviceRespVO>({} as IotDeviceRespVO);
+const product = ref<IotProductRespVO>();
+const detailData = ref<IotDeviceRespVO>();
 const activeTab = ref('info');
 const thingModelList = ref<IotThingModelRespVO[]>([]);
 
@@ -96,6 +96,7 @@ onMounted(async () => {
 <template>
   <Page>
     <DeviceDetailsHeader
+      v-if="detailData && product"
       :device="detailData"
       :loading="loading"
       :product="product"
@@ -105,31 +106,31 @@ onMounted(async () => {
     <Tabs v-model:active-key="activeTab" class="mt-4">
       <Tabs.TabPane key="info" tab="设备信息">
         <DeviceDetailsInfo
-          v-if="activeTab === 'info' && detailData.id"
+          v-if="activeTab === 'info' && detailData?.id && product"
           :device="detailData"
           :product="product"
         />
       </Tabs.TabPane>
       <Tabs.TabPane key="model" tab="物模型数据">
         <DeviceDetailsThingModel
-          v-if="activeTab === 'model' && detailData.id"
+          v-if="activeTab === 'model' && detailData?.id"
           :device-id="detailData.id"
           :thing-model-list="thingModelList"
         />
       </Tabs.TabPane>
       <Tabs.TabPane
-        v-if="product.deviceType === DeviceTypeEnum.GATEWAY"
+        v-if="product?.deviceType === DeviceTypeEnum.GATEWAY"
         key="subDevice"
         tab="子设备管理"
       >
         <DeviceDetailsSubDevice
-          v-if="activeTab === 'subDevice' && detailData.id"
+          v-if="activeTab === 'subDevice' && detailData?.id"
           :device-id="detailData.id"
         />
       </Tabs.TabPane>
       <Tabs.TabPane key="log" tab="设备消息">
         <DeviceDetailsMessage
-          v-if="activeTab === 'log' && detailData.id"
+          v-if="activeTab === 'log' && detailData?.id"
           :device-id="detailData.id"
         />
       </Tabs.TabPane>
@@ -139,14 +140,14 @@ onMounted(async () => {
         tab="设备影子"
       >
         <DeviceDetailsShadow
-          v-if="activeTab === 'shadow' && detailData.id"
+          v-if="activeTab === 'shadow' && detailData?.id"
           :device-id="detailData.id"
           :thing-model-list="thingModelList"
         />
       </Tabs.TabPane>
       <Tabs.TabPane key="simulator" tab="模拟设备">
         <DeviceDetailsSimulator
-          v-if="activeTab === 'simulator' && detailData.id"
+          v-if="activeTab === 'simulator' && detailData?.id && product"
           :device="detailData"
           :product="product"
           :thing-model-list="thingModelList"
@@ -154,7 +155,7 @@ onMounted(async () => {
       </Tabs.TabPane>
       <Tabs.TabPane key="config" tab="设备配置">
         <DeviceDetailConfig
-          v-if="activeTab === 'config' && detailData.id"
+          v-if="activeTab === 'config' && detailData?.id"
           :device="detailData"
           @success="() => getDetail(id)"
         />
@@ -164,25 +165,25 @@ onMounted(async () => {
           [
             ProtocolTypeEnum.MODBUS_TCP_CLIENT,
             ProtocolTypeEnum.MODBUS_TCP_SERVER,
-          ].includes(product.protocolType as ProtocolTypeEnum)
+          ].includes(product?.protocolType as ProtocolTypeEnum)
         "
         key="modbus"
         tab="Modbus 配置"
       >
         <DeviceModbusConfig
-          v-if="activeTab === 'modbus' && detailData.id"
+          v-if="activeTab === 'modbus' && detailData?.id && product"
           :device="detailData"
           :product="product"
           :thing-model-list="thingModelList"
         />
       </Tabs.TabPane>
       <Tabs.TabPane
-        v-if="product.protocolType === ProtocolTypeEnum.OPC_UA_CLIENT"
+        v-if="product?.protocolType === ProtocolTypeEnum.OPC_UA_CLIENT"
         key="opcua"
         tab="OPC UA 配置"
       >
         <DeviceOpcUaConfig
-          v-if="activeTab === 'opcua' && detailData.id"
+          v-if="activeTab === 'opcua' && detailData?.id"
           :device="detailData"
           :thing-model-list="thingModelList"
         />

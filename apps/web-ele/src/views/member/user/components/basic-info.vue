@@ -12,7 +12,7 @@ import { useDescription } from '#/components/description';
 import { DictTag } from '#/components/dict-tag';
 
 const props = withDefaults(
-  defineProps<{ mode?: 'kefu' | 'member'; user: MemberUserRespVO }>(),
+  defineProps<{ mode?: 'kefu' | 'member'; user: Partial<MemberUserRespVO> }>(),
   {
     mode: 'member',
   },

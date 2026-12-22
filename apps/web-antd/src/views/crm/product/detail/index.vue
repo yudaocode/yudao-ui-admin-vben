@@ -30,7 +30,7 @@ const tabs = useTabs();
 
 const loading = ref(false);
 const productId = ref(0);
-const detailData = ref<CrmProductRespVO>({} as CrmProductRespVO);
+const detailData = ref<Partial<CrmProductRespVO>>({});
 const logList = ref<CrmOperateLogRespVO[]>([]);
 
 const [Descriptions] = useDescription({

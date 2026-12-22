@@ -85,9 +85,7 @@ const getConversationDisplayText = computed(
 
 const showRightMenu = ref(false);
 const rightMenuStyle = ref<any>({});
-const rightClickConversation = ref<KeFuConversationRespVO>(
-  {} as KeFuConversationRespVO,
-); // 右键选中的会话对象
+const rightClickConversation = ref<KeFuConversationRespVO>(); // 右键选中的会话对象
 
 /** 打开右键菜单 */
 function rightClick(mouseEvent: PointerEvent, item: KeFuConversationRespVO) {
@@ -109,6 +107,9 @@ function closeRightMenu() {
 
 /** 置顶会话 */
 async function updateConversationPinnedFn(pinned: boolean) {
+  if (!rightClickConversation.value) {
+    return;
+  }
   // 1. 会话置顶/取消置顶
   await updateConversationPinned({
     id: rightClickConversation.value.id,
@@ -122,6 +123,9 @@ async function updateConversationPinnedFn(pinned: boolean) {
 
 /** 删除会话 */
 async function deleteConversationFn() {
+  if (!rightClickConversation.value) {
+    return;
+  }
   // 1. 删除会话
   try {
     await confirm('您确定要删除该会话吗？');
@@ -217,7 +221,7 @@ defineExpose({ calculationLastMessageTime });
       class="absolute z-[9999] m-0 w-32 list-none rounded-xl bg-background p-1 shadow-md"
     >
       <li
-        v-show="!rightClickConversation.adminPinned"
+        v-show="!rightClickConversation?.adminPinned"
         class="flex cursor-pointer items-center rounded-xl px-4 py-2 transition-colors hover:bg-gray-500/50"
         @click.stop="updateConversationPinnedFn(true)"
       >
@@ -225,7 +229,7 @@ defineExpose({ calculationLastMessageTime });
         置顶会话
       </li>
       <li
-        v-show="rightClickConversation.adminPinned"
+        v-show="rightClickConversation?.adminPinned"
         class="flex cursor-pointer items-center rounded-xl px-4 py-2 transition-colors hover:bg-gray-500/50"
         @click.stop="updateConversationPinnedFn(false)"
       >

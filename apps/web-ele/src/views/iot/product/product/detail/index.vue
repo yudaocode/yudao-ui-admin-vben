@@ -24,7 +24,7 @@ const router = useRouter();
 
 const id = parseId(route.params.id) as number;
 const loading = ref(true);
-const detailData = ref<IotProductRespVO>({} as IotProductRespVO);
+const detailData = ref<IotProductRespVO>();
 const activeTab = ref('info');
 
 /** 向子组件提供产品信息 */
@@ -34,10 +34,10 @@ provide(IOT_PROVIDE_KEY.PRODUCT, detailData);
 async function getDetail(productId: number) {
   loading.value = true;
   try {
-    const deviceCount = detailData.value.deviceCount; // 保留已查询的设备数量
+    const deviceCount = detailData.value?.deviceCount; // 保留已查询的设备数量
     const product = await getProduct(productId);
     if (!product) {
-      detailData.value = {} as IotProductRespVO;
+      detailData.value = undefined;
       ElMessage.warning('产品不存在');
       router.back();
       return;
@@ -77,7 +77,7 @@ onMounted(async () => {
     activeTab.value = tab as string;
   }
   // 查询设备数量
-  if (detailData.value.id) {
+  if (detailData.value?.id) {
     detailData.value.deviceCount = await getDeviceCountData(
       detailData.value.id,
     );
@@ -88,22 +88,25 @@ onMounted(async () => {
 <template>
   <Page>
     <ProductDetailsHeader
-      v-if="detailData.id"
+      v-if="detailData?.id"
       :loading="loading"
       :product="detailData"
       @refresh="() => getDetail(id)"
     />
     <ElTabs v-model="activeTab" class="mt-4">
       <ElTabPane name="info" label="产品信息">
-        <ProductDetailsInfo v-if="activeTab === 'info'" :product="detailData" />
+        <ProductDetailsInfo
+          v-if="activeTab === 'info' && detailData"
+          :product="detailData"
+        />
       </ElTabPane>
       <ElTabPane name="thingModel" label="物模型（功能定义）">
-        <IoTProductThingModel v-if="activeTab === 'thingModel'" />
+        <IoTProductThingModel v-if="activeTab === 'thingModel' && detailData" />
       </ElTabPane>
       <ElTabPane name="script" label="数据解析">
         <!-- 不随页签切换销毁，避免丢失未保存的修改 -->
         <ProductDetailsScript
-          v-if="detailData.id"
+          v-if="detailData?.id"
           :product="detailData"
           @refresh="() => getDetail(id)"
         />

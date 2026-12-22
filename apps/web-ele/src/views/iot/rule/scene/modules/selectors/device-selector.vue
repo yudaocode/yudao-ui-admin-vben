@@ -6,7 +6,7 @@ import { DEVICE_SELECTOR_OPTIONS, DICT_TYPE } from '@vben/constants';
 
 import { ElOption, ElSelect } from 'element-plus';
 
-import { getDeviceListByProductId } from '#/api/iot/device/device';
+import { getSimpleDeviceList } from '#/api/iot/device/device';
 import { DictTag } from '#/components/dict-tag';
 
 defineOptions({ name: 'DeviceSelector' });
@@ -44,7 +44,7 @@ async function getDeviceList() {
 
   try {
     deviceLoading.value = true;
-    const data = await getDeviceListByProductId(props.productId);
+    const data = await getSimpleDeviceList(undefined, props.productId);
     deviceList.value = data || [];
   } catch (error) {
     console.error('获取设备列表失败 ：', error);

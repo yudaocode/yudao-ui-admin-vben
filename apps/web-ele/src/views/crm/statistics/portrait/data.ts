@@ -1,5 +1,11 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type {
+  CrmStatisticCustomerAreaRespVO,
+  CrmStatisticCustomerIndustryRespVO,
+  CrmStatisticCustomerLevelRespVO,
+  CrmStatisticCustomerSourceRespVO,
+} from '#/api/crm/statistics/portrait';
 
 import { DICT_TYPE } from '@vben/constants';
 import { useUserStore } from '@vben/stores';
@@ -94,7 +100,12 @@ export function useGridFormSchema(): VbenFormSchema[] {
 /** 列表的字段 */
 export function useGridColumns(
   activeTabName: any,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<
+  | CrmStatisticCustomerAreaRespVO
+  | CrmStatisticCustomerIndustryRespVO
+  | CrmStatisticCustomerLevelRespVO
+  | CrmStatisticCustomerSourceRespVO
+>['columns'] {
   switch (activeTabName) {
     case 'industry': {
       return [

@@ -10,7 +10,7 @@ import { useDescription } from '#/components/description';
 import { useBasicInfoSchema } from '../../data';
 
 const props = defineProps<{
-  post: HrmRecruitPostRespVO;
+  post: Partial<HrmRecruitPostRespVO>;
 }>();
 
 const infoData = computed(() => props.post);

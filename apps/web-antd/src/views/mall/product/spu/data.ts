@@ -66,7 +66,9 @@ export function useGridColumns(
     newStatus: number,
     row: ProductSpuRespVO,
   ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<
+  ProductSpuRespVO & { __loading_status?: boolean }
+>['columns'] {
   return [
     {
       field: 'id',

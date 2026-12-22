@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
-import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { HrmSalaryTaxRuleRespVO } from '#/api/hrm/salary/config/tax-rule';
 
 import {
   DICT_TYPE,
@@ -95,7 +96,7 @@ export function useFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeGridProps['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmSalaryTaxRuleRespVO>['columns'] {
   return [
     { field: 'name', title: '方案名称', minWidth: 180 },
     {

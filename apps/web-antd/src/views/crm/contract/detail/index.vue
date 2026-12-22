@@ -40,7 +40,7 @@ const tabs = useTabs();
 
 const loading = ref(false);
 const contractId = ref(0);
-const detailData = ref<CrmContractRespVO>({} as CrmContractRespVO);
+const detailData = ref<Partial<CrmContractRespVO>>({});
 const logList = ref<CrmOperateLogRespVO[]>([]);
 const permissionListRef = ref<InstanceType<typeof PermissionList>>();
 

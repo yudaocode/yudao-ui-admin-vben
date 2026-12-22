@@ -1,5 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
 
 import { h, markRaw } from 'vue';
 
@@ -126,8 +127,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
+/** 商品列表行，按 SKU 展开，没有 SKU 的商品单独占一行 */
+export type ItemSkuRow = Partial<WmsItemSkuRespVO> & { rowKey: string };
+
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<ItemSkuRow>['columns'] {
   return [
     {
       field: 'itemInfo',

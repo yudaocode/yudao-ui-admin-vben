@@ -2,6 +2,7 @@ import type { InventoryDimension } from '@vben/constants';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { WmsInventoryRespVO } from '#/api/wms/inventory';
 
 import { InventoryDimensionEnum } from '@vben/constants';
 
@@ -104,35 +105,42 @@ export function useGridFormSchema(
   ];
 }
 
-const warehouseDimensionColumns: VxeTableGridOptions['columns'] = [
-  {
-    field: 'warehouseId',
-    title: '仓库',
-    minWidth: 160,
-    slots: { default: 'warehouseName' },
-  },
-  {
-    field: 'warehouseItemId',
-    title: '商品信息',
-    minWidth: 240,
-    slots: { default: 'itemInfo' },
-  },
-  {
-    field: 'skuId',
-    title: '规格信息',
-    minWidth: 220,
-    slots: { default: 'skuInfo' },
-  },
-  {
-    field: 'quantity',
-    title: '库存',
-    align: 'right',
-    minWidth: 130,
-    slots: { default: 'quantity' },
-  },
-];
+/** 库存统计列表行，补充合并单元格需要的复合 key */
+export interface InventoryRow extends WmsInventoryRespVO {
+  skuWarehouseId?: string;
+  warehouseItemId?: string;
+}
 
-const itemDimensionColumns: VxeTableGridOptions['columns'] = [
+const warehouseDimensionColumns: VxeTableGridOptions<InventoryRow>['columns'] =
+  [
+    {
+      field: 'warehouseId',
+      title: '仓库',
+      minWidth: 160,
+      slots: { default: 'warehouseName' },
+    },
+    {
+      field: 'warehouseItemId',
+      title: '商品信息',
+      minWidth: 240,
+      slots: { default: 'itemInfo' },
+    },
+    {
+      field: 'skuId',
+      title: '规格信息',
+      minWidth: 220,
+      slots: { default: 'skuInfo' },
+    },
+    {
+      field: 'quantity',
+      title: '库存',
+      align: 'right',
+      minWidth: 130,
+      slots: { default: 'quantity' },
+    },
+  ];
+
+const itemDimensionColumns: VxeTableGridOptions<InventoryRow>['columns'] = [
   {
     field: 'itemId',
     title: '商品信息',
@@ -163,7 +171,7 @@ const itemDimensionColumns: VxeTableGridOptions['columns'] = [
 /** 列表的字段 */
 export function useGridColumns(
   dimension: InventoryDimension = InventoryDimensionEnum.WAREHOUSE,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<InventoryRow>['columns'] {
   return dimension === InventoryDimensionEnum.ITEM
     ? itemDimensionColumns
     : warehouseDimensionColumns;

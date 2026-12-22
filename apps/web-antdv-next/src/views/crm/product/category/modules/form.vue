@@ -1,8 +1,8 @@
 <!-- 产品分类新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
-  CrmProductCategoryCreateReqVO,
   CrmProductCategoryRespVO,
+  CrmProductCategorySaveReqVO,
 } from '#/api/crm/product/category';
 
 import { computed, ref } from 'vue';
@@ -49,7 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       // 提交请求
-      const data = (await formApi.getValues()) as CrmProductCategoryCreateReqVO;
+      const data = (await formApi.getValues()) as CrmProductCategorySaveReqVO;
       await (formData.value?.id
         ? updateProductCategory(data)
         : createProductCategory(data));

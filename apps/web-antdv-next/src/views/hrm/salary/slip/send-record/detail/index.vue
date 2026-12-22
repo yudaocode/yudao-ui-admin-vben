@@ -24,7 +24,7 @@ const tabs = useTabs();
 
 const recordId = parseId(route.params.id) as number;
 const loading = ref(false);
-const record = ref<HrmSalarySlipSendRecordRespVO>({});
+const record = ref<Partial<HrmSalarySlipSendRecordRespVO>>({});
 
 /** 关闭当前页并返回发放记录列表 */
 function close() {

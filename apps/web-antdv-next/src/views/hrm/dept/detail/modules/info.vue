@@ -11,7 +11,7 @@ import { useInfoSchema } from '../data';
 
 const props = withDefaults(
   defineProps<{
-    dept: DeptRespVO;
+    dept: Partial<DeptRespVO>;
     leaderUserName?: string;
     parentDeptName?: string;
   }>(),
