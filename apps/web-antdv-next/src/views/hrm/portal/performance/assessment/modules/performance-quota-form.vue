@@ -21,7 +21,11 @@ import {
   getPerformanceAssessment,
 } from '#/api/hrm/portal/performance/assessment';
 import { DictTag } from '#/components/dict-tag';
-import { isCompletionRateQuota, isValidTargetValue } from '#/views/hrm/utils';
+import {
+  averageWeights,
+  isCompletionRateQuota,
+  isValidTargetValue,
+} from '#/views/hrm/utils';
 
 import PerformanceQuotaGrid from './performance-quota-grid.vue';
 
@@ -133,6 +137,28 @@ function removeQuota(quota: HrmPerformanceAssessmentQuotaRespVO) {
   if (index >= 0) {
     detail.value.quotas?.splice(index, 1);
   }
+}
+
+/** 平均分配新增指标权重：预置指标权重固定，新增指标均分剩余权重 */
+function averageQuotaWeight(group: DimensionGroup) {
+  const customQuotas = group.quotas.filter((quota) => !quota.preset);
+  const presetWeight = group.quotas
+    .filter((quota) => quota.preset)
+    .reduce((total, quota) => total + Number(quota.weight || 0), 0);
+  const remainingWeight = Number((100 - presetWeight).toFixed(2));
+  // 每项至少 0.01%
+  if (Math.round(remainingWeight * 100) < customQuotas.length) {
+    message.warning(`${group.name}扣除预置指标后的剩余权重不足，无法平均分配`);
+    return;
+  }
+  const weights = averageWeights(customQuotas.length, remainingWeight);
+  const weightMap = new Map(
+    customQuotas.map((quota, index) => [quota, weights[index]]),
+  );
+  // 替换指标对象，让表格重新加载
+  detail.value.quotas = (detail.value.quotas || []).map((quota) =>
+    weightMap.has(quota) ? { ...quota, weight: weightMap.get(quota) } : quota,
+  );
 }
 
 /** 校验绩效指标 */
@@ -279,6 +305,16 @@ async function submitQuota() {
             >
               指标权重 {{ weightTotal(group) }}%
             </span>
+            <Button
+              v-if="group.allowEdit"
+              :disabled="
+                detail.stageType !== HrmPerformanceStageType.FILL_QUOTA ||
+                group.quotas.every((quota) => quota.preset)
+              "
+              @click="averageQuotaWeight(group)"
+            >
+              平均分配
+            </Button>
             <Button
               v-if="group.allowEdit"
               :disabled="

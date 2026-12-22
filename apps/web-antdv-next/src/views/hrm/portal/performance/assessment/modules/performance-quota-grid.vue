@@ -28,7 +28,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     columns: useQuotaEditGridColumns(),
     minHeight: 180,
     pagerConfig: { enabled: false },
-    rowConfig: { keyField: 'id', isHover: true },
+    rowConfig: { keyField: '_X_ROW_KEY', isHover: true }, // 表格内部行键，不写入业务 id
     toolbarConfig: { enabled: false },
   } as VxeTableGridOptions<HrmPerformanceAssessmentQuotaRespVO>,
 });

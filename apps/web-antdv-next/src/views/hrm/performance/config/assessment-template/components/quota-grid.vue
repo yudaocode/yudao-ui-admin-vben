@@ -9,7 +9,7 @@ import { HrmPerformanceQuotaScoreType } from '@vben/constants';
 import { Button, Input, InputNumber, Select } from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { isCompletionRateQuota } from '#/views/hrm/utils';
+import { averageWeights, isCompletionRateQuota } from '#/views/hrm/utils';
 
 import { useQuotaGridColumns } from '../data';
 
@@ -63,11 +63,26 @@ function addQuota() {
 function removeQuota(row: HrmPerformanceAssessmentTemplateQuota) {
   modelValue.value = modelValue.value.filter((item) => item !== row);
 }
+
+/** 平均分配指标权重 */
+function averageQuotaWeight() {
+  const weights = averageWeights(modelValue.value.length);
+  modelValue.value = modelValue.value.map((quota, index) => ({
+    ...quota,
+    weight: weights[index],
+  }));
+}
 </script>
 
 <template>
   <div class="w-full">
-    <div class="mb-3 flex justify-end">
+    <div class="mb-3 flex justify-end gap-2">
+      <Button
+        :disabled="props.disabled || modelValue.length === 0"
+        @click="averageQuotaWeight"
+      >
+        平均分配
+      </Button>
       <Button :disabled="props.disabled" @click="addQuota">新增指标项</Button>
     </div>
     <Grid class="w-full">
