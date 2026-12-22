@@ -1,7 +1,7 @@
 <!-- 售后列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AfterSaleRespPageItemVO } from '#/api/mall/trade/after-sale';
+import type { AfterSalePageItemRespVO } from '#/api/mall/trade/after-sale';
 
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -28,12 +28,12 @@ const statusTabs = ref([
 const statusTab = ref(statusTabs.value[0]!.value);
 
 /** 查看售后详情 */
-function handleOpenAfterSaleDetail(row: AfterSaleRespPageItemVO) {
+function handleOpenAfterSaleDetail(row: AfterSalePageItemRespVO) {
   push({ name: 'TradeAfterSaleDetail', params: { id: row.id } });
 }
 
 /** 查看订单详情 */
-function handleOpenOrderDetail(row: AfterSaleRespPageItemVO) {
+function handleOpenOrderDetail(row: AfterSalePageItemRespVO) {
   push({ name: 'TradeOrderDetail', params: { id: row.orderId } });
 }
 
@@ -45,6 +45,11 @@ function handleChangeStatus(key: number | string) {
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
+    handleReset: async () => {
+      await gridApi.formApi.reset();
+      statusTab.value = '0';
+      await gridApi.formApi.submit();
+    },
     schema: useGridFormSchema(),
   },
   gridOptions: {
@@ -74,7 +79,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AfterSaleRespPageItemVO>,
+  } as VxeTableGridOptions<AfterSalePageItemRespVO>,
 });
 
 /** 初始化 */

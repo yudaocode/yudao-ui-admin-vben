@@ -5,27 +5,44 @@ import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 import { formatDateTime, formatFenToYuan, formatPercent } from '@vben/utils';
 
 import { ElTag } from 'element-plus';
 
+import { getAppList } from '#/api/pay/app';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
+  const { hasAccessByCodes } = useAccess();
   return [
-    {
-      fieldName: 'appId',
-      label: '应用编号',
-      component: 'Input',
-      componentProps: {
-        clearable: true,
-        placeholder: '请输入应用编号',
-      },
-    },
+    // 支付应用列表需要单独的查询权限，没有时手动输入应用编号
+    hasAccessByCodes(['pay:merchant:query'])
+      ? {
+          fieldName: 'appId',
+          label: '应用编号',
+          component: 'ApiSelect',
+          componentProps: {
+            api: getAppList,
+            labelField: 'name',
+            valueField: 'id',
+            clearable: true,
+            placeholder: '请选择应用编号',
+          },
+        }
+      : {
+          fieldName: 'appId',
+          label: '应用编号',
+          component: 'Input',
+          componentProps: {
+            clearable: true,
+            placeholder: '请输入应用编号',
+          },
+        },
     {
       fieldName: 'channelCode',
       label: '支付渠道',
@@ -92,6 +109,12 @@ export function useGridColumns(): VxeTableGridOptions<PayOrderPageItemRespVO>['c
       field: 'id',
       title: '编号',
       minWidth: 100,
+    },
+    {
+      field: 'createTime',
+      title: '创建时间',
+      minWidth: 180,
+      formatter: 'formatDateTime',
     },
     {
       field: 'price',

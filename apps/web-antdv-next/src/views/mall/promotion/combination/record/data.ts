@@ -79,7 +79,7 @@ export function useGridColumns(): VxeTableGridOptions<CombinationRecordPageItemR
       minWidth: 120,
     },
     {
-      field: 'activityName',
+      field: 'activity.name',
       title: '拼团活动',
       minWidth: 140,
     },

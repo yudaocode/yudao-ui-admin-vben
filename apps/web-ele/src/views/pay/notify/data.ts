@@ -5,6 +5,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
@@ -15,19 +16,31 @@ import { getRangePickerDefaultProps } from '#/utils';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
+  const { hasAccessByCodes } = useAccess();
   return [
-    {
-      fieldName: 'appId',
-      label: '应用编号',
-      component: 'ApiSelect',
-      componentProps: {
-        api: getAppList,
-        labelField: 'name',
-        valueField: 'id',
-        clearable: true,
-        placeholder: '请选择应用编号',
-      },
-    },
+    // 支付应用列表需要单独的查询权限，没有时手动输入应用编号
+    hasAccessByCodes(['pay:merchant:query'])
+      ? {
+          fieldName: 'appId',
+          label: '应用编号',
+          component: 'ApiSelect',
+          componentProps: {
+            api: getAppList,
+            labelField: 'name',
+            valueField: 'id',
+            clearable: true,
+            placeholder: '请选择应用编号',
+          },
+        }
+      : {
+          fieldName: 'appId',
+          label: '应用编号',
+          component: 'Input',
+          componentProps: {
+            clearable: true,
+            placeholder: '请输入应用编号',
+          },
+        },
     {
       fieldName: 'type',
       label: '通知类型',

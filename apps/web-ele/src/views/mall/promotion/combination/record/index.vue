@@ -1,7 +1,7 @@
 <!-- 拼团记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CombinationRecordSummaryVO } from '#/api/mall/promotion/combination/combination-record';
+import type { CombinationRecordSummaryRespVO } from '#/api/mall/promotion/combination/combination-record';
 
 import { onMounted, ref } from 'vue';
 
@@ -18,7 +18,7 @@ import CombinationUserList from './modules/list.vue';
 
 defineOptions({ name: 'PromotionCombinationRecord' });
 
-const summary = ref<CombinationRecordSummaryVO>();
+const summary = ref<CombinationRecordSummaryRespVO>();
 
 const [UserListModal, userListModalApi] = useVbenModal({
   connectedComponent: CombinationUserList,

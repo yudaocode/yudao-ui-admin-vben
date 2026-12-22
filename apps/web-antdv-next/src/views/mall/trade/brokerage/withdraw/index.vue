@@ -11,7 +11,7 @@ import {
 } from '@vben/constants';
 import { formatDateTime } from '@vben/utils';
 
-import { Input, message } from 'antdv-next';
+import { Image, Input, message } from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -61,6 +61,13 @@ async function handleReject(row: BrokerageWithdrawRespVO) {
       modelPropName: 'value',
       content: '请输入驳回原因',
       title: '驳回',
+      beforeClose: ({ isConfirm, value }) => {
+        if (isConfirm && !value) {
+          message.warning('驳回原因不能为空');
+          return false;
+        }
+        return true;
+      },
     });
   } catch {
     return;
@@ -68,8 +75,17 @@ async function handleReject(row: BrokerageWithdrawRespVO) {
   if (!val) {
     return;
   }
-  await rejectBrokerageWithdraw({ id: row.id!, auditReason: val });
-  handleRefresh();
+  const hideLoading = message.loading({
+    content: '审核驳回中 ...',
+    duration: 0,
+  });
+  try {
+    await rejectBrokerageWithdraw({ id: row.id!, auditReason: val });
+    message.success($t('ui.actionMessage.operationSuccess'));
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
 }
 
 /** 重新转账 */
@@ -144,7 +160,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
           </div>
           <template v-if="row.type === BrokerageWithdrawTypeEnum.BANK.type">
             <div v-if="row.bankName" class="text-left">
-              银行名称：{{ row.bankName }}
+              银行名称：
+              <DictTag
+                :value="row.bankName"
+                :type="DICT_TYPE.BROKERAGE_BANK_NAME"
+              />
             </div>
             <div v-if="row.bankAddress" class="text-left">
               开户地址：{{ row.bankAddress }}
@@ -153,7 +173,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           <div v-if="row.qrCodeUrl" class="mt-2 text-left">
             <div class="flex items-start gap-2">
               <span class="flex-shrink-0">收款码：</span>
-              <img :src="row.qrCodeUrl" class="h-10 w-10 flex-shrink-0" />
+              <Image :src="row.qrCodeUrl" :width="40" :height="40" />
             </div>
           </div>
         </div>

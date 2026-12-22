@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AfterSaleRespPageItemVO } from '#/api/mall/trade/after-sale';
+import type { AfterSalePageItemRespVO } from '#/api/mall/trade/after-sale';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
@@ -41,6 +41,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Input',
       componentProps: {
         placeholder: '请输入商品名称',
+        allowClear: true,
       },
     },
     {
@@ -49,6 +50,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Input',
       componentProps: {
         placeholder: '请输入退款编号',
+        allowClear: true,
       },
     },
     {
@@ -57,6 +59,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Input',
       componentProps: {
         placeholder: '请输入订单编号',
+        allowClear: true,
       },
     },
     {
@@ -92,7 +95,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions<AfterSaleRespPageItemVO>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<AfterSalePageItemRespVO>['columns'] {
   return [
     {
       field: 'no',

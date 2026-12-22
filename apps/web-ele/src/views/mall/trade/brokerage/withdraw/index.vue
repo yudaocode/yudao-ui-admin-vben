@@ -11,7 +11,7 @@ import {
 } from '@vben/constants';
 import { formatDateTime } from '@vben/utils';
 
-import { ElInput, ElLoading, ElMessage } from 'element-plus';
+import { ElImage, ElInput, ElLoading, ElMessage } from 'element-plus';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -60,6 +60,13 @@ async function handleReject(row: BrokerageWithdrawRespVO) {
       modelPropName: 'modelValue',
       content: '请输入驳回原因',
       title: '驳回',
+      beforeClose: ({ isConfirm, value }) => {
+        if (isConfirm && !value) {
+          ElMessage.warning('驳回原因不能为空');
+          return false;
+        }
+        return true;
+      },
     });
   } catch {
     return;
@@ -148,7 +155,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
           </div>
           <template v-if="row.type === BrokerageWithdrawTypeEnum.BANK.type">
             <div v-if="row.bankName" class="text-left">
-              银行名称：{{ row.bankName }}
+              银行名称：
+              <DictTag
+                :value="row.bankName"
+                :type="DICT_TYPE.BROKERAGE_BANK_NAME"
+              />
             </div>
             <div v-if="row.bankAddress" class="text-left">
               开户地址：{{ row.bankAddress }}
@@ -157,7 +168,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
           <div v-if="row.qrCodeUrl" class="mt-2 text-left">
             <div class="flex items-start gap-2">
               <span class="flex-shrink-0">收款码：</span>
-              <img :src="row.qrCodeUrl" class="h-10 w-10 flex-shrink-0" />
+              <ElImage
+                :src="row.qrCodeUrl"
+                class="h-10 w-10 flex-shrink-0"
+                :preview-src-list="[row.qrCodeUrl]"
+                preview-teleported
+              />
             </div>
           </div>
         </div>

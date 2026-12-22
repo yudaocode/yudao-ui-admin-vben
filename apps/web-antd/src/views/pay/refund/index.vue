@@ -1,7 +1,7 @@
 <!-- 退款订单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PayRefundPageItemRespVO } from '#/api/pay/refund';
+import type { PayRefundRespVO } from '#/api/pay/refund';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { download } from '@vben/utils';
@@ -26,7 +26,7 @@ function handleRefresh() {
 }
 
 /** 查看退款订单详情 */
-function handleDetail(row: PayRefundPageItemRespVO) {
+function handleDetail(row: PayRefundRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
@@ -65,7 +65,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PayRefundPageItemRespVO>,
+  } as VxeTableGridOptions<PayRefundRespVO>,
 });
 </script>
 <template>
