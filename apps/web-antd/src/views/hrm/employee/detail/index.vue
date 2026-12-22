@@ -1,7 +1,7 @@
 <!-- 员工档案详情页 -->
 <script lang="ts" setup>
 import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
-import type { OperateLogRespVO } from '#/api/system/operate-log';
+import type { HrmOperateLogRespVO } from '#/api/hrm/operate-log';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -59,7 +59,7 @@ const loading = ref(true);
 const activeTab = ref('post');
 const postInfoRef = ref<InstanceType<typeof PostInfo>>();
 const employee = ref<HrmEmployeeRespVO>();
-const logList = ref<OperateLogRespVO[]>([]);
+const logList = ref<HrmOperateLogRespVO[]>([]);
 
 const changeableEntryStatuses = [
   HrmEmployeeEntryStatus.ACTIVE,

@@ -87,29 +87,29 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid || !modalData.value) {
       return;
     }
-    const ruleError = validateSubjectRules();
-    if (ruleError) {
-      message.warning(ruleError);
-      return;
-    }
-    const values = await formApi.getValues();
-    const data: FmsSpecialClosingSettingsSaveReqVO = {
-      id: modalData.value.scheme.id,
-      accountSetId: modalData.value.accountSetId,
-      voucherWordId: values.voucherWordId,
-      // 分录规则已通过 validateSubjectRules 校验，科目均已选择
-      subjects: subjectRules.value.map(
-        ({ digest, direction, amountRatio, subjectId, subjectCode }) => ({
-          digest,
-          direction,
-          amountRatio,
-          subjectId,
-          subjectCode,
-        }),
-      ) as FmsSpecialClosingSettingsSaveReqVO['subjects'],
-    };
     modalApi.lock();
     try {
+      const ruleError = validateSubjectRules();
+      if (ruleError) {
+        message.warning(ruleError);
+        return;
+      }
+      const values = await formApi.getValues();
+      const data: FmsSpecialClosingSettingsSaveReqVO = {
+        id: modalData.value.scheme.id,
+        accountSetId: modalData.value.accountSetId,
+        voucherWordId: values.voucherWordId,
+        // 分录规则已通过 validateSubjectRules 校验，科目均已选择
+        subjects: subjectRules.value.map(
+          ({ digest, direction, amountRatio, subjectId, subjectCode }) => ({
+            digest,
+            direction,
+            amountRatio,
+            subjectId,
+            subjectCode,
+          }),
+        ) as FmsSpecialClosingSettingsSaveReqVO['subjects'],
+      };
       await updateSpecialClosingSettings(data);
       message.success('保存成功');
       await modalApi.close();

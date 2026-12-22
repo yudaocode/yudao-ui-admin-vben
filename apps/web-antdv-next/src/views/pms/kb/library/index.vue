@@ -22,6 +22,7 @@ import {
   MenuItem,
   message,
   Switch,
+  TabPane,
   Tabs,
   Tag,
 } from 'antdv-next';
@@ -223,7 +224,7 @@ onMounted(async () => {
           class="library-tabs w-full"
           @change="handleGroupChange"
         >
-          <Tabs.TabPane
+          <TabPane
             v-for="group in groupList"
             :key="String(group.id)"
             :tab="`${group.name}（${group.libraryCount ?? 0}）`"

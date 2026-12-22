@@ -78,7 +78,7 @@ function handleDetail(item: AiVideoRespVO) {
 /** 做同款：记下作品编号后回到视频创作页，由创作页带入左侧表单 */
 function handleSame(item: AiVideoRespVO) {
   setPendingSameId(item.id);
-  router.push('/ai/creation/video');
+  router.push({ name: 'AiVideo' });
 }
 
 /** 初始化 */

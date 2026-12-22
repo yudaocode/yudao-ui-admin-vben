@@ -4,7 +4,7 @@ import { requestClient } from '#/api/request';
 
 /** OA 会议室预定 */
 export interface OaMeetingRoomBookingRespVO {
-  id?: number; // 编号
+  id: number; // 编号
   no?: string; // 预定单号
   roomId?: number; // 会议室编号
   roomName?: string; // 会议室名称

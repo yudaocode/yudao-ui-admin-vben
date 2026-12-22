@@ -193,14 +193,6 @@ export const MesWmStockTakingTaskStatusEnum = {
   CANCELED: MesOrderStatusConstants.CANCELLED,
 } as const;
 
-/** MES 盘点任务行状态枚举 */
-export const MesWmStockTakingTaskLineStatusEnum = {
-  UNCOUNTED: 0,
-  NORMAL: 1,
-  GAIN: 2,
-  LOSS: 3,
-} as const;
-
 /** MES 盘点方案参数类型枚举 */
 export const MesWmStockTakingParamTypeEnum = {
   WAREHOUSE: 102,
@@ -273,12 +265,6 @@ export const MesProAndonLevelEnum = {
 export const MesProWorkRecordTypeEnum = {
   CLOCK_IN: 1,
   CLOCK_OUT: 2,
-} as const;
-
-/** MES 生产报工类型枚举 */
-export const MesProFeedbackTypeEnum = {
-  SELF: 1, // 自行报工
-  UNIFIED: 2, // 统一报工
 } as const;
 
 /** MES 杂项出库单状态枚举 */
@@ -401,13 +387,6 @@ export const MesWmProductReceiptStatusEnum = {
   CANCELED: MesOrderStatusConstants.CANCELLED,
 } as const;
 
-/** MES 生产入库单状态枚举 */
-export const MesWmProductProduceStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELED: MesOrderStatusConstants.CANCELLED,
-} as const;
-
 /** MES 销售出库单状态枚举 */
 export const MesWmProductSalesStatusEnum = {
   PREPARE: MesOrderStatusConstants.DRAFT,
@@ -417,12 +396,6 @@ export const MesWmProductSalesStatusEnum = {
   APPROVED: MesOrderStatusConstants.APPROVED,
   FINISHED: MesOrderStatusConstants.FINISHED,
   CANCELED: MesOrderStatusConstants.CANCELLED,
-} as const;
-
-/** MES 仓库常量 */
-export const MesWmWarehouseConstants = {
-  /** 虚拟线边仓编码关键字（对应后端 MesWmWarehouseDO.WIP_VIRTUAL_WAREHOUSE） */
-  WIP_VIRTUAL: 'WIP_VIRTUAL',
 } as const;
 
 /** MES 质检结果值类型枚举 */
@@ -481,12 +454,6 @@ export const MesAutoCodePartTypeEnum = {
   DATE: 2,
   FIX: 3,
   SERIAL: 4,
-} as const;
-
-/** MES 编码规则补齐方式枚举 */
-export const MesAutoCodePaddedMethodEnum = {
-  LEFT: 1, // 左补齐
-  RIGHT: 2, // 右补齐
 } as const;
 
 /** MES 条码格式枚举 */

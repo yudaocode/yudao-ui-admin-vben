@@ -26,7 +26,9 @@ defineOptions({ name: 'OaTravelApplyDetail' });
 const props = defineProps<{ id?: number | string }>(); // 单据编号，列表弹窗与 BPM 业务表单共用
 
 const loading = ref(false); // 详情加载中
-const detail = ref<OaTravelApplyRespVO>({
+const detail = ref<
+  Partial<OaTravelApplyRespVO> & Pick<OaTravelApplyRespVO, 'fileUrls' | 'items'>
+>({
   items: [],
   fileUrls: [],
 }); // 出差申请信息

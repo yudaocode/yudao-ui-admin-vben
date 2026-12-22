@@ -62,17 +62,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 watch(accountSetId, () => handleRefresh());
 
-/** 工具栏查询 */
-async function handleQuery(value: {
-  endMonth: string;
-  label: string;
-  startMonth: string;
-}) {
-  periodLabel.value = value.label;
-  Object.assign(queryParams, value, { accountSetId: accountSetId.value });
-  await handleRefresh();
-}
-
 /** 刷新资产负债表和检查结果 */
 async function handleRefresh() {
   if (!accountSetId.value || !queryParams.endMonth) {
@@ -89,6 +78,27 @@ async function handleRefresh() {
   } finally {
     gridApi.setLoading(false);
   }
+}
+
+/** 工具栏查询 */
+async function handleQuery(value: {
+  endMonth: string;
+  label: string;
+  startMonth: string;
+}) {
+  periodLabel.value = value.label;
+  Object.assign(queryParams, value, { accountSetId: accountSetId.value });
+  await handleRefresh();
+}
+
+/** 打开公式编辑弹窗 */
+function openFormula(row: FmsBalanceSheetRowRespVO, asset: boolean) {
+  const item = {
+    id: asset ? row.assetId : row.liabilityId,
+    name: asset ? row.assetName : row.liabilityName,
+    formula: asset ? row.assetFormula : row.liabilityFormula,
+  } as FmsReportItemRespVO;
+  formulaFormRef.value?.open(item, 'balance');
 }
 
 /** 导出 Excel */
@@ -111,16 +121,6 @@ function itemClass(level?: number, editable?: boolean, rowNo?: number) {
       'font-semibold': !editable && rowNo,
     },
   ];
-}
-
-/** 打开公式编辑弹窗 */
-function openFormula(row: FmsBalanceSheetRowRespVO, asset: boolean) {
-  const item = {
-    id: asset ? row.assetId : row.liabilityId,
-    name: asset ? row.assetName : row.liabilityName,
-    formula: asset ? row.assetFormula : row.liabilityFormula,
-  } as FmsReportItemRespVO;
-  formulaFormRef.value?.open(item, 'balance');
 }
 </script>
 

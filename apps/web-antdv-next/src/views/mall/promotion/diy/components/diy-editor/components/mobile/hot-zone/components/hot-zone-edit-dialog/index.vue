@@ -25,16 +25,16 @@ import {
 
 defineOptions({ name: 'HotZoneEditDialog' });
 
-const props = defineProps({
-  modelValue: {
-    type: Array<HotZoneItemProperty>,
-    default: () => [],
+const props = withDefaults(
+  defineProps<{
+    imgUrl?: string;
+    modelValue?: HotZoneItemProperty[];
+  }>(),
+  {
+    imgUrl: '',
+    modelValue: () => [],
   },
-  imgUrl: {
-    type: String,
-    default: '',
-  },
-});
+);
 
 const emit = defineEmits<{
   'update:modelValue': [value: HotZoneItemProperty[]];

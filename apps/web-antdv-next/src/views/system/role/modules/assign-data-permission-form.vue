@@ -97,7 +97,7 @@ async function loadDeptTree() {
   deptLoading.value = true;
   try {
     const data = await getDeptList();
-    deptTree.value = handleTree(data) as DeptRespVO[];
+    deptTree.value = handleTree(data);
   } finally {
     deptLoading.value = false;
   }

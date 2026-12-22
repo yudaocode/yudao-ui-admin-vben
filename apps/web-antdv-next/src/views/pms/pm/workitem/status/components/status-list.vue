@@ -22,6 +22,7 @@ import {
   message,
   Radio,
   Select,
+  TabPane,
   Tabs,
   Tag,
 } from 'antdv-next';
@@ -255,7 +256,7 @@ const [Modal, modalApi] = useVbenModal({
       type="info"
     />
     <Tabs v-model:active-key="activeTab">
-      <Tabs.TabPane key="status" tab="状态管理">
+      <TabPane key="status" tab="状态管理">
         <draggable
           v-model="statusList"
           handle=".status-drag-handle"
@@ -314,8 +315,8 @@ const [Modal, modalApi] = useVbenModal({
           </template>
         </draggable>
         <Button class="mt-2" @click="handleAdd">添加状态</Button>
-      </Tabs.TabPane>
-      <Tabs.TabPane key="board" tab="看板配置">
+      </TabPane>
+      <TabPane key="board" tab="看板配置">
         <div class="mb-3.5 rounded-md bg-accent p-3">
           <div class="mb-2 text-[13px] font-semibold">未放入看板</div>
           <draggable
@@ -374,7 +375,7 @@ const [Modal, modalApi] = useVbenModal({
         <Button @click="handleAddBoard">
           <IconifyIcon class="mr-1" icon="lucide:plus" />添加看板列
         </Button>
-      </Tabs.TabPane>
+      </TabPane>
     </Tabs>
 
     <!-- 删除状态并迁移工作项对话框 -->

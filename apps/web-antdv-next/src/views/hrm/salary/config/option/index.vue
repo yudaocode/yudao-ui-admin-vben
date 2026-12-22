@@ -10,7 +10,16 @@ import { ref } from 'vue';
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE, HrmSalaryOptionType } from '@vben/constants';
 
-import { Button, Dropdown, Menu, message, Switch, Tabs, Tag } from 'antdv-next';
+import {
+  Button,
+  Dropdown,
+  Menu,
+  message,
+  Switch,
+  TabPane,
+  Tabs,
+  Tag,
+} from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -154,8 +163,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
           class="w-full"
           @change="handleTabChange"
         >
-          <Tabs.TabPane key="enterprise" tab="企业可选项" />
-          <Tabs.TabPane key="system" tab="系统默认项" />
+          <TabPane key="enterprise" tab="企业可选项" />
+          <TabPane key="system" tab="系统默认项" />
         </Tabs>
       </template>
       <template #toolbar-tools>

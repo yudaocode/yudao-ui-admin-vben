@@ -26,16 +26,10 @@ export interface AiSessionWorkspaceUploadReqVO {
   file: File; // 上传的文件
 }
 
-/** AI 会话工作空间删除 Request VO */
-export interface AiSessionWorkspaceDeleteReqVO {
+/** AI 会话工作空间按路径操作 Request VO */
+export interface AiSessionWorkspacePathsReqVO {
   sessionId: number; // 会话编号
-  paths: string[]; // 要删除的文件、目录路径
-}
-
-/** AI 会话工作空间打包下载 Request VO */
-export interface AiSessionWorkspaceDownloadZipReqVO {
-  sessionId: number; // 会话编号
-  paths?: string[]; // 要打包的文件、目录路径；为空时打包全部
+  paths?: string[]; // 相对会话工作目录的路径；打包下载时为空表示全部
 }
 
 /** 查询【我的】会话的工作空间 */
@@ -60,7 +54,7 @@ export function uploadSessionWorkspaceFileMy(
 
 /** 删除【我的】会话工作空间里的文件、目录 */
 export function deleteSessionWorkspaceFileListMy(
-  data: AiSessionWorkspaceDeleteReqVO,
+  data: Required<AiSessionWorkspacePathsReqVO>,
 ) {
   return requestClient.delete<boolean>('/ai/session/workspace/delete-my', {
     data,
@@ -86,7 +80,7 @@ export function downloadSessionWorkspaceFileMy(
 
 /** 打包下载【我的】会话工作空间里的文件、目录；路径为空时打包全部 */
 export function downloadSessionWorkspaceZipMy(
-  data: AiSessionWorkspaceDownloadZipReqVO,
+  data: AiSessionWorkspacePathsReqVO,
 ) {
   return requestClient.download('/ai/session/workspace/download-zip-my', {
     method: 'POST',

@@ -50,7 +50,7 @@ function isDeviceIdMissing(value: unknown): boolean {
  * @param params 执行器参数
  * @returns 是否为空
  */
-export function isActionParamsEmpty(params?: unknown): boolean {
+function isActionParamsEmpty(params?: unknown): boolean {
   if (isBlankValue(params)) {
     return true;
   }
@@ -107,7 +107,7 @@ function isActionParamsJsonValid(params?: unknown): boolean {
  * @param path 错误提示前缀
  * @returns 错误信息，通过则返回 null
  */
-export function validateTriggerCondition(
+function validateTriggerCondition(
   condition: IotSceneRuleTriggerCondition,
   path: string,
 ): null | string {
@@ -195,7 +195,7 @@ export function validateTriggerCondition(
  * @param triggerIndex 触发器在列表中的下标，用于生成可定位的错误提示
  * @returns 错误信息，通过则返回 null
  */
-export function validateTriggerConditionGroups(
+function validateTriggerConditionGroups(
   groups: IotSceneRuleTriggerCondition[][] | undefined,
   triggerIndex: number,
 ): null | string {
@@ -235,7 +235,7 @@ export function validateTriggerConditionGroups(
  * @param index 触发器在列表中的下标，用于生成可定位的错误提示
  * @returns 错误信息，通过则返回 null
  */
-export function validateTriggerItem(
+function validateTriggerItem(
   trigger: IotSceneRuleTrigger,
   index: number,
 ): null | string {
@@ -330,7 +330,7 @@ export function validateSceneRuleTriggers(
  * @param index 执行器在列表中的下标，用于生成可定位的错误提示
  * @returns 错误信息，通过则返回 null
  */
-export function validateActionItem(
+function validateActionItem(
   action: IotSceneRuleAction,
   index: number,
 ): null | string {

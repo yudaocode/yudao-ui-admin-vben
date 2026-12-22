@@ -20,7 +20,7 @@ export function useGridColumns(): VxeTableGridOptions<PmsProjectRespVO>['columns
       title: '操作',
       width: 120,
       fixed: 'right',
-      slots: { default: 'action' },
+      slots: { default: 'actions' },
     },
   ];
 }

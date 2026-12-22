@@ -47,19 +47,19 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-    const values =
-      (await formApi.getValues()) as MesWmStockTakingPlanParamSaveReqVO;
-    // 质量状态校验 valueCode，其余类型校验 valueId
-    const valueValid =
-      values.type === MesWmStockTakingParamTypeEnum.QUALITY_STATUS
-        ? !!values.valueCode
-        : values.valueId !== null && values.valueId !== undefined;
-    if (!valueValid) {
-      ElMessage.warning('请选择条件值');
-      return;
-    }
     modalApi.lock();
     try {
+      const values =
+        (await formApi.getValues()) as MesWmStockTakingPlanParamSaveReqVO;
+      // 质量状态校验 valueCode，其余类型校验 valueId
+      const valueValid =
+        values.type === MesWmStockTakingParamTypeEnum.QUALITY_STATUS
+          ? !!values.valueCode
+          : values.valueId !== null && values.valueId !== undefined;
+      if (!valueValid) {
+        ElMessage.warning('请选择条件值');
+        return;
+      }
       const data = {
         ...values,
         id: formId.value,

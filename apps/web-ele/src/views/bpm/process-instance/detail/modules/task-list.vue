@@ -48,7 +48,7 @@ function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '审批人',
       slots: {
         default: ({ row }: { row: BpmTaskRespVO }) =>
-          row.assigneeUser?.nickname || row.ownerUser?.nickname,
+          row.assigneeUser?.nickname || row.ownerUser?.nickname || '',
       },
       minWidth: 180,
     },
@@ -116,7 +116,7 @@ function handleRefresh() {
 }
 
 /** 查看任务的表单详情 */
-async function handleShowFormDetail(row: BpmTaskRespVO) {
+async function handleShowFormDetail(row: BpmTaskRespVO, formConf: string) {
   // 设置表单配置和表单字段
   taskForm.value = {
     rule: [],
@@ -125,7 +125,7 @@ async function handleShowFormDetail(row: BpmTaskRespVO) {
   };
   setPreviewConfAndFields(
     taskForm,
-    row.formConf,
+    formConf,
     row.formFields || [],
     row.formVariables || {},
   );
@@ -181,12 +181,12 @@ defineExpose({
         <div class="flex flex-wrap items-center justify-center">
           <span v-if="row.reason">{{ row.reason }}</span>
           <ElButton
-            v-if="row.formId > 0"
+            v-if="row.formId && row.formId > 0 && row.formConf"
             type="primary"
             size="small"
             plain
             class="ml-1"
-            @click="handleShowFormDetail(row)"
+            @click="handleShowFormDetail(row, row.formConf)"
           >
             <IconifyIcon icon="lucide:file-text" />
             <span class="!ml-0.5 text-xs">查看表单</span>

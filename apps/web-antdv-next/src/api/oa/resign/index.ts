@@ -4,7 +4,7 @@ import { requestClient } from '#/api/request';
 
 /** OA 离职申请 */
 export interface OaResignApplyRespVO {
-  id?: number; // 编号
+  id: number; // 编号
   title?: string; // 标题
   urgency?: number; // 紧急程度，字典 oa_apply_urgency
   reason?: string; // 申请原因
@@ -17,7 +17,6 @@ export interface OaResignApplyRespVO {
   creator?: string; // 申请人编号
   creatorName?: string; // 申请人昵称
   createTime?: Date; // 申请时间
-  startUserSelectAssignees?: Record<string, number[]>; // 发起人自选审批人
 }
 
 /** 离职申请新增/修改 Request VO */

@@ -20,6 +20,7 @@ export function useGridColumns(): VxeTableGridOptions<ReasonRow>['columns'] {
       title: '操作',
       width: 100,
       align: 'center',
+      fixed: 'right',
       slots: { default: 'actions' },
     },
   ];

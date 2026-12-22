@@ -2,7 +2,7 @@ import { requestClient } from '#/api/request';
 
 /** 社保项目 */
 export interface HrmInsuranceSchemeProjectRespVO {
-  id?: number; // 编号
+  id: number; // 编号
   schemeId?: number; // 社保方案编号
   type?: number; // 项目类型
   name?: string; // 项目名称
@@ -16,7 +16,7 @@ export interface HrmInsuranceSchemeProjectRespVO {
 
 /** 社保方案 */
 export interface HrmInsuranceSchemeRespVO {
-  id?: number; // 社保方案编号
+  id: number; // 社保方案编号
   name?: string; // 方案名称
   areaId?: number; // 参保地区编号
   areaName?: string; // 参保地区

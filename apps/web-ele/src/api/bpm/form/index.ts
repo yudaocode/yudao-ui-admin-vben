@@ -19,7 +19,7 @@ export interface BpmFormSaveReqVO {
 
 /** 动态表单 Response VO */
 export interface BpmFormRespVO {
-  id?: number; // 表单编号
+  id: number; // 表单编号
   name: string; // 表单名称
   conf: string; // 表单的配置，JSON 字符串
   fields: string[]; // 表单项的数组，JSON 字符串的数组

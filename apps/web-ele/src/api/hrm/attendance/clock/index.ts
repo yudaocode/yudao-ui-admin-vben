@@ -4,7 +4,7 @@ import { requestClient } from '#/api/request';
 
 /** 考勤打卡 */
 export interface HrmAttendanceClockRespVO {
-  id?: number; // 打卡记录编号
+  id: number; // 打卡记录编号
   employeeId?: number; // 打卡员工编号
   clockTime?: Date | number; // 打卡时间
   type: number; // 打卡类型
@@ -72,7 +72,7 @@ export function getAttendanceClockPage(params: HrmAttendanceClockPageReqVO) {
   );
 }
 
-/** 查询考勤打卡详情 */
+/** 查询打卡记录 */
 export function getAttendanceClock(id: number) {
   return requestClient.get<HrmAttendanceClockRespVO>(
     `/hrm/attendance/clock/get?id=${id}`,
@@ -90,7 +90,7 @@ export function getAttendanceClockShift(params: {
   );
 }
 
-/** 导出考勤打卡 */
+/** 导出打卡记录 Excel */
 export function exportAttendanceClock(params: HrmAttendanceClockPageReqVO) {
   return requestClient.download('/hrm/attendance/clock/export-excel', {
     params,

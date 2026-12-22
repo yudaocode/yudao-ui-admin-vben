@@ -5,6 +5,7 @@ import type {
   HrmPerformancePlanHandlerStage,
   HrmPerformancePlanRespVO,
   HrmPerformancePlanReviewStage,
+  HrmPerformancePlanSaveReqVO,
   HrmPerformancePlanScope,
 } from '#/api/hrm/performance/plan';
 
@@ -64,7 +65,9 @@ const formLoading = ref(false);
 const currentStep = ref(0);
 const customDateRange = ref<string[]>([]);
 const resultTemplateList = ref<HrmPerformanceResultTemplateRespVO[]>([]);
-const formData = ref<HrmPerformancePlanRespVO>(createDefaultFormData());
+const formData = ref<
+  HrmPerformancePlanSaveReqVO & Pick<HrmPerformancePlanRespVO, 'status'>
+>(createDefaultFormData());
 
 const viewMode = computed(() => route.query.type === 'view');
 const planEditable = computed(
@@ -134,7 +137,7 @@ function createDefaultHandlerStage(): HrmPerformancePlanHandlerStage {
 }
 
 /** 创建绩效计划默认表单数据 */
-function createDefaultFormData(): HrmPerformancePlanRespVO {
+function createDefaultFormData(): HrmPerformancePlanSaveReqVO {
   return {
     name: '',
     cycleType: HrmPerformanceCycleType.MONTH,

@@ -112,7 +112,7 @@ export function formatWeight(value?: null | number | string) {
 }
 
 /** 格式化长宽高 */
-export function formatDimension(value?: null | number | string) {
+function formatDimension(value?: null | number | string) {
   return formatDecimal(value, DIMENSION_PRECISION);
 }
 

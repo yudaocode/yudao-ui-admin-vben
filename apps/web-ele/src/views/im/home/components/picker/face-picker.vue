@@ -278,7 +278,7 @@ onUnmounted(() => {
               <div
                 class="h-4 text-xs text-[var(--ant-color-text-secondary)] truncate w-full text-center leading-4"
               >
-                {{ item.name || '' }}
+                {{ item.name }}
               </div>
             </div>
             <div

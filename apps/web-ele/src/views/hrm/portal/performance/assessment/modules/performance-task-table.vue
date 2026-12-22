@@ -80,7 +80,7 @@ watch(
     <template #employee="{ row }">
       {{ row.employeeName }}
       <span class="text-muted-foreground ml-1 text-xs">
-        {{ row.jobNumber || '' }}
+        {{ row.jobNumber }}
       </span>
     </template>
     <template #currentStage="{ row }">

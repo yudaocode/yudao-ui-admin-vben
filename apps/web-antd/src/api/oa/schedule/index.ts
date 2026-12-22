@@ -12,7 +12,7 @@ export interface OaScheduleParticipant {
 
 /** OA 日程 */
 export interface OaScheduleRespVO {
-  id?: number; // 日程编号
+  id: number; // 日程编号
   creator?: string; // 创建人用户编号
   creatorName?: string; // 创建人用户昵称
   creatorDeptName?: string; // 发布人部门名称

@@ -113,9 +113,6 @@ export interface HrmPortalPerformanceFillQuotaReqVO {
 
 /** 得分预览 */
 export interface HrmPortalPerformanceScorePreviewRespVO {
-  score?: number; // 得分
-  resultLevel?: string; // 结果等级
-  coefficient?: number; // 绩效系数
   stageScore?: number; // 阶段得分
   stageResultLevel?: string; // 阶段结果等级
   cumulativeScore?: number; // 当前累计得分

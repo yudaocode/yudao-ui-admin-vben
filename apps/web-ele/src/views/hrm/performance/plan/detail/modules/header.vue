@@ -16,7 +16,7 @@ defineOptions({ name: 'HrmPerformancePlanDetailsHeader' });
 
 defineProps<{
   loading: boolean;
-  plan: HrmPerformancePlanRespVO;
+  plan: Partial<HrmPerformancePlanRespVO>;
 }>();
 
 const emit = defineEmits<{ back: [] }>();

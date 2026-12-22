@@ -2,7 +2,7 @@ import type {
   HrmAttendanceGroupShift,
   HrmAttendanceGroupSpecialDate,
 } from '#/api/hrm/attendance/group';
-import type { HrmInsuranceSchemeProjectRespVO } from '#/api/hrm/insurance/scheme';
+import type { HrmInsuranceSchemeProjectSaveReqVO } from '#/api/hrm/insurance/scheme';
 import type { HrmRecruitPostRespVO } from '#/api/hrm/recruit/post';
 import type { HrmSalaryGroupRespVO } from '#/api/hrm/salary/config/group';
 
@@ -105,7 +105,7 @@ function getTimeRangeMinutes(startTime?: string, endTime?: string): number {
 
 /** 格式化 HRM 参保项目名称 */
 export function formatHrmInsuranceProjectName(
-  project: HrmInsuranceSchemeProjectRespVO,
+  project: HrmInsuranceSchemeProjectSaveReqVO,
 ): string {
   if (
     project.type === HrmInsuranceProjectType.CUSTOM_SOCIAL_SECURITY ||

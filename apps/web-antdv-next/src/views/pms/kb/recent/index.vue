@@ -10,7 +10,7 @@ import { useRouter } from 'vue-router';
 import { DocAlert, Page } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 
-import { Button, Tabs } from 'antdv-next';
+import { Button, TabPane, Tabs } from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getKnowledgeRecentViewRecordList } from '#/api/pms/kb/interaction/view-record';
@@ -97,9 +97,9 @@ function openItem(item: PmsKnowledgeInteractionItemRespVO) {
           class="recent-tabs w-full"
           @change="handleTabChange"
         >
-          <Tabs.TabPane key="todayItems" tab="今天" />
-          <Tabs.TabPane key="yesterdayItems" tab="昨天" />
-          <Tabs.TabPane key="recent30DayItems" tab="最近 30 天" />
+          <TabPane key="todayItems" tab="今天" />
+          <TabPane key="yesterdayItems" tab="昨天" />
+          <TabPane key="recent30DayItems" tab="最近 30 天" />
         </Tabs>
       </template>
       <template #name="{ row }">

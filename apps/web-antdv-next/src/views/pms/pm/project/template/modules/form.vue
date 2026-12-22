@@ -30,6 +30,7 @@ import {
   Radio,
   Select,
   Table,
+  TabPane,
   Tabs,
   Tooltip,
 } from 'antdv-next';
@@ -691,15 +692,12 @@ onBeforeUnmount(destroySortables);
   <Modal :title="title">
     <Tabs v-model:active-key="activeTab" @change="handleTabChange">
       <!-- 模板基本信息 -->
-      <Tabs.TabPane key="basic" tab="基本信息">
+      <TabPane key="basic" tab="基本信息">
         <BasicForm class="mx-4" />
-      </Tabs.TabPane>
+      </TabPane>
 
       <!-- 启用的事项类型 -->
-      <Tabs.TabPane
-        key="itemType"
-        :tab="`事项类型（${formData.itemTypes.length}）`"
-      >
+      <TabPane key="itemType" :tab="`事项类型（${formData.itemTypes.length}）`">
         <div class="mb-5">
           <Alert
             :closable="false"
@@ -721,10 +719,10 @@ onBeforeUnmount(destroySortables);
             @change="handleItemTypesChange"
           />
         </div>
-      </Tabs.TabPane>
+      </TabPane>
 
       <!-- 工作项状态 -->
-      <Tabs.TabPane key="status" :tab="`状态（${formData.statuses.length}）`">
+      <TabPane key="status" :tab="`状态（${formData.statuses.length}）`">
         <div class="mb-4 flex items-center gap-4">
           <Alert
             :closable="false"
@@ -836,10 +834,10 @@ onBeforeUnmount(destroySortables);
             </div>
           </div>
         </div>
-      </Tabs.TabPane>
+      </TabPane>
 
       <!-- 看板列 -->
-      <Tabs.TabPane key="board" :tab="`看板（${formData.boards.length}）`">
+      <TabPane key="board" :tab="`看板（${formData.boards.length}）`">
         <div class="mb-4 flex items-center gap-4">
           <Alert
             :closable="false"
@@ -916,7 +914,7 @@ onBeforeUnmount(destroySortables);
             </template>
           </Table>
         </div>
-      </Tabs.TabPane>
+      </TabPane>
     </Tabs>
   </Modal>
 </template>

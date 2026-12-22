@@ -69,7 +69,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     </template>
     <!-- 归档项目列表 -->
     <Grid>
-      <template #action="{ row }">
+      <template #actions="{ row }">
         <TableAction
           :actions="[
             {

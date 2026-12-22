@@ -53,7 +53,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '起征点',
       component: 'InputNumber',
       help: '工资薪金默认 5000 元，劳务报酬默认 800 元',
-      componentProps: { min: 0, precision: 2 },
+      componentProps: { controlsPosition: 'right', min: 0, precision: 2 },
       dependencies: {
         triggerFields: ['type'],
         show: (values) => values.type !== HrmSalaryTaxType.NONE,
@@ -68,7 +68,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '小数位',
       component: 'InputNumber',
       help: '个税计算结果保留 0～4 位小数',
-      componentProps: { max: 4, min: 0 },
+      componentProps: { controlsPosition: 'right', max: 4, min: 0 },
       dependencies: {
         triggerFields: ['type'],
         show: (values) => values.type !== HrmSalaryTaxType.NONE,

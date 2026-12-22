@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmPerformancePlanRespVO } from '#/api/hrm/performance/plan';
+import type { HrmPerformancePlanSaveReqVO } from '#/api/hrm/performance/plan';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +18,7 @@ import {
 defineOptions({ name: 'HrmPerformancePlanIndicatorForm' });
 
 const props = defineProps<{ disabled: boolean }>();
-const model = defineModel<HrmPerformancePlanRespVO>({
+const model = defineModel<HrmPerformancePlanSaveReqVO>({
   required: true,
 });
 const templateLoading = ref(false);

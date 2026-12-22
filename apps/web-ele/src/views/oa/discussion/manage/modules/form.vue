@@ -73,23 +73,23 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-    const values = (await formApi.getValues()) as OaDiscussionSaveReqVO;
-    // 校验并整理投票选项
-    if (values.type === OA_DISCUSSION_TYPE.VOTE) {
-      if (
-        voteOptions.value.length < 2 ||
-        voteOptions.value.some((item) => !item.title.trim())
-      ) {
-        ElMessage.error('请至少填写两个投票选项');
-        return;
-      }
-      if (Number(values.voteEndTime) <= Number(values.voteStartTime)) {
-        ElMessage.error('投票结束时间必须晚于开始时间');
-        return;
-      }
-    }
     modalApi.lock();
     try {
+      const values = (await formApi.getValues()) as OaDiscussionSaveReqVO;
+      // 校验并整理投票选项
+      if (values.type === OA_DISCUSSION_TYPE.VOTE) {
+        if (
+          voteOptions.value.length < 2 ||
+          voteOptions.value.some((item) => !item.title.trim())
+        ) {
+          ElMessage.error('请至少填写两个投票选项');
+          return;
+        }
+        if (Number(values.voteEndTime) <= Number(values.voteStartTime)) {
+          ElMessage.error('投票结束时间必须晚于开始时间');
+          return;
+        }
+      }
       // 提交表单
       const data: OaDiscussionSaveReqVO = {
         ...values,

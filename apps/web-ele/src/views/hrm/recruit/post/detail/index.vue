@@ -1,7 +1,7 @@
 <!-- 招聘职位详情页 -->
 <script lang="ts" setup>
+import type { HrmOperateLogRespVO } from '#/api/hrm/operate-log';
 import type { HrmRecruitPostRespVO } from '#/api/hrm/recruit/post';
-import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -32,7 +32,7 @@ const postId = parseId(route.params.id) as number;
 const loading = ref(true);
 const activeTab = ref('detail');
 const post = ref<Partial<HrmRecruitPostRespVO>>({});
-const logList = ref<OperateLogRespVO[]>([]);
+const logList = ref<HrmOperateLogRespVO[]>([]);
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,

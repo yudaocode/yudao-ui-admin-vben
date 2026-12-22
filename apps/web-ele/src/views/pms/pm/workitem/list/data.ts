@@ -522,6 +522,7 @@ export function useWorkItemFormSchema(
     {
       component: 'InputNumber',
       componentProps: {
+        controlsPosition: 'right',
         min: 0,
         placeholder: '请输入预估工时',
       },
@@ -532,6 +533,7 @@ export function useWorkItemFormSchema(
     {
       component: 'InputNumber',
       componentProps: {
+        controlsPosition: 'right',
         max: 100,
         min: 0,
       },
@@ -599,6 +601,7 @@ export function useWorkItemFormSchema(
     {
       component: 'InputNumber',
       componentProps: {
+        controlsPosition: 'right',
         min: 1,
         placeholder: '请输入实际投入工时',
       },
@@ -613,6 +616,7 @@ export function useWorkItemFormSchema(
     {
       component: 'InputNumber',
       componentProps: {
+        controlsPosition: 'right',
         min: 0,
         placeholder: '请输入剩余工时',
       },

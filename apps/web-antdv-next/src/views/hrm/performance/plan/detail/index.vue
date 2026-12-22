@@ -2,12 +2,12 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { HrmOperateLogRespVO } from '#/api/hrm/operate-log';
 import type { HrmPerformanceAssessmentRespVO } from '#/api/hrm/performance/assessment';
 import type {
   HrmPerformancePlanRespVO,
   HrmPerformancePlanStageCountRespVO,
 } from '#/api/hrm/performance/plan';
-import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -71,8 +71,8 @@ const employeeTotal = ref(0);
 const activeTab = ref(
   route.query.tab === 'employees' ? 'employees' : 'details',
 );
-const plan = ref<HrmPerformancePlanRespVO>({ name: '' });
-const logList = ref<OperateLogRespVO[]>([]);
+const plan = ref<Partial<HrmPerformancePlanRespVO>>({ name: '' });
+const logList = ref<HrmOperateLogRespVO[]>([]);
 const logLoading = ref(true);
 const stageCountList = ref<HrmPerformancePlanStageCountRespVO[]>([]);
 const levelList = ref<string[]>([]);

@@ -8,7 +8,9 @@ import {
   IoTThingModelTypeEnum,
 } from '@vben/constants';
 
-defineProps<{ data: IotThingModelRespVO }>();
+defineProps<{
+  data: Pick<IotThingModelRespVO, 'event' | 'property' | 'service' | 'type'>;
+}>();
 const NUMBER_TYPES = new Set<string>([
   IoTDataSpecsDataTypeEnum.DOUBLE,
   IoTDataSpecsDataTypeEnum.FLOAT,

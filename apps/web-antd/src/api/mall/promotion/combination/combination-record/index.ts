@@ -5,7 +5,7 @@ import type { CombinationActivityRespVO } from '#/api/mall/promotion/combination
 import { requestClient } from '#/api/request';
 
 /** 拼团记录分页 Request VO */
-export interface CombinationRecordReqPageVO extends PageParam {
+export interface CombinationRecordPageReqVO extends PageParam {
   status?: number; // 活动状态
   headId?: number; // 团长编号
   createTime?: string[]; // 创建时间
@@ -35,14 +35,14 @@ export interface CombinationRecordPageItemRespVO {
 }
 
 /** 拼团记录信息统计 Response VO */
-export interface CombinationRecordSummaryVO {
+export interface CombinationRecordSummaryRespVO {
   userCount: number; // 所有拼团记录
   successCount: number; // 成团记录
   virtualGroupCount: number; // 虚拟成团记录
 }
 
 /** 查询拼团记录分页 */
-export function getCombinationRecordPage(params: CombinationRecordReqPageVO) {
+export function getCombinationRecordPage(params: CombinationRecordPageReqVO) {
   return requestClient.get<PageResult<CombinationRecordPageItemRespVO>>(
     '/promotion/combination-record/page',
     { params },
@@ -51,7 +51,7 @@ export function getCombinationRecordPage(params: CombinationRecordReqPageVO) {
 
 /** 查询拼团记录概要 */
 export function getCombinationRecordSummary() {
-  return requestClient.get<CombinationRecordSummaryVO>(
+  return requestClient.get<CombinationRecordSummaryRespVO>(
     '/promotion/combination-record/get-summary',
   );
 }

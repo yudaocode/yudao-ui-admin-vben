@@ -15,7 +15,7 @@ export interface IotDeviceModbusConfigSaveReqVO {
 
 /** IoT 设备 Modbus 连接配置 Response VO */
 export interface IotDeviceModbusConfigRespVO {
-  id?: number; // 主键
+  id: number; // 主键
   deviceId: number; // 设备编号
   deviceName?: string; // 设备名称
   ip: string; // Modbus 服务器 IP 地址

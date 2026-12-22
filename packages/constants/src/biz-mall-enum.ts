@@ -108,36 +108,6 @@ export const PromotionDiscountTypeEnum = {
 
 // ========== MALL - 交易模块 ==========
 /**
- * 分销关系绑定模式枚举
- */
-export const BrokerageBindModeEnum = {
-  ANYTIME: {
-    mode: 1,
-    name: '首次绑定',
-  },
-  REGISTER: {
-    mode: 2,
-    name: '注册绑定',
-  },
-  OVERRIDE: {
-    mode: 3,
-    name: '覆盖绑定',
-  },
-};
-/**
- * 分佣模式枚举
- */
-export const BrokerageEnabledConditionEnum = {
-  ALL: {
-    condition: 1,
-    name: '人人分销',
-  },
-  ADMIN: {
-    condition: 2,
-    name: '指定分销',
-  },
-};
-/**
  * 佣金记录业务类型枚举
  */
 export const BrokerageRecordBizTypeEnum = {

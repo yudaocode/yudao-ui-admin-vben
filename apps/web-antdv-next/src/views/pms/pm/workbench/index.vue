@@ -17,7 +17,15 @@ import { DICT_TYPE, PmsWorkItemType } from '@vben/constants';
 import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
-import { Badge, Button, DatePicker, message, Select, Tabs } from 'antdv-next';
+import {
+  Badge,
+  Button,
+  DatePicker,
+  message,
+  Select,
+  TabPane,
+  Tabs,
+} from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getProjectMemberList } from '#/api/pms/pm/project/member';
@@ -319,7 +327,7 @@ function handleTabChange() {
           class="workbench-tabs w-full"
           @change="handleTabChange"
         >
-          <Tabs.TabPane v-for="tab in tabs" :key="tab.value">
+          <TabPane v-for="tab in tabs" :key="tab.value">
             <template #tab>
               <Badge
                 :count="
@@ -336,7 +344,7 @@ function handleTabChange() {
                 <span class="px-1.5">{{ tab.label }}</span>
               </Badge>
             </template>
-          </Tabs.TabPane>
+          </TabPane>
         </Tabs>
       </template>
       <template #serialNumber="{ row }"> #{{ row.serialNumber }} </template>

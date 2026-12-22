@@ -503,39 +503,39 @@ const [Modal, modalApi] = useVbenModal({
     if (!(await validateAll())) {
       return;
     }
-    if (testing.value) {
-      message.warning('测试预览进行中，请稍候');
-      return;
-    }
-    if (!(await isTestedConfig())) {
-      message.error('请先测试预览，测试通过后才能保存');
-      return;
-    }
-    let testResult: unknown;
-    try {
-      testResult = JSON.parse(testResultText.value);
-    } catch (error) {
-      activeTab.value = 'test';
-      message.error(
-        `测试预览的结果不是合法的 JSON：${error instanceof Error ? error.message : String(error)}`,
-      );
-      return;
-    }
-    const values = await formApi.getValues();
-    const data: AjDataSetSaveReqVO = {
-      id: values.id,
-      version: values.version,
-      code: values.code,
-      name: String(values.name ?? '').trim(),
-      description: values.description,
-      type: dataSetType.value,
-      status: values.status,
-      cacheTime: values.cacheTime ?? 0,
-      ...buildQueryReq(values),
-      sampleResult: buildSampleResult(testResult),
-    };
     modalApi.lock();
     try {
+      if (testing.value) {
+        message.warning('测试预览进行中，请稍候');
+        return;
+      }
+      if (!(await isTestedConfig())) {
+        message.error('请先测试预览，测试通过后才能保存');
+        return;
+      }
+      let testResult: unknown;
+      try {
+        testResult = JSON.parse(testResultText.value);
+      } catch (error) {
+        activeTab.value = 'test';
+        message.error(
+          `测试预览的结果不是合法的 JSON：${error instanceof Error ? error.message : String(error)}`,
+        );
+        return;
+      }
+      const values = await formApi.getValues();
+      const data: AjDataSetSaveReqVO = {
+        id: values.id,
+        version: values.version,
+        code: values.code,
+        name: String(values.name ?? '').trim(),
+        description: values.description,
+        type: dataSetType.value,
+        status: values.status,
+        cacheTime: values.cacheTime ?? 0,
+        ...buildQueryReq(values),
+        sampleResult: buildSampleResult(testResult),
+      };
       await (isUpdate.value ? updateDataSet(data) : createDataSet(data));
       // 关闭并提示
       await modalApi.close();

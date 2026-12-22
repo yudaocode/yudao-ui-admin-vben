@@ -89,17 +89,6 @@ watch(adjustmentMode, (value) => {
   gridApi.setGridOptions({ columns: useGridColumns(value) });
 });
 
-/** 工具栏查询 */
-async function handleQuery(value: {
-  endMonth: string;
-  label: string;
-  startMonth: string;
-}) {
-  periodLabel.value = value.label;
-  Object.assign(queryParams, value, { accountSetId: accountSetId.value });
-  await handleRefresh();
-}
-
 /** 刷新现金流量表和检查结果 */
 async function handleRefresh() {
   if (!accountSetId.value || !queryParams.endMonth) {
@@ -123,6 +112,22 @@ async function handleRefresh() {
 function setLoading(value: boolean) {
   loading.value = value;
   gridApi.setLoading(value);
+}
+
+/** 工具栏查询 */
+async function handleQuery(value: {
+  endMonth: string;
+  label: string;
+  startMonth: string;
+}) {
+  periodLabel.value = value.label;
+  Object.assign(queryParams, value, { accountSetId: accountSetId.value });
+  await handleRefresh();
+}
+
+/** 打开公式编辑弹窗 */
+function openFormula(item: FmsCashFlowAdjustmentRespVO | FmsReportItemRespVO) {
+  formulaFormRef.value?.open(item, 'cash-flow');
 }
 
 /** 导出 Excel */
@@ -297,11 +302,6 @@ function isAmountAdjustable(item: FmsReportItemRespVO) {
 /** 获得辅助数据行的说明 */
 function getRowRemark(item: FmsCashFlowStatementRow) {
   return 'remark' in item ? item.remark || '' : '';
-}
-
-/** 打开公式编辑弹窗 */
-function openFormula(item: FmsCashFlowAdjustmentRespVO | FmsReportItemRespVO) {
-  formulaFormRef.value?.open(item, 'cash-flow');
 }
 
 /** 项目名称样式：按层级缩进，汇总项加粗；悬停行显示公式编辑按钮 */

@@ -100,7 +100,8 @@ export function useGridColumns(): VxeTableGridOptions<EditableMember>['columns']
       align: 'center',
       title: '操作',
       width: 80,
-      slots: { default: 'action' },
+      fixed: 'right',
+      slots: { default: 'actions' },
     },
   ];
 }

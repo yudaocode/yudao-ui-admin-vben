@@ -11,7 +11,7 @@ import { PmsKnowledgeObjectType } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { formatFileSize } from '@vben/utils';
 
-import { Button, message, Tabs } from 'antdv-next';
+import { Button, message, TabPane, Tabs } from 'antdv-next';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -131,11 +131,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
           class="w-full"
           @change="handleTypeChange"
         >
-          <Tabs.TabPane key="all" tab="全部" />
-          <Tabs.TabPane key="1" tab="知识库" />
-          <Tabs.TabPane key="3" tab="文档" />
-          <Tabs.TabPane key="2" tab="文件夹" />
-          <Tabs.TabPane key="4" tab="文件" />
+          <TabPane key="all" tab="全部" />
+          <TabPane key="1" tab="知识库" />
+          <TabPane key="3" tab="文档" />
+          <TabPane key="2" tab="文件夹" />
+          <TabPane key="4" tab="文件" />
         </Tabs>
       </template>
       <template #name="{ row }">

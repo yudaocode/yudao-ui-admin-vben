@@ -674,7 +674,6 @@ function withPreviewUpload() {
         sortableInstance.value = instance;
       }
 
-      // 监听表单值变化
       watch(
         () => attrs.modelValue,
         (res) => {

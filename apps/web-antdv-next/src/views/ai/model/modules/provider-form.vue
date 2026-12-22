@@ -73,15 +73,15 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-    // 提交表单
-    const { headerList, ...rest } = await formApi.getValues();
-    const headers = buildHeaders(headerList);
-    if (!headers) {
-      return;
-    }
-    const data = { ...rest, headers } as AiModelProviderSaveReqVO;
     modalApi.lock();
     try {
+      // 提交表单
+      const { headerList, ...rest } = await formApi.getValues();
+      const headers = buildHeaders(headerList);
+      if (!headers) {
+        return;
+      }
+      const data = { ...rest, headers } as AiModelProviderSaveReqVO;
       await (formData.value?.id
         ? updateModelProvider(data)
         : createModelProvider(data));

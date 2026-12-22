@@ -55,7 +55,7 @@ export interface AiReasoningFormValue {
 type AiReasoningModelFields = Pick<AiModelRespVO, 'reasoningConfig'>;
 
 /** 解析思考参数 JSON 文本；不是 JSON 对象时返回 undefined */
-export function parseReasoningOptions(
+function parseReasoningOptions(
   text?: string,
 ): Record<string, unknown> | undefined {
   try {

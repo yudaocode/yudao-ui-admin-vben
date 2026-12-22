@@ -93,7 +93,7 @@ export function getIpqcPage(params: MesQcIpqcPageReqVO) {
 
 /** 查询过程检验单 */
 export function getIpqc(id: number) {
-  return requestClient.get<MesQcIpqcRespVO>(`/mes/qc/ipqc/get?id=${id}`);
+  return requestClient.get<MesQcIpqcRespVO | null>(`/mes/qc/ipqc/get?id=${id}`);
 }
 
 /** 新增过程检验单 */

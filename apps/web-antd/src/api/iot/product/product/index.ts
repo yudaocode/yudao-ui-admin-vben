@@ -26,7 +26,7 @@ export interface IotProductSaveReqVO {
 
 /** IoT 产品 Response VO */
 export interface IotProductRespVO {
-  id?: number; // 产品编号
+  id: number; // 产品编号
   name: string; // 产品名称
   productKey?: string; // 产品标识
   productSecret?: string; // 产品密钥
@@ -44,7 +44,6 @@ export interface IotProductRespVO {
   scriptContent?: null | string; // 数据解析脚本（JS ES5）
   scriptEnabled?: boolean | null; // 是否启用数据解析脚本
   createTime?: Date; // 创建时间
-  deviceCount?: number; // 设备数量（前端扩展：详情页通过 getDeviceCount 回填，后端 VO 不返回）
 }
 
 /** IoT 产品数据解析脚本更新 Request VO（只提交需要修改的字段） */

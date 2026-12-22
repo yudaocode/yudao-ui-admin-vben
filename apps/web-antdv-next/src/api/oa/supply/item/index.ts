@@ -4,7 +4,7 @@ import { requestClient } from '#/api/request';
 
 /** OA 办公用品 */
 export interface OaSupplyItemRespVO {
-  id?: number; // 编号
+  id: number; // 编号
   deptId?: number; // 所属部门编号
   name?: string; // 物品名称
   no?: string; // 物品编码

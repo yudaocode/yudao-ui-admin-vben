@@ -40,7 +40,7 @@ export function formatHrmPerformanceReviewStageName(
 
 /** 格式化绩效计划周期 */
 export function formatHrmPerformancePlanCycle(
-  plan: HrmPerformancePlanRespVO,
+  plan: Pick<HrmPerformancePlanRespVO, 'cycle' | 'quarter'>,
 ): string {
   return [plan.cycle, plan.quarter ? `第 ${plan.quarter} 季度` : '']
     .filter(Boolean)
@@ -65,7 +65,10 @@ export function formatHrmPerformanceQuotaSettingType(type?: number): string {
 
 /** 格式化绩效申诉超期处理方式 */
 export function formatHrmPerformanceAppealTimeout(
-  plan: HrmPerformancePlanRespVO,
+  plan: Pick<
+    HrmPerformancePlanRespVO,
+    'appealTimeoutAction' | 'appealTimeoutDays' | 'resultConfirmation'
+  >,
 ): string {
   if (!plan.resultConfirmation || !plan.appealTimeoutDays) {
     return '';

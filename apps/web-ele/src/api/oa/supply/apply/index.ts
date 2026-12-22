@@ -6,7 +6,7 @@ import { requestClient } from '#/api/request';
 
 /** OA 办公用品领用申请 */
 export interface OaSupplyApplyRespVO {
-  id?: number; // 编号
+  id: number; // 编号
   applyTime?: Date; // 领用日期
   useType?: number; // 使用类型，字典 oa_supply_use_type
   pickupMethod?: number; // 领取方式，字典 oa_supply_pickup_method

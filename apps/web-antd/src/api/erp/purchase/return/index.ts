@@ -128,7 +128,7 @@ export function updatePurchaseReturnStatus(id: number, status: number) {
   );
 }
 
-/** 删除采购退货 */
+/** 批量删除采购退货 */
 export function deletePurchaseReturn(ids: number[]) {
   return requestClient.delete<boolean>('/erp/purchase-return/delete', {
     params: {

@@ -120,7 +120,7 @@ function close() {
     });
     return;
   }
-  router.push('/hrm/performance/assessment');
+  router.push({ name: 'HrmPerformanceAssessment' });
 }
 
 /** 加载考核详情 */

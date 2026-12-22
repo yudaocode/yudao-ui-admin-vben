@@ -40,6 +40,7 @@ import {
   message,
   Progress,
   Row,
+  TabPane,
   Tabs,
   Tag,
   Timeline,
@@ -408,7 +409,7 @@ onMounted(async () => {
       <!-- 迭代概览与事项 -->
       <div v-if="iteration">
         <Tabs v-model:active-key="activeTab">
-          <Tabs.TabPane key="overview" tab="概览">
+          <TabPane key="overview" tab="概览">
             <!-- 迭代核心指标 -->
             <Row :gutter="12">
               <Col v-for="card in cards" :key="card.label" :span="6">
@@ -528,11 +529,11 @@ onMounted(async () => {
                 </Card>
               </Col>
             </Row>
-          </Tabs.TabPane>
+          </TabPane>
           <!-- 迭代事项 -->
-          <Tabs.TabPane key="items" :tab="`事项（${workItemList.length}）`">
+          <TabPane key="items" :tab="`事项（${workItemList.length}）`">
             <Tabs v-model:active-key="activeWorkItemTab" type="card">
-              <Tabs.TabPane key="all" tab="全部">
+              <TabPane key="all" tab="全部">
                 <WorkItemAllList
                   :editable="editable"
                   :iteration-id="iteration.id"
@@ -540,8 +541,8 @@ onMounted(async () => {
                   :project-type="project?.type || PmsProjectType.AGILE"
                   @changed="loadData"
                 />
-              </Tabs.TabPane>
-              <Tabs.TabPane key="requirement" tab="需求" lazy>
+              </TabPane>
+              <TabPane key="requirement" tab="需求" lazy>
                 <WorkItemList
                   default-view-mode="board"
                   :editable="editable"
@@ -551,8 +552,8 @@ onMounted(async () => {
                   :type="PmsWorkItemType.REQUIREMENT"
                   @changed="loadData"
                 />
-              </Tabs.TabPane>
-              <Tabs.TabPane key="task" tab="任务" lazy>
+              </TabPane>
+              <TabPane key="task" tab="任务" lazy>
                 <WorkItemList
                   default-view-mode="board"
                   :editable="editable"
@@ -562,8 +563,8 @@ onMounted(async () => {
                   :type="PmsWorkItemType.TASK"
                   @changed="loadData"
                 />
-              </Tabs.TabPane>
-              <Tabs.TabPane key="defect" tab="缺陷" lazy>
+              </TabPane>
+              <TabPane key="defect" tab="缺陷" lazy>
                 <WorkItemList
                   default-view-mode="board"
                   :editable="editable"
@@ -573,9 +574,9 @@ onMounted(async () => {
                   :type="PmsWorkItemType.DEFECT"
                   @changed="loadData"
                 />
-              </Tabs.TabPane>
+              </TabPane>
             </Tabs>
-          </Tabs.TabPane>
+          </TabPane>
         </Tabs>
       </div>
     </Spinner>

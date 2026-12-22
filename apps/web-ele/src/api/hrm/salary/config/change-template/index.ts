@@ -8,7 +8,7 @@ export interface HrmSalaryChangeOptionVO {
 
 /** 调薪模板 */
 export interface HrmSalaryChangeTemplateRespVO {
-  id?: number; // 调薪模板编号
+  id: number; // 调薪模板编号
   name: string; // 模板名称
   defaultStatus: boolean; // 是否默认模板
   options: HrmSalaryChangeOptionVO[]; // 调薪项配置

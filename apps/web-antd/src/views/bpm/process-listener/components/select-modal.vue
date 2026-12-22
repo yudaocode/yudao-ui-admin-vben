@@ -77,7 +77,7 @@ function handleSelect(row: BpmProcessListenerRespVO) {
 <template>
   <Modal class="w-4/5" title="请选择监听器">
     <Grid>
-      <template #action="{ row }">
+      <template #actions="{ row }">
         <TableAction
           :actions="[
             {

@@ -127,7 +127,7 @@ export function updatePurchaseInStatus(id: number, status: number) {
   });
 }
 
-/** 删除采购入库 */
+/** 批量删除采购入库 */
 export function deletePurchaseIn(ids: number[]) {
   return requestClient.delete<boolean>('/erp/purchase-in/delete', {
     params: {

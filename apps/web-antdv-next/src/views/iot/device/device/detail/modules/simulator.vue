@@ -235,12 +235,12 @@ function setFormValue(identifier: string, value: any) {
 }
 
 /** 获取属性数据类型 */
-function getPropertyDataType(row: IotThingModelRespVO) {
+function getPropertyDataType(row: Pick<IotThingModelRespVO, 'property'>) {
   return row.property?.dataType;
 }
 
 /** 判断属性是否为数值类型 */
-function isNumberProperty(row: IotThingModelRespVO) {
+function isNumberProperty(row: Pick<IotThingModelRespVO, 'property'>) {
   return [
     IoTDataSpecsDataTypeEnum.DOUBLE,
     IoTDataSpecsDataTypeEnum.FLOAT,
@@ -249,7 +249,7 @@ function isNumberProperty(row: IotThingModelRespVO) {
 }
 
 /** 判断属性是否使用下拉选项 */
-function isSelectProperty(row: IotThingModelRespVO) {
+function isSelectProperty(row: Pick<IotThingModelRespVO, 'property'>) {
   return [
     IoTDataSpecsDataTypeEnum.BOOL,
     IoTDataSpecsDataTypeEnum.ENUM,
@@ -257,7 +257,7 @@ function isSelectProperty(row: IotThingModelRespVO) {
 }
 
 /** 获取属性选项 */
-function getPropertyOptions(row: IotThingModelRespVO) {
+function getPropertyOptions(row: Pick<IotThingModelRespVO, 'property'>) {
   const list = row.property?.dataSpecsList || [];
   if (list.length > 0) {
     return list.map((item: any) => ({

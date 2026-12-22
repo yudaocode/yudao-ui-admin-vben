@@ -124,7 +124,7 @@ export function updateStockCheckStatus(id: number, status: number) {
   });
 }
 
-/** 删除库存盘点单 */
+/** 批量删除库存盘点单 */
 export function deleteStockCheck(ids: number[]) {
   return requestClient.delete<boolean>('/erp/stock-check/delete', {
     params: {

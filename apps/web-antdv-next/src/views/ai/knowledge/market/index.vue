@@ -80,7 +80,7 @@ function handleDetail(item: AiKnowledgeRespVO) {
 
 /** 去个人管理 */
 function handleManage() {
-  router.push('/ai/knowledge');
+  router.push({ name: 'AiKnowledgeConfig' });
 }
 
 /** 初始化 */

@@ -17,7 +17,7 @@ export interface OaContactShare {
 
 /** OA 联系人 */
 export interface OaContactRespVO {
-  id?: number; // 联系人编号
+  id: number; // 联系人编号
   ownerUserId?: number; // 创建人用户编号
   ownerUserName?: string; // 创建人用户昵称
   categoryId?: number; // 分类编号

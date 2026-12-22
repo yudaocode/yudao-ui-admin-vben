@@ -9,7 +9,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { BpmModelFormType } from '@vben/constants';
 
-import { Button, Tooltip } from 'ant-design-vue';
+import { Button } from 'ant-design-vue';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getProcessDefinitionPage } from '#/api/bpm/definition';
@@ -90,22 +90,14 @@ onMounted(handleRefresh);
       <DocAlert title="工作流手册" url="https://doc.iocoder.cn/bpm/" />
     </template>
     <Grid table-title="流程定义列表">
-      <template #startUsers="{ row }">
-        <template v-if="!row.startUsers || row.startUsers.length === 0">
-          全部可见
+      <template #startUserIds="{ row }">
+        <template v-if="row.startUserIds?.length">
+          {{ row.startUserIds.length }} 人可见
         </template>
-        <template v-else-if="row.startUsers.length === 1">
-          {{ row.startUsers[0]!.nickname }}
+        <template v-else-if="row.startDeptIds?.length">
+          {{ row.startDeptIds.length }} 个部门可见
         </template>
-        <template v-else>
-          <Tooltip
-            placement="top"
-            :title="row.startUsers.map((user: any) => user.nickname).join(',')"
-          >
-            {{ row.startUsers[0]!.nickname }}等
-            {{ row.startUsers.length }} 人可见
-          </Tooltip>
-        </template>
+        <template v-else>全部可见</template>
       </template>
       <template #formInfo="{ row }">
         <Button

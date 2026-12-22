@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { UploadFile } from 'ant-design-vue';
 
-import type { OaMailMessageRespVO } from '#/api/oa/mail/message';
+import type { OaMailMessageSaveReqVO } from '#/api/oa/mail/message';
 
 import { computed, ref } from 'vue';
 
@@ -21,14 +21,14 @@ import { MailAddressSelect } from '#/views/oa/mail/account/components';
 
 defineOptions({ name: 'OaMailMessageForm' });
 
-const props = defineProps<{ data: OaMailMessageRespVO }>();
+const props = defineProps<{ data: OaMailMessageSaveReqVO }>();
 const emit = defineEmits<{
   success: [];
   close: [];
 }>();
 const formLoading = ref(false);
 const fileList = ref<UploadFile[]>([]); // 本次新增附件
-const formData = ref<OaMailMessageRespVO>({ ...props.data });
+const formData = ref<OaMailMessageSaveReqVO>({ ...props.data });
 
 const wordCount = computed(() => {
   const element = document.createElement('div');

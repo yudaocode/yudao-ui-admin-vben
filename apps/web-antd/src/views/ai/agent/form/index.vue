@@ -1,5 +1,4 @@
-<!-- Agent 编排台：新增、修改【我的】Agent。左栏是基础信息、模型与对话设定，右栏是能力配置与能力预览；运行控制等在「高级设置」里。
-     智能体类型为「远端 A2A」时，右栏换成 A2A 连接配置，本地的模型、系统指令、能力配置与高级设置不生效 -->
+<!-- Agent 编排台：新增、修改【我的】Agent -->
 <script lang="ts" setup>
 import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
@@ -170,6 +169,7 @@ const formRules: Record<string, Rule[]> = {
       message: 'Agent 名称不能为空',
       trigger: 'blur',
     },
+    { max: 64, message: 'Agent 名称长度不能超过 64 个字符', trigger: 'blur' },
   ],
   category: [{ required: true, message: '分类不能为空', trigger: 'change' }],
   providerId: [

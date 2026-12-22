@@ -29,7 +29,7 @@ export interface IotDeviceModbusPointSaveReqVO {
 
 /** IoT 设备 Modbus 点位配置 Response VO */
 export interface IotDeviceModbusPointRespVO {
-  id?: number; // 主键
+  id: number; // 主键
   deviceId: number; // 设备编号
   thingModelId?: number; // 物模型属性编号
   identifier: string; // 属性标识符

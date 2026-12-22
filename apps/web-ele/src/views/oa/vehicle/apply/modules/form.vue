@@ -58,15 +58,15 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-    // 校验预计回车时间晚于出车时间
-    const data = (await formApi.getValues()) as OaVehicleApplySaveReqVO;
-    if (Number(data.startTime) >= Number(data.endTime)) {
-      ElMessage.warning('预计回车时间必须晚于预计出车时间');
-      return;
-    }
     modalApi.lock();
-    // 保存草稿，提交审批由列表单独操作
     try {
+      // 校验预计回车时间晚于出车时间
+      const data = (await formApi.getValues()) as OaVehicleApplySaveReqVO;
+      if (Number(data.startTime) >= Number(data.endTime)) {
+        ElMessage.warning('预计回车时间必须晚于预计出车时间');
+        return;
+      }
+      // 保存草稿，提交审批由列表单独操作
       await (formData.value?.id
         ? updateVehicleApply(data)
         : createVehicleApply(data));

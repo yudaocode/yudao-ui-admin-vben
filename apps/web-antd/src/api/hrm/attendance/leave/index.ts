@@ -43,14 +43,14 @@ export function getAttendanceLeavePage(params: HrmAttendanceLeavePageReqVO) {
   );
 }
 
-/** 导出请假 */
+/** 导出请假记录 Excel */
 export function exportAttendanceLeave(params: HrmAttendanceLeavePageReqVO) {
   return requestClient.download('/hrm/attendance/leave/export-excel', {
     params,
   });
 }
 
-/** 查询请假详情 */
+/** 查询请假记录 */
 export function getAttendanceLeave(id: number) {
   return requestClient.get<HrmAttendanceLeaveRespVO>(
     `/hrm/attendance/leave/get?id=${id}`,

@@ -2,7 +2,10 @@
 <script lang="ts" setup>
 import type { OaMailAccountRespVO } from '#/api/oa/mail/account';
 import type { OaMailFolderRespVO } from '#/api/oa/mail/folder';
-import type { OaMailMessageRespVO } from '#/api/oa/mail/message';
+import type {
+  OaMailMessageRespVO,
+  OaMailMessageSaveReqVO,
+} from '#/api/oa/mail/message';
 
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -45,7 +48,7 @@ const folders = ref<OaMailFolderRespVO[]>([]); // 已同步的文件夹
 const list = ref<OaMailMessageRespVO[]>([]); // 当前页索引
 const total = ref(0); // 邮件总数
 const detail = ref<OaMailMessageRespVO>(); // 当前邮件
-const composeData = ref<OaMailMessageRespVO>(); // 写信数据
+const composeData = ref<OaMailMessageSaveReqVO>(); // 写信数据
 const composeKey = ref(0); // 表单重新初始化标识
 const listError = ref(''); // 列表错误
 const detailError = ref(''); // 详情错误
@@ -155,12 +158,12 @@ async function handleDetail(row: OaMailMessageRespVO) {
   detailError.value = '';
   detail.value = undefined;
   try {
-    const data = await getMailMessage(row.id!);
+    const data = await getMailMessage(row.id);
     detail.value = data;
     // 正文读取成功才标记已读，远端更新失败时保留正文和原状态
     if (!data.readStatus) {
       try {
-        await updateMailMessageRead(data.id!, true);
+        await updateMailMessageRead(data.id, true);
         if (detail.value && detail.value.id === data.id) {
           detail.value.readStatus = true;
         }
@@ -201,7 +204,7 @@ async function openForm(mode: string) {
   } else if (detail.value) {
     detailLoading.value = true;
     try {
-      composeData.value = await getMailMessageCompose(detail.value.id!, mode);
+      composeData.value = await getMailMessageCompose(detail.value.id, mode);
     } finally {
       detailLoading.value = false;
     }
@@ -217,7 +220,7 @@ async function handleRead() {
   const current = detail.value;
   operating.value = true;
   try {
-    await updateMailMessageRead(current.id!, !current.readStatus);
+    await updateMailMessageRead(current.id, !current.readStatus);
     current.readStatus = !current.readStatus;
     const row = list.value.find((mail) => mail.id === current.id);
     if (row) {
@@ -241,7 +244,7 @@ async function handleDelete() {
   if (!detail.value) {
     return;
   }
-  const id = detail.value.id!;
+  const id = detail.value.id;
   try {
     await confirm(
       queryParams.folderKey === OA_MAIL_FOLDER_KEY.TRASH
@@ -268,7 +271,7 @@ async function handleRestore() {
   }
   operating.value = true;
   try {
-    await restoreMailMessage(detail.value.id!);
+    await restoreMailMessage(detail.value.id);
     message.success('已恢复到收件箱');
     await handleSync();
   } finally {

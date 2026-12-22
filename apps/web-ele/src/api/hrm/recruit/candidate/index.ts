@@ -6,7 +6,7 @@ import { requestClient } from '#/api/request';
 
 /** 招聘候选人 */
 export interface HrmRecruitCandidateRespVO {
-  id?: number; // 候选人编号
+  id: number; // 候选人编号
   name: string; // 候选人姓名
   mobile: string; // 手机号码
   sex?: number; // 性别
@@ -68,8 +68,8 @@ export interface HrmRecruitCandidateSaveReqVO {
 
 /** 候选人状态统计 */
 export interface HrmRecruitStatusCountRespVO {
-  status: number; // 候选人状态
-  count: number; // 候选人数量
+  status: number; // 状态
+  count: number; // 数量
 }
 
 /** 修改状态 */

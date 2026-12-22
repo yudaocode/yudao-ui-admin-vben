@@ -1,6 +1,6 @@
 <!-- 我的考勤报表页 -->
 <script lang="ts" setup>
-import type { AttendanceMonthDetail } from '#/api/hrm/portal/attendance/statistics';
+import type { HrmAttendanceMonthDetailRespVO } from '#/api/hrm/attendance/statistics';
 
 import { computed, nextTick, onActivated, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -37,7 +37,7 @@ const selectedMonth = ref(
     : dayjs().startOf('month'),
 );
 const calendarDate = ref(selectedMonth.value.toDate());
-const monthDetail = ref<AttendanceMonthDetail>();
+const monthDetail = ref<HrmAttendanceMonthDetailRespVO>();
 const leaveListRef = ref<InstanceType<typeof AttendanceLeaveList>>();
 
 const attendanceCycle = computed(() => {

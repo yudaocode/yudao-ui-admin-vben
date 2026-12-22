@@ -118,7 +118,7 @@ async function loadMenuTree() {
   menuLoading.value = true;
   try {
     const data = await getSimpleMenuList();
-    menuTree.value = handleTree(data) as MenuSimpleRespVO[];
+    menuTree.value = handleTree(data);
     isExpanded.value = false;
     await nextTick();
     menuTreeRef.value?.collapseAll();

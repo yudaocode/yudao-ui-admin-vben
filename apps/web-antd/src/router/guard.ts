@@ -5,7 +5,7 @@ import { preloadDicts, setupDictHandler } from '@vben/hooks';
 import { $t } from '@vben/locales';
 import { AJ_SHARE_LINK_ROUTE_NAME } from '@vben/plugins/ajreport';
 import { preferences } from '@vben/preferences';
-import { useAccessStore, useUserStore } from '@vben/stores';
+import { resetAllStores, useAccessStore, useUserStore } from '@vben/stores';
 import { startProgress, stopProgress } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
@@ -114,12 +114,17 @@ function setupAccessGuard(router: Router) {
         content: `${$t('common.loadingMenu')}...`,
       });
       try {
-        const authPermissionInfo = await authStore.fetchUserInfo();
-        if (authPermissionInfo) {
-          userInfo = authPermissionInfo.user;
-        }
+        userInfo = await authStore.fetchUserInfo();
       } finally {
         loading();
+      }
+      // 用户不存在时清理登录态，重新进入守卫后按未登录处理
+      if (!userInfo) {
+        resetAllStores();
+        return {
+          ...router.resolve(to.fullPath),
+          replace: true,
+        };
       }
     }
     const userRoles = userStore.userRoles ?? [];

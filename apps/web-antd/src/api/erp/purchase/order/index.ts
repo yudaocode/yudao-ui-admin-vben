@@ -142,7 +142,7 @@ export function updatePurchaseOrderStatus(id: number, status: number) {
   });
 }
 
-/** 删除采购订单 */
+/** 批量删除采购订单 */
 export function deletePurchaseOrder(ids: number[]) {
   return requestClient.delete<boolean>('/erp/purchase-order/delete', {
     params: { ids: ids.join(',') },

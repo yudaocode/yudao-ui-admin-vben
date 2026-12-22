@@ -100,22 +100,10 @@ function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
   gridApi.reload();
 }
 
-/** 展开或折叠全部科目 */
-async function handleToggleExpandAll() {
-  isExpandAll.value = !isExpandAll.value;
-  await gridApi.grid?.setAllTreeExpand(isExpandAll.value);
-}
-
-/** 打印前展开所有级次 */
-async function expandBalanceForPrint() {
-  isExpandAll.value = true;
-  await gridApi.grid?.setAllTreeExpand(true);
-}
-
 /** 打开科目明细账 */
 function openDetail(row: SubjectBalanceRow) {
   router.push({
-    path: '/fms/ledger/detail',
+    name: 'FmsDetailLedger',
     query: {
       subjectId: row.subjectId,
       startMonth: queryParams.startMonth,
@@ -140,6 +128,18 @@ async function handleExport() {
   } finally {
     exportLoading.value = false;
   }
+}
+
+/** 展开或折叠全部科目 */
+async function handleToggleExpandAll() {
+  isExpandAll.value = !isExpandAll.value;
+  await gridApi.grid?.setAllTreeExpand(isExpandAll.value);
+}
+
+/** 打印前展开所有级次 */
+async function expandBalanceForPrint() {
+  isExpandAll.value = true;
+  await gridApi.grid?.setAllTreeExpand(true);
 }
 
 /** 初始化 */

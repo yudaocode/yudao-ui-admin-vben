@@ -1,5 +1,4 @@
 import type { HttpResponse, RequestResponse } from '@vben/request';
-import type { AuthPermissionInfo } from '@vben/types';
 
 import type { TenantRespVO } from '#/api/system/tenant';
 
@@ -7,74 +6,104 @@ import { baseRequestClient, requestClient } from '#/api/request';
 
 /** 登录接口参数 */
 export interface AuthLoginReqVO {
-  password?: string;
-  username?: string;
-  captchaVerification?: string;
+  password?: string; // 密码
+  username?: string; // 账号
+  captchaVerification?: string; // 验证码，验证码开启时需要传递
   // 绑定社交登录时，需要传递如下参数
-  socialType?: number;
-  socialCode?: string;
-  socialState?: string;
+  socialType?: number; // 社交平台的类型，参见 SocialTypeEnum 枚举
+  socialCode?: string; // 授权码
+  socialState?: string; // state
 }
 
 /** 登录接口返回值 */
 export interface AuthLoginRespVO {
-  accessToken: string;
-  refreshToken: string;
-  userId: number;
-  expiresTime: Date;
+  accessToken: string; // 访问令牌
+  refreshToken: string; // 刷新令牌
+  userId: number; // 用户编号
+  expiresTime: Date; // 过期时间
+}
+
+/** 登录用户的菜单信息 Response VO */
+export interface AuthMenuRespVO {
+  id: number; // 菜单编号
+  parentId: number; // 父菜单 ID
+  name: string; // 菜单名称
+  path?: string; // 路由地址，仅菜单类型为菜单或者目录时返回
+  component?: string; // 组件路径，仅菜单类型为菜单时返回
+  componentName?: string; // 组件名
+  icon?: string; // 菜单图标，仅菜单类型为菜单或者目录时返回
+  visible: boolean; // 是否可见
+  keepAlive: boolean; // 是否缓存
+  alwaysShow?: boolean; // 是否总是显示
+  children?: AuthMenuRespVO[]; // 子菜单
+}
+
+/** 登录用户的权限信息 Response VO，额外包括用户信息和角色列表 */
+export interface AuthPermissionInfoRespVO {
+  user: {
+    avatar: string; // 用户头像
+    deptId: number; // 部门编号
+    email?: string; // 用户邮箱
+    id: number; // 用户编号
+    nickname: string; // 用户昵称
+    username: string; // 用户账号
+  }; // 用户信息
+  roles: string[]; // 角色标识数组
+  permissions: string[]; // 操作权限数组
+  menus: AuthMenuRespVO[]; // 菜单树
 }
 
 /** 扫码登录二维码 */
 export interface AuthQrcodeCreateRespVO {
-  qrcodeId: string;
-  secret: string;
-  qrContent: string;
-  expiresIn: number;
+  qrcodeId: string; // 二维码编号
+  secret: string; // 电脑领取凭证
+  qrContent: string; // 二维码内容，不含领取凭证
+  expiresIn: number; // 有效期，单位：秒
 }
 
 /** 扫码登录轮询参数 */
 export interface AuthQrcodePollReqVO {
-  qrcodeId: string;
-  secret: string;
+  qrcodeId: string; // 二维码编号
+  secret: string; // 生成二维码时获得的领取凭证
 }
 
 /** 扫码登录轮询结果 */
 export interface AuthQrcodePollRespVO {
   status: number; // 扫码状态，参见 AuthQrcodeStatusEnum 枚举
-  login?: AuthLoginRespVO;
+  login?: AuthLoginRespVO; // 电脑独立登录结果，仅确认成功时返回
 }
 
 /** 手机验证码获取接口参数 */
 export interface AuthSmsSendReqVO {
-  mobile: string;
-  scene: number;
+  mobile: string; // 手机号
+  scene: number; // 短信场景，参见 SmsSceneEnum 枚举
 }
 
 /** 手机验证码登录接口参数 */
 export interface AuthSmsLoginReqVO {
-  mobile: string;
-  code: string;
+  mobile: string; // 手机号
+  code: string; // 短信验证码
 }
 
 /** 注册接口参数 */
 export interface AuthRegisterReqVO {
-  username: string;
-  password: string;
-  captchaVerification: string;
+  username: string; // 用户账号
+  password: string; // 密码
+  captchaVerification: string; // 验证码，验证码开启时需要传递
 }
 
 /** 重置密码接口参数 */
 export interface AuthResetPasswordReqVO {
-  password: string;
-  mobile: string;
-  code: string;
+  password: string; // 密码
+  mobile: string; // 手机号
+  code: string; // 手机短信验证码
 }
 
 /** 社交快捷登录接口参数 */
 export interface AuthSocialLoginReqVO {
-  type: number;
-  code: string;
-  state: string;
+  type: number; // 社交平台的类型，参见 SocialTypeEnum 枚举
+  code: string; // 授权码
+  state: string; // state
 }
 
 /** 行为验证码响应，AJ-Captcha 的 ResponseModel，不经过 CommonResult 包装 */
@@ -94,7 +123,7 @@ export interface CaptchaResult {
 }
 
 /** 登录 */
-export async function loginApi(data: AuthLoginReqVO) {
+export async function login(data: AuthLoginReqVO) {
   return requestClient.post<AuthLoginRespVO>('/system/auth/login', data, {
     headers: {
       isEncrypt: false,
@@ -123,8 +152,8 @@ export async function logoutApi(accessToken: string) {
 }
 
 /** 获取权限信息 */
-export async function getAuthPermissionInfoApi() {
-  return requestClient.get<AuthPermissionInfo>(
+export async function getAuthPermissionInfo() {
+  return requestClient.get<AuthPermissionInfoRespVO | null>(
     '/system/auth/get-permission-info',
     {
       headers: {

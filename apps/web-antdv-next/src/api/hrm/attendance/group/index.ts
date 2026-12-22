@@ -51,7 +51,7 @@ export interface HrmAttendanceGroupDeductRule {
 
 /** 考勤组 */
 export interface HrmAttendanceGroupRespVO {
-  id?: number; // 考勤组编号
+  id: number; // 考勤组编号
   name: string; // 考勤组名称
   openWifiCard?: boolean; // 是否启用 WiFi 打卡
   openPointCard?: boolean; // 是否启用定位打卡

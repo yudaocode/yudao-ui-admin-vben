@@ -60,6 +60,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '达到该人数即成团',
         min: 2,
+        controlsPosition: 'right',
       },
       rules: 'required',
       defaultValue: 2,
@@ -71,6 +72,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '限制时长(小时)',
         min: 0,
+        controlsPosition: 'right',
       },
       rules: 'required',
       defaultValue: 24,
@@ -82,6 +84,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请输入总限购数量',
         min: 0,
+        controlsPosition: 'right',
       },
       rules: 'required',
       defaultValue: 0,
@@ -93,6 +96,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请输入单次限购数量',
         min: 0,
+        controlsPosition: 'right',
       },
       rules: 'required',
       defaultValue: 0,

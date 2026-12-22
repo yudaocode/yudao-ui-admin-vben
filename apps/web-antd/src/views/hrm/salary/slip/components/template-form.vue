@@ -2,7 +2,7 @@
 import type { HrmSalaryOptionRespVO } from '#/api/hrm/salary/config/option';
 import type {
   HrmSalarySlipTemplateOptionVO,
-  HrmSalarySlipTemplateRespVO,
+  HrmSalarySlipTemplateSaveReqVO,
 } from '#/api/hrm/salary/slip/template';
 
 import { nextTick, ref } from 'vue';
@@ -88,7 +88,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       const values = await formApi.getValues();
-      const payload: HrmSalarySlipTemplateRespVO = {
+      const payload: HrmSalarySlipTemplateSaveReqVO = {
         hideEmpty: Boolean(values.hideEmpty),
         name: values.name,
         options: optionEditorRef.value?.getNormalizedOptions() || [],

@@ -5,7 +5,7 @@ import type { FormInstance } from 'ant-design-vue';
 import type {
   HrmAttendanceGroupDeductRule,
   HrmAttendanceGroupPoint,
-  HrmAttendanceGroupRespVO,
+  HrmAttendanceGroupSaveReqVO,
   HrmAttendanceGroupShift,
   HrmAttendanceGroupSpecialDate,
   HrmAttendanceGroupWifi,
@@ -67,7 +67,7 @@ const macPattern = /^((([0-9a-f]{2}:){5})|(([0-9a-f]{2}-){5}))[0-9a-f]{2}$/i;
 const deductionFormRef = ref<FormInstance>();
 
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}考勤组`);
-const formData = ref<HrmAttendanceGroupRespVO>(createDefault());
+const formData = ref<HrmAttendanceGroupSaveReqVO>(createDefault());
 
 const [BaseForm, baseFormApi] = useVbenForm({
   commonConfig: {
@@ -138,7 +138,7 @@ function createDefaultDeductRule(): HrmAttendanceGroupDeductRule {
 }
 
 /** 创建考勤组默认表单数据 */
-function createDefault(): HrmAttendanceGroupRespVO {
+function createDefault(): HrmAttendanceGroupSaveReqVO {
   return {
     name: '',
     deptIds: [],
@@ -362,7 +362,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     try {
-      await deductionFormRef.value?.validate();
+      await deductionFormRef.value!.validate();
     } catch {
       return;
     }

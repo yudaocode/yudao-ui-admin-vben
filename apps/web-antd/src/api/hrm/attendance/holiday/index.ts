@@ -4,7 +4,7 @@ import { requestClient } from '#/api/request';
 
 /** 节假日 */
 export interface HrmAttendanceHolidayRespVO {
-  id?: number; // 节假日编号
+  id: number; // 节假日编号
   date?: Date; // 日期
   type: number; // 日期类型
   createTime?: Date; // 创建时间
@@ -33,7 +33,7 @@ export function getAttendanceHolidayPage(
   );
 }
 
-/** 查询节假日 */
+/** 查询考勤节假日 */
 export function getAttendanceHoliday(id: number) {
   return requestClient.get<HrmAttendanceHolidayRespVO>(
     '/hrm/attendance/holiday/get',

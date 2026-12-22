@@ -82,7 +82,7 @@ export function getOqcPage(params: MesQcOqcPageReqVO) {
 
 /** 查询出货检验单 */
 export function getOqc(id: number) {
-  return requestClient.get<MesQcOqcRespVO>(`/mes/qc/oqc/get?id=${id}`);
+  return requestClient.get<MesQcOqcRespVO | null>(`/mes/qc/oqc/get?id=${id}`);
 }
 
 /** 新增出货检验单 */

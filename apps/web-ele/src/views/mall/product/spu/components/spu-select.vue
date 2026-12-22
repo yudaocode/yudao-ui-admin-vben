@@ -262,11 +262,7 @@ function handleConfirm() {
 /** 初始化分类数据 */
 onMounted(async () => {
   categoryList.value = await getCategoryList({});
-  categoryTreeList.value = handleTree(
-    categoryList.value,
-    'id',
-    'parentId',
-  ) as ProductCategoryRespVO[];
+  categoryTreeList.value = handleTree(categoryList.value, 'id', 'parentId');
 });
 
 /** 供父组件打开选择器 */

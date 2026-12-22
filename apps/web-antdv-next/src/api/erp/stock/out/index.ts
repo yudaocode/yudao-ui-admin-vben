@@ -124,7 +124,7 @@ export function updateStockOutStatus(id: number, status: number) {
   });
 }
 
-/** 删除其它出库单 */
+/** 批量删除其它出库单 */
 export function deleteStockOut(ids: number[]) {
   return requestClient.delete<boolean>('/erp/stock-out/delete', {
     params: {

@@ -146,7 +146,7 @@ async function handleStatusChange(checked: boolean | number | string) {
 }
 
 /** 期望值的输入方式，按物模型数据类型区分 */
-function getDesiredInputType(row: IotThingModelRespVO) {
+function getDesiredInputType(row: Pick<IotThingModelRespVO, 'property'>) {
   switch (row.property?.dataType) {
     case IoTDataSpecsDataTypeEnum.ARRAY:
     case IoTDataSpecsDataTypeEnum.STRUCT: {
@@ -171,7 +171,7 @@ function getDesiredInputType(row: IotThingModelRespVO) {
 }
 
 /** 布尔、枚举的可选值：保留物模型定义的原始类型 */
-function getSelectOptions(row: IotThingModelRespVO) {
+function getSelectOptions(row: Pick<IotThingModelRespVO, 'property'>) {
   return (row.property?.dataSpecsList || []).map((item) => ({
     label: `${item.name}（${item.value}）`,
     value: item.value,

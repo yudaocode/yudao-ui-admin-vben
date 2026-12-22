@@ -26,25 +26,27 @@ export interface BpmProcessInstancePageReqVO extends PageParam {
 export interface BpmProcessInstanceTask {
   id: string; // 任务编号
   name: string; // 任务名称
-  assignee?: number; // 任务负责人编号
-  assigneeUser?: UserSimpleBaseVO; // 任务负责人
+  assignee?: number; // 任务分配人编号
+  assigneeUser?: UserSimpleBaseVO; // 任务分配人
+}
+
+/** 流程摘要项 */
+export interface BpmProcessInstanceSummary {
+  key: string; // 表单字段标题
+  value: string; // 表单字段值
 }
 
 /** 流程实例 Response VO */
 export interface BpmProcessInstanceRespVO {
   id: string; // 流程实例的编号
   name: string; // 流程名称
-  summary?: {
-    key: string;
-    value: string;
-  }[]; // 流程摘要
+  summary?: BpmProcessInstanceSummary[]; // 流程摘要
   category: string; // 流程分类
   categoryName?: string; // 流程分类名称
   status: number; // 流程实例的状态，参见 BpmProcessInstanceStatusEnum 枚举
   startTime?: Date; // 发起时间
   endTime: Date; // 结束时间
   durationInMillis?: number; // 持续时间
-  createTime: string; // 创建时间，仅任务列表的 processInstance 返回
   formVariables: Record<string, any>; // 提交的表单值
   businessKey: string; // 业务的唯一标识
   startUser?: UserSimpleBaseVO; // 发起流程的用户
@@ -101,7 +103,7 @@ export interface BpmApprovalDetailActivityNode {
   startTime?: Date; // 节点的开始时间
   endTime?: Date; // 节点的结束时间
   tasks: BpmApprovalDetailActivityNodeTask[]; // 审批节点的任务信息
-  candidateStrategy?: BpmCandidateStrategyEnum; // 候选人策略
+  candidateStrategy?: BpmCandidateStrategyEnum; // 候选人策略，参见 BpmTaskCandidateStrategyEnum 枚举
   candidateUserIds?: number[]; // 候选人用户编号数组
   candidateUsers?: UserSimpleBaseVO[]; // 候选人用户列表
   processInstanceId?: string; // 子流程的流程实例编号
@@ -150,10 +152,7 @@ export interface BpmProcessInstanceCopyRespVO {
   reason: string; // 抄送意见
   createUser: UserSimpleBaseVO; // 抄送人
   createTime: Date; // 抄送时间
-  summary: {
-    key: string;
-    value: string;
-  }[]; // 流程摘要
+  summary: BpmProcessInstanceSummary[]; // 流程摘要
 }
 
 /** 流程实例打印数据的任务 */

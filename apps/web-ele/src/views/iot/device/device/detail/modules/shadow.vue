@@ -129,7 +129,7 @@ async function handleStatusChange(value: boolean | number | string) {
 }
 
 /** 期望值的输入方式，按物模型数据类型区分 */
-function getDesiredInputType(row: IotThingModelRespVO) {
+function getDesiredInputType(row: Pick<IotThingModelRespVO, 'property'>) {
   switch (row.property?.dataType) {
     case IoTDataSpecsDataTypeEnum.ARRAY:
     case IoTDataSpecsDataTypeEnum.STRUCT: {

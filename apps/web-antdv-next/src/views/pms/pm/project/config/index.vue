@@ -10,7 +10,7 @@ import { PmsProjectStatus } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { parseId } from '@vben/utils';
 
-import { message, Spin, Tabs } from 'antdv-next';
+import { message, Spin, TabPane, Tabs } from 'antdv-next';
 
 import { getProject } from '#/api/pms/pm/project';
 
@@ -104,35 +104,35 @@ onMounted(() => {
 
       <!-- 项目设置页签 -->
       <Tabs v-model:active-key="activeTab" @change="handleTabChange">
-        <Tabs.TabPane key="basic" tab="基本信息">
+        <TabPane key="basic" tab="基本信息">
           <ProjectBasicInfo
             v-if="project?.id"
             :editable="editable"
             :project="project"
             @success="getProjectDetail"
           />
-        </Tabs.TabPane>
-        <Tabs.TabPane key="member" tab="成员" lazy>
+        </TabPane>
+        <TabPane key="member" tab="成员" lazy>
           <ProjectMemberList
             v-if="project?.id"
             :editable="editable"
             :project="project"
           />
-        </Tabs.TabPane>
-        <Tabs.TabPane key="announcement" tab="项目公告" lazy>
+        </TabPane>
+        <TabPane key="announcement" tab="项目公告" lazy>
           <ProjectAnnouncementList
             v-if="project?.id"
             :editable="editable"
             :project-id="project.id"
           />
-        </Tabs.TabPane>
-        <Tabs.TabPane key="configuration" tab="协作配置">
+        </TabPane>
+        <TabPane key="configuration" tab="协作配置">
           <ProjectCollaborationConfig
             v-if="project?.id"
             :project-id="project.id"
             :project-type="project.type"
           />
-        </Tabs.TabPane>
+        </TabPane>
       </Tabs>
     </Spin>
   </Page>

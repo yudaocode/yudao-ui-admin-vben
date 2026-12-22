@@ -4,7 +4,7 @@ import { requestClient } from '#/api/request';
 
 /** OA 工作计划 */
 export interface OaPlanRespVO {
-  id?: number; // 计划编号
+  id: number; // 计划编号
   userId?: number; // 用户编号
   userName?: string; // 用户昵称
   deptId?: number; // 部门编号

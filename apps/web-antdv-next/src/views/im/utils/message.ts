@@ -730,20 +730,6 @@ export function getFileIconInfo(filename: string | undefined): {
   return { icon: 'ant-design:file-filled', color: '#909399' };
 }
 
-// ==================== 管理后台展示工具 ====================
-
-/** 详情弹窗里把 content JSON 美化成 2 缩进 */
-export const formatJson = (content?: string): string => {
-  if (!content) {
-    return '';
-  }
-  try {
-    return JSON.stringify(JSON.parse(content), null, 2);
-  } catch {
-    return content;
-  }
-};
-
 // ==================== 群广播事件 payload + 文案 ====================
 
 /** 群广播事件 payload；聚合各子类的字段 */

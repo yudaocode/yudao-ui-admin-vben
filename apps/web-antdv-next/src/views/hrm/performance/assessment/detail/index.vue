@@ -27,6 +27,7 @@ import {
   DescriptionsItem,
   Empty,
   Steps,
+  TabPane,
   Tabs,
   Tag,
 } from 'antdv-next';
@@ -121,7 +122,7 @@ function close() {
     });
     return;
   }
-  router.push('/hrm/performance/assessment');
+  router.push({ name: 'HrmPerformanceAssessment' });
 }
 
 /** 加载考核详情 */
@@ -356,7 +357,7 @@ onMounted(getDetail);
     </div>
 
     <Tabs v-model:active-key="activeTab">
-      <Tabs.TabPane key="score" tab="考核评分">
+      <TabPane key="score" tab="考核评分">
         <div
           class="mb-3 border-l-4 border-primary pl-3 text-base font-semibold"
         >
@@ -383,13 +384,13 @@ onMounted(getDetail);
             </DescriptionsItem>
           </Descriptions>
         </template>
-      </Tabs.TabPane>
-      <Tabs.TabPane key="record" tab="考核记录">
+      </TabPane>
+      <TabPane key="record" tab="考核记录">
         <ProcessRecordTimeline
           :loading="recordLoading"
           :records="processRecordList"
         />
-      </Tabs.TabPane>
+      </TabPane>
     </Tabs>
   </Page>
 </template>

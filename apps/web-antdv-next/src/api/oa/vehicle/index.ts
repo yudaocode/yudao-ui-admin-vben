@@ -4,7 +4,7 @@ import { requestClient } from '#/api/request';
 
 /** OA 车辆 */
 export interface OaVehicleRespVO {
-  id?: number; // 编号
+  id: number; // 编号
   no?: string; // 车牌号
   name?: string; // 车辆名称
   deptId?: number; // 所属部门编号

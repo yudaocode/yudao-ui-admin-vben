@@ -42,7 +42,7 @@ export interface DiyTemplatePropertyRespVO {
 }
 
 /** 装修模板属性更新 Request VO */
-export interface DiyTemplatePropertyUpdateRequestVO {
+export interface DiyTemplatePropertyUpdateReqVO {
   id: number; // 装修模板编号
   property: string; // 模板属性，JSON 格式
 }
@@ -93,7 +93,7 @@ export function getDiyTemplateProperty(id: number) {
 
 /** 更新装修模板属性 */
 export function updateDiyTemplateProperty(
-  data: DiyTemplatePropertyUpdateRequestVO,
+  data: DiyTemplatePropertyUpdateReqVO,
 ) {
   return requestClient.put<boolean>(
     '/promotion/diy-template/update-property',

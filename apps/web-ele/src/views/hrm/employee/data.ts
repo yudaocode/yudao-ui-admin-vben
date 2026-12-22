@@ -1,6 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
+import type {
+  HrmEmployeeRespVO,
+  HrmEmployeeSaveReqVO,
+} from '#/api/hrm/employee';
 
 import { markRaw } from 'vue';
 
@@ -311,7 +314,7 @@ export function useImportFormSchema(): VbenFormSchema[] {
 }
 
 /** 默认员工表单数据 */
-export function createDefaultEmployeeFormData(): HrmEmployeeRespVO {
+export function createDefaultEmployeeFormData(): HrmEmployeeSaveReqVO {
   return {
     name: '',
     jobNumber: '',
@@ -574,7 +577,12 @@ export function useFullTimeFormSchema(): VbenFormSchema[] {
       label: '试用期(月)',
       component: 'InputNumber',
       rules: 'required',
-      componentProps: { min: 0, max: 6, class: 'w-full' },
+      componentProps: {
+        min: 0,
+        max: 6,
+        class: 'w-full',
+        controlsPosition: 'right',
+      },
     },
     {
       fieldName: 'newDeptId',
@@ -861,7 +869,13 @@ export function useEmployeePersonalFormSchema(
       fieldName: 'age',
       label: '年龄',
       component: 'InputNumber',
-      componentProps: { min: 0, max: 200, disabled: true, class: 'w-full' },
+      componentProps: {
+        min: 0,
+        max: 200,
+        disabled: true,
+        class: 'w-full',
+        controlsPosition: 'right',
+      },
     },
     {
       fieldName: 'highestEducation',
@@ -1006,6 +1020,7 @@ export function useEmployeeEntryFormSchema(
         max: 6,
         class: 'w-full',
         disabled: formType === 'update',
+        controlsPosition: 'right',
       },
     },
     {
@@ -1164,7 +1179,7 @@ export function useContactFormSchema(): VbenFormSchema[] {
       fieldName: 'sort',
       label: '排序',
       component: 'InputNumber',
-      componentProps: { min: 0, class: 'w-full' },
+      componentProps: { min: 0, class: 'w-full', controlsPosition: 'right' },
     },
   ];
 }
@@ -1258,7 +1273,7 @@ export function useCertificateFormSchema(): VbenFormSchema[] {
       fieldName: 'sort',
       label: '排序',
       component: 'InputNumber',
-      componentProps: { min: 0, class: 'w-full' },
+      componentProps: { min: 0, class: 'w-full', controlsPosition: 'right' },
     },
   ];
 }
@@ -1350,7 +1365,7 @@ export function useEducationFormSchema(): VbenFormSchema[] {
       fieldName: 'sort',
       label: '排序',
       component: 'InputNumber',
-      componentProps: { min: 0, class: 'w-full' },
+      componentProps: { min: 0, class: 'w-full', controlsPosition: 'right' },
     },
   ];
 }
@@ -1441,7 +1456,7 @@ export function useWorkFormSchema(): VbenFormSchema[] {
       fieldName: 'sort',
       label: '排序',
       component: 'InputNumber',
-      componentProps: { min: 0, class: 'w-full' },
+      componentProps: { min: 0, class: 'w-full', controlsPosition: 'right' },
     },
   ];
 }
@@ -1531,7 +1546,7 @@ export function useTrainingFormSchema(): VbenFormSchema[] {
       fieldName: 'sort',
       label: '排序',
       component: 'InputNumber',
-      componentProps: { min: 0, class: 'w-full' },
+      componentProps: { min: 0, class: 'w-full', controlsPosition: 'right' },
     },
   ];
 }
@@ -1674,7 +1689,7 @@ export function useContractFormSchema(): VbenFormSchema[] {
       fieldName: 'sort',
       label: '排序',
       component: 'InputNumber',
-      componentProps: { min: 0, class: 'w-full' },
+      componentProps: { min: 0, class: 'w-full', controlsPosition: 'right' },
     },
   ];
 }

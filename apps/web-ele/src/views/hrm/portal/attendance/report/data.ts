@@ -78,6 +78,7 @@ export function useLeaveFormSchema(): VbenFormSchema[] {
       rules: z.coerce.number().min(0.01, '请输入请假天数'),
       componentProps: {
         class: 'w-full',
+        controlsPosition: 'right',
         min: 0.01,
         placeholder: '请输入请假天数',
         precision: 2,

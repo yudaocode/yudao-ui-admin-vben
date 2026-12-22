@@ -43,12 +43,10 @@ export interface HrmSalaryPerformanceCoefficientReqVO {
 export interface HrmSalaryMonthEmployeeRecordListReqVO {
   monthRecordId: number; // 工资表编号
   employeeId?: number; // 员工编号
-  employeeIds?: number[]; // 员工编号列表
   employeeName?: string; // 员工姓名
   jobNumber?: string; // 工号
   deptId?: number; // 部门编号
-  employeeChangeType?: number; // 员工异动类型
-  salarySlipSent?: boolean; // 工资条是否已发放
+  employeeChangeType?: number; // 员工异动类型，参见 HrmSalaryEmployeeChangeTypeEnum 枚举
 }
 
 /** HRM 员工工资表分页 Request VO */
@@ -58,15 +56,14 @@ export interface HrmSalaryMonthEmployeeRecordPageReqVO extends PageParam {
   employeeName?: string; // 员工姓名
   jobNumber?: string; // 工号
   deptId?: number; // 部门编号
-  employeeChangeType?: number; // 员工异动类型
+  employeeChangeType?: number; // 员工异动类型，参见 HrmSalaryEmployeeChangeTypeEnum 枚举
   employeeIds?: number[]; // 员工编号列表
-  salarySlipSent?: boolean; // 工资条是否已发放
 }
 
 /** HRM 员工月度工资分页 Request VO */
 export interface HrmSalaryEmployeeMonthRecordPageReqVO extends PageParam {
   employeeId?: number; // 员工编号
-  monthRecordStatus?: number; // 月度工资表状态
+  monthRecordStatus?: number; // 月度工资表状态，参见 HrmSalaryMonthRecordStatusEnum 枚举
 }
 
 /** 批量修改员工月度工资 */

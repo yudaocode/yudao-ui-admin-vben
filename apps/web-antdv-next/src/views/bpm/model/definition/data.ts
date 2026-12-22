@@ -29,10 +29,10 @@ export function useGridColumns(): VxeTableGridOptions<BpmProcessDefinitionRespVO
       },
     },
     {
-      field: 'startUsers',
+      field: 'startUserIds',
       title: '可见范围',
       minWidth: 100,
-      slots: { default: 'startUsers' },
+      slots: { default: 'startUserIds' },
     },
     {
       field: 'modelType',

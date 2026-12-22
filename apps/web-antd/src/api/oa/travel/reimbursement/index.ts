@@ -4,7 +4,7 @@ import { requestClient } from '#/api/request';
 
 /** OA 出差报销 */
 export interface OaTravelReimbursementRespVO {
-  id?: number; // 编号
+  id: number; // 编号
   no?: string; // 单据编号
   reason?: string; // 出差事由
   startTime?: Date | number; // 开始日期
@@ -40,11 +40,11 @@ export interface OaTravelReimbursementSaveReqVO {
 
 /** OA 出差报销费用明细 */
 export interface OaTravelReimbursementItem {
-  expenseType?: number; // 费用类型
+  expenseType?: number; // 费用类型，字典 oa_expense_type
   expenseTime?: Date | number; // 发生日期
   departureCity?: string; // 出发地
   arrivalCity?: string; // 到达地
-  price?: number; // 金额
+  price?: number; // 金额（元）
   description?: string; // 费用说明
 }
 

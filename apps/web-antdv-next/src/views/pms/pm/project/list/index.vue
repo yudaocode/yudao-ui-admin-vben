@@ -34,6 +34,7 @@ import {
   Progress,
   Spin,
   Switch,
+  TabPane,
   Tabs,
   Tag,
   Tooltip,
@@ -538,12 +539,9 @@ onMounted(async () => {
           :active-key="String(sceneType)"
           @change="handleSceneChange"
         >
-          <Tabs.TabPane :key="PmsProjectSceneType.ALL" tab="全部项目" />
-          <Tabs.TabPane :key="PmsProjectSceneType.MANAGED" tab="我负责的" />
-          <Tabs.TabPane
-            :key="PmsProjectSceneType.PARTICIPATED"
-            tab="我参与的"
-          />
+          <TabPane :key="PmsProjectSceneType.ALL" tab="全部项目" />
+          <TabPane :key="PmsProjectSceneType.MANAGED" tab="我负责的" />
+          <TabPane :key="PmsProjectSceneType.PARTICIPATED" tab="我参与的" />
         </Tabs>
       </template>
       <template #toolbar-tools>

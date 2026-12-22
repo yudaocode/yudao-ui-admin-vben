@@ -166,6 +166,7 @@ export function useCategoryFormSchema(): VbenFormSchema[] {
       componentProps: {
         min: 0,
         class: '!w-full',
+        controlsPosition: 'right',
       },
       rules: z.number().default(0),
     },

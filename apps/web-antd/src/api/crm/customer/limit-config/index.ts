@@ -42,7 +42,7 @@ export function getCustomerLimitConfigPage(
 
 /** 查询客户限制配置 */
 export function getCustomerLimitConfig(id: number) {
-  return requestClient.get<CrmCustomerLimitConfigRespVO>(
+  return requestClient.get<CrmCustomerLimitConfigRespVO | null>(
     `/crm/customer-limit-config/get?id=${id}`,
   );
 }

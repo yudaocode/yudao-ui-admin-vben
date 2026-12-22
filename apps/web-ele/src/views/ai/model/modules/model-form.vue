@@ -54,29 +54,29 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-    // 提交表单：复制一份再删除字段，避免提交失败后表单丢失聊天参数
-    const values = await formApi.getValues();
-    const { reasoningConfig, ...rest } = values;
-    const data = { ...rest } as AiModelSaveReqVO;
-    if (data.type === AiModelTypeEnum.CHAT) {
-      // 思考配置：校验后转换为 reasoningConfig 整体提交
-      const reasoningError = validateReasoningFormValue(reasoningConfig);
-      if (reasoningError) {
-        ElMessage.error(reasoningError);
-        return;
-      }
-      Object.assign(data, buildReasoningSaveData(reasoningConfig));
-    } else {
-      delete data.temperature;
-      delete data.topP;
-      delete data.topK;
-      delete data.contextTokens;
-      delete data.maxOutputTokens;
-      delete data.inputModalities;
-      delete data.reasoningConfig;
-    }
     modalApi.lock();
     try {
+      // 提交表单：复制一份再删除字段，避免提交失败后表单丢失聊天参数
+      const values = await formApi.getValues();
+      const { reasoningConfig, ...rest } = values;
+      const data = { ...rest } as AiModelSaveReqVO;
+      if (data.type === AiModelTypeEnum.CHAT) {
+        // 思考配置：校验后转换为 reasoningConfig 整体提交
+        const reasoningError = validateReasoningFormValue(reasoningConfig);
+        if (reasoningError) {
+          ElMessage.error(reasoningError);
+          return;
+        }
+        Object.assign(data, buildReasoningSaveData(reasoningConfig));
+      } else {
+        delete data.temperature;
+        delete data.topP;
+        delete data.topK;
+        delete data.contextTokens;
+        delete data.maxOutputTokens;
+        delete data.inputModalities;
+        delete data.reasoningConfig;
+      }
       await (formData.value?.id ? updateModel(data) : createModel(data));
       // 关闭并提示
       await modalApi.close();

@@ -1,6 +1,6 @@
 <!-- 考核指标模板新增和编辑表单 -->
 <script lang="ts" setup>
-import type { HrmPerformanceAssessmentTemplateRespVO } from '#/api/hrm/performance/config/assessment-template';
+import type { HrmPerformanceAssessmentTemplateSaveReqVO } from '#/api/hrm/performance/config/assessment-template';
 
 import { computed, ref } from 'vue';
 
@@ -29,7 +29,8 @@ const emit = defineEmits<{
 const title = computed(
   () => `${configData.value.id ? '编辑' : '新增'}考核指标模板`,
 );
-const configData = ref<HrmPerformanceAssessmentTemplateRespVO>(createDefault());
+const configData =
+  ref<HrmPerformanceAssessmentTemplateSaveReqVO>(createDefault());
 const configEditorRef = ref<InstanceType<typeof ConfigEditor>>();
 
 const [Form, formApi] = useVbenForm({
@@ -51,7 +52,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       const values = await formApi.getValues();
-      const data: HrmPerformanceAssessmentTemplateRespVO = {
+      const data: HrmPerformanceAssessmentTemplateSaveReqVO = {
         ...configData.value,
         ...values,
       };
@@ -90,7 +91,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 创建考核模板默认表单数据 */
-function createDefault(): HrmPerformanceAssessmentTemplateRespVO {
+function createDefault(): HrmPerformanceAssessmentTemplateSaveReqVO {
   return {
     name: '',
     illustrate: '',

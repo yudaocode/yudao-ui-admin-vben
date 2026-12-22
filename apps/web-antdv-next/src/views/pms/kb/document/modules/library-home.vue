@@ -11,7 +11,15 @@ import { Spinner } from '@vben/common-ui';
 import { PmsKnowledgeObjectType } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
-import { Button, Dropdown, Empty, Menu, MenuItem, Tabs } from 'antdv-next';
+import {
+  Button,
+  Dropdown,
+  Empty,
+  Menu,
+  MenuItem,
+  TabPane,
+  Tabs,
+} from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 
@@ -142,8 +150,8 @@ function handleTabChange(tab: number | string) {
     </Dropdown>
   </div>
   <Tabs v-model:active-key="activeTab" class="mb-3" @change="handleTabChange">
-    <Tabs.TabPane key="all" tab="全部文档" />
-    <Tabs.TabPane key="favorite" tab="我关注的" />
+    <TabPane key="all" tab="全部文档" />
+    <TabPane key="favorite" tab="我关注的" />
   </Tabs>
   <Spinner :spinning="favoriteLoading">
     <!-- 目录与关注内容 -->

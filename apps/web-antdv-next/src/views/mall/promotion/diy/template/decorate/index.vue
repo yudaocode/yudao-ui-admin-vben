@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type {
   DiyPagePropertyRespVO,
-  DiyPagePropertyUpdateRequestVO,
+  DiyPagePropertyUpdateReqVO,
 } from '#/api/mall/promotion/diy/page';
 import type { DiyTemplatePropertyRespVO } from '#/api/mall/promotion/diy/template';
 import type { DiyComponentLibrary } from '#/views/mall/promotion/diy/components';
@@ -123,7 +123,7 @@ async function submitForm() {
       // 情况二：提交当前正在编辑的页面
       if (currentFormData.value?.name.includes(templateItem.name)) {
         await updateDiyPageProperty(
-          currentFormData.value as DiyPagePropertyUpdateRequestVO,
+          currentFormData.value as DiyPagePropertyUpdateReqVO,
         );
         continue;
       }

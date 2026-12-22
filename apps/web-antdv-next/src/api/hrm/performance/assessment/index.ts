@@ -1,12 +1,8 @@
 import type { PageParam, PageResult } from '@vben/request';
 
-import { requestClient } from '#/api/request';
+import type { HrmPerformancePlanRespVO } from '#/api/hrm/performance/plan';
 
-/** PerformanceArchivePlan */
-export interface HrmPerformanceArchivePlan {
-  id: number; // 编号
-  name: string; // 绩效计划名称
-}
+import { requestClient } from '#/api/request';
 
 /** PerformanceAssessmentQuotaScore */
 export interface HrmPerformanceAssessmentQuotaScoreRespVO {
@@ -233,7 +229,7 @@ export function getPerformancePlanUnassignedEmployeeIdList(planId: number) {
   );
 }
 
-/** 查询绩效考核 */
+/** 查询员工绩效考核详情 */
 export function getPerformanceAssessment(id: number) {
   return requestClient.get<HrmPerformanceAssessmentRespVO>(
     `/hrm/performance/assessment/get?id=${id}`,
@@ -287,7 +283,7 @@ export function getPerformanceAssessmentArchiveProcessRecordList(id: number) {
 
 /** 查询PerformanceArchivePlanSimpleList */
 export function getPerformanceArchivePlanSimpleList() {
-  return requestClient.get<HrmPerformanceArchivePlan[]>(
+  return requestClient.get<HrmPerformancePlanRespVO[]>(
     '/hrm/performance/assessment/archive-plan-simple-list',
   );
 }

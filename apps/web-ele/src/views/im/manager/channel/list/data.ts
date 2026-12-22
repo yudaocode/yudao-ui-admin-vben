@@ -57,6 +57,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'InputNumber',
       componentProps: {
         min: 0,
+        controlsPosition: 'right',
       },
       rules: z.number().default(0),
     },

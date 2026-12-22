@@ -13,7 +13,7 @@ export interface HrmSalarySlipTemplateOptionVO {
 
 /** 工资条模板 */
 export interface HrmSalarySlipTemplateRespVO {
-  id?: number; // 编号
+  id: number; // 编号
   name: string; // 模板名称
   hideEmpty?: boolean; // 是否隐藏空值项
   defaultStatus?: boolean; // 是否默认模板
@@ -46,7 +46,7 @@ export function deleteSalarySlipTemplate(id: number) {
   });
 }
 
-/** 查询工资条模板详情 */
+/** 查询工资条模板 */
 export function getSalarySlipTemplate(id: number) {
   return requestClient.get<HrmSalarySlipTemplateRespVO>(
     '/hrm/salary/slip-template/get',

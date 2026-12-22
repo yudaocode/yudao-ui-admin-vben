@@ -18,25 +18,13 @@ export interface DeptSimpleBaseVO {
 }
 
 /** 流程模型 Response VO */
-export interface BpmModelRespVO {
+export interface BpmModelRespVO extends BpmModelMetaInfoVO {
   id: string; // 编号
   key: string; // 流程标识
   name: string; // 流程名称
-  icon?: string; // 流程图标
-  description: string; // 流程描述
   category: string; // 流程分类编码
   categoryName?: string; // 流程分类名字
-  type?: number; // 流程类型，参见 BpmModelTypeEnum 枚举
   formName: string; // 表单名字
-  formType: number; // 表单类型，参见 BpmModelFormTypeEnum 枚举
-  formId: number; // 表单编号
-  formCustomCreatePath: string; // 自定义表单的提交路径
-  formCustomViewPath: string; // 自定义表单的查看路径
-  visible?: boolean; // 是否可见
-  startUserIds?: number[]; // 可发起用户编号数组
-  startDeptIds?: number[]; // 可发起部门编号数组
-  managerUserIds?: number[]; // 可管理用户编号数组
-  sort?: number; // 排序值
   processDefinition: BpmProcessDefinitionRespVO; // 最新部署的流程定义
   createTime: Date; // 创建时间
   bpmnXml: string; // BPMN XML
@@ -53,7 +41,7 @@ export interface BpmModelMetaInfoVO {
   formType: number; // 表单类型，参见 BpmModelFormTypeEnum 枚举
   formId?: number; // 表单编号，在表单类型为 NORMAL 时必须非空
   formCustomCreatePath?: string; // 自定义表单的提交路径，在表单类型为 CUSTOM 时必须非空
-  formCustomViewPath?: string; // 自定义表单的查看组件地址，在表单类型为 CUSTOM 时必须非空
+  formCustomViewPath?: string; // 自定义表单的查看路径，在表单类型为 CUSTOM 时必须非空
   visible: boolean; // 是否可见
   startUserIds?: number[]; // 可发起用户编号数组
   startDeptIds?: number[]; // 可发起部门编号数组
@@ -62,7 +50,7 @@ export interface BpmModelMetaInfoVO {
   allowCancelRunningProcess?: boolean; // 允许撤销审批中的申请
   allowWithdrawTask?: boolean; // 允许审批人撤回任务
   processIdRule?: Record<string, any>; // 流程 ID 规则
-  autoApprovalType?: number; // 自动去重类型
+  autoApprovalType?: number; // 自动去重类型，参见 BpmAutoApproveTypeEnum 枚举
   titleSetting?: Record<string, any>; // 标题设置
   summarySetting?: Record<string, any>; // 摘要设置
   processBeforeTriggerSetting?: Record<string, any>; // 流程前置通知设置
@@ -72,7 +60,7 @@ export interface BpmModelMetaInfoVO {
   printTemplateSetting?: Record<string, any>; // 自定义打印模板设置
 }
 
-/** 流程模型创建/修改 Request VO（导出接口同样返回该结构） */
+/** 流程模型创建/修改 Request VO */
 export interface BpmModelSaveReqVO extends BpmModelMetaInfoVO {
   id?: string; // 编号
   key: string; // 流程标识
@@ -80,6 +68,16 @@ export interface BpmModelSaveReqVO extends BpmModelMetaInfoVO {
   category?: string; // 流程分类
   bpmnXml?: string; // BPMN XML
   simpleModel?: Record<string, unknown>; // 仿钉钉流程设计模型对象
+}
+
+/** 流程模型导出 Response VO，可作为导入接口的文件内容 */
+export interface BpmModelExportRespVO extends BpmModelMetaInfoVO {
+  id?: string; // 编号，导出时不填
+  key: string; // 流程标识
+  name: string; // 流程名称
+  category?: string; // 流程分类
+  bpmnXml?: string; // BPMN XML，流程类型为 BPMN 时导出
+  simpleModel?: Record<string, unknown>; // 仿钉钉流程设计模型对象，流程类型为 SIMPLE 时导出
 }
 
 /** 流程模型更新状态 Request VO */
@@ -162,7 +160,7 @@ export function importModel(file: File, key?: string, name?: string) {
 
 /** 导出流程模型 */
 export function exportModel(id: string) {
-  return requestClient.get<BpmModelSaveReqVO>(`/bpm/model/export?id=${id}`);
+  return requestClient.get<BpmModelExportRespVO>(`/bpm/model/export?id=${id}`);
 }
 
 /** 删除流程模型 */

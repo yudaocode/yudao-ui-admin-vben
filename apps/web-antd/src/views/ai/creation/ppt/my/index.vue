@@ -85,17 +85,6 @@ async function getList(silent = false) {
   }
 }
 
-/** 生成中的进度文案：分镜阶段没有页数；每页都有图时为单页重绘 */
-function getProgressText(item: AiPptRespVO) {
-  if (!item.slideCount) {
-    return '正在生成分镜…';
-  }
-  if (item.finishCount < item.slideCount) {
-    return `正在生成第 ${item.finishCount + 1} 页`;
-  }
-  return '正在重绘…';
-}
-
 /** 提交成功：回到第一页 */
 function handleSubmitted() {
   queryParams.pageNo = 1;
@@ -112,19 +101,19 @@ function handleOutline(item: AiPptRespVO) {
   outlineModalApi.setData({ id: item.id }).open();
 }
 
-const resumingId = ref<number>(); // 继续生成中的 PPT 编号
-/** 继续生成 */
-async function handleResume(item: AiPptRespVO) {
-  resumingId.value = item.id;
+/** 删除 */
+async function handleDelete(item: AiPptRespVO) {
   try {
-    await resumePptMy(item.id);
-    message.success('已继续生成');
-    await getList(true);
-  } finally {
-    resumingId.value = undefined;
+    await confirm('确定删除该 PPT 吗？图片文件不随任务删除。');
+  } catch {
+    return;
   }
+  await deletePptMy(item.id);
+  message.success($t('ui.actionMessage.deleteSuccess', [item.title]));
+  await getList();
 }
 
+const resumingId = ref<number>(); // 继续生成中的 PPT 编号
 const exportingId = ref<number>(); // 导出中的 PPT 编号
 /** 导出：文件名取标题 */
 async function handleExport(item: AiPptRespVO, format: string) {
@@ -140,16 +129,27 @@ async function handleExport(item: AiPptRespVO, format: string) {
   }
 }
 
-/** 删除 */
-async function handleDelete(item: AiPptRespVO) {
+/** 继续生成 */
+async function handleResume(item: AiPptRespVO) {
+  resumingId.value = item.id;
   try {
-    await confirm('确定删除该 PPT 吗？图片文件不随任务删除。');
-  } catch {
-    return;
+    await resumePptMy(item.id);
+    message.success('已继续生成');
+    await getList(true);
+  } finally {
+    resumingId.value = undefined;
   }
-  await deletePptMy(item.id);
-  message.success($t('ui.actionMessage.deleteSuccess', [item.title]));
-  await getList();
+}
+
+/** 生成中的进度文案：分镜阶段没有页数；每页都有图时为单页重绘 */
+function getProgressText(item: AiPptRespVO) {
+  if (!item.slideCount) {
+    return '正在生成分镜…';
+  }
+  if (item.finishCount < item.slideCount) {
+    return `正在生成第 ${item.finishCount + 1} 页`;
+  }
+  return '正在重绘…';
 }
 
 // ========== 轮询 ==========

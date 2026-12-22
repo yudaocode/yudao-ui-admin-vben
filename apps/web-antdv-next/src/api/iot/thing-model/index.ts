@@ -40,7 +40,7 @@ export interface IotThingModelSaveReqVO {
 
 /** IoT 产品物模型 Response VO */
 export interface IotThingModelRespVO {
-  id?: number; // 编号
+  id: number; // 编号
   productId?: number; // 产品编号
   productKey?: string; // 产品标识
   identifier?: string; // 功能标识

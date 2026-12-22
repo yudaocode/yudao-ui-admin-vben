@@ -13,16 +13,16 @@ import { getSaleOrderPage } from '#/api/erp/sale/order';
 
 import { useOrderGridColumns, useOrderGridFormSchema } from '../data';
 
-defineProps({
-  orderNo: {
-    type: String,
-    default: () => undefined,
+withDefaults(
+  defineProps<{
+    disabled?: boolean;
+    orderNo?: string;
+  }>(),
+  {
+    disabled: false,
+    orderNo: undefined,
   },
-  disabled: {
-    type: Boolean,
-    default: false,
-  },
-});
+);
 
 const emit = defineEmits<{
   'update:order': [order: ErpSaleOrderRespVO];

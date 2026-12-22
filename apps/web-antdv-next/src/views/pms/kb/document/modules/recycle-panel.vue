@@ -11,7 +11,7 @@ import { confirm } from '@vben/common-ui';
 import { PmsKnowledgeObjectType } from '@vben/constants';
 import { formatFileSize } from '@vben/utils';
 
-import { Button, message, Tabs } from 'antdv-next';
+import { Button, message, TabPane, Tabs } from 'antdv-next';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -156,15 +156,15 @@ function countByType(type: number) {
         class="mt-3"
         @change="handleTypeChange"
       >
-        <Tabs.TabPane
+        <TabPane
           :key="String(PmsKnowledgeObjectType.DOCUMENT)"
           :tab="`文档 (${countByType(PmsKnowledgeObjectType.DOCUMENT)})`"
         />
-        <Tabs.TabPane
+        <TabPane
           :key="String(PmsKnowledgeObjectType.FOLDER)"
           :tab="`文件夹 (${countByType(PmsKnowledgeObjectType.FOLDER)})`"
         />
-        <Tabs.TabPane
+        <TabPane
           :key="String(PmsKnowledgeObjectType.FILE)"
           :tab="`文件 (${countByType(PmsKnowledgeObjectType.FILE)})`"
         />

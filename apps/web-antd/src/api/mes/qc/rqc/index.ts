@@ -79,7 +79,7 @@ export function getRqcPage(params: MesQcRqcPageReqVO) {
 
 /** 查询退货检验单 */
 export function getRqc(id: number) {
-  return requestClient.get<MesQcRqcRespVO>(`/mes/qc/rqc/get?id=${id}`);
+  return requestClient.get<MesQcRqcRespVO | null>(`/mes/qc/rqc/get?id=${id}`);
 }
 
 /** 新增退货检验单 */

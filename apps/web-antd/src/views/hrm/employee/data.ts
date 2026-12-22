@@ -1,6 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
+import type {
+  HrmEmployeeRespVO,
+  HrmEmployeeSaveReqVO,
+} from '#/api/hrm/employee';
 
 import { markRaw } from 'vue';
 
@@ -313,7 +316,7 @@ export function useImportFormSchema(): VbenFormSchema[] {
 }
 
 /** 默认员工表单数据 */
-export function createDefaultEmployeeFormData(): HrmEmployeeRespVO {
+export function createDefaultEmployeeFormData(): HrmEmployeeSaveReqVO {
   return {
     name: '',
     jobNumber: '',

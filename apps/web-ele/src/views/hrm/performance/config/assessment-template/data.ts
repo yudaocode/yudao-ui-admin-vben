@@ -133,6 +133,7 @@ export function useDimensionFormSchema(): VbenFormSchema[] {
         min: 0,
         precision: 2,
         placeholder: '请输入维度权重',
+        controlsPosition: 'right',
       },
     },
     {

@@ -2,7 +2,7 @@ import { requestClient } from '#/api/request';
 
 /** 员工附件 */
 export interface HrmEmployeeFileRespVO {
-  id?: number; // 附件编号
+  id: number; // 附件编号
   employeeId?: number; // 员工编号
   type?: number; // 附件类型
   url?: string; // 附件地址

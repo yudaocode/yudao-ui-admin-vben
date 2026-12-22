@@ -772,7 +772,7 @@ export function getWorkflowRouteHandles(
 }
 
 /** 节点卡片上的配置摘要；resourceNames 中没有的资源显示为「类型 #编号」 */
-export function summarizeWorkflowExtraNode(
+function summarizeWorkflowExtraNode(
   type: string,
   config: Record<string, any>,
   resourceNames?: AiWorkflowResourceNames,

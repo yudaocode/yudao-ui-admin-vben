@@ -91,37 +91,37 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid || !modalData.value) {
       return;
     }
-    const ruleError = validateSubjectRules();
-    if (ruleError) {
-      message.warning(ruleError);
-      return;
-    }
-    const template = modalData.value.template;
-    const values = await formApi.getValues();
-    const data: TemplateSavePayload = {
-      id: template?.id,
-      accountSetId: modalData.value.accountSetId,
-      presetCode: template?.presetCode,
-      name: values.name,
-      category: values.category,
-      periodEnd: values.periodEnd ?? true,
-      subjectId: values.subjectId,
-      formulaRule: values.formulaRule,
-      timeType: values.timeType,
-      // 分录规则已通过 validateSubjectRules 校验，科目均已选择
-      subjects: subjectRules.value.map(
-        ({ digest, direction, amountRatio, subjectId, subjectCode }) => ({
-          digest,
-          direction,
-          amountRatio,
-          subjectId,
-          subjectCode,
-        }),
-      ) as FmsClosingTemplateSaveReqVO['subjects'],
-      sort: values.sort,
-    };
     modalApi.lock();
     try {
+      const ruleError = validateSubjectRules();
+      if (ruleError) {
+        message.warning(ruleError);
+        return;
+      }
+      const template = modalData.value.template;
+      const values = await formApi.getValues();
+      const data: TemplateSavePayload = {
+        id: template?.id,
+        accountSetId: modalData.value.accountSetId,
+        presetCode: template?.presetCode,
+        name: values.name,
+        category: values.category,
+        periodEnd: values.periodEnd ?? true,
+        subjectId: values.subjectId,
+        formulaRule: values.formulaRule,
+        timeType: values.timeType,
+        // 分录规则已通过 validateSubjectRules 校验，科目均已选择
+        subjects: subjectRules.value.map(
+          ({ digest, direction, amountRatio, subjectId, subjectCode }) => ({
+            digest,
+            direction,
+            amountRatio,
+            subjectId,
+            subjectCode,
+          }),
+        ) as FmsClosingTemplateSaveReqVO['subjects'],
+        sort: values.sort,
+      };
       if (data.id) {
         await updateClosingTemplate(data);
         message.success('修改成功');

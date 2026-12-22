@@ -81,21 +81,21 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-    const values = (await formApi.getValues()) as OaWorkReportSaveReqVO;
-    // 过滤空白行，工作总结、计划说明与工作明细至少填写一项
-    const items = workItems.value.filter((item) => item.content);
-    const plans = planItems.value.filter((item) => item.content);
-    if (
-      !values.summary?.trim() &&
-      !values.plan?.trim() &&
-      items.length === 0 &&
-      plans.length === 0
-    ) {
-      ElMessage.warning('请填写工作总结、计划说明或工作明细');
-      return;
-    }
     modalApi.lock();
     try {
+      const values = (await formApi.getValues()) as OaWorkReportSaveReqVO;
+      // 过滤空白行，工作总结、计划说明与工作明细至少填写一项
+      const items = workItems.value.filter((item) => item.content);
+      const plans = planItems.value.filter((item) => item.content);
+      if (
+        !values.summary?.trim() &&
+        !values.plan?.trim() &&
+        items.length === 0 &&
+        plans.length === 0
+      ) {
+        ElMessage.warning('请填写工作总结、计划说明或工作明细');
+        return;
+      }
       // 统一日期边界，提交由列表单独操作
       const data = {
         ...values,

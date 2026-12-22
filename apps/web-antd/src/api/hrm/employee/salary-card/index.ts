@@ -2,7 +2,7 @@ import { requestClient } from '#/api/request';
 
 /** 员工工资卡 */
 export interface HrmEmployeeSalaryCardRespVO {
-  id?: number; // 工资卡编号
+  id: number; // 工资卡编号
   employeeId?: number; // 员工编号
   bankCardNumber?: string; // 银行卡号
   bankAreaId?: number; // 开户地区编号

@@ -1,4 +1,4 @@
-import type { AuthPermissionInfo, Recordable, UserInfo } from '@vben/types';
+import type { MenuRecordRaw, Recordable, UserInfo } from '@vben/types';
 
 import type {
   AuthLoginRespVO,
@@ -20,8 +20,8 @@ import { ElNotification } from 'element-plus';
 import { defineStore } from 'pinia';
 
 import {
-  getAuthPermissionInfoApi,
-  loginApi,
+  getAuthPermissionInfo,
+  login,
   logoutApi,
   register,
   smsLogin,
@@ -78,7 +78,7 @@ export const useAuthStore = defineStore('auth', () => {
           break;
         }
         default: {
-          loginResult = await loginApi(params);
+          loginResult = await login(params);
         }
       }
       const { accessToken, refreshToken } = loginResult;
@@ -96,9 +96,16 @@ export const useAuthStore = defineStore('auth', () => {
         //   fetchUserInfo(),
         //   // getAccessCodesApi(),
         // ]);
-        const fetchUserInfoResult = await fetchUserInfo();
-
-        userInfo = fetchUserInfoResult.user;
+        userInfo = await fetchUserInfo();
+        // 用户不存在时清理令牌，停留在当前登录界面
+        if (!userInfo) {
+          accessStore.setAccessToken(null);
+          accessStore.setRefreshToken(null);
+          ElNotification.warning({ message: '登录用户不存在' });
+          return {
+            userInfo: null,
+          };
+        }
 
         if (accessStore.loginExpired) {
           accessStore.setLoginExpired(false);
@@ -157,17 +164,26 @@ export const useAuthStore = defineStore('auth', () => {
     });
   }
 
+  /** 加载登录用户的信息和权限，用户不存在时返回 null */
   async function fetchUserInfo() {
     // 加载
-    const authPermissionInfo: AuthPermissionInfo | null =
-      await getAuthPermissionInfoApi();
+    const authPermissionInfo = await getAuthPermissionInfo();
+    if (!authPermissionInfo) {
+      return null;
+    }
     // userStore
-    userStore.setUserInfo(authPermissionInfo.user);
+    const { user } = authPermissionInfo;
+    const userInfo: UserInfo = {
+      ...user,
+      homePath: '', // 后端不返回，留空时使用默认首页
+      userId: String(user.id),
+    };
+    userStore.setUserInfo(userInfo);
     userStore.setUserRoles(authPermissionInfo.roles);
-    // accessStore
-    accessStore.setAccessMenus(authPermissionInfo.menus);
+    // accessStore：菜单在生成路由时再转换
+    accessStore.setAccessMenus(authPermissionInfo.menus as MenuRecordRaw[]);
     accessStore.setAccessCodes(authPermissionInfo.permissions);
-    return authPermissionInfo;
+    return userInfo;
   }
 
   function $reset() {

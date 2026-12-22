@@ -2,8 +2,8 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type {
   HrmPerformancePlanHandlerStage,
-  HrmPerformancePlanRespVO,
   HrmPerformancePlanReviewStage,
+  HrmPerformancePlanSaveReqVO,
 } from '#/api/hrm/performance/plan';
 
 import { computed, nextTick, watch } from 'vue';
@@ -41,7 +41,7 @@ defineOptions({ name: 'HrmPerformancePlanProcessForm' });
 
 defineProps<{ disabled: boolean }>();
 
-const model = defineModel<HrmPerformancePlanRespVO>({
+const model = defineModel<HrmPerformancePlanSaveReqVO>({
   required: true,
 });
 

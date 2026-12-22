@@ -19,6 +19,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
+import { downloadFileFromBlobPart } from '@vben/utils';
 
 import { until } from '@vueuse/core';
 import {
@@ -676,24 +677,14 @@ function filename() {
   return title.value.replaceAll(/[\\/:*?"<>|]/g, '-').slice(0, 80);
 }
 
-/** 下载到本地：工程文件、当前帧、白模视频 */
-function saveBlob(blob: Blob, name: string) {
-  const href = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = href;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(href);
-}
-
 /** 下载工程文件 */
 function downloadDocument() {
-  saveBlob(
-    new Blob([JSON.stringify(doc.value, null, 2)], {
+  downloadFileFromBlobPart({
+    fileName: `${filename()}-导演工程.json`,
+    source: new Blob([JSON.stringify(doc.value, null, 2)], {
       type: 'application/json',
     }),
-    `${filename()}-导演工程.json`,
-  );
+  });
 }
 
 /** 替换整个工程（示例、导入、动作提取）：有未保存的修改时先下载备份 */
@@ -836,10 +827,11 @@ async function handleExportFrame() {
   exporting.value = true;
   try {
     const { exportDirectorFrame } = await import('./director-export');
-    saveBlob(
-      await exportDirectorFrame(doc.value, frame.value),
-      `${filename()}-第${frame.value}帧.png`,
-    );
+    const blob = await exportDirectorFrame(doc.value, frame.value);
+    downloadFileFromBlobPart({
+      fileName: `${filename()}-第${frame.value}帧.png`,
+      source: blob,
+    });
   } catch (error) {
     ElMessage.error(error instanceof Error ? error.message : '导出失败');
   } finally {
@@ -849,7 +841,10 @@ async function handleExportFrame() {
 
 /** 下载预演视频 */
 function handleDownloadVideo() {
-  saveBlob(videoBlob.value!, `${filename()}-白模预演.mp4`);
+  downloadFileFromBlobPart({
+    fileName: `${filename()}-白模预演.mp4`,
+    source: videoBlob.value!,
+  });
 }
 
 const { httpRequest } = useUpload();

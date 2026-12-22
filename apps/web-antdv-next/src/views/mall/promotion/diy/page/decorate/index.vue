@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import type {
   DiyPagePropertyRespVO,
-  DiyPagePropertyUpdateRequestVO,
+  DiyPagePropertyUpdateReqVO,
 } from '#/api/mall/promotion/diy/page';
 
 import { onMounted, ref, unref } from 'vue';
@@ -45,9 +45,7 @@ async function submitForm() {
     duration: 0,
   });
   try {
-    await updateDiyPageProperty(
-      unref(formData) as DiyPagePropertyUpdateRequestVO,
-    );
+    await updateDiyPageProperty(unref(formData) as DiyPagePropertyUpdateReqVO);
     message.success('保存成功');
   } finally {
     hideLoading();

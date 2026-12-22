@@ -22,7 +22,7 @@ import { useReviewStageGridColumns } from '../../data';
 defineOptions({ name: 'HrmPerformancePlanDetailsInfo' });
 
 const props = defineProps<{
-  plan: HrmPerformancePlanRespVO;
+  plan: Partial<HrmPerformancePlanRespVO>;
 }>();
 
 const activeKeys = ref(['basicInfo', 'reviewStages']);

@@ -63,7 +63,7 @@ export function getPrintPage(params: AjReportPageReqVO) {
 
 /** 查询打印模板 */
 export function getPrint(id: number) {
-  return requestClient.get<AjPrintRespVO>('/report/aj/print/get', {
+  return requestClient.get<AjPrintRespVO | null>('/report/aj/print/get', {
     params: { id },
   });
 }

@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FcDesigner } from '@form-create/designer';
 
-import type { BpmFormRespVO, BpmFormSaveReqVO } from '#/api/bpm/form';
+import type { BpmFormSaveReqVO } from '#/api/bpm/form';
 
 import { computed, ref } from 'vue';
 
@@ -26,7 +26,7 @@ const title = computed(() => {
   return editorAction.value === 'copy' ? '复制流程表单' : '编辑流程表单';
 });
 const designerComponent = ref<InstanceType<typeof FcDesigner>>();
-const formData = ref<BpmFormRespVO>();
+const formData = ref<BpmFormSaveReqVO>();
 const editorAction = ref<string>();
 
 const [Form, formApi] = useVbenForm({

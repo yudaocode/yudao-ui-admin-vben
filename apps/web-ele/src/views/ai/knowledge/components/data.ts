@@ -132,14 +132,20 @@ export function useSearchFormSchema(): VbenFormSchema[] {
       fieldName: 'searchConfig.topK',
       label: 'Top K',
       component: 'InputNumber',
-      componentProps: { min: 1, max: 100 },
+      componentProps: { min: 1, max: 100, controlsPosition: 'right' },
     },
     {
       fieldName: 'searchConfig.similarityThreshold',
       label: '相似度阈值',
       help: '0 为不过滤',
       component: 'InputNumber',
-      componentProps: { min: 0, max: 1, step: 0.05, precision: 2 },
+      componentProps: {
+        min: 0,
+        max: 1,
+        step: 0.05,
+        precision: 2,
+        controlsPosition: 'right',
+      },
       dependencies: {
         triggerFields: ['retrievalMode'],
         show: (values) =>
@@ -151,14 +157,14 @@ export function useSearchFormSchema(): VbenFormSchema[] {
       label: '相邻段数',
       help: '相邻上下文段数：命中分段的前后各 N 段',
       component: 'InputNumber',
-      componentProps: { min: 0, max: 3 },
+      componentProps: { min: 0, max: 3, controlsPosition: 'right' },
     },
     {
       fieldName: 'searchConfig.recallCandidateCount',
       label: '召回候选上限',
       help: '每路召回的候选上限',
       component: 'InputNumber',
-      componentProps: { min: 1, max: 500 },
+      componentProps: { min: 1, max: 500, controlsPosition: 'right' },
     },
     {
       fieldName: 'searchConfig.fusionStrategy',
@@ -176,7 +182,7 @@ export function useSearchFormSchema(): VbenFormSchema[] {
       fieldName: 'searchConfig.rrfK',
       label: 'RRF K',
       component: 'InputNumber',
-      componentProps: { min: 1, max: 200 },
+      componentProps: { min: 1, max: 200, controlsPosition: 'right' },
       dependencies: {
         triggerFields: ['retrievalMode', 'searchConfig.fusionStrategy'],
         show: (values) =>
@@ -189,7 +195,13 @@ export function useSearchFormSchema(): VbenFormSchema[] {
       fieldName: 'searchConfig.denseWeight',
       label: '向量权重',
       component: 'InputNumber',
-      componentProps: { min: 0, max: 1, step: 0.1, precision: 2 },
+      componentProps: {
+        min: 0,
+        max: 1,
+        step: 0.1,
+        precision: 2,
+        controlsPosition: 'right',
+      },
       dependencies: {
         triggerFields: ['retrievalMode', 'searchConfig.fusionStrategy'],
         show: (values) =>
@@ -202,7 +214,7 @@ export function useSearchFormSchema(): VbenFormSchema[] {
       fieldName: 'searchConfig.rerankCandidateCount',
       label: '重排候选数',
       component: 'InputNumber',
-      componentProps: { min: 1, max: 200 },
+      componentProps: { min: 1, max: 200, controlsPosition: 'right' },
       dependencies: {
         triggerFields: ['rerankModelId'],
         show: (values) => !!values.rerankModelId,

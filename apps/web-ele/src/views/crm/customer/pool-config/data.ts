@@ -22,6 +22,7 @@ export const schema: VbenFormSchema[] = [
       precision: 0,
       placeholder: '请输入天数',
       class: '!w-full',
+      controlsPosition: 'right',
     },
     renderComponentContent: () => ({
       append: () => '天不跟进或',
@@ -43,6 +44,7 @@ export const schema: VbenFormSchema[] = [
       precision: 0,
       placeholder: '请输入天数',
       class: '!w-full',
+      controlsPosition: 'right',
     },
     renderComponentContent: () => ({
       prepend: () => '或',
@@ -81,6 +83,7 @@ export const schema: VbenFormSchema[] = [
       precision: 0,
       placeholder: '请输入天数',
       class: '!w-full',
+      controlsPosition: 'right',
     },
     renderComponentContent: () => ({
       prepend: () => '提前',

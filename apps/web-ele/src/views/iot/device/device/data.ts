@@ -135,6 +135,7 @@ export function useAdvancedFormSchema(): VbenFormSchema[] {
         min: -180,
         max: 180,
         precision: 6,
+        controlsPosition: 'right',
       },
       rules: z
         .number()
@@ -153,6 +154,7 @@ export function useAdvancedFormSchema(): VbenFormSchema[] {
         min: -90,
         max: 90,
         precision: 6,
+        controlsPosition: 'right',
       },
       rules: z
         .number()

@@ -40,6 +40,7 @@ export function usePackFormSchema(): VbenFormSchema[] {
       componentProps: {
         min: 0,
         max: 9999,
+        controlsPosition: 'right',
       },
       rules: z.number().default(0),
     },
@@ -180,6 +181,7 @@ export function useItemFormSchema(): VbenFormSchema[] {
       componentProps: {
         min: 1,
         max: 2048,
+        controlsPosition: 'right',
       },
       rules: 'required',
     },
@@ -190,6 +192,7 @@ export function useItemFormSchema(): VbenFormSchema[] {
       componentProps: {
         min: 1,
         max: 2048,
+        controlsPosition: 'right',
       },
       rules: 'required',
     },
@@ -200,6 +203,7 @@ export function useItemFormSchema(): VbenFormSchema[] {
       componentProps: {
         min: 0,
         max: 9999,
+        controlsPosition: 'right',
       },
       rules: z.number().default(0),
     },
@@ -298,6 +302,7 @@ export function useUserItemGridFormSchema(): VbenFormSchema[] {
       component: 'InputNumber',
       componentProps: {
         clearable: true,
+        controlsPosition: 'right',
         placeholder: '请输入用户编号',
       },
     },

@@ -12,7 +12,7 @@ export interface HrmPerformanceResultTemplateLevel {
 
 /** 考核结果模板 */
 export interface HrmPerformanceResultTemplateRespVO {
-  id?: number; // 结果模板编号
+  id: number; // 结果模板编号
   name: string; // 结果模板名称
   levels: HrmPerformanceResultTemplateLevel[]; // 结果等级列表
   status?: number; // 状态，参见 CommonStatusEnum 枚举
@@ -69,7 +69,7 @@ export function deletePerformanceResultTemplateList(ids: number[]) {
   );
 }
 
-/** 查询考核结果模板 */
+/** 查询绩效结果模板 */
 export function getPerformanceResultTemplate(id: number) {
   return requestClient.get<HrmPerformanceResultTemplateRespVO>(
     `/hrm/performance/result-template/get?id=${id}`,

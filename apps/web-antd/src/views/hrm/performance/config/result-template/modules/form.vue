@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type {
   HrmPerformanceResultTemplateLevel,
-  HrmPerformanceResultTemplateRespVO,
+  HrmPerformanceResultTemplateSaveReqVO,
 } from '#/api/hrm/performance/config/result-template';
 
 import { ref } from 'vue';
@@ -47,7 +47,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       const values = await formApi.getValues();
-      const data: HrmPerformanceResultTemplateRespVO = {
+      const data: HrmPerformanceResultTemplateSaveReqVO = {
         ...values,
         name: values.name as string,
         levels: levels.value,

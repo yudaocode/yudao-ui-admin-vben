@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import type {
   DiyPagePropertyRespVO,
-  DiyPagePropertyUpdateRequestVO,
+  DiyPagePropertyUpdateReqVO,
 } from '#/api/mall/promotion/diy/page';
 
 import { onMounted, ref, unref } from 'vue';
@@ -43,9 +43,7 @@ async function submitForm() {
     text: '保存中...',
   });
   try {
-    await updateDiyPageProperty(
-      unref(formData) as DiyPagePropertyUpdateRequestVO,
-    );
+    await updateDiyPageProperty(unref(formData) as DiyPagePropertyUpdateReqVO);
     ElMessage.success('保存成功');
   } finally {
     loadingInstance.close();

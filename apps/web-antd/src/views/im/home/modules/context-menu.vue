@@ -41,12 +41,13 @@ const adjustedPosition = computed(() => {
 type MenuItem = (typeof contextMenu.value.items)[number];
 
 /** 选中菜单项：disabled 项忽略；正常项调 onSelect 回调后关闭菜单 */
-function handleSelect(item: MenuItem) {
+function handleSelect(item: MenuItem): Promise<void> | void {
   if (item.disabled) {
     return;
   }
-  uiStore.contextMenu.onSelect?.(item);
+  const result = uiStore.contextMenu.onSelect?.(item);
   uiStore.closeContextMenu();
+  return result;
 }
 
 /** 关闭菜单：点遮罩 / 在遮罩上再次右键都会触发 */

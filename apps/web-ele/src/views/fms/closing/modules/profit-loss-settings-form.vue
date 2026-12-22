@@ -66,20 +66,20 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid || !modalData.value) {
       return;
     }
-    const values = await formApi.getValues();
-    const data: FmsProfitLossSettingsSaveReqVO = {
-      accountSetId: modalData.value.accountSetId,
-      voucherWordId: values.voucherWordId,
-      digest: values.digest,
-      voucherType: values.voucherType,
-      priorYearAdjustmentSubjectId: values.priorYearAdjustmentSubjectId,
-      adjustmentClosingSubjectId: values.adjustmentClosingSubjectId,
-      otherClosingSubjectId: values.otherClosingSubjectId,
-      reverseBalance: values.reverseBalance ?? true,
-      closingDay: dayjs(values.voucherDate).date(),
-    };
     modalApi.lock();
     try {
+      const values = await formApi.getValues();
+      const data: FmsProfitLossSettingsSaveReqVO = {
+        accountSetId: modalData.value.accountSetId,
+        voucherWordId: values.voucherWordId,
+        digest: values.digest,
+        voucherType: values.voucherType,
+        priorYearAdjustmentSubjectId: values.priorYearAdjustmentSubjectId,
+        adjustmentClosingSubjectId: values.adjustmentClosingSubjectId,
+        otherClosingSubjectId: values.otherClosingSubjectId,
+        reverseBalance: values.reverseBalance ?? true,
+        closingDay: dayjs(values.voucherDate).date(),
+      };
       await saveProfitLossSettings(data);
       ElMessage.success('保存成功');
       await modalApi.close();

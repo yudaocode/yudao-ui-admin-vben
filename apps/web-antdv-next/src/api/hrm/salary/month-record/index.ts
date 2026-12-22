@@ -67,16 +67,14 @@ export interface HrmSalaryMonthEmployeeRecordListReqVO {
   employeeName?: string; // 员工姓名
   jobNumber?: string; // 工号
   deptId?: number; // 部门编号
-  employeeChangeType?: number; // 员工异动类型
-  employeeIds?: number[]; // 员工编号列表
-  salarySlipSent?: boolean; // 工资条是否已发放
+  employeeChangeType?: number; // 员工异动类型，参见 HrmSalaryEmployeeChangeTypeEnum 枚举
 }
 
 /** HRM 月度工资表分页 Request VO */
 export interface HrmSalaryMonthRecordPageReqVO extends PageParam {
   year?: number; // 年份
   month?: number; // 月份
-  status?: number; // 核算状态
+  status?: number; // 核算状态，参见 HrmSalaryMonthRecordStatusEnum 枚举
 }
 
 /** 创建下月工资表 */

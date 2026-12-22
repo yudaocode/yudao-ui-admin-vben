@@ -2,7 +2,7 @@ import { requestClient } from '#/api/request';
 
 /** 员工证书 */
 export interface HrmEmployeeCertificateRespVO {
-  id?: number; // 证书编号
+  id: number; // 证书编号
   employeeId?: number; // 员工编号
   name?: string; // 证书名称
   level?: string; // 证书级别

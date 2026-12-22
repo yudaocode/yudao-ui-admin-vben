@@ -71,7 +71,7 @@ async function bootstrap(namespace: string) {
     props: { formCreateInject: { default: undefined, type: null } },
   });
 
-  // 动态更新标题
+  /** 动态更新标题 */
   watchEffect(() => {
     if (preferences.app.dynamicTitle) {
       const routeTitle = router.currentRoute.value.meta?.title;

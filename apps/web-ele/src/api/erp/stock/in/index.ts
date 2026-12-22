@@ -121,7 +121,7 @@ export function updateStockInStatus(id: number, status: number) {
   });
 }
 
-/** 删除其它入库单 */
+/** 批量删除其它入库单 */
 export function deleteStockIn(ids: number[]) {
   return requestClient.delete<boolean>('/erp/stock-in/delete', {
     params: {

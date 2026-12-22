@@ -60,17 +60,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 watch(accountSetId, () => handleRefresh());
 
-/** 工具栏查询 */
-async function handleQuery(value: {
-  endMonth: string;
-  label: string;
-  startMonth: string;
-}) {
-  periodLabel.value = value.label;
-  Object.assign(queryParams, value, { accountSetId: accountSetId.value });
-  await handleRefresh();
-}
-
 /** 刷新利润表和检查结果 */
 async function handleRefresh() {
   if (!accountSetId.value || !queryParams.endMonth) {
@@ -88,6 +77,22 @@ async function handleRefresh() {
   } finally {
     gridApi.setLoading(false);
   }
+}
+
+/** 工具栏查询 */
+async function handleQuery(value: {
+  endMonth: string;
+  label: string;
+  startMonth: string;
+}) {
+  periodLabel.value = value.label;
+  Object.assign(queryParams, value, { accountSetId: accountSetId.value });
+  await handleRefresh();
+}
+
+/** 打开公式编辑弹窗 */
+function openFormula(item: FmsReportItemRespVO) {
+  formulaFormRef.value?.open(item, 'income');
 }
 
 /** 导出 Excel */
@@ -110,11 +115,6 @@ function itemClass(item: FmsReportItemRespVO) {
       'font-semibold': !item.editable,
     },
   ];
-}
-
-/** 打开公式编辑弹窗 */
-function openFormula(item: FmsReportItemRespVO) {
-  formulaFormRef.value?.open(item, 'income');
 }
 </script>
 

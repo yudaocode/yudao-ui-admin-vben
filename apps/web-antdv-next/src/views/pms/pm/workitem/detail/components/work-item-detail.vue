@@ -27,6 +27,7 @@ import {
   Menu,
   message,
   Select,
+  TabPane,
   Tabs,
   Tag,
   Tooltip,
@@ -351,37 +352,37 @@ const [Drawer, drawerApi] = useVbenDrawer({
           <section v-if="workItem?.id">
             <h3 class="mb-2 mt-0 text-base font-semibold">活动日志</h3>
             <Tabs v-model:active-key="activeTab">
-              <Tabs.TabPane key="comment" tab="评论">
+              <TabPane key="comment" tab="评论">
                 <WorkItemComment
                   :editable="editable"
                   :show-title="false"
                   :work-item-id="workItem.id"
                   @changed="workItemActivityRef?.getActivityList()"
                 />
-              </Tabs.TabPane>
-              <Tabs.TabPane key="activity" tab="活动">
+              </TabPane>
+              <TabPane key="activity" tab="活动">
                 <WorkItemActivity
                   ref="workItemActivityRef"
                   :show-title="false"
                   :work-item-id="workItem.id"
                 />
-              </Tabs.TabPane>
-              <Tabs.TabPane key="subtask" tab="子工作项">
+              </TabPane>
+              <TabPane key="subtask" tab="子工作项">
                 <WorkItemSubtaskList
                   :editable="editable"
                   :parent-work-item="workItem"
                   :show-title="false"
                   @changed="handleExtensionChanged"
                 />
-              </Tabs.TabPane>
-              <Tabs.TabPane key="worklog" tab="工时记录">
+              </TabPane>
+              <TabPane key="worklog" tab="工时记录">
                 <WorkItemWorkLogList
                   :editable="editable"
                   :show-title="false"
                   :work-item-id="workItem.id"
                   @changed="handleExtensionChanged"
                 />
-              </Tabs.TabPane>
+              </TabPane>
             </Tabs>
           </section>
         </main>

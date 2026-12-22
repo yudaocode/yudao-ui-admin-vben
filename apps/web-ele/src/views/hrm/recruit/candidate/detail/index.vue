@@ -1,8 +1,8 @@
 <!-- 候选人详情页 -->
 <script lang="ts" setup>
+import type { HrmOperateLogRespVO } from '#/api/hrm/operate-log';
 import type { HrmRecruitCandidateRespVO } from '#/api/hrm/recruit/candidate';
 import type { HrmRecruitInterviewRespVO } from '#/api/hrm/recruit/interview';
-import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -37,7 +37,7 @@ const loading = ref(true);
 const activeTab = ref('detail');
 const candidate = ref<Partial<HrmRecruitCandidateRespVO>>({});
 const interviewList = ref<HrmRecruitInterviewRespVO[]>([]);
-const logList = ref<OperateLogRespVO[]>([]);
+const logList = ref<HrmOperateLogRespVO[]>([]);
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,

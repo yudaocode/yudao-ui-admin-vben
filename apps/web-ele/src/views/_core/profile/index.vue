@@ -9,7 +9,7 @@ import { useUserStore } from '@vben/stores';
 
 import { ElCard, ElTabPane, ElTabs } from 'element-plus';
 
-import { getAuthPermissionInfoApi } from '#/api';
+import { getAuthPermissionInfo } from '#/api';
 import { getUserProfile } from '#/api/system/user/profile';
 
 import BaseInfo from './modules/base-info.vue';
@@ -32,8 +32,12 @@ async function refreshProfile() {
   await loadProfile();
 
   // 更新 store
-  const authPermissionInfo = await getAuthPermissionInfoApi();
-  userStore.setUserInfo(authPermissionInfo.user);
+  const authPermissionInfo = await getAuthPermissionInfo();
+  if (!authPermissionInfo) {
+    return;
+  }
+  const { user } = authPermissionInfo;
+  userStore.setUserInfo({ ...user, userId: String(user.id) });
 }
 
 /** 初始化 */

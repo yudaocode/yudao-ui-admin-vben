@@ -19,7 +19,7 @@ export interface IotProductCategorySaveReqVO {
 
 /** IoT 产品分类 Response VO */
 export interface IotProductCategoryRespVO {
-  id?: number; // 分类 ID
+  id: number; // 分类 ID
   name: string; // 分类名字
   sort?: number; // 分类排序
   status?: number; // 分类状态，参见 CommonStatusEnum 枚举

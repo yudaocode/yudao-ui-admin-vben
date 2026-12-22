@@ -69,15 +69,15 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-    // 校验计划时间
-    const data = (await formApi.getValues()) as OaPlanSaveReqVO;
-    if (Number(data.endTime) <= Number(data.startTime)) {
-      message.error('结束时间必须晚于开始时间');
-      return;
-    }
     modalApi.lock();
-    // 提交表单
     try {
+      // 校验计划时间
+      const data = (await formApi.getValues()) as OaPlanSaveReqVO;
+      if (Number(data.endTime) <= Number(data.startTime)) {
+        message.error('结束时间必须晚于开始时间');
+        return;
+      }
+      // 提交表单
       await (formData.value?.id ? updatePlan(data) : createPlan(data));
       // 关闭并提示
       await modalApi.close();

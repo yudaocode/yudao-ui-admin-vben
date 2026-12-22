@@ -5,7 +5,7 @@ import type { FormInstance, TableColumnsType } from 'antdv-next';
 import type {
   HrmAttendanceGroupDeductRule,
   HrmAttendanceGroupPoint,
-  HrmAttendanceGroupRespVO,
+  HrmAttendanceGroupSaveReqVO,
   HrmAttendanceGroupShift,
   HrmAttendanceGroupSpecialDate,
   HrmAttendanceGroupWifi,
@@ -68,7 +68,7 @@ const macPattern = /^((([0-9a-f]{2}:){5})|(([0-9a-f]{2}-){5}))[0-9a-f]{2}$/i;
 const deductionFormRef = ref<FormInstance>();
 
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}考勤组`);
-const formData = ref<HrmAttendanceGroupRespVO>(createDefault());
+const formData = ref<HrmAttendanceGroupSaveReqVO>(createDefault());
 const shiftColumns: TableColumnsType<any> = [
   { key: 'weeks', minWidth: 220, title: '工作日' },
   { key: 'workTime', minWidth: 180, title: '上下班时间' },
@@ -162,7 +162,7 @@ function createDefaultDeductRule(): HrmAttendanceGroupDeductRule {
 }
 
 /** 创建考勤组默认表单数据 */
-function createDefault(): HrmAttendanceGroupRespVO {
+function createDefault(): HrmAttendanceGroupSaveReqVO {
   return {
     name: '',
     deptIds: [],
@@ -386,7 +386,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     try {
-      await deductionFormRef.value?.validate();
+      await deductionFormRef.value!.validate();
     } catch {
       return;
     }

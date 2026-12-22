@@ -34,7 +34,7 @@ export interface HrmSalaryEmployeeInfoRespVO {
 export interface HrmSalaryEmployeeInfoUpdateReqVO {
   id?: number; // 定薪/调薪记录编号；编辑待生效或已取消记录时传入
   employeeId?: number; // 员工编号
-  recordType?: number; // 记录类型
+  recordType?: number; // 记录类型，参见 HrmSalaryChangeRecordTypeEnum 枚举
   changeReason?: number; // 调整原因，参见 HrmSalaryChangeReasonEnum 枚举
   effectTime?: Date | number; // 生效日期
   remark?: string; // 备注
@@ -45,7 +45,7 @@ export interface HrmSalaryEmployeeInfoUpdateReqVO {
 /** 员工薪资信息批量更新 Request */
 export interface HrmSalaryEmployeeInfoUpdateListReqVO {
   employeeIds: number[]; // 员工编号列表
-  deptIds: number[]; // 部门编号数组
+  deptIds: number[]; // 部门编号列表
   type: number; // 调薪方式，参见 HrmSalaryBatchAdjustTypeEnum 枚举
   changeReason?: number; // 调整原因，参见 HrmSalaryChangeReasonEnum 枚举
   effectTime?: Date | number; // 生效日期
@@ -55,7 +55,7 @@ export interface HrmSalaryEmployeeInfoUpdateListReqVO {
 
 /** 员工薪资信息批量更新响应 */
 export interface HrmSalaryEmployeeInfoUpdateListRespVO {
-  successEmployeeIds: number[]; // 成功员工编号数组
+  successEmployeeIds: number[]; // 成功员工编号列表
   failureEmployeeReasons: Record<number, string>; // 失败员工及原因
 }
 

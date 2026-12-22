@@ -1,3 +1,6 @@
+import type { DeptSimpleRespVO } from '#/api/system/dept';
+import type { PostSimpleRespVO } from '#/api/system/post';
+
 import { requestClient } from '#/api/request';
 
 /** 用户个人中心信息 */
@@ -12,9 +15,9 @@ export interface UserProfileRespVO {
   loginIp: string; // 最后登录 IP
   loginDate: Date; // 最后登录时间
   createTime: Date; // 创建时间
-  roles: any[]; // 所属角色
-  dept: any; // 所在部门
-  posts: any[]; // 所属岗位数组
+  roles: { id: number; name: string }[]; // 所属角色
+  dept?: DeptSimpleRespVO; // 所在部门
+  posts: PostSimpleRespVO[]; // 所属岗位数组
 }
 
 /** 更新密码请求 */

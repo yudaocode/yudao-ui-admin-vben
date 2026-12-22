@@ -321,7 +321,7 @@ function handleCreate() {
 /** 打开凭证详情 */
 function openVoucher(row: FmsVoucherRespVO) {
   router.push({
-    path: '/fms/voucher/create',
+    name: 'FmsVoucherCreate',
     query: {
       id: row.id,
       ids: list.value.map((item) => item.id).join(','),

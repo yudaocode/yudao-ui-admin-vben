@@ -144,7 +144,7 @@ export function updateSaleOrderStatus(id: number, status: number) {
   });
 }
 
-/** 删除销售订单 */
+/** 批量删除销售订单 */
 export function deleteSaleOrder(ids: number[]) {
   return requestClient.delete<boolean>('/erp/sale-order/delete', {
     params: { ids: ids.join(',') },

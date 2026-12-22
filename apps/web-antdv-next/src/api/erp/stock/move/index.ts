@@ -125,7 +125,7 @@ export function updateStockMoveStatus(id: number, status: number) {
   });
 }
 
-/** 删除库存调拨单 */
+/** 批量删除库存调拨单 */
 export function deleteStockMove(ids: number[]) {
   return requestClient.delete<boolean>('/erp/stock-move/delete', {
     params: {

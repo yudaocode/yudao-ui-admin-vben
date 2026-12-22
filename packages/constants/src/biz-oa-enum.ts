@@ -214,15 +214,6 @@ export const OaSealUseMode = {
   BORROW: 2,
 } as const;
 
-/** 用印状态 */
-export const OaSealUseStatus = {
-  PENDING: 0,
-  COMPLETED: 1,
-  BORROWED: 2,
-  RETURNED: 3,
-  OVERDUE: 4,
-} as const;
-
 /** 会议室状态 */
 export const OaMeetingRoomStatus = {
   NORMAL: 0,
@@ -242,14 +233,6 @@ export const OaMeetingRoomUseStatus = {
   IN_USE: 1,
   COMPLETED: 2,
   CANCELLED: 3,
-} as const;
-
-/** 会议室类型 */
-export const OaMeetingRoomType = {
-  INTERNAL: 1,
-  EXTERNAL: 2,
-  TRAINING: 3,
-  MULTIFUNCTION: 4,
 } as const;
 
 /** 会议室提醒方式 */

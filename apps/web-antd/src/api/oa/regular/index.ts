@@ -4,7 +4,7 @@ import { requestClient } from '#/api/request';
 
 /** OA 转正申请 */
 export interface OaRegularApplyRespVO {
-  id?: number; // 编号
+  id: number; // 编号
   title?: string; // 标题
   urgency?: number; // 紧急程度，字典 oa_apply_urgency
   startTime?: Date; // 开始时间
@@ -21,7 +21,6 @@ export interface OaRegularApplyRespVO {
   creator?: string; // 申请人编号
   creatorName?: string; // 申请人昵称
   createTime?: Date; // 申请时间
-  startUserSelectAssignees?: Record<string, number[]>; // 发起人自选审批人
 }
 
 /** 转正申请新增/修改 Request VO */

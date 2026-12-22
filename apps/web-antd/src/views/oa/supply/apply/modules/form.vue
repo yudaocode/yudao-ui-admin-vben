@@ -28,7 +28,7 @@ const emit = defineEmits<{
   success: [];
 }>();
 const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}领用申请`);
-const formData = ref<OaSupplyApplyRespVO>();
+const formData = ref<Partial<OaSupplyApplyRespVO>>();
 const itemFormRef = ref<InstanceType<typeof ItemForm>>();
 
 const [Form, formApi] = useVbenForm({

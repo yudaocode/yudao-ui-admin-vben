@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { HrmPerformanceResultTemplateRespVO } from '#/api/hrm/performance/config/result-template';
-import type { HrmPerformancePlanRespVO } from '#/api/hrm/performance/plan';
+import type { HrmPerformancePlanSaveReqVO } from '#/api/hrm/performance/plan';
 
 import { computed, ref } from 'vue';
 
@@ -15,7 +15,7 @@ const props = defineProps<{
   resultTemplateList: HrmPerformanceResultTemplateRespVO[];
 }>();
 
-const model = defineModel<HrmPerformancePlanRespVO>({
+const model = defineModel<HrmPerformancePlanSaveReqVO>({
   required: true,
 });
 const resultLevelFormRef = ref<InstanceType<typeof LevelForm>>();

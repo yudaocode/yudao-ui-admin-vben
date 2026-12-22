@@ -7,6 +7,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type {
   OaTravelApplyItem,
   OaTravelApplyRespVO,
+  OaTravelApplySaveReqVO,
 } from '#/api/oa/travel/apply';
 
 import { computed, nextTick, reactive, ref } from 'vue';
@@ -49,9 +50,8 @@ const emit = defineEmits<{
 }>();
 
 const formRef = ref<FormInstance>();
-const formLoading = ref(false); // 表单加载及保存状态
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}出差申请`);
-const formData = ref<OaTravelApplyRespVO>(createDefaultFormData()); // 单据
+const formData = ref(createDefaultFormData()); // 单据
 const formRules = reactive<Record<string, Rule[]>>({
   reason: [{ required: true, message: '出差事由不能为空', trigger: 'blur' }],
   startTime: [
@@ -104,7 +104,8 @@ async function reloadItems() {
 }
 
 /** 构造默认单据 */
-function createDefaultFormData(): OaTravelApplyRespVO {
+function createDefaultFormData(): OaTravelApplySaveReqVO &
+  Partial<OaTravelApplyRespVO> {
   return {
     status: BpmProcessInstanceStatus.NOT_START,
     items: [],
@@ -129,7 +130,6 @@ const [Modal, modalApi] = useVbenModal({
     // 2. 保存单据，审批由列表发起
     modalApi.lock();
     try {
-      formLoading.value = true;
       if (formData.value.id) {
         await updateTravelApply(formData.value);
       } else {
@@ -139,7 +139,6 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       emit('success');
     } finally {
-      formLoading.value = false;
       modalApi.unlock();
     }
   },
@@ -157,7 +156,6 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      formLoading.value = true;
       formData.value = await getTravelApply(data.id);
       formData.value.items ||= [];
       formData.value.fileUrls ||= [];
@@ -166,7 +164,6 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       throw error;
     } finally {
-      formLoading.value = false;
       modalApi.unlock();
     }
   },

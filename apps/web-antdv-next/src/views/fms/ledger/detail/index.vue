@@ -211,7 +211,7 @@ function filterSubjectTree(
 
 /** 打开凭证详情 */
 function openVoucher(row: FmsLedgerDetailRespVO) {
-  router.push({ path: '/fms/voucher/create', query: { id: row.voucherId } });
+  router.push({ name: 'FmsVoucherCreate', query: { id: row.voucherId } });
 }
 
 /** 导出明细账 */

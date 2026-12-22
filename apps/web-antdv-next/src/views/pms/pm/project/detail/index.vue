@@ -14,7 +14,15 @@ import {
 import { IconifyIcon } from '@vben/icons';
 import { parseId } from '@vben/utils';
 
-import { Button, Dropdown, Menu, message, Spin, Tabs } from 'antdv-next';
+import {
+  Button,
+  Dropdown,
+  Menu,
+  message,
+  Spin,
+  TabPane,
+  Tabs,
+} from 'antdv-next';
 
 import { getProject } from '#/api/pms/pm/project';
 import {
@@ -237,15 +245,15 @@ onMounted(() => {
         v-model:active-key="activeTab"
         @change="handleTabChange"
       >
-        <Tabs.TabPane key="overview" tab="项目概况">
+        <TabPane key="overview" tab="项目概况">
           <ProjectOverview
             v-if="hasVisited('overview')"
             v-show="activeTab === 'overview'"
             :editable="editable"
             :project="project"
           />
-        </Tabs.TabPane>
-        <Tabs.TabPane v-if="agileProject" key="planning" tab="待规划">
+        </TabPane>
+        <TabPane v-if="agileProject" key="planning" tab="待规划">
           <PlanningBoard
             v-if="hasVisited('planning')"
             v-show="activeTab === 'planning'"
@@ -253,16 +261,16 @@ onMounted(() => {
             :project-id="project.id"
             :project-type="project.type"
           />
-        </Tabs.TabPane>
-        <Tabs.TabPane v-if="agileProject" key="iteration" tab="迭代">
+        </TabPane>
+        <TabPane v-if="agileProject" key="iteration" tab="迭代">
           <IterationList
             v-if="hasVisited('iteration')"
             v-show="activeTab === 'iteration'"
             :editable="editable"
             :project-id="project.id"
           />
-        </Tabs.TabPane>
-        <Tabs.TabPane v-if="agileProject" key="all" tab="全部事项">
+        </TabPane>
+        <TabPane v-if="agileProject" key="all" tab="全部事项">
           <WorkItemAllList
             v-if="hasVisited('all')"
             v-show="activeTab === 'all'"
@@ -270,8 +278,8 @@ onMounted(() => {
             :project-id="project.id"
             :project-type="project.type"
           />
-        </Tabs.TabPane>
-        <Tabs.TabPane v-if="agileProject" key="requirement" tab="需求">
+        </TabPane>
+        <TabPane v-if="agileProject" key="requirement" tab="需求">
           <WorkItemList
             v-if="hasVisited('requirement')"
             v-show="activeTab === 'requirement'"
@@ -280,8 +288,8 @@ onMounted(() => {
             :project-type="project.type"
             :type="PmsWorkItemType.REQUIREMENT"
           />
-        </Tabs.TabPane>
-        <Tabs.TabPane key="task" tab="任务">
+        </TabPane>
+        <TabPane key="task" tab="任务">
           <WorkItemList
             v-if="hasVisited('task')"
             v-show="activeTab === 'task'"
@@ -291,8 +299,8 @@ onMounted(() => {
             :project-type="project.type"
             :type="PmsWorkItemType.TASK"
           />
-        </Tabs.TabPane>
-        <Tabs.TabPane v-if="agileProject" key="defect" tab="缺陷">
+        </TabPane>
+        <TabPane v-if="agileProject" key="defect" tab="缺陷">
           <WorkItemList
             v-if="hasVisited('defect')"
             v-show="activeTab === 'defect'"
@@ -301,8 +309,8 @@ onMounted(() => {
             :project-type="project.type"
             :type="PmsWorkItemType.DEFECT"
           />
-        </Tabs.TabPane>
-        <Tabs.TabPane key="gantt" tab="甘特图">
+        </TabPane>
+        <TabPane key="gantt" tab="甘特图">
           <ProjectGantt
             v-if="hasVisited('gantt')"
             v-show="activeTab === 'gantt'"
@@ -310,8 +318,8 @@ onMounted(() => {
             :project-id="project.id"
             :project-type="project.type"
           />
-        </Tabs.TabPane>
-        <Tabs.TabPane v-if="agileProject" key="worklog" tab="工时">
+        </TabPane>
+        <TabPane v-if="agileProject" key="worklog" tab="工时">
           <ProjectWorkLog
             v-if="hasVisited('worklog')"
             v-show="activeTab === 'worklog'"
@@ -319,7 +327,7 @@ onMounted(() => {
             :project-id="project.id"
             :project-type="project.type"
           />
-        </Tabs.TabPane>
+        </TabPane>
       </Tabs>
     </Spin>
   </Page>

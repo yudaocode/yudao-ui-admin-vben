@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { HrmRecruitInterviewRespVO } from '#/api/hrm/recruit/interview';
+import type {
+  HrmRecruitInterviewRespVO,
+  HrmRecruitInterviewSaveReqVO,
+} from '#/api/hrm/recruit/interview';
 
 import { computed, ref } from 'vue';
 
@@ -53,7 +56,7 @@ const [Modal, modalApi] = useVbenModal({
     try {
       // 提交表单
       const values = await formApi.getValues();
-      const payload: HrmRecruitInterviewRespVO = {
+      const payload: HrmRecruitInterviewSaveReqVO = {
         id: interviewId.value,
         candidateId: candidateIds.value[0],
         type: values.type,

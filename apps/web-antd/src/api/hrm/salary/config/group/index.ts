@@ -4,7 +4,7 @@ import { requestClient } from '#/api/request';
 
 /** 薪资组 */
 export interface HrmSalaryGroupRespVO {
-  id?: number; // 薪资组编号
+  id: number; // 薪资组编号
   name: string; // 薪资组名称
   salaryStandard?: number; // 月计薪标准
   changeRule?: string; // 转正、调薪月规则

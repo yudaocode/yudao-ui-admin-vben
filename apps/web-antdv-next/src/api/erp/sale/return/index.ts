@@ -126,7 +126,7 @@ export function updateSaleReturnStatus(id: number, status: number) {
   });
 }
 
-/** 删除销售退货 */
+/** 批量删除销售退货 */
 export function deleteSaleReturn(ids: number[]) {
   return requestClient.delete<boolean>('/erp/sale-return/delete', {
     params: {

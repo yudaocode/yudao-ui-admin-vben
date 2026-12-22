@@ -22,10 +22,10 @@ export interface AiWorkflowRunRespVO {
 
 /** 节点运行摘要；没有记录的节点即未执行 */
 export interface AiWorkflowRunNode {
-  nodeKey: string; // 图中的节点编号
+  nodeKey: string; // 节点编号
   iterationIndex?: number; // 循环轮次，从 0 开始；循环外为 -1
-  status: number; // 节点状态，见 AiWorkflowNodeRunStatusEnum
-  errorMessage?: null | string; // 失败、取消原因
+  status: number; // 状态，参见 AiWorkflowNodeRunStatusEnum 枚举
+  errorMessage?: null | string; // 失败 / 取消原因
   retryCount?: number; // 已重试次数
   startTime: Date; // 开始时间
   endTime?: Date | null; // 结束时间；运行中为空
@@ -116,7 +116,7 @@ export function confirmWorkflowRun(data: AiWorkflowRunConfirmReqVO) {
   return requestClient.post<boolean>('/ai/workflow/run/confirm', data);
 }
 
-/** 获得运行（含节点摘要），运行中按 1 秒轮询 */
+/** 查询 AI 工作流运行（含节点摘要），运行中按 1 秒轮询 */
 export function getWorkflowRun(id: number) {
   return requestClient.get<AiWorkflowRunRespVO>('/ai/workflow/run/get', {
     params: { id },

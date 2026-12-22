@@ -163,7 +163,7 @@ function openDetail(row: FmsVoucherStatisticsRespVO) {
     return;
   }
   router.push({
-    path: '/fms/ledger/detail',
+    name: 'FmsDetailLedger',
     query: {
       subjectId: row.subjectId,
       startMonth: lastQuery.value.startMonth,

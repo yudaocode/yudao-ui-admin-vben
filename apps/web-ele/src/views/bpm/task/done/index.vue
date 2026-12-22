@@ -20,7 +20,7 @@ function handleHistory(row: BpmTaskRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: {
-      id: row.processInstance.id,
+      id: row.processInstanceId,
       taskId: row.id,
     },
   });

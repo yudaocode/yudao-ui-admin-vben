@@ -23,6 +23,7 @@ export const schema: VbenFormSchema[] = [
       precision: 0,
       placeholder: '请输入天数',
       class: '!w-full',
+      controlsPosition: 'right',
     },
     renderComponentContent: () => ({
       prepend: () => '提前',

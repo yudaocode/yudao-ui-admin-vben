@@ -10,7 +10,7 @@ export interface OaMailProviderConnectionConfig {
 
 /** OA 邮箱服务配置 */
 export interface OaMailProviderRespVO {
-  id?: number; // 服务配置编号
+  id: number; // 服务配置编号
   name: string; // 名称
   imap: OaMailProviderConnectionConfig; // 收信连接
   smtp: OaMailProviderConnectionConfig; // 发信连接

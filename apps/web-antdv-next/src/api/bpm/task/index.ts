@@ -1,6 +1,7 @@
 import type { PageParam, PageResult } from '@vben/request';
 
 import type { UserSimpleBaseVO } from '#/api/bpm/model';
+import type { BpmProcessInstanceSummary } from '#/api/bpm/process-instance';
 
 import { requestClient } from '#/api/request';
 
@@ -19,10 +20,7 @@ export interface BpmTaskProcessInstance {
   name: string; // 流程实例名称
   createTime: Date; // 提交时间
   processDefinitionId: string; // 流程定义的编号
-  summary?: {
-    key: string;
-    value: string;
-  }[]; // 流程摘要，只有流程表单才有
+  summary?: BpmProcessInstanceSummary[]; // 流程摘要，只有流程表单才有
   startUser?: UserSimpleBaseVO; // 发起人的用户信息
 }
 
@@ -32,27 +30,33 @@ export interface BpmTaskRespVO {
   name: string; // 任务名字
   status: number; // 任务状态，参见 BpmTaskStatusEnum 枚举
   createTime: Date; // 创建时间
-  endTime: Date; // 结束时间
-  durationInMillis: number; // 持续时间
-  reason: string; // 审批理由
+  endTime?: Date; // 结束时间
+  durationInMillis?: number; // 持续时间
+  reason?: string; // 审批理由
   attachments?: string[]; // 审批附件
   signPicUrl?: string; // 签名
-  ownerUser: any; // 负责人的用户信息
-  assigneeUser: any; // 审核的用户信息
+  ownerUser?: UserSimpleBaseVO; // 负责人的用户信息
+  assigneeUser?: UserSimpleBaseVO; // 审核的用户信息
   taskDefinitionKey: string; // 任务定义的标识
   processInstanceId: string; // 所属流程实例编号
-  processInstance: BpmTaskProcessInstance; // 所属流程实例
-  parentTaskId: any; // 父任务编号
-  children: any; // 子任务列表（由加签生成）
-  formId: any; // 表单编号
-  formName: any; // 表单名字
-  formConf: any; // 表单的配置，JSON 字符串
-  formFields: any; // 表单项的数组
-  formVariables: any; // 提交的表单值
-  buttonsSetting: any; // 操作按钮设置值
-  signEnable: any; // 是否需要签名
-  reasonRequire: any; // 是否填写审批意见
-  nodeType: any; // 节点类型，参见 BpmSimpleModelNodeTypeEnum 枚举
+  processInstance?: BpmTaskProcessInstance; // 所属流程实例
+  parentTaskId?: string; // 父任务编号
+  children?: BpmTaskRespVO[]; // 子任务列表（由加签生成）
+  formId?: number; // 表单编号
+  formName?: string; // 表单名字
+  formConf?: string; // 表单的配置，JSON 字符串
+  formFields?: string[]; // 表单项的数组
+  formVariables?: Record<string, any>; // 提交的表单值
+  buttonsSetting?: Record<
+    number,
+    {
+      displayName: string; // 显示名称
+      enable: boolean; // 是否启用
+    }
+  >; // 操作按钮设置值
+  signEnable?: boolean; // 是否需要签名
+  reasonRequire?: boolean; // 是否填写审批意见
+  nodeType?: number; // 节点类型，参见 BpmSimpleModelNodeTypeEnum 枚举
   revisionId?: string; // 退回修改的批次编号
 }
 

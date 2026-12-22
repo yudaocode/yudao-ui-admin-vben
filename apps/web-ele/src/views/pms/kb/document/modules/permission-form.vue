@@ -346,7 +346,7 @@ onMounted(async () => {
             />
           </ElSelect>
         </template>
-        <template #action="{ row, rowIndex }">
+        <template #actions="{ row, rowIndex }">
           <TableAction
             :actions="[
               {

@@ -59,7 +59,7 @@ export function getSalarySlipPage(params: HrmSalarySlipPageReqVO) {
   );
 }
 
-/** 查询工资条详情 */
+/** 查询工资条 */
 export function getSalarySlip(id: number) {
   return requestClient.get<HrmSalarySlipRespVO>('/hrm/salary/slip/get', {
     params: { id },

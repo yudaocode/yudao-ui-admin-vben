@@ -40,7 +40,7 @@ export interface HrmPerformancePlanResultConfig {
 
 /** 绩效计划 */
 export interface HrmPerformancePlanRespVO {
-  id?: number; // 编号
+  id: number; // 编号
   name: string; // 计划名称
   cycleType?: number; // 考核周期类型
   cycle?: string; // 考核周期

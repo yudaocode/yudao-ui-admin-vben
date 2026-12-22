@@ -24,7 +24,7 @@ import {
 import { ProductForm } from '../../components';
 
 interface Props {
-  product: IotProductRespVO;
+  product: IotProductRespVO & { deviceCount?: number }; // 产品信息，设备数量未查询到时为空
   loading?: boolean;
 }
 

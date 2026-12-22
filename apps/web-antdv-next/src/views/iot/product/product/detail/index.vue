@@ -24,7 +24,7 @@ const router = useRouter();
 
 const id = parseId(route.params.id) as number;
 const loading = ref(true);
-const detailData = ref<IotProductRespVO>();
+const detailData = ref<IotProductRespVO & { deviceCount?: number }>(); // 设备数量单独查询后填充
 const activeTab = ref('info');
 const productTabItems = [
   { key: 'info', label: '产品信息' },

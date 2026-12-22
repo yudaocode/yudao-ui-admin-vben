@@ -22,14 +22,6 @@ export const SystemMenuTypeEnum = {
 };
 
 /**
- * 角色的类型枚举
- */
-export const SystemRoleTypeEnum = {
-  SYSTEM: 1, // 内置角色
-  CUSTOM: 2, // 自定义角色
-};
-
-/**
  * 数据权限的范围枚举
  */
 export const SystemDataScopeEnum = {

@@ -123,7 +123,7 @@ export function updateSaleOutStatus(id: number, status: number) {
   });
 }
 
-/** 删除销售出库 */
+/** 批量删除销售出库 */
 export function deleteSaleOut(ids: number[]) {
   return requestClient.delete<boolean>('/erp/sale-out/delete', {
     params: {

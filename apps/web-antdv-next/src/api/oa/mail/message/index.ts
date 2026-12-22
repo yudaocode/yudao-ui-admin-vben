@@ -2,10 +2,18 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
+/** OA 邮件附件 */
+interface MailAttachment {
+  name: string; // 附件名称
+  part: string; // MIME 部件路径
+  size: number; // 附件大小，单位字节
+}
+
 /** OA 邮件 */
 export interface OaMailMessageRespVO {
-  id?: number; // 邮件索引编号
+  id: number; // 邮件编号
   accountId: number; // 邮箱账号编号
+  folderId: number; // 文件夹编号
   subject: string; // 主题
   sender?: string; // 发件人
   recipients: string[]; // 收件人
@@ -13,27 +21,38 @@ export interface OaMailMessageRespVO {
   receiveTime?: Date; // 接收时间
   readStatus?: boolean; // 是否已读
   hasAttach?: boolean; // 是否有附件
+  size?: number; // 邮件大小，单位字节
   content?: string; // 安全 HTML 正文
   replyTos?: string[]; // 回复地址
-  attachments?: { name: string; part: string; size: number }[]; // 附件信息
-  attachmentParts?: string[]; // 保留的原附件路径（空数组表示移除）
-  draftId?: number; // 原草稿编号
-  sourceId?: number; // 原邮件编号
-  mode?: string; // 写信方式
+  attachments?: MailAttachment[]; // 附件信息
 }
 
 /** 写信及草稿 Request VO */
 export interface OaMailMessageSaveReqVO {
   accountId: number; // 邮箱账号编号
-  subject: string; // 主题
-  recipients: string[]; // 收件人
-  ccs: string[]; // 抄送人
-  content?: string; // 安全 HTML 正文
-  attachments?: { name: string; part: string; size: number }[]; // 附件（part 为远端 MIME 部件路径，size 单位为字节）
-  attachmentParts?: string[]; // 保留的原附件路径（空数组表示移除）
+  subject?: string; // 主题
+  recipients?: string[]; // 收件人
+  ccs?: string[]; // 抄送人
+  content?: string; // 正文 HTML
+  attachments?: MailAttachment[]; // 原邮件附件，仅用于写信回显
+  attachmentParts?: string[]; // 保留的原附件路径，空列表表示移除全部
   draftId?: number; // 原草稿编号
-  sourceId?: number; // 原邮件编号
-  mode?: string; // 写信方式
+  sourceId?: number; // 回复或转发的原邮件编号
+  mode?: string; // 写信方式，参见 OaMailComposeModeEnum 枚举
+}
+
+/** 写信预填 Response VO */
+export interface OaMailMessageComposeRespVO {
+  accountId: number; // 邮箱账号编号
+  draftId?: number; // 原草稿编号，编辑草稿时返回
+  recipients?: string[]; // 收件人
+  ccs?: string[]; // 抄送人
+  subject?: string; // 主题
+  content?: string; // 正文 HTML
+  sourceId?: number; // 回复或转发的原邮件编号
+  mode: string; // 写信方式，编辑草稿时返回 new
+  attachmentParts?: string[]; // 保留的原附件路径，编辑草稿和转发时返回
+  attachments?: MailAttachment[]; // 原邮件附件，编辑草稿和转发时返回
 }
 
 /** 邮件分页 Request VO */
@@ -109,10 +128,13 @@ export function sendMailMessage(data: FormData) {
 
 /** 获得写信预填数据 */
 export function getMailMessageCompose(id: number, mode: string) {
-  return requestClient.get<OaMailMessageSaveReqVO>('/oa/mail-message/compose', {
-    params: { id, mode },
-    timeout: 60_000,
-  });
+  return requestClient.get<OaMailMessageComposeRespVO>(
+    '/oa/mail-message/compose',
+    {
+      params: { id, mode },
+      timeout: 60_000,
+    },
+  );
 }
 
 /** 下载本人邮件附件 */

@@ -181,11 +181,7 @@ async function handleDelete() {
   } catch {
     return;
   }
-  try {
-    await conversationStore.removeConversation(type, targetId);
-  } catch (error) {
-    console.warn('[IM ConversationItem] 删除会话失败', error);
-  }
+  await conversationStore.removeConversation(type, targetId);
 }
 
 /** 右键菜单：置顶 / 免打扰 / 删除 */
@@ -200,10 +196,10 @@ function handleContextMenu(e: MouseEvent) {
       },
       { key: 'DELETE', name: '删除', divided: true, danger: true },
     ],
-    (item) => {
+    async (item) => {
       switch (item.key) {
         case 'DELETE': {
-          void handleDelete();
+          await handleDelete();
 
           break;
         }

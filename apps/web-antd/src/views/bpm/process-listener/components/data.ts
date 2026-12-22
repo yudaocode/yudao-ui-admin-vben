@@ -41,7 +41,7 @@ export function useGridColumns(): VxeTableGridOptions<BpmProcessListenerRespVO>[
     {
       title: '操作',
       width: 100,
-      slots: { default: 'action' },
+      slots: { default: 'actions' },
       fixed: 'right',
     },
   ];

@@ -71,18 +71,10 @@ export const DeviceTypeEnum = {
   GATEWAY_SUB: 1, // 网关子设备
 } as const;
 
-/** 产品设备类型枚举（与 DeviceTypeEnum 同义，保留旧名兼容旧代码） */
-export const IoTProductDeviceTypeEnum = DeviceTypeEnum;
-
 /** 产品状态枚举 */
 export const ProductStatusEnum = {
   UNPUBLISHED: 0, // 开发中
   PUBLISHED: 1, // 已发布
-} as const;
-
-/** 数据格式（编解码器类型）枚举 */
-export const CodecTypeEnum = {
-  ALINK: 'Alink', // 阿里云 Alink 协议
 } as const;
 
 /** IoT 协议类型枚举 */
@@ -227,27 +219,6 @@ export const getDataTypeName = (dataType: string): string => {
     [IoTDataSpecsDataTypeEnum.ARRAY]: '数组',
   };
   return typeMap[dataType] || dataType;
-};
-
-/** 获取数据类型标签类型（用于 tag 的 type 属性） */
-export const getDataTypeTagType = (
-  dataType: string,
-): 'danger' | 'info' | 'primary' | 'success' | 'warning' => {
-  const tagMap: Record<
-    string,
-    'danger' | 'info' | 'primary' | 'success' | 'warning'
-  > = {
-    [IoTDataSpecsDataTypeEnum.INT]: 'primary',
-    [IoTDataSpecsDataTypeEnum.FLOAT]: 'success',
-    [IoTDataSpecsDataTypeEnum.DOUBLE]: 'success',
-    [IoTDataSpecsDataTypeEnum.TEXT]: 'info',
-    [IoTDataSpecsDataTypeEnum.BOOL]: 'warning',
-    [IoTDataSpecsDataTypeEnum.ENUM]: 'danger',
-    [IoTDataSpecsDataTypeEnum.DATE]: 'primary',
-    [IoTDataSpecsDataTypeEnum.STRUCT]: 'info',
-    [IoTDataSpecsDataTypeEnum.ARRAY]: 'warning',
-  };
-  return tagMap[dataType] || 'info';
 };
 
 // ========== IOT - 设备消息 ==========
