@@ -77,8 +77,9 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     try {
       formData.value = await getSignInConfig(data.id);
       await formApi.setValues(formData.value);
-    } catch {
+    } catch (error) {
       await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }

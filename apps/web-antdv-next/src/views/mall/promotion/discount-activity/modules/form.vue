@@ -303,8 +303,9 @@ const [Modal, modalApi] = useVbenModal({
         }
       }
       await formApi.setValues(activityData);
-    } catch {
+    } catch (error) {
       await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }

@@ -436,9 +436,9 @@ const [Modal, modalApi] = useVbenModal({
           ...createDefault(),
           ...(await getAttendanceGroup(data.id)),
         };
-      } catch {
+      } catch (error) {
         await modalApi.close();
-        return;
+        throw error;
       } finally {
         modalApi.unlock();
       }

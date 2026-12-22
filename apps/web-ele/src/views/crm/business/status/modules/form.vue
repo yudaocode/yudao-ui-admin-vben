@@ -124,8 +124,9 @@ const [Modal, modalApi] = useVbenModal({
           ...DEFAULT_STATUSES,
         ]) as any,
       );
-    } catch {
+    } catch (error) {
       await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }

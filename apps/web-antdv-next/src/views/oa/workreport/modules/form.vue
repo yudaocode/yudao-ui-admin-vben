@@ -187,8 +187,9 @@ const [Modal, modalApi] = useVbenModal({
         Number(reportWeek.value.split('-')[0]),
       );
       await formApi.setValues(detail);
-    } catch {
+    } catch (error) {
       await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }

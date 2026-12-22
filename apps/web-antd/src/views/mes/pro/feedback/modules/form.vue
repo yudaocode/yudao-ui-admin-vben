@@ -277,8 +277,9 @@ const [Modal, modalApi] = useVbenModal({
       await formApi.setValues({ ...formData.value, checkFlag });
       // 记录初始快照（含数量对齐结果），submit 时用于跳过无变更的保存请求
       originalSnapshot.value = JSON.stringify(await getAlignedData());
-    } catch {
+    } catch (error) {
       await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }

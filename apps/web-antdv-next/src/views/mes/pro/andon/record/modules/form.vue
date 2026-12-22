@@ -164,8 +164,9 @@ const [Modal, modalApi] = useVbenModal({
             ? Date.now()
             : initial.handleTime,
       });
-    } catch {
+    } catch (error) {
       await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }

@@ -83,8 +83,9 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = await getContact(data.id);
       // 设置到 values
       await formApi.setValues(formData.value);
-    } catch {
+    } catch (error) {
       await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }
