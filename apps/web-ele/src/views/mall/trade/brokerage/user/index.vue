@@ -3,6 +3,7 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { BrokerageUserRespVO } from '#/api/mall/trade/brokerage/user';
 
+import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
@@ -22,6 +23,8 @@ import UpdateForm from './modules/update-form.vue';
 import BrokerageUserListModal from './modules/user-list-modal.vue';
 
 defineOptions({ name: 'TradeBrokerageUser' });
+
+const { hasAccessByCodes } = useAccess();
 
 const [CreateFormModal, createFormModalApi] = useVbenModal({
   connectedComponent: CreateForm,
@@ -178,6 +181,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               auth: ['trade:brokerage-user:user-query'],
+              ifShow: hasAccessByCodes(['trade:brokerage-user:query']),
               onClick: handleOpenUserList.bind(null, row),
             },
             {
@@ -185,6 +189,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               auth: ['trade:brokerage-user:order-query'],
+              ifShow: hasAccessByCodes(['trade:brokerage-record:query']),
               onClick: handleOpenOrderList.bind(null, row),
             },
             {
