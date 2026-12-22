@@ -19,6 +19,8 @@ export function registerComponent(componentPath: string) {
       `../views/${normalizedPath}`,
       `../views/${normalizedPath}.vue`,
       `../views/${normalizedPath}.tsx`,
+      // 兼容省略 index 的页面目录
+      `../views/${normalizedPath.replace(/\.vue$/, '')}/index.vue`,
     ].find((item) => item in modules) ??
     Object.keys(modules).find((item) => item.includes(componentPath));
   // 使用异步组件的方式来动态加载组件

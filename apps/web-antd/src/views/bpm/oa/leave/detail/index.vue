@@ -14,7 +14,7 @@ import { getLeave } from '#/api/bpm/oa/leave';
 import { useDescription } from '#/components/description';
 import { router } from '#/router';
 
-import { useDetailFormSchema } from './data';
+import { useDetailFormSchema } from '../data';
 
 const props = defineProps<{
   id: string;

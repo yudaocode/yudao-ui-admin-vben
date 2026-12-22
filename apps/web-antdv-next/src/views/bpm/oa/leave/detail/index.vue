@@ -8,13 +8,13 @@ import { useRoute } from 'vue-router';
 import { ContentWrap } from '@vben/common-ui';
 import { parseId } from '@vben/utils';
 
-import { ElButton } from 'element-plus';
+import { Button, Spin } from 'antdv-next';
 
 import { getLeave } from '#/api/bpm/oa/leave';
 import { useDescription } from '#/components/description';
 import { router } from '#/router';
 
-import { useDetailFormSchema } from './data';
+import { useDetailFormSchema } from '../data';
 
 const props = defineProps<{
   id: string;
@@ -27,8 +27,9 @@ const detailData = ref<BpmOALeaveRespVO>();
 const queryId = computed(() => query.id as string);
 
 const [Descriptions] = useDescription({
-  border: true,
+  bordered: true,
   column: 1,
+  classes: { root: 'mx-4' },
   schema: useDetailFormSchema(),
 });
 
@@ -59,10 +60,12 @@ onMounted(getDetailData);
 </script>
 
 <template>
-  <ContentWrap class="m-2" v-loading="loading" element-loading-text="加载中...">
+  <ContentWrap class="m-2">
     <div class="mb-4 flex justify-end">
-      <ElButton type="primary" @click="handleUpdate">编辑</ElButton>
+      <Button type="primary" @click="handleUpdate">编辑</Button>
     </div>
-    <Descriptions :data="detailData" class="mx-4" />
+    <Spin :spinning="loading" description="加载中...">
+      <Descriptions :data="detailData" />
+    </Spin>
   </ContentWrap>
 </template>
