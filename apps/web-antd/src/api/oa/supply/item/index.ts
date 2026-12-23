@@ -67,7 +67,7 @@ export function getSupplyItemSelectPage(params: OaSupplyItemPageReqVO) {
   );
 }
 
-/** 查询办公用品详情 */
+/** 查询办公用品 */
 export function getSupplyItem(id: number) {
   return requestClient.get<OaSupplyItemRespVO>('/oa/supply-item/get', {
     params: { id },

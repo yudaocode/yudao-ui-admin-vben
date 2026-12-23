@@ -47,7 +47,7 @@ export function getRecruitChannelPage(params: HrmRecruitChannelPageReqVO) {
   );
 }
 
-/** 查询招聘渠道详情 */
+/** 查询招聘渠道 */
 export function getRecruitChannel(id: number) {
   return requestClient.get<HrmRecruitChannelRespVO>(
     `/hrm/recruit/channel/get?id=${id}`,

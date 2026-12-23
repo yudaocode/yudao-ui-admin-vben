@@ -22,7 +22,7 @@ export function getContactCategoryList() {
   );
 }
 
-/** 查询联系人分类详情 */
+/** 查询联系人分类 */
 export function getContactCategory(id: number) {
   return requestClient.get<OaContactCategoryRespVO>(
     '/oa/contact-category/get',

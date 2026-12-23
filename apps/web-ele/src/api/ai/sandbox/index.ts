@@ -78,7 +78,7 @@ export function getSandboxConfigPage(params: AiSandboxConfigPageReqVO) {
   );
 }
 
-/** 查询沙箱配置详情（控制台） */
+/** 查询沙箱配置（控制台） */
 export function getSandboxConfig(id: number) {
   return requestClient.get<AiSandboxConfigRespVO>(`/ai/sandbox/get?id=${id}`);
 }

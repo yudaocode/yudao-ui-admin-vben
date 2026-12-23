@@ -20,7 +20,7 @@ export function getNoteCategoryList() {
   return requestClient.get<OaNoteCategoryRespVO[]>('/oa/note-category/list');
 }
 
-/** 查询笔记目录详情 */
+/** 查询笔记目录 */
 export function getNoteCategory(id: number) {
   return requestClient.get<OaNoteCategoryRespVO>('/oa/note-category/get', {
     params: { id },
