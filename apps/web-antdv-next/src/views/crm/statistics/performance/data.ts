@@ -39,6 +39,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         format: 'YYYY',
         valueFormat: 'YYYY',
         placeholder: '请选择年份',
+        allowClear: false,
       },
       defaultValue: new Date().getFullYear().toString(),
     },

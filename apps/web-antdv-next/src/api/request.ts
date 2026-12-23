@@ -109,6 +109,13 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       config.headers['visit-tenant-id'] =
         tenantEnable && isVisitTenant ? accessStore.visitTenantId : undefined;
 
+      // GET 查询省略值为 null 的参数，避免清空的时间范围被序列化成空字符串，后端解析为空数组
+      if (config.method === 'get' && config.params) {
+        config.params = Object.fromEntries(
+          Object.entries(config.params).filter(([, value]) => value !== null),
+        );
+      }
+
       // 是否 API 加密
       if ((config.headers || {}).isEncrypt) {
         try {
