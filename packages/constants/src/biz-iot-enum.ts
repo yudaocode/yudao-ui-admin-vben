@@ -1,12 +1,13 @@
 import { isEmpty } from '@vben-core/shared/utils';
 
 // ========== IOT - 依赖注入 ==========
-/** IoT 依赖注入 KEY */
+
 export const IOT_PROVIDE_KEY = {
   PRODUCT: 'IOT_PRODUCT',
-} as const;
+} as const; // IoT 依赖注入 KEY
 
 // ========== IOT - 设备模块 ==========
+
 /** 设备状态枚举 */
 export const DeviceStateEnum = {
   INACTIVE: 0, // 未激活
@@ -14,13 +15,12 @@ export const DeviceStateEnum = {
   OFFLINE: 2, // 离线
 } as const;
 
-/** 设备状态选择器特殊选项 */
 export const DEVICE_SELECTOR_OPTIONS = {
   ALL_DEVICES: {
     id: 0,
     deviceName: '全部设备',
   },
-};
+}; // 设备状态选择器特殊选项
 
 /**
  * 设备状态汇总；label / value 给业务用，tagType 给 UI 层做颜色映射（不同框架可能各取所需）
@@ -64,6 +64,7 @@ export const IoTDeviceStatusEnum = {
 };
 
 // ========== IOT - 产品模块 ==========
+
 /** 产品设备类型枚举 */
 export const DeviceTypeEnum = {
   DEVICE: 0, // 直连设备
@@ -104,6 +105,7 @@ export enum IotProductScriptDirectionEnum {
 }
 
 // ========== IOT - 告警模块 ==========
+
 /** IoT 告警接收方式枚举 */
 export const IotAlertReceiveTypeEnum = {
   SMS: 1, // 短信
@@ -112,6 +114,7 @@ export const IotAlertReceiveTypeEnum = {
 } as const;
 
 // ========== IOT - 物模型 ==========
+
 /** IoT 产品物模型类型枚举类 */
 export const IoTThingModelTypeEnum = {
   PROPERTY: 1, // 属性
@@ -228,6 +231,7 @@ export const getDataTypeName = (dataType: string): string => {
 };
 
 // ========== IOT - 设备消息 ==========
+
 /** IoT 设备消息的方法枚举 */
 export const IotDeviceMessageMethodEnum = {
   // ========== 设备状态 ==========
@@ -349,6 +353,7 @@ export const IotDeviceMessageMethodEnum = {
 } as const;
 
 // ========== IOT - OTA ==========
+
 /** IoT OTA 任务设备范围枚举 */
 export const IoTOtaTaskDeviceScopeEnum = {
   ALL: { label: '全部设备', value: 1 },
@@ -373,6 +378,7 @@ export const IoTOtaTaskRecordStatusEnum = {
 };
 
 // ========== IOT - 场景联动 ==========
+
 /** IoT 场景联动触发器类型枚举 */
 export const IotRuleSceneTriggerTypeEnum = {
   DEVICE_STATE_UPDATE: 1, // 设备上下线变更
@@ -505,6 +511,7 @@ export const IotRuleSceneTriggerTimeOperatorEnum = {
 };
 
 // ========== IOT - JSON 参数输入 ==========
+
 /** JSON 参数输入组件类型枚举 */
 export const JsonParamsInputTypeEnum = {
   SERVICE: 'service',
@@ -517,7 +524,6 @@ export const JsonParamsInputTypeEnum = {
 export type JsonParamsInputType =
   (typeof JsonParamsInputTypeEnum)[keyof typeof JsonParamsInputTypeEnum];
 
-/** JSON 参数输入组件文本常量 */
 export const JSON_PARAMS_INPUT_CONSTANTS = {
   // 基础文本
   PLACEHOLDER: '请输入JSON格式的参数',
@@ -570,9 +576,8 @@ export const JSON_PARAMS_INPUT_CONSTANTS = {
     CUSTOM: '请先进行配置',
     DEFAULT: '请先进行配置',
   },
-};
+}; // JSON 参数输入组件文本常量
 
-/** JSON 参数输入组件图标常量 */
 export const JSON_PARAMS_INPUT_ICONS = {
   // 标题图标
   TITLE_ICONS: {
@@ -597,9 +602,8 @@ export const JSON_PARAMS_INPUT_ICONS = {
     ERROR: 'ep:warning',
     SUCCESS: 'ep:circle-check',
   },
-};
+}; // JSON 参数输入组件图标常量
 
-/** JSON 参数输入组件示例值常量 */
 export const JSON_PARAMS_EXAMPLE_VALUES: Record<string, any> = {
   [IoTDataSpecsDataTypeEnum.INT]: { display: '25', value: 25 },
   [IoTDataSpecsDataTypeEnum.FLOAT]: { display: '25.5', value: 25.5 },
@@ -610,9 +614,10 @@ export const JSON_PARAMS_EXAMPLE_VALUES: Record<string, any> = {
   [IoTDataSpecsDataTypeEnum.STRUCT]: { display: '{}', value: {} },
   [IoTDataSpecsDataTypeEnum.ARRAY]: { display: '[]', value: [] },
   DEFAULT: { display: '""', value: '' },
-};
+}; // JSON 参数输入组件示例值常量
 
 // ========== IOT - Modbus ==========
+
 /** Modbus 模式枚举 */
 export const ModbusModeEnum = {
   POLLING: 1, // 云端轮询
@@ -780,6 +785,7 @@ export const OpcUaCollectModeOptions = [
 ]; // OPC UA 采集方式选项
 
 // ========== IOT - 数据流转 ==========
+
 /** 数据流转目的类型 */
 export const IotDataSinkTypeEnum = {
   HTTP: 1,
@@ -795,7 +801,6 @@ export const IotDataSinkTypeEnum = {
   TOPIC: 41, // 转发到 Topic
 } as const;
 
-/** 「转发到设备」支持的接入协议，以及对应的接收说明 */
 export const IotDataSinkDeviceProtocolTips: Record<string, string> = {
   [ProtocolTypeEnum.MQTT]:
     '目标设备要先订阅这个 Topic。平台不补发离线期间的消息。',
@@ -809,9 +814,10 @@ export const IotDataSinkDeviceProtocolTips: Record<string, string> = {
     '目标设备要定时上报。超过会话有效期没有上报，就收不到。',
   [ProtocolTypeEnum.COAP]:
     '目标设备要先观察这个地址。短时间有多条消息时，只保证收到最新一条。',
-};
+}; // 「转发到设备」支持的接入协议，以及对应的接收说明
 
 // ========== IOT - Redis 数据目的 ==========
+
 /** Redis 数据结构 */
 export const IotRedisDataStructureEnum = {
   STREAM: 1,
