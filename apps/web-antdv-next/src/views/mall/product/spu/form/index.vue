@@ -378,12 +378,12 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div>
+  <div class="h-full">
     <ProductPropertyAddFormModal :property-list="propertyList" />
 
     <Page auto-content-height>
       <Card
-        class="h-full w-full"
+        class="min-h-full w-full"
         v-loading="formLoading"
         :tab-list="[
           {
