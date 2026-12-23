@@ -11,8 +11,9 @@ import type { FileUploadProps } from './types';
 
 import type { AxiosProgressEvent } from '#/api/infra/file';
 
-import { computed, ref, watch } from 'vue';
+import { computed, getCurrentInstance, ref, watch } from 'vue';
 
+import { useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 import {
@@ -26,6 +27,8 @@ import {
 } from '@vben/utils';
 
 import { ElButton, ElMessage, ElUpload } from 'element-plus';
+
+import { FilePreviewModal } from '#/components/file-preview';
 
 import { UploadResultStatus } from './types';
 import { useUpload } from './use-upload';
@@ -54,6 +57,13 @@ const emit = defineEmits<{
   'update:modelValue': [value: string | string[]];
   'update:value': [value: string | string[]];
 }>();
+
+const [PreviewModal, previewModalApi] = useVbenModal({
+  connectedComponent: FilePreviewModal,
+  destroyOnClose: true,
+});
+
+const instance = getCurrentInstance();
 const isInnerOperate = ref<boolean>(false);
 const acceptString = computed(() => getAcceptString(props.accept));
 const limit = computed(() => getUploadLimit(props.maxNumber)); // undefined 表示不限数量
@@ -154,9 +164,16 @@ function handleRemove(file: UploadFile) {
   }
 }
 
-/** 处理文件预览 */
+/** 处理文件预览：父组件监听 preview 时由其处理，否则打开预览弹窗 */
 function handlePreview(file: UploadFile) {
   emit('preview', file);
+  const url = file.url || file.response;
+  if (instance?.vnode.props?.onPreview || !url) {
+    return;
+  }
+  previewModalApi
+    .setData({ downloadable: true, fileName: file.name, url })
+    .open();
 }
 
 /** 处理文件数量超限 */
@@ -393,6 +410,8 @@ defineExpose({ uploading });
       </template>
       文件
     </div>
+    <!-- 预览弹窗 -->
+    <PreviewModal />
   </div>
 </template>
 
