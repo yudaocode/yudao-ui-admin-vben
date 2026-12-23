@@ -127,7 +127,7 @@ async function submitForm() {
       }
       // 提交页面属性
       // 情况二：提交当前正在编辑的页面
-      if (currentFormData.value?.name.includes(templateItem.name)) {
+      if (currentFormData.value && selectedTemplateItem.value === i) {
         await updateDiyPageProperty(
           currentFormData.value as DiyPagePropertyUpdateReqVO,
         );
