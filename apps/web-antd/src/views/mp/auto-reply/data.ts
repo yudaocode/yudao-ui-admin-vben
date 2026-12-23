@@ -14,6 +14,7 @@ import {
 } from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 
+import { z } from '#/adapter/form';
 import { WxReply } from '#/views/mp/components';
 
 /** 列表的字段 */
@@ -97,6 +98,7 @@ export function useFormSchema(msgType: AutoReplyMsgType): VbenFormSchema[] {
           RequestMessageTypes.has(d.value),
         ),
       },
+      rules: 'required',
     });
   }
   // 匹配类型（仅关键词回复显示）
@@ -123,7 +125,7 @@ export function useFormSchema(msgType: AutoReplyMsgType): VbenFormSchema[] {
         placeholder: '请输入内容',
         allowClear: true,
       },
-      rules: 'required',
+      rules: z.string({ message: '请输入关键词' }).regex(/\S/, '请输入关键词'),
     });
   }
   // 回复消息
