@@ -153,6 +153,7 @@ export type UserTaskFormType = {
   assignEmptyHandlerType?: BpmUserTaskAssignEmptyHandlerTypeEnum;
   assignEmptyHandlerUserIds?: number[];
   assignStartUserHandlerType?: BpmUserTaskAssignStartUserHandlerTypeEnum;
+  autoApprovalType?: '' | number; // 自动去重类型，空字符串表示跟随流程设置
   buttonsSetting: any[];
   candidateStrategy: BpmCandidateStrategyEnum;
   deptIds?: number[]; // 部门

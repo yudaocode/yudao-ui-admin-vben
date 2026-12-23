@@ -1,4 +1,5 @@
 import {
+  BpmAutoApproveType,
   BpmCandidateStrategyEnum,
   BpmChildProcessMultiInstanceSourceTypeEnum,
   BpmChildProcessStartUserEmptyTypeEnum,
@@ -234,6 +235,7 @@ export interface SimpleFlowNode {
   returnApproveMode?: BpmReturnApproveModeEnum; // 退回后的审批方式
   assignEmptyHandler?: AssignEmptyHandler; // 审批人为空的处理
   assignStartUserHandlerType?: number; // 审批节点的审批人与发起人相同时，对应的处理类型
+  autoApprovalType?: number; // 自动去重类型，参见 BpmAutoApproveType 枚举；未设置时跟随流程设置
   taskCreateListener?: ListenerHandler; // 创建任务监听器
   taskAssignListener?: ListenerHandler; // 指派任务监听器
   taskCompleteListener?: ListenerHandler; // 完成任务监听器
@@ -383,6 +385,23 @@ export const ASSIGN_START_USER_HANDLER_TYPES: DictDataType[] = [
   { label: '自动跳过', value: 2 },
   { label: '转交给部门负责人审批', value: 3 },
 ];
+
+export const AUTO_APPROVAL_TYPES: DictDataType[] = [
+  { label: '不自动通过', value: BpmAutoApproveType.NONE },
+  {
+    label: '仅审批一次，后续重复的审批节点均自动通过',
+    value: BpmAutoApproveType.APPROVE_ALL,
+  },
+  {
+    label: '仅针对连续审批的节点自动通过',
+    value: BpmAutoApproveType.APPROVE_SEQUENT,
+  },
+]; // 流程的自动去重选项
+
+export const NODE_AUTO_APPROVAL_TYPES: DictDataType[] = [
+  { label: '跟随流程设置', value: '' },
+  ...AUTO_APPROVAL_TYPES,
+]; // 审批节点的自动去重选项，空字符串表示跟随流程设置
 
 export const COMPARISON_OPERATORS: DictDataType[] = [
   {

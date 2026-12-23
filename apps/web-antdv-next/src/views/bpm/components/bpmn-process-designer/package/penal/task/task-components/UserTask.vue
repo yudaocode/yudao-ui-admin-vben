@@ -115,8 +115,6 @@ const deptLevelLabel = computed(() => {
   return label;
 });
 
-const otherExtensions = ref<any>();
-
 /** 加载用户任务配置 */
 function resetTaskForm() {
   const businessObject = bpmnElement.value.businessObject;
@@ -187,13 +185,6 @@ function resetTaskForm() {
   } else {
     userTaskForm.value.candidateParam = [];
   }
-
-  otherExtensions.value =
-    extensionElements.values?.filter(
-      (ex: any) =>
-        ex.$type !== `${prefix}:CandidateStrategy` &&
-        ex.$type !== `${prefix}:CandidateParam`,
-    ) ?? [];
 
   // 跳过表达式
   userTaskForm.value.skipExpression =
@@ -266,9 +257,16 @@ function updateElementTask() {
     candidateParam = `${deptLevel.value}`;
   }
 
+  // 重新读取其它扩展配置，避免覆盖其它面板的修改
+  const otherExtensions =
+    bpmnElement.value.businessObject?.extensionElements?.values?.filter(
+      (ex: any) =>
+        ex.$type !== `${prefix}:CandidateStrategy` &&
+        ex.$type !== `${prefix}:CandidateParam`,
+    ) ?? [];
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [
-      ...otherExtensions.value,
+      ...otherExtensions,
       bpmnInstances().moddle.create(`${prefix}:CandidateStrategy`, {
         value: userTaskForm.value.candidateStrategy,
       }),

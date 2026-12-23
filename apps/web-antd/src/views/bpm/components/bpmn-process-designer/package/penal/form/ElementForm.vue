@@ -27,7 +27,6 @@ const fieldList = ref<any[]>([]);
 const bpmnELement = ref();
 const elExtensionElements = ref();
 const formData = ref();
-const otherExtensions = ref();
 
 /** 获取全局 BPMN 设计器实例 */
 function bpmnInstances() {
@@ -53,11 +52,6 @@ function resetFormList() {
 
   // 业务标识 businessKey， 绑定在 formData 中
   businessKey.value = formData.value.businessKey;
-
-  // 保留剩余扩展元素，便于后面更新该元素对应属性
-  otherExtensions.value = elExtensionElements.value.values.filter(
-    (ex: any) => ex.$type !== `${prefix}:FormData`,
-  );
 
   // 复制原始值，填充表格
   fieldList.value = cloneDeep(formData.value.fields || []);
@@ -86,11 +80,16 @@ function _updateElementBusinessKey() {
 
 /** 更新元素扩展属性 */
 function updateElementExtensions() {
+  // 重新读取其它扩展配置，避免覆盖其它面板的修改
+  const otherExtensions =
+    bpmnELement.value.businessObject.extensionElements?.values?.filter(
+      (ex: any) => ex.$type !== `${prefix}:FormData`,
+    ) ?? [];
   // 更新回扩展元素
   const newElExtensionElements = bpmnInstances().moddle.create(
     `bpmn:ExtensionElements`,
     {
-      values: [...otherExtensions.value, formData.value],
+      values: [...otherExtensions, formData.value],
     },
   );
   // 更新到元素上

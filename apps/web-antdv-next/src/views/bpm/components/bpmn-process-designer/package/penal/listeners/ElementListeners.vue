@@ -149,6 +149,11 @@ async function removeListener(index: number) {
   }
   bpmnElementListeners.value.splice(index, 1);
   elementListenersList.value.splice(index, 1);
+  // 重新读取其它扩展配置，避免覆盖其它面板的修改
+  otherExtensionList.value =
+    instances.bpmnElement.businessObject?.extensionElements?.values?.filter(
+      (ex: any) => ex.$type !== `${prefix}:ExecutionListener`,
+    ) ?? [];
   updateElementExtensions(instances.bpmnElement, [
     ...otherExtensionList.value,
     ...bpmnElementListeners.value,

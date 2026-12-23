@@ -31,7 +31,6 @@ const prefix = inject('prefix');
 const elementPropertyList = ref<Array<{ name: string; value: string }>>([]);
 const propertyForm = ref<{ name?: string; value?: string }>({});
 const editingPropertyIndex = ref(-1);
-const otherExtensionList = ref<any[]>([]);
 const bpmnElementProperties = ref<any[]>([]);
 const bpmnElementPropertyList = ref<any[]>([]);
 const attributeFormRef = ref<FormInstance>();
@@ -52,14 +51,10 @@ function resetAttributesList() {
   const bpmnElement = instances.bpmnElement;
   const businessObject = bpmnElement.businessObject;
 
-  otherExtensionList.value = []; // 其他扩展配置
   bpmnElementProperties.value =
-    businessObject?.extensionElements?.values?.filter((ex: any) => {
-      if (ex.$type !== `${prefix}:Properties`) {
-        otherExtensionList.value.push(ex);
-      }
-      return ex.$type === `${prefix}:Properties`;
-    }) ?? [];
+    businessObject?.extensionElements?.values?.filter(
+      (ex: any) => ex.$type === `${prefix}:Properties`,
+    ) ?? [];
 
   bpmnElementPropertyList.value = bpmnElementProperties.value.flatMap(
     (current: any) => current.values,
@@ -142,8 +137,13 @@ function updateElementExtensions(properties: any) {
   }
 
   const bpmnElement = instances.bpmnElement;
+  // 重新读取其它扩展配置，避免覆盖其它面板的修改
+  const otherExtensions =
+    bpmnElement.businessObject?.extensionElements?.values?.filter(
+      (ex: any) => ex.$type !== `${prefix}:Properties`,
+    ) ?? [];
   const extensions = instances.moddle.create('bpmn:ExtensionElements', {
-    values: [...otherExtensionList.value, properties],
+    values: [...otherExtensions, properties],
   });
   instances.modeling.updateProperties(bpmnElement, {
     extensionElements: extensions,

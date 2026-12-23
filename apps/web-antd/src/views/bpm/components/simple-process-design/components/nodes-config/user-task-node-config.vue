@@ -66,6 +66,7 @@ import {
   CANDIDATE_STRATEGY,
   DEFAULT_BUTTON_SETTING,
   MULTI_LEVEL_DEPT,
+  NODE_AUTO_APPROVAL_TYPES,
   OPERATION_BUTTON_NAME,
   REJECT_HANDLER_TYPES,
   RETURN_APPROVE_MODES,
@@ -413,6 +414,12 @@ async function saveConfig() {
   // 设置审批人与发起人相同时
   currentNode.value.assignStartUserHandlerType =
     configForm.value.assignStartUserHandlerType;
+  // 设置自动去重：跟随流程设置时，不保存该字段
+  if (configForm.value.autoApprovalType === '') {
+    delete currentNode.value.autoApprovalType;
+  } else {
+    currentNode.value.autoApprovalType = configForm.value.autoApprovalType;
+  }
   // 设置表单权限
   currentNode.value.fieldsPermission = getFieldsPermission();
   // 设置按钮权限
@@ -470,6 +477,8 @@ function showUserTaskNodeConfig(node: SimpleFlowNode) {
   configForm.value.maxRemindCount = node.timeoutHandler?.maxRemindCount;
   configForm.value.timeoutJumpNodeId = node.timeoutHandler?.jumpNodeId;
   loadTimeoutJumpNodes();
+  // 1.2 设置自动去重：先于非人工审批的提前返回，避免切换为人工审批后丢失原值
+  configForm.value.autoApprovalType = node.autoApprovalType ?? '';
   // 如果审批类型不是人工审批返回
   if (approveType.value !== BpmUserTaskApproveTypeEnum.USER) {
     drawerApi.open();
@@ -1346,6 +1355,30 @@ defineExpose({ showUserTaskNodeConfig });
                     </Col>
                   </Row>
                 </RadioGroup>
+              </FormItem>
+            </div>
+
+            <div v-if="currentNode.type === BpmNodeTypeEnum.USER_TASK_NODE">
+              <Divider content-position="left">自动去重</Divider>
+              <FormItem name="autoApprovalType">
+                <RadioGroup v-model:value="configForm.autoApprovalType">
+                  <Row :gutter="[0, 16]">
+                    <Col
+                      :span="24"
+                      v-for="item in NODE_AUTO_APPROVAL_TYPES"
+                      :key="item.value"
+                    >
+                      <Radio :value="item.value">
+                        {{ item.label }}
+                      </Radio>
+                    </Col>
+                  </Row>
+                </RadioGroup>
+                <div class="mt-2">
+                  <TypographyText type="secondary">
+                    仅对当前节点生效
+                  </TypographyText>
+                </div>
               </FormItem>
             </div>
 

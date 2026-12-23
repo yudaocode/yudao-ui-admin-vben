@@ -6,6 +6,7 @@
      5. 字段权限
      6. 审批类型
      7. 是否需要签名
+     8. 自动去重
 -->
 <script lang="ts" setup>
 import type { ComponentPublicInstance } from 'vue';
@@ -32,6 +33,7 @@ import {
   RadioGroup,
   Select,
   Switch,
+  TypographyText,
 } from 'antdv-next';
 
 import { getSimpleUserList } from '#/api/system/user';
@@ -41,6 +43,7 @@ import {
   ASSIGN_EMPTY_HANDLER_TYPES,
   ASSIGN_START_USER_HANDLER_TYPES,
   DEFAULT_BUTTON_SETTING,
+  NODE_AUTO_APPROVAL_TYPES,
   OPERATION_BUTTON_NAME,
   REJECT_HANDLER_TYPES,
 } from '#/views/bpm/components/simple-process-design/consts';
@@ -63,6 +66,8 @@ const prefix = inject('prefix');
 
 const assignStartUserHandlerTypeEl = ref<any>(); // 审批人与提交人为同一人时
 const assignStartUserHandlerType = ref<any>();
+
+const autoApprovalType = ref<number | string>(''); // 自动去重类型，空字符串表示跟随流程设置
 
 const rejectHandlerTypeEl = ref<any>(); // 审批人拒绝时
 const rejectHandlerType = ref<any>();
@@ -154,7 +159,6 @@ const signEnable = ref({ value: false }); // 是否需要签名
 const reasonRequire = ref({ value: false });
 
 const elExtensionElements = ref<any>();
-const otherExtensions = ref<any>();
 const bpmnElement = ref<any>();
 
 /** 获取全局 BPMN 设计器实例 */
@@ -194,6 +198,12 @@ function resetCustomConfigList() {
       value: 1,
     });
   assignStartUserHandlerType.value = assignStartUserHandlerTypeEl.value.value;
+
+  // 自动去重
+  autoApprovalType.value =
+    elExtensionElements.value.values?.find(
+      (ex: any) => ex.$type === `${prefix}:AutoApprovalType`,
+    )?.value ?? '';
 
   // 审批人拒绝时
   rejectHandlerTypeEl.value =
@@ -276,22 +286,6 @@ function resetCustomConfigList() {
     ) ||
     bpmnInstances().moddle.create(`${prefix}:ReasonRequire`, { value: false });
 
-  // 保留剩余扩展元素，便于后面更新该元素对应属性
-  otherExtensions.value =
-    elExtensionElements.value.values?.filter(
-      (ex: any) =>
-        ex.$type !== `${prefix}:AssignStartUserHandlerType` &&
-        ex.$type !== `${prefix}:RejectHandlerType` &&
-        ex.$type !== `${prefix}:RejectReturnTaskId` &&
-        ex.$type !== `${prefix}:AssignEmptyHandlerType` &&
-        ex.$type !== `${prefix}:AssignEmptyUserIds` &&
-        ex.$type !== `${prefix}:ButtonsSetting` &&
-        ex.$type !== `${prefix}:FieldsPermission` &&
-        ex.$type !== `${prefix}:ApproveType` &&
-        ex.$type !== `${prefix}:SignEnable` &&
-        ex.$type !== `${prefix}:ReasonRequire`,
-    ) ?? [];
-
   // 更新元素扩展属性，避免后续报错
   updateElementExtensions();
 }
@@ -349,10 +343,34 @@ function updateFieldsPermission() {
 
 /** 更新元素扩展属性 */
 function updateElementExtensions() {
+  // 重新读取其它扩展配置，避免覆盖其它面板的修改
+  const otherExtensions =
+    bpmnElement.value.businessObject?.extensionElements?.values?.filter(
+      (ex: any) =>
+        ex.$type !== `${prefix}:AssignStartUserHandlerType` &&
+        ex.$type !== `${prefix}:AutoApprovalType` &&
+        ex.$type !== `${prefix}:RejectHandlerType` &&
+        ex.$type !== `${prefix}:RejectReturnTaskId` &&
+        ex.$type !== `${prefix}:AssignEmptyHandlerType` &&
+        ex.$type !== `${prefix}:AssignEmptyUserIds` &&
+        ex.$type !== `${prefix}:ButtonsSetting` &&
+        ex.$type !== `${prefix}:FieldsPermission` &&
+        ex.$type !== `${prefix}:ApproveType` &&
+        ex.$type !== `${prefix}:SignEnable` &&
+        ex.$type !== `${prefix}:ReasonRequire`,
+    ) ?? [];
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [
-      ...otherExtensions.value,
+      ...otherExtensions,
       assignStartUserHandlerTypeEl.value,
+      // 跟随流程设置时，不保存该元素
+      ...(autoApprovalType.value === ''
+        ? []
+        : [
+            bpmnInstances().moddle.create(`${prefix}:AutoApprovalType`, {
+              value: autoApprovalType.value,
+            }),
+          ]),
       rejectHandlerTypeEl.value,
       returnNodeIdEl.value,
       assignEmptyHandlerTypeEl.value,
@@ -551,6 +569,23 @@ onMounted(async () => {
         </div>
       </div>
     </RadioGroup>
+
+    <Divider title-placement="left">自动去重</Divider>
+    <RadioGroup
+      v-model:value="autoApprovalType"
+      @change="updateElementExtensions"
+    >
+      <div class="flex flex-col gap-2">
+        <div v-for="item in NODE_AUTO_APPROVAL_TYPES" :key="item.value">
+          <Radio :value="item.value">
+            {{ item.label }}
+          </Radio>
+        </div>
+      </div>
+    </RadioGroup>
+    <div class="mt-2">
+      <TypographyText type="secondary">仅对当前节点生效</TypographyText>
+    </div>
 
     <Divider title-placement="left">操作按钮</Divider>
     <div class="mt-2 text-sm">

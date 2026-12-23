@@ -228,7 +228,6 @@ function changeConfig(config: string): void {
  */
 const approveMethod = ref<BpmUserTaskApproveMethodEnum | undefined>();
 const approveRatio = ref<number>(100);
-const otherExtensions = ref<any[]>([]);
 
 /** 加载用户任务的审批方式 */
 function getElementLoopNew(): void {
@@ -241,11 +240,6 @@ function getElementLoopNew(): void {
     approveMethod.value = extensionElements.values.find(
       (ex: any) => ex.$type === `${prefix}:ApproveMethod`,
     )?.value;
-
-    otherExtensions.value =
-      extensionElements.values.filter(
-        (ex: any) => ex.$type !== `${prefix}:ApproveMethod`,
-      ) ?? [];
 
     if (!approveMethod.value) {
       approveMethod.value = BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE;
@@ -344,10 +338,15 @@ function updateLoopCharacteristics(): void {
     }
   }
 
+  // 重新读取其它扩展配置，避免覆盖其它面板的修改
+  const otherExtensions =
+    bpmnElement.value.businessObject?.extensionElements?.values?.filter(
+      (ex: any) => ex.$type !== `${prefix}:ApproveMethod`,
+    ) ?? [];
   // 添加ApproveMethod到ExtensionElements
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [
-      ...otherExtensions.value,
+      ...otherExtensions,
       bpmnInstances().moddle.create(`${prefix}:ApproveMethod`, {
         value: approveMethod.value,
       }),

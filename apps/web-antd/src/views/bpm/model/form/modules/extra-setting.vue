@@ -33,6 +33,7 @@ import dayjs from 'dayjs';
 import { getForm } from '#/api/bpm/form';
 import { parseFormFields } from '#/components/form-create';
 import { HttpRequestSetting } from '#/views/bpm/components/simple-process-design';
+import { AUTO_APPROVAL_TYPES } from '#/views/bpm/components/simple-process-design/consts';
 
 import PrintTemplate from './custom-print-template.vue';
 
@@ -414,16 +415,12 @@ defineExpose({ initData, validate });
         </TypographyText>
         <RadioGroup v-model:value="modelData.autoApprovalType">
           <Row :gutter="[0, 8]">
-            <Col :span="24">
-              <Radio :value="0">不自动通过</Radio>
-            </Col>
-            <Col :span="24">
-              <Radio :value="1">
-                仅审批一次，后续重复的审批节点均自动通过
-              </Radio>
-            </Col>
-            <Col :span="24">
-              <Radio :value="2">仅针对连续审批的节点自动通过</Radio>
+            <Col
+              v-for="item in AUTO_APPROVAL_TYPES"
+              :key="item.value"
+              :span="24"
+            >
+              <Radio :value="item.value">{{ item.label }}</Radio>
             </Col>
           </Row>
         </RadioGroup>
