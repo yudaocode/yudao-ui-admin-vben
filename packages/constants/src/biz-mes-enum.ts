@@ -89,7 +89,7 @@ export const MesDvMaintenRecordStatusEnum = {
 /** MES 设备保养明细结果枚举 */
 export const MesDvMaintenStatusEnum = {
   NORMAL: 1, // 正常
-  ABNORMAL: 2, // 异常
+  ABNORMAL: 0, // 异常
 } as const;
 
 /** MES 设备点检记录状态枚举 */
