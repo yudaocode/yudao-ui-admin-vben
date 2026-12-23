@@ -18,7 +18,10 @@ export type AjBoundDataSet<T extends AjDataSetLike = AjDataSetLike> = T & {
 };
 
 /** 导入、导出的处理方式 */
-export const AJ_IO_MODE = { SERVER: 'server', BROWSER: 'browser' } as const;
+export const AJ_IO_MODE = {
+  SERVER: 'server', // 服务端处理
+  BROWSER: 'browser', // 浏览器处理
+} as const;
 
 export const AJ_DATA_SET_COLUMNS = [
   { title: '数据集名称', dataIndex: 'name', width: 140 },

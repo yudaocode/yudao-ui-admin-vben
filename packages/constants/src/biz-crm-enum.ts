@@ -34,13 +34,12 @@ export const CrmAuditStatusEnum = {
 
 /** 客户限制配置类型 */
 export enum LimitConfType {
-  /** 拥有客户数限制 */
-  CUSTOMER_QUANTITY_LIMIT = 1,
-  /** 锁定客户数限制 */
-  CUSTOMER_LOCK_LIMIT = 2,
+  CUSTOMER_QUANTITY_LIMIT = 1, // 拥有客户数限制
+  CUSTOMER_LOCK_LIMIT = 2, // 锁定客户数限制
 }
 
+/** 业绩目标对象类型 */
 export enum PerformanceConfigObjectTypeEnum {
-  DEPT = 2,
-  USER = 3,
+  DEPT = 2, // 部门
+  USER = 3, // 员工
 }

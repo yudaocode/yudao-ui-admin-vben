@@ -50,19 +50,19 @@ export const HrmAttendanceHolidayType = {
 
 /** 考勤迟到早退扣款方式 */
 export const HrmAttendanceLateEarlyDeductMethod = {
-  FIXED_MONTH: 1,
-  BY_MINUTE: 2,
-  BY_COUNT: 3,
+  FIXED_MONTH: 1, // 每月固定扣款
+  BY_MINUTE: 2, // 按分钟扣款
+  BY_COUNT: 3, // 按次数扣款
 } as const;
 
 /** 考勤旷工扣款方式 */
 export const HrmAttendanceAbsenteeismDeductMethod = {
-  BY_DAY: 1,
+  BY_DAY: 1, // 按旷工天数扣款
 } as const;
 
 /** 考勤缺卡扣款方式 */
 export const HrmAttendanceMisscardDeductMethod = {
-  BY_COUNT: 1,
+  BY_COUNT: 1, // 按缺卡次数扣款
 } as const;
 
 /** HRM 业务类型枚举 */
@@ -254,12 +254,12 @@ export const HRM_EMPLOYEE_NO_PROBATION_MONTHS = 0; // 无试用期的月数
 
 /** 员工异动类型枚举 */
 export const HrmEmployeeChangeType = {
-  REGULAR: 4,
-  TRANSFER: 5,
-  PROMOTION: 6,
-  DEMOTION: 7,
-  FULL_TIME: 8,
-  REHIRE: 9,
+  REGULAR: 4, // 转正
+  TRANSFER: 5, // 调岗
+  PROMOTION: 6, // 晋升
+  DEMOTION: 7, // 降级
+  FULL_TIME: 8, // 转为全职
+  REHIRE: 9, // 再入职
 } as const;
 
 export const HrmEmployeeChangeTypeOptions = [
@@ -273,13 +273,13 @@ export const HrmEmployeeChangeTypeOptions = [
 
 /** 员工异动原因枚举 */
 export const HrmEmployeeChangeReason = {
-  ORGANIZATION_ADJUSTMENT: 1,
-  PERSONAL_APPLICATION: 2,
-  WORK_ARRANGEMENT: 3,
-  VIOLATION: 4,
-  UNDERPERFORMANCE: 5,
-  HEALTH_REASON: 6,
-  UNSUITABLE_POSITION: 7,
+  ORGANIZATION_ADJUSTMENT: 1, // 组织架构调整
+  PERSONAL_APPLICATION: 2, // 个人申请
+  WORK_ARRANGEMENT: 3, // 工作安排
+  VIOLATION: 4, // 违规违纪
+  UNDERPERFORMANCE: 5, // 绩效不达标
+  HEALTH_REASON: 6, // 个人身体原因
+  UNSUITABLE_POSITION: 7, // 不适应当前岗位
 } as const;
 
 export const HrmEmployeeChangeReasonOptions = [
@@ -300,9 +300,9 @@ export const HrmEmployeeChangeReasonOptions = [
 
 /** 员工离职类型枚举 */
 export const HrmEmployeeQuitType = {
-  VOLUNTARY: 1,
-  INVOLUNTARY: 2,
-  RETIREMENT: 3,
+  VOLUNTARY: 1, // 主动离职
+  INVOLUNTARY: 2, // 被动离职
+  RETIREMENT: 3, // 退休
 } as const;
 
 export const HrmEmployeeQuitTypeOptions = [
@@ -313,22 +313,22 @@ export const HrmEmployeeQuitTypeOptions = [
 
 /** 员工离职原因枚举 */
 export const HrmEmployeeQuitReason = {
-  FAMILY: 1,
-  HEALTH: 2,
-  SALARY: 3,
-  INCONVENIENT_TRAFFIC: 4,
-  WORK_PRESSURE: 5,
-  MANAGEMENT_ISSUE: 6,
-  NO_PROMOTION_OPPORTUNITY: 7,
-  CAREER_PLANNING: 8,
-  GIVE_UP_RENEWAL: 9,
-  OTHER_PERSONAL_REASON: 10,
-  TRIAL_PERIOD_DISMISSAL: 11,
-  VIOLATION: 12,
-  LAYOFF: 13,
-  UNDERPERFORMANCE: 14,
-  CONTRACT_NOT_RENEWED: 15,
-  OTHER_INVOLUNTARY_REASON: 16,
+  FAMILY: 1, // 家庭原因
+  HEALTH: 2, // 身体原因
+  SALARY: 3, // 薪资原因
+  INCONVENIENT_TRAFFIC: 4, // 交通不便
+  WORK_PRESSURE: 5, // 工作压力
+  MANAGEMENT_ISSUE: 6, // 管理问题
+  NO_PROMOTION_OPPORTUNITY: 7, // 无晋升机会
+  CAREER_PLANNING: 8, // 职业规划
+  GIVE_UP_RENEWAL: 9, // 合同到期放弃续签
+  OTHER_PERSONAL_REASON: 10, // 其他个人原因
+  TRIAL_PERIOD_DISMISSAL: 11, // 试用期内辞退
+  VIOLATION: 12, // 违反公司条例
+  LAYOFF: 13, // 组织调整/裁员
+  UNDERPERFORMANCE: 14, // 绩效不达标辞退
+  CONTRACT_NOT_RENEWED: 15, // 合同到期不续签
+  OTHER_INVOLUNTARY_REASON: 16, // 其他原因
 } as const;
 
 export const HrmEmployeeQuitReasonOptions = [
@@ -416,11 +416,11 @@ export const HrmEmployeeQuitReasonOptions = [
 
 /** 员工证件类型枚举 */
 export const HrmEmployeeIdType = {
-  ID_CARD: 1,
-  HONG_KONG_MACAO_PASS: 2,
-  TAIWAN_PASS: 3,
-  PASSPORT: 4,
-  OTHER: 5,
+  ID_CARD: 1, // 身份证
+  HONG_KONG_MACAO_PASS: 2, // 港澳通行证
+  TAIWAN_PASS: 3, // 台湾通行证
+  PASSPORT: 4, // 护照
+  OTHER: 5, // 其他
 } as const;
 
 export const HrmEmployeeIdTypeOptions = [
@@ -433,11 +433,11 @@ export const HrmEmployeeIdTypeOptions = [
 
 /** 员工教育经历教学方式枚举 */
 export const HrmEmployeeTeachingMethod = {
-  FULL_TIME: 1,
-  ADULT_EDUCATION: 2,
-  DISTANCE_EDUCATION: 3,
-  SELF_STUDY_EXAMINATION: 4,
-  OTHER: 5,
+  FULL_TIME: 1, // 全日制
+  ADULT_EDUCATION: 2, // 成人教育
+  DISTANCE_EDUCATION: 3, // 远程教育
+  SELF_STUDY_EXAMINATION: 4, // 自学考试
+  OTHER: 5, // 其他
 } as const;
 
 export const HrmEmployeeTeachingMethodOptions = [
@@ -453,15 +453,15 @@ export const HrmEmployeeTeachingMethodOptions = [
 
 /** 员工合同类型枚举 */
 export const HrmEmployeeContractType = {
-  FIXED_TERM_LABOR_CONTRACT: 1,
-  NON_FIXED_TERM_LABOR_CONTRACT: 2,
-  WORK_TASK_LABOR_CONTRACT: 3,
-  INTERNSHIP_AGREEMENT: 4,
-  LABOR_SERVICE_CONTRACT: 5,
-  REEMPLOYMENT_AGREEMENT: 6,
-  LABOR_DISPATCH_CONTRACT: 7,
-  SECONDMENT_CONTRACT: 8,
-  OTHER: 9,
+  FIXED_TERM_LABOR_CONTRACT: 1, // 固定期限劳动合同
+  NON_FIXED_TERM_LABOR_CONTRACT: 2, // 无固定期限劳动合同
+  WORK_TASK_LABOR_CONTRACT: 3, // 以完成一定工作任务为期限的劳动合同
+  INTERNSHIP_AGREEMENT: 4, // 实习协议
+  LABOR_SERVICE_CONTRACT: 5, // 劳务合同
+  REEMPLOYMENT_AGREEMENT: 6, // 返聘协议
+  LABOR_DISPATCH_CONTRACT: 7, // 劳务派遣合同
+  SECONDMENT_CONTRACT: 8, // 借调合同
+  OTHER: 9, // 其他
 } as const;
 
 export const HrmEmployeeContractTypeOptions = [
@@ -498,9 +498,9 @@ export const HrmEmployeeContractTermOptions = Array.from(
 
 /** 员工合同状态枚举 */
 export const HrmEmployeeContractStatus = {
-  NOT_PERFORMED: 0,
-  IN_PROGRESS: 1,
-  EXPIRED: 2,
+  NOT_PERFORMED: 0, // 未执行
+  IN_PROGRESS: 1, // 执行中
+  EXPIRED: 2, // 已到期
 } as const;
 
 export const HrmEmployeeContractStatusOptions = [
@@ -511,25 +511,25 @@ export const HrmEmployeeContractStatusOptions = [
 
 /** 员工材料附件类型枚举 */
 export const HrmEmployeeFileType = {
-  ID_CARD_ORIGINAL: 11,
-  EDUCATION_CERTIFICATE: 12,
-  PROFILE_PHOTO: 13,
-  ID_CARD_COPY: 14,
-  SALARY_BANK_CARD: 15,
-  SOCIAL_SECURITY_CARD: 16,
-  HOUSING_FUND_CARD: 17,
-  AWARD_CERTIFICATE: 18,
-  BASIC_OTHER: 19,
-  LABOR_CONTRACT: 21,
-  ENTRY_RESUME: 22,
-  ENTRY_REGISTRATION: 23,
-  ENTRY_MEDICAL_REPORT: 24,
-  PREVIOUS_LEAVE_CERTIFICATE: 25,
-  REGULAR_APPLICATION: 26,
-  ARCHIVE_OTHER: 27,
-  LEAVE_APPROVAL: 31,
-  LEAVE_CERTIFICATE: 32,
-  LEAVE_OTHER: 33,
+  ID_CARD_ORIGINAL: 11, // 身份证原件照片
+  EDUCATION_CERTIFICATE: 12, // 学历证明
+  PROFILE_PHOTO: 13, // 个人证件照
+  ID_CARD_COPY: 14, // 身份证复印件
+  SALARY_BANK_CARD: 15, // 工资银行卡
+  SOCIAL_SECURITY_CARD: 16, // 社保卡
+  HOUSING_FUND_CARD: 17, // 公积金卡
+  AWARD_CERTIFICATE: 18, // 获奖证书
+  BASIC_OTHER: 19, // 其他
+  LABOR_CONTRACT: 21, // 劳动合同
+  ENTRY_RESUME: 22, // 入职简历
+  ENTRY_REGISTRATION: 23, // 入职登记表
+  ENTRY_MEDICAL_REPORT: 24, // 入职体检单
+  PREVIOUS_LEAVE_CERTIFICATE: 25, // 上家公司离职证明
+  REGULAR_APPLICATION: 26, // 转正申请表
+  ARCHIVE_OTHER: 27, // 其他
+  LEAVE_APPROVAL: 31, // 离职审批
+  LEAVE_CERTIFICATE: 32, // 离职证明
+  LEAVE_OTHER: 33, // 其他
 } as const;
 
 /** 工资表状态 */
@@ -550,14 +550,14 @@ export const HrmSalaryEmployeeChangeType = {
 
 /** 预置薪资项编码 */
 export const HrmSalaryOptionCode = {
-  PERSONAL_INSURANCE: 100_101,
-  PERSONAL_PROVIDENT_FUND: 100_102,
-  CORPORATE_INSURANCE: 110_101,
-  CORPORATE_PROVIDENT_FUND: 120_101,
-  EXPECTED_PAY: 210_101,
-  TAXABLE: 220_101,
-  PERSONAL_TAX: 230_101,
-  REAL_PAY: 240_101,
+  PERSONAL_INSURANCE: 100_101, // 个人社保
+  PERSONAL_PROVIDENT_FUND: 100_102, // 个人公积金
+  CORPORATE_INSURANCE: 110_101, // 公司社保
+  CORPORATE_PROVIDENT_FUND: 120_101, // 公司公积金
+  EXPECTED_PAY: 210_101, // 应发工资
+  TAXABLE: 220_101, // 应税工资
+  PERSONAL_TAX: 230_101, // 个人所得税
+  REAL_PAY: 240_101, // 实发工资
   CURRENT_CUMULATIVE_INCOME: 270_101, // 累计收入额
   CURRENT_CUMULATIVE_DEDUCT_EXPENSE: 270_102, // 累计减除费用
   CURRENT_CUMULATIVE_SPECIAL_DEDUCTION: 270_103, // 累计专项扣除
@@ -568,8 +568,8 @@ export const HrmSalaryOptionCode = {
 
 /** 薪资项分类编码 */
 export const HrmSalaryOptionCategoryCode = {
-  ROOT: 0,
-  BASIC_SALARY: 10,
+  ROOT: 0, // 根分类
+  BASIC_SALARY: 10, // 基本工资
 } as const;
 
 export const HRM_SALARY_COMPUTED_OPTION_CODES = new Set<number>([
@@ -587,8 +587,8 @@ export const HRM_SALARY_COMPUTED_OPTION_CODES = new Set<number>([
 
 /** 工资条模板明细类型 */
 export const HrmSalarySlipTemplateOptionType = {
-  CATEGORY: 1,
-  ITEM: 2,
+  CATEGORY: 1, // 分类
+  ITEM: 2, // 工资项
 } as const;
 
 /** 薪资调整记录类型 */
@@ -782,27 +782,27 @@ export const HRM_WEEK_OPTIONS = [
 
 /** 绩效计划状态 */
 export const HrmPerformancePlanStatus = {
-  DRAFT: 1,
-  NOT_STARTED: 2,
-  RUNNING: 3,
-  ARCHIVED: 4,
-  TERMINATED: 5,
+  DRAFT: 1, // 草稿
+  NOT_STARTED: 2, // 未开始
+  RUNNING: 3, // 进行中
+  ARCHIVED: 4, // 已归档
+  TERMINATED: 5, // 已终止
 } as const;
 
 /** 绩效申诉超期处理动作 */
 export const HrmPerformanceAppealTimeoutAction = {
-  REJECT: 1,
-  APPROVE: 2,
+  REJECT: 1, // 自动拒绝
+  APPROVE: 2, // 自动通过
 } as const;
 
 /** 绩效考核周期类型 */
 export const HrmPerformanceCycleType = {
-  MONTH: 1,
-  QUARTER: 2,
-  FIRST_HALF_YEAR: 3,
-  SECOND_HALF_YEAR: 4,
-  YEAR: 5,
-  OTHER: 6,
+  MONTH: 1, // 月度
+  QUARTER: 2, // 季度
+  FIRST_HALF_YEAR: 3, // 上半年
+  SECOND_HALF_YEAR: 4, // 下半年
+  YEAR: 5, // 全年
+  OTHER: 6, // 其他
 } as const;
 
 export const HrmPerformanceCycleTypeOptions = [
@@ -816,32 +816,32 @@ export const HrmPerformanceCycleTypeOptions = [
 
 /** 绩效考核范围类型 */
 export const HrmPerformancePlanScopeType = {
-  EMPLOYEE_DEPT: 1,
-  EMPLOYMENT: 2,
+  EMPLOYEE_DEPT: 1, // 员工部门
+  EMPLOYMENT: 2, // 聘用形式
 } as const;
 
 /** 绩效指标制定类型 */
 export const HrmPerformanceQuotaSettingType = {
-  SYSTEM: 1,
-  EMPLOYEE: 2,
+  SYSTEM: 1, // 系统制定
+  EMPLOYEE: 2, // 员工制定
 } as const;
 
 /** 绩效总分计算方式 */
 export const HrmPerformanceScoreCalculation = {
-  WEIGHTED: 1,
+  WEIGHTED: 1, // 加权计算
 } as const;
 
 /** 绩效评分上限类型 */
 export const HrmPerformanceUpperLimitType = {
-  UNIFIED: 1,
+  UNIFIED: 1, // 统一上限
 } as const;
 
 /** 绩效评分人类型 */
 export const HrmPerformanceRaterType = {
-  SUPERIOR: 1,
-  DEPT_LEADER: 2,
-  SPECIFIED: 3,
-  SELF: 4,
+  SUPERIOR: 1, // 上级
+  DEPT_LEADER: 2, // 部门负责人
+  SPECIFIED: 3, // 指定员工
+  SELF: 4, // 被考核人
 } as const;
 
 export const HrmPerformanceHandlerTypeOptions = [
@@ -859,22 +859,23 @@ export const HRM_PERFORMANCE_RATER_MAX_LEVEL = 10;
 
 /** 绩效评分方式 */
 export const HrmPerformanceReviewScoringType = {
-  QUOTA: 1,
-  TOTAL: 2,
+  QUOTA: 1, // 按指标评分
+  TOTAL: 2, // 按总分评分
 } as const;
 
 /** 绩效评分内容可见范围 */
 export const HrmPerformanceReviewVisibleContent = {
-  SELF: 1,
-  ALL: 2,
+  SELF: 1, // 仅自己
+  ALL: 2, // 全部评分
 } as const;
 
 /** 绩效指标类型 */
 export const HrmPerformanceQuotaType = {
-  PERFORMANCE: 1,
-  BEHAVIOR: 2,
+  PERFORMANCE: 1, // 业绩指标
+  BEHAVIOR: 2, // 行为态度指标
 } as const;
 
+/** 绩效指标评分类型 */
 export const HrmPerformanceQuotaScoreType = {
   DIRECT_INPUT: 1, // 直接输入
   COMPLETION_RATE: 2, // 完成率
@@ -882,62 +883,62 @@ export const HrmPerformanceQuotaScoreType = {
 
 /** 员工绩效考核阶段状态 */
 export const HrmPerformanceAssessmentStageStatus = {
-  NOT_PROCESSED: 0,
-  PROCESSED: 1,
-  PENDING: 2,
-  REJECTED: 3,
-  PROCESSING: 4,
-  APPEALED: 5,
+  NOT_PROCESSED: 0, // 未处理
+  PROCESSED: 1, // 已处理
+  PENDING: 2, // 待处理
+  REJECTED: 3, // 已驳回
+  PROCESSING: 4, // 处理中
+  APPEALED: 5, // 已申诉
 } as const;
 
 /** 绩效业务阶段类型 */
 export const HrmPerformanceStageType = {
-  NOT_STARTED: 0,
-  FILL_QUOTA: 1,
-  TARGET_CONFIRM: 2,
-  SELF_SCORE: 3,
-  OTHER_SCORE: 4,
-  RESULT_AUDIT: 5,
-  RESULT_CONFIRM: 6,
-  APPEAL_CONFIRM: 7,
-  ARCHIVED: 8,
-  EXECUTING: 9,
-  END: 10,
+  NOT_STARTED: 0, // 未开始
+  FILL_QUOTA: 1, // 员工填写
+  TARGET_CONFIRM: 2, // 目标确认
+  SELF_SCORE: 3, // 自评
+  OTHER_SCORE: 4, // 他人评分
+  RESULT_AUDIT: 5, // 结果审核
+  RESULT_CONFIRM: 6, // 结果确认
+  APPEAL_CONFIRM: 7, // 申诉确认
+  ARCHIVED: 8, // 归档
+  EXECUTING: 9, // 执行中
+  END: 10, // 结束
 } as const;
 
 /** 绩效申诉状态 */
 export const HrmPerformanceAppealStatus = {
-  NONE: 0,
-  PENDING: 1,
-  PASS: 2,
-  REJECT: 3,
-  CANCEL: 4,
+  NONE: 0, // 无申诉
+  PENDING: 1, // 待处理
+  PASS: 2, // 已通过
+  REJECT: 3, // 已驳回
+  CANCEL: 4, // 已取消
 } as const;
 
 /** 绩效确认结果 */
 export const HrmPerformanceConfirmationResult = {
-  REJECT: 0,
-  PASS: 1,
+  REJECT: 0, // 驳回
+  PASS: 1, // 通过
 } as const;
 
 /** 工资条排序字段类型 */
 export const HrmSalarySlipOrderType = {
-  SEND_TIME: 1,
-  REAL_PAY_SALARY: 2,
+  SEND_TIME: 1, // 发放时间
+  REAL_PAY_SALARY: 2, // 实发工资
 } as const;
 
 /** 工资条排序方向 */
 export const HrmSalarySlipOrder = {
-  DESC: 1,
-  ASC: 2,
+  DESC: 1, // 降序
+  ASC: 2, // 升序
 } as const;
 
 /** 工资条排序选项 */
 export const HrmSalarySlipSort = {
-  RECENT_SEND: 1,
-  EARLIEST_SEND: 2,
-  REAL_PAY_ASC: 3,
-  REAL_PAY_DESC: 4,
+  RECENT_SEND: 1, // 按最近发放
+  EARLIEST_SEND: 2, // 按最早发放
+  REAL_PAY_ASC: 3, // 按实发工资升序
+  REAL_PAY_DESC: 4, // 按实发工资降序
 } as const;
 
 export const HRM_SALARY_SLIP_SORT_OPTIONS = [

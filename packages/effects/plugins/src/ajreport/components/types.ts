@@ -3,11 +3,11 @@
  * MongoDB、Redis 的查询配置可能是 AJ 的宽松写法（单引号、键不带引号、${参数}），用 JAVASCRIPT 只做语法高亮、不校验
  */
 export const AJ_MONACO_MODE = {
-  SQL: 'sql',
-  JSON: 'json',
-  JAVASCRIPT: 'javascript',
-  JAVA: 'java',
-  TEXT: 'plaintext',
+  SQL: 'sql', // SQL
+  JSON: 'json', // JSON
+  JAVASCRIPT: 'javascript', // JavaScript
+  JAVA: 'java', // Java
+  TEXT: 'plaintext', // 纯文本
 } as const;
 
 /** AjMonacoEditor 的属性（同 CodeEditor 的 value、mode、readonly、bordered） */

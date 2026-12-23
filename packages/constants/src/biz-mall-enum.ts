@@ -3,10 +3,10 @@
  * 商品 首页 日期类型
  */
 export enum TimeRangeTypeEnum {
-  DAY30 = 1,
-  WEEK = 7,
-  MONTH = 30,
-  YEAR = 365,
+  DAY30 = 1, // 近 30 天
+  WEEK = 7, // 本周
+  MONTH = 30, // 本月
+  YEAR = 365, // 本年
 }
 
 /**
@@ -16,15 +16,15 @@ export const ProductSpuStatusEnum = {
   RECYCLE: {
     status: -1,
     name: '回收站',
-  },
+  }, // 回收站
   DISABLE: {
     status: 0,
     name: '下架',
-  },
+  }, // 仓库中（下架）
   ENABLE: {
     status: 1,
     name: '上架',
-  },
+  }, // 出售中（上架）
 };
 
 // ========== MALL - 营销模块 ==========
@@ -35,11 +35,11 @@ export const CouponTemplateValidityTypeEnum = {
   DATE: {
     type: 1,
     name: '固定日期可用',
-  },
+  }, // 固定日期可用
   TERM: {
     type: 2,
     name: '领取之后可用',
-  },
+  }, // 领取之后可用
 };
 
 /**
@@ -49,15 +49,15 @@ export const CouponTemplateTakeTypeEnum = {
   USER: {
     type: 1,
     name: '直接领取',
-  },
+  }, // 直接领取
   ADMIN: {
     type: 2,
     name: '指定发放',
-  },
+  }, // 指定发放
   REGISTER: {
     type: 3,
     name: '新人券',
-  },
+  }, // 新人券
 };
 
 /**
@@ -67,15 +67,15 @@ export const PromotionProductScopeEnum = {
   ALL: {
     scope: 1,
     name: '通用劵',
-  },
+  }, // 通用券（全部商品）
   SPU: {
     scope: 2,
     name: '商品劵',
-  },
+  }, // 指定商品
   CATEGORY: {
     scope: 3,
     name: '品类劵',
-  },
+  }, // 指定分类
 };
 
 /**
@@ -85,11 +85,11 @@ export const PromotionConditionTypeEnum = {
   PRICE: {
     type: 10,
     name: '满 N 元',
-  },
+  }, // 满 N 元
   COUNT: {
     type: 20,
     name: '满 N 件',
-  },
+  }, // 满 N 件
 };
 
 /**
@@ -99,11 +99,11 @@ export const PromotionDiscountTypeEnum = {
   PRICE: {
     type: 1,
     name: '满减',
-  },
+  }, // 满减（具体金额）
   PERCENT: {
     type: 2,
     name: '折扣',
-  },
+  }, // 折扣（百分比）
 };
 
 // ========== MALL - 交易模块 ==========
@@ -114,11 +114,11 @@ export const BrokerageRecordBizTypeEnum = {
   ORDER: {
     type: 1,
     name: '获得推广佣金',
-  },
+  }, // 获得推广佣金
   WITHDRAW: {
     type: 2,
     name: '提现申请',
-  },
+  }, // 提现申请
 };
 /**
  * 佣金提现状态枚举
@@ -127,23 +127,23 @@ export const BrokerageWithdrawStatusEnum = {
   AUDITING: {
     status: 0,
     name: '审核中',
-  },
+  }, // 审核中
   AUDIT_SUCCESS: {
     status: 10,
     name: '审核通过',
-  },
+  }, // 审核通过
   AUDIT_FAIL: {
     status: 20,
     name: '审核不通过',
-  },
+  }, // 审核不通过
   WITHDRAW_SUCCESS: {
     status: 11,
     name: '提现成功',
-  },
+  }, // 提现成功
   WITHDRAW_FAIL: {
     status: 21,
     name: '提现失败',
-  },
+  }, // 提现失败
 };
 /**
  * 佣金提现类型枚举
@@ -152,19 +152,19 @@ export const BrokerageWithdrawTypeEnum = {
   WALLET: {
     type: 1,
     name: '钱包',
-  },
+  }, // 钱包
   BANK: {
     type: 2,
     name: '银行卡',
-  },
+  }, // 银行卡
   WECHAT: {
     type: 3,
     name: '微信',
-  },
+  }, // 微信
   ALIPAY: {
     type: 4,
     name: '支付宝',
-  },
+  }, // 支付宝
 };
 
 /**
@@ -174,11 +174,11 @@ export const DeliveryTypeEnum = {
   EXPRESS: {
     type: 1,
     name: '快递发货',
-  },
+  }, // 快递发货
   PICK_UP: {
     type: 2,
     name: '到店自提',
-  },
+  }, // 到店自提
 };
 /**
  * 交易订单 - 状态
@@ -187,23 +187,23 @@ export const TradeOrderStatusEnum = {
   UNPAID: {
     status: 0,
     name: '待支付',
-  },
+  }, // 待支付
   UNDELIVERED: {
     status: 10,
     name: '待发货',
-  },
+  }, // 待发货
   DELIVERED: {
     status: 20,
     name: '已发货',
-  },
+  }, // 已发货，待收货
   COMPLETED: {
     status: 30,
     name: '已完成',
-  },
+  }, // 已完成
   CANCELED: {
     status: 40,
     name: '已取消',
-  },
+  }, // 已取消
 };
 
 /** 客服消息类型枚举类 */

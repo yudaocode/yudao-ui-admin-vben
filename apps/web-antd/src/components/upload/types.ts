@@ -1,10 +1,11 @@
 import type { InputProps, TextAreaProps } from 'ant-design-vue';
 
+/** 上传结果状态枚举 */
 export enum UploadResultStatus {
-  DONE = 'done',
-  ERROR = 'error',
-  SUCCESS = 'success',
-  UPLOADING = 'uploading',
+  DONE = 'done', // 上传完成
+  ERROR = 'error', // 上传失败
+  SUCCESS = 'success', // 上传成功
+  UPLOADING = 'uploading', // 上传中
 }
 
 export type UploadListType = 'picture' | 'picture-card' | 'text';

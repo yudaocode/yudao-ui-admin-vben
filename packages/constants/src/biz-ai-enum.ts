@@ -8,8 +8,8 @@ export const AiPlatformEnum = {
   ZHIPU: 'ZHIPU', // 智谱 AI
   IFLYTEK: 'IFLYTEK', // 讯飞
   SILICONFLOW: 'SILICONFLOW', // 硅基流动
-  OPENAI: 'OPENAI',
-  OLLAMA: 'OLLAMA',
+  OPENAI: 'OPENAI', // OpenAI
+  OLLAMA: 'OLLAMA', // Ollama
   STABILITYAI: 'STABILITYAI', // Stability AI
   MIDJOURNEY: 'MIDJOURNEY', // Midjourney
   SUNO: 'SUNO', // Suno AI
@@ -20,6 +20,9 @@ export const AiPlatformEnum = {
   GEMINI: 'GEMINI', // 谷歌 Gemini（视频生成为 Vertex AI Veo）
 };
 
+/**
+ * AI 模型类型的枚举
+ */
 export const AiModelTypeEnum = {
   CHAT: 1, // 聊天
   IMAGE: 2, // 图像
@@ -170,12 +173,12 @@ export const AiImageStatusEnum = {
  * AI 绘图涉及平台的枚举
  */
 export const AiImagePlatformEnum = {
-  OPENAI: 'OPENAI',
-  ALIBABA: 'ALIBABA',
-  SILICONFLOW: 'SILICONFLOW',
-  STABILITYAI: 'STABILITYAI',
-  BYTEDANCE: 'BYTEDANCE',
-  MIDJOURNEY: 'MIDJOURNEY',
+  OPENAI: 'OPENAI', // OpenAI
+  ALIBABA: 'ALIBABA', // 阿里
+  SILICONFLOW: 'SILICONFLOW', // 硅基流动
+  STABILITYAI: 'STABILITYAI', // Stability AI
+  BYTEDANCE: 'BYTEDANCE', // 字节
+  MIDJOURNEY: 'MIDJOURNEY', // Midjourney
 };
 
 /**
@@ -421,8 +424,8 @@ export const AiPptLanguageEnum = {
  * AI PPT 导出格式的枚举
  */
 export enum AiPptExportFormatEnum {
-  PDF = 'pdf',
-  PPTX = 'pptx',
+  PDF = 'pdf', // PDF 文档
+  PPTX = 'pptx', // PPTX 演示文稿
 }
 
 export const AiPptImagePlatforms: string[] = [
@@ -810,86 +813,102 @@ export const AiKnowledgeDocumentPreviewTypeEnum = {
  * AI 知识库检索模式（字符串）
  */
 export const KnowledgeRetrievalModeEnum = {
-  VECTOR: 'VECTOR',
-  KEYWORD: 'KEYWORD',
-  HYBRID: 'HYBRID',
+  VECTOR: 'VECTOR', // 向量
+  KEYWORD: 'KEYWORD', // 全文
+  HYBRID: 'HYBRID', // 混合
 };
 
 /**
- * AI 知识库全文索引状态：0 未构建；10 构建中；20 就绪；30 失败
+ * AI 知识库全文索引状态
  */
 export const KnowledgeSearchIndexStatusEnum = {
-  NONE: 0,
-  BUILDING: 10,
-  READY: 20,
-  FAIL: 30,
+  NONE: 0, // 未构建
+  BUILDING: 10, // 构建中
+  READY: 20, // 就绪
+  FAIL: 30, // 失败
 };
 
 /**
  * AI 知识库融合策略
  */
-export const KnowledgeFusionStrategyEnum = { RRF: 1, WEIGHTED_SUM: 2 };
+export const KnowledgeFusionStrategyEnum = {
+  RRF: 1, // RRF（倒数排名融合）
+  WEIGHTED_SUM: 2, // 加权和
+};
 
 /**
  * AI 知识库解析引擎
  */
-export const KnowledgeParseEngineEnum = { BUILTIN: 1, DOCLING: 2 };
+export const KnowledgeParseEngineEnum = {
+  BUILTIN: 1, // 内置解析
+  DOCLING: 2, // Docling
+};
 
 /**
  * AI 知识库去重策略
  */
 export const KnowledgeDedupStrategyEnum = {
-  NONE: 0,
-  NAME: 1,
-  CONTENT: 2,
-  NAME_OR_CONTENT: 3,
+  NONE: 0, // 不判重
+  NAME: 1, // 按文件名
+  CONTENT: 2, // 按内容
+  NAME_OR_CONTENT: 3, // 按文件名或内容
 };
 
 /**
  * AI 知识库冲突动作
  */
-export const KnowledgeDedupActionEnum = { REJECT: 0, SKIP: 1, OVERWRITE: 2 };
+export const KnowledgeDedupActionEnum = {
+  REJECT: 0, // 拒绝
+  SKIP: 1, // 跳过
+  OVERWRITE: 2, // 覆盖
+};
 
 /**
  * AI 知识库文档处理状态
  */
 export const KnowledgeDocumentProcessStatusEnum = {
-  PENDING: 0,
-  PARSING: 1,
-  PROCESSING: 2,
-  SUCCESS: 3,
-  FAIL: 4,
+  PENDING: 0, // 待处理
+  PARSING: 1, // 解析中
+  PROCESSING: 2, // 处理中
+  SUCCESS: 3, // 处理完成
+  FAIL: 4, // 处理失败
 };
 
 /**
  * AI 知识库文档来源
  */
-export const KnowledgeDocumentSourceEnum = { UPLOAD: 10, URL: 20 };
+export const KnowledgeDocumentSourceEnum = {
+  UPLOAD: 10, // 上传
+  URL: 20, // 远程链接
+};
 
 /**
  * AI 知识库文档分段方式
  */
 export const KnowledgeChunkStrategyEnum = {
-  AUTO: 1,
-  DELIMITER: 2,
-  REGEX: 3,
-  SMART: 4,
+  AUTO: 1, // 自动
+  DELIMITER: 2, // 按分隔符
+  REGEX: 3, // 正则
+  SMART: 4, // 智能
 };
 
 /**
- * AI 知识库分段来源：10 文档正文；20 图片（图注、OCR）
+ * AI 知识库分段来源
  */
-export const KnowledgeChunkSourceEnum = { TEXT: 10, IMAGE: 20 };
+export const KnowledgeChunkSourceEnum = {
+  TEXT: 10, // 文档正文
+  IMAGE: 20, // 图片（图注、OCR）
+};
 
 /**
  * AI 知识库导入预览处理结果
  */
 export const KnowledgeImportResultEnum = {
-  IMPORT: 0,
-  REJECT: 1,
-  SKIP: 2,
-  OVERWRITE: 3,
-  CONFLICT: 4,
+  IMPORT: 0, // 正常导入
+  REJECT: 1, // 拒绝：整批不能提交
+  SKIP: 2, // 跳过
+  OVERWRITE: 3, // 覆盖旧文档
+  CONFLICT: 4, // 不导入：覆盖有歧义、旧文档处理中或批内重复
 };
 
 export const AI_HOME_USAGE_DAYS = [7, 14, 30] as const; // AI 首页使用概览支持的统计天数，含今天

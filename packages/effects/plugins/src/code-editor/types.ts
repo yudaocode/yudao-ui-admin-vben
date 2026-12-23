@@ -1,12 +1,13 @@
+/** 代码编辑器模式枚举 */
 export enum MODE {
-  HTML = 'htmlmixed',
-  JAVA = 'text/x-java',
-  JS = 'javascript',
-  JSON = 'application/json',
-  SQL = 'text/x-sql',
-  TS = 'text/typescript',
-  VUE = 'vue',
-  XML = 'application/xml',
+  HTML = 'htmlmixed', // HTML 混合内容
+  JAVA = 'text/x-java', // Java 代码
+  JS = 'javascript', // JavaScript 代码
+  JSON = 'application/json', // JSON 数据
+  SQL = 'text/x-sql', // SQL 语句
+  TS = 'text/typescript', // TypeScript 代码
+  VUE = 'vue', // Vue 单文件组件
+  XML = 'application/xml', // XML 文档
 }
 
 export interface CodeEditorProps {

@@ -11,9 +11,9 @@ import { buildVueDompurifyHTMLDirective } from 'vue-dompurify-html';
 
 /** 列的显示方式，存在列配置 dynamicAddTable[].displayType；缺字段按纯文本 */
 export const AJ_TABLE_COLUMN_DISPLAY_TYPE = {
-  TEXT: 'text',
-  HTML: 'html',
-  IMAGE: 'image',
+  TEXT: 'text', // 纯文本
+  HTML: 'html', // HTML
+  IMAGE: 'image', // 图片
 } as const;
 
 export const AJ_TABLE_COLUMN_DISPLAY_TYPE_OPTIONS = [

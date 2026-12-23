@@ -32,10 +32,11 @@ import { getSimpleUserList } from '#/api/system/user';
 import { $t } from '#/locales';
 import { getRangePickerDefaultProps } from '#/utils';
 
+/** 产品销售统计行类型枚举 */
 enum ProductSalesRowTypeEnum {
-  CATEGORY_SUMMARY = 'categorySummary',
-  DETAIL = 'detail',
-  PRODUCT_SUMMARY = 'productSummary',
+  CATEGORY_SUMMARY = 'categorySummary', // 产品分类汇总行
+  DETAIL = 'detail', // 明细行
+  PRODUCT_SUMMARY = 'productSummary', // 产品汇总行
 }
 
 type ProductSalesRow = Partial<CrmStatisticsProductSalesRespVO> & {

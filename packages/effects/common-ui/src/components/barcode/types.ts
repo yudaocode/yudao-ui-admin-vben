@@ -1,9 +1,9 @@
 /** 条码格式枚举 */
 export const BarcodeFormatEnum = {
-  QR_CODE: 1,
-  EAN13: 2,
-  CODE39: 3,
-  UPC_A: 4,
+  QR_CODE: 1, // 二维码
+  EAN13: 2, // EAN-13 商品条码
+  CODE39: 3, // Code 39 条码
+  UPC_A: 4, // UPC-A 商品条码
 } as const;
 
 export type BarcodeFormat =

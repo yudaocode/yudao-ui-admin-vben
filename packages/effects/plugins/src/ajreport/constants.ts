@@ -7,11 +7,11 @@
 
 /** 报表类型取值 */
 export const AJ_REPORT_TYPE = {
-  DASHBOARD: 'screen',
-  EXCEL: 'excel',
-  WORD: 'word',
-  PDF: 'pdf',
-  PRINT: 'print',
+  DASHBOARD: 'screen', // 大屏报表
+  EXCEL: 'excel', // Excel 报表
+  WORD: 'word', // Word 报表
+  PDF: 'pdf', // PDF 报表
+  PRINT: 'print', // 打印模板
 } as const;
 
 export const AJ_DOCUMENT_TYPES: string[] = [
@@ -20,31 +20,31 @@ export const AJ_DOCUMENT_TYPES: string[] = [
   AJ_REPORT_TYPE.PDF,
 ]; // 数据报表（文档域）可新建的类型：Excel、Word、PDF
 
-/** 可见范围：0 全部；1 指定用户、角色（创建人始终可见） */
-export const AJ_VIEW_SCOPE = { ALL: 0, SPECIFIED: 1 } as const;
+/** 可见范围 */
+export const AJ_VIEW_SCOPE = {
+  ALL: 0, // 全部
+  SPECIFIED: 1, // 指定用户、角色（创建人始终可见）
+} as const;
 
 export const AJ_CODE_PATTERN = /^\w+$/; // 编码类字段允许的字符：英文字母、数字、下划线（大屏、数据报表）
 
 export const AJ_PRINT_CODE_PATTERN = /^[\w.-]+$/; // 打印模板编码允许的字符：字母、数字、下划线、点、短横线
 
-/**
- * 大屏 ZIP 导出方式（接口参数 showDataSet）：
- * 2 是完整包，附带数据集定义 dataset.json，需要数据集查询权限
- */
+/** 大屏 ZIP 导出方式（接口参数 showDataSet） */
 export const AJ_DASHBOARD_EXPORT_TYPE = {
-  STATIC: 0,
-  DYNAMIC: 1,
-  WITH_DATA_SET: 2,
+  STATIC: 0, // 不包含数据集
+  DYNAMIC: 1, // 包含数据集引用，不带数据集定义
+  WITH_DATA_SET: 2, // 完整包，附带数据集定义 dataset.json，需要数据集查询权限
 } as const;
 
 export const AJ_DASHBOARD_FIT_QUERY = 'ajDashboardFit'; // 大屏查看器适配方式的查询参数名：只覆盖本次查看、不保存
 /** 大屏查看器的适配方式 */
 export const AJ_DASHBOARD_FIT_MODE = {
-  CONTAIN: 1,
-  WIDTH: 2,
-  HEIGHT: 3,
-  FILL: 4,
-  FLUID: 5,
+  CONTAIN: 1, // 等比居中
+  WIDTH: 2, // 定宽滚动
+  HEIGHT: 3, // 定高滚动
+  FILL: 4, // 拉伸铺满
+  FLUID: 5, // 宽度自适应
 } as const;
 export type AjDashboardFitMode =
   (typeof AJ_DASHBOARD_FIT_MODE)[keyof typeof AJ_DASHBOARD_FIT_MODE];
@@ -107,9 +107,9 @@ export function toAjDashboardFitQuery(mode: unknown): string | undefined {
 
 /** Excel 报表导出类型 */
 export const AJ_EXCEL_EXPORT_TYPE = {
-  EXCEL: 'excel',
-  PDF: 'pdf',
-  WORD: 'word',
+  EXCEL: 'excel', // 导出 Excel
+  PDF: 'pdf', // 导出 PDF
+  WORD: 'word', // 导出 Word
 } as const;
 
 export const AJ_SHARE_LINK_INVALID_CODE = '1003002191'; // 分享链接已失效的错误码（后端 AJ_SHARE_LINK_INVALID）：令牌失效、分享撤销、过期统一返回
@@ -258,17 +258,17 @@ export const AJ_SHARE_LINK_ROUTE_NAME = 'ReportAjShareLink'; // 匿名分享页�
 
 /** Excel 查询参数的输入类型 */
 export const AJ_EXCEL_PARAM_TYPE = {
-  TEXT: 'text',
-  NUMBER: 'number',
-  DATE: 'date',
-  DATETIME: 'datetime',
-  SELECT: 'select',
+  TEXT: 'text', // 文本
+  NUMBER: 'number', // 数字
+  DATE: 'date', // 日期
+  DATETIME: 'datetime', // 日期时间
+  SELECT: 'select', // 下拉
 } as const;
 
 export const AJ_EXCEL_PAGE_SIZES = [50, 20, 100, 200, 500]; // Excel 查看设置：展示分页的每页行数选项，第一个为默认
 
 /** Excel 查看设置：导出、打印的 A4 纸张方向 */
 export const AJ_EXCEL_PAGE_ORIENTATION = {
-  PORTRAIT: 'portrait',
-  LANDSCAPE: 'landscape',
+  PORTRAIT: 'portrait', // 纵向
+  LANDSCAPE: 'landscape', // 横向
 } as const;

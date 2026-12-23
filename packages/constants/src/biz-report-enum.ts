@@ -9,14 +9,17 @@ export const AJ_DATA_SET_PERMISSION = {
 } as const;
 
 /** 数据集类型取值 */
-export const AJ_DATA_SET_TYPE = { SQL: 'sql', HTTP: 'http' } as const;
+export const AJ_DATA_SET_TYPE = {
+  SQL: 'sql', // SQL 查询
+  HTTP: 'http', // HTTP 接口
+} as const;
 
 /** 数据源的执行方式：数据集表单按它切换查询写法、参数说明 */
 export const AJ_DATA_SOURCE_FAMILY = {
-  JDBC: 'jdbc',
-  HTTP: 'http',
-  MONGODB: 'mongodb',
-  REDIS: 'redis',
+  JDBC: 'jdbc', // 关系型数据库，经 JDBC 连接
+  HTTP: 'http', // HTTP 接口，含 Elasticsearch SQL
+  MONGODB: 'mongodb', // MongoDB
+  REDIS: 'redis', // Redis
 } as const;
 
 export type AjDataSourceFamily =
@@ -24,13 +27,16 @@ export type AjDataSourceFamily =
 
 /** 数据转换类型取值；js、javaBean 是脚本，需要脚本权限 */
 export const AJ_TRANSFORM_TYPE = {
-  JS: 'js',
-  GROOVY: 'javaBean',
-  DICT: 'dict',
+  JS: 'js', // JS 脚本
+  GROOVY: 'javaBean', // Groovy 脚本
+  DICT: 'dict', // 字典翻译
 } as const;
 
 /** 数据转换的执行阶段，对应后端 AjDataSetTransformStageEnum；空按后置 */
-export const AJ_TRANSFORM_STAGE = { BEFORE: 'before', AFTER: 'after' } as const;
+export const AJ_TRANSFORM_STAGE = {
+  BEFORE: 'before', // 前置处理
+  AFTER: 'after', // 后置转换
+} as const;
 
 export const AJ_SCRIPT_TRANSFORM_TYPES: string[] = [
   AJ_TRANSFORM_TYPE.JS,

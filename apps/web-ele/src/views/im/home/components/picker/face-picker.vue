@@ -39,10 +39,10 @@ const uploadInputRef = useTemplateRef<HTMLInputElement>('uploadInputRef');
 
 const faceStore = useFaceStore();
 
-// tab 标识常量；pack:N 类用 packTabKey() 拼出，避免散落字符串字面量
+/** tab 标识常量；pack:N 类用 packTabKey() 拼出，避免散落字符串字面量 */
 const FACE_TAB = {
-  EMOJI: 'emoji',
-  MINE: 'mine',
+  EMOJI: 'emoji', // emoji 表情
+  MINE: 'mine', // 个人表情
 } as const;
 
 /** 生成表情包标签页的键 */

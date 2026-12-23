@@ -31,36 +31,36 @@ export const IoTDeviceStatusEnum = {
     label: '在线',
     value: '1',
     tagType: 'success',
-  },
+  }, // 在线
   OFFLINE: {
     label: '离线',
     value: '2',
     tagType: 'danger',
-  },
+  }, // 离线
   // 启用状态
   ENABLED: {
     label: '正常',
     value: 0,
     value2: 'enabled',
     tagType: 'success',
-  },
+  }, // 正常
   DISABLED: {
     label: '禁用',
     value: 1,
     value2: 'disabled',
     tagType: 'danger',
-  },
+  }, // 禁用
   // 激活状态
   ACTIVATED: {
     label: '已激活',
     value2: 'activated',
     tagType: 'success',
-  },
+  }, // 已激活
   NOT_ACTIVATED: {
     label: '未激活',
     value2: 'not_activated',
     tagType: 'info',
-  },
+  }, // 未激活
 };
 
 // ========== IOT - 产品模块 ==========
@@ -80,22 +80,22 @@ export const ProductStatusEnum = {
 
 /** IoT 协议类型枚举 */
 export enum ProtocolTypeEnum {
-  COAP = 'coap',
-  EMQX = 'emqx',
-  HTTP = 'http',
-  MODBUS_TCP_CLIENT = 'modbus_tcp_client',
-  MODBUS_TCP_SERVER = 'modbus_tcp_server',
-  MQTT = 'mqtt',
-  OPC_UA_CLIENT = 'opc_ua_client',
-  TCP = 'tcp',
-  UDP = 'udp',
-  WEBSOCKET = 'websocket',
+  COAP = 'coap', // CoAP
+  EMQX = 'emqx', // EMQX
+  HTTP = 'http', // HTTP
+  MODBUS_TCP_CLIENT = 'modbus_tcp_client', // Modbus TCP 客户端
+  MODBUS_TCP_SERVER = 'modbus_tcp_server', // Modbus TCP 服务端
+  MQTT = 'mqtt', // MQTT
+  OPC_UA_CLIENT = 'opc_ua_client', // OPC UA 客户端
+  TCP = 'tcp', // TCP
+  UDP = 'udp', // UDP
+  WEBSOCKET = 'websocket', // WebSocket
 }
 
 /** IoT 序列化类型枚举 */
 export enum SerializeTypeEnum {
-  BINARY = 'binary',
-  JSON = 'json',
+  BINARY = 'binary', // 二进制
+  JSON = 'json', // JSON
 }
 
 /** IoT 产品数据解析脚本方向枚举 */
@@ -130,8 +130,8 @@ export const THING_MODEL_GROUP_LABELS = {
 
 /** IoT 产品物模型服务调用方式枚举 */
 export const IoTThingModelServiceCallTypeEnum = {
-  ASYNC: { label: '异步', value: 'async' },
-  SYNC: { label: '同步', value: 'sync' },
+  ASYNC: { label: '异步', value: 'async' }, // 异步
+  SYNC: { label: '同步', value: 'sync' }, // 同步
 };
 
 /** 获取服务调用方式标签 */
@@ -144,9 +144,9 @@ export const getThingModelServiceCallTypeLabel = (
 
 /** IoT 产品物模型事件类型枚举 */
 export const IoTThingModelEventTypeEnum = {
-  INFO: { label: '信息', value: 'info' },
-  ALERT: { label: '告警', value: 'alert' },
-  ERROR: { label: '故障', value: 'error' },
+  INFO: { label: '信息', value: 'info' }, // 信息
+  ALERT: { label: '告警', value: 'alert' }, // 告警
+  ERROR: { label: '故障', value: 'error' }, // 故障
 };
 
 /** 获取事件类型标签 */
@@ -162,9 +162,9 @@ export const IoTThingModelParamDirectionEnum = {
 
 /** IoT 产品物模型访问模式枚举 */
 export const IoTThingModelAccessModeEnum = {
-  READ_WRITE: { label: '读写', value: 'rw' },
-  READ_ONLY: { label: '只读', value: 'r' },
-  WRITE_ONLY: { label: '只写', value: 'w' },
+  READ_WRITE: { label: '读写', value: 'rw' }, // 读写
+  READ_ONLY: { label: '只读', value: 'r' }, // 只读
+  WRITE_ONLY: { label: '只写', value: 'w' }, // 只写
 };
 
 /** 获取访问模式标签 */
@@ -177,15 +177,15 @@ export const getAccessModeLabel = (value: string): string => {
 
 /** 属性值的数据类型 */
 export const IoTDataSpecsDataTypeEnum = {
-  INT: 'int',
-  FLOAT: 'float',
-  DOUBLE: 'double',
-  ENUM: 'enum',
-  BOOL: 'bool',
-  TEXT: 'text',
-  DATE: 'date',
-  STRUCT: 'struct',
-  ARRAY: 'array',
+  INT: 'int', // 整数型
+  FLOAT: 'float', // 单精度浮点型
+  DOUBLE: 'double', // 双精度浮点型
+  ENUM: 'enum', // 枚举型
+  BOOL: 'bool', // 布尔型
+  TEXT: 'text', // 文本型
+  DATE: 'date', // 时间型
+  STRUCT: 'struct', // 结构体
+  ARRAY: 'array', // 数组
 };
 
 const DATA_TYPE_OPTIONS = Object.freeze([
@@ -239,142 +239,142 @@ export const IotDeviceMessageMethodEnum = {
     method: 'thing.state.update',
     name: '设备状态更新',
     upstream: true,
-  },
+  }, // 设备状态更新
 
   // ========== 拓扑管理 ==========
   TOPO_ADD: {
     method: 'thing.topo.add',
     name: '添加拓扑关系',
     upstream: true,
-  },
+  }, // 添加拓扑关系
   TOPO_DELETE: {
     method: 'thing.topo.delete',
     name: '删除拓扑关系',
     upstream: true,
-  },
+  }, // 删除拓扑关系
   TOPO_GET: {
     method: 'thing.topo.get',
     name: '获取拓扑关系',
     upstream: true,
-  },
+  }, // 获取拓扑关系
   TOPO_CHANGE: {
     method: 'thing.topo.change',
     name: '拓扑关系变更通知',
     upstream: false,
-  },
+  }, // 拓扑关系变更通知
 
   // ========== 设备注册 ==========
   DEVICE_REGISTER: {
     method: 'thing.auth.register',
     name: '设备动态注册',
     upstream: true,
-  },
+  }, // 设备动态注册
   SUB_DEVICE_REGISTER: {
     method: 'thing.auth.register.sub',
     name: '子设备动态注册',
     upstream: true,
-  },
+  }, // 子设备动态注册
 
   // ========== 设备属性 ==========
   PROPERTY_POST: {
     method: 'thing.property.post',
     name: '属性上报',
     upstream: true,
-  },
+  }, // 属性上报
   PROPERTY_SET: {
     method: 'thing.property.set',
     name: '属性设置',
     upstream: false,
-  },
+  }, // 属性设置
   PROPERTY_PACK_POST: {
     method: 'thing.event.property.pack.post',
     name: '批量上报（属性 + 事件 + 子设备）',
     upstream: true,
-  },
+  }, // 批量上报（属性 + 事件 + 子设备）
 
   // ========== 设备事件 ==========
   EVENT_POST: {
     method: 'thing.event.post',
     name: '事件上报',
     upstream: true,
-  },
+  }, // 事件上报
 
   // ========== 服务调用 ==========
   SERVICE_INVOKE: {
     method: 'thing.service.invoke',
     name: '服务调用',
     upstream: false,
-  },
+  }, // 服务调用
 
   // ========== 设备配置 ==========
   CONFIG_PUSH: {
     method: 'thing.config.push',
     name: '配置推送',
     upstream: false,
-  },
+  }, // 配置推送
 
   // ========== OTA 固件 ==========
   OTA_UPGRADE: {
     method: 'thing.ota.upgrade',
     name: 'OTA 固件信息推送',
     upstream: false,
-  },
+  }, // OTA 固件信息推送
   OTA_PROGRESS: {
     method: 'thing.ota.progress',
     name: 'OTA 升级进度上报',
     upstream: true,
-  },
+  }, // OTA 升级进度上报
 
   // ========== 设备影子 ==========
   SHADOW_UPDATE: {
     method: 'thing.shadow.update',
     name: '设备影子更新',
     upstream: true,
-  },
+  }, // 设备影子更新
 
   // ========== 透传 ==========
   RAW_POST: {
     method: 'thing.raw.post',
     name: '透传上报',
     upstream: true,
-  },
+  }, // 透传上报
   RAW_PUSH: {
     method: 'thing.raw.push',
     name: '透传下发',
     upstream: false,
-  },
+  }, // 透传下发
 
   // ========== 消息转发 ==========
   MESSAGE_FORWARD: {
     method: 'thing.message.forward',
     name: '消息转发',
     upstream: false,
-  },
+  }, // 消息转发
 } as const;
 
 // ========== IOT - OTA ==========
 
 /** IoT OTA 任务设备范围枚举 */
 export const IoTOtaTaskDeviceScopeEnum = {
-  ALL: { label: '全部设备', value: 1 },
-  SELECT: { label: '指定设备', value: 2 },
+  ALL: { label: '全部设备', value: 1 }, // 全部设备
+  SELECT: { label: '指定设备', value: 2 }, // 指定设备
 };
 
 /** IoT OTA 任务状态枚举 */
 export const IoTOtaTaskStatusEnum = {
-  IN_PROGRESS: { label: '进行中', value: 10 },
-  END: { label: '已结束', value: 20 },
-  CANCELED: { label: '已取消', value: 30 },
+  IN_PROGRESS: { label: '进行中', value: 10 }, // 进行中
+  END: { label: '已结束', value: 20 }, // 已结束
+  CANCELED: { label: '已取消', value: 30 }, // 已取消
 };
 
 /** IoT OTA 升级记录状态枚举 */
 export const IoTOtaTaskRecordStatusEnum = {
-  PENDING: { label: '待推送', value: 0 },
-  PUSHED: { label: '已推送', value: 10 },
-  UPGRADING: { label: '升级中', value: 20 },
-  SUCCESS: { label: '升级成功', value: 30 },
-  FAILURE: { label: '升级失败', value: 40 },
-  CANCELED: { label: '升级取消', value: 50 },
+  PENDING: { label: '待推送', value: 0 }, // 待推送
+  PUSHED: { label: '已推送', value: 10 }, // 已推送
+  UPGRADING: { label: '升级中', value: 20 }, // 升级中
+  SUCCESS: { label: '升级成功', value: 30 }, // 升级成功
+  FAILURE: { label: '升级失败', value: 40 }, // 升级失败
+  CANCELED: { label: '升级取消', value: 50 }, // 升级取消
 };
 
 // ========== IOT - 场景联动 ==========
@@ -460,18 +460,18 @@ export const getActionTypeLabel = (type: number): string => {
 
 /** IoT 场景联动触发条件参数操作符枚举 */
 export const IotRuleSceneTriggerConditionParameterOperatorEnum = {
-  EQUALS: { name: '等于', value: '=' },
-  NOT_EQUALS: { name: '不等于', value: '!=' },
-  GREATER_THAN: { name: '大于', value: '>' },
-  GREATER_THAN_OR_EQUALS: { name: '大于等于', value: '>=' },
-  LESS_THAN: { name: '小于', value: '<' },
-  LESS_THAN_OR_EQUALS: { name: '小于等于', value: '<=' },
-  IN: { name: '在...之中', value: 'in' },
-  NOT_IN: { name: '不在...之中', value: 'not in' },
-  BETWEEN: { name: '在...之间', value: 'between' },
-  NOT_BETWEEN: { name: '不在...之间', value: 'not between' },
-  LIKE: { name: '字符串匹配', value: 'like' },
-  NOT_NULL: { name: '非空', value: 'not null' },
+  EQUALS: { name: '等于', value: '=' }, // 等于
+  NOT_EQUALS: { name: '不等于', value: '!=' }, // 不等于
+  GREATER_THAN: { name: '大于', value: '>' }, // 大于
+  GREATER_THAN_OR_EQUALS: { name: '大于等于', value: '>=' }, // 大于等于
+  LESS_THAN: { name: '小于', value: '<' }, // 小于
+  LESS_THAN_OR_EQUALS: { name: '小于等于', value: '<=' }, // 小于等于
+  IN: { name: '在...之中', value: 'in' }, // 在...之中
+  NOT_IN: { name: '不在...之中', value: 'not in' }, // 不在...之中
+  BETWEEN: { name: '在...之间', value: 'between' }, // 在...之间
+  NOT_BETWEEN: { name: '不在...之间', value: 'not between' }, // 不在...之间
+  LIKE: { name: '字符串匹配', value: 'like' }, // 字符串匹配
+  NOT_NULL: { name: '非空', value: 'not null' }, // 非空
 };
 
 /** IoT 场景联动触发条件类型枚举 */
@@ -501,23 +501,23 @@ export const getConditionTypeOptions = () => conditionTypeOptions;
 
 /** IoT 场景联动触发时间操作符枚举 */
 export const IotRuleSceneTriggerTimeOperatorEnum = {
-  BEFORE_TIME: { name: '在时间之前', value: 'before_time' },
-  AFTER_TIME: { name: '在时间之后', value: 'after_time' },
-  BETWEEN_TIME: { name: '在时间之间', value: 'between_time' },
-  AT_TIME: { name: '在指定时间', value: 'at_time' },
-  BEFORE_TODAY: { name: '在今日之前', value: 'before_today' },
-  AFTER_TODAY: { name: '在今日之后', value: 'after_today' },
-  TODAY: { name: '在今日之间', value: 'today' },
+  BEFORE_TIME: { name: '在时间之前', value: 'before_time' }, // 在时间之前
+  AFTER_TIME: { name: '在时间之后', value: 'after_time' }, // 在时间之后
+  BETWEEN_TIME: { name: '在时间之间', value: 'between_time' }, // 在时间之间
+  AT_TIME: { name: '在指定时间', value: 'at_time' }, // 在指定时间
+  BEFORE_TODAY: { name: '在今日之前', value: 'before_today' }, // 在今日之前
+  AFTER_TODAY: { name: '在今日之后', value: 'after_today' }, // 在今日之后
+  TODAY: { name: '在今日之间', value: 'today' }, // 在今日之间
 };
 
 // ========== IOT - JSON 参数输入 ==========
 
 /** JSON 参数输入组件类型枚举 */
 export const JsonParamsInputTypeEnum = {
-  SERVICE: 'service',
-  EVENT: 'event',
-  PROPERTY: 'property',
-  CUSTOM: 'custom',
+  SERVICE: 'service', // 服务
+  EVENT: 'event', // 事件
+  PROPERTY: 'property', // 属性
+  CUSTOM: 'custom', // 自定义
 };
 
 /** JSON 参数输入组件类型 */
@@ -659,14 +659,14 @@ export const ModbusFunctionCodeOptions = [
 
 /** Modbus 原始数据类型枚举 */
 export const ModbusRawDataTypeEnum = {
-  INT16: 'INT16',
-  UINT16: 'UINT16',
-  INT32: 'INT32',
-  UINT32: 'UINT32',
-  FLOAT: 'FLOAT',
-  DOUBLE: 'DOUBLE',
-  BOOLEAN: 'BOOLEAN',
-  STRING: 'STRING',
+  INT16: 'INT16', // 有符号 16 位整数
+  UINT16: 'UINT16', // 无符号 16 位整数
+  INT32: 'INT32', // 有符号 32 位整数
+  UINT32: 'UINT32', // 无符号 32 位整数
+  FLOAT: 'FLOAT', // 32 位浮点数
+  DOUBLE: 'DOUBLE', // 64 位浮点数
+  BOOLEAN: 'BOOLEAN', // 布尔值
+  STRING: 'STRING', // 字符串
 } as const;
 
 export const ModbusRawDataTypeOptions = [
@@ -752,7 +752,7 @@ export const OpcUaSecurityPolicyOptions = [
 
 /** OPC UA 安全模式：用户名认证只能使用 SignAndEncrypt */
 export const OpcUaSecurityModeEnum = {
-  SIGN_AND_ENCRYPT: 'SignAndEncrypt',
+  SIGN_AND_ENCRYPT: 'SignAndEncrypt', // 签名并加密
 } as const;
 
 export const OpcUaSecurityModeOptions = [
@@ -788,15 +788,15 @@ export const OpcUaCollectModeOptions = [
 
 /** 数据流转目的类型 */
 export const IotDataSinkTypeEnum = {
-  HTTP: 1,
-  TCP: 2,
-  WEBSOCKET: 3,
-  MQTT: 10,
-  DATABASE: 20,
-  REDIS_STREAM: 21,
-  ROCKETMQ: 30,
-  RABBITMQ: 31,
-  KAFKA: 32,
+  HTTP: 1, // HTTP
+  TCP: 2, // TCP
+  WEBSOCKET: 3, // WebSocket
+  MQTT: 10, // MQTT
+  DATABASE: 20, // 数据库
+  REDIS_STREAM: 21, // Redis
+  ROCKETMQ: 30, // RocketMQ
+  RABBITMQ: 31, // RabbitMQ
+  KAFKA: 32, // Kafka
   DEVICE: 40, // 转发到设备
   TOPIC: 41, // 转发到 Topic
 } as const;
@@ -820,12 +820,12 @@ export const IotDataSinkDeviceProtocolTips: Record<string, string> = {
 
 /** Redis 数据结构 */
 export const IotRedisDataStructureEnum = {
-  STREAM: 1,
-  HASH: 2,
-  LIST: 3,
-  SET: 4,
-  ZSET: 5,
-  STRING: 6,
+  STREAM: 1, // Stream 流
+  HASH: 2, // Hash 哈希
+  LIST: 3, // List 列表
+  SET: 4, // Set 集合
+  ZSET: 5, // ZSet 有序集合
+  STRING: 6, // String 字符串
 } as const;
 
 export const IOT_REDIS_DATA_STRUCTURE_OPTIONS = [

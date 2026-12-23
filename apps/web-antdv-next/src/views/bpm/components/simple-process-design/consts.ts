@@ -23,20 +23,11 @@ interface DictDataType {
   value: number | string;
 }
 
-// 时间单位枚举
+/** 时间单位枚举 */
 export enum TimeUnitType {
-  /**
-   * 分钟
-   */
-  MINUTE = 1,
-  /**
-   * 小时
-   */
-  HOUR = 2,
-  /**
-   * 天
-   */
-  DAY = 3,
+  MINUTE = 1, // 分钟
+  HOUR = 2, // 小时
+  DAY = 3, // 天
 }
 
 /** HTTP 请求参数 */

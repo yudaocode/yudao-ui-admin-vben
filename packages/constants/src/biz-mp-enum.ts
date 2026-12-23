@@ -1,46 +1,46 @@
 /** 回复类型枚举 */
 export enum ReplyType {
-  Image = 'image',
-  Music = 'music',
-  News = 'news',
-  Text = 'text',
-  Video = 'video',
-  Voice = 'voice',
+  Image = 'image', // 图片消息
+  Music = 'music', // 音乐消息
+  News = 'news', // 图文消息
+  Text = 'text', // 文本消息
+  Video = 'video', // 视频消息
+  Voice = 'voice', // 语音消息
 }
 
 /** 图文类型枚举 */
 export enum NewsType {
-  Draft = '2',
-  Published = '1',
+  Draft = '2', // 草稿箱图文
+  Published = '1', // 已发布图文
 }
 
 /** 回复素材类型枚举 */
 export enum ReplyMaterialType {
-  Image = 'image',
-  News = 'news',
-  Video = 'video',
-  Voice = 'voice',
+  Image = 'image', // 图片
+  News = 'news', // 图文
+  Video = 'video', // 视频
+  Voice = 'voice', // 语音
 }
 
 /** 微信消息类型枚举 */
 export enum MpMsgType {
-  Event = 'event',
-  Image = 'image',
-  Link = 'link',
-  Location = 'location',
-  Music = 'music',
-  News = 'news',
-  ShortVideo = 'shortvideo',
-  Text = 'text',
-  Video = 'video',
-  Voice = 'voice',
+  Event = 'event', // 事件推送
+  Image = 'image', // 图片消息
+  Link = 'link', // 链接消息
+  Location = 'location', // 地理位置消息
+  Music = 'music', // 音乐消息
+  News = 'news', // 图文消息
+  ShortVideo = 'shortvideo', // 短视频消息
+  Text = 'text', // 文本消息
+  Video = 'video', // 视频消息
+  Voice = 'voice', // 语音消息
 }
 
-/** 自动回复消息类型枚举（Follow: 关注时回复；Message: 消息回复；Keyword: 关键词回复） */
+/** 自动回复消息类型枚举 */
 export enum AutoReplyMsgType {
-  Follow = 1,
-  Message = 2,
-  Keyword = 3,
+  Follow = 1, // 关注时回复
+  Message = 2, // 消息回复
+  Keyword = 3, // 关键词回复
 }
 
 /** 消息类型枚举 */
