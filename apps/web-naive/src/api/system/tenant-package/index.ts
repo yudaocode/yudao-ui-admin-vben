@@ -61,6 +61,6 @@ export function deleteTenantPackageList(ids: number[]) {
 /** 获取租户套餐精简信息列表 */
 export function getTenantPackageList() {
   return requestClient.get<SystemTenantPackageApi.TenantPackage[]>(
-    '/system/tenant-package/get-simple-list',
+    '/system/tenant-package/simple-list',
   );
 }

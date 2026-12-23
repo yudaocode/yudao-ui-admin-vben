@@ -200,7 +200,9 @@ export function exportDevice(params: IotDevicePageReqVO) {
 
 /** 查询设备数量 */
 export function getDeviceCount(productId: number) {
-  return requestClient.get<number>(`/iot/device/count?productId=${productId}`);
+  return requestClient.get<number>(
+    `/iot/device/get-count?productId=${productId}`,
+  );
 }
 
 /** 查询设备精简列表 */

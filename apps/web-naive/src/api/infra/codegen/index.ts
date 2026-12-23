@@ -110,7 +110,7 @@ export function getCodegenTablePage(params: PageParam) {
 /** 查询详情代码生成表定义 */
 export function getCodegenTable(tableId: number) {
   return requestClient.get<InfraCodegenApi.CodegenDetail>(
-    '/infra/codegen/detail',
+    '/infra/codegen/get-detail',
     {
       params: { tableId },
     },

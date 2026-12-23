@@ -39,7 +39,7 @@ export interface DictTypeSimpleRespVO {
 /** 查询字典类型精简列表 */
 export function getSimpleDictTypeList() {
   return requestClient.get<DictTypeSimpleRespVO[]>(
-    '/system/dict-type/list-all-simple',
+    '/system/dict-type/simple-list',
   );
 }
 

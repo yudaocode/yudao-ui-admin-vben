@@ -77,6 +77,6 @@ export function deleteTenantPackageList(ids: number[]) {
 /** 查询租户套餐精简列表 */
 export function getSimpleTenantPackageList() {
   return requestClient.get<TenantPackageSimpleRespVO[]>(
-    '/system/tenant-package/get-simple-list',
+    '/system/tenant-package/simple-list',
   );
 }

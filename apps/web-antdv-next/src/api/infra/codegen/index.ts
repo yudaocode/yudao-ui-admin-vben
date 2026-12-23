@@ -149,7 +149,7 @@ export function getCodegenTablePage(params: CodegenTablePageReqVO) {
 
 /** 查询表和字段定义详情 */
 export function getCodegenDetail(tableId: number) {
-  return requestClient.get<CodegenDetailRespVO>('/infra/codegen/detail', {
+  return requestClient.get<CodegenDetailRespVO>('/infra/codegen/get-detail', {
     params: { tableId },
   });
 }
