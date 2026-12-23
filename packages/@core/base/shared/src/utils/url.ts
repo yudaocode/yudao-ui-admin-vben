@@ -3,12 +3,13 @@ import { openWindow } from './window';
 const SAFE_PROTOCOLS = new Set(['http:', 'https:']);
 
 /**
- * URL 验证
+ * URL 验证，仅支持 http、https 的绝对地址
  * @param path URL 路径
  */
 export function isUrl(path: string): boolean {
   try {
-    return Boolean(new URL(path));
+    const { protocol } = new URL(path);
+    return protocol === 'http:' || protocol === 'https:';
   } catch {
     return false;
   }

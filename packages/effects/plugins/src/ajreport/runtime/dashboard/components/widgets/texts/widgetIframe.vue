@@ -76,10 +76,21 @@ const toGetUrl = (url: string) => {
   return result;
 };
 
+/** 校验 iframe 地址：只允许 http、https（含同站的相对路径），其余协议或无法解析时返回空串 */
+const resolveIframeUrl = (url: string) => {
+  try {
+    const { protocol } = new URL(url, window.location.href);
+    return protocol === 'http:' || protocol === 'https:' ? url : '';
+  } catch {
+    return '';
+  }
+};
+
 /** 更新处理后的URL */
 const updateUrl = () => {
+  // 代入页面参数后再校验，避免参数改变协议
   processedUrl.value = currentIframeUrl.value
-    ? toGetUrl(currentIframeUrl.value)
+    ? resolveIframeUrl(toGetUrl(currentIframeUrl.value))
     : '';
 };
 
@@ -144,7 +155,7 @@ onBeforeUnmount(() => {
   <div class="relative h-full w-full overflow-hidden" :style="containerStyle">
     <transition :name="transitionName">
       <iframe
-        v-if="hasIframes"
+        v-if="processedUrl"
         :ref="`iframe-${currentIframeIndex}`"
         :key="`iframe-${currentIframeIndex}`"
         :style="iframeStyle"
