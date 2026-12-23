@@ -147,8 +147,10 @@ export function receiveAfterSale(id: number) {
 }
 
 /** 拒绝收货 */
-export function refuseAfterSale(id: number) {
-  return requestClient.put<boolean>(`/trade/after-sale/refuse?id=${id}`);
+export function refuseAfterSale(params: AfterSaleRefuseReqVO) {
+  return requestClient.put<boolean>('/trade/after-sale/refuse', null, {
+    params,
+  });
 }
 
 /** 确认退款 */

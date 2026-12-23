@@ -32,6 +32,30 @@ export function useDisagreeFormSchema(): VbenFormSchema[] {
   ];
 }
 
+/** 拒绝收货表单的 schema 配置 */
+export function useRefuseFormSchema(): VbenFormSchema[] {
+  return [
+    {
+      component: 'Input',
+      fieldName: 'id',
+      dependencies: {
+        triggerFields: [''],
+        show: () => false,
+      },
+    },
+    {
+      component: 'Textarea',
+      fieldName: 'refuseMemo',
+      label: '收货备注',
+      componentProps: {
+        placeholder: '请输入收货备注',
+        rows: 4,
+      },
+      rules: z.string().trim().min(1, '收货备注不能为空'),
+    },
+  ];
+}
+
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [

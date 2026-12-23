@@ -21,7 +21,6 @@ import {
   getAfterSaleDetail,
   receiveAfterSale,
   refundAfterSale,
-  refuseAfterSale,
 } from '#/api/mall/trade/after-sale';
 import { useDescription } from '#/components/description';
 import { DictTag } from '#/components/dict-tag';
@@ -35,6 +34,7 @@ import {
   useRefundStatusSchema,
 } from './data';
 import DisagreeForm from './modules/disagree-form.vue';
+import RefuseForm from './modules/refuse-form.vue';
 
 defineOptions({ name: 'TradeAfterSaleDetail' });
 
@@ -109,6 +109,11 @@ const [DisagreeModal, disagreeModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+const [RefuseModal, refuseModalApi] = useVbenModal({
+  connectedComponent: RefuseForm,
+  destroyOnClose: true,
+});
+
 /** 加载售后详情 */
 async function getDetail() {
   loading.value = true;
@@ -175,23 +180,8 @@ async function handleReceive() {
 }
 
 /** 拒绝收货 */
-async function handleRefuse() {
-  try {
-    await confirm('是否拒绝收货？');
-  } catch {
-    return;
-  }
-  const hideLoading = message.loading({
-    content: '正在处理中...',
-    duration: 0,
-  });
-  try {
-    await refuseAfterSale(detailData.value.id!);
-    message.success($t('ui.actionMessage.operationSuccess'));
-    await getDetail();
-  } finally {
-    hideLoading();
-  }
+function handleRefuse() {
+  refuseModalApi.setData({ id: detailData.value.id }).open();
 }
 
 /** 确认退款 */
@@ -285,6 +275,8 @@ onMounted(() => {
 
     <!-- 拒绝售后弹窗 -->
     <DisagreeModal @success="getDetail" />
+    <!-- 拒绝收货弹窗 -->
+    <RefuseModal @success="getDetail" />
 
     <!-- 订单信息 -->
     <div class="mb-4">
