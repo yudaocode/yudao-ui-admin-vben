@@ -178,7 +178,7 @@ export function useFormSchema(
       componentProps: {
         class: '!w-full',
         disabled: headerReadonly,
-        min: 1,
+        min: 0.01,
         placeholder: '请输入工单数量',
         precision: 2,
       },
