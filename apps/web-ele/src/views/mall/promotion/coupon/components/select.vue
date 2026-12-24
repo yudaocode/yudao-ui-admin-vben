@@ -4,6 +4,8 @@ import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/coupon-te
 
 import { ref } from 'vue';
 
+import { CommonStatusEnum } from '@vben/constants';
+
 import { ElButton, ElDialog } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -38,6 +40,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
+            status: CommonStatusEnum.ENABLE,
             canTakeTypes: props.takeType ? [props.takeType] : [],
           }),
       },

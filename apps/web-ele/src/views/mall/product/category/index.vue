@@ -7,6 +7,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { CommonStatusEnum } from '@vben/constants';
 
 import { ElLoading, ElMessage } from 'element-plus';
 
@@ -138,7 +139,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.ADD,
               auth: ['product:category:create'],
-              ifShow: row.parentId === 0,
+              ifShow:
+                row.parentId === 0 && row.status === CommonStatusEnum.ENABLE,
               onClick: () => handleForm(undefined, row.id),
             },
             {

@@ -8,6 +8,7 @@ import { handleTree } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getCategoryList } from '#/api/mall/product/category';
+import { buildStatusOptions } from '#/utils/format';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -28,11 +29,10 @@ export function useFormSchema(): VbenFormSchema[] {
         allowClear: true,
         api: async () => {
           const data = await getCategoryList({ parentId: 0 });
-          data.unshift({
-            id: 0,
-            name: '顶级分类',
-          } as ProductCategoryRespVO);
-          return handleTree(data);
+          return handleTree([
+            { id: 0, name: '顶级分类' } as ProductCategoryRespVO,
+            ...buildStatusOptions(data),
+          ]);
         },
         labelField: 'name',
         valueField: 'id',
