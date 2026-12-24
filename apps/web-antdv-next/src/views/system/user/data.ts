@@ -6,7 +6,7 @@ import { useAccess } from '@vben/access';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { $t } from '@vben/locales';
-import { handleTree } from '@vben/utils';
+import { EMAIL_REGEX, handleTree } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getDeptList } from '#/api/system/dept';
@@ -105,7 +105,11 @@ export function useFormSchema(): VbenFormSchema<UserSaveReqVO>[] {
       fieldName: 'email',
       label: '邮箱',
       component: 'Input',
-      rules: z.string().email('邮箱格式不正确').or(z.literal('')).optional(),
+      rules: z
+        .string()
+        .regex(EMAIL_REGEX, '邮箱格式不正确')
+        .or(z.literal(''))
+        .optional(),
       componentProps: {
         placeholder: '请输入邮箱',
       },

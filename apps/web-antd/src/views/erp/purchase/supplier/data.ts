@@ -7,6 +7,7 @@ import type {
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
+import { EMAIL_REGEX } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 
@@ -62,7 +63,11 @@ export function useFormSchema(): VbenFormSchema<ErpSupplierSaveReqVO>[] {
       componentProps: {
         placeholder: '请输入电子邮箱',
       },
-      rules: z.string().email('邮箱格式不正确').or(z.literal('')).optional(),
+      rules: z
+        .string()
+        .regex(EMAIL_REGEX, '邮箱格式不正确')
+        .or(z.literal(''))
+        .optional(),
     },
     {
       fieldName: 'fax',

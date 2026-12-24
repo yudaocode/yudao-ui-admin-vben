@@ -12,6 +12,7 @@ import { computed, ref, watch } from 'vue';
 import { ProfileBaseSetting, z } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
+import { EMAIL_REGEX } from '@vben/utils';
 
 import { ElMessage } from 'element-plus';
 
@@ -54,7 +55,7 @@ const formSchema = computed((): VbenFormSchema[] => {
       componentProps: {
         placeholder: '请输入用户邮箱',
       },
-      rules: z.string().email('请输入正确的邮箱'),
+      rules: z.string().regex(EMAIL_REGEX, '请输入正确的邮箱'),
     },
     {
       label: '用户性别',

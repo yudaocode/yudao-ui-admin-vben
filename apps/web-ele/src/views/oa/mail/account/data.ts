@@ -6,6 +6,7 @@ import { markRaw } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
+import { EMAIL_REGEX } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 
@@ -93,7 +94,10 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请输入邮箱地址',
       },
-      rules: z.string().min(1, '请输入邮箱地址').email('请输入正确邮箱地址'),
+      rules: z
+        .string()
+        .min(1, '请输入邮箱地址')
+        .regex(EMAIL_REGEX, '请输入正确邮箱地址'),
       dependencies: {
         // 邮箱地址仅创建时可编辑
         triggerFields: ['id'],

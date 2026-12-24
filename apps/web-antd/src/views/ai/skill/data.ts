@@ -4,6 +4,7 @@ import type { AiSkillRespVO } from '#/api/ai/skill';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
+import { HTTP_URL_REGEX } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 
@@ -104,7 +105,7 @@ export function useImportGitFormSchema(): VbenFormSchema[] {
         .string({ message: '仓库地址不能为空' })
         .trim()
         .min(1, '仓库地址不能为空')
-        .regex(/^https?:\/\/\S+$/i, '只支持 http / https 地址'),
+        .regex(HTTP_URL_REGEX, '只支持 http / https 地址'),
     },
     {
       fieldName: 'branch',

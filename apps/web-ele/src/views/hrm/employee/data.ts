@@ -30,7 +30,7 @@ import {
   HrmEmployeeType,
 } from '@vben/constants';
 import { getDictLabel, getIntDictOptions } from '@vben/hooks';
-import { handleTree } from '@vben/utils';
+import { EMAIL_REGEX, handleTree } from '@vben/utils';
 
 import dayjs from 'dayjs';
 
@@ -793,10 +793,7 @@ export function useEmployeePersonalFormSchema(
       fieldName: 'mobile',
       label: '手机号',
       component: 'Input',
-      rules: z
-        .string()
-        .min(1, { message: '手机号不能为空' })
-        .regex(/^1[3-9]\d{9}$/, { message: '请输入正确的手机号码' }),
+      rules: 'mobileRequired',
       componentProps: { maxlength: 11, clearable: true },
     },
     {
@@ -805,7 +802,7 @@ export function useEmployeePersonalFormSchema(
       component: 'Input',
       rules: z
         .string()
-        .email('请输入正确的邮箱地址')
+        .regex(EMAIL_REGEX, '请输入正确的邮箱地址')
         .or(z.literal(''))
         .optional(),
       componentProps: { maxlength: 255, clearable: true },

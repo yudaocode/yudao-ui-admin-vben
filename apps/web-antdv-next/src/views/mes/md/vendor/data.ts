@@ -10,6 +10,7 @@ import {
   MesAutoCodeRuleCode,
 } from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
+import { EMAIL_REGEX } from '@vben/utils';
 
 import { Button } from 'antdv-next';
 
@@ -130,7 +131,11 @@ export function useFormSchema(
       componentProps: {
         placeholder: '请输入供应商邮箱地址',
       },
-      rules: z.string().email('邮箱格式不正确').or(z.literal('')).optional(),
+      rules: z
+        .string()
+        .regex(EMAIL_REGEX, '邮箱格式不正确')
+        .or(z.literal(''))
+        .optional(),
     },
     {
       fieldName: 'telephone',
@@ -174,7 +179,11 @@ export function useFormSchema(
       componentProps: {
         placeholder: '请输入联系人1邮箱',
       },
-      rules: z.string().email('邮箱格式不正确').or(z.literal('')).optional(),
+      rules: z
+        .string()
+        .regex(EMAIL_REGEX, '邮箱格式不正确')
+        .or(z.literal(''))
+        .optional(),
     },
     {
       fieldName: 'contact2Name',
@@ -199,7 +208,11 @@ export function useFormSchema(
       componentProps: {
         placeholder: '请输入联系人2邮箱',
       },
-      rules: z.string().email('邮箱格式不正确').or(z.literal('')).optional(),
+      rules: z
+        .string()
+        .regex(EMAIL_REGEX, '邮箱格式不正确')
+        .or(z.literal(''))
+        .optional(),
     },
     {
       fieldName: 'creditCode',

@@ -22,7 +22,7 @@ import {
   HrmAttendanceMisscardDeductMethod,
 } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { formatDate } from '@vben/utils';
+import { formatDate, MAC_REGEX } from '@vben/utils';
 
 import {
   Alert,
@@ -61,8 +61,6 @@ defineOptions({ name: 'HrmAttendanceGroupForm' });
 const emit = defineEmits<{
   success: [];
 }>();
-
-const macPattern = /^((([0-9a-f]{2}:){5})|(([0-9a-f]{2}-){5}))[0-9a-f]{2}$/i;
 
 const deductionFormRef = ref<FormInstance>();
 
@@ -345,7 +343,7 @@ function validateCardSettings() {
     if (
       wifis.length === 0 ||
       wifis.some(
-        (wifi) => !wifi.ssid?.trim() || !wifi.mac || !macPattern.test(wifi.mac),
+        (wifi) => !wifi.ssid?.trim() || !wifi.mac || !MAC_REGEX.test(wifi.mac),
       )
     ) {
       message.warning('请完整填写 WiFi 名称和正确的 MAC 地址');

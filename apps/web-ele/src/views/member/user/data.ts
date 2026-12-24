@@ -6,7 +6,7 @@ import { h, markRaw } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { formatFenToYuan, yuanToFen } from '@vben/utils';
+import { EMAIL_REGEX, formatFenToYuan, yuanToFen } from '@vben/utils';
 
 import { ElTag } from 'element-plus';
 
@@ -46,7 +46,11 @@ export function useFormSchema(): VbenFormSchema[] {
         maxlength: 50,
         placeholder: '请输入邮箱',
       },
-      rules: z.string().email('邮箱格式不正确').or(z.literal('')).optional(),
+      rules: z
+        .string()
+        .regex(EMAIL_REGEX, '邮箱格式不正确')
+        .or(z.literal(''))
+        .optional(),
     },
     {
       fieldName: 'status',

@@ -9,6 +9,7 @@ import { markRaw } from 'vue';
 import { DICT_TYPE } from '@vben/constants';
 import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
+import { EMAIL_REGEX } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getContactListByCustomer } from '#/api/crm/contact';
@@ -102,7 +103,11 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
       fieldName: 'email',
       label: '邮箱',
       component: 'Input',
-      rules: z.string().email('邮箱格式不正确').or(z.literal('')).nullish(),
+      rules: z
+        .string()
+        .regex(EMAIL_REGEX, '邮箱格式不正确')
+        .or(z.literal(''))
+        .nullish(),
       componentProps: {
         placeholder: '请输入邮箱',
       },

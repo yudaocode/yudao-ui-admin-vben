@@ -9,11 +9,11 @@ import {
   DICT_TYPE,
 } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
+import { EMAIL_REGEX, HTTP_URL_REGEX, isEmail } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 
 export const CHANNEL_RECEIVER_MAX_COUNT = 20; // 收件人数量上限
-const MAIL_REGEXP = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // 邮箱的格式
 const WEBHOOK_PLACEHOLDERS: Record<number, string> = {
   [AiChannelTypeEnum.FEISHU]:
     '例如 https://open.feishu.cn/open-apis/bot/v2/hook/xxxx',
@@ -104,7 +104,7 @@ export function useFormSchema(): VbenFormSchema[] {
       rules: z
         .string({ message: 'Webhook 地址不能为空' })
         .min(1, 'Webhook 地址不能为空')
-        .regex(/^https?:\/\/\S+$/i, 'Webhook 地址只支持 http / https'),
+        .regex(HTTP_URL_REGEX, 'Webhook 地址只支持 http / https'),
     },
     {
       fieldName: 'config.secret',
@@ -206,7 +206,7 @@ export function useFormSchema(): VbenFormSchema[] {
       },
       rules: z
         .string()
-        .regex(MAIL_REGEXP, '发件人邮箱格式不正确')
+        .regex(EMAIL_REGEX, '发件人邮箱格式不正确')
         .optional()
         .or(z.literal('')),
     },
@@ -236,7 +236,7 @@ export function useFormSchema(): VbenFormSchema[] {
           `收件人邮箱最多 ${CHANNEL_RECEIVER_MAX_COUNT} 个`,
         )
         .superRefine((receivers, ctx) => {
-          const invalid = receivers.find((item) => !MAIL_REGEXP.test(item));
+          const invalid = receivers.find((item) => !isEmail(item));
           if (invalid !== undefined) {
             ctx.addIssue({
               code: 'custom',

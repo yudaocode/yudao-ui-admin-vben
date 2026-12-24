@@ -9,7 +9,7 @@ import {
   HRM_WEEK_OPTIONS,
   HrmAttendanceHolidayType,
 } from '@vben/constants';
-import { handleTree } from '@vben/utils';
+import { handleTree, MAC_REGEX } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getSimpleDeptList } from '#/api/system/dept';
@@ -139,10 +139,7 @@ export function useWifiFormSchema(): VbenFormSchema[] {
       rules: z
         .string()
         .min(1, 'MAC 地址不能为空')
-        .regex(
-          /^((([0-9a-f]{2}:){5})|(([0-9a-f]{2}-){5}))[0-9a-f]{2}$/i,
-          'MAC 地址格式不正确',
-        ),
+        .regex(MAC_REGEX, 'MAC 地址格式不正确'),
       componentProps: {
         maxlength: 17,
         placeholder: '例如 00:11:22:33:44:55',

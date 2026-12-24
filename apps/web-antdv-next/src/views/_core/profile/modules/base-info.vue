@@ -11,6 +11,7 @@ import { watch } from 'vue';
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { $t } from '@vben/locales';
+import { EMAIL_REGEX } from '@vben/utils';
 
 import { message } from 'antdv-next';
 
@@ -54,7 +55,7 @@ const [Form, formApi] = useVbenForm({
       componentProps: {
         placeholder: '请输入用户邮箱',
       },
-      rules: z.string().email('请输入正确的邮箱'),
+      rules: z.string().regex(EMAIL_REGEX, '请输入正确的邮箱'),
     },
     {
       label: '用户性别',

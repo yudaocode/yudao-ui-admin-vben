@@ -6,6 +6,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { DICT_TYPE, OA_CONTACT_SCENE_TYPE } from '@vben/constants';
+import { EMAIL_REGEX } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { DictTag } from '#/components/dict-tag';
@@ -86,7 +87,10 @@ export function useFormSchema(): VbenFormSchema[] {
         maxlength: 100,
         placeholder: '请输入邮箱',
       },
-      rules: z.string().min(1, '邮箱不能为空').email('邮箱格式不正确'),
+      rules: z
+        .string()
+        .min(1, '邮箱不能为空')
+        .regex(EMAIL_REGEX, '邮箱格式不正确'),
     },
     {
       fieldName: 'companyPhone',

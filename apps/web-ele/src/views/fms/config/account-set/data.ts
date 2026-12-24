@@ -14,6 +14,7 @@ import {
   FMS_SUBJECT_LEVEL_MIN,
 } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
+import { EMAIL_REGEX } from '@vben/utils';
 
 import { UserDialogSelect } from '#/views/system/user/components';
 
@@ -241,7 +242,11 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'email',
       label: '邮箱',
       component: 'Input',
-      rules: z.string().email('邮箱格式不正确').or(z.literal('')).optional(),
+      rules: z
+        .string()
+        .regex(EMAIL_REGEX, '邮箱格式不正确')
+        .or(z.literal(''))
+        .optional(),
       componentProps: {
         placeholder: '请输入邮箱',
         maxlength: 255,

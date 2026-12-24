@@ -11,7 +11,7 @@ import { AuthenticationForgetPassword, z } from '@vben/common-ui';
 import { isTenantEnable } from '@vben/hooks';
 import { $t } from '@vben/locales';
 import { useAccessStore } from '@vben/stores';
-import { isPositiveId, parseId } from '@vben/utils';
+import { isMobile, isPositiveId, parseId } from '@vben/utils';
 
 import { message } from 'antdv-next';
 
@@ -106,7 +106,7 @@ const formSchema = computed((): VbenFormSchema[] => {
       rules: z
         .string()
         .min(1, { message: $t('authentication.mobileTip') })
-        .refine((v) => /^\d{11}$/.test(v), {
+        .refine(isMobile, {
           message: $t('authentication.mobileErrortip'),
         }),
     },

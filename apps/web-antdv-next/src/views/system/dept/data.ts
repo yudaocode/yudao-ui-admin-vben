@@ -9,7 +9,7 @@ import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { handleTree } from '@vben/utils';
+import { EMAIL_REGEX, handleTree } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getSimpleDeptList } from '#/api/system/dept';
@@ -109,7 +109,11 @@ export function useFormSchema(): VbenFormSchema<DeptSaveReqVO>[] {
       componentProps: {
         placeholder: '请输入邮箱',
       },
-      rules: z.string().email('邮箱格式不正确').or(z.literal('')).optional(),
+      rules: z
+        .string()
+        .regex(EMAIL_REGEX, '邮箱格式不正确')
+        .or(z.literal(''))
+        .optional(),
     },
     {
       fieldName: 'status',

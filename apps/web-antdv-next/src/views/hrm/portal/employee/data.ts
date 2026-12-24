@@ -3,6 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE, HrmEmployeeIdTypeOptions } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
+import { EMAIL_REGEX } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 
@@ -22,11 +23,7 @@ export function useEmployeeFormSchema(
       fieldName: 'mobile',
       label: '手机号',
       component: 'Input',
-      rules: z
-        .string()
-        .regex(/^1[3-9]\d{9}$/, '请输入正确的手机号码')
-        .optional()
-        .or(z.literal('')),
+      rules: 'mobile',
       componentProps: { maxlength: 11, placeholder: '请输入手机号' },
     },
     {
@@ -35,7 +32,7 @@ export function useEmployeeFormSchema(
       component: 'Input',
       rules: z
         .string()
-        .email('请输入正确的邮箱地址')
+        .regex(EMAIL_REGEX, '请输入正确的邮箱地址')
         .optional()
         .or(z.literal('')),
       componentProps: { maxlength: 255, placeholder: '请输入邮箱' },

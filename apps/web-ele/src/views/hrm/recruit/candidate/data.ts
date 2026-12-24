@@ -12,6 +12,7 @@ import {
   HrmRecruitInterviewType,
 } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
+import { EMAIL_REGEX } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getRecruitEliminateReasonList } from '#/api/hrm/recruit/config';
@@ -88,7 +89,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Input',
       rules: z
         .string()
-        .email('请输入正确的邮箱地址')
+        .regex(EMAIL_REGEX, '请输入正确的邮箱地址')
         .or(z.literal(''))
         .optional(),
       componentProps: {

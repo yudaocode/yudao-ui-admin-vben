@@ -7,6 +7,7 @@ import { markRaw } from 'vue';
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
+import { EMAIL_REGEX } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getSimpleUserList } from '#/api/system/user';
@@ -87,7 +88,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Input',
       rules: z
         .string()
-        .email('邮箱格式不正确')
+        .regex(EMAIL_REGEX, '邮箱格式不正确')
         .max(255, '邮箱长度不能超过 255 个字符')
         .or(z.literal(''))
         .nullish(),
