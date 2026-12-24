@@ -217,7 +217,9 @@ onMounted(getOverview);
               </div>
             </div>
           </div>
-          <div class="mt-4 line-clamp-4 whitespace-pre-wrap leading-6">
+          <div
+            class="mt-4 line-clamp-4 whitespace-pre-wrap break-words leading-6"
+          >
             {{ latestAnnouncement.content }}
           </div>
         </div>
@@ -372,6 +374,7 @@ onMounted(getOverview);
           </div>
         </div>
         <ElProgress
+          class="w-1/3 max-w-40"
           :percentage="item.progress"
           :show-text="false"
           :stroke-width="6"

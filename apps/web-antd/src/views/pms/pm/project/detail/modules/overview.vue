@@ -180,7 +180,7 @@ onMounted(getOverview);
   <!-- 项目一览：统一布局和信息层级 -->
   <Spin
     :spinning="loading"
-    class="grid grid-cols-2 gap-4 max-[1200px]:grid-cols-1"
+    wrapper-class-name="[&>.ant-spin-container]:grid [&>.ant-spin-container]:grid-cols-2 [&>.ant-spin-container]:gap-4 max-[1200px]:[&>.ant-spin-container]:grid-cols-1"
   >
     <!-- 项目公告 -->
     <Card class="min-h-[300px]">
@@ -208,7 +208,9 @@ onMounted(getOverview);
               </div>
             </div>
           </div>
-          <div class="mt-4 line-clamp-4 whitespace-pre-wrap leading-6">
+          <div
+            class="mt-4 line-clamp-4 whitespace-pre-wrap break-words leading-6"
+          >
             {{ latestAnnouncement.content }}
           </div>
         </div>
@@ -337,11 +339,13 @@ onMounted(getOverview);
             {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, item.type) }}
           </div>
         </div>
-        <Progress
-          :percent="item.progress"
-          :show-info="false"
-          :stroke-width="6"
-        />
+        <div class="w-1/3 max-w-40">
+          <Progress
+            :percent="item.progress"
+            :show-info="false"
+            :stroke-width="6"
+          />
+        </div>
       </div>
     </Card>
   </Spin>

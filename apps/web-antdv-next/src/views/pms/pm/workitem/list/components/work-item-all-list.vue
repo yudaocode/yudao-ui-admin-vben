@@ -81,9 +81,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
 });
 
 /** 搜索列表 */
-function handleQuery() {
+async function handleQuery() {
   queryParams.pageNo = 1;
-  gridApi.query();
+  await gridApi.reload();
 }
 
 /** 提交筛选 */
@@ -100,14 +100,15 @@ async function handleFilterSubmit(values: any) {
     unplannedOnly: false,
     ...values,
   });
-  handleQuery();
+  await handleQuery();
 }
 
-const [FilterForm] = useVbenForm({
+const [FilterForm, filterFormApi] = useVbenForm({
   commonConfig: {
     componentProps: { class: 'w-full' },
     labelWidth: 80,
   },
+  compact: true,
   layout: 'horizontal',
   schema: useWorkItemSearchFormSchema({
     projectId: props.projectId,
@@ -117,9 +118,16 @@ const [FilterForm] = useVbenForm({
     showUnplanned: true,
     assigneeUserIds: queryParams.assigneeUserIds,
   }),
+  showCollapseButton: true,
+  submitButtonOptions: { content: '搜索' },
+  submitOnEnter: true,
   wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4',
   handleSubmit: handleFilterSubmit,
-  handleReset: handleFilterSubmit,
+  handleReset: async () => {
+    // 传入 handleReset 后框架不再重置表单，需主动重置
+    await filterFormApi.reset();
+    await handleFilterSubmit(await filterFormApi.getValues());
+  },
 });
 
 const [WorkItemFormModal, workItemFormModalApi] = useVbenModal({
@@ -165,9 +173,9 @@ defineExpose({ refresh: () => gridApi.reload() });
 </script>
 
 <template>
-  <div>
+  <div class="flex h-full flex-col">
     <!-- 工作项筛选 -->
-    <FilterForm class="mb-4" />
+    <FilterForm class="mb-4 shrink-0" />
 
     <!-- 创建与导出 -->
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -195,7 +203,7 @@ defineExpose({ refresh: () => gridApi.reload() });
     </div>
 
     <!-- 列表 -->
-    <Grid class="mt-4">
+    <Grid class="min-h-[320px] flex-1">
       <template #serialNumber="{ row }"> #{{ row.serialNumber }} </template>
       <template #name="{ row }">
         <Button type="link" @click="handleDetail(row)">

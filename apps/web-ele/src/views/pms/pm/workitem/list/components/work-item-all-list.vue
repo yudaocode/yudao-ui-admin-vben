@@ -67,6 +67,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
       showUnplanned: true,
       assigneeUserIds: queryParams.assigneeUserIds,
     }),
+    submitOnEnter: true,
+    wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4',
   },
   gridOptions: {
     columns: useGridColumns(),
@@ -148,9 +150,9 @@ defineExpose({ refresh: () => gridApi.reload() });
 </script>
 
 <template>
-  <div>
+  <div class="flex h-full flex-col">
     <!-- 搜索与操作 -->
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex shrink-0 flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <ElDropdown
           v-if="editable"
@@ -182,7 +184,7 @@ defineExpose({ refresh: () => gridApi.reload() });
     </div>
 
     <!-- 列表 -->
-    <Grid class="mt-4">
+    <Grid class="mt-4 min-h-[520px] flex-1">
       <template #serialNumber="{ row }"> #{{ row.serialNumber }} </template>
       <template #name="{ row }">
         <ElButton link type="primary" @click="handleDetail(row)">
