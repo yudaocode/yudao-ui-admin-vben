@@ -195,9 +195,10 @@ onMounted(async () => {
 </template>
 
 <style>
+/* 高亮标签由 v-html 注入，不能使用 scoped */
 html.dark .infra-build-code .hljs {
-  background: hsl(var(--muted));
   color: hsl(var(--foreground));
+  background: hsl(var(--muted));
 }
 
 html.dark .infra-build-code .hljs-attr,
@@ -214,7 +215,14 @@ html.dark .infra-build-code .hljs-regexp {
 
 html.dark .infra-build-code .hljs-number,
 html.dark .infra-build-code .hljs-literal,
-html.dark .infra-build-code .hljs-keyword {
+html.dark .infra-build-code .hljs-keyword,
+html.dark .infra-build-code .hljs-meta,
+html.dark .infra-build-code .hljs-operator,
+html.dark .infra-build-code .hljs-variable {
   color: #79c0ff;
+}
+
+html.dark .infra-build-code .hljs-title {
+  color: #d2a8ff;
 }
 </style>

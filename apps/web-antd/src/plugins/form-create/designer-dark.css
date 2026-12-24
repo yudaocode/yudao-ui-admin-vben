@@ -1,22 +1,19 @@
-/**
- * @form-create/antd-designer 暗黑模式主题适配
- *
- * 上游 @form-create/antd-designer 内置样式大量硬编码了亮色背景（#fff / #f5f5f5 / #ececec）
- * 与深色文字（#262626 / #666），在 Vben5 暗黑主题（html.dark）下与 Ant Design Vue 暗色控件冲突，
- * 导致白底白字或黑底黑字、边框刺眼等问题。
- *
- * 本文件仅在 html.dark 下生效，统一复用 Vben5 设计令牌，零侵入亮色模式。
- */
+/* @form-create/antd-designer 内置样式写死了亮色，这里仅在 html.dark 下覆盖，颜色复用主题变量 */
+/* stylelint-disable selector-class-pattern -- 类名由 @form-create/antd-designer 定义 */
 
+/* 整体布局 */
 html.dark ._fc-designer,
 html.dark ._fc-designer .ant-layout,
 html.dark ._fc-designer .ant-layout-header,
 html.dark ._fc-designer .ant-layout-sider,
 html.dark ._fc-designer .ant-layout-content,
 html.dark ._fd-event-dialog .ant-layout-content,
-html.dark ._fd-event-dialog .ant-layout-sider {
-  background-color: hsl(var(--card));
+html.dark ._fd-event-dialog .ant-layout-sider,
+html.dark ._fd-fn-list-con .ant-layout-content,
+html.dark ._fd-fn-list-r,
+html.dark ._fd-fetch-con {
   color: hsl(var(--foreground));
+  background-color: hsl(var(--card));
 }
 
 html.dark ._fc-l,
@@ -28,10 +25,15 @@ html.dark ._fc-designer ._fc-l-tabs,
 html.dark ._fc-designer ._fc-r-tabs,
 html.dark ._fc-m-tools,
 html.dark ._fd-event-con ._fd-event-l,
-html.dark ._fd-event-con ._fd-event-r {
+html.dark ._fd-event-con ._fd-event-r,
+html.dark ._fd-fn-list-l,
+html.dark ._fd-fn-list-r,
+html.dark ._fd-language-item,
+html.dark ._fd-validate-item {
   border-color: hsl(var(--border));
 }
 
+/* 左侧组件列表 */
 html.dark ._fc-l-group {
   background-color: hsl(var(--background));
   border-color: hsl(var(--border));
@@ -42,32 +44,38 @@ html.dark ._fc-l-tab,
 html.dark ._fc-r-tab,
 html.dark ._fc-r-title,
 html.dark ._fc-struct-tree,
+html.dark ._fc-json-preview,
+html.dark ._fd-ci-label,
+html.dark ._fd-fetch-preview-title,
 html.dark ._fd-event-method > span:first-child > span,
-html.dark ._fd-fn-list-method > span:first-child > span {
+html.dark ._fd-fn-list-method > span:first-child > span,
+html.dark ._fd-fn-list-method-info > span:first-child > span {
   color: hsl(var(--foreground));
 }
 
 html.dark ._fc-l-item {
-  background-color: hsl(var(--card));
   color: hsl(var(--foreground));
+  background-color: hsl(var(--card));
 }
 
 html.dark ._fc-l-item:hover {
-  background-color: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
+  background-color: hsl(var(--primary));
 }
 
 html.dark ._fc-l-close,
 html.dark ._fc-l-open,
 html.dark ._fc-r-close,
 html.dark ._fc-r-open {
+  color: hsl(var(--muted-foreground));
   background-color: hsl(var(--card));
   border: 1px solid hsl(var(--border));
-  color: hsl(var(--muted-foreground));
 }
 
 html.dark ._fc-r-tools-close,
-html.dark ._fd-event-title .fc-icon {
+html.dark ._fd-config-item,
+html.dark ._fd-event-title .fc-icon,
+html.dark ._fd-fetch-info {
   color: hsl(var(--muted-foreground));
 }
 
@@ -77,11 +85,16 @@ html.dark ._fc-m ._fc-m-con {
 }
 
 html.dark ._fc-m-drag,
-html.dark .draggable-drag,
+html.dark ._fc-designer .draggable-drag,
 html.dark ._fc-m-input-handle,
 html.dark ._fd-draggable-drag.drag-holder {
-  background-color: hsl(var(--card));
   color: hsl(var(--foreground));
+  background-color: hsl(var(--card));
+}
+
+html.dark ._fd-table-form {
+  background-color: hsl(var(--card));
+  border-color: hsl(var(--border));
 }
 
 html.dark ._fc-child-empty,
@@ -98,12 +111,12 @@ html.dark ._fd-subForm-drag.drag-holder,
 html.dark ._fd-tableFormColumn-drag.drag-holder,
 html.dark ._fc-m .form-create ._fc-field-node,
 html.dark ._fc-m .form-create ._fc-l-item {
+  color: hsl(var(--muted-foreground));
   background-color: hsl(var(--muted));
   border-color: hsl(var(--border));
-  color: hsl(var(--muted-foreground));
 }
 
-/* 顶部工具条分隔线、扩展按钮与事件栏头 */
+/* 工具条、配置面板与弹窗内的分隔线、标题栏和次级底色 */
 html.dark ._fc-m-tools .line,
 html.dark ._fd-row-line {
   background-color: hsl(var(--border));
@@ -111,13 +124,23 @@ html.dark ._fd-row-line {
 
 html.dark ._fc-m-tools ._fd-m-extend,
 html.dark ._fd-event-con ._fd-event-head,
+html.dark ._fd-fn-list-con ._fd-fn-list-head,
+html.dark ._fd-fetch-preview,
+html.dark ._fd-fetch-preview-header,
+html.dark ._fd-fetch-preview-data,
+html.dark ._fd-fetch-preview-data pre,
+html.dark ._fd-language-header,
+html.dark ._fd-validate-title > div > span,
+html.dark ._fd-tree-opt .ant-input-group-addon,
+html.dark ._fd-ci-append,
 html.dark ._fd-fn-tip {
+  color: hsl(var(--foreground));
   background-color: hsl(var(--muted));
   border-color: hsl(var(--border));
-  color: hsl(var(--foreground));
 }
 
-html.dark ._fd-menu-item {
+/* 选中项保留上游的高亮边框 */
+html.dark ._fd-menu-item:not(.is-active) {
   border-color: transparent;
   border-bottom-color: hsl(var(--border));
 }
@@ -126,35 +149,60 @@ html.dark ._fd-menu-item {
 html.dark ._fc-designer .CodeMirror-gutters,
 html.dark ._fd-config-dialog .CodeMirror-gutters,
 html.dark ._fd-fn-ind {
+  color: hsl(var(--muted-foreground));
   background-color: hsl(var(--muted));
   border-right-color: hsl(var(--border));
-  color: hsl(var(--muted-foreground));
 }
 
 html.dark ._fc-designer .CodeMirror-scroll,
 html.dark ._fd-config-dialog .CodeMirror-scroll {
-  background-color: hsl(var(--background));
-  caret-color: hsl(var(--foreground));
   color: hsl(var(--foreground));
+  background-color: hsl(var(--background));
 }
 
-html.dark .CodeMirror-hints {
+html.dark ._fc-designer .CodeMirror-cursor,
+html.dark ._fd-config-dialog .CodeMirror-cursor {
+  border-left-color: hsl(var(--foreground));
+}
+
+/* CodeMirror 默认主题的深色语法色在暗色底上难以辨认 */
+html.dark
+  :is(._fc-designer, ._fd-config-dialog)
+  :is(.cm-atom, .cm-keyword, .cm-number) {
+  color: #79c0ff;
+}
+
+html.dark :is(._fc-designer, ._fd-config-dialog) :is(.cm-def, .cm-variable-2) {
+  color: #d2a8ff;
+}
+
+html.dark :is(._fc-designer, ._fd-config-dialog) .cm-string {
+  color: #a5d6ff;
+}
+
+/* 代码提示挂在 body 下，通过编辑器输入框的 aria-owns 限定为设计器打开的提示 */
+html.dark
+  body:has(:is(._fc-designer, ._fd-config-dialog) [aria-owns^='cm-complete-'])
+  > .CodeMirror-hints {
   background-color: hsl(var(--card));
   border-color: hsl(var(--border));
 }
 
-html.dark .CodeMirror-hint {
+html.dark
+  body:has(:is(._fc-designer, ._fd-config-dialog) [aria-owns^='cm-complete-'])
+  > .CodeMirror-hints
+  .CodeMirror-hint {
   color: hsl(var(--foreground));
 }
 
 /* 边框/间距输入器 */
 html.dark ._fd-box-space-input,
-html.dark ._fd-box-space-input ._padding .fc-icon {
+html.dark ._fd-box-space-input ._padding .fc-icon:not(.active) {
   color: hsl(var(--foreground));
 }
 
 html.dark ._fd-box-space-input ._fd-input:focus,
 html.dark ._fd-box-space-input ._fd-input:hover {
-  background-color: hsl(var(--accent));
   color: hsl(var(--foreground));
+  background-color: hsl(var(--accent));
 }
