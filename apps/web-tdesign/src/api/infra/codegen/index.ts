@@ -168,13 +168,13 @@ export function createCodegenList(
 /** 删除代码生成表定义 */
 export function deleteCodegenTable(tableId: number) {
   return requestClient.delete('/infra/codegen/delete', {
-    params: { tableId },
+    params: { id: tableId },
   });
 }
 
 /** 批量删除代码生成表定义 */
 export function deleteCodegenTableList(tableIds: number[]) {
   return requestClient.delete(
-    `/infra/codegen/delete-list?tableIds=${tableIds.join(',')}`,
+    `/infra/codegen/delete-list?ids=${tableIds.join(',')}`,
   );
 }

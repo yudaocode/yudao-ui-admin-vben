@@ -50,7 +50,7 @@ export function updatePermission(data: CrmPermissionUpdateReqVO) {
 /** 批量删除数据权限（移除团队成员） */
 export function deletePermissionList(ids: number[]) {
   return requestClient.delete<boolean>(
-    `/crm/permission/delete?ids=${ids.join(',')}`,
+    `/crm/permission/delete-list?ids=${ids.join(',')}`,
   );
 }
 

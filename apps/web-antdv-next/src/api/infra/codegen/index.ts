@@ -204,13 +204,13 @@ export function createCodegenList(data: CodegenCreateListReqVO) {
 /** 删除数据库的表和字段定义 */
 export function deleteCodegenTable(tableId: number) {
   return requestClient.delete<boolean>('/infra/codegen/delete', {
-    params: { tableId },
+    params: { id: tableId },
   });
 }
 
 /** 批量删除数据库的表和字段定义 */
 export function deleteCodegenTableList(tableIds: number[]) {
   return requestClient.delete<boolean>(
-    `/infra/codegen/delete-list?tableIds=${tableIds.join(',')}`,
+    `/infra/codegen/delete-list?ids=${tableIds.join(',')}`,
   );
 }
