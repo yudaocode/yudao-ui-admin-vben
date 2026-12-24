@@ -3,13 +3,15 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OaContactRespVO } from '#/api/oa/contact';
 import type { DescriptionItemSchema } from '#/components/description';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import { DICT_TYPE, OA_CONTACT_SCENE_TYPE } from '@vben/constants';
 import { EMAIL_REGEX } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { DictTag } from '#/components/dict-tag';
+
+import OaContactCategorySelect from './modules/oa-contact-category-select.vue';
 
 const ALPHABET_OPTIONS = Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ', (value) => ({
   label: value,
@@ -52,13 +54,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'categoryId',
       label: '分类名称',
-      component: 'Select',
-      componentProps: {
-        options: [],
-        allowClear: true,
-        showSearch: true,
-        placeholder: '请选择分类',
-      },
+      component: markRaw(OaContactCategorySelect),
+      modelPropName: 'modelValue',
     },
     {
       fieldName: 'sex',
@@ -182,11 +179,9 @@ export function useHandleFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'categoryId',
       label: '归入分类',
-      component: 'Select',
+      component: markRaw(OaContactCategorySelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        options: [],
-        allowClear: true,
-        showSearch: true,
         placeholder: '不选择时暂不分类',
       },
     },

@@ -10,7 +10,7 @@ import type {
 import type { AiMusicRespVO } from '#/api/ai/creation/music';
 import type { AiModelRespVO } from '#/api/ai/model';
 
-import { computed, nextTick, onMounted, reactive, ref } from 'vue';
+import { computed, nextTick, reactive, ref } from 'vue';
 
 import {
   AiModelTypeEnum,
@@ -22,7 +22,6 @@ import { IconifyIcon } from '@vben/icons';
 import { formatSeconds } from '@vben/utils';
 
 import {
-  ElAvatar,
   ElButton,
   ElDivider,
   ElForm,
@@ -31,10 +30,8 @@ import {
   ElInput,
   ElInputNumber,
   ElMessage,
-  ElOption,
   ElRadioButton,
   ElRadioGroup,
-  ElSelect,
   ElSwitch,
   ElTag,
   ElUpload,
@@ -46,8 +43,8 @@ import {
   generateMusic,
   uploadMusic,
 } from '#/api/ai/creation/music';
-import { getSimpleModelList } from '#/api/ai/model';
 import { useUpload } from '#/components/upload/use-upload';
+import { ModelSelect } from '#/views/ai/model/components';
 import { getMusicTitle } from '#/views/ai/utils';
 
 defineOptions({ name: 'AiMusicCreatePanel' });
@@ -76,19 +73,10 @@ const isInspiration = computed(
 
 // ========== 模型 ==========
 
-const modelList = ref<AiModelRespVO[]>([]); // 音乐模型列表
-const selectedModel = computed(() =>
-  modelList.value.find((item) => item.id === formData.modelId),
-);
-
-/** 加载音乐模型：只取 Suno 平台，默认选中第一个 */
-async function loadModelList() {
-  modelList.value = await getSimpleModelList(
-    AiModelTypeEnum.MUSIC,
-    AiPlatformEnum.SUNO,
-  );
-  if (!formData.modelId && modelList.value.length > 0) {
-    formData.modelId = modelList.value[0]!.id;
+/** 模型加载完成：未选择时默认选中第一个 */
+function handleModelLoaded(list: AiModelRespVO[]) {
+  if (!formData.modelId && list.length > 0) {
+    formData.modelId = list[0]!.id;
   }
 }
 
@@ -319,9 +307,6 @@ function handleUploadError() {
   uploading.value = false;
 }
 
-/** 初始化 */
-onMounted(loadModelList);
-
 defineExpose({ setExtendSource });
 </script>
 
@@ -394,51 +379,14 @@ defineExpose({ setExtendSource });
           </ElRadioGroup>
         </ElFormItem>
         <ElFormItem label="模型" prop="modelId">
-          <ElSelect
+          <ModelSelect
             v-model="formData.modelId"
+            :type="AiModelTypeEnum.MUSIC"
+            :platform="AiPlatformEnum.SUNO"
             placeholder="请选择音乐模型"
-            filterable
             class="!w-full"
-          >
-            <template v-if="selectedModel" #prefix>
-              <ElAvatar
-                :size="18"
-                shape="square"
-                :src="selectedModel.iconUrl || undefined"
-              >
-                <IconifyIcon icon="ep:cpu" class="size-3" />
-              </ElAvatar>
-            </template>
-            <!-- 带简介的选项为两行，放开默认的单行高度 -->
-            <ElOption
-              v-for="item in modelList"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id"
-              class="!h-auto !min-h-[34px] !py-1"
-            >
-              <div class="flex items-center gap-2 overflow-hidden">
-                <ElAvatar
-                  :size="24"
-                  shape="square"
-                  :src="item.iconUrl || undefined"
-                  class="flex-shrink-0"
-                >
-                  <IconifyIcon icon="ep:cpu" class="size-3.5" />
-                </ElAvatar>
-                <div class="min-w-0 flex-1 overflow-hidden">
-                  <div class="truncate leading-[18px]">{{ item.name }}</div>
-                  <div
-                    v-if="item.description"
-                    class="truncate text-xs leading-4 text-[var(--el-text-color-secondary)]"
-                    :title="item.description"
-                  >
-                    {{ item.description }}
-                  </div>
-                </div>
-              </div>
-            </ElOption>
-          </ElSelect>
+            @loaded="handleModelLoaded"
+          />
         </ElFormItem>
         <ElFormItem label="纯音乐" prop="makeInstrumental">
           <ElSwitch v-model="formData.makeInstrumental" />

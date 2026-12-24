@@ -9,7 +9,6 @@ import { ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
 import { handleContactShare } from '#/api/oa/contact';
-import { getSimpleContactCategoryList } from '#/api/oa/contact/category';
 import { $t } from '#/locales';
 
 import { useHandleFormSchema } from '../data';
@@ -63,25 +62,8 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     formData.value = data;
-    modalApi.lock();
-    try {
-      // 加载分类选项并回显当前归入的分类
-      const categories = await getSimpleContactCategoryList();
-      formApi.updateSchema([
-        {
-          fieldName: 'categoryId',
-          componentProps: {
-            options: categories.map((item) => ({
-              label: item.name,
-              value: item.id,
-            })),
-          },
-        },
-      ]);
-      await formApi.setValues({ categoryId: data.sharedCategoryId });
-    } finally {
-      modalApi.unlock();
-    }
+    // 回显当前归入的分类
+    await formApi.setValues({ categoryId: data.sharedCategoryId });
   },
 });
 </script>

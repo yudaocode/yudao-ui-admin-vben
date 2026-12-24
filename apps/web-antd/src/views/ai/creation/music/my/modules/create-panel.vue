@@ -8,7 +8,7 @@ import type { UploadRequestOption } from 'ant-design-vue/lib/vc-upload/interface
 import type { AiMusicRespVO } from '#/api/ai/creation/music';
 import type { AiModelRespVO } from '#/api/ai/model';
 
-import { computed, nextTick, onMounted, reactive, ref } from 'vue';
+import { computed, nextTick, reactive, ref } from 'vue';
 
 import {
   AiModelTypeEnum,
@@ -31,7 +31,6 @@ import {
   message,
   RadioButton,
   RadioGroup,
-  Select,
   Spin,
   Switch,
   Tag,
@@ -45,8 +44,8 @@ import {
   generateMusic,
   uploadMusic,
 } from '#/api/ai/creation/music';
-import { getSimpleModelList } from '#/api/ai/model';
 import { useUpload } from '#/components/upload/use-upload';
+import { ModelSelect } from '#/views/ai/model/components';
 import { getMusicTitle } from '#/views/ai/utils';
 
 defineOptions({ name: 'AiMusicCreatePanel' });
@@ -112,24 +111,10 @@ const formRules = computed((): Record<string, Rule[]> => {
 
 // ========== 模型 ==========
 
-const models = ref<AiModelRespVO[]>([]); // 音乐模型列表
-const modelOptions = computed(() =>
-  models.value.map((item) => ({
-    label: item.name,
-    value: item.id,
-    iconUrl: item.iconUrl,
-    description: item.description,
-  })),
-);
-
-/** 加载模型列表：默认选中第一个 */
-async function loadModels() {
-  models.value = await getSimpleModelList(
-    AiModelTypeEnum.MUSIC,
-    AiPlatformEnum.SUNO,
-  );
-  if (!formData.modelId && models.value.length > 0) {
-    formData.modelId = models.value[0]!.id;
+/** 模型加载完成：未选择时默认选中第一个 */
+function handleModelLoaded(list: AiModelRespVO[]) {
+  if (!formData.modelId && list.length > 0) {
+    formData.modelId = list[0]!.id;
   }
 }
 
@@ -310,9 +295,6 @@ async function handleUpload(options: UploadRequestOption) {
   }
 }
 
-/** 初始化 */
-onMounted(loadModels);
-
 defineExpose({ setExtendSource });
 </script>
 
@@ -395,43 +377,14 @@ defineExpose({ setExtendSource });
             </RadioGroup>
           </FormItem>
           <FormItem label="模型" name="modelId">
-            <Select
-              v-model:value="formData.modelId"
-              :options="modelOptions"
+            <ModelSelect
+              v-model="formData.modelId"
+              :type="AiModelTypeEnum.MUSIC"
+              :platform="AiPlatformEnum.SUNO"
               placeholder="请选择音乐模型"
-              show-search
-              option-filter-prop="label"
               class="w-full"
-            >
-              <!-- 带简介的选项为两行 -->
-              <template #option="{ label, iconUrl, description }">
-                <div class="flex items-center gap-2 overflow-hidden">
-                  <Avatar
-                    shape="square"
-                    :size="24"
-                    :src="iconUrl || undefined"
-                    class="flex-shrink-0"
-                  >
-                    <template #icon>
-                      <IconifyIcon
-                        icon="lucide:cpu"
-                        class="inline-block align-middle"
-                      />
-                    </template>
-                  </Avatar>
-                  <div class="min-w-0 flex-1 overflow-hidden">
-                    <div class="truncate leading-[18px]">{{ label }}</div>
-                    <div
-                      v-if="description"
-                      class="truncate text-xs leading-4 text-gray-500"
-                      :title="description"
-                    >
-                      {{ description }}
-                    </div>
-                  </div>
-                </div>
-              </template>
-            </Select>
+              @loaded="handleModelLoaded"
+            />
           </FormItem>
           <FormItem label="纯音乐" name="makeInstrumental">
             <Switch v-model:checked="formData.makeInstrumental" />

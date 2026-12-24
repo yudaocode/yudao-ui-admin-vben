@@ -1,11 +1,10 @@
 <script lang="ts" setup>
-import type { UserSimpleRespVO } from '#/api/system/user';
-
 import { onMounted, ref } from 'vue';
 
+import { globalShareState } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 
-import { Button, Form, FormItem, Select } from 'ant-design-vue';
+import { Button, Form, FormItem } from 'ant-design-vue';
 
 import { getSimpleUserList } from '#/api/system/user';
 
@@ -22,8 +21,8 @@ const {
   watchMonth,
 } = useCalendar();
 
+const ApiSelect = globalShareState.getComponents().ApiSelect; // 当前应用注册的 ApiSelect
 const userId = ref<number>();
-const userOptions = ref<UserSimpleRespVO[]>([]);
 
 /** 查询当前月份的排班日历，按选中人员过滤 */
 function doFetch() {
@@ -46,10 +45,9 @@ watchMonth(() => {
 });
 
 /** 初始化 */
-onMounted(async () => {
-  // 假期列表与人员列表并行加载，避免假期接口无权限或异常时阻断人员排班查询
+onMounted(() => {
+  // 人员列表由 ApiSelect 独立加载，假期接口无权限或异常时不阻断人员排班查询
   void loadHolidays();
-  userOptions.value = await getSimpleUserList();
 });
 </script>
 
@@ -58,17 +56,18 @@ onMounted(async () => {
     <!-- 顶部：人员选择 -->
     <Form layout="inline" class="mb-2.5">
       <FormItem label="人员">
-        <Select
-          v-model:value="userId"
+        <ApiSelect
+          v-model="userId"
+          :api="getSimpleUserList"
+          label-field="nickname"
+          value-field="id"
           allow-clear
           show-search
           placeholder="请输入人员姓名搜索"
           class="!w-[200px]"
-          :options="userOptions"
-          :field-names="{ label: 'nickname', value: 'id' }"
           :filter-option="
             (input: string, option: any) =>
-              (option?.nickname ?? '').includes(input)
+              (option?.label ?? '').includes(input)
           "
           @change="onUserQuery"
         />

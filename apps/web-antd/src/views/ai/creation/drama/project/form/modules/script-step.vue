@@ -3,9 +3,8 @@
 import type { AiDramaProjectDetailRespVO } from '#/api/ai/creation/drama/project';
 import type { AiDramaScriptRespVO } from '#/api/ai/creation/drama/script';
 import type { AiDramaStoryboardRespVO } from '#/api/ai/creation/drama/storyboard';
-import type { AiModelRespVO } from '#/api/ai/model';
 
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import {
   AiDramaProjectStatusEnum,
@@ -33,7 +32,6 @@ import {
   RadioButton,
   RadioGroup,
   Row,
-  Select,
   Table,
   Textarea,
   Timeline,
@@ -47,8 +45,8 @@ import {
   updateDramaScript,
 } from '#/api/ai/creation/drama/script';
 import { getDramaStoryboardList } from '#/api/ai/creation/drama/storyboard';
-import { getSimpleModelList } from '#/api/ai/model';
 import { DictTag } from '#/components/dict-tag';
+import { ModelSelect } from '#/views/ai/model/components';
 
 defineOptions({ name: 'AiDramaScriptStep' });
 
@@ -72,7 +70,6 @@ const versions = ref<AiDramaScriptRespVO[]>([]); // 剧本版本，新的在前
 const versionVisible = ref(false);
 const version = ref<AiDramaScriptRespVO>(); // 只读查看的剧本版本
 const historyVisible = ref(false); // 版本历史
-const chatModelList = ref<AiModelRespVO[]>([]);
 const chatModelId = ref<number>();
 const note = ref('');
 const polishVisible = ref(false); // 是否展开打磨的修改意见
@@ -84,9 +81,6 @@ const saving = ref(false);
 const polishing = ref(false);
 const analyzing = ref(false);
 const busy = computed(() => saving.value || polishing.value || analyzing.value); // 保存、打磨、分析互斥
-const modelOptions = computed(() =>
-  chatModelList.value.map((item) => ({ label: item.name, value: item.id })),
-);
 
 /** 剧本内容变化（保存、打磨）时，同步到表单；生成中的轮询返回的剧本未变，不覆盖正在编辑的内容 */
 watch(
@@ -204,11 +198,6 @@ async function handleAnalyze() {
     analyzing.value = false;
   }
 }
-
-/** 初始化 */
-onMounted(async () => {
-  chatModelList.value = await getSimpleModelList(AiModelTypeEnum.CHAT);
-});
 </script>
 
 <template>
@@ -300,9 +289,9 @@ onMounted(async () => {
           />
         </FormItem>
         <FormItem label="对话模型">
-          <Select
-            v-model:value="chatModelId"
-            :options="modelOptions"
+          <ModelSelect
+            v-model="chatModelId"
+            :type="AiModelTypeEnum.CHAT"
             placeholder="默认对话模型"
             allow-clear
             class="w-full"

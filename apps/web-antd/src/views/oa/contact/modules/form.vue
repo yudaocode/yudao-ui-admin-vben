@@ -10,7 +10,6 @@ import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { createContact, getContact, updateContact } from '#/api/oa/contact';
-import { getSimpleContactCategoryList } from '#/api/oa/contact/category';
 import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
@@ -60,26 +59,13 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
+    // 修改时，加载联系人数据
+    const data = modalApi.getData() as OaContactRespVO;
+    if (!data || !data.id) {
+      return;
+    }
     modalApi.lock();
     try {
-      // 加载分类选项
-      const categories = await getSimpleContactCategoryList();
-      formApi.updateSchema([
-        {
-          fieldName: 'categoryId',
-          componentProps: {
-            options: categories.map((item) => ({
-              label: item.name,
-              value: item.id,
-            })),
-          },
-        },
-      ]);
-      // 修改时，加载联系人数据
-      const data = modalApi.getData() as OaContactRespVO;
-      if (!data || !data.id) {
-        return;
-      }
       formData.value = await getContact(data.id);
       // 设置到 values
       await formApi.setValues(formData.value);

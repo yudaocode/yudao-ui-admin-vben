@@ -3,8 +3,6 @@
 import type { FormInstance, Rule } from 'antdv-next';
 
 import type { AiDramaProjectDetailRespVO } from '#/api/ai/creation/drama/project';
-import type { AiModelRespVO } from '#/api/ai/model';
-import type { AiSkillRespVO } from '#/api/ai/skill';
 
 import {
   computed,
@@ -37,7 +35,6 @@ import {
   message,
   RadioButton,
   RadioGroup,
-  Select,
   Tag,
 } from 'antdv-next';
 
@@ -46,8 +43,8 @@ import {
   updateDramaProjectMy,
 } from '#/api/ai/creation/drama/project';
 import { generateDramaScript } from '#/api/ai/creation/drama/script';
-import { getSimpleModelList } from '#/api/ai/model';
-import { getSimpleSkillList } from '#/api/ai/skill';
+import { ModelSelect } from '#/views/ai/model/components';
+import { SkillSelect } from '#/views/ai/skill/components';
 import { DRAMA_ASPECT_RATIOS } from '#/views/ai/utils';
 
 import { readJsonField, useScriptCreate } from './use-script-create';
@@ -98,8 +95,7 @@ const {
 } = useScriptCreate(); // 新建：回到新建页时，恢复生成中、生成失败的表单
 // 首创生成中：只影响新建页；已有项目只看自身的生成状态，不因其它首创禁用保存、显示加载
 const creating = computed(() => !project && createRunning.value);
-const skillList = ref<AiSkillRespVO[]>([]); // 启用的技能
-const chatModelList = ref<AiModelRespVO[]>([]); // 对话模型：高级设置的标题显示所选模型的名称
+const modelSelectRef = ref<InstanceType<typeof ModelSelect>>(); // 对话模型选择器：高级设置的标题显示所选模型的名称
 const chatModelId = ref<number>();
 if (!project && createJob.value) {
   const { modelId, ...form } = createJob.value.form;
@@ -113,16 +109,8 @@ const advancedActive = ref<string[]>([]); // 高级设置：默认折叠，标�
 const styleOptions = computed(() =>
   getIntDictOptions(DICT_TYPE.AI_DRAMA_STYLE),
 );
-const skillOptions = computed(() =>
-  skillList.value.map((item) => ({ label: item.name, value: item.id })),
-);
-const modelOptions = computed(() =>
-  chatModelList.value.map((item) => ({ label: item.name, value: item.id })),
-);
 const advancedSummary = computed(() => {
-  const model = chatModelList.value.find(
-    (item) => item.id === chatModelId.value,
-  );
+  const modelName = modelSelectRef.value?.format(chatModelId.value);
   const style = styleOptions.value.find(
     (item) => item.value === formData.value.style,
   );
@@ -131,7 +119,7 @@ const advancedSummary = computed(() => {
     (formData.value.directorSkillId ? 1 : 0) +
     (formData.value.storyboardSkillIds?.length || 0);
   return [
-    model?.name || '默认对话模型',
+    modelName || '默认对话模型',
     style?.label,
     formData.value.composeAspectRatio,
     skillCount ? `技能：${skillCount} 个` : '技能：不使用',
@@ -180,7 +168,6 @@ async function handleSave() {
   }
 }
 
-/** 新建：生成状态 */
 const now = ref(Date.now());
 const createText = computed(() => createJob.value?.text || '');
 const createContent = computed(
@@ -268,16 +255,6 @@ async function handleGenerate() {
     generating.value = false;
   }
 }
-
-/** 初始化 */
-onMounted(async () => {
-  const [skills, models] = await Promise.all([
-    getSimpleSkillList(),
-    getSimpleModelList(AiModelTypeEnum.CHAT),
-  ]);
-  skillList.value = skills;
-  chatModelList.value = models;
-});
 </script>
 
 <template>
@@ -364,9 +341,9 @@ onMounted(async () => {
           show-count
         />
       </FormItem>
-      <!-- 高级设置：默认折叠，标题显示当前取值 -->
+      <!-- 高级设置：默认折叠，标题显示当前取值；折叠时也要挂载模型选择器，标题才能回显模型名称 -->
       <Collapse v-model:active-key="advancedActive" class="mb-4">
-        <CollapsePanel key="advanced">
+        <CollapsePanel key="advanced" force-render>
           <template #header>
             <span class="font-medium">高级设置</span>
             <span class="text-muted-foreground ml-3 truncate text-xs">
@@ -374,9 +351,10 @@ onMounted(async () => {
             </span>
           </template>
           <FormItem label="对话模型">
-            <Select
-              v-model:value="chatModelId"
-              :options="modelOptions"
+            <ModelSelect
+              ref="modelSelectRef"
+              v-model="chatModelId"
+              :type="AiModelTypeEnum.CHAT"
               placeholder="默认对话模型"
               allow-clear
               class="w-full"
@@ -415,27 +393,24 @@ onMounted(async () => {
             </RadioGroup>
           </FormItem>
           <FormItem label="美学技能" name="aestheticSkillId">
-            <Select
-              v-model:value="formData.aestheticSkillId"
-              :options="skillOptions"
+            <SkillSelect
+              v-model="formData.aestheticSkillId"
               placeholder="不使用"
               allow-clear
               class="w-full"
             />
           </FormItem>
           <FormItem label="导演技能" name="directorSkillId">
-            <Select
-              v-model:value="formData.directorSkillId"
-              :options="skillOptions"
+            <SkillSelect
+              v-model="formData.directorSkillId"
               placeholder="不使用"
               allow-clear
               class="w-full"
             />
           </FormItem>
           <FormItem label="分镜技能" name="storyboardSkillIds">
-            <Select
-              v-model:value="formData.storyboardSkillIds"
-              :options="skillOptions"
+            <SkillSelect
+              v-model="formData.storyboardSkillIds"
               placeholder="不使用；按选择的顺序生效"
               mode="multiple"
               class="w-full"
