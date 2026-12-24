@@ -57,7 +57,6 @@ function toggleExpanded() {
   expanded.value = showProcess.value && !expanded.value;
 }
 
-/** 状态展示：成功时不展示；没有执行的（用户拒绝、没有确认就发了新消息、等待确认时停止）给出原因 */
 const statusInfo = computed(() => {
   if (pending.value) {
     return {
@@ -100,7 +99,7 @@ const statusInfo = computed(() => {
       return { label: '结果未知', class: 'text-warning' };
     }
   }
-});
+}); // 成功时不展示；未执行的（用户拒绝、未确认就发新消息、等待确认时停止）给出原因
 
 const inputText = computed(() =>
   JSON.stringify(props.toolCall.input ?? {}, null, 2),

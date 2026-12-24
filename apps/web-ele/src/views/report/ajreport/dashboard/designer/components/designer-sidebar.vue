@@ -109,8 +109,7 @@ function handleLayerUpdate(evt: LayerSortEvent) {
 }
 
 // 不用 vuedraggable：它的 UMD 包在模块初始化时调用 Function('return this')，严格 CSP（无 unsafe-eval）下会被拦截并上报
-/** 图层排序列表的容器；筛选图层时不渲染，每次重新出现都重新绑定 SortableJS */
-const layerListRef = ref<HTMLElement>();
+const layerListRef = ref<HTMLElement>(); // 图层排序列表的容器；筛选图层时不渲染，每次重新出现都重新绑定 SortableJS
 watch(layerListRef, async (el, _old, onCleanup) => {
   let sortable: null | { destroy: () => void } = null;
   let cleaned = false;

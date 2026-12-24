@@ -52,12 +52,11 @@ const peerAvatar = computed(() =>
   iSentIt.value ? props.request.toAvatar : props.request.fromAvatar,
 );
 
-/** 透给 UserInfo 的最小用户信息；UserInfo 内部会按 id 调 getSimpleUser 补齐性别 / 部门 */
 const peerUser = computed<User>(() => ({
   id: peerUserId.value,
   nickname: peerNickname.value,
   avatar: peerAvatar.value,
-}));
+})); // 透给 UserInfo 的最小用户信息；UserInfo 内部会按 id 调 getSimpleUser 补齐性别 / 部门
 
 // 各自的 loading 用于按钮 spinner 显示；processing 是跨按钮互斥锁，避免同意 / 拒绝并发提交同一申请
 const agreeing = ref(false);

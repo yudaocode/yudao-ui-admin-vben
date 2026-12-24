@@ -93,7 +93,6 @@ const unavailableText = computed(() => {
   );
 }); // 不可用时的说明
 
-/** 目录树：按路径把文件挂到上级目录下，同级目录在前、再按名称排序 */
 const treeData = computed(() => {
   const roots: WorkspaceNode[] = [];
   const nodes = new Map<string, WorkspaceNode>();
@@ -120,7 +119,7 @@ const treeData = computed(() => {
   };
   sort(roots);
   return roots;
-});
+}); // 目录树：按路径把文件挂到上级目录下，同级目录在前、再按名称排序
 
 /** 刷新：已不存在的路径不再保留勾选、目标目录 */
 async function refresh() {
