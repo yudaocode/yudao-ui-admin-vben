@@ -15,6 +15,7 @@ import { onBeforeRouteLeave } from 'vue-router';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import {
+  CommonStatusEnum,
   DICT_TYPE,
   FMS_DEBIT_CREDIT_DIRECTION,
   FMS_SUBJECT_TYPE,
@@ -230,20 +231,27 @@ function buildAssistViewRow(
   };
 }
 
-/** 判断是否可编辑：辅助明细行，或未启用辅助核算的末级科目行 */
+/** 判断科目是否已停用，辅助明细行沿用所属科目的状态 */
+function isSubjectDisabled(row: FmsInitialBalanceViewRow) {
+  return row.subjectStatus === CommonStatusEnum.DISABLE;
+}
+
+/** 判断是否可编辑：未停用科目的辅助明细行，或未启用辅助核算的末级科目行 */
 function canEdit(row: FmsInitialBalanceViewRow) {
   return (
     fmsStore.isAccountSetWritable &&
     editable.value &&
+    !isSubjectDisabled(row) &&
     (row.isAssist || (row.isLeaf && !row.auxiliaryAccounting))
   );
 }
 
-/** 判断是否可添加明细：启用辅助核算的末级科目行 */
+/** 判断是否可添加明细：未停用且启用辅助核算的末级科目行 */
 function canAddAssist(row: FmsInitialBalanceViewRow) {
   return (
     fmsStore.isAccountSetWritable &&
     editable.value &&
+    !isSubjectDisabled(row) &&
     !row.isAssist &&
     row.isLeaf &&
     row.auxiliaryAccounting
@@ -397,9 +405,10 @@ async function handleSave() {
   if (!accountSetId.value || !editable.value) {
     return;
   }
+  // 停用科目及其辅助明细只展示，不提交
   const assistRows = tableData.value.filter((row) => row.isAssist);
   const balances: FmsInitialBalanceBalanceSaveReqVO[] = tableData.value
-    .filter((row) => !row.isAssist && row.isLeaf)
+    .filter((row) => !row.isAssist && row.isLeaf && !isSubjectDisabled(row))
     .map((row) => ({
       subjectId: row.subjectId,
       ...pickAmounts(row),
@@ -410,6 +419,10 @@ async function handleSave() {
           ...pickAmounts(item),
         })),
     }));
+  if (balances.length === 0) {
+    ElMessage.warning('没有可保存的启用科目');
+    return;
+  }
   if (
     subjectType.value === FMS_SUBJECT_TYPE.PROFIT_LOSS &&
     balances.some((item) => Math.abs(item.yearOpeningAmount ?? 0) >= 0.005)
@@ -595,6 +608,12 @@ onBeforeRouteLeave(async () => {
         >
           {{ getRowName(row) }}
         </span>
+        <span
+          v-if="isSubjectDisabled(row)"
+          class="ml-2 text-xs text-destructive"
+        >
+          科目已停用
+        </span>
         <ElButton
           v-if="canAddAssist(row)"
           class="ml-2"
@@ -607,7 +626,7 @@ onBeforeRouteLeave(async () => {
           添加明细
         </ElButton>
         <ElButton
-          v-if="row.isAssist && editable && fmsStore.isAccountSetWritable"
+          v-if="row.isAssist && canEdit(row)"
           class="ml-2"
           link
           size="small"

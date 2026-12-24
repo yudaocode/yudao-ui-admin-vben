@@ -7,7 +7,6 @@ import { h, markRaw } from 'vue';
 
 import {
   AGE_UNLIMITED_VALUE,
-  CommonStatusEnum,
   DICT_TYPE,
   HrmEmployeeEntryStatus,
   HrmRecruitEmergencyLevel,
@@ -25,6 +24,7 @@ import { formatDate, handleTree } from '@vben/utils';
 import { getRecruitPostTypeList } from '#/api/hrm/recruit/post/type';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
+import { buildStatusOptions } from '#/utils/format';
 import { EmployeeSelect } from '#/views/hrm/employee/components';
 import {
   formatRecruitPostAge,
@@ -400,9 +400,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'ApiTreeSelect',
       componentProps: {
         api: async () =>
-          handleTree(
-            await getRecruitPostTypeList({ status: CommonStatusEnum.ENABLE }),
-          ),
+          handleTree(buildStatusOptions(await getRecruitPostTypeList())),
         labelField: 'name',
         valueField: 'id',
         childrenField: 'children',
