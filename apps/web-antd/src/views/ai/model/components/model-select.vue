@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { AiModelRespVO } from '#/api/ai/model';
 
-import { h, ref, watch } from 'vue';
+import { computed, h, ref, watch } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
 
@@ -14,12 +14,14 @@ defineOptions({ name: 'AiModelSelect', inheritAttrs: false });
 
 const props = withDefaults(
   defineProps<{
+    options?: AiModelRespVO[]; // 父级已加载的模型列表，传入后（含空数组）原样展示，不再查询
     placeholder?: string;
     platform?: string; // 模型平台，参见 AiPlatformEnum
     providerId?: number; // 模型供应商编号，传入时只展示该供应商的模型
     type?: number; // 模型类型，参见 AiModelTypeEnum
   }>(),
   {
+    options: undefined,
     placeholder: '请选择模型',
     platform: undefined,
     providerId: undefined,
@@ -33,15 +35,19 @@ const emit = defineEmits<{
 
 const modelValue = defineModel<number>(); // 选中的模型编号
 
-const list = ref<AiModelRespVO[]>([]);
+const loadedList = ref<AiModelRespVO[]>([]); // 未传 options 时查询的模型
+const list = computed(() => props.options ?? loadedList.value);
 
 /** 加载模型列表 */
 async function getList() {
+  if (props.options) {
+    return;
+  }
   const models = await getSimpleModelList(props.type, props.platform);
-  list.value = props.providerId
+  loadedList.value = props.providerId
     ? models.filter((item) => item.providerId === props.providerId)
     : models;
-  emit('loaded', list.value);
+  emit('loaded', loadedList.value);
 }
 
 /** 按名称过滤：选中项展示用的 label 为图标 + 名称，这里按模型名称匹配 */

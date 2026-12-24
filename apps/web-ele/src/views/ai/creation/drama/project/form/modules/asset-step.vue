@@ -20,8 +20,6 @@ import {
   ElCard,
   ElEmpty,
   ElMessage,
-  ElOption,
-  ElSelect,
   ElTabPane,
   ElTabs,
 } from 'element-plus';
@@ -38,6 +36,7 @@ import {
   undoDramaVisualAssetImage,
 } from '#/api/ai/creation/drama/asset';
 import { getSimpleModelList } from '#/api/ai/model';
+import { ModelSelect } from '#/views/ai/model/components';
 import {
   getDramaProps,
   getSelectedImageUrl,
@@ -198,19 +197,12 @@ onMounted(async () => {
     <ElCard>
       <div class="flex flex-wrap items-center gap-3">
         <span class="text-sm">绘画模型</span>
-        <ElSelect
+        <ModelSelect
           v-model="imageModelId"
+          :options="imageModels"
           placeholder="请选择绘画模型"
-          filterable
           class="w-60"
-        >
-          <ElOption
-            v-for="item in imageModels"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </ElSelect>
+        />
         <ElButton
           :disabled="!imageModelId"
           :loading="generatingMissing"

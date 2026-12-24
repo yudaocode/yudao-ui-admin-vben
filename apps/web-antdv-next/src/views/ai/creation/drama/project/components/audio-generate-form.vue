@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { AiModelRespVO } from '#/api/ai/model';
 
-import { onMounted, ref } from 'vue';
+import { ref } from 'vue';
 
 import { AiModelTypeEnum } from '@vben/constants';
 
@@ -13,11 +13,10 @@ import {
   Input,
   InputNumber,
   message,
-  Select,
 } from 'antdv-next';
 
 import { generateDramaAudio } from '#/api/ai/creation/drama/asset';
-import { getSimpleModelList } from '#/api/ai/model';
+import { ModelSelect } from '#/views/ai/model/components';
 
 defineOptions({ name: 'AiDramaAudioGenerateForm' });
 
@@ -28,7 +27,6 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ success: [] }>();
 
-const models = ref<AiModelRespVO[]>([]); // 语音模型
 const generating = ref(false);
 const formData = ref({
   modelId: undefined as number | undefined,
@@ -56,24 +54,21 @@ async function handleGenerate() {
   }
 }
 
-/** 初始化 */
-onMounted(async () => {
-  models.value = await getSimpleModelList(AiModelTypeEnum.VOICE);
-  formData.value.modelId = models.value[0]?.id;
-});
+/** 语音模型加载后，默认选中第一个 */
+function handleModelLoaded(list: AiModelRespVO[]) {
+  formData.value.modelId = list[0]?.id;
+}
 </script>
 
 <template>
   <Form :model="formData" :label-col="{ span: 4 }">
     <FormItem label="语音模型">
-      <Select
-        v-model:value="formData.modelId"
-        :options="models"
-        :field-names="{ label: 'name', value: 'id' }"
-        option-filter-prop="name"
+      <ModelSelect
+        v-model="formData.modelId"
+        :type="AiModelTypeEnum.VOICE"
         placeholder="请选择语音模型"
-        show-search
         class="w-full"
+        @loaded="handleModelLoaded"
       />
     </FormItem>
     <FormItem label="音色">

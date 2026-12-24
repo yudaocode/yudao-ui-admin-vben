@@ -37,6 +37,7 @@ import { createDramaMusicAudio } from '#/api/ai/creation/drama/asset';
 import { generateMusic, getMusicMyPage } from '#/api/ai/creation/music';
 import { getSimpleModelList } from '#/api/ai/model';
 import { DictTag } from '#/components/dict-tag';
+import { ModelSelect } from '#/views/ai/model/components';
 
 defineOptions({ name: 'AiDramaMusicDialog' });
 
@@ -62,9 +63,6 @@ const formRules: FormRules = {
   prompt: [{ required: true, message: '请输入音乐描述', trigger: 'blur' }],
 };
 
-const modelOptions = computed(() =>
-  models.value.map((item) => ({ label: item.name, value: item.id })),
-);
 const storyboardOptions = computed(() =>
   props.detail.storyboards.map((item) => ({
     label: `#${item.sceneNo} ${item.title || '未命名镜头'}`,
@@ -188,18 +186,12 @@ defineExpose({ open });
     >
       <ElFormItem label="音乐模型" prop="modelId">
         <div class="flex items-center gap-3">
-          <ElSelect
+          <ModelSelect
             v-model="formData.modelId"
+            :options="models"
             placeholder="请选择音乐模型"
             class="!w-64"
-          >
-            <ElOption
-              v-for="item in modelOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </ElSelect>
+          />
           <ElCheckbox v-model="formData.makeInstrumental">纯音乐</ElCheckbox>
         </div>
       </ElFormItem>

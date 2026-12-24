@@ -150,12 +150,6 @@ watch(resolutions, (list) => {
   }
 });
 
-const imageModelOptions = computed(() =>
-  imageModels.value.map((item) => ({ label: item.name, value: item.id })),
-);
-const videoModelOptions = computed(() =>
-  videoModels.value.map((item) => ({ label: item.name, value: item.id })),
-);
 const resolutionOptions = computed(() =>
   resolutions.value.map((item) => ({ label: item, value: item })),
 );
@@ -371,21 +365,17 @@ onMounted(async () => {
               class="w-80"
             >
               <FormItem label="绘画模型">
-                <Select
-                  v-model:value="imageModelId"
-                  :options="imageModelOptions"
-                  show-search
-                  option-filter-prop="label"
+                <ModelSelect
+                  v-model="imageModelId"
+                  :options="imageModels"
                   placeholder="请选择绘画模型"
                   class="w-full"
                 />
               </FormItem>
               <FormItem label="视频模型">
-                <Select
-                  v-model:value="videoModelId"
-                  :options="videoModelOptions"
-                  show-search
-                  option-filter-prop="label"
+                <ModelSelect
+                  v-model="videoModelId"
+                  :options="videoModels"
                   placeholder="请选择视频模型"
                   class="w-full"
                 />

@@ -15,15 +15,7 @@ import {
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
-import {
-  Button,
-  Card,
-  Empty,
-  message,
-  Select,
-  TabPane,
-  Tabs,
-} from 'ant-design-vue';
+import { Button, Card, Empty, message, TabPane, Tabs } from 'ant-design-vue';
 
 import {
   deleteDramaCharacter,
@@ -37,6 +29,7 @@ import {
   undoDramaVisualAssetImage,
 } from '#/api/ai/creation/drama/asset';
 import { getSimpleModelList } from '#/api/ai/model';
+import { ModelSelect } from '#/views/ai/model/components';
 import {
   getDramaProps,
   getSelectedImageUrl,
@@ -197,13 +190,10 @@ onMounted(async () => {
     <Card>
       <div class="flex flex-wrap items-center gap-3">
         <span class="text-sm">绘画模型</span>
-        <Select
-          v-model:value="imageModelId"
+        <ModelSelect
+          v-model="imageModelId"
           :options="imageModels"
-          :field-names="{ label: 'name', value: 'id' }"
-          option-filter-prop="name"
           placeholder="请选择绘画模型"
-          show-search
           class="w-60"
         />
         <Button

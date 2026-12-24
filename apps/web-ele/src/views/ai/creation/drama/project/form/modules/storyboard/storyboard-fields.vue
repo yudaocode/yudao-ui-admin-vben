@@ -10,7 +10,7 @@ import type { AiDramaProjectDetailRespVO } from '#/api/ai/creation/drama/project
 import type { AiDramaStoryboardRespVO } from '#/api/ai/creation/drama/storyboard';
 import type { AiModelRespVO } from '#/api/ai/model';
 
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
@@ -34,8 +34,8 @@ import {
   ElSwitch,
 } from 'element-plus';
 
-import { getSimpleModelList } from '#/api/ai/model';
 import { ImageUpload } from '#/components/upload';
+import { ModelSelect } from '#/views/ai/model/components';
 import { getDramaProps, getVideoModelCapability } from '#/views/ai/utils';
 
 defineOptions({ name: 'AiDramaStoryboardFields' });
@@ -99,9 +99,6 @@ const slots = computed(
     props.detail.locations.find((item) => item.id === formData.value.locationId)
       ?.availableSlots || [],
 ); // 站位：取自所选场景的可站位置
-const videoModelOptions = computed(() =>
-  videoModels.value.map((item) => ({ label: item.name, value: item.id })),
-);
 const resolutionOptions = computed(() =>
   resolutions.value.map((item) => ({ label: item, value: item })),
 );
@@ -249,11 +246,6 @@ function buildData() {
   };
 }
 
-/** 初始化 */
-onMounted(async () => {
-  videoModels.value = await getSimpleModelList(AiModelTypeEnum.VIDEO);
-});
-
 defineExpose({ load, getState, buildData, dirty });
 </script>
 
@@ -263,20 +255,15 @@ defineExpose({ load, getState, buildData, dirty });
     <ElRow :gutter="12">
       <ElCol :span="10">
         <ElFormItem label="视频模型">
-          <ElSelect
+          <ModelSelect
             v-model="formData.videoModelId"
+            :type="AiModelTypeEnum.VIDEO"
             clearable
             filterable
             placeholder="跟随默认视频模型"
             class="w-full"
-          >
-            <ElOption
-              v-for="item in videoModelOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </ElSelect>
+            @loaded="(list) => (videoModels = list)"
+          />
         </ElFormItem>
       </ElCol>
       <ElCol :span="7">
