@@ -85,7 +85,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
   gridOptions: {
     columns: useGridColumns(props.editable),
-    height: 600,
+    height: 'auto',
     keepSource: true,
     proxyConfig: {
       ajax: {
@@ -126,9 +126,9 @@ defineExpose({ refresh: handleRefresh });
 </script>
 
 <template>
-  <div>
+  <div class="h-full">
     <!-- 迭代列表 -->
-    <Grid class="[&_.vxe-body--row]:cursor-pointer">
+    <Grid class="min-h-[400px] [&_.vxe-body--row]:cursor-pointer">
       <template #toolbar-tools>
         <TableAction
           :actions="[

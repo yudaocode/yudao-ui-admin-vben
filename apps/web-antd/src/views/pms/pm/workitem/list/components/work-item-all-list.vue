@@ -12,7 +12,6 @@ import { download, parseId } from '@vben/utils';
 
 import { Button, Dropdown, Menu, Progress } from 'ant-design-vue';
 
-import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { exportWorkItemList, getWorkItemPage } from '#/api/pms/pm/workitem';
 
@@ -55,6 +54,18 @@ const queryParams = reactive({
 });
 
 const [Grid, gridApi] = useVbenVxeGrid({
+  formOptions: {
+    schema: useWorkItemSearchFormSchema({
+      projectId: props.projectId,
+      projectType: props.projectType,
+      iterationId: props.iterationId,
+      showTypes: true,
+      showUnplanned: true,
+      assigneeUserIds: queryParams.assigneeUserIds,
+    }),
+    submitOnEnter: true,
+    wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4',
+  },
   gridOptions: {
     columns: useGridColumns(),
     height: 'auto',
@@ -63,7 +74,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async ({ page }) => {
+        query: async ({ page }, formValues) => {
+          applyFilters(formValues);
           queryParams.pageNo = page.currentPage;
           queryParams.pageSize = page.pageSize;
           return await getWorkItemPage(queryParams);
@@ -76,18 +88,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     toolbarConfig: {
       refresh: true,
+      search: true,
     },
   } as VxeTableGridOptions<PmsWorkItemRespVO>,
 });
 
-/** 搜索列表 */
-function handleQuery() {
-  queryParams.pageNo = 1;
-  gridApi.query();
-}
-
-/** 提交筛选 */
-async function handleFilterSubmit(values: any) {
+/** 同步筛选条件，供查询和导出共用 */
+function applyFilters(values: any) {
   Object.assign(queryParams, {
     name: undefined,
     types: [],
@@ -100,27 +107,7 @@ async function handleFilterSubmit(values: any) {
     unplannedOnly: false,
     ...values,
   });
-  handleQuery();
 }
-
-const [FilterForm] = useVbenForm({
-  commonConfig: {
-    componentProps: { class: 'w-full' },
-    labelWidth: 80,
-  },
-  layout: 'horizontal',
-  schema: useWorkItemSearchFormSchema({
-    projectId: props.projectId,
-    projectType: props.projectType,
-    iterationId: props.iterationId,
-    showTypes: true,
-    showUnplanned: true,
-    assigneeUserIds: queryParams.assigneeUserIds,
-  }),
-  wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4',
-  handleSubmit: handleFilterSubmit,
-  handleReset: handleFilterSubmit,
-});
 
 const [WorkItemFormModal, workItemFormModalApi] = useVbenModal({
   destroyOnClose: true,
@@ -165,37 +152,35 @@ defineExpose({ refresh: () => gridApi.reload() });
 </script>
 
 <template>
-  <div>
-    <!-- 工作项筛选 -->
-    <FilterForm class="mb-4" />
-
-    <!-- 创建与导出 -->
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="ml-auto flex items-center gap-3">
-        <Dropdown
-          v-if="editable && hasAccessByCodes(['pms:pm:work-item:create'])"
-          trigger="click"
-        >
-          <Button type="primary">新建</Button>
-          <template #overlay>
-            <Menu @click="({ key }: any) => handleCreate(Number(key))">
-              <Menu.Item :key="PmsWorkItemType.REQUIREMENT">新建需求</Menu.Item>
-              <Menu.Item :key="PmsWorkItemType.TASK">新建任务</Menu.Item>
-              <Menu.Item :key="PmsWorkItemType.DEFECT">新建缺陷</Menu.Item>
-            </Menu>
-          </template>
-        </Dropdown>
-        <Button
-          v-access:code="['pms:pm:work-item:export']"
-          @click="handleExport"
-        >
-          导出
-        </Button>
-      </div>
-    </div>
-
+  <div class="h-full">
     <!-- 列表 -->
-    <Grid class="mt-4">
+    <Grid class="min-h-[520px]">
+      <template #toolbar-tools>
+        <!-- 创建与导出 -->
+        <div class="flex items-center gap-3">
+          <Dropdown
+            v-if="editable && hasAccessByCodes(['pms:pm:work-item:create'])"
+            trigger="click"
+          >
+            <Button type="primary">新建</Button>
+            <template #overlay>
+              <Menu @click="({ key }: any) => handleCreate(Number(key))">
+                <Menu.Item :key="PmsWorkItemType.REQUIREMENT">
+                  新建需求
+                </Menu.Item>
+                <Menu.Item :key="PmsWorkItemType.TASK">新建任务</Menu.Item>
+                <Menu.Item :key="PmsWorkItemType.DEFECT">新建缺陷</Menu.Item>
+              </Menu>
+            </template>
+          </Dropdown>
+          <Button
+            v-access:code="['pms:pm:work-item:export']"
+            @click="handleExport"
+          >
+            导出
+          </Button>
+        </div>
+      </template>
       <template #serialNumber="{ row }"> #{{ row.serialNumber }} </template>
       <template #name="{ row }">
         <Button type="link" @click="handleDetail(row)">

@@ -88,6 +88,7 @@ const route = useRoute();
 
 const { hasAccessByCodes } = useAccess();
 const loading = ref(true); // 看板数据加载中
+const loadError = ref(false); // 看板数据加载失败
 const boardSaving = ref(false); // 看板拖拽保存中
 const viewMode = ref<'board' | 'list'>(props.defaultViewMode || 'list');
 const board = ref<BoardColumn[]>([]); // 工作项看板
@@ -156,17 +157,6 @@ const hasBoardFilter = computed(() =>
 ); // 看板是否正在筛选，筛选结果不允许拖拽排序
 
 const [Grid, gridApi] = useVbenVxeGrid({
-  formOptions: {
-    schema: useWorkItemSearchFormSchema({
-      projectId: props.projectId,
-      projectType: props.projectType,
-      iterationId: props.iterationId,
-      showLifecycle: true,
-      namePlaceholder: `请输入${workItemTypeName.value}标题`,
-      onNameChange: handleNameChange,
-      assigneeUserIds: queryParams.assigneeUserIds,
-    }),
-  },
   gridOptions: {
     columns: useWorkItemGridColumns(props.type, props.projectType),
     height: 'auto',
@@ -175,14 +165,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
+        query: async ({ page }) => {
           if (viewMode.value !== 'list') {
             return {
               list: [],
               total: 0,
             };
           }
-          applyFilters(formValues);
           queryParams.pageNo = page.currentPage;
           queryParams.pageSize = page.pageSize;
           const filters = { ...queryParams, name: undefined };
@@ -224,6 +213,7 @@ async function getWorkItemList() {
     return;
   }
   loading.value = true;
+  loadError.value = false;
   try {
     const boardData = await getWorkItemBoard({
       ...queryParams,
@@ -241,6 +231,9 @@ async function getWorkItemList() {
       props.projectId,
       props.type,
     );
+  } catch {
+    board.value = [];
+    loadError.value = true;
   } finally {
     loading.value = false;
   }
@@ -250,7 +243,6 @@ async function getWorkItemList() {
 async function handleNameChange(value: string) {
   queryParams.name = value;
   if (viewMode.value === 'list') {
-    gridApi.formApi.setLatestSubmissionValues({ ...queryParams });
     gridApi.setGridOptions({
       pagerConfig: { enabled: !normalizedSearchKeyword.value },
     });
@@ -267,14 +259,9 @@ function matchSearchKeyword(workItem: PmsWorkItemRespVO) {
 }
 
 /** 从第一页重新查询 */
-function handleQuery() {
+async function handleQuery() {
   queryParams.pageNo = 1;
-  if (viewMode.value === 'list') {
-    gridApi.formApi.setLatestSubmissionValues({ ...queryParams });
-    gridApi.reload(queryParams);
-  } else {
-    getWorkItemList();
-  }
+  await getWorkItemList();
 }
 
 /** 获得看板列包含的状态名称 */
@@ -290,8 +277,8 @@ function getBoardColumnItemCount(column: BoardColumn) {
   );
 }
 
-/** 提交筛选 */
-function applyFilters(values: any) {
+/** 提交筛选，归档和回收站数据只在列表展示 */
+async function handleFilterSubmit(values: any) {
   Object.assign(queryParams, {
     name: undefined,
     statuses: [],
@@ -303,27 +290,18 @@ function applyFilters(values: any) {
     lifecycleStatus: PmsWorkItemLifecycleStatus.ACTIVE,
     ...values,
   });
-}
-
-/** 提交看板筛选 */
-async function handleFilterSubmit(values: any) {
-  applyFilters(values);
-  const switchedToList = !isActiveLifecycle.value && viewMode.value === 'board';
   if (!isActiveLifecycle.value) {
     viewMode.value = 'list';
   }
-  if (switchedToList) {
-    await handleViewModeChange();
-  } else {
-    handleQuery();
-  }
+  await handleQuery();
 }
 
-const [FilterForm, boardFormApi] = useVbenForm({
+const [FilterForm, filterFormApi] = useVbenForm({
   commonConfig: {
     componentProps: { class: 'w-full' },
     labelWidth: 80,
   },
+  compact: true,
   layout: 'horizontal',
   schema: useWorkItemSearchFormSchema({
     projectId: props.projectId,
@@ -334,22 +312,16 @@ const [FilterForm, boardFormApi] = useVbenForm({
     onNameChange: handleNameChange,
     assigneeUserIds: queryParams.assigneeUserIds,
   }),
+  showCollapseButton: true,
+  submitButtonOptions: { content: '搜索' },
+  submitOnEnter: true,
   wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4',
   handleSubmit: handleFilterSubmit,
-  handleReset: handleFilterSubmit,
+  handleReset: async () => {
+    await filterFormApi.reset();
+    await handleFilterSubmit(await filterFormApi.getValues());
+  },
 });
-
-/** 切换展示模式 */
-async function handleViewModeChange() {
-  if (viewMode.value === 'board') {
-    await boardFormApi.setValues(queryParams);
-    await getWorkItemList();
-  } else {
-    await gridApi.formApi.setValues(queryParams);
-    gridApi.formApi.setLatestSubmissionValues({ ...queryParams });
-    await gridApi.reload(queryParams);
-  }
-}
 
 const [WorkItemFormModal, workItemFormModalApi] = useVbenModal({
   destroyOnClose: true,
@@ -472,7 +444,7 @@ function handleToolbarCommand(command: string) {
   } else if (command === 'import') {
     workItemImportFormModalApi.open();
   } else if (command === 'export') {
-    handleExport();
+    return handleExport();
   }
 }
 
@@ -555,28 +527,34 @@ async function handleBoardSort(statusGroup: BoardStatusGroup) {
 
 /** 导出工作项 */
 async function handleExport() {
-  const data = await exportWorkItemList(queryParams);
+  let data: Blob;
+  try {
+    data = await exportWorkItemList(queryParams);
+  } catch {
+    // 请求失败时在此中止，没有可下载的文件
+    return;
+  }
   download.excel(data, `${workItemTypeName.value}.xlsx`);
 }
 
 /** 初始化 */
-onMounted(() => {
-  // 列表模式由 Grid 挂载时自动查询，看板模式需要主动查询
-  if (viewMode.value === 'board') {
-    getWorkItemList();
-  }
-  getProjectMemberList(props.projectId).then((list) => {
-    memberOptions.value = list;
-  });
+onMounted(async () => {
+  await Promise.all([
+    // 列表模式由 Grid 挂载时自动查询，看板模式需要主动查询
+    viewMode.value === 'board' ? getWorkItemList() : undefined,
+    getProjectMemberList(props.projectId).then((list) => {
+      memberOptions.value = list;
+    }),
+  ]);
 });
 
 defineExpose({ refresh: getWorkItemList });
 </script>
 
 <template>
-  <div>
+  <div class="flex flex-col" :class="{ 'h-full': viewMode === 'list' }">
     <!-- 项目工作项筛选 -->
-    <FilterForm v-show="viewMode === 'board'" class="mb-4" />
+    <FilterForm class="mb-4 shrink-0 rounded-md bg-card p-2" />
 
     <!-- 项目工作项操作 -->
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -587,7 +565,7 @@ defineExpose({ refresh: getWorkItemList });
           { label: '列表', value: 'list' },
           { label: '看板', value: 'board', disabled: !isActiveLifecycle },
         ]"
-        @change="handleViewModeChange"
+        @change="handleQuery"
       />
       <!-- 创建与更多操作 -->
       <div class="flex items-center gap-2">
@@ -637,9 +615,9 @@ defineExpose({ refresh: getWorkItemList });
       </div>
     </div>
 
-    <div v-show="viewMode === 'list'">
+    <div v-show="viewMode === 'list'" class="min-h-[320px] flex-1">
       <!-- 列表 -->
-      <Grid>
+      <Grid class="min-h-[320px]">
         <template #serialNumber="{ row }"> #{{ row.serialNumber }} </template>
         <template #name="{ row }">
           <Button type="link" @click="handleDetail(row)">
@@ -737,6 +715,10 @@ defineExpose({ refresh: getWorkItemList });
     </div>
 
     <Spin v-if="viewMode === 'board'" :spinning="loading">
+      <div v-if="loadError" class="mb-3 text-[13px] text-destructive">
+        加载失败，
+        <Button type="link" @click="handleQuery">重新加载</Button>
+      </div>
       <!-- 看板 -->
       <div class="flex min-h-[460px] gap-4 overflow-x-auto pb-3">
         <section

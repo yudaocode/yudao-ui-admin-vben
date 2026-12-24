@@ -72,6 +72,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
   gridOptions: {
     columns: useGridColumns([]),
+    height: 'auto',
     pagerConfig: { enabled: false },
     proxyConfig: {
       ajax: {
@@ -112,7 +113,7 @@ defineExpose({ refresh: handleRefresh });
 </script>
 
 <template>
-  <div>
+  <div class="flex h-full flex-col">
     <!-- 工时汇总 -->
     <Alert
       class="!mb-3"
@@ -122,7 +123,7 @@ defineExpose({ refresh: handleRefresh });
     />
 
     <!-- 列表 -->
-    <Grid>
+    <Grid class="min-h-[320px] flex-1">
       <template #name="{ row }">
         <span v-if="row.group" class="font-semibold">{{ row.name }}</span>
         <Button v-else type="link" @click="handleDetail(row)">

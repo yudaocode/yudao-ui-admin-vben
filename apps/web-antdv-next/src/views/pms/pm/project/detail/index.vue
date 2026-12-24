@@ -126,9 +126,14 @@ function handleTabChange(tab: number | string) {
 
 /** 切换项目关注状态 */
 async function handleCollect(currentProject: PmsProjectRespVO) {
-  await (currentProject.favoriteStatus
-    ? deleteProjectFavorite(currentProject.id)
-    : createProjectFavorite(currentProject.id));
+  try {
+    await (currentProject.favoriteStatus
+      ? deleteProjectFavorite(currentProject.id)
+      : createProjectFavorite(currentProject.id));
+  } catch {
+    // 请求失败时在此中止，保留原收藏状态
+    return;
+  }
   currentProject.favoriteStatus = !currentProject.favoriteStatus;
   message.success(currentProject.favoriteStatus ? '收藏成功' : '已取消收藏');
 }
@@ -140,7 +145,7 @@ function handleProjectCommand(command: string) {
     return;
   }
   if (command === 'favorite') {
-    handleCollect(currentProject);
+    return handleCollect(currentProject);
   } else if (command === 'config') {
     handleConfig(currentProject);
   } else if (command === 'exit') {
@@ -190,19 +195,23 @@ watch(
 );
 
 /** 初始化 */
-onMounted(() => {
+onMounted(async () => {
   if (!route.params.id || parseId(route.params.id) === undefined) {
     message.warning('参数错误，项目不能为空！');
     close();
     return;
   }
-  getProjectDetail();
+  await getProjectDetail();
 });
 </script>
 
 <template>
   <Page auto-content-height>
-    <Spin :spinning="loading" class="p-4">
+    <Spin
+      :spinning="loading"
+      class="p-4"
+      :classes="{ root: 'h-full', container: 'flex h-full flex-col' }"
+    >
       <!-- 项目工作区标题 -->
       <div class="flex items-center justify-between gap-4 pb-4">
         <div class="flex min-w-0 items-center gap-3">
@@ -213,7 +222,10 @@ onMounted(() => {
             <h2 class="m-0 truncate text-xl font-semibold">
               {{ project?.name }}
             </h2>
-            <div class="mt-1 text-[13px] text-muted-foreground">
+            <div
+              class="mt-1 truncate text-[13px] text-muted-foreground"
+              :title="project?.description"
+            >
               {{ project?.description || '暂无项目描述' }}
             </div>
           </div>
@@ -243,6 +255,8 @@ onMounted(() => {
       <Tabs
         v-if="project?.id"
         v-model:active-key="activeTab"
+        class="min-h-0 flex-1"
+        :classes="{ body: 'h-full', content: 'h-full overflow-y-auto' }"
         @change="handleTabChange"
       >
         <TabPane key="overview" tab="项目概况">
