@@ -4,7 +4,7 @@ import { BpmFieldPermissionType } from '@vben/constants';
 
 import { Col, Radio, RadioGroup, Row } from 'ant-design-vue';
 
-import { getSubFieldPermission } from '../../../utils';
+import { getSubFieldPermission } from '#/views/bpm/utils';
 
 defineOptions({ name: 'FieldsPermissionSetting' });
 

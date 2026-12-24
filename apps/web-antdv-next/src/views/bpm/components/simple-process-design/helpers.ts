@@ -29,9 +29,9 @@ import {
 } from '@vben/constants';
 
 import { parseFormFields } from '#/components/form-create';
+import { getSubFieldPermissionField } from '#/views/bpm/utils';
 
 import { COMPARISON_OPERATORS, NODE_DEFAULT_NAME } from './consts';
-import { getSubFieldPermissionField } from './utils';
 
 /** 监听节点属性变化并同步到本地节点 */
 export function useWatchNode(props: {

@@ -29,15 +29,15 @@ import {
 import { useFormCreate } from '#/plugins/form-create';
 import { router } from '#/router';
 import {
-  applySubFormsPermission,
-  hasSubForm,
-  isSubFieldPermissionField,
-} from '#/views/bpm/components/simple-process-design/utils';
-import {
   ProcessInstanceBpmnViewer,
   ProcessInstanceSimpleViewer,
   ProcessInstanceTimeline,
 } from '#/views/bpm/process-instance/components';
+import {
+  applySubFormsPermission,
+  hasSubForm,
+  isSubFieldPermissionField,
+} from '#/views/bpm/utils';
 
 /** 流程表单数据 */
 interface ProcessFormData {

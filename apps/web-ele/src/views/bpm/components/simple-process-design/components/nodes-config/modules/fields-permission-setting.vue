@@ -4,7 +4,7 @@ import { BpmFieldPermissionType } from '@vben/constants';
 
 import { ElCol, ElRadio, ElRadioGroup, ElRow } from 'element-plus';
 
-import { getSubFieldPermission } from '../../../utils';
+import { getSubFieldPermission } from '#/views/bpm/utils';
 
 defineOptions({ name: 'FieldsPermissionSetting' });
 

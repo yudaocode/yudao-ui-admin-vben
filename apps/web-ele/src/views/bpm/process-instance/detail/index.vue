@@ -50,15 +50,15 @@ import { useFormCreate } from '#/plugins/form-create';
 import { router } from '#/router';
 import { registerComponent } from '#/utils';
 import {
-  applySubFormsPermission,
-  hasSubForm,
-  isSubFieldPermissionField,
-} from '#/views/bpm/components/simple-process-design/utils';
-import {
   ProcessInstanceBpmnViewer,
   ProcessInstanceSimpleViewer,
   ProcessInstanceTimeline,
 } from '#/views/bpm/process-instance/components';
+import {
+  applySubFormsPermission,
+  hasSubForm,
+  isSubFieldPermissionField,
+} from '#/views/bpm/utils';
 
 import BpmProcessInstanceCommentList from './modules/comment-list.vue';
 import ProcessInstanceOperationButton from './modules/operation-button.vue';
