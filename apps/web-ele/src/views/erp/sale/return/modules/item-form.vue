@@ -10,13 +10,15 @@ import {
   percentToRatio,
 } from '@vben/utils';
 
-import { ElInput, ElInputNumber, ElOption, ElSelect } from 'element-plus';
+import { ElInput, ElInputNumber } from 'element-plus';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleProductList } from '#/api/erp/product/product';
 import { getStockCount } from '#/api/erp/stock/stock';
 import { getSimpleWarehouseList } from '#/api/erp/stock/warehouse';
 import { buildStatusOptions } from '#/utils/format';
+import { ErpProductSelect } from '#/views/erp/product/product/components';
+import { ErpWarehouseSelect } from '#/views/erp/stock/warehouse/components';
 
 import { useFormItemColumns } from '../data';
 
@@ -246,38 +248,21 @@ defineExpose({
 <template>
   <Grid class="w-full">
     <template #warehouseId="{ row }">
-      <ElSelect
+      <ErpWarehouseSelect
         v-model="row.warehouseId"
-        placeholder="请选择仓库"
+        :options="warehouseOptions"
         :disabled="disabled"
-        filterable
         class="w-full"
         @change="handleWarehouseChange(row)"
-      >
-        <ElOption
-          v-for="warehouse in warehouseOptions"
-          :key="warehouse.id"
-          :label="warehouse.name"
-          :value="warehouse.id"
-          :disabled="warehouse.disabled"
-        />
-      </ElSelect>
+      />
     </template>
     <template #productId="{ row }">
-      <ElSelect
+      <ErpProductSelect
         v-model="row.productId"
+        :options="productOptions"
         disabled
-        placeholder="请选择产品"
-        filterable
         class="w-full"
-      >
-        <ElOption
-          v-for="product in productOptions"
-          :key="product.id"
-          :label="product.name"
-          :value="product.id"
-        />
-      </ElSelect>
+      />
     </template>
     <template #count="{ row }">
       <ElInputNumber

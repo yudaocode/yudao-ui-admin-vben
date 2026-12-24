@@ -29,11 +29,9 @@ import {
   ElDropdownItem,
   ElDropdownMenu,
   ElMessage,
-  ElOption,
   ElProgress,
   ElRadioButton,
   ElRadioGroup,
-  ElSelect,
   ElSpace,
   ElTag,
   ElTooltip,
@@ -62,7 +60,10 @@ import {
 } from '#/views/pms/pm/utils';
 
 import { WorkItemDetail } from '../../detail/components';
-import { WorkItemStatusList } from '../../status/components';
+import {
+  WorkItemStatusList,
+  WorkItemStatusSelect,
+} from '../../status/components';
 import { useWorkItemGridColumns, useWorkItemSearchFormSchema } from '../data';
 import WorkItemForm from './work-item-form.vue';
 import WorkItemImportForm from './work-item-import-form.vue';
@@ -626,19 +627,18 @@ defineExpose({ refresh: getWorkItemList });
           </ElButton>
         </template>
         <template #status="{ row }">
-          <ElSelect
+          <WorkItemStatusSelect
             v-if="editable && isActiveLifecycle"
             v-model="row.statusId"
+            :allow-clear="false"
+            :filterable="false"
+            :options="statusOptions"
+            :project-id="projectId"
+            :work-item-type="type"
+            placeholder="请选择"
             size="small"
             @change="handleStatusChange(row)"
-          >
-            <ElOption
-              v-for="status in statusOptions"
-              :key="status.id"
-              :label="status.name"
-              :value="status.id"
-            />
-          </ElSelect>
+          />
           <span v-else>{{ row.statusName }}</span>
         </template>
         <template #labels="{ row }">

@@ -29,7 +29,6 @@ import {
   message,
   Progress,
   Radio,
-  Select,
   Space,
   Spin,
   Tag,
@@ -60,7 +59,10 @@ import {
 } from '#/views/pms/pm/utils';
 
 import { WorkItemDetail } from '../../detail/components';
-import { WorkItemStatusList } from '../../status/components';
+import {
+  WorkItemStatusList,
+  WorkItemStatusSelect,
+} from '../../status/components';
 import { useWorkItemGridColumns, useWorkItemSearchFormSchema } from '../data';
 import WorkItemForm from './work-item-form.vue';
 import WorkItemImportForm from './work-item-import-form.vue';
@@ -625,15 +627,16 @@ defineExpose({ refresh: getWorkItemList });
           </Button>
         </template>
         <template #status="{ row }">
-          <Select
+          <WorkItemStatusSelect
             v-if="editable && isActiveLifecycle"
-            v-model:value="row.statusId"
-            :options="
-              statusOptions.map((status) => ({
-                label: status.name,
-                value: status.id,
-              }))
-            "
+            v-model="row.statusId"
+            :allow-clear="false"
+            :options="statusOptions"
+            :project-id="projectId"
+            :show-search="false"
+            :work-item-type="type"
+            class="!w-auto"
+            placeholder=""
             size="small"
             @change="handleStatusChange(row)"
           />

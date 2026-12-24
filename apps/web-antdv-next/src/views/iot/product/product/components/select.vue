@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { IotProductRespVO } from '#/api/iot/product/product';
 
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
@@ -17,6 +17,7 @@ const props = defineProps<{
   deviceType?: number; // 设备类型过滤
   filter?: (product: IotProductRespVO) => boolean; // 自定义过滤，返回 false 的产品不展示
   modelValue?: number;
+  options?: IotProductRespVO[]; // 父级已加载的产品列表，范围由父级决定；传入后（含空数组）不再自行查询
   showProtocol?: boolean; // 是否在产品名称后展示接入协议
 }>();
 
@@ -26,7 +27,8 @@ const emit = defineEmits<{
 }>();
 
 const loading = ref(false);
-const productList = ref<IotProductRespVO[]>([]);
+const loadedList = ref<IotProductRespVO[]>([]); // 组件自行查询的产品列表
+const productList = computed(() => props.options ?? loadedList.value);
 
 /** 处理选择变化 */
 function handleChange(value: any) {
@@ -40,7 +42,7 @@ async function getProductList() {
     loading.value = true;
     const list = (await getSimpleProductList(props.deviceType)) || [];
     const filter = props.filter;
-    productList.value = filter
+    loadedList.value = filter
       ? list.filter((product) => filter(product))
       : list;
   } finally {
@@ -72,7 +74,11 @@ function format(value?: number) {
 }
 
 /** 初始化 */
-onMounted(getProductList);
+onMounted(async () => {
+  if (props.options === undefined) {
+    await getProductList();
+  }
+});
 
 /** format 供父组件获取选项的显示文本 */
 defineExpose({ format, getProduct });

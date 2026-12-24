@@ -12,12 +12,13 @@ import {
   percentToRatio,
 } from '@vben/utils';
 
-import { ElInput, ElInputNumber, ElOption, ElSelect } from 'element-plus';
+import { ElInput, ElInputNumber } from 'element-plus';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleProductList } from '#/api/erp/product/product';
 import { getStockCount } from '#/api/erp/stock/stock';
 import { buildStatusOptions } from '#/utils/format';
+import { ErpProductSelect } from '#/views/erp/product/product/components';
 
 import { useFormItemColumns } from '../data';
 
@@ -234,21 +235,12 @@ defineExpose({
 <template>
   <Grid class="w-full">
     <template #productId="{ row }">
-      <ElSelect
+      <ErpProductSelect
         v-model="row.productId"
-        placeholder="请选择产品"
-        filterable
+        :options="productOptions"
         class="w-full"
         @change="handleProductChange($event, row)"
-      >
-        <ElOption
-          v-for="item in productOptions"
-          :key="item.id"
-          :label="item.name"
-          :value="item.id!"
-          :disabled="item.disabled"
-        />
-      </ElSelect>
+      />
     </template>
     <template #count="{ row }">
       <ElInputNumber

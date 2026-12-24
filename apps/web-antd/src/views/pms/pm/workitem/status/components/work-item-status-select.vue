@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { PmsWorkItemStatusRespVO } from '#/api/pms/pm/workitem/status';
 
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { Select } from 'ant-design-vue';
 
@@ -14,6 +14,7 @@ const props = withDefaults(
     allowClear?: boolean;
     disabled?: boolean;
     modelValue?: number;
+    options?: PmsWorkItemStatusRespVO[]; // 父级已加载的选项，传入后（含空数组）不再自行查询
     placeholder?: string;
     projectId: number;
     workItemType: number;
@@ -22,6 +23,7 @@ const props = withDefaults(
     allowClear: true,
     disabled: false,
     modelValue: undefined,
+    options: undefined,
     placeholder: '请选择状态',
   },
 );
@@ -32,13 +34,21 @@ const emit = defineEmits<{
 }>();
 
 const loading = ref(false);
-const statusList = ref<PmsWorkItemStatusRespVO[]>([]);
+const loadedStatusList = ref<PmsWorkItemStatusRespVO[]>([]); // 组件自行查询的状态
+const statusList = computed(() => props.options ?? loadedStatusList.value);
+
+const selectOptions = computed(() =>
+  statusList.value.map((status) => ({ label: status.name, value: status.id })),
+);
 
 /** 加载工作项状态选项 */
 async function getStatusList() {
+  if (props.options !== undefined) {
+    return;
+  }
   loading.value = true;
   try {
-    statusList.value = await getWorkItemStatusList(
+    loadedStatusList.value = await getWorkItemStatusList(
       props.projectId,
       props.workItemType,
     );
@@ -66,9 +76,7 @@ defineExpose({ format });
     :allow-clear="allowClear"
     :disabled="disabled"
     :loading="loading"
-    :options="
-      statusList.map((status) => ({ label: status.name, value: status.id }))
-    "
+    :options="selectOptions"
     :placeholder="placeholder"
     :value="modelValue"
     class="w-full"

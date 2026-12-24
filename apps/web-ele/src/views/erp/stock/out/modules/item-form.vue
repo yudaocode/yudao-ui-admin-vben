@@ -7,13 +7,15 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
 import { formatCount, formatYuan, multiplyAmount } from '@vben/utils';
 
-import { ElInput, ElInputNumber, ElOption, ElSelect } from 'element-plus';
+import { ElInput, ElInputNumber } from 'element-plus';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleProductList } from '#/api/erp/product/product';
 import { getStockCount } from '#/api/erp/stock/stock';
 import { getSimpleWarehouseList } from '#/api/erp/stock/warehouse';
 import { buildStatusOptions } from '#/utils/format';
+import { ErpProductSelect } from '#/views/erp/product/product/components';
+import { ErpWarehouseSelect } from '#/views/erp/stock/warehouse/components';
 
 import { useFormItemColumns } from '../data';
 
@@ -207,40 +209,22 @@ defineExpose({
 <template>
   <Grid class="w-full">
     <template #warehouseId="{ row }">
-      <ElSelect
+      <ErpWarehouseSelect
         v-model="row.warehouseId"
+        :options="warehouseOptions"
         class="w-full"
-        placeholder="请选择仓库"
-        filterable
         :disabled="disabled"
         @change="handleWarehouseChange($event, row)"
-      >
-        <ElOption
-          v-for="warehouse in warehouseOptions"
-          :key="warehouse.id"
-          :label="warehouse.name"
-          :value="warehouse.id!"
-          :disabled="warehouse.disabled"
-        />
-      </ElSelect>
+      />
     </template>
     <template #productId="{ row }">
-      <ElSelect
+      <ErpProductSelect
         v-model="row.productId"
+        :options="productOptions"
         class="w-full"
-        placeholder="请选择产品"
-        filterable
         :disabled="disabled"
         @change="handleProductChange($event, row)"
-      >
-        <ElOption
-          v-for="product in productOptions"
-          :key="product.id"
-          :label="product.name"
-          :value="product.id!"
-          :disabled="product.disabled"
-        />
-      </ElSelect>
+      />
     </template>
     <template #count="{ row }">
       <ElInputNumber

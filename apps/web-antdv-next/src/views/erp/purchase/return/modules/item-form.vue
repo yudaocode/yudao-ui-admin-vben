@@ -10,13 +10,15 @@ import {
   percentToRatio,
 } from '@vben/utils';
 
-import { Input, InputNumber, Select } from 'antdv-next';
+import { Input, InputNumber } from 'antdv-next';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleProductList } from '#/api/erp/product/product';
 import { getStockCount } from '#/api/erp/stock/stock';
 import { getSimpleWarehouseList } from '#/api/erp/stock/warehouse';
 import { buildStatusOptions } from '#/utils/format';
+import { ErpProductSelect } from '#/views/erp/product/product/components';
+import { ErpWarehouseSelect } from '#/views/erp/stock/warehouse/components';
 
 import { useFormItemColumns } from '../data';
 
@@ -247,26 +249,20 @@ defineExpose({
 <template>
   <Grid class="w-full">
     <template #warehouseId="{ row }">
-      <Select
-        v-model:value="row.warehouseId"
+      <ErpWarehouseSelect
+        v-model="row.warehouseId"
         :options="warehouseOptions"
-        :field-names="{ label: 'name', value: 'id' }"
-        placeholder="请选择仓库"
         :disabled="disabled"
-        show-search
         class="w-full"
         @change="handleWarehouseChange(row)"
       />
     </template>
     <template #productId="{ row }">
-      <Select
-        disabled
-        v-model:value="row.productId"
+      <ErpProductSelect
+        v-model="row.productId"
         :options="productOptions"
-        :field-names="{ label: 'name', value: 'id' }"
+        disabled
         class="w-full"
-        placeholder="请选择产品"
-        show-search
       />
     </template>
     <template #count="{ row }">

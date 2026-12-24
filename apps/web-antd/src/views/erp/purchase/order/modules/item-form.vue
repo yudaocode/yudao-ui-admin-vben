@@ -12,12 +12,13 @@ import {
   percentToRatio,
 } from '@vben/utils';
 
-import { Input, InputNumber, Select } from 'ant-design-vue';
+import { Input, InputNumber } from 'ant-design-vue';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleProductList } from '#/api/erp/product/product';
 import { getStockCount } from '#/api/erp/stock/stock';
 import { buildStatusOptions } from '#/utils/format';
+import { ErpProductSelect } from '#/views/erp/product/product/components';
 
 import { useFormItemColumns } from '../data';
 
@@ -233,13 +234,10 @@ defineExpose({
 <template>
   <Grid class="w-full">
     <template #productId="{ row }">
-      <Select
-        v-model:value="row.productId"
+      <ErpProductSelect
+        v-model="row.productId"
         :options="productOptions"
-        :field-names="{ label: 'name', value: 'id' }"
         class="w-full"
-        placeholder="请选择产品"
-        show-search
         @change="handleProductChange($event, row)"
       />
     </template>

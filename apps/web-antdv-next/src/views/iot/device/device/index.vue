@@ -29,6 +29,7 @@ import {
 import { getSimpleDeviceGroupList } from '#/api/iot/device/group';
 import { getSimpleProductList } from '#/api/iot/product/product';
 import { $t } from '#/locales';
+import { ProductSelect } from '#/views/iot/product/product/components';
 
 import { DeviceForm } from './components';
 import { useGridColumns } from './data';
@@ -301,13 +302,10 @@ onMounted(async () => {
     <Card :styles="{ body: { padding: '16px' } }" class="!mb-2">
       <!-- 搜索表单 -->
       <div class="mb-3 flex flex-wrap items-center gap-3">
-        <Select
-          v-model:value="queryParams.productId"
-          placeholder="请选择产品"
-          allow-clear
-          style="width: 200px"
+        <ProductSelect
+          v-model="queryParams.productId"
           :options="products"
-          :field-names="{ label: 'name', value: 'id' }"
+          style="width: 200px"
         />
         <Input
           v-model:value="queryParams.deviceName"

@@ -38,6 +38,7 @@ import {
 import { getSimpleDeviceGroupList } from '#/api/iot/device/group';
 import { getSimpleProductList } from '#/api/iot/product/product';
 import { $t } from '#/locales';
+import { ProductSelect } from '#/views/iot/product/product/components';
 
 import { DeviceForm } from './components';
 import { useGridColumns } from './data';
@@ -308,19 +309,11 @@ onMounted(async () => {
     <ElCard class="!mb-2">
       <!-- 搜索表单 -->
       <div class="mb-3 flex flex-wrap items-center gap-3">
-        <ElSelect
+        <ProductSelect
           v-model="queryParams.productId"
-          placeholder="请选择产品"
-          clearable
+          :options="products"
           style="width: 200px"
-        >
-          <ElOption
-            v-for="product in products"
-            :key="product.id!"
-            :value="product.id!"
-            :label="product.name"
-          />
-        </ElSelect>
+        />
         <ElInput
           v-model="queryParams.deviceName"
           placeholder="请输入 DeviceName"

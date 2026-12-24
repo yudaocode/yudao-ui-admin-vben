@@ -13,6 +13,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleDeviceList } from '#/api/iot/device/device';
 import { getSimpleProductList } from '#/api/iot/product/product';
 import { getThingModelList } from '#/api/iot/thing-model';
+import { ProductSelect } from '#/views/iot/product/product/components';
 
 import { useSourceConfigColumns } from '../data';
 
@@ -216,19 +217,9 @@ defineExpose({ validate, getData, setData });
   <div>
     <Grid>
       <template #productId="{ row }">
-        <Select
-          v-model:value="row.productId"
-          placeholder="请选择产品"
-          show-search
-          allow-clear
-          :filter-option="
-            (input: string, option: any) =>
-              option.label.toLowerCase().includes(input.toLowerCase())
-          "
-          :options="
-            productList.map((p: any) => ({ label: p.name, value: p.id }))
-          "
-          class="w-full"
+        <ProductSelect
+          v-model="row.productId"
+          :options="productList"
           @change="() => handleProductChange(row)"
         />
       </template>
