@@ -184,7 +184,7 @@ onMounted(async () => {
 
     <!-- 弹窗：表单预览 -->
     <Modal :title="dialogTitle" :footer="false" :fullscreen-button="false">
-      <div>
+      <div class="infra-build-code">
         <Button style="float: right" @click="copy(formData)"> 复制 </Button>
         <div>
           <pre><code v-dompurify-html="highlightedCode(formData)" class="hljs"></code></pre>
@@ -193,3 +193,36 @@ onMounted(async () => {
     </Modal>
   </Page>
 </template>
+
+<style>
+/* 高亮标签由 v-html 注入，不能使用 scoped */
+html.dark .infra-build-code .hljs {
+  color: hsl(var(--foreground));
+  background: hsl(var(--muted));
+}
+
+html.dark .infra-build-code .hljs-attr,
+html.dark .infra-build-code .hljs-attribute,
+html.dark .infra-build-code .hljs-name,
+html.dark .infra-build-code .hljs-tag {
+  color: #7ee787;
+}
+
+html.dark .infra-build-code .hljs-string,
+html.dark .infra-build-code .hljs-regexp {
+  color: #a5d6ff;
+}
+
+html.dark .infra-build-code .hljs-number,
+html.dark .infra-build-code .hljs-literal,
+html.dark .infra-build-code .hljs-keyword,
+html.dark .infra-build-code .hljs-meta,
+html.dark .infra-build-code .hljs-operator,
+html.dark .infra-build-code .hljs-variable {
+  color: #79c0ff;
+}
+
+html.dark .infra-build-code .hljs-title {
+  color: #d2a8ff;
+}
+</style>
