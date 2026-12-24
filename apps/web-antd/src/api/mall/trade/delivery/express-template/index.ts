@@ -98,7 +98,7 @@ export function getDeliveryExpressTemplate(id: number) {
 /** 查询快递运费模板精简列表 */
 export function getSimpleDeliveryExpressTemplateList() {
   return requestClient.get<DeliveryExpressTemplateSimpleRespVO[]>(
-    '/trade/delivery/express-template/list-all-simple',
+    '/trade/delivery/express-template/simple-list',
   );
 }
 

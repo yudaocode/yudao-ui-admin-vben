@@ -178,6 +178,6 @@ export function exportSpu(params: ProductSpuPageReqVO) {
 /** 查询商品 SPU 精简列表 */
 export function getSimpleSpuList() {
   return requestClient.get<ProductSpuSimpleRespVO[]>(
-    '/product/spu/list-all-simple',
+    '/product/spu/simple-list',
   );
 }

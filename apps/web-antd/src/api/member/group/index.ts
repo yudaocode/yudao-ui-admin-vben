@@ -55,7 +55,7 @@ export function getGroup(id: number) {
 /** 查询用户分组精简列表，只包含被开启的用户分组 */
 export function getSimpleGroupList() {
   return requestClient.get<MemberGroupSimpleRespVO[]>(
-    '/member/group/list-all-simple',
+    '/member/group/simple-list',
   );
 }
 

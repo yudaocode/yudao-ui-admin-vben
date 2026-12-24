@@ -43,7 +43,7 @@ export function getMemberTag(id: number) {
 
 /** 查询会员标签精简列表 */
 export function getSimpleTagList() {
-  return requestClient.get<MemberTagRespVO[]>('/member/tag/list-all-simple');
+  return requestClient.get<MemberTagRespVO[]>('/member/tag/simple-list');
 }
 
 /** 查询会员标签分页 */

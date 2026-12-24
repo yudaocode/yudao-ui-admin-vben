@@ -59,9 +59,7 @@ export function getAccount(id: number) {
 
 /** 查询公众号账号精简列表 */
 export function getSimpleAccountList() {
-  return requestClient.get<MpAccountSimpleRespVO[]>(
-    '/mp/account/list-all-simple',
-  );
+  return requestClient.get<MpAccountSimpleRespVO[]>('/mp/account/simple-list');
 }
 
 /** 新增公众号账号 */

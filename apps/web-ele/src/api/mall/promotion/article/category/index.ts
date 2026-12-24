@@ -45,7 +45,7 @@ export function getArticleCategoryPage(params: ArticleCategoryPageReqVO) {
 /** 查询文章分类精简列表 */
 export function getSimpleArticleCategoryList() {
   return requestClient.get<ArticleCategorySimpleRespVO[]>(
-    '/promotion/article-category/list-all-simple',
+    '/promotion/article-category/simple-list',
   );
 }
 

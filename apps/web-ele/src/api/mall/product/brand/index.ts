@@ -67,6 +67,6 @@ export function getBrandPage(params: ProductBrandPageReqVO) {
 /** 查询品牌精简列表 */
 export function getSimpleBrandList() {
   return requestClient.get<ProductBrandSimpleRespVO[]>(
-    '/product/brand/list-all-simple',
+    '/product/brand/simple-list',
   );
 }

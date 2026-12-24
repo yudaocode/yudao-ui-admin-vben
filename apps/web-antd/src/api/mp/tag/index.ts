@@ -68,7 +68,7 @@ export function getTagPage(params: MpTagPageReqVO) {
 
 /** 查询公众号标签精简列表 */
 export function getSimpleTagList(accountId: number) {
-  return requestClient.get<MpTagSimpleRespVO[]>('/mp/tag/list-all-simple', {
+  return requestClient.get<MpTagSimpleRespVO[]>('/mp/tag/simple-list', {
     params: { accountId },
   });
 }
