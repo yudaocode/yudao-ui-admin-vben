@@ -13,7 +13,6 @@ import {
   getIteration,
   updateIteration,
 } from '#/api/pms/pm/iteration';
-import { getProjectMemberList } from '#/api/pms/pm/project/member';
 
 import { useIterationFormSchema } from '../list/data';
 
@@ -33,7 +32,7 @@ const [Form, formApi] = useVbenForm({
   },
   wrapperClass: 'grid-cols-2',
   layout: 'horizontal',
-  schema: useIterationFormSchema(),
+  schema: useIterationFormSchema(() => formData.value?.projectId),
   showDefaultActions: false,
 });
 
@@ -68,6 +67,7 @@ const [Modal, modalApi] = useVbenModal({
   },
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
+      formData.value = undefined;
       return;
     }
     const data = modalApi.getData() as {
@@ -87,19 +87,6 @@ const [Modal, modalApi] = useVbenModal({
         formData.value = await getIteration(data.id);
         await formApi.setValues(formData.value);
       }
-      // 加载项目成员，更新负责人选项
-      const memberList = await getProjectMemberList(data.projectId);
-      formApi.updateSchema([
-        {
-          fieldName: 'ownerUserId',
-          componentProps: {
-            options: memberList.map((member) => ({
-              label: member.nickname,
-              value: member.userId,
-            })),
-          },
-        },
-      ]);
     } catch (error) {
       await modalApi.close();
       throw error;

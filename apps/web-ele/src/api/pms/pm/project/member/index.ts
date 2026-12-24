@@ -19,6 +19,7 @@ export interface PmsProjectMemberRespVO {
   avatar?: string; // 用户头像
   level: number; // 成员权限级别，参见 PmsProjectMemberLevelEnum 枚举
   creatorStatus?: boolean; // 是否项目创建人
+  status?: number; // 用户状态
 }
 
 /** 查询项目成员列表 */

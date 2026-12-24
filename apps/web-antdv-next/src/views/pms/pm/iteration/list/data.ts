@@ -2,9 +2,12 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PmsIterationRespVO } from '#/api/pms/pm/iteration';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE, PmsIterationStatus } from '@vben/constants';
 
 import { z } from '#/adapter/form';
+import { ProjectMemberSelect } from '#/views/pms/pm/project/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -119,7 +122,9 @@ export function useIterationStartFormSchema(): VbenFormSchema[] {
 }
 
 /** 新增/修改迭代的表单 */
-export function useIterationFormSchema(): VbenFormSchema[] {
+export function useIterationFormSchema(
+  getProjectId: () => number | undefined,
+): VbenFormSchema[] {
   return [
     {
       fieldName: 'name',
@@ -193,13 +198,12 @@ export function useIterationFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'ownerUserId',
       label: '负责人',
-      component: 'Select',
-      componentProps: {
-        allowClear: true,
-        optionFilterProp: 'label',
-        placeholder: '请选择项目成员',
-        showSearch: true,
-      },
+      component: markRaw(ProjectMemberSelect),
+      modelPropName: 'modelValue',
+      componentProps: () => ({
+        disableInactive: true,
+        projectId: getProjectId(),
+      }),
       formItemClass: 'col-span-2',
     },
     {
