@@ -166,7 +166,7 @@ catalog:
   json-bigint: ^1.0.0
   knip: ^6.29.0
   lefthook: ^2.1.14
-  livekit-client: ^2.22.1
+  livekit-client: ^2.26.3
   lodash.clonedeep: ^4.5.0
   markdown-it: ^14.3.0
   markmap-common: ^0.18.9

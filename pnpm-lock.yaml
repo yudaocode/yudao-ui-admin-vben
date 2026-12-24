@@ -382,8 +382,8 @@ catalogs:
       specifier: ^2.1.14
       version: 2.2.2
     livekit-client:
-      specifier: ^2.22.1
-      version: 2.22.1
+      specifier: ^2.26.3
+      version: 2.26.3
     lodash.clonedeep:
       specifier: ^4.5.0
       version: 4.5.0
@@ -855,7 +855,7 @@ importers:
         version: 11.12.0
       livekit-client:
         specifier: 'catalog:'
-        version: 2.22.1(@types/dom-mediacapture-record@1.0.22)
+        version: 2.26.3(@types/dom-mediacapture-record@1.0.22)
       mediabunny:
         specifier: 'catalog:'
         version: 1.61.1
@@ -1018,7 +1018,7 @@ importers:
         version: 11.12.0
       livekit-client:
         specifier: 'catalog:'
-        version: 2.22.1(@types/dom-mediacapture-record@1.0.22)
+        version: 2.26.3(@types/dom-mediacapture-record@1.0.22)
       mediabunny:
         specifier: 'catalog:'
         version: 1.61.1
@@ -1181,7 +1181,7 @@ importers:
         version: 11.12.0
       livekit-client:
         specifier: 'catalog:'
-        version: 2.22.1(@types/dom-mediacapture-record@1.0.22)
+        version: 2.26.3(@types/dom-mediacapture-record@1.0.22)
       mediabunny:
         specifier: 'catalog:'
         version: 1.61.1
@@ -4458,8 +4458,8 @@ packages:
   '@livekit/mutex@1.1.1':
     resolution: {integrity: sha512-EsshAucklmpuUAfkABPxJNhzj9v2sG7JuzFDL4ML1oJQSV14sqrpTYnsaOudMAw9yOaW53NU3QQTlUQoRs4czw==}
 
-  '@livekit/protocol@1.50.4':
-    resolution: {integrity: sha512-L1uggNQAqyY21smQY8AllyOYbcv9Me9TaxwuLytL1R8ck9nbYPmQLNwEDi3pOFGAMa5F8I2nUi2Jc59W5awxlA==}
+  '@livekit/protocol@1.56.0':
+    resolution: {integrity: sha512-HpC/MAyqfKLXZvQFjrtnQAOl809RUfAARxyThyrgACOvo4hh3oONOidHcwSqCT1MlyHtfWGqK7OnxnFVm93QAg==}
 
   '@lucide/vue@1.66.0':
     resolution: {integrity: sha512-cyALYgAzCD2uZ557pM5I/dmFAyTKqtwY7PrdU67gzITkTH+V635u7Uv7VBpQ5hqvmlGqRtbqSDx08LCJHU+GAw==}
@@ -6277,6 +6277,9 @@ packages:
 
   '@types/resolve@1.20.2':
     resolution: {integrity: sha512-60BCwRFOZCQhDncwQdxxeOEEkbc5dIMccYLwbxsS4TUNeVECQ/pBJ0j09mrHOl/JJvpRPGwO9SvE4nR2Nb/a4Q==}
+
+  '@types/sdp-transform@2.15.0':
+    resolution: {integrity: sha512-ikIFF0EaYt/2XetIYYVeMj6SB52oVXFasJUXDzWHgzNJS5ep2Pbsu7f8f3Za+dEie8HQtt3Zr9mHYBpWT0XgxQ==}
 
   '@types/sortablejs@1.15.9':
     resolution: {integrity: sha512-7HP+rZGE2p886PKV9c9OJzLBI6BBJu1O7lJGYnPyG3fS4/duUCcngkNCjsLwIMV+WMqANe3tt4irrXHSIe68OQ==}
@@ -9628,8 +9631,8 @@ packages:
     resolution: {integrity: sha512-TzOB/8yb2KIW/hb7DCLfloZi0j01xhIqqvvHuXhPVEprbebjPtxWzBmUC4jZoQv6imUfxYk6tbAudCb/m//DPQ==}
     engines: {node: '>=22.13.0'}
 
-  livekit-client@2.22.1:
-    resolution: {integrity: sha512-kCxTlGOV2XWYXZ7zK01UUKjgpVydvJ0CBgdHuv2I+s4q08tn0UTzpHfFqXPb5Aba4h6KdNU0TjQCHzv4Lww7fQ==}
+  livekit-client@2.26.3:
+    resolution: {integrity: sha512-KCSbg8+TLPjTMmGRs2orkpnqigpRheJO6l/gBmhjYDfUj6owe2uRi8T9eRUdKpen4uQ5u/Qb+9sZ8ckEvtJ39g==}
     peerDependencies:
       '@types/dom-mediacapture-record': ^1
 
@@ -14710,7 +14713,7 @@ snapshots:
 
   '@livekit/mutex@1.1.1': {}
 
-  '@livekit/protocol@1.50.4':
+  '@livekit/protocol@1.56.0':
     dependencies:
       '@bufbuild/protobuf': 1.10.1
 
@@ -16095,6 +16098,8 @@ snapshots:
       '@types/node': 26.6.6
 
   '@types/resolve@1.20.2': {}
+
+  '@types/sdp-transform@2.15.0': {}
 
   '@types/sortablejs@1.15.9': {}
 
@@ -19860,11 +19865,12 @@ snapshots:
       log-update: 8.0.0
       wrap-ansi: 10.0.1
 
-  livekit-client@2.22.1(@types/dom-mediacapture-record@1.0.22):
+  livekit-client@2.26.3(@types/dom-mediacapture-record@1.0.22):
     dependencies:
       '@livekit/mutex': 1.1.1
-      '@livekit/protocol': 1.50.4
+      '@livekit/protocol': 1.56.0
       '@types/dom-mediacapture-record': 1.0.22
+      '@types/sdp-transform': 2.15.0
       events: 3.3.0
       jose: 6.2.10
       loglevel: 1.9.2
