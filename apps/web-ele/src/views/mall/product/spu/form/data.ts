@@ -7,6 +7,7 @@ import { handleTree } from '@vben/utils';
 import { getSimpleBrandList } from '#/api/mall/product/brand';
 import { getCategoryList } from '#/api/mall/product/category';
 import { getSimpleDeliveryExpressTemplateList } from '#/api/mall/trade/delivery/express-template';
+import { buildStatusOptions } from '#/utils/format';
 
 /** 基础设置的表单 */
 export function useInfoFormSchema(): VbenFormSchema[] {
@@ -50,7 +51,7 @@ export function useInfoFormSchema(): VbenFormSchema[] {
       label: '商品品牌',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleBrandList,
+        api: async () => buildStatusOptions(await getSimpleBrandList()),
         labelField: 'name',
         valueField: 'id',
         clearable: true,

@@ -6,6 +6,7 @@ import { cloneDeep, parseId } from '@vben/utils';
 import { Form, FormItem, Select } from 'antdv-next';
 
 import { getSimpleFormList } from '#/api/bpm/form';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'ElementForm' });
 
@@ -100,9 +101,10 @@ function updateElementExtensions() {
 
 const formList = ref<any[]>([]); // 流程表单的下拉框的数据
 const formOptions = computed(() => {
-  return formList.value.map((form: any) => ({
+  return buildStatusOptions(formList.value).map((form: any) => ({
     value: form.id,
     label: form.name,
+    disabled: form.disabled,
   }));
 });
 

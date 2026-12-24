@@ -23,6 +23,7 @@ export interface ArticleCategoryRespVO {
 export interface ArticleCategorySimpleRespVO {
   id: number; // 文章分类编号
   name: string; // 文章分类名称
+  status: number; // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 文章分类创建/修改 Request VO */
@@ -43,9 +44,10 @@ export function getArticleCategoryPage(params: ArticleCategoryPageReqVO) {
 }
 
 /** 查询文章分类精简列表 */
-export function getSimpleArticleCategoryList() {
+export function getSimpleArticleCategoryList(status?: number) {
   return requestClient.get<ArticleCategorySimpleRespVO[]>(
     '/promotion/article-category/simple-list',
+    { params: { status } },
   );
 }
 

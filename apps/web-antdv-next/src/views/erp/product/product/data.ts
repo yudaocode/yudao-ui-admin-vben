@@ -9,6 +9,7 @@ import { handleTree } from '@vben/utils';
 import { z } from '#/adapter/form';
 import { getSimpleProductCategoryList } from '#/api/erp/product/category';
 import { getSimpleProductUnitList } from '#/api/erp/product/unit';
+import { buildStatusOptions } from '#/utils/format';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -46,7 +47,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         api: async () => {
           const data = await getSimpleProductCategoryList();
-          return handleTree(data);
+          return handleTree(buildStatusOptions(data));
         },
         labelField: 'name',
         valueField: 'id',
@@ -61,7 +62,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '单位',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleProductUnitList,
+        api: async () => buildStatusOptions(await getSimpleProductUnitList()),
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择单位',
@@ -173,7 +174,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'ApiTreeSelect',
       componentProps: {
         api: async () => {
-          const data = await getSimpleProductCategoryList();
+          const data = await getSimpleProductCategoryList(
+            CommonStatusEnum.ENABLE,
+          );
           return handleTree(data);
         },
         labelField: 'name',

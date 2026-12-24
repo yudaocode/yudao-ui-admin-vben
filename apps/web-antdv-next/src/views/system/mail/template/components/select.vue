@@ -8,6 +8,7 @@ import { computed, onMounted, ref } from 'vue';
 import { Select } from 'antdv-next';
 
 import { getSimpleMailTemplateList } from '#/api/system/mail/template';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'MailTemplateSelect', inheritAttrs: false });
 
@@ -34,9 +35,10 @@ const emit = defineEmits<{
 const loading = ref(false);
 const templateList = ref<MailTemplateSimpleRespVO[]>([]);
 const options = computed(() =>
-  templateList.value.map((template) => ({
+  buildStatusOptions(templateList.value).map((template) => ({
     label: `${template.name}（${template.code}）`,
     value: template.code,
+    disabled: template.disabled,
   })),
 );
 

@@ -12,6 +12,7 @@ import { getIntDictOptions } from '@vben/hooks';
 import { z } from '#/adapter/form';
 import { getSimpleSmsChannelList } from '#/api/system/sms/channel';
 import { getRangePickerDefaultProps } from '#/utils';
+import { buildStatusOptions } from '#/utils/format';
 
 let channelList: SmsChannelSimpleRespVO[] = []; // 关联数据
 
@@ -64,7 +65,7 @@ export function useFormSchema(): VbenFormSchema<SmsTemplateSaveReqVO>[] {
       label: '短信渠道',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleSmsChannelList,
+        api: async () => buildStatusOptions(await getSimpleSmsChannelList()),
         labelField: 'signature',
         valueField: 'id',
         placeholder: '请选择短信渠道',

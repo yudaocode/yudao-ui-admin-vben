@@ -32,6 +32,7 @@ import {
 } from 'element-plus';
 
 import { getSimpleDictTypeList } from '#/api/system/dict/type';
+import { buildStatusOptions } from '#/utils/format';
 
 /**
  * Excel 报表的查看设置（上游跟进 UP-F01、UP-F03、UP-F04）：查询参数的中文标签、控件类型、字典或固定选项、默认值，
@@ -78,9 +79,10 @@ const rows = ref<ParamRow[]>([]);
 const dictTypes = ref<DictTypeSimpleRespVO[]>([]);
 
 const dictTypeOptions = computed(() =>
-  dictTypes.value.map((dictType) => ({
+  buildStatusOptions(dictTypes.value).map((dictType) => ({
     label: `${dictType.name}（${dictType.type}）`,
     value: dictType.type,
+    disabled: dictType.disabled,
   })),
 );
 
@@ -344,6 +346,7 @@ function confirm() {
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
+                :disabled="item.disabled"
               />
             </ElSelect>
             <ElInput

@@ -7,7 +7,7 @@ import type {
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { formatYuan } from '@vben/utils';
 
@@ -17,6 +17,7 @@ import { getSimpleCustomerList } from '#/api/erp/sale/customer';
 import { getSimpleWarehouseList } from '#/api/erp/stock/warehouse';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
+import { buildStatusOptions } from '#/utils/format';
 import { ErpAccountSelect } from '#/views/erp/finance/account/components';
 
 /** 表单类型 */
@@ -76,7 +77,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         placeholder: '请选择客户',
         clearable: true,
         filterable: true,
-        api: getSimpleCustomerList,
+        api: async () => buildStatusOptions(await getSimpleCustomerList()),
         labelField: 'name',
         valueField: 'id',
       },
@@ -358,7 +359,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择产品',
         clearable: true,
         filterable: true,
-        api: getSimpleProductList,
+        api: () => getSimpleProductList(CommonStatusEnum.ENABLE),
         labelField: 'name',
         valueField: 'id',
       },
@@ -380,7 +381,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择客户',
         clearable: true,
         filterable: true,
-        api: getSimpleCustomerList,
+        api: () => getSimpleCustomerList(CommonStatusEnum.ENABLE),
         labelField: 'name',
         valueField: 'id',
       },
@@ -393,7 +394,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择仓库',
         clearable: true,
         filterable: true,
-        api: getSimpleWarehouseList,
+        api: () => getSimpleWarehouseList(CommonStatusEnum.ENABLE),
         labelField: 'name',
         valueField: 'id',
       },
@@ -565,7 +566,7 @@ export function useOrderGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择产品',
         clearable: true,
         filterable: true,
-        api: getSimpleProductList,
+        api: () => getSimpleProductList(CommonStatusEnum.ENABLE),
         labelField: 'name',
         valueField: 'id',
       },

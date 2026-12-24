@@ -14,6 +14,7 @@ import { getIntDictOptions } from '@vben/hooks';
 import { getSimpleSceneRuleList } from '#/api/iot/rule/scene';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
+import { buildStatusOptions } from '#/utils/format';
 import { MailTemplateSelect } from '#/views/system/mail/template/components';
 import { NotifyTemplateSelect } from '#/views/system/notify/template/components';
 import { SmsTemplateSelect } from '#/views/system/sms/template/components';
@@ -81,7 +82,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '关联场景联动规则',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleSceneRuleList,
+        api: async () => buildStatusOptions(await getSimpleSceneRuleList()),
         labelField: 'name',
         valueField: 'id',
         mode: 'multiple',

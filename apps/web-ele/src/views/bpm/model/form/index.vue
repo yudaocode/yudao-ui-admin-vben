@@ -32,6 +32,7 @@ import {
 } from '#/api/bpm/model';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimpleUserList } from '#/api/system/user';
+import { buildStatusOptions } from '#/utils/format';
 
 import BasicInfo from './modules/basic-info.vue';
 import ExtraSetting from './modules/extra-setting.vue';
@@ -206,8 +207,8 @@ async function initData() {
   }
 
   // 加载表单列表、流程分类列表
-  formList.value = await getSimpleFormList();
-  categoryList.value = await getSimpleCategoryList();
+  formList.value = buildStatusOptions(await getSimpleFormList());
+  categoryList.value = buildStatusOptions(await getSimpleCategoryList());
   // 加载用户列表
   userList.value = await getSimpleUserList();
   // 加载部门列表

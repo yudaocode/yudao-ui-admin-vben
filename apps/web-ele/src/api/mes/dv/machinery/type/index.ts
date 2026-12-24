@@ -38,9 +38,10 @@ export function getMachineryTypeList(params?: MesDvMachineryTypeListReqVO) {
 }
 
 /** 查询设备类型精简列表 */
-export function getSimpleMachineryTypeList() {
+export function getSimpleMachineryTypeList(status?: number) {
   return requestClient.get<MesDvMachineryTypeRespVO[]>(
     '/mes/dv/machinery-type/simple-list',
+    { params: { status } },
   );
 }
 

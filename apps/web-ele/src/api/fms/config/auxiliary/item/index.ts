@@ -54,10 +54,11 @@ export function getAuxiliaryItemPage(params: FmsAuxiliaryItemPageReqVO) {
 export function getSimpleAuxiliaryItemList(
   accountSetId: number,
   auxiliaryTypeId: number,
+  status?: number,
 ) {
   return requestClient.get<FmsAuxiliaryItemRespVO[]>(
     '/fms/config/auxiliary-item/simple-list',
-    { params: { accountSetId, auxiliaryTypeId } },
+    { params: { accountSetId, auxiliaryTypeId, status } },
   );
 }
 

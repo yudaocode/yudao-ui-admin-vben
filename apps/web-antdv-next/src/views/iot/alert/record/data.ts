@@ -4,7 +4,7 @@ import type { IotAlertRecordRespVO } from '#/api/iot/alert/record';
 import type { IotDeviceRespVO } from '#/api/iot/device/device';
 import type { IotProductRespVO } from '#/api/iot/product/product';
 
-import { DICT_TYPE } from '@vben/constants';
+import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 
 import { getSimpleAlertConfigList } from '#/api/iot/alert/config';
@@ -31,7 +31,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '告警配置',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleAlertConfigList,
+        api: () => getSimpleAlertConfigList(CommonStatusEnum.ENABLE),
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择告警配置',

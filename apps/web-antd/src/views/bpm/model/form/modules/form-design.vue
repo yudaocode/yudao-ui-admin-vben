@@ -32,7 +32,7 @@ type FormCreateRule = {
 };
 
 defineProps<{
-  formList: BpmFormRespVO[];
+  formList: (BpmFormRespVO & { disabled?: boolean })[];
 }>();
 
 useFormCreate(); // 按需安装 form-create，需在渲染表单之前
@@ -114,7 +114,12 @@ defineExpose({ validate });
       class="mb-5"
     >
       <Select v-model:value="modelData.formId" allow-clear>
-        <SelectOption v-for="form in formList" :key="form.id" :value="form.id">
+        <SelectOption
+          v-for="form in formList"
+          :key="form.id"
+          :value="form.id"
+          :disabled="form.disabled"
+        >
           {{ form.name }}
         </SelectOption>
       </Select>

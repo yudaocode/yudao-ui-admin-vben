@@ -5,7 +5,7 @@ import type {
   ErpStockCheckRespVO,
 } from '#/api/erp/stock/check';
 
-import { DICT_TYPE } from '@vben/constants';
+import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { getSimpleProductList } from '#/api/erp/product/product';
@@ -188,7 +188,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择产品',
         allowClear: true,
         showSearch: true,
-        api: getSimpleProductList,
+        api: () => getSimpleProductList(CommonStatusEnum.ENABLE),
         labelField: 'name',
         valueField: 'id',
       },
@@ -210,7 +210,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择仓库',
         allowClear: true,
         showSearch: true,
-        api: getSimpleWarehouseList,
+        api: () => getSimpleWarehouseList(CommonStatusEnum.ENABLE),
         labelField: 'name',
         valueField: 'id',
       },

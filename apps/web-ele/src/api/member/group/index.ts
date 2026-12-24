@@ -30,6 +30,7 @@ export interface MemberGroupRespVO {
 export interface MemberGroupSimpleRespVO {
   id: number; // 编号
   name: string; // 名称
+  status: number; // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 新增用户分组 */
@@ -52,10 +53,11 @@ export function getGroup(id: number) {
   return requestClient.get<MemberGroupRespVO>(`/member/group/get?id=${id}`);
 }
 
-/** 查询用户分组精简列表，只包含被开启的用户分组 */
-export function getSimpleGroupList() {
+/** 查询用户分组精简列表 */
+export function getSimpleGroupList(status?: number) {
   return requestClient.get<MemberGroupSimpleRespVO[]>(
     '/member/group/simple-list',
+    { params: { status } },
   );
 }
 

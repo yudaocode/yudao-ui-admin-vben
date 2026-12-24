@@ -31,7 +31,7 @@ type FormCreateRule = {
 };
 
 defineProps<{
-  formList: BpmFormRespVO[];
+  formList: (BpmFormRespVO & { disabled?: boolean })[];
 }>();
 
 useFormCreate(); // 按需安装 form-create，需在渲染表单之前
@@ -117,6 +117,7 @@ defineExpose({ validate });
           :key="form.id"
           :value="form.id!"
           :label="form.name"
+          :disabled="form.disabled"
         />
       </ElSelect>
     </ElFormItem>

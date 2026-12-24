@@ -9,6 +9,7 @@ import { getIntDictOptions } from '@vben/hooks';
 import { z } from '#/adapter/form';
 import { getSimpleDictTypeList } from '#/api/system/dict/type';
 import { getRangePickerDefaultProps } from '#/utils';
+import { buildStatusOptions } from '#/utils/format';
 
 /** 类型新增/修改的表单 */
 export function useTypeFormSchema(): VbenFormSchema<DictTypeSaveReqVO>[] {
@@ -182,7 +183,7 @@ export function useDataFormSchema(): VbenFormSchema<DictDataSaveReqVO>[] {
       label: '字典类型',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleDictTypeList,
+        api: async () => buildStatusOptions(await getSimpleDictTypeList()),
         placeholder: '请输入字典类型',
         labelField: 'name',
         valueField: 'type',

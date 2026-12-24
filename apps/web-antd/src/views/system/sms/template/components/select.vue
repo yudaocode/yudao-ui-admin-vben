@@ -8,6 +8,7 @@ import { computed, onMounted, ref } from 'vue';
 import { Select } from 'ant-design-vue';
 
 import { getSimpleSmsTemplateList } from '#/api/system/sms/template';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'SmsTemplateSelect', inheritAttrs: false });
 
@@ -34,9 +35,10 @@ const emit = defineEmits<{
 const loading = ref(false);
 const templateList = ref<SmsTemplateSimpleRespVO[]>([]);
 const options = computed(() =>
-  templateList.value.map((template) => ({
+  buildStatusOptions(templateList.value).map((template) => ({
     label: `${template.name}（${template.code}）`,
     value: template.code,
+    disabled: template.disabled,
   })),
 );
 

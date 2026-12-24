@@ -42,9 +42,10 @@ export function getWorkshopPage(params: MesMdWorkshopPageReqVO) {
 }
 
 /** 查询车间精简列表 */
-export function getSimpleWorkshopList() {
+export function getSimpleWorkshopList(status?: number) {
   return requestClient.get<MesMdWorkshopRespVO[]>(
     '/mes/md-workshop/simple-list',
+    { params: { status } },
   );
 }
 

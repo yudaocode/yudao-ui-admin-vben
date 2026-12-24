@@ -27,6 +27,7 @@ import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimplePostList } from '#/api/system/post';
 import { getSimpleRoleList } from '#/api/system/role';
 import { getSimpleUserList } from '#/api/system/user';
+import { buildStatusOptions } from '#/utils/format';
 
 import { NODE_DEFAULT_TEXT } from '../consts';
 import SimpleProcessModel from './simple-process-model.vue';
@@ -198,7 +199,7 @@ onMounted(async () => {
     // 获得角色列表
     roleOptions.value = await getSimpleRoleList();
     // 获得岗位列表
-    postOptions.value = await getSimplePostList();
+    postOptions.value = buildStatusOptions(await getSimplePostList());
     // 获得用户列表
     userOptions.value = await getSimpleUserList();
     // 获得部门列表
@@ -207,7 +208,7 @@ onMounted(async () => {
     // 转换成树形结构
     deptTreeOptions.value = handleTree(deptList);
     // 获取用户组列表
-    userGroupOptions.value = await getSimpleUserGroupList();
+    userGroupOptions.value = buildStatusOptions(await getSimpleUserGroupList());
     // 加载流程数据
     if (processData.value) {
       processNodeTree.value = processData?.value;

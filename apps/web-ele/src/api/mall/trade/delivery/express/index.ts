@@ -25,6 +25,7 @@ export interface DeliveryExpressRespVO {
 export interface DeliveryExpressSimpleRespVO {
   id: number; // 编号
   name: string; // 快递公司名称
+  status: number; // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 快递公司创建/修改 Request VO */
@@ -61,9 +62,10 @@ export function getDeliveryExpress(id: number) {
 }
 
 /** 查询快递公司精简列表 */
-export function getSimpleDeliveryExpressList() {
+export function getSimpleDeliveryExpressList(status?: number) {
   return requestClient.get<DeliveryExpressSimpleRespVO[]>(
     '/trade/delivery/express/simple-list',
+    { params: { status } },
   );
 }
 

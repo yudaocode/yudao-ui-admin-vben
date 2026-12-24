@@ -29,7 +29,7 @@ import { DeptSelectModal } from '#/views/system/dept/components';
 import { UserSelectModal } from '#/views/system/user/components';
 
 const props = defineProps<{
-  categoryList: BpmCategoryRespVO[];
+  categoryList: (BpmCategoryRespVO & { disabled?: boolean })[];
   userList: UserSimpleRespVO[];
   deptList: DeptSimpleRespVO[];
 }>();
@@ -260,6 +260,7 @@ defineExpose({ validate });
           <Select.Option
             v-for="category in categoryList"
             :key="category.code"
+            :disabled="category.disabled"
             :value="category.code"
           >
             {{ category.name }}

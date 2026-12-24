@@ -12,7 +12,7 @@ import { nextTick, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { download, isEmpty, parseId } from '@vben/utils';
@@ -368,7 +368,9 @@ onMounted(async () => {
           style="width: 200px"
         >
           <ElOption
-            v-for="group in deviceGroups"
+            v-for="group in deviceGroups.filter(
+              (item) => item.status === CommonStatusEnum.ENABLE,
+            )"
             :key="group.id!"
             :value="group.id!"
             :label="group.name"

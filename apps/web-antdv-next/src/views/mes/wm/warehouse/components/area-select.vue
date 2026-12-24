@@ -6,6 +6,7 @@ import { computed, ref, useAttrs, watch, watchEffect } from 'vue';
 import { Select, Tag, Tooltip } from 'antdv-next';
 
 import { getSimpleWarehouseAreaList } from '#/api/mes/wm/warehouse/area';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'WmWarehouseAreaSelect', inheritAttrs: false });
 
@@ -35,7 +36,8 @@ const attrs = useAttrs();
 const allList = ref<MesWmWarehouseAreaRespVO[]>([]);
 const selectedItem = ref<MesWmWarehouseAreaRespVO>();
 const selectOptions = computed(() =>
-  allList.value.map((item) => ({
+  buildStatusOptions(allList.value).map((item) => ({
+    disabled: item.disabled,
     label: item.name,
     value: item.id,
     raw: item,

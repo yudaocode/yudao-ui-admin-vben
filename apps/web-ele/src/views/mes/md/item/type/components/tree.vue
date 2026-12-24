@@ -3,6 +3,7 @@ import type { MesMdItemTypeRespVO } from '#/api/mes/md/item/type';
 
 import { onMounted, ref, watch } from 'vue';
 
+import { CommonStatusEnum } from '@vben/constants';
 import { Search } from '@vben/icons';
 import { handleTree } from '@vben/utils';
 
@@ -36,7 +37,7 @@ const treeRef = ref<InstanceType<typeof ElTree>>(); // 分类树实例
 async function loadTree() {
   loading.value = true;
   try {
-    const data = await getSimpleItemTypeList();
+    const data = await getSimpleItemTypeList(CommonStatusEnum.ENABLE);
     itemTypeList.value = data;
     itemTypeTree.value = handleTree(data, 'id', 'parentId');
   } finally {

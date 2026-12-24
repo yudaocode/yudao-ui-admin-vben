@@ -13,6 +13,7 @@ import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleProductList } from '#/api/erp/product/product';
 import { getStockCount } from '#/api/erp/stock/stock';
 import { getSimpleWarehouseList } from '#/api/erp/stock/warehouse';
+import { buildStatusOptions } from '#/utils/format';
 
 import { useFormItemColumns } from '../data';
 
@@ -32,7 +33,7 @@ const emit = defineEmits<{
 }>();
 
 const tableData = ref<StockMoveItemRow[]>([]);
-const productOptions = ref<ErpProductRespVO[]>([]);
+const productOptions = ref<(ErpProductRespVO & { disabled: boolean })[]>([]);
 const warehouseOptions = ref<any[]>([]);
 
 const summaries = computed(() => ({
@@ -84,8 +85,9 @@ watch(
 function handleAdd() {
   const newRow = {
     id: undefined,
-    fromWarehouseId: warehouseOptions.value.find((item) => item.defaultStatus)
-      ?.id,
+    fromWarehouseId: warehouseOptions.value.find(
+      (item) => item.defaultStatus && !item.disabled,
+    )?.id,
     toWarehouseId: undefined,
     productId: undefined,
     productUnitName: undefined,
@@ -202,8 +204,8 @@ function validate() {
 
 /** 初始化 */
 onMounted(async () => {
-  productOptions.value = await getSimpleProductList();
-  warehouseOptions.value = await getSimpleWarehouseList();
+  productOptions.value = buildStatusOptions(await getSimpleProductList());
+  warehouseOptions.value = buildStatusOptions(await getSimpleWarehouseList());
   // 目的：新增时，默认添加一行
   if (tableData.value.length === 0) {
     handleAdd();
@@ -231,6 +233,7 @@ defineExpose({
           :key="warehouse.id"
           :label="warehouse.name"
           :value="warehouse.id!"
+          :disabled="warehouse.disabled"
         />
       </ElSelect>
     </template>
@@ -248,6 +251,7 @@ defineExpose({
           :key="warehouse.id"
           :label="warehouse.name"
           :value="warehouse.id!"
+          :disabled="warehouse.disabled"
         />
       </ElSelect>
     </template>
@@ -265,6 +269,7 @@ defineExpose({
           :key="product.id"
           :label="product.name"
           :value="product.id!"
+          :disabled="product.disabled"
         />
       </ElSelect>
     </template>

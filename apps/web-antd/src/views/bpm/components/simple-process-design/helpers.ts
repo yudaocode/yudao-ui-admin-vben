@@ -213,13 +213,14 @@ export type CopyTaskFormType = {
  */
 export function useNodeForm(nodeType: BpmNodeTypeEnum) {
   const roleOptions = inject<Ref<RoleRespVO[]>>('roleList', ref([])); // 角色列表
-  const postOptions = inject<Ref<PostSimpleRespVO[]>>('postList', ref([])); // 岗位列表
+  const postOptions = inject<
+    Ref<(PostSimpleRespVO & { disabled?: boolean })[]>
+  >('postList', ref([])); // 岗位列表
   const userOptions = inject<Ref<UserSimpleRespVO[]>>('userList', ref([])); // 用户列表
   const deptOptions = inject<Ref<DeptSimpleRespVO[]>>('deptList', ref([])); // 部门列表
-  const userGroupOptions = inject<Ref<BpmUserGroupRespVO[]>>(
-    'userGroupList',
-    ref([]),
-  ); // 用户组列表
+  const userGroupOptions = inject<
+    Ref<(BpmUserGroupRespVO & { disabled?: boolean })[]>
+  >('userGroupList', ref([])); // 用户组列表
   const deptTreeOptions = inject<Ref<DeptSimpleRespVO[]>>('deptTree', ref([])); // 部门树
   const formFields = inject<Ref<string[]>>('formFields', ref([])); // 流程表单字段
   const configForm = ref();

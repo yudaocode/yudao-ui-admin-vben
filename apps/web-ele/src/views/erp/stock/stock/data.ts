@@ -2,6 +2,8 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpStockRespVO } from '#/api/erp/stock/stock';
 
+import { CommonStatusEnum } from '@vben/constants';
+
 import { getSimpleProductList } from '#/api/erp/product/product';
 import { getSimpleWarehouseList } from '#/api/erp/stock/warehouse';
 
@@ -16,7 +18,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择产品',
         clearable: true,
         filterable: true,
-        api: getSimpleProductList,
+        api: () => getSimpleProductList(CommonStatusEnum.ENABLE),
         labelField: 'name',
         valueField: 'id',
       },
@@ -29,7 +31,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择仓库',
         clearable: true,
         filterable: true,
-        api: getSimpleWarehouseList,
+        api: () => getSimpleWarehouseList(CommonStatusEnum.ENABLE),
         labelField: 'name',
         valueField: 'id',
       },

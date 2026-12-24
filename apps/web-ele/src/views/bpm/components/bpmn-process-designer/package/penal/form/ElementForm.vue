@@ -6,6 +6,7 @@ import { cloneDeep, parseId } from '@vben/utils';
 import { ElForm, ElFormItem, ElOption, ElSelect } from 'element-plus';
 
 import { getSimpleFormList } from '#/api/bpm/form';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'ElementForm' });
 
@@ -100,9 +101,10 @@ function updateElementExtensions() {
 
 const formList = ref<any[]>([]); // 流程表单的下拉框的数据
 const formOptions = computed(() => {
-  return formList.value.map((form: any) => ({
+  return buildStatusOptions(formList.value).map((form: any) => ({
     value: form.id,
     label: form.name,
+    disabled: form.disabled,
   }));
 });
 
@@ -135,6 +137,7 @@ onMounted(async () => {
             :key="item.value"
             :value="item.value"
             :label="item.label"
+            :disabled="item.disabled"
           />
         </ElSelect>
       </ElFormItem>

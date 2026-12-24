@@ -20,6 +20,7 @@ import {
   updateRouteProcess,
 } from '#/api/mes/pro/route/process';
 import { $t } from '#/locales';
+import { buildStatusOptions } from '#/utils/format';
 
 import { useRouteProcessFormSchema } from '../data';
 
@@ -45,7 +46,8 @@ const [Form, formApi] = useVbenForm({
 /** 加载工序选项后再生成 schema（避免下拉空选项） */
 async function loadSchema(): Promise<VbenFormSchema[]> {
   const list = await getSimpleProcessList();
-  const options = (list || []).map((item) => ({
+  const options = buildStatusOptions(list || []).map((item) => ({
+    disabled: item.disabled,
     label: item.name ?? '',
     value: item.id!,
   }));

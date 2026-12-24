@@ -60,8 +60,10 @@ export function deleteCategory(id: number) {
 }
 
 /** 查询流程分类精简列表 */
-export function getSimpleCategoryList() {
-  return requestClient.get<BpmCategoryRespVO[]>('/bpm/category/simple-list');
+export function getSimpleCategoryList(status?: number) {
+  return requestClient.get<BpmCategoryRespVO[]>('/bpm/category/simple-list', {
+    params: { status },
+  });
 }
 
 /** 批量更新流程分类排序 */

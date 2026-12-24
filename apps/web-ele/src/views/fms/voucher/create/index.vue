@@ -78,6 +78,7 @@ import {
   updateVoucherReviewStatus,
 } from '#/api/fms/voucher';
 import { $t } from '#/locales';
+import { buildStatusOptions } from '#/utils/format';
 import { FmsAuxiliaryItemForm as ItemForm } from '#/views/fms/config/auxiliary/components';
 import { FmsDigestLibrary } from '#/views/fms/config/digest/components';
 import { FmsSubjectForm as SubjectForm } from '#/views/fms/config/subject/components';
@@ -1704,9 +1705,11 @@ onBeforeUnmount(removePageShortcutListener);
                         @change="loadEntryAuxiliaryBalance(entry)"
                       >
                         <ElOption
-                          v-for="item in auxiliaryOptions[auxiliaryTypeId] ||
-                          []"
+                          v-for="item in buildStatusOptions(
+                            auxiliaryOptions[auxiliaryTypeId] || [],
+                          )"
                           :key="item.id"
+                          :disabled="item.disabled"
                           :label="`${item.code} ${item.name}`"
                           :value="item.id"
                         />

@@ -2,6 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpAccountRespVO } from '#/api/erp/finance/account';
 
+import { useAccess } from '@vben/access';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
@@ -109,6 +110,7 @@ export function useGridColumns(
     row: ErpAccountRespVO,
   ) => PromiseLike<boolean | undefined>,
 ): VxeTableGridOptions<ErpAccountRespVO>['columns'] {
+  const { hasAccessByCodes } = useAccess();
   return [
     {
       field: 'name',
@@ -150,6 +152,7 @@ export function useGridColumns(
         props: {
           activeValue: true,
           inactiveValue: false,
+          disabled: !hasAccessByCodes(['erp:account:update']),
         },
       },
     },

@@ -39,6 +39,7 @@ import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimplePostList } from '#/api/system/post';
 import { getSimpleRoleList } from '#/api/system/role';
 import { getSimpleUserList } from '#/api/system/user';
+import { buildStatusOptions } from '#/utils/format';
 import {
   CANDIDATE_STRATEGY,
   MULTI_LEVEL_DEPT,
@@ -76,9 +77,11 @@ function bpmnInstances() {
 
 const roleOptions = ref<RoleRespVO[]>([]);
 const deptTreeOptions = ref<any>();
-const postOptions = ref<PostSimpleRespVO[]>([]);
+const postOptions = ref<(PostSimpleRespVO & { disabled: boolean })[]>([]);
 const userOptions = ref<UserSimpleRespVO[]>([]);
-const userGroupOptions = ref<BpmUserGroupRespVO[]>([]); // 用户组列表
+const userGroupOptions = ref<(BpmUserGroupRespVO & { disabled: boolean })[]>(
+  [],
+); // 用户组列表
 
 const { formFieldOptions } = useFormFieldsPermission(
   BpmFieldPermissionType.READ,
@@ -349,11 +352,11 @@ onMounted(async () => {
   const deptOptions = await getSimpleDeptList();
   deptTreeOptions.value = handleTree(deptOptions, 'id');
   // 获得岗位列表
-  postOptions.value = await getSimplePostList();
+  postOptions.value = buildStatusOptions(await getSimplePostList());
   // 获得用户列表
   userOptions.value = await getSimpleUserList();
   // 获得用户组列表
-  userGroupOptions.value = await getSimpleUserGroupList();
+  userGroupOptions.value = buildStatusOptions(await getSimpleUserGroupList());
 });
 
 /** 卸载 */

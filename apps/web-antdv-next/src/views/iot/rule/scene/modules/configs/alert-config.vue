@@ -6,6 +6,7 @@ import { useVModel } from '@vueuse/core';
 import { FormItem, Select } from 'antdv-next';
 
 import { getSimpleAlertConfigList } from '#/api/iot/alert/config';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'AlertConfig' });
 
@@ -46,7 +47,7 @@ onMounted(loadAlertConfigs);
     <FormItem label="告警配置" required>
       <Select
         v-model:value="localValue"
-        :options="alertConfigs"
+        :options="buildStatusOptions(alertConfigs)"
         :field-names="{ label: 'name', value: 'id' }"
         placeholder="请选择告警配置"
         show-search

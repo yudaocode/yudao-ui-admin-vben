@@ -6,6 +6,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { ElOption, ElSelect, ElTag, ElTooltip } from 'element-plus';
 
 import { getSimpleProcessList } from '#/api/mes/pro/process';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'ProProcessSelect', inheritAttrs: false });
 
@@ -29,8 +30,10 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined];
 }>();
 
-const allList = ref<MesProProcessRespVO[]>([]);
-const filteredList = ref<MesProProcessRespVO[]>([]);
+type ProcessOption = MesProProcessRespVO & { disabled?: boolean };
+
+const allList = ref<ProcessOption[]>([]);
+const filteredList = ref<ProcessOption[]>([]);
 const selectedItem = ref<MesProProcessRespVO>();
 
 const selectValue = computed({
@@ -83,7 +86,7 @@ watch(
 
 /** 初始化 */
 onMounted(async () => {
-  allList.value = await getSimpleProcessList();
+  allList.value = buildStatusOptions(await getSimpleProcessList());
   filteredList.value = allList.value;
   syncSelectedItem(props.modelValue);
 });
@@ -116,6 +119,7 @@ defineExpose({ format });
       <ElOption
         v-for="item in filteredList"
         :key="item.id"
+        :disabled="item.disabled"
         :label="item.name"
         :value="item.id!"
       >

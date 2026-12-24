@@ -79,6 +79,7 @@ import {
   updateVoucherReviewStatus,
 } from '#/api/fms/voucher';
 import { $t } from '#/locales';
+import { buildStatusOptions } from '#/utils/format';
 import { FmsAuxiliaryItemForm as ItemForm } from '#/views/fms/config/auxiliary/components';
 import { FmsDigestLibrary } from '#/views/fms/config/digest/components';
 import { FmsSubjectForm as SubjectForm } from '#/views/fms/config/subject/components';
@@ -704,10 +705,13 @@ function getEntrySubjectSelectOptions(entry: VoucherEntryForm) {
 
 /** 构建辅助核算项目下拉选项 */
 function getAuxiliaryItemSelectOptions(auxiliaryTypeId: number) {
-  return (auxiliaryOptions[auxiliaryTypeId] || []).map((item) => ({
-    label: `${item.code} ${item.name}`,
-    value: item.id,
-  }));
+  return buildStatusOptions(auxiliaryOptions[auxiliaryTypeId] || []).map(
+    (item) => ({
+      disabled: item.disabled,
+      label: `${item.code} ${item.name}`,
+      value: item.id,
+    }),
+  );
 }
 
 /** 格式化分录余额 */

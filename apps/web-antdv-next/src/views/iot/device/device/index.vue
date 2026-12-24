@@ -12,7 +12,7 @@ import { nextTick, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { download, isEmpty, parseId } from '@vben/utils';
@@ -351,7 +351,11 @@ onMounted(async () => {
           placeholder="请选择设备分组"
           allow-clear
           style="width: 200px"
-          :options="deviceGroups"
+          :options="
+            deviceGroups.filter(
+              (item) => item.status === CommonStatusEnum.ENABLE,
+            )
+          "
           :field-names="{ label: 'name', value: 'id' }"
         />
         <Button type="primary" @click="handleQuery">

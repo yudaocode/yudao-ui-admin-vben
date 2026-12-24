@@ -2,6 +2,8 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { BpmTaskRespVO } from '#/api/bpm/task';
 
+import { CommonStatusEnum } from '@vben/constants';
+
 import { getSimpleCategoryList } from '#/api/bpm/category';
 import { getSimpleProcessDefinitionList } from '#/api/bpm/definition';
 import { getRangePickerDefaultProps } from '#/utils';
@@ -37,7 +39,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请输入流程分类',
         clearable: true,
-        api: getSimpleCategoryList,
+        api: () => getSimpleCategoryList(CommonStatusEnum.ENABLE),
         labelField: 'name',
         valueField: 'code',
       },

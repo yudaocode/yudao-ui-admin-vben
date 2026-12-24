@@ -13,6 +13,7 @@ import {
 
 import { useAccess } from '@vben/access';
 import { Page, useVbenModal } from '@vben/common-ui';
+import { CommonStatusEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { cloneDeep } from '@vben/utils';
 
@@ -62,7 +63,7 @@ async function handleRefresh() {
   modelListSpinning.value = true;
   try {
     const modelList = await getModelList(queryParams.name);
-    const categoryList = await getSimpleCategoryList();
+    const categoryList = await getSimpleCategoryList(CommonStatusEnum.ENABLE);
     // 按照 category 聚合
     categoryGroup.value = categoryList.map((category: any) => ({
       ...category,

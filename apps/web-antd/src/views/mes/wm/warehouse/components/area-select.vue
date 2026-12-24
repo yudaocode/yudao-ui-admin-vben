@@ -6,6 +6,7 @@ import { computed, ref, useAttrs, watch, watchEffect } from 'vue';
 import { Select, SelectOption, Tag, Tooltip } from 'ant-design-vue';
 
 import { getSimpleWarehouseAreaList } from '#/api/mes/wm/warehouse/area';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'WmWarehouseAreaSelect', inheritAttrs: false });
 
@@ -33,6 +34,7 @@ const emit = defineEmits<{
 
 const attrs = useAttrs();
 const allList = ref<MesWmWarehouseAreaRespVO[]>([]);
+const areaOptions = computed(() => buildStatusOptions(allList.value)); // 下拉选项，停用项置底并禁用
 const selectedItem = ref<MesWmWarehouseAreaRespVO>();
 
 const selectValue = computed({
@@ -111,7 +113,12 @@ defineExpose({ format });
       show-search
       @change="handleChange"
     >
-      <SelectOption v-for="item in allList" :key="item.id" :value="item.id">
+      <SelectOption
+        v-for="item in areaOptions"
+        :key="item.id"
+        :disabled="item.disabled"
+        :value="item.id"
+      >
         <div class="flex items-center gap-2">
           <span>{{ item.name }}</span>
           <Tag v-if="item.code" color="blue">编号: {{ item.code }}</Tag>

@@ -8,6 +8,7 @@ import { parseId } from '@vben/utils';
 import { Select, Tag, Tooltip } from 'antdv-next';
 
 import { getSimpleProcessList } from '#/api/mes/pro/process';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'ProProcessSelect', inheritAttrs: false });
 
@@ -31,12 +32,15 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined];
 }>();
 
-const allList = ref<MesProProcessRespVO[]>([]);
+type ProcessOption = MesProProcessRespVO & { disabled?: boolean };
+
+const allList = ref<ProcessOption[]>([]);
 const selectedItem = ref<MesProProcessRespVO>();
 const selectOptions = computed(() =>
   allList.value.map((item) => ({
     label: item.name,
     value: item.id,
+    disabled: item.disabled,
     raw: item,
   })),
 );
@@ -88,7 +92,7 @@ watch(
 
 /** 初始化 */
 onMounted(async () => {
-  allList.value = await getSimpleProcessList();
+  allList.value = buildStatusOptions(await getSimpleProcessList());
   syncSelectedItem(props.modelValue);
 });
 

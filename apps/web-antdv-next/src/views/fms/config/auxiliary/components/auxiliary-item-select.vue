@@ -8,6 +8,7 @@ import { isIdType, parseId } from '@vben/utils';
 import { Select } from 'antdv-next';
 
 import { getSimpleAuxiliaryItemList } from '#/api/fms/config/auxiliary/item';
+import { buildStatusOptions } from '#/utils/format';
 import { useFmsStore } from '#/views/fms/store/fms';
 
 defineOptions({ name: 'FmsAuxiliaryItemSelect' });
@@ -42,6 +43,9 @@ const fmsStore = useFmsStore();
 const accountSetId = computed(() => fmsStore.getAccountSetId);
 const loading = ref(false);
 const auxiliaryItemList = ref<FmsAuxiliaryItemRespVO[]>([]);
+const auxiliaryItemOptions = computed(() =>
+  buildStatusOptions(auxiliaryItemList.value),
+); // 下拉选项，停用项置底并禁用
 
 /** 选中变化 */
 function handleChange(value: unknown) {
@@ -107,7 +111,8 @@ defineExpose({ format });
     :max-tag-count="multiple ? 'responsive' : undefined"
     :mode="multiple ? 'multiple' : undefined"
     :options="
-      auxiliaryItemList.map((item) => ({
+      auxiliaryItemOptions.map((item) => ({
+        disabled: item.disabled,
         label: `${item.code} ${item.name}`,
         value: item.id,
       }))

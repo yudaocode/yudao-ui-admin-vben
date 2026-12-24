@@ -8,6 +8,7 @@ import { parseId } from '@vben/utils';
 import { Select, Tag, Tooltip } from 'ant-design-vue';
 
 import { getSimpleProcessList } from '#/api/mes/pro/process';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'ProProcessSelect', inheritAttrs: false });
 
@@ -31,7 +32,9 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined];
 }>();
 
-const allList = ref<MesProProcessRespVO[]>([]);
+type ProcessOption = MesProProcessRespVO & { disabled?: boolean };
+
+const allList = ref<ProcessOption[]>([]);
 const selectedItem = ref<MesProProcessRespVO>();
 
 const selectValue = computed({
@@ -81,7 +84,7 @@ watch(
 
 /** 初始化 */
 onMounted(async () => {
-  allList.value = await getSimpleProcessList();
+  allList.value = buildStatusOptions(await getSimpleProcessList());
   syncSelectedItem(props.modelValue);
 });
 
@@ -113,6 +116,7 @@ defineExpose({ format });
       <Select.Option
         v-for="item in allList"
         :key="item.id"
+        :disabled="item.disabled"
         :item="item"
         :value="item.id"
       >

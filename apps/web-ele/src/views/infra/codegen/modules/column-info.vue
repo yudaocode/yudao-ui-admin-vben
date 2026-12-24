@@ -8,6 +8,7 @@ import { ElCheckbox, ElInput, ElOption, ElSelect } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleDictTypeList } from '#/api/system/dict/type';
+import { buildStatusOptions } from '#/utils/format';
 
 import { useCodegenColumnTableColumns } from '../data';
 
@@ -35,7 +36,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-const dictTypeOptions = ref<DictTypeSimpleRespVO[]>([]);
+const dictTypeOptions = ref<(DictTypeSimpleRespVO & { disabled: boolean })[]>(
+  [],
+);
 const dictTypeQuery = ref('');
 
 /** 字典类型过滤方法 */
@@ -71,7 +74,7 @@ watch(
 
 /** 初始化 */
 onMounted(async () => {
-  dictTypeOptions.value = await getSimpleDictTypeList();
+  dictTypeOptions.value = buildStatusOptions(await getSimpleDictTypeList());
 });
 
 defineExpose({
@@ -164,6 +167,7 @@ defineExpose({
           :key="option.type"
           :label="option.name"
           :value="option.type"
+          :disabled="option.disabled"
         />
       </ElSelect>
     </template>

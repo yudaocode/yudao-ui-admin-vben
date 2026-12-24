@@ -6,6 +6,7 @@ import { useVModel } from '@vueuse/core';
 import { Form, Select } from 'ant-design-vue';
 
 import { getSimpleAlertConfigList } from '#/api/iot/alert/config';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'AlertConfig' });
 
@@ -54,10 +55,11 @@ onMounted(loadAlertConfigs);
         :loading="loading"
       >
         <Select.Option
-          v-for="config in alertConfigs"
+          v-for="config in buildStatusOptions(alertConfigs)"
           :key="config.id"
           :label="config.name"
           :value="config.id"
+          :disabled="config.disabled"
         />
       </Select>
     </Form.Item>

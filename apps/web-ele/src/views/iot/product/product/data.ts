@@ -11,6 +11,7 @@ import { ElButton } from 'element-plus';
 
 import { z } from '#/adapter/form';
 import { getSimpleProductCategoryList } from '#/api/iot/product/category';
+import { buildStatusOptions } from '#/utils/format';
 
 /** 基础表单字段（不含图标、图片、描述） */
 export function useBasicFormSchema(
@@ -93,7 +94,8 @@ export function useBasicFormSchema(
       label: '产品分类',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleProductCategoryList,
+        api: async () =>
+          buildStatusOptions(await getSimpleProductCategoryList()),
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择产品分类',

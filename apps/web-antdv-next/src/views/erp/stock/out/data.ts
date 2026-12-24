@@ -5,7 +5,7 @@ import type {
   ErpStockOutRespVO,
 } from '#/api/erp/stock/out';
 
-import { DICT_TYPE } from '@vben/constants';
+import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { getSimpleProductList } from '#/api/erp/product/product';
@@ -13,6 +13,7 @@ import { getSimpleCustomerList } from '#/api/erp/sale/customer';
 import { getSimpleWarehouseList } from '#/api/erp/stock/warehouse';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
+import { buildStatusOptions } from '#/utils/format';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'edit';
@@ -56,7 +57,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         placeholder: '请选择客户',
         allowClear: true,
         showSearch: true,
-        api: getSimpleCustomerList,
+        api: async () => buildStatusOptions(await getSimpleCustomerList()),
         fieldNames: {
           label: 'name',
           value: 'id',
@@ -196,7 +197,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择产品',
         allowClear: true,
         showSearch: true,
-        api: getSimpleProductList,
+        api: () => getSimpleProductList(CommonStatusEnum.ENABLE),
         fieldNames: {
           label: 'name',
           value: 'id',
@@ -220,7 +221,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择客户',
         allowClear: true,
         showSearch: true,
-        api: getSimpleCustomerList,
+        api: () => getSimpleCustomerList(CommonStatusEnum.ENABLE),
         fieldNames: {
           label: 'name',
           value: 'id',
@@ -235,7 +236,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择仓库',
         allowClear: true,
         showSearch: true,
-        api: getSimpleWarehouseList,
+        api: () => getSimpleWarehouseList(CommonStatusEnum.ENABLE),
         fieldNames: {
           label: 'name',
           value: 'id',

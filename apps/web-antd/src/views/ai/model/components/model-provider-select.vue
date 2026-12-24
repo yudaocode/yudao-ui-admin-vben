@@ -7,6 +7,7 @@ import { computed, onMounted, ref } from 'vue';
 import { Select } from 'ant-design-vue';
 
 import { getSimpleModelProviderList } from '#/api/ai/model/provider';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'AiModelProviderSelect', inheritAttrs: false });
 
@@ -18,7 +19,11 @@ const modelValue = defineModel<number>(); // 选中的供应商编号
 
 const list = ref<AiModelProviderRespVO[]>([]);
 const options = computed(() =>
-  list.value.map((item) => ({ label: item.name, value: item.id! })),
+  buildStatusOptions(list.value).map((item) => ({
+    label: item.name,
+    value: item.id!,
+    disabled: item.disabled,
+  })),
 );
 
 /** 按名称过滤 */

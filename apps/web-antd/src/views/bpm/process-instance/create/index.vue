@@ -7,6 +7,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
+import { CommonStatusEnum } from '@vben/constants';
 import { groupBy } from '@vben/utils';
 
 import {
@@ -76,7 +77,7 @@ async function getList() {
 
 /** 加载流程分类列表 */
 async function loadCategoryList() {
-  categoryList.value = await getSimpleCategoryList();
+  categoryList.value = await getSimpleCategoryList(CommonStatusEnum.ENABLE);
 }
 
 /** 加载流程定义列表 */

@@ -8,6 +8,7 @@ import { handleTree } from '@vben/utils';
 import { ElTooltip, ElTreeSelect } from 'element-plus';
 
 import { getSimpleItemTypeList } from '#/api/mes/md/item/type';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'MdItemTypeSelect', inheritAttrs: false });
 
@@ -57,7 +58,7 @@ function markParentsDisabled(nodes: ItemTypeNode[]): ItemTypeNode[] {
     return {
       ...node,
       children,
-      disabled: Boolean(children?.length),
+      disabled: node.disabled || Boolean(children?.length),
     };
   });
 }
@@ -79,7 +80,9 @@ function handleChange(value: number | undefined) {
 /** 查询物料分类树 */
 async function getItemTypeTree() {
   allList.value = await getSimpleItemTypeList();
-  itemTypeTree.value = markParentsDisabled(handleTree(allList.value));
+  itemTypeTree.value = markParentsDisabled(
+    handleTree(buildStatusOptions(allList.value)),
+  );
   syncSelectedItem(props.modelValue);
 }
 

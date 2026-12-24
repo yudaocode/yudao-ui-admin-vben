@@ -5,7 +5,7 @@ import type {
   ErpStockInRespVO,
 } from '#/api/erp/stock/in';
 
-import { DICT_TYPE } from '@vben/constants';
+import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { getSimpleProductList } from '#/api/erp/product/product';
@@ -13,6 +13,7 @@ import { getSimpleSupplierList } from '#/api/erp/purchase/supplier';
 import { getSimpleWarehouseList } from '#/api/erp/stock/warehouse';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
+import { buildStatusOptions } from '#/utils/format';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'edit';
@@ -58,7 +59,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         placeholder: '请选择供应商',
         clearable: true,
         filterable: true,
-        api: getSimpleSupplierList,
+        api: async () => buildStatusOptions(await getSimpleSupplierList()),
         labelField: 'name',
         valueField: 'id',
       },
@@ -196,7 +197,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择产品',
         clearable: true,
         filterable: true,
-        api: getSimpleProductList,
+        api: () => getSimpleProductList(CommonStatusEnum.ENABLE),
         labelField: 'name',
         valueField: 'id',
       },
@@ -218,7 +219,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择供应商',
         clearable: true,
         filterable: true,
-        api: getSimpleSupplierList,
+        api: () => getSimpleSupplierList(CommonStatusEnum.ENABLE),
         labelField: 'name',
         valueField: 'id',
       },
@@ -231,7 +232,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择仓库',
         clearable: true,
         filterable: true,
-        api: getSimpleWarehouseList,
+        api: () => getSimpleWarehouseList(CommonStatusEnum.ENABLE),
         labelField: 'name',
         valueField: 'id',
       },

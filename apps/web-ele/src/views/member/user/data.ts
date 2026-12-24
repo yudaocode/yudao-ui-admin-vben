@@ -15,6 +15,7 @@ import { getSimpleGroupList } from '#/api/member/group';
 import { getSimpleLevelList } from '#/api/member/level';
 import { getSimpleTagList } from '#/api/member/tag';
 import { getRangePickerDefaultProps } from '#/utils';
+import { buildStatusOptions } from '#/utils/format';
 import { AreaCascader } from '#/views/system/area/components';
 
 /** 新增/修改的表单 */
@@ -131,7 +132,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '用户分组',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleGroupList,
+        api: async () => buildStatusOptions(await getSimpleGroupList()),
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择用户分组',
@@ -214,7 +215,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '用户等级',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleLevelList,
+        api: () => getSimpleLevelList(CommonStatusEnum.ENABLE),
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择用户等级',
@@ -226,7 +227,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '用户分组',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleGroupList,
+        api: () => getSimpleGroupList(CommonStatusEnum.ENABLE),
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择用户分组',
@@ -360,7 +361,7 @@ export function useLevelFormSchema(): VbenFormSchema[] {
       label: '用户等级',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleLevelList,
+        api: async () => buildStatusOptions(await getSimpleLevelList()),
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择用户等级',

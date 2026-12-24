@@ -55,7 +55,7 @@ export function deleteForm(id: number) {
   return requestClient.delete<boolean>(`/bpm/form/delete?id=${id}`);
 }
 
-/** 查询动态表单精简列表（后端只返回 id、name） */
+/** 查询动态表单精简列表（后端只返回 id、name、status） */
 export function getSimpleFormList() {
   return requestClient.get<BpmFormRespVO[]>('/bpm/form/simple-list');
 }

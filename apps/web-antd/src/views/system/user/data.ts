@@ -13,6 +13,7 @@ import { getDeptList } from '#/api/system/dept';
 import { getSimplePostList } from '#/api/system/post';
 import { getSimpleRoleList } from '#/api/system/role';
 import { getRangePickerDefaultProps } from '#/utils';
+import { buildStatusOptions } from '#/utils/format';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema<UserSaveReqVO>[] {
@@ -94,7 +95,7 @@ export function useFormSchema(): VbenFormSchema<UserSaveReqVO>[] {
       label: '岗位',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimplePostList,
+        api: async () => buildStatusOptions(await getSimplePostList()),
         labelField: 'name',
         valueField: 'id',
         mode: 'multiple',

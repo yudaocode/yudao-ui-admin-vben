@@ -8,6 +8,7 @@ import { Checkbox, Input, Select } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleDictTypeList } from '#/api/system/dict/type';
+import { buildStatusOptions } from '#/utils/format';
 
 import { useCodegenColumnTableColumns } from '../data';
 
@@ -35,7 +36,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-const dictTypeOptions = ref<DictTypeSimpleRespVO[]>([]);
+const dictTypeOptions = ref<(DictTypeSimpleRespVO & { disabled: boolean })[]>(
+  [],
+);
 
 /** 字典类型过滤：支持 type 或 name，忽略大小写 */
 function filterDictTypeOption(input: string, option: any) {
@@ -71,7 +74,7 @@ watch(
 
 /** 初始化 */
 onMounted(async () => {
-  dictTypeOptions.value = await getSimpleDictTypeList();
+  dictTypeOptions.value = buildStatusOptions(await getSimpleDictTypeList());
 });
 
 defineExpose({
@@ -166,6 +169,7 @@ defineExpose({
           v-for="option in dictTypeOptions"
           :key="option.type"
           :value="option.type"
+          :disabled="option.disabled"
         >
           {{ option.name }}
         </Select.Option>

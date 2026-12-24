@@ -2,12 +2,13 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { IotDeviceRespVO } from '#/api/iot/device/device';
 
-import { DICT_TYPE } from '@vben/constants';
+import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getSimpleDeviceGroupList } from '#/api/iot/device/group';
 import { getSimpleProductList } from '#/api/iot/product/product';
+import { buildStatusOptions } from '#/utils/format';
 
 /** 基础表单字段 */
 export function useBasicFormSchema(): VbenFormSchema[] {
@@ -104,7 +105,7 @@ export function useAdvancedFormSchema(): VbenFormSchema[] {
       label: '设备分组',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleDeviceGroupList,
+        api: async () => buildStatusOptions(await getSimpleDeviceGroupList()),
         labelField: 'name',
         valueField: 'id',
         multiple: true,
@@ -174,7 +175,7 @@ export function useGroupFormSchema(): VbenFormSchema[] {
       label: '设备分组',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleDeviceGroupList,
+        api: async () => buildStatusOptions(await getSimpleDeviceGroupList()),
         labelField: 'name',
         valueField: 'id',
         multiple: true,
@@ -243,7 +244,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '设备分组',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleDeviceGroupList,
+        api: () => getSimpleDeviceGroupList(CommonStatusEnum.ENABLE),
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择设备分组',

@@ -6,6 +6,7 @@ import { useVModel } from '@vueuse/core';
 import { ElFormItem, ElOption, ElSelect } from 'element-plus';
 
 import { getSimpleAlertConfigList } from '#/api/iot/alert/config';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'AlertConfig' });
 
@@ -57,10 +58,11 @@ onMounted(loadAlertConfigs);
         :loading="loading"
       >
         <ElOption
-          v-for="config in alertConfigs"
+          v-for="config in buildStatusOptions(alertConfigs)"
           :key="config.id"
           :label="config.name"
           :value="config.id"
+          :disabled="config.disabled"
         />
       </ElSelect>
     </ElFormItem>

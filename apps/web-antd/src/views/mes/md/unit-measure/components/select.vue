@@ -8,6 +8,7 @@ import { parseId } from '@vben/utils';
 import { Select, Tag, Tooltip } from 'ant-design-vue';
 
 import { getSimpleUnitMeasureList } from '#/api/mes/md/unit-measure';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'MdUnitMeasureSelect', inheritAttrs: false });
 
@@ -31,8 +32,10 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined];
 }>();
 
-const allList = ref<MesMdUnitMeasureRespVO[]>([]); // 计量单位列表
-const filteredList = ref<MesMdUnitMeasureRespVO[]>([]); // 过滤后的计量单位列表
+type UnitMeasureOption = MesMdUnitMeasureRespVO & { disabled: boolean };
+
+const allList = ref<UnitMeasureOption[]>([]); // 计量单位列表
+const filteredList = ref<UnitMeasureOption[]>([]); // 过滤后的计量单位列表
 const selectedItem = ref<MesMdUnitMeasureRespVO>(); // 当前选中计量单位
 
 const selectValue = computed({
@@ -83,7 +86,7 @@ watch(
 
 /** 初始化 */
 onMounted(async () => {
-  allList.value = await getSimpleUnitMeasureList();
+  allList.value = buildStatusOptions(await getSimpleUnitMeasureList());
   filteredList.value = allList.value;
   syncSelectedItem(props.modelValue);
 });
@@ -125,6 +128,7 @@ defineExpose({ format });
       <Select.Option
         v-for="item in filteredList"
         :key="item.id"
+        :disabled="item.disabled"
         :item="item"
         :value="item.id"
       >

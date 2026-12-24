@@ -6,6 +6,7 @@ import { computed, ref, useAttrs, watch, watchEffect } from 'vue';
 import { ElOption, ElSelect, ElTag, ElTooltip } from 'element-plus';
 
 import { getSimpleWarehouseAreaList } from '#/api/mes/wm/warehouse/area';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'WmWarehouseAreaSelect', inheritAttrs: false });
 
@@ -34,6 +35,7 @@ const emit = defineEmits<{
 const attrs = useAttrs();
 const allList = ref<MesWmWarehouseAreaRespVO[]>([]);
 const filteredList = ref<MesWmWarehouseAreaRespVO[]>([]);
+const areaOptions = computed(() => buildStatusOptions(filteredList.value)); // 下拉选项，停用项置底并禁用
 const selectedItem = ref<MesWmWarehouseAreaRespVO>(); // 当前选中的库位对象
 
 const selectValue = computed({
@@ -113,8 +115,9 @@ defineExpose({ format });
       @change="handleChange"
     >
       <ElOption
-        v-for="item in filteredList"
+        v-for="item in areaOptions"
         :key="item.id"
+        :disabled="item.disabled"
         :label="item.name"
         :value="item.id!"
       >

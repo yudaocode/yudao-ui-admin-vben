@@ -9,6 +9,7 @@ import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 import { z } from '#/adapter/form';
 import { getSimpleArticleCategoryList } from '#/api/mall/promotion/article/category';
 import { getRangePickerDefaultProps } from '#/utils';
+import { buildStatusOptions } from '#/utils/format';
 
 let categoryList: ArticleCategorySimpleRespVO[] = []; // 关联数据
 
@@ -42,7 +43,8 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '文章分类',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleArticleCategoryList,
+        api: async () =>
+          buildStatusOptions(await getSimpleArticleCategoryList()),
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择文章分类',
@@ -139,7 +141,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '文章分类',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleArticleCategoryList,
+        api: () => getSimpleArticleCategoryList(CommonStatusEnum.ENABLE),
         clearable: true,
         labelField: 'name',
         placeholder: '请选择文章分类',

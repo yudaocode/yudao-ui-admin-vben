@@ -303,6 +303,7 @@ defineExpose({ showCopyTaskNodeConfig });
                 <ElOption
                   v-for="item in postOptions"
                   :key="item.id"
+                  :disabled="item.disabled"
                   :label="item.name"
                   :value="item.id!"
                 />
@@ -338,6 +339,7 @@ defineExpose({ showCopyTaskNodeConfig });
                   :key="item.id"
                   :label="item.name"
                   :value="item.id"
+                  :disabled="item.disabled"
                 />
               </ElSelect>
             </ElFormItem>

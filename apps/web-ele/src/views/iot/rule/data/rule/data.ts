@@ -7,6 +7,7 @@ import { getIntDictOptions } from '@vben/hooks';
 
 import { getSimpleDataSinkList } from '#/api/iot/rule/data/sink';
 import { getRangePickerDefaultProps } from '#/utils';
+import { buildStatusOptions } from '#/utils/format';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -86,7 +87,7 @@ export function useRuleFormSchema(): VbenFormSchema[] {
       label: '数据目的',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleDataSinkList,
+        api: async () => buildStatusOptions(await getSimpleDataSinkList()),
         labelField: 'name',
         valueField: 'id',
         multiple: true,

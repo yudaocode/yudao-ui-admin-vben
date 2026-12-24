@@ -21,6 +21,7 @@ import {
 } from '#/api/mes/md/workstation/worker';
 import { getSimplePostList } from '#/api/system/post';
 import { $t } from '#/locales';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'MesMdWorkstationWorkerList' });
 
@@ -65,7 +66,7 @@ const [Form, formApi] = useVbenForm({
       label: '岗位',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimplePostList,
+        api: async () => buildStatusOptions(await getSimplePostList()),
         clearable: true,
         labelField: 'name',
         placeholder: '请选择岗位',

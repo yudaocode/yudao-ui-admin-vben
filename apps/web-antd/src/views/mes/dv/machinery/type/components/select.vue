@@ -8,6 +8,7 @@ import { handleTree } from '@vben/utils';
 import { Tooltip, TreeSelect } from 'ant-design-vue';
 
 import { getSimpleMachineryTypeList } from '#/api/mes/dv/machinery/type';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'DvMachineryTypeSelect', inheritAttrs: false });
 
@@ -54,7 +55,11 @@ function markParentsDisabled(nodes: MachineryTypeNode[]): MachineryTypeNode[] {
     const children = node.children?.length
       ? markParentsDisabled(node.children)
       : undefined;
-    return { ...node, children, disabled: Boolean(children?.length) };
+    return {
+      ...node,
+      children,
+      disabled: Boolean(node.disabled || children?.length),
+    };
   });
 }
 
@@ -75,7 +80,9 @@ function handleChange(value: number | undefined) {
 /** 查询设备类型树 */
 async function getMachineryTypeTree() {
   allList.value = await getSimpleMachineryTypeList();
-  machineryTypeTree.value = markParentsDisabled(handleTree(allList.value));
+  machineryTypeTree.value = markParentsDisabled(
+    handleTree(buildStatusOptions(allList.value)),
+  );
   syncSelectedItem(props.modelValue);
 }
 

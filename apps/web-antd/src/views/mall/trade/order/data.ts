@@ -5,13 +5,14 @@ import type { TradeOrderDetailRespVO } from '#/api/mall/trade/order';
 
 import { markRaw } from 'vue';
 
-import { DeliveryTypeEnum, DICT_TYPE } from '@vben/constants';
+import { CommonStatusEnum, DeliveryTypeEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 import { formatFenToYuan, yuanToFen } from '@vben/utils';
 
 import { getSimpleDeliveryExpressList } from '#/api/mall/trade/delivery/express';
 import { getSimpleDeliveryPickUpStoreList } from '#/api/mall/trade/delivery/pick-up-store';
 import { getRangePickerDefaultProps } from '#/utils';
+import { buildStatusOptions } from '#/utils/format';
 import { AreaCascader } from '#/views/system/area/components';
 
 let pickUpStoreList: DeliveryPickUpStoreSimpleRespVO[] = []; // 关联数据
@@ -88,7 +89,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '快递公司',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleDeliveryExpressList,
+        api: () => getSimpleDeliveryExpressList(CommonStatusEnum.ENABLE),
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择快递公司',
@@ -443,7 +444,8 @@ export function useDeliveryFormSchema(): VbenFormSchema[] {
       label: '物流公司',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleDeliveryExpressList,
+        api: async () =>
+          buildStatusOptions(await getSimpleDeliveryExpressList()),
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择物流公司',

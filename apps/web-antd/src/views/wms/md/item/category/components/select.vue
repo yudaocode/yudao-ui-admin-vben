@@ -8,6 +8,7 @@ import { handleTree, traverseTreeValues } from '@vben/utils';
 import { TreeSelect } from 'ant-design-vue';
 
 import { getSimpleItemCategoryList } from '#/api/wms/md/item/category';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'WmsItemCategorySelect', inheritAttrs: false });
 
@@ -41,7 +42,7 @@ const selectValue = computed({
 
 /** 加载商品分类树 */
 async function getCategoryTree() {
-  const data = await getSimpleItemCategoryList();
+  const data = buildStatusOptions(await getSimpleItemCategoryList());
   categoryTree.value = handleTree(data, 'id', 'parentId');
 }
 

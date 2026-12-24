@@ -6,6 +6,7 @@ import { computed, onMounted, ref } from 'vue';
 import { Select } from 'antdv-next';
 
 import { getSimpleChannelList } from '#/api/im/manager/channel';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'ImManagerChannelSelect' });
 
@@ -37,7 +38,11 @@ const value = computed({
 });
 
 const options = computed(() =>
-  channelList.value.map((item) => ({ label: item.name, value: item.id })),
+  buildStatusOptions(channelList.value).map((item) => ({
+    label: item.name,
+    value: item.id,
+    disabled: item.disabled,
+  })),
 );
 
 /** 加载频道列表 */

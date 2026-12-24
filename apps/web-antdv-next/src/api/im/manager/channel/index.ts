@@ -63,8 +63,9 @@ export function deleteManagerChannel(id: number) {
 }
 
 /** 查询频道精简列表 */
-export function getSimpleChannelList() {
+export function getSimpleChannelList(status?: number) {
   return requestClient.get<ImChannelRespVO[]>(
     '/im/manager/channel/simple-list',
+    { params: { status } },
   );
 }

@@ -18,6 +18,7 @@ import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { getSimpleWarehouseList } from '#/api/mes/wm/warehouse';
 import { getSimpleWarehouseAreaList } from '#/api/mes/wm/warehouse/area';
 import { getSimpleWarehouseLocationList } from '#/api/mes/wm/warehouse/location';
+import { buildStatusOptions } from '#/utils/format';
 import { ProProcessSelect } from '#/views/mes/pro/process/components';
 
 import { MdWorkshopSelect } from './workshop/components';
@@ -148,7 +149,9 @@ export function useFormSchema(
         disabled: (values) => !values.locationId,
         async componentProps(values) {
           const list = values.locationId
-            ? await getSimpleWarehouseAreaList(values.locationId)
+            ? buildStatusOptions(
+                await getSimpleWarehouseAreaList(values.locationId),
+              )
             : [];
           return {
             clearable: true,

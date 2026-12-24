@@ -8,6 +8,7 @@ import { parseId } from '@vben/utils';
 import { Select, Tag, Tooltip } from 'ant-design-vue';
 
 import { getSimpleWorkshopList } from '#/api/mes/md/workstation/workshop';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'MdWorkshopSelect', inheritAttrs: false });
 
@@ -31,7 +32,9 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined];
 }>();
 
-const allList = ref<MesMdWorkshopRespVO[]>([]);
+type WorkshopOption = MesMdWorkshopRespVO & { disabled?: boolean };
+
+const allList = ref<WorkshopOption[]>([]);
 const selectedItem = ref<MesMdWorkshopRespVO>();
 
 const selectValue = computed({
@@ -81,7 +84,7 @@ watch(
 
 /** 初始化 */
 onMounted(async () => {
-  allList.value = await getSimpleWorkshopList();
+  allList.value = buildStatusOptions(await getSimpleWorkshopList());
   syncSelectedItem(props.modelValue);
 });
 
@@ -116,6 +119,7 @@ defineExpose({ format });
       <Select.Option
         v-for="item in allList"
         :key="item.id"
+        :disabled="item.disabled"
         :item="item"
         :value="item.id"
       >

@@ -16,6 +16,7 @@ import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleProductList } from '#/api/erp/product/product';
 import { getStockCount } from '#/api/erp/stock/stock';
 import { getSimpleWarehouseList } from '#/api/erp/stock/warehouse';
+import { buildStatusOptions } from '#/utils/format';
 
 import { useFormItemColumns } from '../data';
 
@@ -85,7 +86,9 @@ async function applyDefaultWarehouse(items: PurchaseInItemRow[]) {
   if (props.disabled) {
     return false;
   }
-  const warehouse = warehouseOptions.value.find((item) => item.defaultStatus);
+  const warehouse = warehouseOptions.value.find(
+    (item) => item.defaultStatus && !item.disabled,
+  );
   if (!warehouse) {
     return false;
   }
@@ -232,7 +235,7 @@ function validate() {
 /** 初始化 */
 onMounted(async () => {
   productOptions.value = await getSimpleProductList();
-  warehouseOptions.value = await getSimpleWarehouseList();
+  warehouseOptions.value = buildStatusOptions(await getSimpleWarehouseList());
   if (await applyDefaultWarehouse(tableData.value)) {
     emit('update:items', [...tableData.value]);
   }
@@ -259,6 +262,7 @@ defineExpose({
           :key="item.id"
           :label="item.name"
           :value="item.id"
+          :disabled="item.disabled"
         />
       </ElSelect>
     </template>

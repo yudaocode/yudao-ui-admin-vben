@@ -17,6 +17,7 @@ import { ElInput, ElInputNumber, ElOption, ElSelect } from 'element-plus';
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleProductList } from '#/api/erp/product/product';
 import { getStockCount } from '#/api/erp/stock/stock';
+import { buildStatusOptions } from '#/utils/format';
 
 import { useFormItemColumns } from '../data';
 
@@ -40,7 +41,7 @@ const emit = defineEmits<{
 }>();
 
 const tableData = ref<SaleOrderItemRow[]>([]);
-const productOptions = ref<ErpProductRespVO[]>([]);
+const productOptions = ref<(ErpProductRespVO & { disabled: boolean })[]>([]);
 
 const summaries = computed(() => ({
   count: tableData.value.reduce((sum, item) => sum + (item.count || 0), 0),
@@ -213,7 +214,7 @@ function validate() {
 
 /** 初始化 */
 onMounted(async () => {
-  productOptions.value = await getSimpleProductList();
+  productOptions.value = buildStatusOptions(await getSimpleProductList());
   // 目的：新增时，默认添加一行
   if (tableData.value.length === 0) {
     handleAdd();
@@ -240,6 +241,7 @@ defineExpose({
           :key="product.id"
           :label="product.name"
           :value="product.id!"
+          :disabled="product.disabled"
         />
       </ElSelect>
     </template>

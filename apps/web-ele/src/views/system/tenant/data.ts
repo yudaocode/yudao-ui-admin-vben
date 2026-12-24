@@ -9,6 +9,7 @@ import { getIntDictOptions } from '@vben/hooks';
 import { z } from '#/adapter/form';
 import { getSimpleTenantPackageList } from '#/api/system/tenant/package';
 import { getRangePickerDefaultProps } from '#/utils';
+import { buildStatusOptions } from '#/utils/format';
 
 let tenantPackageList: TenantPackageSimpleRespVO[] = []; // 关联数据
 
@@ -42,7 +43,7 @@ export function useFormSchema(): VbenFormSchema<TenantSaveReqVO>[] {
       label: '租户套餐',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleTenantPackageList,
+        api: async () => buildStatusOptions(await getSimpleTenantPackageList()),
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择租户套餐',

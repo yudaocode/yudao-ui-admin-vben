@@ -3,7 +3,7 @@ import type { ChannelDO } from '../types';
 
 import type { ImChannelRespVO } from '#/api/im/manager/channel';
 
-import { ImConversationType } from '@vben/constants';
+import { CommonStatusEnum, ImConversationType } from '@vben/constants';
 
 import { acceptHMRUpdate, defineStore } from 'pinia';
 
@@ -73,7 +73,8 @@ export const useChannelStore = defineStore('imChannelStore', {
         ResourceRequestKey.CHANNEL_LIST,
         async () => {
           const db = await initDb();
-          const channels = (await getSimpleChannelList()) || [];
+          const channels =
+            (await getSimpleChannelList(CommonStatusEnum.ENABLE)) || [];
           this.channels = channels;
           this.loaded = true;
           this.syncChannelConversationMetadata(db);

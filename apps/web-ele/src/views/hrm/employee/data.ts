@@ -39,6 +39,7 @@ import { getSimpleInsuranceSchemeList } from '#/api/hrm/insurance/scheme';
 import { getSimpleRecruitChannelList } from '#/api/hrm/recruit/channel';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getRangePickerDefaultProps } from '#/utils';
+import { buildStatusOptions } from '#/utils/format';
 import { AreaCascader } from '#/views/system/area/components';
 
 /** 从后台用户批量建档字段 */
@@ -183,7 +184,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '招聘渠道',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleRecruitChannelList,
+        api: async () =>
+          buildStatusOptions(await getSimpleRecruitChannelList()).filter(
+            (item) => !item.disabled,
+          ),
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择招聘渠道',
@@ -1085,7 +1089,8 @@ export function useEmployeeEntryFormSchema(
       label: '招聘渠道',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleRecruitChannelList,
+        api: async () =>
+          buildStatusOptions(await getSimpleRecruitChannelList()),
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择招聘渠道',

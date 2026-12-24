@@ -5,6 +5,7 @@ import type {
   ErpWarehouseSaveReqVO,
 } from '#/api/erp/stock/warehouse';
 
+import { useAccess } from '@vben/access';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
@@ -134,6 +135,7 @@ export function useGridColumns(
     row: ErpWarehouseRespVO,
   ) => PromiseLike<boolean | undefined>,
 ): VxeTableGridOptions<ErpWarehouseRespVO>['columns'] {
+  const { hasAccessByCodes } = useAccess();
   return [
     {
       field: 'name',
@@ -187,6 +189,7 @@ export function useGridColumns(
         props: {
           activeValue: true,
           inactiveValue: false,
+          disabled: !hasAccessByCodes(['erp:warehouse:update']),
         },
       },
     },

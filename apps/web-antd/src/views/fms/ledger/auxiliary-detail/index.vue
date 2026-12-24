@@ -13,6 +13,7 @@ import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { DocAlert, Page } from '@vben/common-ui';
+import { CommonStatusEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { download, formatDate } from '@vben/utils';
 
@@ -161,6 +162,7 @@ async function loadItems() {
   items.value = await getSimpleAuxiliaryItemList(
     accountSetId.value,
     queryParams.auxiliaryTypeId,
+    CommonStatusEnum.ENABLE,
   );
   const balances = await getLedgerAuxiliaryBalanceList({
     accountSetId: accountSetId.value,

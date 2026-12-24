@@ -57,8 +57,9 @@ export function deleteDeviceGroup(id: number) {
 }
 
 /** 查询设备分组精简列表 */
-export function getSimpleDeviceGroupList() {
+export function getSimpleDeviceGroupList(status?: number) {
   return requestClient.get<IotDeviceGroupRespVO[]>(
     '/iot/device-group/simple-list',
+    { params: { status } },
   );
 }

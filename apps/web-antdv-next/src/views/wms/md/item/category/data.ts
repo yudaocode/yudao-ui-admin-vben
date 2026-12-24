@@ -12,6 +12,7 @@ import { Button } from 'antdv-next';
 
 import { z } from '#/adapter/form';
 import { getSimpleItemCategoryList } from '#/api/wms/md/item/category';
+import { buildStatusOptions } from '#/utils/format';
 import { generateWmsCode } from '#/views/wms/utils';
 
 /** 新增/修改的表单 */
@@ -32,7 +33,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       componentProps: {
         allowClear: true,
         api: async () => {
-          const data = await getSimpleItemCategoryList();
+          const data = buildStatusOptions(await getSimpleItemCategoryList());
           return [
             {
               id: 0,

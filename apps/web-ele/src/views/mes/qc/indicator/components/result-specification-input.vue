@@ -7,6 +7,7 @@ import { MesQcResultValueType } from '@vben/constants';
 import { ElOption, ElRadioButton, ElRadioGroup, ElSelect } from 'element-plus';
 
 import { getSimpleDictTypeList } from '#/api/system/dict/type';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'QcIndicatorResultSpecificationInput' });
 
@@ -28,7 +29,9 @@ const fileOptions = [
   { label: '图片/照片', value: 'IMG' },
   { label: '文件', value: 'FILE' },
 ];
-const dictTypeOptions = ref<{ name?: string; type?: string }[]>([]);
+const dictTypeOptions = ref<
+  { disabled?: boolean; name?: string; type?: string }[]
+>([]);
 
 const innerValue = computed({
   get: () => props.modelValue,
@@ -40,7 +43,7 @@ async function loadDictTypeOptions() {
   if (dictTypeOptions.value.length > 0) {
     return;
   }
-  dictTypeOptions.value = await getSimpleDictTypeList();
+  dictTypeOptions.value = buildStatusOptions(await getSimpleDictTypeList());
 }
 
 watch(
@@ -80,6 +83,7 @@ watch(
       :key="item.type"
       :label="item.name"
       :value="item.type!"
+      :disabled="item.disabled"
     />
   </ElSelect>
 </template>

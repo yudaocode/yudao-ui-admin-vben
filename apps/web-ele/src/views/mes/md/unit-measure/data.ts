@@ -10,6 +10,7 @@ import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getSimpleUnitMeasureList } from '#/api/mes/md/unit-measure';
+import { buildStatusOptions } from '#/utils/format';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema<MesMdUnitMeasureSaveReqVO>[] {
@@ -56,7 +57,7 @@ export function useFormSchema(): VbenFormSchema<MesMdUnitMeasureSaveReqVO>[] {
       componentProps: {
         api: async () => {
           const list = await getSimpleUnitMeasureList();
-          return list.filter((item) => item.primaryFlag);
+          return buildStatusOptions(list.filter((item) => item.primaryFlag));
         },
         clearable: true,
         labelField: 'name',

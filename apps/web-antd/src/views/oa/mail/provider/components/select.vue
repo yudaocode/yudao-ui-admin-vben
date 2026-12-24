@@ -7,6 +7,7 @@ import { computed, onMounted, ref } from 'vue';
 import { Select } from 'ant-design-vue';
 
 import { getSimpleMailProviderList } from '#/api/oa/mail/provider';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'OaMailProviderSelect' });
 
@@ -22,9 +23,13 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined];
 }>();
 
-const list = ref<OaMailProviderRespVO[]>([]); // 启用的邮箱服务配置
+const list = ref<OaMailProviderRespVO[]>([]); // 邮箱服务配置
 const options = computed(() =>
-  list.value.map((item) => ({ label: item.name, value: item.id! })),
+  buildStatusOptions(list.value).map((item) => ({
+    label: item.name,
+    value: item.id!,
+    disabled: item.disabled,
+  })),
 );
 const selectValue = computed({
   get: () => props.modelValue,
