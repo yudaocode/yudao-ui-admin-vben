@@ -15,11 +15,13 @@ const props = withDefaults(
     autoSelect?: boolean; // 选项加载后值仍为空时，选中唯一的默认账户
     disabled?: boolean;
     modelValue?: null | number;
+    status?: number; // 只查询该状态的账户，参见 CommonStatusEnum 枚举；不传时查询全部
   }>(),
   {
     autoSelect: false,
     disabled: false,
     modelValue: undefined,
+    status: undefined,
   },
 );
 
@@ -33,7 +35,7 @@ const apiSelectRef = ref<{ getOptions: () => ApiComponentOptionsItem[] }>();
 
 /** 加载结算账户选项 */
 async function loadAccountOptions() {
-  return buildStatusOptions(await getSimpleAccountList());
+  return buildStatusOptions(await getSimpleAccountList(props.status));
 }
 
 /** 获取默认账户选项：禁用、曾有值或可用的默认账户不唯一时不选 */

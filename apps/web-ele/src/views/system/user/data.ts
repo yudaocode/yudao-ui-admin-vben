@@ -2,18 +2,19 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { UserRespVO, UserSaveReqVO } from '#/api/system/user';
 
+import { markRaw } from 'vue';
+
 import { useAccess } from '@vben/access';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { $t } from '@vben/locales';
-import { EMAIL_REGEX, handleTree } from '@vben/utils';
+import { EMAIL_REGEX } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getDeptList } from '#/api/system/dept';
-import { getSimplePostList } from '#/api/system/post';
-import { getSimpleRoleList } from '#/api/system/role';
 import { getRangePickerDefaultProps } from '#/utils';
-import { buildStatusOptions } from '#/utils/format';
+import { DeptSelect } from '#/views/system/dept/components';
+import { PostSelect } from '#/views/system/post/components';
+import { RoleSelect } from '#/views/system/role/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema<UserSaveReqVO>[] {
@@ -80,15 +81,9 @@ export function useFormSchema(): VbenFormSchema<UserSaveReqVO>[] {
     {
       fieldName: 'deptId',
       label: '归属部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
-        api: async () => {
-          const data = await getDeptList();
-          return handleTree(data);
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
+        includeDisabled: true,
         placeholder: '请选择归属部门',
         defaultExpandAll: true,
         checkStrictly: true,
@@ -97,11 +92,8 @@ export function useFormSchema(): VbenFormSchema<UserSaveReqVO>[] {
     {
       fieldName: 'postIds',
       label: '岗位',
-      component: 'ApiSelect',
+      component: markRaw(PostSelect),
       componentProps: {
-        api: async () => buildStatusOptions(await getSimplePostList()),
-        labelField: 'name',
-        valueField: 'id',
         multiple: true,
         placeholder: '请选择岗位',
       },
@@ -238,11 +230,8 @@ export function useAssignRoleFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'roleIds',
       label: '角色',
-      component: 'ApiSelect',
+      component: markRaw(RoleSelect),
       componentProps: {
-        api: getSimpleRoleList,
-        labelField: 'name',
-        valueField: 'id',
         multiple: true,
         placeholder: '请选择角色',
       },

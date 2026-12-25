@@ -9,7 +9,7 @@ import type {
   HrmPerformancePlanStageCountRespVO,
 } from '#/api/hrm/performance/plan';
 
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, markRaw, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
@@ -52,6 +52,7 @@ import {
 } from '#/api/hrm/performance/plan';
 import { OperateLog } from '#/components/operate-log';
 import { $t } from '#/locales';
+import { DeptSelect } from '#/views/system/dept/components';
 
 import AssessmentAddForm from '../modules/assessment-add-form.vue';
 import Header from './modules/header.vue';
@@ -284,15 +285,11 @@ function useEmployeeFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: () =>
-          import('#/api/system/dept').then((m) => m.getSimpleDeptList()),
         class: 'w-full',
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         treeDefaultExpandAll: true,
       },
     },

@@ -90,7 +90,10 @@ const pinnedGroups = computed(() => {
       foldable.push(conversation);
     }
   }
-  return { visible, foldable };
+  return {
+    visible,
+    foldable,
+  };
 });
 
 const renderedPinnedConversations = computed(() =>

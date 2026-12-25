@@ -2,14 +2,10 @@
 <script setup lang="ts">
 import type { PromotionArticleProperty } from './config';
 
-import type { ArticleRespVO } from '#/api/mall/promotion/article';
-
-import { onMounted, ref } from 'vue';
-
 import { useVModel } from '@vueuse/core';
-import { ElForm, ElFormItem, ElOption, ElSelect } from 'element-plus';
+import { ElForm, ElFormItem } from 'element-plus';
 
-import { getArticlePage } from '#/api/mall/promotion/article';
+import { ArticleSelect } from '#/views/mall/promotion/article/components';
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 
@@ -22,49 +18,17 @@ const emit = defineEmits<{
 }>();
 
 const formData = useVModel(props, 'modelValue', emit);
-
-const articles = ref<ArticleRespVO[]>([]);
-const loading = ref(false);
-
-/** 查询文章列表 */
-async function queryArticleList(title?: string) {
-  loading.value = true;
-  try {
-    const { list } = await getArticlePage({
-      title,
-      pageNo: 1,
-      pageSize: 10,
-    });
-    articles.value = list;
-  } finally {
-    loading.value = false;
-  }
-}
-
-/** 初始化 */
-onMounted(queryArticleList);
 </script>
 
 <template>
   <ComponentContainerProperty v-model="formData.style">
     <ElForm label-width="40px" :model="formData">
       <ElFormItem label="文章" prop="id">
-        <ElSelect
+        <ArticleSelect
           v-model="formData.id"
           placeholder="请选择文章"
           class="w-full"
-          filterable
-          remote
-          :remote-method="queryArticleList"
-          :loading="loading"
-        >
-          <ElOption
-            v-for="article in articles"
-            :key="article.id"
-            :label="article.title"
-            :value="article.id"
-          />
-        </ElSelect>
+        />
       </ElFormItem>
     </ElForm>
   </ComponentContainerProperty>

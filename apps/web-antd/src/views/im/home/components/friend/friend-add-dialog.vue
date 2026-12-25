@@ -41,7 +41,7 @@ const applyContent = ref(''); // 申请理由（默认填「我是 ${当前昵�
 const displayName = ref(''); // 对接收方的备注（仅自己可见）
 const submitting = ref(false);
 
-const dialogTitle = computed(() =>
+const title = computed(() =>
   step.value === 'apply' ? '申请添加朋友' : '添加好友',
 ); // 弹窗标题随步骤切换
 
@@ -175,7 +175,7 @@ defineExpose({
   -->
   <Modal
     v-model:open="visible"
-    :title="dialogTitle"
+    :title="title"
     width="480px"
     :mask-closable="false"
     :footer="step === 'apply' ? undefined : null"

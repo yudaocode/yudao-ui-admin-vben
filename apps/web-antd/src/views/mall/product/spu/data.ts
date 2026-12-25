@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ProductSpuRespVO } from '#/api/mall/product/spu';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import { handleTree, treeToString } from '@vben/utils';
 
@@ -10,6 +10,7 @@ import { Switch, Tag } from 'ant-design-vue';
 
 import { getCategoryList } from '#/api/mall/product/category';
 import { getRangePickerDefaultProps } from '#/utils';
+import { ProductCategorySelect } from '#/views/mall/product/category/components';
 
 let categoryList: any[] = []; // 关联数据
 
@@ -39,13 +40,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'categoryId',
       label: '商品分类',
-      component: 'ApiTreeSelect',
+      component: markRaw(ProductCategorySelect),
+      modelPropName: 'modelValue',
       componentProps: {
         placeholder: '请选择商品分类',
         allowClear: true,
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
       },
     },
     {

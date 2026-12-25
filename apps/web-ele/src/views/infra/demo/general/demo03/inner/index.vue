@@ -92,14 +92,9 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 创建学生 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑学生 */
-function handleEdit(row: Demo03StudentInnerRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑学生 */
+function handleForm(row?: Demo03StudentInnerRespVO) {
+  formModalApi.setData(row ?? null).open();
 }
 
 /** 删除学生 */
@@ -241,7 +236,7 @@ onMounted(getList);
             class="ml-2"
             :icon="h(Plus)"
             type="primary"
-            @click="handleCreate"
+            @click="handleForm()"
             v-access:code="['infra:demo03-student:create']"
           >
             {{ $t('ui.actionTitle.create', ['学生']) }}
@@ -315,7 +310,7 @@ onMounted(getList);
               size="small"
               type="primary"
               link
-              @click="handleEdit(row)"
+              @click="handleForm(row)"
               v-access:code="['infra:demo03-student:update']"
             >
               {{ $t('ui.actionTitle.edit') }}

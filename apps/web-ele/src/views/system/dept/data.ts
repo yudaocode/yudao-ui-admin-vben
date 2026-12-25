@@ -7,6 +7,8 @@ import type {
 } from '#/api/system/dept';
 import type { UserSimpleRespVO } from '#/api/system/user';
 
+import { markRaw } from 'vue';
+
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { EMAIL_REGEX, handleTree } from '@vben/utils';
@@ -14,6 +16,7 @@ import { EMAIL_REGEX, handleTree } from '@vben/utils';
 import { z } from '#/adapter/form';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimpleUserList } from '#/api/system/user';
+import { UserSelect } from '#/views/system/user/components';
 
 let userList: UserSimpleRespVO[] = []; // 关联数据
 
@@ -79,11 +82,8 @@ export function useFormSchema(): VbenFormSchema<DeptSaveReqVO>[] {
     {
       fieldName: 'leaderUserId',
       label: '负责人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择负责人',
         clearable: true,
       },

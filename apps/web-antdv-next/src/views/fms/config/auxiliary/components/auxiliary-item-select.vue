@@ -21,6 +21,7 @@ const props = withDefaults(
     filterable?: boolean;
     modelValue?: number | number[];
     multiple?: boolean;
+    options?: FmsAuxiliaryItemRespVO[]; // 父级已加载的项目，传入后（含空数组）不再自查
     placeholder?: string;
   }>(),
   {
@@ -30,6 +31,7 @@ const props = withDefaults(
     filterable: true,
     modelValue: undefined,
     multiple: false,
+    options: undefined,
     placeholder: '请选择',
   },
 );
@@ -42,7 +44,8 @@ const emit = defineEmits<{
 const fmsStore = useFmsStore();
 const accountSetId = computed(() => fmsStore.getAccountSetId);
 const loading = ref(false);
-const auxiliaryItemList = ref<FmsAuxiliaryItemRespVO[]>([]);
+const loadedList = ref<FmsAuxiliaryItemRespVO[]>([]); // 未传 options 时查询的项目
+const auxiliaryItemList = computed(() => props.options ?? loadedList.value);
 const auxiliaryItemOptions = computed(() =>
   buildStatusOptions(auxiliaryItemList.value),
 ); // 下拉选项，停用项置底并禁用
@@ -68,13 +71,16 @@ function handleChange(value: unknown) {
 
 /** 获得辅助核算项目列表 */
 async function getAuxiliaryItemList() {
+  if (props.options) {
+    return;
+  }
   if (!accountSetId.value || !props.auxiliaryTypeId) {
-    auxiliaryItemList.value = [];
+    loadedList.value = [];
     return;
   }
   loading.value = true;
   try {
-    auxiliaryItemList.value = await getSimpleAuxiliaryItemList(
+    loadedList.value = await getSimpleAuxiliaryItemList(
       accountSetId.value,
       props.auxiliaryTypeId,
     );
@@ -123,5 +129,10 @@ defineExpose({ format });
     class="w-full"
     option-filter-prop="label"
     @change="handleChange"
-  />
+  >
+    <template v-if="$slots.footer" #popupRender="menuNode">
+      <component :is="menuNode" />
+      <slot name="footer"></slot>
+    </template>
+  </Select>
 </template>

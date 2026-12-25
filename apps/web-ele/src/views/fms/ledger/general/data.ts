@@ -71,6 +71,9 @@ export function buildSpanMethod(getData: () => FmsLedgerGeneralRespVO[]) {
     while (data[rowIndex + rowspan]?.subjectId === subjectId) {
       rowspan++;
     }
-    return { rowspan, colspan: 1 };
+    return {
+      rowspan,
+      colspan: 1,
+    };
   };
 }

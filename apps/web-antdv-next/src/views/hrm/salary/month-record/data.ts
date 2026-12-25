@@ -3,23 +3,23 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmSalaryOptionRespVO } from '#/api/hrm/salary/config/option';
 import type { HrmSalaryMonthEmployeeRecordRespVO } from '#/api/hrm/salary/month-record/employee';
 
-import { formatDateTime, handleTree } from '@vben/utils';
+import { markRaw } from 'vue';
 
-import { getSimpleDeptList } from '#/api/system/dept';
+import { formatDateTime } from '@vben/utils';
+
 import {
   formatHrmDays,
   formatHrmMoney,
   getSalaryLeafOptions,
   getSalaryOptionValue,
 } from '#/views/hrm/utils';
+import { DeptSelect } from '#/views/system/dept/components';
 
-/** 部门单选 ApiTreeSelect 配置 */
+/** 部门单选 选择配置 */
 export function useDeptTreeSelectProps() {
   return {
     allowClear: true,
-    api: async () => handleTree(await getSimpleDeptList()),
     class: 'w-full',
-    fieldNames: { label: 'name', value: 'id', children: 'children' },
     placeholder: '请选择部门',
     treeDefaultExpandAll: true,
   };
@@ -49,7 +49,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
+      modelPropName: 'modelValue',
       componentProps: useDeptTreeSelectProps(),
     },
   ];

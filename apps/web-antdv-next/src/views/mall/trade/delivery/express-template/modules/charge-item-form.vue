@@ -87,8 +87,8 @@ function handleAdd() {
   emit('update:items', [...tableData.value]);
 }
 
-/** 处理删除 */
-function handleDelete(row: any) {
+/** 移除计费区域 */
+function handleRemove(row: any) {
   const index = tableData.value.findIndex((item) => item.seq === row.seq);
   if (index !== -1) {
     tableData.value.splice(index, 1);
@@ -197,7 +197,7 @@ defineExpose({
             danger: true,
             popConfirm: {
               title: '确认删除该区域吗？',
-              confirm: handleDelete.bind(null, row),
+              confirm: handleRemove.bind(null, row),
             },
           },
         ]"

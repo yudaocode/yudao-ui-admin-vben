@@ -14,9 +14,9 @@ import { getIntDictOptions } from '@vben/hooks';
 import { ElButton } from 'element-plus';
 
 import { generateAutoCode } from '#/api/mes/md/auto-code/record';
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 import { DvMachinerySelect } from '#/views/mes/dv/machinery/components';
+import { UserSelect } from '#/views/system/user/components';
 /** 表单类型 */
 export type FormType = 'confirm' | 'create' | 'detail' | 'finish' | 'update';
 
@@ -118,14 +118,11 @@ export function useFormSchema(
     {
       fieldName: 'acceptedUserId',
       label: '维修人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
         clearable: true,
-        api: getSimpleUserList,
         disabled: true,
-        labelField: 'nickname',
         placeholder: '请选择维修人',
-        valueField: 'id',
       },
       // 维修人为待验收(≥APPROVING)态自动产生的只读回显字段
       dependencies: {
@@ -159,14 +156,11 @@ export function useFormSchema(
     {
       fieldName: 'confirmUserId',
       label: '验收人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
         clearable: true,
-        api: getSimpleUserList,
         disabled: true,
-        labelField: 'nickname',
         placeholder: '请选择验收人',
-        valueField: 'id',
       },
       // 验收信息为已确认(≥FINISHED)态自动产生的只读回显字段
       dependencies: {

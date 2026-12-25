@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue';
 
 import {
+  DEVICE_SELECTOR_OPTIONS,
   IotDeviceMessageMethodEnum,
   IoTThingModelTypeEnum,
 } from '@vben/constants';
@@ -13,6 +14,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleDeviceList } from '#/api/iot/device/device';
 import { getSimpleProductList } from '#/api/iot/product/product';
 import { getThingModelList } from '#/api/iot/thing-model';
+import { DeviceSelect } from '#/views/iot/device/device/components';
 import { ProductSelect } from '#/views/iot/product/product/components';
 
 import { useSourceConfigColumns } from '../data';
@@ -26,14 +28,12 @@ const upstreamMethods = computed(() =>
   Object.values(IotDeviceMessageMethodEnum).filter((item) => item.upstream),
 ); // 上行消息方法列表
 
-/** 根据产品 ID 过滤设备 */
-function getFilteredDevices(productId: number) {
-  if (!productId) {
-    return [];
-  }
-  return deviceList.value.filter(
-    (device: any) => device.productId === productId,
-  );
+/** 获取设备选项：全部设备，以及所选产品下的设备 */
+function getDeviceOptions(productId?: number) {
+  const devices = productId
+    ? deviceList.value.filter((device: any) => device.productId === productId)
+    : [];
+  return [DEVICE_SELECTOR_OPTIONS.ALL_DEVICES, ...devices];
 }
 
 /** 判断是否需要显示标识符选择器 */
@@ -224,21 +224,10 @@ defineExpose({ validate, getData, setData });
         />
       </template>
       <template #deviceId="{ row }">
-        <ElSelect
+        <DeviceSelect
           v-model="row.deviceId"
-          placeholder="请选择设备"
-          filterable
-          clearable
-          class="w-full"
-        >
-          <ElOption label="全部设备" :value="0" />
-          <ElOption
-            v-for="d in getFilteredDevices(row.productId)"
-            :key="d.id"
-            :label="d.deviceName"
-            :value="d.id"
-          />
-        </ElSelect>
+          :options="getDeviceOptions(row.productId)"
+        />
       </template>
       <template #method="{ row }">
         <ElSelect

@@ -2,6 +2,8 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiSandboxConfigRespVO } from '#/api/ai/sandbox';
 
+import { markRaw } from 'vue';
+
 import { useAccess } from '@vben/access';
 import {
   AiSandboxBackendTypeEnum,
@@ -13,7 +15,7 @@ import { getIntDictOptions } from '@vben/hooks';
 import { isPositiveId } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getSimpleUserList } from '#/api/system/user';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 是否为 Docker 后端：镜像、闲置回收、复用容器、资源限制只对 Docker 生效 */
 function isDocker(values?: Record<string, any>) {
@@ -403,14 +405,10 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userIds',
       label: '可用用户',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         multiple: true,
         clearable: true,
-        filterable: true,
         placeholder: '请选择本租户的用户；为空表示不授权任何用户',
       },
       dependencies: {

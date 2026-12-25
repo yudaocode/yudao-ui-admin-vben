@@ -123,7 +123,10 @@ function handleSpanMethod({
     }
     rowspan += 1;
   }
-  return { colspan: 1, rowspan };
+  return {
+    colspan: 1,
+    rowspan,
+  };
 }
 
 function hasValue(value: unknown) {

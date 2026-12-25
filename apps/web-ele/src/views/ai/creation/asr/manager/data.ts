@@ -3,15 +3,15 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiAsrRespVO } from '#/api/ai/creation/asr';
 import type { DescriptionItemSchema } from '#/components/description';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import { AiAsrStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getStringDictOptions } from '@vben/hooks';
 import { formatDateTime, formatMsDuration } from '@vben/utils';
 
-import { getSimpleUserList } from '#/api/system/user';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 识别状态的名字 */
 export function getAsrStatusLabel(status?: number) {
@@ -24,13 +24,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '用户',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择用户',
-        filterable: true,
         clearable: true,
       },
     },

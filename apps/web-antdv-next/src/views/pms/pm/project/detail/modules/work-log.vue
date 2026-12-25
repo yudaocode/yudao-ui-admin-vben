@@ -93,7 +93,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
           gridApi.setGridOptions({
             columns: useGridColumns(report.value.dates),
           });
-          return { list: tableRows.value, total: tableRows.value.length };
+          return {
+            list: tableRows.value,
+            total: tableRows.value.length,
+          };
         },
       },
     },

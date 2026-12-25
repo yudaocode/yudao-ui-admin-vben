@@ -17,7 +17,7 @@ import { useCleanFormSchema } from '../data';
 const emit = defineEmits<{
   success: [];
 }>();
-const getTitle = computed(() => '一键清理候选人');
+const title = computed(() => '一键清理候选人');
 const cleanStatuses = [
   HrmRecruitCandidateStatus.NEW,
   HrmRecruitCandidateStatus.PRIMARY_PASS,
@@ -93,7 +93,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[560px]">
+  <Modal :title="title" class="w-[560px]">
     <Form class="mx-4" />
   </Modal>
 </template>

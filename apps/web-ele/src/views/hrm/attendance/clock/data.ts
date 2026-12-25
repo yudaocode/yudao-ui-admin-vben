@@ -10,25 +10,21 @@ import { markRaw } from 'vue';
 
 import { DICT_TYPE, HrmAttendanceClockType } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { formatDate, handleTree } from '@vben/utils';
+import { formatDate } from '@vben/utils';
 
 import dayjs from 'dayjs';
 
 import { z } from '#/adapter/form';
-import { getSimpleDeptList } from '#/api/system/dept';
 import { EmployeeSelect } from '#/views/hrm/employee/components';
+import { DeptSelect } from '#/views/system/dept/components';
 
-/** 部门多选 ApiTreeSelect 配置 */
+/** 部门多选 选择配置 */
 export function useDeptTreeSelectProps() {
   return {
-    api: async () => handleTree(await getSimpleDeptList()),
     checkStrictly: true,
-    childrenField: 'children',
     defaultExpandAll: true,
-    labelField: 'name',
     multiple: true,
     placeholder: '请选择部门',
-    valueField: 'id',
   };
 }
 
@@ -59,7 +55,7 @@ export function useOverviewFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptIds',
       label: '部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: useDeptTreeSelectProps(),
     },
   ];
@@ -92,7 +88,7 @@ export function useRecordGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptIds',
       label: '部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: useDeptTreeSelectProps(),
     },
     {

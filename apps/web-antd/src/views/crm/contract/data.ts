@@ -2,6 +2,8 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmContractRespVO } from '#/api/crm/contract';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE } from '@vben/constants';
 import { useUserStore } from '@vben/stores';
 import { formatYuan, multiplyAmount, percentToRatio } from '@vben/utils';
@@ -9,8 +11,10 @@ import { formatYuan, multiplyAmount, percentToRatio } from '@vben/utils';
 import { z } from '#/adapter/form';
 import { getSimpleBusinessList } from '#/api/crm/business';
 import { getSimpleContactList } from '#/api/crm/contact';
-import { getSimpleCustomerList } from '#/api/crm/customer';
-import { getSimpleUserList } from '#/api/system/user';
+import { BusinessSelect } from '#/views/crm/business/components';
+import { ContactSelect } from '#/views/crm/contact/components';
+import { CustomerSelect } from '#/views/crm/customer/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(
@@ -50,12 +54,8 @@ export function useFormSchema(
     {
       fieldName: 'ownerUserId',
       label: '负责人',
-      component: 'ApiSelect',
-      componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
-      },
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       dependencies: {
         triggerFields: ['id'],
         disabled: (values) => values.id,
@@ -66,20 +66,19 @@ export function useFormSchema(
     {
       fieldName: 'customerId',
       label: '客户名称',
-      component: 'ApiSelect',
+      component: markRaw(CustomerSelect),
+      modelPropName: 'modelValue',
       rules: 'required',
       componentProps: {
         onChange: handlers.onCustomerChange,
-        api: getSimpleCustomerList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择客户',
       },
     },
     {
       fieldName: 'businessId',
       label: '商机名称',
-      component: 'Select',
+      component: markRaw(BusinessSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         options: [],
         placeholder: '请选择商机',
@@ -100,10 +99,7 @@ export function useFormSchema(
             (item) => item.customerId === values.customerId,
           );
           return {
-            options: list.map((item) => ({
-              label: item.name,
-              value: item.id,
-            })),
+            options: list,
             placeholder: '请选择商机',
           };
         },
@@ -146,17 +142,14 @@ export function useFormSchema(
     {
       fieldName: 'signUserId',
       label: '公司签约人',
-      component: 'ApiSelect',
-      componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
-      },
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
     },
     {
       fieldName: 'signContactId',
       label: '客户签约人',
-      component: 'Select',
+      component: markRaw(ContactSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         options: [],
         placeholder: '请选择客户签约人',
@@ -176,10 +169,7 @@ export function useFormSchema(
             (item) => item.customerId === values.customerId,
           );
           return {
-            options: list.map((item) => ({
-              label: item.name,
-              value: item.id,
-            })),
+            options: list,
             placeholder: '请选择客户签约人',
           };
         },
@@ -277,11 +267,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: '客户',
-      component: 'ApiSelect',
+      component: markRaw(CustomerSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleCustomerList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择客户',
         allowClear: true,
       },

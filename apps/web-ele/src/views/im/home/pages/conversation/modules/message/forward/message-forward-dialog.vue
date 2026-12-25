@@ -107,7 +107,10 @@ const mergeBundle = computed(() => {
     state.messages,
     state.sourceConversation,
   );
-  return { payload, content: serializeMessage(payload) };
+  return {
+    payload,
+    content: serializeMessage(payload),
+  };
 }); // 合并 payload + 序列化 content；merge 模式下一次构造，预览 / 发送共用
 
 const mergePreview = computed(() => {
@@ -118,7 +121,10 @@ const mergePreview = computed(() => {
   const lines = payload.messages
     .slice(0, MESSAGE_MERGE_PREVIEW_LINES)
     .map((item) => `${item.senderNickname}：${summarizeMessageContent(item)}`);
-  return { title: payload.title, lines };
+  return {
+    title: payload.title,
+    lines,
+  };
 }); // 合并模式预览：从 messages 前 N 条派生「{昵称}：{摘要}」
 
 const singlePreviewLines = computed(() =>
@@ -195,7 +201,10 @@ async function handleSend() {
       const ok = leaveText
         ? await send(leaveText, { conversation: target })
         : true;
-      return { target, ok };
+      return {
+        target,
+        ok,
+      };
     });
     const results = await Promise.all(tasks);
     const failedNames = results

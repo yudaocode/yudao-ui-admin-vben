@@ -122,7 +122,10 @@ async function handleSend() {
         };
       }
       const ok = leaveText ? await send(leaveText, { conversation }) : true;
-      return { conversation, ok };
+      return {
+        conversation,
+        ok,
+      };
     });
     const results = await Promise.all(tasks);
     const failedNames = results

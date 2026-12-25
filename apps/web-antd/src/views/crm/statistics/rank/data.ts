@@ -2,11 +2,13 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmStatisticsRankRespVO } from '#/api/crm/statistics/rank';
 
-import { useUserStore } from '@vben/stores';
-import { beginOfDay, endOfDay, formatDateTime, handleTree } from '@vben/utils';
+import { markRaw } from 'vue';
 
-import { getSimpleDeptList } from '#/api/system/dept';
+import { useUserStore } from '@vben/stores';
+import { beginOfDay, endOfDay, formatDateTime } from '@vben/utils';
+
 import { getRangePickerDefaultProps } from '#/utils';
+import { DeptSelect } from '#/views/system/dept/components';
 
 const userStore = useUserStore();
 
@@ -64,15 +66,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '归属部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () => {
-          const data = await getSimpleDeptList();
-          return handleTree(data);
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         treeDefaultExpandAll: true,
         placeholder: '请选择归属部门',
       },

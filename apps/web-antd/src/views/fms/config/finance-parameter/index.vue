@@ -64,7 +64,10 @@ const levelOptions = computed(() =>
     { length: FMS_SUBJECT_LEVEL_MAX - originalLevel.value + 1 },
     (_, index) => {
       const level = originalLevel.value + index;
-      return { label: `${level} 级`, value: level };
+      return {
+        label: `${level} 级`,
+        value: level,
+      };
     },
   ),
 ); // 可选科目级次，调大后不能再调小

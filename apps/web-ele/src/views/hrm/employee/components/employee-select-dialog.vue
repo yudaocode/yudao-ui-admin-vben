@@ -3,10 +3,9 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
 
-import { nextTick, ref } from 'vue';
+import { markRaw, nextTick, ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { handleTree } from '@vben/utils';
 
 import {
   ElButton,
@@ -21,8 +20,8 @@ import {
   getEmployeeSimplePage,
   getSimpleEmployeeList,
 } from '#/api/hrm/employee';
-import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
+import { DeptSelect } from '#/views/system/dept/components';
 
 const emit = defineEmits<{
   selected: [rows: HrmEmployeeRespVO[]];
@@ -55,12 +54,8 @@ function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         placeholder: '请选择部门',
         clearable: true,
         defaultExpandAll: true,

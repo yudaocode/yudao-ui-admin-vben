@@ -5,18 +5,18 @@ import type {
   HrmAttendanceLeaveRespVO,
 } from '#/api/hrm/attendance/leave';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
-import { formatDate, handleTree } from '@vben/utils';
+import { formatDate } from '@vben/utils';
 
-import { getSimpleDeptList } from '#/api/system/dept';
 import { getHrmMonthRange } from '#/views/hrm/utils';
+import { DeptSelect } from '#/views/system/dept/components';
 
-/** 部门多选 ApiTreeSelect 配置 */
+/** 部门多选 选择配置 */
 export function useDeptTreeSelectProps() {
   return {
-    api: async () => handleTree(await getSimpleDeptList()),
-    fieldNames: { label: 'name', value: 'id', children: 'children' },
     multiple: true,
     placeholder: '请选择部门',
     treeDefaultExpandAll: true,
@@ -50,7 +50,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptIds',
       label: '部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
+      modelPropName: 'modelValue',
       componentProps: useDeptTreeSelectProps(),
     },
     {

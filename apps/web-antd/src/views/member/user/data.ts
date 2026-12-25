@@ -11,11 +11,10 @@ import { EMAIL_REGEX, formatFenToYuan, yuanToFen } from '@vben/utils';
 import { Tag } from 'ant-design-vue';
 
 import { z } from '#/adapter/form';
-import { getSimpleGroupList } from '#/api/member/group';
-import { getSimpleLevelList } from '#/api/member/level';
-import { getSimpleTagList } from '#/api/member/tag';
 import { getRangePickerDefaultProps } from '#/utils';
-import { buildStatusOptions } from '#/utils/format';
+import { MemberGroupSelect } from '#/views/member/group/components';
+import { MemberLevelSelect } from '#/views/member/level/components';
+import { MemberTagSelect } from '#/views/member/tag/components';
 import { AreaCascader } from '#/views/system/area/components';
 
 /** 新增/修改的表单 */
@@ -121,11 +120,9 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'tagIds',
       label: '用户标签',
-      component: 'ApiSelect',
+      component: markRaw(MemberTagSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleTagList,
-        labelField: 'name',
-        valueField: 'id',
         mode: 'multiple',
         placeholder: '请选择用户标签',
       },
@@ -133,11 +130,9 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'groupId',
       label: '用户分组',
-      component: 'ApiSelect',
+      component: markRaw(MemberGroupSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () => buildStatusOptions(await getSimpleGroupList()),
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择用户分组',
       },
     },
@@ -203,11 +198,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'tagIds',
       label: '用户标签',
-      component: 'ApiSelect',
+      component: markRaw(MemberTagSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleTagList,
-        labelField: 'name',
-        valueField: 'id',
         mode: 'multiple',
         placeholder: '请选择用户标签',
         allowClear: true,
@@ -216,11 +209,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'levelId',
       label: '用户等级',
-      component: 'ApiSelect',
+      component: markRaw(MemberLevelSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: () => getSimpleLevelList(CommonStatusEnum.ENABLE),
-        labelField: 'name',
-        valueField: 'id',
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择用户等级',
         allowClear: true,
       },
@@ -228,11 +220,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'groupId',
       label: '用户分组',
-      component: 'ApiSelect',
+      component: markRaw(MemberGroupSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: () => getSimpleGroupList(CommonStatusEnum.ENABLE),
-        labelField: 'name',
-        valueField: 'id',
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择用户分组',
         allowClear: true,
       },
@@ -362,11 +353,9 @@ export function useLevelFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'levelId',
       label: '用户等级',
-      component: 'ApiSelect',
+      component: markRaw(MemberLevelSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () => buildStatusOptions(await getSimpleLevelList()),
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择用户等级',
         allowClear: true,
       },

@@ -192,7 +192,10 @@ async function getFavoriteList() {
     favoriteProjectList.value = await Promise.all(
       projects.map(async (project) => {
         const overview = await getProjectOverview(project.id);
-        return { ...project, completedTrends: overview.completedTrends };
+        return {
+          ...project,
+          completedTrends: overview.completedTrends,
+        };
       }),
     );
   } finally {

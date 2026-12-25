@@ -15,8 +15,7 @@ import {
 } from 'vue';
 
 import { DocAlert, Page, useVbenDrawer } from '@vben/common-ui';
-import { AiAsrStatusEnum, AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
-import { getDictLabel } from '@vben/hooks';
+import { AiAsrStatusEnum, AiModelTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import {
   downloadFileFromBlobPart,
@@ -31,8 +30,6 @@ import {
   Empty,
   message,
   Result,
-  Select,
-  SelectOption,
   Upload,
   UploadDragger,
 } from 'ant-design-vue';
@@ -40,6 +37,7 @@ import {
 import { recognizeAsr } from '#/api/ai/creation/asr';
 import { getSimpleModelList } from '#/api/ai/model';
 import { useUpload } from '#/components/upload/use-upload';
+import { ModelSelect } from '#/views/ai/model/components';
 import {
   convertToWav,
   getAsrMaxSeconds,
@@ -435,31 +433,16 @@ onBeforeUnmount(() => {
         <div class="mb-2 whitespace-nowrap text-sm">
           <span class="mr-1 text-red-500">*</span>识别模型
         </div>
-        <Select
-          v-model:value="modelId"
+        <ModelSelect
+          v-model="modelId"
           placeholder="请选择识别模型"
           class="mb-4 !w-full"
           :loading="modelLoading"
           :disabled="recording || recognizing"
           not-found-content="暂无可用的语音识别模型，请联系管理员配置"
-        >
-          <SelectOption
-            v-for="item in models"
-            :key="item.id"
-            :value="item.id"
-            :label="item.name"
-          >
-            <div class="flex items-center justify-between gap-3">
-              <span>{{ item.name }}</span>
-              <span class="text-xs text-gray-500">
-                {{
-                  getDictLabel(DICT_TYPE.AI_PLATFORM, item.platform) ||
-                  item.platform
-                }}
-              </span>
-            </div>
-          </SelectOption>
-        </Select>
+          :options="models"
+          show-platform
+        />
 
         <div class="mb-2 flex items-center justify-between text-sm">
           <span><span class="mr-1 text-red-500">*</span>音频</span>

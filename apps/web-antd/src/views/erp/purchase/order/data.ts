@@ -12,12 +12,11 @@ import { getIntDictOptions } from '@vben/hooks';
 import { formatYuan } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getSimpleProductList } from '#/api/erp/product/product';
-import { getSimpleSupplierList } from '#/api/erp/purchase/supplier';
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
-import { buildStatusOptions } from '#/utils/format';
 import { ErpAccountSelect } from '#/views/erp/finance/account/components';
+import { ErpProductSelect } from '#/views/erp/product/product/components';
+import { ErpSupplierSelect } from '#/views/erp/purchase/supplier/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'edit';
@@ -56,14 +55,12 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
     {
       label: '供应商',
       fieldName: 'supplierId',
-      component: 'ApiSelect',
+      component: markRaw(ErpSupplierSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         placeholder: '请选择供应商',
         allowClear: true,
         showSearch: true,
-        api: async () => buildStatusOptions(await getSimpleSupplierList()),
-        labelField: 'name',
-        valueField: 'id',
       },
       rules: 'required',
     },
@@ -269,14 +266,12 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'productId',
       label: '产品',
-      component: 'ApiSelect',
+      component: markRaw(ErpProductSelect),
+      modelPropName: 'modelValue',
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择产品',
         allowClear: true,
-        showSearch: true,
-        api: () => getSimpleProductList(CommonStatusEnum.ENABLE),
-        labelField: 'name',
-        valueField: 'id',
       },
     },
     {
@@ -291,27 +286,23 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'supplierId',
       label: '供应商',
-      component: 'ApiSelect',
+      component: markRaw(ErpSupplierSelect),
+      modelPropName: 'modelValue',
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择供应商',
         allowClear: true,
         showSearch: true,
-        api: () => getSimpleSupplierList(CommonStatusEnum.ENABLE),
-        labelField: 'name',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'creator',
       label: '创建人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         placeholder: '请选择创建人',
         allowClear: true,
-        showSearch: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
       },
     },
     {

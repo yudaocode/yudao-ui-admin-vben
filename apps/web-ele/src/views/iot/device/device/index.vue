@@ -38,6 +38,7 @@ import {
 import { getSimpleDeviceGroupList } from '#/api/iot/device/group';
 import { getSimpleProductList } from '#/api/iot/product/product';
 import { $t } from '#/locales';
+import { DeviceGroupSelect } from '#/views/iot/device/group/components';
 import { ProductSelect } from '#/views/iot/product/product/components';
 
 import { DeviceForm } from './components';
@@ -354,21 +355,13 @@ onMounted(async () => {
             :label="dict.label"
           />
         </ElSelect>
-        <ElSelect
+        <DeviceGroupSelect
           v-model="queryParams.groupId"
+          :status="CommonStatusEnum.ENABLE"
           placeholder="请选择设备分组"
           clearable
-          style="width: 200px"
-        >
-          <ElOption
-            v-for="group in deviceGroups.filter(
-              (item) => item.status === CommonStatusEnum.ENABLE,
-            )"
-            :key="group.id!"
-            :value="group.id!"
-            :label="group.name"
-          />
-        </ElSelect>
+          class="!w-[200px]"
+        />
         <ElButton type="primary" @click="handleQuery">
           <IconifyIcon icon="ant-design:search-outlined" class="mr-1" />
           {{ $t('common.search') }}

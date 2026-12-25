@@ -2,10 +2,12 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpStockRespVO } from '#/api/erp/stock/stock';
 
+import { markRaw } from 'vue';
+
 import { CommonStatusEnum } from '@vben/constants';
 
-import { getSimpleProductList } from '#/api/erp/product/product';
-import { getSimpleWarehouseList } from '#/api/erp/stock/warehouse';
+import { ErpProductSelect } from '#/views/erp/product/product/components';
+import { ErpWarehouseSelect } from '#/views/erp/stock/warehouse/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -13,27 +15,21 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'productId',
       label: '产品',
-      component: 'ApiSelect',
+      component: markRaw(ErpProductSelect),
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择产品',
         clearable: true,
-        filterable: true,
-        api: () => getSimpleProductList(CommonStatusEnum.ENABLE),
-        labelField: 'name',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'warehouseId',
       label: '仓库',
-      component: 'ApiSelect',
+      component: markRaw(ErpWarehouseSelect),
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择仓库',
         clearable: true,
-        filterable: true,
-        api: () => getSimpleWarehouseList(CommonStatusEnum.ENABLE),
-        labelField: 'name',
-        valueField: 'id',
       },
     },
   ];

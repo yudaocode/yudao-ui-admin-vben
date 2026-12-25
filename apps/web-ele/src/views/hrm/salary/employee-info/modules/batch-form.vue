@@ -32,7 +32,6 @@ import {
   ElRadioGroup,
   ElRow,
   ElSelect,
-  ElTreeSelect,
 } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -43,6 +42,7 @@ import {
 } from '#/api/hrm/salary/employee-info';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { EmployeeSelect as HrmEmployeeSelect } from '#/views/hrm/employee/components';
+import { DeptSelect } from '#/views/system/dept/components';
 
 import { useBatchSalaryEditGridColumns } from '../data';
 
@@ -55,10 +55,6 @@ const emit = defineEmits<{
 const formRef = ref<FormInstance>();
 const minEffectDate = ref<string>();
 const deptTree = ref<DeptSimpleRespVO[]>([]);
-const deptTreeProps = {
-  children: 'children',
-  label: 'name',
-};
 const formData = ref<HrmSalaryEmployeeInfoUpdateListReqVO>(
   createDefaultFormData(),
 );
@@ -204,19 +200,17 @@ watch(
       <ElRow :gutter="20">
         <ElCol :span="12">
           <ElFormItem label="部门范围">
-            <ElTreeSelect
+            <DeptSelect
               v-model="formData.deptIds"
-              :data="deptTree"
-              :props="deptTreeProps"
               check-strictly
               clearable
               class="w-full"
               default-expand-all
               filterable
               multiple
-              node-key="id"
               placeholder="请选择调薪部门"
               @change="formRef?.validateField('employeeIds')"
+              :options="deptTree"
             />
           </ElFormItem>
         </ElCol>

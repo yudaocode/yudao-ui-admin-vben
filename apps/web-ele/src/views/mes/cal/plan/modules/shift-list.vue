@@ -30,10 +30,8 @@ const props = withDefaults(
 const isEditable = computed(() => props.formType !== 'detail');
 const formOpen = ref(false); // 班次表单是否打开
 const formLoading = ref(false); // 班次表单提交中
-const shiftFormType = ref<'create' | 'update'>('create'); // 班次表单模式
-const formTitle = computed(() =>
-  shiftFormType.value === 'create' ? '添加班次' : '修改班次',
-);
+const formData = ref<MesCalPlanShiftRespVO>();
+const formTitle = computed(() => `${formData.value?.id ? '修改' : '添加'}班次`);
 const list = ref<MesCalPlanShiftRespVO[]>([]);
 
 const [Form, formApi] = useVbenForm({
@@ -166,12 +164,9 @@ async function handleRefresh() {
 }
 
 /** 新增或编辑班次 */
-async function handleForm(
-  type: 'create' | 'update',
-  row?: MesCalPlanShiftRespVO,
-) {
+async function handleForm(row?: MesCalPlanShiftRespVO) {
   formOpen.value = true;
-  shiftFormType.value = type;
+  formData.value = row;
   await formApi.reset();
   await formApi.setValues(row ? { ...row } : { planId: props.planId, sort: 1 });
 }
@@ -187,9 +182,7 @@ async function submitForm() {
   try {
     const data = (await formApi.getValues()) as MesCalPlanShiftSaveReqVO;
     // 提交请求
-    await (shiftFormType.value === 'create'
-      ? createPlanShift(data)
-      : updatePlanShift(data));
+    await (formData.value?.id ? updatePlanShift(data) : createPlanShift(data));
     formOpen.value = false;
     ElMessage.success($t('ui.actionMessage.operationSuccess'));
     await handleRefresh();
@@ -225,7 +218,7 @@ watch(
           {
             label: '添加班次',
             type: 'primary',
-            onClick: () => handleForm('create'),
+            onClick: () => handleForm(),
           },
         ]"
       />
@@ -238,7 +231,7 @@ watch(
               label: '编辑',
               type: 'primary',
               link: true,
-              onClick: handleForm.bind(null, 'update', row),
+              onClick: handleForm.bind(null, row),
             },
             {
               label: '删除',

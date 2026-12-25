@@ -9,11 +9,11 @@ import {
   HRM_WEEK_OPTIONS,
   HrmAttendanceHolidayType,
 } from '@vben/constants';
-import { handleTree, MAC_REGEX } from '@vben/utils';
+import { MAC_REGEX } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getSimpleDeptList } from '#/api/system/dept';
 import { HrmEmployeeMultiSelect } from '#/views/hrm/employee/components';
+import { DeptSelect } from '#/views/system/dept/components';
 
 export { formatHrmAttendanceWeeks } from '#/views/hrm/utils';
 
@@ -28,18 +28,14 @@ export function useGroupBaseFormSchema(): VbenFormSchema[] {
       rules: 'required',
     },
     {
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
         clearable: true,
-        api: async () => handleTree(await getSimpleDeptList()),
-        childrenField: 'children',
-        labelField: 'name',
         multiple: true,
         placeholder: '请选择部门',
         checkStrictly: true,
         filterable: true,
         defaultExpandAll: true,
-        valueField: 'id',
       },
       fieldName: 'deptIds',
       label: '适用部门',

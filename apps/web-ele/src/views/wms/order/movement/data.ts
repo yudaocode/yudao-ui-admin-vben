@@ -11,10 +11,10 @@ import { getIntDictOptions } from '@vben/hooks';
 import { formatDate, formatDateTime, formatYuan } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getSimpleUserList } from '#/api/system/user';
 import { DictTag } from '#/components/dict-tag';
 import { buildNumberRangeSchema } from '#/components/number-range-input';
 import { getRangePickerDefaultProps } from '#/utils';
+import { UserSelect } from '#/views/system/user/components';
 import { WmsWarehouseSelect } from '#/views/wms/md/warehouse/components';
 import {
   formatQuantity,
@@ -80,27 +80,19 @@ export function useGridFormSchema(): VbenFormSchema[] {
       PRICE_PRECISION,
     ),
     {
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
         clearable: true,
-        filterable: true,
-        labelField: 'nickname',
         placeholder: '请选择创建用户',
-        valueField: 'id',
       },
       fieldName: 'creator',
       label: '创建用户',
     },
     {
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
         clearable: true,
-        filterable: true,
-        labelField: 'nickname',
         placeholder: '请选择更新用户',
-        valueField: 'id',
       },
       fieldName: 'updater',
       label: '更新用户',

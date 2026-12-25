@@ -2,12 +2,13 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { IotDataRuleRespVO } from '#/api/iot/rule/data/rule';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
-import { getSimpleDataSinkList } from '#/api/iot/rule/data/sink';
 import { getRangePickerDefaultProps } from '#/utils';
-import { buildStatusOptions } from '#/utils/format';
+import { DataSinkSelect } from '#/views/iot/rule/data/sink/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -85,11 +86,8 @@ export function useRuleFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'sinkIds',
       label: '数据目的',
-      component: 'ApiSelect',
+      component: markRaw(DataSinkSelect),
       componentProps: {
-        api: async () => buildStatusOptions(await getSimpleDataSinkList()),
-        labelField: 'name',
-        valueField: 'id',
         multiple: true,
         clearable: true,
         placeholder: '请选择数据目的',

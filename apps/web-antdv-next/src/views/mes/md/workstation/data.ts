@@ -15,11 +15,12 @@ import { Button } from 'antdv-next';
 
 import { z } from '#/adapter/form';
 import { generateAutoCode } from '#/api/mes/md/auto-code/record';
-import { getSimpleWarehouseList } from '#/api/mes/wm/warehouse';
-import { getSimpleWarehouseAreaList } from '#/api/mes/wm/warehouse/area';
-import { getSimpleWarehouseLocationList } from '#/api/mes/wm/warehouse/location';
-import { buildStatusOptions } from '#/utils/format';
 import { ProProcessSelect } from '#/views/mes/pro/process/components';
+import {
+  WmWarehouseAreaSelect,
+  WmWarehouseLocationSelect,
+  WmWarehouseSelect,
+} from '#/views/mes/wm/warehouse/components';
 
 import { MdWorkshopSelect } from './workshop/components';
 
@@ -105,62 +106,48 @@ export function useFormSchema(
     {
       fieldName: 'warehouseId',
       label: '仓库',
-      component: 'ApiSelect',
+      component: markRaw(WmWarehouseSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleWarehouseList,
-        labelField: 'name',
         onChange: async () => {
           await formApi?.setFieldValue('locationId', undefined);
           await formApi?.setFieldValue('areaId', undefined);
         },
         placeholder: '请选择仓库',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'locationId',
       label: '库区',
-      component: 'Select',
+      component: markRaw(WmWarehouseLocationSelect),
+      modelPropName: 'modelValue',
       dependencies: {
         triggerFields: ['warehouseId'],
         disabled: (values) => !values.warehouseId,
-        async componentProps(values) {
-          const list = values.warehouseId
-            ? await getSimpleWarehouseLocationList(values.warehouseId)
-            : [];
-          return {
-            allowClear: true,
-            onChange: async () => {
-              await formApi?.setFieldValue('areaId', undefined);
-            },
-            fieldNames: { label: 'name', value: 'id' },
-            options: list,
-            placeholder: '请选择库区',
-          };
-        },
+        componentProps: (values) => ({
+          allowClear: true,
+          onChange: async () => {
+            await formApi?.setFieldValue('areaId', undefined);
+          },
+          placeholder: '请选择库区',
+          warehouseId: values.warehouseId,
+        }),
       },
     },
     {
       fieldName: 'areaId',
       label: '库位',
-      component: 'Select',
+      component: markRaw(WmWarehouseAreaSelect),
+      modelPropName: 'modelValue',
       dependencies: {
         triggerFields: ['locationId'],
         disabled: (values) => !values.locationId,
-        async componentProps(values) {
-          const list = values.locationId
-            ? buildStatusOptions(
-                await getSimpleWarehouseAreaList(values.locationId),
-              )
-            : [];
-          return {
-            allowClear: true,
-            fieldNames: { label: 'name', value: 'id' },
-            options: list,
-            placeholder: '请选择库位',
-          };
-        },
+        componentProps: (values) => ({
+          allowClear: true,
+          locationId: values.locationId,
+          placeholder: '请选择库位',
+        }),
       },
     },
     {

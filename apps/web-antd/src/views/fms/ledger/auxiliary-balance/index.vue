@@ -75,7 +75,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
             endMonth: monthRange.value[1]!,
           });
           const list = await getLedgerAuxiliaryBalanceList(queryParams);
-          return { list, total: list.length };
+          return {
+            list,
+            total: list.length,
+          };
         },
       },
     },

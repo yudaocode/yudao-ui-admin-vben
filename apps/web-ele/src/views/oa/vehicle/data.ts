@@ -2,13 +2,14 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OaVehicleRespVO } from '#/api/oa/vehicle';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE, OA_VEHICLE_STATUS } from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
-import { handleTree } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getSimpleDeptList } from '#/api/system/dept';
 import { getRangePickerDefaultProps } from '#/utils';
+import { DeptSelect } from '#/views/system/dept/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -24,15 +25,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '所属部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
-        api: async () => {
-          const data = await getSimpleDeptList();
-          return handleTree(data);
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         placeholder: '请选择所属部门',
         clearable: true,
         defaultExpandAll: true,
@@ -187,16 +181,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '所属部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
         checkStrictly: true,
-        api: async () => {
-          const data = await getSimpleDeptList();
-          return handleTree(data);
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         placeholder: '请选择所属部门',
         clearable: true,
         defaultExpandAll: true,

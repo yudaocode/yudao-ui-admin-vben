@@ -23,7 +23,9 @@ const bgStyle = computed(() => {
     props.property.bgType === 'img' && props.property.bgImg
       ? `url(${props.property.bgImg}) no-repeat top center / 100% 100%`
       : props.property.bgColor;
-  return { background };
+  return {
+    background,
+  };
 });
 
 const cellList = computed(() =>

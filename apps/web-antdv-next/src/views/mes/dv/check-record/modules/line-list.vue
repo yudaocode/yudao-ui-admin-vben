@@ -31,10 +31,8 @@ import { DvSubjectSelect } from '#/views/mes/dv/subject/components';
 const props = defineProps<{ disabled?: boolean; recordId: number }>();
 const formOpen = ref(false);
 const formLoading = ref(false);
-const lineFormType = ref<'create' | 'update'>('create');
-const formTitle = computed(() =>
-  lineFormType.value === 'create' ? '添加明细' : '修改明细',
-);
+const formData = ref<MesDvCheckRecordLineRespVO | null>();
+const formTitle = computed(() => `${formData.value?.id ? '修改' : '添加'}明细`);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -158,17 +156,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
 });
 
 /** 新增或编辑点检明细 */
-async function handleForm(
-  type: 'create' | 'update',
-  row?: MesDvCheckRecordLineRespVO,
-) {
+async function handleForm(row?: MesDvCheckRecordLineRespVO) {
   const detail = row ? await getCheckRecordLine(row.id) : undefined;
   if (row && !detail) {
     message.warning('记录不存在或已删除');
     return;
   }
   formOpen.value = true;
-  lineFormType.value = type;
+  formData.value = detail;
   await formApi.reset();
   await formApi.setValues(
     detail ?? {
@@ -223,7 +218,7 @@ watch(
           {
             label: '添加明细',
             type: 'primary',
-            onClick: () => handleForm('create'),
+            onClick: () => handleForm(),
           },
         ]"
       />
@@ -235,7 +230,7 @@ watch(
             {
               label: '编辑',
               type: 'link',
-              onClick: handleForm.bind(null, 'update', row),
+              onClick: handleForm.bind(null, row),
             },
             {
               label: '删除',

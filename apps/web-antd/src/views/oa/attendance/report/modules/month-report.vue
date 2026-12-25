@@ -31,7 +31,10 @@ const [Grid] = useVbenVxeGrid({
             month: monthDate.month() + 1,
             userId: formValues.userId,
           });
-          return { list, total: list.length };
+          return {
+            list,
+            total: list.length,
+          };
         },
       },
     },

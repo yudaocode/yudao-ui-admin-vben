@@ -97,5 +97,8 @@ export function useFriendBuckets(
     }));
   });
 
-  return { filtered, buckets };
+  return {
+    filtered,
+    buckets,
+  };
 }

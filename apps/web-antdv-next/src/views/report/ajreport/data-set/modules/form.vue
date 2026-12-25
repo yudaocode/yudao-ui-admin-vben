@@ -61,7 +61,7 @@ import {
   getDataSourceFamily,
   getQueryEditorTip,
 } from '../constants';
-import { toDataSourceOptions, useFormSchema } from '../data';
+import { useFormSchema } from '../data';
 import ParamHints from './param-hints.vue';
 import ParamTable from './param-table.vue';
 import ScriptEditor from './script-editor.vue';
@@ -570,10 +570,7 @@ const [Modal, modalApi] = useVbenModal({
     try {
       dataSources.value = await getSimpleDataSourceList();
       await formApi.setState({
-        schema: useFormSchema(
-          toDataSourceOptions(dataSources.value),
-          isUpdate.value,
-        ),
+        schema: useFormSchema(dataSources.value, isUpdate.value),
       });
       if (data?.id) {
         const detail = await getDataSet(data.id);

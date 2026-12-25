@@ -4,18 +4,18 @@ import type { AiSessionRespVO } from '#/api/ai/session';
 import type { AiSessionMessageRespVO } from '#/api/ai/session/message';
 import type { DescriptionItemSchema } from '#/components/description';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
 import { formatDateTime } from '@vben/utils';
 
-import { getSimpleSandboxConfigList } from '#/api/ai/sandbox';
-import { getSimpleUserList } from '#/api/system/user';
 import { useAgentFilterSchema } from '#/views/ai/agent/data';
+import { SandboxConfigSelect } from '#/views/ai/sandbox/components';
 import {
   formatSessionMessageTokens,
   getReasoningLevelLabel,
 } from '#/views/ai/utils';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 列表搜索表单的跳转预填值 */
 export interface SessionFilterDefaults {
@@ -34,12 +34,9 @@ export function useGridFormSchema(
         {
           fieldName: 'sandboxConfigId',
           label: '沙箱配置',
-          component: 'ApiSelect',
+          component: markRaw(SandboxConfigSelect),
           defaultValue: defaults.sandboxConfigId,
           componentProps: {
-            api: getSimpleSandboxConfigList, // 含已停用
-            labelField: 'name',
-            valueField: 'id',
             filterable: true,
             clearable: true,
             placeholder: '请选择沙箱配置',
@@ -74,12 +71,8 @@ export function useGridFormSchema(
     {
       fieldName: 'userId',
       label: '用户',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
-        filterable: true,
         clearable: true,
         placeholder: '请选择用户',
       },

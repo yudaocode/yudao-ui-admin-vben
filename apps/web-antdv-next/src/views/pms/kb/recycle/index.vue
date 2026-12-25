@@ -48,7 +48,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       ajax: {
         query: async () => {
           const list = await getKnowledgeLibraryRecycleList();
-          return { list, total: list.length };
+          return {
+            list,
+            total: list.length,
+          };
         },
       },
     },

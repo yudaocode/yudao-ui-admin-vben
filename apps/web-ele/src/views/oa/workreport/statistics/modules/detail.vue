@@ -31,9 +31,7 @@ const queryParams = ref<OaWorkReportStatisticsReqVO>({
   queryEndTime: '',
 }); // 当前明细的统计条件
 
-const getTitle = computed(
-  () => `${currentUser.value?.userName || ''}的汇报明细`,
-);
+const title = computed(() => `${currentUser.value?.userName || ''}的汇报明细`);
 
 const missingRows = computed(() =>
   (currentUser.value?.missingPeriodKeys || []).map((periodKey) => {
@@ -110,7 +108,7 @@ function openReportDetail(id: number) {
 
 <template>
   <Modal
-    :title="getTitle"
+    :title="title"
     class="w-[760px]"
     :show-cancel-button="false"
     :show-confirm-button="false"

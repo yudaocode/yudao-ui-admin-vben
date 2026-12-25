@@ -231,7 +231,10 @@ function getCompareState(column: CompareColumn): {
       color: 'default',
     };
   }
-  return { text: `${count} 条`, color: 'success' };
+  return {
+    text: `${count} 条`,
+    color: 'success',
+  };
 }
 const compareColumns = computed(() =>
   (

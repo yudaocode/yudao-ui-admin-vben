@@ -58,19 +58,19 @@ import {
   createAgentMy,
   generateAgentDraft,
   getAgentMy,
-  getSimpleAgentList,
   updateAgentMy,
 } from '#/api/ai/agent';
-import { getSimpleKnowledgeList } from '#/api/ai/knowledge';
-import { getSimpleMcpList } from '#/api/ai/mcp';
-import { getUsableSandboxConfigSimpleList } from '#/api/ai/sandbox';
-import { getSimpleSkillList } from '#/api/ai/skill';
-import { getSimpleToolList } from '#/api/ai/tool';
-import { getSimpleWorkflowList } from '#/api/ai/workflow';
 import { DictTag } from '#/components/dict-tag';
 import { ImageUpload } from '#/components/upload';
 import { $t } from '#/locales';
+import { AgentSelect } from '#/views/ai/agent/components';
+import { KnowledgeSelect } from '#/views/ai/knowledge/components';
+import { McpSelect } from '#/views/ai/mcp/components';
 import { ModelProviderSelect, ModelSelect } from '#/views/ai/model/components';
+import { SandboxConfigSelect } from '#/views/ai/sandbox/components';
+import { SkillSelect } from '#/views/ai/skill/components';
+import { ToolSelect } from '#/views/ai/tool/components';
+import { WorkflowSelect } from '#/views/ai/workflow/components';
 
 import { PRESET_QUESTION_MAX_COUNT } from '../data';
 import A2aConfig from './modules/a2a-config.vue';
@@ -201,41 +201,6 @@ const chatable = computed(
     formData.value.status === CommonStatusEnum.ENABLE,
 ); // 停用的 Agent 不能发起对话
 
-/** 能力配置的资源选项：工具、工作流、MCP、知识库、Skill、子 Agent、沙箱 */
-type OptionItem = { label: string; value: number };
-const resourceOptions = ref<Record<string, OptionItem[]>>({});
-
-/** 加载能力配置的资源选项：互不影响，失败的类别为空 */
-async function loadResourceOptions() {
-  const loaders: Record<
-    string,
-    () => Promise<{ id?: number; name?: string }[]>
-  > = {
-    tool: getSimpleToolList,
-    workflow: getSimpleWorkflowList,
-    mcp: getSimpleMcpList,
-    knowledge: getSimpleKnowledgeList,
-    skill: getSimpleSkillList,
-    agent: getSimpleAgentList,
-    sandbox: getUsableSandboxConfigSimpleList,
-  };
-  const kinds = Object.keys(loaders);
-  const results = await Promise.allSettled(
-    kinds.map((kind) => loaders[kind]!()),
-  );
-  const options: Record<string, OptionItem[]> = {};
-  results.forEach((result, index) => {
-    options[kinds[index]!] =
-      result.status === 'fulfilled'
-        ? result.value.map((item) => ({
-            label: item.name ?? `#${item.id}`,
-            value: item.id!,
-          }))
-        : [];
-  });
-  resourceOptions.value = options;
-}
-
 /** 加载表单：新增时回填智能创建的草稿（经路由 state 传入）；修改时读取 Agent */
 async function getDetail() {
   if (creating.value) {
@@ -299,7 +264,10 @@ function buildA2aConfig(config: AiAgentA2aConfig): AiAgentA2aConfig {
       nacosProperties: config.nacosProperties,
     };
   }
-  return { ...config, nacosProperties: undefined };
+  return {
+    ...config,
+    nacosProperties: undefined,
+  };
 }
 
 /** 提交表单；chat 为 true 时保存后去对话 */
@@ -443,7 +411,6 @@ watch(activeTab, async (tab) => {
 /** 初始化 */
 onMounted(() => {
   getDetail();
-  loadResourceOptions();
 });
 
 /** 卸载 */
@@ -713,17 +680,14 @@ onBeforeUnmount(() => {
                       description="模型可以调用的自定义工具"
                       :count="formData.toolIds?.length"
                     >
-                      <Select
-                        v-model:value="formData.toolIds"
-                        mode="multiple"
+                      <ToolSelect
+                        v-model="formData.toolIds"
                         allow-clear
-                        show-search
-                        option-filter-prop="label"
-                        :options="resourceOptions.tool"
                         :disabled="!formData.toolEnabled"
                         aria-label="关联工具"
                         placeholder="请选择工具"
                         class="w-full"
+                        multiple
                       />
                     </ResourceCard>
                     <ResourceCard
@@ -733,13 +697,12 @@ onBeforeUnmount(() => {
                       description="已发布工作流挂载为可调用工具"
                       :count="formData.workflowIds?.length"
                     >
-                      <Select
-                        v-model:value="formData.workflowIds"
+                      <WorkflowSelect
+                        v-model="formData.workflowIds"
                         mode="multiple"
                         allow-clear
                         show-search
                         option-filter-prop="label"
-                        :options="resourceOptions.workflow"
                         :disabled="!formData.workflowEnabled"
                         aria-label="关联工作流"
                         placeholder="请选择已发布的工作流"
@@ -753,13 +716,12 @@ onBeforeUnmount(() => {
                       description="接入 MCP 服务提供的工具"
                       :count="formData.mcpIds?.length"
                     >
-                      <Select
-                        v-model:value="formData.mcpIds"
+                      <McpSelect
+                        v-model="formData.mcpIds"
                         mode="multiple"
                         allow-clear
                         show-search
                         option-filter-prop="label"
-                        :options="resourceOptions.mcp"
                         :disabled="!formData.mcpEnabled"
                         aria-label="关联 MCP"
                         placeholder="请选择 MCP"
@@ -773,13 +735,12 @@ onBeforeUnmount(() => {
                       description="回答前检索知识库里的内容"
                       :count="formData.knowledgeBaseIds?.length"
                     >
-                      <Select
-                        v-model:value="formData.knowledgeBaseIds"
+                      <KnowledgeSelect
+                        v-model="formData.knowledgeBaseIds"
                         mode="multiple"
                         allow-clear
                         show-search
                         option-filter-prop="label"
-                        :options="resourceOptions.knowledge"
                         :disabled="!formData.knowledgeEnabled"
                         aria-label="关联知识库"
                         placeholder="请选择知识库"
@@ -793,13 +754,12 @@ onBeforeUnmount(() => {
                       description="按需加载的技能说明与脚本"
                       :count="formData.skillIds?.length"
                     >
-                      <Select
-                        v-model:value="formData.skillIds"
+                      <SkillSelect
+                        v-model="formData.skillIds"
                         mode="multiple"
                         allow-clear
                         show-search
                         option-filter-prop="label"
-                        :options="resourceOptions.skill"
                         :disabled="!formData.skillEnabled"
                         aria-label="关联 Skill"
                         placeholder="请选择 Skill"
@@ -813,13 +773,12 @@ onBeforeUnmount(() => {
                       description="可以委派任务的其他 Agent"
                       :count="formData.subAgentIds?.length"
                     >
-                      <Select
-                        v-model:value="formData.subAgentIds"
+                      <AgentSelect
+                        v-model="formData.subAgentIds"
                         mode="multiple"
                         allow-clear
                         show-search
                         option-filter-prop="label"
-                        :options="resourceOptions.agent"
                         :disabled="!formData.subAgentEnabled"
                         aria-label="关联子 Agent"
                         placeholder="请选择可委派任务的 Agent"
@@ -852,15 +811,15 @@ onBeforeUnmount(() => {
                       description="在隔离环境里执行命令、读写文件"
                       :switchable="false"
                     >
-                      <Select
-                        v-model:value="formData.sandboxConfigId"
+                      <SandboxConfigSelect
+                        v-model="formData.sandboxConfigId"
                         allow-clear
                         show-search
                         option-filter-prop="label"
-                        :options="resourceOptions.sandbox"
                         aria-label="沙箱配置"
                         placeholder="无（不使用沙箱）"
                         class="w-full"
+                        usable
                       />
                     </ResourceCard>
                   </div>

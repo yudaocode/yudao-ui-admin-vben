@@ -5,12 +5,14 @@ import type {
   NotifyTemplateSaveReqVO,
 } from '#/api/system/notify/template';
 
+import { markRaw } from 'vue';
+
 import { CommonStatusEnum, DICT_TYPE, UserTypeEnum } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema<NotifyTemplateSaveReqVO>[] {
@@ -179,11 +181,8 @@ export function useSendNotifyFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '接收人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择接收人',
       },
       dependencies: {

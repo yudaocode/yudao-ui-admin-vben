@@ -17,10 +17,10 @@ import { getIntDictOptions } from '@vben/hooks';
 import { formatMsDuration } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getSimpleAgentList } from '#/api/ai/agent';
-import { getSimpleWorkflowList } from '#/api/ai/workflow';
 import { CronTab } from '#/components/cron-tab';
+import { AgentSelect } from '#/views/ai/agent/components';
 import { formatAutomationLogSummary } from '#/views/ai/utils';
+import { WorkflowSelect } from '#/views/ai/workflow/components';
 
 import { ChannelSelect } from '../channel/components';
 
@@ -83,12 +83,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'agentId',
       label: 'Agent',
-      component: 'ApiSelect',
+      component: markRaw(AgentSelect),
       componentProps: {
-        api: getSimpleAgentList,
-        labelField: 'name',
-        valueField: 'id',
-        filterable: true,
         placeholder: '请选择 Agent',
       },
       dependencies: {
@@ -100,12 +96,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'workflowId',
       label: '工作流',
-      component: 'ApiSelect',
+      component: markRaw(WorkflowSelect),
       componentProps: {
-        api: getSimpleWorkflowList,
-        labelField: 'name',
-        valueField: 'id',
-        filterable: true,
         placeholder: '请选择工作流',
       },
       dependencies: {

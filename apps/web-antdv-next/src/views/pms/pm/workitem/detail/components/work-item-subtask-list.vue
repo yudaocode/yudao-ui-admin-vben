@@ -76,7 +76,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
             ]);
             subtaskList.value = page;
             statusList.value = fetchedStatuses;
-            return { list: page, total: page.length };
+            return {
+              list: page,
+              total: page.length,
+            };
           } finally {
             loading.value = false;
           }

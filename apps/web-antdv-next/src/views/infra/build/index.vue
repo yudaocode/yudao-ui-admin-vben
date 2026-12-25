@@ -63,15 +63,15 @@ const designerConfig = ref({
 }); // 表单设计器配置
 
 const dialogVisible = ref(false);
-const dialogTitle = ref('');
+const title = ref('');
 const formType = ref(-1); // 表单的类型：0 - 生成 JSON；1 - 生成 Options；2 - 生成组件
 const formData = shallowRef<DesignerOption | DesignerRule | string>('');
 useFormCreateDesigner(designer); // 表单设计器增强
 
 /** 打开弹窗 */
-function openModel(title: string) {
+function openModel(modelTitle: string) {
   dialogVisible.value = true;
-  dialogTitle.value = title;
+  title.value = modelTitle;
   modalApi.open();
 }
 
@@ -187,7 +187,7 @@ onMounted(async () => {
     </FcDesigner>
 
     <!-- 弹窗：表单预览 -->
-    <Modal :title="dialogTitle" :footer="false" :fullscreen-button="false">
+    <Modal :title="title" :footer="false" :fullscreen-button="false">
       <div>
         <Button style="float: right" @click="copy(formData)"> 复制 </Button>
         <div>

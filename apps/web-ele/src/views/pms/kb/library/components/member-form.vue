@@ -18,7 +18,6 @@ import {
   ElOption,
   ElSelect,
   ElTag,
-  ElTreeSelect,
 } from 'element-plus';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -27,6 +26,7 @@ import {
   updateKnowledgeLibraryMemberList,
 } from '#/api/pms/kb/library/member';
 import { getDeptList } from '#/api/system/dept';
+import { DeptSelect } from '#/views/system/dept/components';
 import { UserDialogSelect } from '#/views/system/user/components';
 
 import {
@@ -217,15 +217,12 @@ onMounted(async () => {
             placeholder="请选择成员"
           />
           <div v-else>
-            <ElTreeSelect
+            <DeptSelect
               v-model="row.deptId"
-              :data="deptTreeData"
-              :props="
-                { label: 'name', value: 'id', children: 'children' } as any
-              "
               class="!w-full"
               placeholder="请选择部门"
               check-strictly
+              :options="deptTreeData"
             />
             <div
               v-if="row.deptName"

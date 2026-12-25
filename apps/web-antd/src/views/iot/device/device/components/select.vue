@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { IotDeviceRespVO } from '#/api/iot/device/device';
 
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { Select } from 'ant-design-vue';
 
@@ -11,37 +11,45 @@ import { getSimpleDeviceList } from '#/api/iot/device/device';
 defineOptions({ name: 'DeviceSelect' });
 
 const props = defineProps<{
-  modelValue?: number;
-  productId?: number; // 所属产品编号，为空时不能选择设备
+  allowAll?: boolean; // 未选产品时是否可选全部设备，用于搜索；默认必须先选产品
+  disabled?: boolean;
+  modelValue?: number | number[]; // 多选时是编号数组
+  options?: IotDeviceRespVO[]; // 父级已加载的设备，传入后（含空数组）不再按产品查询
+  productId?: number; // 所属产品编号
 }>();
 
 const emit = defineEmits<{
-  change: [value?: number];
-  'update:modelValue': [value?: number];
+  change: [value?: number | number[]];
+  'update:modelValue': [value?: number | number[]];
 }>();
 
 const loading = ref(false);
-const deviceList = ref<IotDeviceRespVO[]>([]); // 所属产品下的设备
+const loadedList = ref<IotDeviceRespVO[]>([]); // 所属产品下的设备
+const deviceList = computed(() => props.options ?? loadedList.value);
 
 /** 处理选择变化 */
 function handleChange(value: any) {
-  emit('update:modelValue', value as number | undefined);
-  emit('change', value as number | undefined);
+  emit('update:modelValue', value as number | number[] | undefined);
+  emit('change', value as number | number[] | undefined);
 }
 
 /** 加载设备列表 */
 async function getDeviceList() {
+  if (props.options) {
+    return;
+  }
   const productId = props.productId;
-  deviceList.value = [];
-  loading.value = !!productId;
-  if (!productId) {
+  loadedList.value = [];
+  const enabled = !!productId || !!props.allowAll;
+  loading.value = enabled;
+  if (!enabled) {
     return;
   }
   try {
     const list = (await getSimpleDeviceList(undefined, productId)) || [];
     // 等待期间切换或清空了产品：丢弃响应，避免选到其它产品的设备
     if (productId === props.productId) {
-      deviceList.value = list;
+      loadedList.value = list;
     }
   } finally {
     if (productId === props.productId) {
@@ -56,9 +64,12 @@ function getDevice(id?: number) {
 }
 
 /** 格式化选中值 */
-function format(value?: number) {
-  const id = arguments.length > 0 ? value : props.modelValue;
-  return getDevice(id)?.deviceName ?? '';
+function format(value?: number | number[]) {
+  const ids = arguments.length > 0 ? value : props.modelValue;
+  return (Array.isArray(ids) ? ids : [ids])
+    .map((id) => getDevice(id)?.deviceName)
+    .filter(Boolean)
+    .join('、');
 }
 
 /** 监听所属产品变化，重新加载设备列表 */
@@ -77,7 +88,7 @@ defineExpose({ format, getDevice });
         value: device.id,
       }))
     "
-    :disabled="!productId"
+    :disabled="disabled || (!options && !productId && !allowAll)"
     :loading="loading"
     placeholder="请选择设备"
     allow-clear

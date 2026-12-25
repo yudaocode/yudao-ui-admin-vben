@@ -59,13 +59,22 @@ function getModeTag(
 ): undefined | { color: string; label: string } {
   switch (item.generateMode) {
     case AiMusicGenerateModeEnum.CONCAT: {
-      return { label: '完整歌曲', color: 'success' };
+      return {
+        label: '完整歌曲',
+        color: 'success',
+      };
     }
     case AiMusicGenerateModeEnum.EXTEND: {
-      return { label: '续写', color: 'processing' };
+      return {
+        label: '续写',
+        color: 'processing',
+      };
     }
     case AiMusicGenerateModeEnum.UPLOAD: {
-      return { label: '用户上传', color: 'warning' };
+      return {
+        label: '用户上传',
+        color: 'warning',
+      };
     }
     default: {
       return undefined;

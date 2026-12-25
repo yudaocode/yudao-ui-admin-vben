@@ -3,18 +3,18 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiRequestLogRespVO } from '#/api/ai/request-log';
 import type { DescriptionItemSchema } from '#/components/description';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 import { formatDateTime, formatMsDuration } from '@vben/utils';
 
-import { getSimpleModelList } from '#/api/ai/model';
-import { getSimpleUserList } from '#/api/system/user';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
 import { useAgentFilterSchema } from '#/views/ai/agent/data';
+import { ModelSelect } from '#/views/ai/model/components';
 import { formatTokenCount } from '#/views/ai/utils';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -31,13 +31,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '用户',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
-        showSearch: true,
-        optionFilterProp: 'label',
         allowClear: true,
         placeholder: '请选择用户',
       },
@@ -75,13 +71,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'modelId',
       label: '模型',
-      component: 'ApiSelect',
+      component: markRaw(ModelSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: () => getSimpleModelList(AiModelTypeEnum.CHAT),
-        labelField: 'name',
-        valueField: 'id',
-        showSearch: true,
-        optionFilterProp: 'label',
+        type: AiModelTypeEnum.CHAT,
         allowClear: true,
         placeholder: '请选择模型',
       },

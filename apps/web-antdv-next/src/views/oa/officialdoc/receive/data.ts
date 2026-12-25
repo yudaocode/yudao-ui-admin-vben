@@ -7,22 +7,18 @@ import { h, markRaw } from 'vue';
 
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { formatDate, formatDateTime, handleTree } from '@vben/utils';
+import { formatDate, formatDateTime } from '@vben/utils';
 
 import { Tag } from 'antdv-next';
 
 import { z } from '#/adapter/form';
-import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
+import { DeptSelect } from '#/views/system/dept/components';
 import { UserDialogSelect } from '#/views/system/user/components';
 
-/** 收文部门 ApiTreeSelect 配置 */
+/** 收文部门选择配置 */
 function useDeptTreeSelectProps() {
   return {
-    api: async () => handleTree(await getSimpleDeptList()),
-    labelField: 'name',
-    valueField: 'id',
-    childrenField: 'children',
     placeholder: '请选择收文部门',
     allowClear: true,
     treeDefaultExpandAll: true,
@@ -159,7 +155,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'receiveDeptId',
       label: '收文部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
+      modelPropName: 'modelValue',
       rules: 'required',
       dependencies: {
         triggerFields: ['sendId'],

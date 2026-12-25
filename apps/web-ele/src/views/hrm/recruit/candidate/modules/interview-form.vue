@@ -4,7 +4,7 @@ import type {
   HrmRecruitInterviewSaveReqVO,
 } from '#/api/hrm/recruit/interview';
 
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
 import { HrmRecruitInterviewType } from '@vben/constants';
@@ -28,10 +28,8 @@ type FormType = 'batch' | 'create' | 'update';
 
 const formType = ref<FormType>('create');
 const candidateIds = ref<number[]>([]);
-const dialogTitle = ref('安排面试');
+const title = ref('安排面试');
 const interviewId = ref<number>();
-
-const getTitle = computed(() => dialogTitle.value);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -115,11 +113,11 @@ const [Modal, modalApi] = useVbenModal({
       ? [...data.candidateIdOrIds]
       : [data.candidateIdOrIds];
     if (data.type === 'update') {
-      dialogTitle.value = '更改面试安排';
+      title.value = '更改面试安排';
     } else if (data.type === 'batch') {
-      dialogTitle.value = '批量安排面试';
+      title.value = '批量安排面试';
     } else {
-      dialogTitle.value = data.createTitle ?? '安排面试';
+      title.value = data.createTitle ?? '安排面试';
     }
     interviewId.value = data.interview?.id;
     await formApi.setValues({
@@ -140,7 +138,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[760px]">
+  <Modal :title="title" class="w-[760px]">
     <Form class="mx-4" />
   </Modal>
 </template>

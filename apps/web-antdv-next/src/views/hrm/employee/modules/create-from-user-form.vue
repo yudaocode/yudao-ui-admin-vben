@@ -15,12 +15,13 @@ import {
 import { getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
-import { Input, InputNumber, message, Select, TreeSelect } from 'antdv-next';
+import { Input, InputNumber, message, Select } from 'antdv-next';
 
 import { DatePicker } from '#/adapter/component/date-picker';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { createEmployeeList, getBoundUserIdList } from '#/api/hrm/employee';
 import { getSimpleDeptList } from '#/api/system/dept';
+import { DeptSelect } from '#/views/system/dept/components';
 import { UserDialogSelect } from '#/views/system/user/components';
 
 import { EmployeeSelect } from '../components';
@@ -190,14 +191,13 @@ async function removeRow(index: number) {
         <Input v-model:value="row.mobile" placeholder="请输入手机号" />
       </template>
       <template #deptId="{ row }">
-        <TreeSelect
-          v-model:value="row.deptId"
-          :field-names="{ label: 'name', value: 'id', children: 'children' }"
-          :tree-data="deptTree"
+        <DeptSelect
+          v-model="row.deptId"
           allow-clear
           class="w-full"
           placeholder="请选择部门"
           tree-default-expand-all
+          :options="deptTree"
         />
       </template>
       <template #jobNumber="{ row }">

@@ -11,12 +11,10 @@ import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { formatYuan } from '@vben/utils';
 
-import { getSimpleAccountList } from '#/api/erp/finance/account';
-import { getSimpleSupplierList } from '#/api/erp/purchase/supplier';
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
-import { buildStatusOptions } from '#/utils/format';
 import { ErpAccountSelect } from '#/views/erp/finance/account/components';
+import { ErpSupplierSelect } from '#/views/erp/purchase/supplier/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'edit';
@@ -58,29 +56,22 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
     {
       fieldName: 'supplierId',
       label: '供应商',
-      component: 'ApiSelect',
+      component: markRaw(ErpSupplierSelect),
       componentProps: {
         disabled: formType === 'detail',
         placeholder: '请选择供应商',
         clearable: true,
         filterable: true,
-        api: async () => buildStatusOptions(await getSimpleSupplierList()),
-        labelField: 'name',
-        valueField: 'id',
       },
       rules: 'required',
     },
     {
       fieldName: 'financeUserId',
       label: '财务人员',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
         placeholder: '请选择财务人员',
         clearable: true,
-        filterable: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
       },
     },
     {
@@ -261,53 +252,41 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'supplierId',
       label: '供应商',
-      component: 'ApiSelect',
+      component: markRaw(ErpSupplierSelect),
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择供应商',
         clearable: true,
         filterable: true,
-        api: () => getSimpleSupplierList(CommonStatusEnum.ENABLE),
-        labelField: 'name',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'creator',
       label: '创建人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
         placeholder: '请选择创建人',
         clearable: true,
-        filterable: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'financeUserId',
       label: '财务人员',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
         placeholder: '请选择财务人员',
         clearable: true,
-        filterable: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'accountId',
       label: '付款账户',
-      component: 'ApiSelect',
+      component: markRaw(ErpAccountSelect),
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择付款账户',
         clearable: true,
         filterable: true,
-        api: () => getSimpleAccountList(CommonStatusEnum.ENABLE),
-        labelField: 'name',
-        valueField: 'id',
       },
     },
     {

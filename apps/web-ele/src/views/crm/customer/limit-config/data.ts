@@ -3,12 +3,13 @@ import type { VbenFormSchema } from '@vben/common-ui';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmCustomerLimitConfigRespVO } from '#/api/crm/customer/limit-config';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE, LimitConfType } from '@vben/constants';
 import { getBoolDictOptions } from '@vben/hooks';
-import { handleTree } from '@vben/utils';
 
-import { getSimpleDeptList } from '#/api/system/dept';
-import { getSimpleUserList } from '#/api/system/user';
+import { DeptSelect } from '#/views/system/dept/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(confType: LimitConfType): VbenFormSchema[] {
@@ -32,11 +33,8 @@ export function useFormSchema(confType: LimitConfType): VbenFormSchema[] {
     {
       fieldName: 'userIds',
       label: '规则适用人群',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         multiple: true,
         clearable: true,
         placeholder: '请选择规则适用人群',
@@ -45,17 +43,10 @@ export function useFormSchema(confType: LimitConfType): VbenFormSchema[] {
     {
       fieldName: 'deptIds',
       label: '规则适用部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
         checkStrictly: true,
-        api: async () => {
-          const data = await getSimpleDeptList();
-          return handleTree(data);
-        },
         multiple: true,
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         placeholder: '请选择规则适用部门',
         defaultExpandAll: true,
       },

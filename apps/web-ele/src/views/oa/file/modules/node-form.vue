@@ -35,7 +35,7 @@ const formType = ref('create'); // 表单类型：create - 新建文件夹；ren
 const parentId = ref(OA_FILE_PARENT_ID_ROOT); // 新建文件夹的目标目录
 const directoryTree = ref<DirectoryNode[]>([]); // 可移动、复制到的目录树
 
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'move') {
     return '移动';
   }
@@ -153,7 +153,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[500px]">
+  <Modal :title="title" class="w-[500px]">
     <Form class="mx-4" />
   </Modal>
 </template>

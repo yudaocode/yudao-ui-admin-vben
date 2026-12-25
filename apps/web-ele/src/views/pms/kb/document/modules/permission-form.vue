@@ -27,7 +27,6 @@ import {
   ElOption,
   ElSelect,
   ElTag,
-  ElTreeSelect,
 } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
@@ -39,6 +38,7 @@ import {
 import { getKnowledgeLibrary } from '#/api/pms/kb/library';
 import { getKnowledgeLibraryMemberList } from '#/api/pms/kb/library/member';
 import { getDeptList } from '#/api/system/dept';
+import { DeptSelect } from '#/views/system/dept/components';
 import { UserDialogSelect } from '#/views/system/user/components';
 
 import { useGridColumns, usePermissionFormSchema } from '../data';
@@ -309,14 +309,13 @@ onMounted(async () => {
               :value="member.userId"
             />
           </ElSelect>
-          <ElTreeSelect
+          <DeptSelect
             v-else-if="libraryOpenStatus"
             v-model="row.deptId"
-            :data="deptTreeData"
-            :props="{ label: 'name', value: 'id', children: 'children' } as any"
             class="!w-full"
             check-strictly
             placeholder="请选择部门"
+            :options="deptTreeData"
           />
           <ElSelect
             v-else

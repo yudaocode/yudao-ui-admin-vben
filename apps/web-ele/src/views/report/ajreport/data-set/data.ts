@@ -3,6 +3,8 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AjDataSetRespVO } from '#/api/report/ajreport/data-set';
 import type { AjDataSourceRespVO } from '#/api/report/ajreport/data-source';
 
+import { markRaw } from 'vue';
+
 import {
   AJ_DATA_SET_CACHE_TIME_MAX,
   AJ_DATA_SET_TYPE,
@@ -14,21 +16,13 @@ import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 import { AJ_CODE_PATTERN } from '@vben/plugins/ajreport';
 
 import { z } from '#/adapter/form';
-import { getSimpleDataSourceList } from '#/api/report/ajreport/data-source';
+import { DataSourceSelect } from '#/views/report/ajreport/data-source/components';
 
 import {
   AJ_CACHE_TIME_TIP,
   AJ_HTTP_HEADER_PLACEHOLDER,
   AJ_HTTP_METHOD_OPTIONS,
 } from './constants';
-
-/** 数据源下拉的选项：值为数据源编码 */
-export function toDataSourceOptions(list: AjDataSourceRespVO[]) {
-  return list.map((item) => ({
-    label: `${item.name}[${item.code}]`,
-    value: item.code,
-  }));
-}
 
 /** 文本必填：去掉首尾空格后不能为空 */
 function requiredText(message: string, max?: number) {
@@ -71,7 +65,7 @@ const isHttpFields = (values: Record<string, any>) =>
 
 /** 新增/修改的表单：query 字段用代码编辑器，code 字段带「生成」按钮，都由弹窗通过插槽渲染 */
 export function useFormSchema(
-  dataSourceOptions: Array<{ label: string; value: string }> = [],
+  dataSources: AjDataSourceRespVO[] = [],
   isUpdate = false,
 ): VbenFormSchema[] {
   return [
@@ -112,9 +106,9 @@ export function useFormSchema(
     {
       fieldName: 'sourceCode',
       label: '数据源',
-      component: 'Select',
+      component: markRaw(DataSourceSelect),
       componentProps: {
-        options: dataSourceOptions,
+        options: dataSources,
         placeholder: '请选择数据源',
         filterable: true,
       },
@@ -346,9 +340,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'sourceCode',
       label: '数据源',
-      component: 'ApiSelect',
+      component: markRaw(DataSourceSelect),
       componentProps: {
-        api: async () => toDataSourceOptions(await getSimpleDataSourceList()),
         placeholder: '请选择数据源',
         clearable: true,
         filterable: true,

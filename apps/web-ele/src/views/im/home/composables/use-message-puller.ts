@@ -523,5 +523,9 @@ export const useMessagePuller = () => {
     },
   );
 
-  return { pullOnce, cancelPull, loadEarlierMessages };
+  return {
+    pullOnce,
+    cancelPull,
+    loadEarlierMessages,
+  };
 };

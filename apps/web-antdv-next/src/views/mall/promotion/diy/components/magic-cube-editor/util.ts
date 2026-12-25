@@ -63,5 +63,12 @@ export function createRect(a: Point, b: Point): Rect {
   const bottom = Math.max(a.y, b.y) + 1;
   const height = bottom - top;
   const width = right - left;
-  return { left, right, top, bottom, height, width };
+  return {
+    left,
+    right,
+    top,
+    bottom,
+    height,
+    width,
+  };
 }

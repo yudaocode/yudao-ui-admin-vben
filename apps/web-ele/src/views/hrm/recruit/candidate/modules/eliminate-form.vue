@@ -16,7 +16,7 @@ const emit = defineEmits<{
 }>();
 const batchMode = ref(false);
 const candidateIds = ref<number[]>([]);
-const getTitle = computed(() =>
+const title = computed(() =>
   batchMode.value ? '批量淘汰候选人' : '淘汰候选人',
 );
 
@@ -112,7 +112,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[560px]">
+  <Modal :title="title" class="w-[560px]">
     <Form class="mx-4" />
   </Modal>
 </template>

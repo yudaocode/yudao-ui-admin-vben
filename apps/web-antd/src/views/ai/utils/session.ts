@@ -90,7 +90,10 @@ export function getSessionMessageStatusInfo(status?: number) {
   if (!dict) {
     return undefined;
   }
-  return { label: dict.label, color: STATUS_COLORS[dict.colorType || ''] };
+  return {
+    label: dict.label,
+    color: STATUS_COLORS[dict.colorType || ''],
+  };
 }
 
 /** 获得会话消息中 call_agent 的子会话 */

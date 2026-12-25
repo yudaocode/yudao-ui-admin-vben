@@ -2,14 +2,14 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpProductRespVO } from '#/api/erp/product/product';
 
+import { markRaw } from 'vue';
+
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { handleTree } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getSimpleProductCategoryList } from '#/api/erp/product/category';
-import { getSimpleProductUnitList } from '#/api/erp/product/unit';
-import { buildStatusOptions } from '#/utils/format';
+import { ErpProductCategorySelect } from '#/views/erp/product/category/components';
+import { ErpProductUnitSelect } from '#/views/erp/product/unit/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -43,15 +43,9 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'categoryId',
       label: '分类',
-      component: 'ApiTreeSelect',
+      component: markRaw(ErpProductCategorySelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () => {
-          const data = await getSimpleProductCategoryList();
-          return handleTree(buildStatusOptions(data));
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         placeholder: '请选择分类',
         treeDefaultExpandAll: true,
       },
@@ -60,11 +54,9 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'unitId',
       label: '单位',
-      component: 'ApiSelect',
+      component: markRaw(ErpProductUnitSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () => buildStatusOptions(await getSimpleProductUnitList()),
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择单位',
       },
       rules: 'required',
@@ -171,17 +163,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'categoryId',
       label: '分类',
-      component: 'ApiTreeSelect',
+      component: markRaw(ErpProductCategorySelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () => {
-          const data = await getSimpleProductCategoryList(
-            CommonStatusEnum.ENABLE,
-          );
-          return handleTree(data);
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择分类',
         treeDefaultExpandAll: true,
       },

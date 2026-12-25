@@ -1,10 +1,11 @@
 import type { VbenFormSchema } from '#/adapter/form';
 
-import { useUserStore } from '@vben/stores';
-import { handleTree } from '@vben/utils';
+import { markRaw } from 'vue';
 
-import { getSimpleDeptList } from '#/api/system/dept';
-import { getSimpleUserList } from '#/api/system/user';
+import { useUserStore } from '@vben/stores';
+
+import { DeptUserSelect } from '#/views/crm/statistics/components';
+import { DeptSelect } from '#/views/system/dept/components';
 
 const userStore = useUserStore();
 
@@ -46,15 +47,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '归属部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () => {
-          const data = await getSimpleDeptList();
-          return handleTree(data);
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         treeDefaultExpandAll: true,
         placeholder: '请选择归属部门',
       },
@@ -63,23 +58,15 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '员工',
-      component: 'ApiSelect',
+      component: markRaw(DeptUserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async ({ deptId }: { deptId?: number }) => {
-          if (!deptId) {
-            return [];
-          }
-          const list = await getSimpleUserList();
-          return list.filter((user) => user.deptId === deptId);
-        },
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择员工',
         allowClear: true,
       },
       dependencies: {
         triggerFields: ['deptId'],
-        componentProps: (values) => ({ params: { deptId: values.deptId } }),
+        componentProps: (values) => ({ deptId: values.deptId }),
         trigger(_values, form) {
           void form.setFieldValue('userId', undefined);
         },

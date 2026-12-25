@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { AiToolRespVO } from '#/api/ai/tool';
 
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 import { Select } from 'ant-design-vue';
 
@@ -10,24 +10,33 @@ import { getSimpleToolList } from '#/api/ai/tool';
 
 defineOptions({ name: 'AiToolSelect', inheritAttrs: false });
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     multiple?: boolean; // 是否多选
+    options?: ToolOption[]; // 父级已加载的工具，传入后（含空数组）不再自查
     placeholder?: string;
   }>(),
   {
     multiple: false,
+    options: undefined,
     placeholder: '请选择工具',
   },
 );
 
+/** 工具选项 */
+type ToolOption = AiToolRespVO & { disabled?: boolean };
+
 const modelValue = defineModel<number | number[]>(); // 选中的工具编号，多选时为数组
 
-const list = ref<AiToolRespVO[]>([]);
+const loadedList = ref<ToolOption[]>([]); // 未传 options 时查询的工具
+const list = computed(() => props.options ?? loadedList.value);
 
 /** 加载工具列表 */
 async function getList() {
-  list.value = await getSimpleToolList();
+  if (props.options) {
+    return;
+  }
+  loadedList.value = await getSimpleToolList();
 }
 
 /** 按工具名称、标识过滤 */
@@ -72,6 +81,7 @@ defineExpose({ format });
       :key="item.id"
       :label="item.name"
       :value="item.id"
+      :disabled="item.disabled"
     >
       <span>{{ item.name }}</span>
       <span class="ml-2 text-xs text-muted-foreground">{{ item.code }}</span>

@@ -7,22 +7,18 @@ import { h, markRaw } from 'vue';
 
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { formatDateTime, handleTree } from '@vben/utils';
+import { formatDateTime } from '@vben/utils';
 
 import { ElTag } from 'element-plus';
 
-import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
+import { DeptSelect } from '#/views/system/dept/components';
 
 import { OaOfficialDocTemplateSelect } from '../template/components';
 
-/** 部门 ApiTreeSelect 配置 */
+/** 部门选择配置 */
 function useDeptTreeSelectProps(multiple = false) {
   return {
-    api: async () => handleTree(await getSimpleDeptList()),
-    labelField: 'name',
-    valueField: 'id',
-    childrenField: 'children',
     multiple,
     placeholder: '请选择部门',
     clearable: true,
@@ -137,21 +133,21 @@ export function useFormSchema(options: {
     {
       fieldName: 'sendDeptId',
       label: '发文部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       rules: 'required',
       componentProps: useDeptTreeSelectProps(),
     },
     {
       fieldName: 'mainDeptIds',
       label: '主送部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       rules: 'required',
       componentProps: useDeptTreeSelectProps(true),
     },
     {
       fieldName: 'copyDeptIds',
       label: '抄送部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: useDeptTreeSelectProps(true),
     },
     {

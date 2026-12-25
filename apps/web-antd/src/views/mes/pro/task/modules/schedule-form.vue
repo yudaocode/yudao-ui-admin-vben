@@ -26,7 +26,7 @@ const activeProcessStep = ref(0); // 当前工序步骤索引
 const currentRouteId = ref(0); // 当前工艺路线编号
 
 const isReadonly = computed(() => formType.value === 'detail'); // 详情态只读
-const getTitle = computed(() =>
+const title = computed(() =>
   formType.value === 'detail' ? '工单详情' : '生产排产',
 );
 
@@ -112,7 +112,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-4/5">
+  <Modal :title="title" class="w-4/5">
     <Form class="mx-4" />
     <!-- 工序步骤导航 + 当前工序任务列表 -->
     <template v-if="routeProcessList.length > 0 && workOrder?.id">

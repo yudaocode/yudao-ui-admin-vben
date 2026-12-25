@@ -8,9 +8,9 @@ import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 import { AreaCascader } from '#/views/system/area/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -144,14 +144,11 @@ export function useBindFormSchema(): VbenFormSchema[] {
       },
     },
     {
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       fieldName: 'verifyUserIds',
       label: '门店店员',
       rules: 'required',
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         multiple: true,
         clearable: true,
         placeholder: '请选择门店店员',

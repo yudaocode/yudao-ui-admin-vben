@@ -5,7 +5,11 @@ import type {
   HrmPerformanceAssessmentRespVO,
 } from '#/api/hrm/performance/assessment';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE } from '@vben/constants';
+
+import { PerformanceArchivePlanSelect } from '#/views/hrm/performance/plan/components';
 
 /** 档案员工列表搜索 */
 export function useArchiveGridFormSchema(): VbenFormSchema[] {
@@ -99,16 +103,13 @@ export function useEmployeeArchiveGridColumns(): VxeTableGridOptions<HrmPerforma
 }
 
 /** 员工历史筛选 */
-export function useEmployeeArchiveFormSchema(
-  planOptions: { label: string; value: number }[],
-): VbenFormSchema[] {
+export function useEmployeeArchiveFormSchema(): VbenFormSchema[] {
   return [
     {
       fieldName: 'planId',
       label: '考核计划',
-      component: 'Select',
+      component: markRaw(PerformanceArchivePlanSelect),
       componentProps: {
-        options: planOptions,
         placeholder: '请选择考核计划',
         clearable: true,
       },

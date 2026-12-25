@@ -13,9 +13,9 @@ import { EMAIL_REGEX } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getContactListByCustomer } from '#/api/crm/contact';
-import { getSimpleCustomerList } from '#/api/crm/customer';
-import { getSimpleUserList } from '#/api/system/user';
+import { CustomerSelect } from '#/views/crm/customer/components';
 import { AreaCascader } from '#/views/system/area/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
@@ -49,16 +49,14 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
     {
       fieldName: 'ownerUserId',
       label: '负责人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       rules: 'required',
       dependencies: {
         triggerFields: ['id'],
         disabled: (values) => values.id,
       },
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择负责人',
       },
       defaultValue: userStore.userInfo?.id,
@@ -66,13 +64,11 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: '客户名称',
-      component: 'ApiSelect',
+      component: markRaw(CustomerSelect),
+      modelPropName: 'modelValue',
       rules: 'required',
       componentProps: () => ({
         disabled: customerLocked.value,
-        api: getSimpleCustomerList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择客户',
       }),
       dependencies: {
@@ -234,11 +230,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: '客户',
-      component: 'ApiSelect',
+      component: markRaw(CustomerSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleCustomerList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择客户',
         allowClear: true,
       },

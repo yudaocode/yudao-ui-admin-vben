@@ -3,9 +3,13 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { IotOtaTaskRespVO } from '#/api/iot/ota/task';
 import type { DescriptionItemSchema } from '#/components/description';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE, IoTOtaTaskDeviceScopeEnum } from '@vben/constants';
 import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
+
+import { DeviceSelect } from '#/views/iot/device/device/components';
 
 /** 任务详情的描述字段 */
 export function useDetailSchema(): DescriptionItemSchema[] {
@@ -74,13 +78,12 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deviceIds',
       label: '选择设备',
-      component: 'Select',
+      component: markRaw(DeviceSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         mode: 'multiple',
+        allowClear: false,
         placeholder: '请选择设备',
-        showSearch: true,
-        filterOption: true,
-        optionFilterProp: 'label',
       },
       defaultValue: [],
       dependencies: {

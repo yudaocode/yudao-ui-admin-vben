@@ -10,6 +10,7 @@ import { AiWorkflowNodeTypeEnum } from '@vben/constants';
 import { ElForm, ElFormItem, ElInputNumber, ElSelect } from 'element-plus';
 
 import { getSimpleMcpList } from '#/api/ai/mcp';
+import { McpSelect } from '#/views/ai/mcp/components';
 import {
   getWorkflowSchemaArguments,
   WORKFLOW_TOOL_TIMEOUTS,
@@ -91,15 +92,13 @@ onMounted(async () => {
 <template>
   <ElForm label-position="top">
     <ElFormItem label="MCP 服务" required>
-      <ElSelect
+      <McpSelect
         v-model="config.mcpId"
-        class="w-full"
         placeholder="请选择 MCP 服务"
-        filterable
         :loading="loading"
-        :options="mcps.map((item) => ({ label: item.name, value: item.id }))"
         data-testid="workflow-mcp-select"
         @change="handleMcpChange"
+        :options="mcps"
       />
       <div class="text-muted-foreground mt-1 text-xs leading-[18px]">
         列出你可用的 MCP

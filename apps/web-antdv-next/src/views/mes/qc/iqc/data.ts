@@ -11,10 +11,10 @@ import { getIntDictOptions } from '@vben/hooks';
 import { Button } from 'antdv-next';
 
 import { generateAutoCode } from '#/api/mes/md/auto-code/record';
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 import { MdItemSelect } from '#/views/mes/md/item/components';
 import { MdVendorSelect } from '#/views/mes/md/vendor/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
@@ -216,13 +216,11 @@ export function useFormSchema(
     {
       fieldName: 'inspectorUserId',
       label: '检测人员',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
         placeholder: '请选择检测人员',
-        valueField: 'id',
       },
       rules: 'selectRequired',
     },
@@ -326,13 +324,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'inspectorUserId',
       label: '检测人员',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
         placeholder: '请选择检测人员',
-        valueField: 'id',
       },
     },
   ];

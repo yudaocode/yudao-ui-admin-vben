@@ -71,7 +71,10 @@ const [Modal, modalApi] = useVbenModal({
     setGenerating(true);
     try {
       const draft = await generateAgentDraft(
-        { description: values.description.trim(), modelId: values.modelId },
+        {
+          description: values.description.trim(),
+          modelId: values.modelId,
+        },
         current.signal,
       );
       // 期间已关闭或重新打开弹窗：丢弃旧结果

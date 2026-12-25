@@ -332,7 +332,10 @@ export function getCardLabelInfo(
       icon: 'ant-design:usergroup-outlined',
     };
   }
-  return { label: '个人名片', icon: 'ant-design:user-outlined' };
+  return {
+    label: '个人名片',
+    icon: 'ant-design:user-outlined',
+  };
 }
 
 /** 表情消息 payload（Unicode emoji 仍走 TEXT，本类型只承载贴图 / 自定义表情包） */
@@ -566,7 +569,10 @@ export const withQuotePayload = <T extends Quotable>(
   if (!quote) {
     return payload;
   }
-  return { ...payload, quote };
+  return {
+    ...payload,
+    quote,
+  };
 };
 
 /**
@@ -727,7 +733,10 @@ export function getFileIconInfo(filename: string | undefined): {
       color: '#909399',
     };
   }
-  return { icon: 'ant-design:file-filled', color: '#909399' };
+  return {
+    icon: 'ant-design:file-filled',
+    color: '#909399',
+  };
 }
 
 // ==================== 群广播事件 payload + 文案 ====================

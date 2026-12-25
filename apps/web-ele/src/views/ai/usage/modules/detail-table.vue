@@ -44,7 +44,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
             });
           } catch {
             error.value = true;
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           } finally {
             queryLoading.value = false;
           }

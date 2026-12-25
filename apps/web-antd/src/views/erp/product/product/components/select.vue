@@ -15,10 +15,12 @@ const props = withDefaults(
   defineProps<{
     options?: (ErpProductRespVO & { disabled?: boolean })[]; // 父级已加载的产品列表，传入（含空数组）时原样使用，不再自行请求
     placeholder?: string;
+    status?: number; // 只查询该状态的产品，参见 CommonStatusEnum 枚举；不传时查询全部
   }>(),
   {
     options: undefined,
     placeholder: '请选择产品',
+    status: undefined,
   },
 );
 
@@ -38,7 +40,9 @@ onMounted(async () => {
   if (props.options) {
     return;
   }
-  productList.value = buildStatusOptions(await getSimpleProductList());
+  productList.value = buildStatusOptions(
+    await getSimpleProductList(props.status),
+  );
 });
 
 /** 供父组件获取选项的显示文本 */

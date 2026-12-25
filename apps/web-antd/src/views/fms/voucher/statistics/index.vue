@@ -92,7 +92,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
           };
           lastQuery.value = queryParams;
           const list = await getVoucherStatisticsList(queryParams);
-          return { list, total: list.length };
+          return {
+            list,
+            total: list.length,
+          };
         },
       },
     },

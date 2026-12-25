@@ -38,6 +38,7 @@ import {
 import { generatePpt } from '#/api/ai/creation/ppt';
 import { getSimpleModelList } from '#/api/ai/model';
 import { useUpload } from '#/components/upload/use-upload';
+import { ModelSelect } from '#/views/ai/model/components';
 
 defineOptions({ name: 'AiPptCreatePanel' });
 
@@ -121,13 +122,6 @@ function handlePageCountChange(value: null | number | string) {
 
 const imageModels = ref<AiModelRespVO[]>([]); // 可用的绘图模型：只列出支持整页文生图的平台
 const imageModelsLoaded = ref(false); // 是否已加载：加载完仍为空时提示去配置
-const imageModelOptions = computed(() =>
-  imageModels.value.map((item) => ({
-    label: item.name,
-    value: item.id,
-    platform: item.platform,
-  })),
-);
 
 /** 加载绘图模型：默认选中第一个 */
 async function loadImageModels() {
@@ -279,22 +273,13 @@ onMounted(loadImageModels);
       </div>
       <!-- 绘图模型：只列出支持整页文生图的平台 -->
       <FormItem label="绘图模型" name="imageModelId">
-        <Select
-          v-model:value="formData.imageModelId"
-          :options="imageModelOptions"
+        <ModelSelect
+          v-model="formData.imageModelId"
           placeholder="请选择绘图模型"
-          show-search
-          option-filter-prop="label"
-        >
-          <template #option="{ label, platform }">
-            <div class="flex items-center justify-between gap-2">
-              <span class="truncate">{{ label }}</span>
-              <span class="flex-shrink-0 text-xs text-gray-500">
-                {{ platform }}
-              </span>
-            </div>
-          </template>
-        </Select>
+          :options="imageModels"
+          show-platform
+          class="!w-full"
+        />
         <div
           v-if="imageModelsLoaded && imageModels.length === 0"
           class="mt-1 text-xs text-yellow-600"

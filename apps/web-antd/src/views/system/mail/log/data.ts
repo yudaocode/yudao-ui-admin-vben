@@ -3,15 +3,15 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MailLogRespVO } from '#/api/system/mail/log';
 import type { DescriptionItemSchema } from '#/components/description';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
-import { getSimpleMailAccountList } from '#/api/system/mail/account';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
+import { MailAccountSelect } from '#/views/system/mail/account/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -57,11 +57,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'accountId',
       label: '邮箱账号',
-      component: 'ApiSelect',
+      component: markRaw(MailAccountSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleMailAccountList,
-        labelField: 'mail',
-        valueField: 'id',
         allowClear: true,
         placeholder: '请选择邮箱账号',
       },

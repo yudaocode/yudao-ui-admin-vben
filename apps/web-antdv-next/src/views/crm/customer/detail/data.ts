@@ -1,14 +1,14 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { DescriptionItemSchema } from '#/components/description';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
 import { useUserStore } from '@vben/stores';
 import { formatDateTime } from '@vben/utils';
 
-import { getSimpleUserList } from '#/api/system/user';
 import { DictTag } from '#/components/dict-tag';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 分配客户表单 */
 export function useDistributeFormSchema(): VbenFormSchema[] {
@@ -25,12 +25,8 @@ export function useDistributeFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'ownerUserId',
       label: '负责人',
-      component: 'ApiSelect',
-      componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
-      },
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       defaultValue: userStore.userInfo?.id,
       rules: 'required',
     },

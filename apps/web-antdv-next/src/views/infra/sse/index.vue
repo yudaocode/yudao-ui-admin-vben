@@ -81,16 +81,28 @@ const isActive = computed(() => status.value !== 'closed');
 const statusMeta = computed<{ level: StatusLevel; text: string }>(() => {
   switch (status.value) {
     case 'connecting': {
-      return { level: 'info', text: '连接中' };
+      return {
+        level: 'info',
+        text: '连接中',
+      };
     }
     case 'open': {
-      return { level: 'success', text: '已连接' };
+      return {
+        level: 'success',
+        text: '已连接',
+      };
     }
     case 'reconnecting': {
-      return { level: 'warning', text: '重连中' };
+      return {
+        level: 'warning',
+        text: '重连中',
+      };
     }
     default: {
-      return { level: 'danger', text: '未连接' };
+      return {
+        level: 'danger',
+        text: '未连接',
+      };
     }
   }
 });

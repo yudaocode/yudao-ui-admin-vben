@@ -35,14 +35,15 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增盘点结果 */
-function handleCreate() {
-  resultFormModalApi.setData({ execute: true, taskId: props.taskId }).open();
-}
-
-/** 编辑盘点结果 */
-function handleEdit(row: MesWmStockTakingTaskResultRespVO) {
-  resultFormModalApi.setData({ id: row.id, taskId: props.taskId }).open();
+/** 新增或编辑盘点结果 */
+function handleForm(row?: MesWmStockTakingTaskResultRespVO) {
+  resultFormModalApi
+    .setData(
+      row
+        ? { id: row.id, taskId: props.taskId }
+        : { execute: true, taskId: props.taskId },
+    )
+    .open();
 }
 
 /** 删除盘点结果 */
@@ -108,7 +109,7 @@ defineExpose({ refresh: handleRefresh });
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-stock-taking-task:update'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -121,7 +122,7 @@ defineExpose({ refresh: handleRefresh });
               type: 'primary',
               link: true,
               icon: ACTION_ICON.EDIT,
-              onClick: handleEdit.bind(null, row),
+              onClick: handleForm.bind(null, row),
             },
             {
               label: $t('common.delete'),

@@ -6,18 +6,15 @@ import type {
 } from '#/api/hrm/salary/slip/send-record';
 import type { HrmSalarySlipTemplateRespVO } from '#/api/hrm/salary/slip/template';
 
-import { computed, ref } from 'vue';
+import { computed, markRaw, ref } from 'vue';
 
 import { confirm, prompt, useVbenModal } from '@vben/common-ui';
 import { HrmSalaryOptionCategoryCode } from '@vben/constants';
-import { handleTree } from '@vben/utils';
 
 import {
   ElButton,
   ElEmpty,
   ElMessage,
-  ElOption,
-  ElSelect,
   ElStep,
   ElSteps,
   ElSwitch,
@@ -34,9 +31,10 @@ import {
   deleteSalarySlipTemplate,
   getSalarySlipTemplateList,
 } from '#/api/hrm/salary/slip/template';
-import { getSimpleDeptList } from '#/api/system/dept';
+import { DeptSelect } from '#/views/system/dept/components';
 
 import { useSendEmployeeGridColumns } from '../send-record/data';
+import SlipTemplateSelect from './slip-template-select.vue';
 import TemplateForm from './template-form.vue';
 import TemplateOptionEditor from './template-option-editor.vue';
 
@@ -108,16 +106,12 @@ const [SearchForm, searchFormApi] = useVbenForm({
     {
       fieldName: 'deptId',
       label: '部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
-        api: async () => handleTree(await getSimpleDeptList()),
         checkStrictly: true,
         class: 'w-[220px] max-w-full',
         clearable: true,
         defaultExpandAll: true,
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         placeholder: '请选择部门',
       },
     },
@@ -147,7 +141,11 @@ const [SearchForm, searchFormApi] = useVbenForm({
 function toEmployeeQueryParams(
   values: Record<string, any>,
 ): EmployeeQueryParams {
-  return { deptId: values.deptId, search: values.search, sent: values.sent };
+  return {
+    deptId: values.deptId,
+    search: values.search,
+    sent: values.sent,
+  };
 }
 
 /** 处理员工勾选 */
@@ -417,21 +415,13 @@ async function handleDeleteTemplate(id?: number) {
       >
         <span class="text-muted-foreground sm:text-right">工资条模板</span>
         <div class="flex flex-wrap items-center gap-3">
-          <ElSelect
+          <SlipTemplateSelect
             v-model="selectedTemplateId"
+            :options="templateList"
             clearable
             class="min-w-[min(240px,100%)] flex-1"
-            filterable
-            placeholder="请选择工资条模板"
             @change="handleTemplateChange"
-          >
-            <ElOption
-              v-for="template in templateList"
-              :key="template.id"
-              :label="template.name"
-              :value="template.id!"
-            />
-          </ElSelect>
+          />
           <ElButton
             v-access:code="['hrm:salary:slip:update']"
             type="primary"

@@ -4,6 +4,8 @@ import type { AiModelRespVO } from '#/api/ai/model';
 
 import { computed, ref, watch } from 'vue';
 
+import { DICT_TYPE } from '@vben/constants';
+import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
 import { ElAvatar, ElOption, ElSelect } from 'element-plus';
@@ -18,6 +20,7 @@ const props = withDefaults(
     placeholder?: string;
     platform?: string; // 模型平台，参见 AiPlatformEnum
     providerId?: number; // 模型供应商编号，传入时只展示该供应商的模型
+    showPlatform?: boolean; // 是否在选项右侧展示模型平台
     type?: number; // 模型类型，参见 AiModelTypeEnum
   }>(),
   {
@@ -25,6 +28,7 @@ const props = withDefaults(
     placeholder: '请选择模型',
     platform: undefined,
     providerId: undefined,
+    showPlatform: false,
     type: undefined,
   },
 );
@@ -105,7 +109,18 @@ defineExpose({ format });
           <IconifyIcon icon="lucide:cpu" class="size-4" />
         </ElAvatar>
         <div class="min-w-0 flex-1 overflow-hidden">
-          <div class="truncate leading-[18px]">{{ item.name }}</div>
+          <div class="flex items-center gap-2 leading-[18px]">
+            <span class="truncate">{{ item.name }}</span>
+            <span
+              v-if="showPlatform"
+              class="ml-auto flex-shrink-0 text-xs text-muted-foreground"
+            >
+              {{
+                getDictLabel(DICT_TYPE.AI_PLATFORM, item.platform) ||
+                item.platform
+              }}
+            </span>
+          </div>
           <div
             v-if="item.description"
             class="truncate text-xs leading-4 text-muted-foreground"

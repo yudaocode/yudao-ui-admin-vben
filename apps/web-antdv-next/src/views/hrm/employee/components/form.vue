@@ -48,7 +48,7 @@ const userId = ref<number>();
 const candidateId = ref<number>();
 const employeeId = ref<number>();
 
-const modalTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'confirm') {
     return '确认入职';
   }
@@ -234,7 +234,7 @@ const [Modal, modalApi] = useVbenModal({
     };
     formType.value = data?.type || 'create';
     activeTab.value = 'personal';
-    modalApi.setState({ title: modalTitle.value });
+    modalApi.setState({ title: title.value });
     const defaults = createDefaultEmployeeFormData();
     await formApi.reset();
     await entryFormApi.reset();

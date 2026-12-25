@@ -121,7 +121,11 @@ const facePayload = computed(() => {
   }
   const sanitize = (v: number | undefined) =>
     v && v > 0 && v <= FACE_DIMENSION_MAX ? v : undefined;
-  return { ...raw, width: sanitize(raw.width), height: sanitize(raw.height) };
+  return {
+    ...raw,
+    width: sanitize(raw.width),
+    height: sanitize(raw.height),
+  };
 });
 
 const fileIconInfo = computed(() => getFileIconInfo(filePayload.value?.name)); // 文件图标 + 配色：按扩展名分发

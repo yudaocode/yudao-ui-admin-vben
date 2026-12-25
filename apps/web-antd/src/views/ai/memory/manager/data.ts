@@ -3,11 +3,13 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiAgentMemoryRespVO } from '#/api/ai/memory';
 import type { DescriptionItemSchema } from '#/components/description';
 
+import { markRaw } from 'vue';
+
 import { formatDateTime } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getSimpleUserList } from '#/api/system/user';
 import { useAgentFilterSchema } from '#/views/ai/agent/data';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -40,13 +42,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '用户',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
-        showSearch: true,
-        optionFilterProp: 'label',
         allowClear: true,
         placeholder: '请选择用户',
       },

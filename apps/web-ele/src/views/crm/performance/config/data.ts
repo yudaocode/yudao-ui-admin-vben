@@ -2,11 +2,12 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmPerformanceConfigRespVO } from '#/api/crm/performance/config';
 
-import { BizTypeEnum, PerformanceConfigObjectTypeEnum } from '@vben/constants';
-import { handleTree } from '@vben/utils';
+import { markRaw } from 'vue';
 
-import { getSimpleDeptList } from '#/api/system/dept';
-import { getSimpleUserList } from '#/api/system/user';
+import { BizTypeEnum, PerformanceConfigObjectTypeEnum } from '@vben/constants';
+
+import { DeptSelect } from '#/views/system/dept/components';
+import { UserSelect } from '#/views/system/user/components';
 
 export const bizTypeOptions = [
   { label: '销售目标', value: BizTypeEnum.CRM_CONTRACT },
@@ -71,13 +72,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptObjectId',
       label: '部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
         checkStrictly: true,
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         defaultExpandAll: true,
         placeholder: '请选择部门',
         clearable: true,
@@ -91,13 +88,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userObjectId',
       label: '员工',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
         clearable: true,
-        filterable: true,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择员工',
       },
       dependencies: {
@@ -155,12 +148,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptObjectId',
       label: '目标对象',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         defaultExpandAll: true,
         checkStrictly: true,
         placeholder: '请选择部门',
@@ -174,13 +163,9 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userObjectId',
       label: '目标对象',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
         clearable: true,
-        filterable: true,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择员工',
       },
       dependencies: {

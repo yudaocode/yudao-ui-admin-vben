@@ -7,21 +7,17 @@ import { h, markRaw } from 'vue';
 
 import { DICT_TYPE, OaSealStatus } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { formatDate, handleTree } from '@vben/utils';
+import { formatDate } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
+import { DeptSelect } from '#/views/system/dept/components';
 import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 部门树选择配置 */
 export function useDeptTreeSelectProps() {
   return {
-    api: async () => handleTree(await getSimpleDeptList()),
-    labelField: 'name',
-    valueField: 'id',
-    childrenField: 'children',
     placeholder: '请选择部门',
     allowClear: true,
     treeDefaultExpandAll: true,
@@ -42,7 +38,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '所属部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
+      modelPropName: 'modelValue',
       componentProps: useDeptTreeSelectProps(),
       rules: 'required',
     },
@@ -95,7 +92,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'keeperDeptId',
       label: '保管部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
+      modelPropName: 'modelValue',
       componentProps: useDeptTreeSelectProps(),
       rules: 'required',
     },
@@ -205,7 +203,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '所属部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
+      modelPropName: 'modelValue',
       componentProps: useDeptTreeSelectProps(),
     },
     {

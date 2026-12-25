@@ -2,14 +2,15 @@
 <script lang="ts" setup>
 import type { AiChannelRespVO } from '#/api/ai/channel';
 
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 import { AiWorkflowNodeTypeEnum, DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 
-import { Form, Input, InputNumber, Select } from 'ant-design-vue';
+import { Form, Input, InputNumber } from 'ant-design-vue';
 
 import { getSimpleChannelList } from '#/api/ai/channel';
+import { ChannelSelect } from '#/views/ai/channel/components';
 import { WORKFLOW_TOOL_TIMEOUTS } from '#/views/ai/workflow/utils';
 
 import NodeReferenceTags from './node-reference-tags.vue';
@@ -30,6 +31,12 @@ const timeout = WORKFLOW_TOOL_TIMEOUTS[AiWorkflowNodeTypeEnum.CHANNEL]!;
 const channels = ref<AiChannelRespVO[]>([]);
 const loading = ref(false);
 const focusedField = ref<'content' | 'title'>('content');
+const channelOptions = computed(() =>
+  channels.value.map((item) => ({
+    id: item.id,
+    name: `${item.name}（${getDictLabel(DICT_TYPE.AI_CHANNEL_TYPE, item.type)}）`,
+  })),
+); // 渠道选项：名称后带渠道类型
 
 /** 选择消息渠道：回传名称 */
 function handleChannelChange() {
@@ -61,21 +68,13 @@ onMounted(async () => {
 <template>
   <Form layout="vertical">
     <Form.Item label="消息渠道" required>
-      <Select
-        v-model:value="config.channelId"
-        class="w-full"
+      <ChannelSelect
+        v-model="config.channelId"
         placeholder="请选择消息渠道"
-        show-search
-        option-filter-prop="label"
         :loading="loading"
-        :options="
-          channels.map((item) => ({
-            label: `${item.name}（${getDictLabel(DICT_TYPE.AI_CHANNEL_TYPE, item.type)}）`,
-            value: item.id,
-          }))
-        "
         data-testid="workflow-channel-select"
         @change="handleChannelChange"
+        :options="channelOptions"
       />
       <div class="text-muted-foreground mt-1 text-xs leading-[18px]">
         列出你自己的、已启用的消息渠道；运行时按发起用户校验，其他人运行这个工作流时不能使用你的渠道

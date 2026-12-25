@@ -8,13 +8,14 @@ import { nextTick, onMounted, ref, watch } from 'vue';
 import { BizTypeEnum } from '@vben/constants';
 import { buildShortId, multiplyAmount } from '@vben/utils';
 
-import { InputNumber, Select } from 'ant-design-vue';
+import { InputNumber } from 'ant-design-vue';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleProductList } from '#/api/crm/product';
 import { $t } from '#/locales';
 
 import { useProductEditTableColumns } from './data';
+import ProductSelect from './select.vue';
 
 const props = defineProps<{
   bizType: BizTypeEnum;
@@ -169,10 +170,9 @@ defineExpose({ validate });
 <template>
   <Grid class="w-full">
     <template #productId="{ row }">
-      <Select
-        v-model:value="row.productId"
+      <ProductSelect
+        v-model="row.productId"
         :options="productOptions"
-        :field-names="{ label: 'name', value: 'id' }"
         class="w-full"
         @change="handleProductChange($event, row)"
       />

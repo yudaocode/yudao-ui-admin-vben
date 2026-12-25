@@ -6,13 +6,15 @@ import type {
   SmsTemplateSaveReqVO,
 } from '#/api/system/sms/template';
 
+import { markRaw } from 'vue';
+
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getSimpleSmsChannelList } from '#/api/system/sms/channel';
 import { getRangePickerDefaultProps } from '#/utils';
-import { buildStatusOptions } from '#/utils/format';
+import { SmsChannelSelect } from '#/views/system/sms/channel/components';
 
 let channelList: SmsChannelSimpleRespVO[] = []; // 关联数据
 
@@ -63,11 +65,8 @@ export function useFormSchema(): VbenFormSchema<SmsTemplateSaveReqVO>[] {
     {
       fieldName: 'channelId',
       label: '短信渠道',
-      component: 'ApiSelect',
+      component: markRaw(SmsChannelSelect),
       componentProps: {
-        api: async () => buildStatusOptions(await getSimpleSmsChannelList()),
-        labelField: 'signature',
-        valueField: 'id',
         placeholder: '请选择短信渠道',
       },
       rules: 'required',
@@ -146,11 +145,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'channelId',
       label: '短信渠道',
-      component: 'ApiSelect',
+      component: markRaw(SmsChannelSelect),
       componentProps: {
-        api: getSimpleSmsChannelList,
-        labelField: 'signature',
-        valueField: 'id',
+        allowDisabled: true,
         clearable: true,
         placeholder: '请选择短信渠道',
       },

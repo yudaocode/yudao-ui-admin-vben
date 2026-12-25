@@ -147,7 +147,7 @@ const canCreate = computed(
 );
 
 /** 打开新建文件夹、重命名、移动、复制表单 */
-function openForm(formType: string, row?: OaFileNodeRespVO) {
+function handleForm(formType: string, row?: OaFileNodeRespVO) {
   nodeFormModalApi
     .setData({
       formType,
@@ -379,7 +379,7 @@ function getFileIcon(name: string) {
                   icon: ACTION_ICON.ADD,
                   auth: ['oa:file:create'],
                   ifShow: canCreate,
-                  onClick: () => openForm('create'),
+                  onClick: () => handleForm('create'),
                 },
               ]"
             />
@@ -455,19 +455,19 @@ function getFileIcon(name: string) {
                   label: '重命名',
                   ifShow: (row.level || 0) >= OA_FILE_PERMISSION_LEVEL.EDIT,
                   auth: ['oa:file:update'],
-                  onClick: () => openForm('rename', row),
+                  onClick: () => handleForm('rename', row),
                 },
                 {
                   label: '复制',
                   ifShow: (row.level || 0) >= OA_FILE_PERMISSION_LEVEL.DOWNLOAD,
                   auth: ['oa:file:create'],
-                  onClick: () => openForm('copy', row),
+                  onClick: () => handleForm('copy', row),
                 },
                 {
                   label: '移动',
                   ifShow: isOwner(row),
                   auth: ['oa:file:update'],
-                  onClick: () => openForm('move', row),
+                  onClick: () => handleForm('move', row),
                 },
                 {
                   label: '删除',

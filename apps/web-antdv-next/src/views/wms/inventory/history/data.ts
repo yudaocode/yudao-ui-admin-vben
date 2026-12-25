@@ -2,11 +2,13 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { WmsInventoryHistoryRespVO } from '#/api/wms/inventory/history';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
-import { getSimpleWarehouseList } from '#/api/wms/md/warehouse';
 import { getRangePickerDefaultProps } from '#/utils';
+import { WmsWarehouseSelect } from '#/views/wms/md/warehouse/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -33,14 +35,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'warehouseId',
       label: '仓库',
-      component: 'ApiSelect',
+      component: markRaw(WmsWarehouseSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleWarehouseList,
-        labelField: 'name',
         placeholder: '请选择仓库',
-        showSearch: true,
-        valueField: 'id',
       },
     },
     {

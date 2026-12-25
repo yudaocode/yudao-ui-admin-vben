@@ -2,10 +2,12 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiSandboxInstanceRespVO } from '#/api/ai/sandbox/instance';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
-import { getSimpleSandboxConfigList } from '#/api/ai/sandbox';
+import { SandboxConfigSelect } from '#/views/ai/sandbox/components';
 
 /** 列表的搜索表单：沙箱配置含已停用；从配置列表「查看容器」进入时预填配置 */
 export function useGridFormSchema(sandboxConfigId?: number): VbenFormSchema[] {
@@ -13,11 +15,9 @@ export function useGridFormSchema(sandboxConfigId?: number): VbenFormSchema[] {
     {
       fieldName: 'sandboxConfigId',
       label: '沙箱配置',
-      component: 'ApiSelect',
+      component: markRaw(SandboxConfigSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleSandboxConfigList,
-        labelField: 'name',
-        valueField: 'id',
         allowClear: true,
         showSearch: true,
         optionFilterProp: 'label',

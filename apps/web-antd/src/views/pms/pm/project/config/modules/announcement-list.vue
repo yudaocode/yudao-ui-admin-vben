@@ -58,7 +58,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
         query: async () => {
           const list = await getProjectAnnouncementList(props.projectId);
           total.value = list.length;
-          return { list, total: list.length };
+          return {
+            list,
+            total: list.length,
+          };
         },
       },
     },

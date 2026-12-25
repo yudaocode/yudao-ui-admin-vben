@@ -6,21 +6,12 @@ import type {
 } from '#/api/hrm/salary/slip/send-record';
 import type { HrmSalarySlipTemplateRespVO } from '#/api/hrm/salary/slip/template';
 
-import { computed, ref } from 'vue';
+import { computed, markRaw, ref } from 'vue';
 
 import { confirm, prompt, useVbenModal } from '@vben/common-ui';
 import { HrmSalaryOptionCategoryCode } from '@vben/constants';
-import { handleTree } from '@vben/utils';
 
-import {
-  Button,
-  Empty,
-  message,
-  Select,
-  Spin,
-  Steps,
-  Switch,
-} from 'antdv-next';
+import { Button, Empty, message, Spin, Steps, Switch } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -33,9 +24,10 @@ import {
   deleteSalarySlipTemplate,
   getSalarySlipTemplateList,
 } from '#/api/hrm/salary/slip/template';
-import { getSimpleDeptList } from '#/api/system/dept';
+import { DeptSelect } from '#/views/system/dept/components';
 
 import { useSendEmployeeGridColumns } from '../send-record/data';
+import SlipTemplateSelect from './slip-template-select.vue';
 import TemplateForm from './template-form.vue';
 import TemplateOptionEditor from './template-option-editor.vue';
 
@@ -107,12 +99,11 @@ const [SearchForm, searchFormApi] = useVbenForm({
     {
       fieldName: 'deptId',
       label: '部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: async () => handleTree(await getSimpleDeptList()),
         class: 'w-[220px] max-w-full',
-        fieldNames: { label: 'name', value: 'id', children: 'children' },
         placeholder: '请选择部门',
         treeDefaultExpandAll: true,
       },
@@ -143,7 +134,11 @@ const [SearchForm, searchFormApi] = useVbenForm({
 function toEmployeeQueryParams(
   values: Record<string, any>,
 ): EmployeeQueryParams {
-  return { deptId: values.deptId, search: values.search, sent: values.sent };
+  return {
+    deptId: values.deptId,
+    search: values.search,
+    sent: values.sent,
+  };
 }
 
 /** 处理员工勾选 */
@@ -412,18 +407,11 @@ async function handleDeleteTemplate(id?: number) {
         >
           <span class="text-muted-foreground sm:text-right">工资条模板</span>
           <div class="flex flex-wrap items-center gap-3">
-            <Select
-              v-model:value="selectedTemplateId"
-              :options="
-                templateList.map((template) => ({
-                  label: template.name,
-                  value: template.id,
-                }))
-              "
+            <SlipTemplateSelect
+              v-model="selectedTemplateId"
+              :options="templateList"
               allow-clear
               class="min-w-[min(240px,100%)] flex-1"
-              placeholder="请选择工资条模板"
-              show-search
               @change="handleTemplateChange"
             />
             <Button

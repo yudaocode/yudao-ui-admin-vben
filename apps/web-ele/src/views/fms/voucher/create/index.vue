@@ -78,8 +78,10 @@ import {
   updateVoucherReviewStatus,
 } from '#/api/fms/voucher';
 import { $t } from '#/locales';
-import { buildStatusOptions } from '#/utils/format';
-import { FmsAuxiliaryItemForm as ItemForm } from '#/views/fms/config/auxiliary/components';
+import {
+  FmsAuxiliaryItemSelect,
+  FmsAuxiliaryItemForm as ItemForm,
+} from '#/views/fms/config/auxiliary/components';
 import { FmsDigestLibrary } from '#/views/fms/config/digest/components';
 import { FmsSubjectForm as SubjectForm } from '#/views/fms/config/subject/components';
 import {
@@ -465,7 +467,11 @@ function disableVoucherDate(date: Date) {
 
 /** 创建空白凭证分录 */
 function createEmptyEntry(): VoucherEntryForm {
-  return { rowKey: Symbol('voucher-entry'), digest: '', auxiliaries: [] };
+  return {
+    rowKey: Symbol('voucher-entry'),
+    digest: '',
+    auxiliaries: [],
+  };
 }
 
 /** 空摘要沿用上一条分录 */
@@ -1690,29 +1696,21 @@ onBeforeUnmount(removePageShortcutListener);
                       "
                       class="mt-[4px] flex flex-wrap gap-[4px]"
                     >
-                      <ElSelect
+                      <FmsAuxiliaryItemSelect
                         v-for="auxiliaryTypeId in getSubject(entry.subjectId)
                           ?.auxiliaryTypeIds"
                         :key="auxiliaryTypeId"
                         v-model="
                           getEntryAuxiliary(entry, auxiliaryTypeId).itemId
                         "
-                        filterable
+                        :options="auxiliaryOptions[auxiliaryTypeId] || []"
+                        :clearable="false"
                         :placeholder="
                           auxiliaryTypeMap.get(auxiliaryTypeId)?.name
                         "
                         class="!w-[calc(50%-2px)]"
                         @change="loadEntryAuxiliaryBalance(entry)"
                       >
-                        <ElOption
-                          v-for="item in buildStatusOptions(
-                            auxiliaryOptions[auxiliaryTypeId] || [],
-                          )"
-                          :key="item.id"
-                          :disabled="item.disabled"
-                          :label="`${item.code} ${item.name}`"
-                          :value="item.id"
-                        />
                         <template
                           v-if="
                             hasAccessByCodes(['fms:config:auxiliary:create']) &&
@@ -1731,7 +1729,7 @@ onBeforeUnmount(removePageShortcutListener);
                             }}
                           </ElButton>
                         </template>
-                      </ElSelect>
+                      </FmsAuxiliaryItemSelect>
                     </div>
                   </template>
                   <div

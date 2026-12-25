@@ -5,11 +5,13 @@ import type {
   CodegenTableRespVO,
 } from '#/api/infra/codegen';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
-import { getDataSourceConfigList } from '#/api/infra/data-source-config';
 import { getRangePickerDefaultProps } from '#/utils';
+import { DataSourceConfigSelect } from '#/views/infra/data-source-config/components';
 import { useParentMenuTreeSelectSchema } from '#/views/system/menu/data';
 
 /** 导入数据库表的表单 */
@@ -18,11 +20,8 @@ export function useImportTableFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'dataSourceConfigId',
       label: '数据源',
-      component: 'ApiSelect',
+      component: markRaw(DataSourceConfigSelect),
       componentProps: {
-        api: getDataSourceConfigList,
-        labelField: 'name',
-        valueField: 'id',
         autoSelect: 'first',
         placeholder: '请选择数据源',
       },

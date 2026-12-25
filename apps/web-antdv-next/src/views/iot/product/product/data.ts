@@ -2,7 +2,7 @@ import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { IotProductRespVO } from '#/api/iot/product/product';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import { DeviceTypeEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
@@ -10,8 +10,7 @@ import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 import { Button } from 'antdv-next';
 
 import { z } from '#/adapter/form';
-import { getSimpleProductCategoryList } from '#/api/iot/product/category';
-import { buildStatusOptions } from '#/utils/format';
+import { ProductCategorySelect } from '#/views/iot/product/category/components';
 
 /** 基础表单字段（不含图标、图片、描述） */
 export function useBasicFormSchema(
@@ -93,12 +92,9 @@ export function useBasicFormSchema(
     {
       fieldName: 'categoryId',
       label: '产品分类',
-      component: 'ApiSelect',
+      component: markRaw(ProductCategorySelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () =>
-          buildStatusOptions(await getSimpleProductCategoryList()),
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择产品分类',
       },
       rules: 'required',

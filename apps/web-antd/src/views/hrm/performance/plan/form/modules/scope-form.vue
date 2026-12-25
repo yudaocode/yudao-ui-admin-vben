@@ -12,10 +12,11 @@ import {
 } from '@vben/constants';
 import { handleTree } from '@vben/utils';
 
-import { Button, Select, TreeSelect } from 'ant-design-vue';
+import { Button, Select } from 'ant-design-vue';
 
 import { getSimpleDeptList } from '#/api/system/dept';
 import { HrmEmployeeMultiSelect } from '#/views/hrm/employee/components';
+import { DeptSelect } from '#/views/system/dept/components';
 
 defineOptions({ name: 'HrmPerformancePlanScopeForm' });
 
@@ -144,18 +145,17 @@ onMounted(async () => {
           />
         </div>
         <div class="w-[280px] shrink-0">
-          <TreeSelect
-            v-model:value="scope.deptIds"
+          <DeptSelect
+            v-model="scope.deptIds"
             :disabled="disabled"
-            :field-names="{ label: 'name', value: 'id', children: 'children' }"
-            :tree-data="deptTree"
             allow-clear
             class="w-full"
             multiple
             placeholder="请选择部门"
             show-search
-            tree-node-filter-prop="name"
             tree-default-expand-all
+            :options="deptTree"
+            tree-node-filter-prop="label"
           />
         </div>
       </template>

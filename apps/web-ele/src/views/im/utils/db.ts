@@ -557,7 +557,10 @@ export function parseClientConversationId(
   if (!Number.isFinite(type) || !isPositiveId(targetId)) {
     return null;
   }
-  return { type, targetId };
+  return {
+    type,
+    targetId,
+  };
 }
 
 /** 服务端消息主键 */

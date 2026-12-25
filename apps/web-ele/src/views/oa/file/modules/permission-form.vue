@@ -11,12 +11,13 @@ import {
 } from '@vben/constants';
 import { handleTree } from '@vben/utils';
 
-import { ElMessage, ElTreeSelect } from 'element-plus';
+import { ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
 import { saveFilePermission } from '#/api/oa/file/permission';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { $t } from '#/locales';
+import { DeptSelect } from '#/views/system/dept/components';
 import { UserDialogSelect } from '#/views/system/user/components';
 
 import { usePermissionFormSchema } from '../data';
@@ -126,19 +127,17 @@ const [Modal, modalApi] = useVbenModal({
           :disabled="!!formData?.id"
           @update:model-value="slotProps.componentField['onUpdate:modelValue']"
         />
-        <ElTreeSelect
+        <DeptSelect
           v-else
           :model-value="slotProps.componentField.modelValue"
           :disabled="!!formData?.id"
-          :data="deptTree"
-          :props="{ label: 'name', children: 'children' }"
-          node-key="id"
           check-strictly
           clearable
           default-expand-all
           class="!w-full"
           placeholder="请选择部门"
           @update:model-value="slotProps.componentField['onUpdate:modelValue']"
+          :options="deptTree"
         />
       </template>
     </Form>

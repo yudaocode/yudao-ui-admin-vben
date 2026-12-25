@@ -18,7 +18,6 @@ import { Button } from 'antdv-next';
 
 import { z } from '#/adapter/form';
 import { generateAutoCode } from '#/api/mes/md/auto-code/record';
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 import { MdItemSelect } from '#/views/mes/md/item/components';
 import { StockTakingPlanSelect } from '#/views/mes/wm/stocktaking/plan/components';
@@ -27,6 +26,7 @@ import {
   WmWarehouseLocationSelect,
   WmWarehouseSelect,
 } from '#/views/mes/wm/warehouse/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'execute' | 'submit' | 'update';
@@ -190,13 +190,11 @@ export function useFormSchema(
     {
       fieldName: 'userId',
       label: '盘点人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
         placeholder: '请选择盘点人',
-        valueField: 'id',
       },
       rules: 'selectRequired',
     },

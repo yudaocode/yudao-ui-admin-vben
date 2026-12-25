@@ -213,10 +213,7 @@ function onChangeTab(key: any) {
 
 /** 初始化 */
 onMounted(async () => {
-  const categoryList = await refreshGridRelatedData();
-  gridApi.formApi.updateSchema([
-    { fieldName: 'categoryId', componentProps: { options: categoryList } },
-  ]);
+  await refreshGridRelatedData();
   // 解析路由的 categoryId
   if (route.query.categoryId) {
     await gridApi.formApi.setValues({

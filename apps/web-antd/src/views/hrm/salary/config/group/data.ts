@@ -4,12 +4,10 @@ import type { HrmSalaryGroupRespVO } from '#/api/hrm/salary/config/group';
 
 import { markRaw } from 'vue';
 
-import { handleTree } from '@vben/utils';
-
 import { z } from '#/adapter/form';
-import { getSimpleDeptList } from '#/api/system/dept';
 import { HrmEmployeeMultiSelect } from '#/views/hrm/employee/components';
 import { formatSalaryGroupScope } from '#/views/hrm/utils';
+import { DeptSelect } from '#/views/system/dept/components';
 
 import { TaxRuleSelect } from '../tax-rule/components';
 
@@ -37,17 +35,14 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptIds',
       label: '部门范围',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () => handleTree(await getSimpleDeptList()),
-        childrenField: 'children',
-        labelField: 'name',
         showSearch: true,
         treeNodeFilterProp: 'label',
         multiple: true,
         placeholder: '请选择部门',
         treeDefaultExpandAll: true,
-        valueField: 'id',
       },
     },
     {

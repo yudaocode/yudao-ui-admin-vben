@@ -73,7 +73,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
               (!Number.isInteger(formValues.status) ||
                 item.status === formValues.status),
           );
-          return { list, total: list.length };
+          return {
+            list,
+            total: list.length,
+          };
         },
       },
     },

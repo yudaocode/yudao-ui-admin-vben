@@ -193,7 +193,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
             props.projectId,
             props.type,
           );
-          return { ...data, list: filteredWorkItems.value };
+          return {
+            ...data,
+            list: filteredWorkItems.value,
+          };
         },
       },
     },
@@ -342,17 +345,21 @@ const [WorkItemImportFormModal, workItemImportFormModalApi] = useVbenModal({
   connectedComponent: WorkItemImportForm,
 });
 
-/** 新增工作项 */
-function handleCreate() {
+/** 新增或编辑工作项 */
+function handleForm(workItem?: PmsWorkItemRespVO) {
   workItemFormModalApi
-    .setData({
-      createContext: {
-        projectId: props.projectId,
-        projectType: props.projectType,
-        type: props.type,
-        iterationId: props.iterationId,
-      },
-    })
+    .setData(
+      workItem
+        ? { id: workItem.id }
+        : {
+            createContext: {
+              projectId: props.projectId,
+              projectType: props.projectType,
+              type: props.type,
+              iterationId: props.iterationId,
+            },
+          },
+    )
     .open();
 }
 
@@ -365,11 +372,6 @@ async function refreshWorkItems() {
 async function handleDataChanged() {
   await refreshWorkItems();
   emit('changed');
-}
-
-/** 编辑工作项 */
-function handleEdit(workItem: PmsWorkItemRespVO) {
-  workItemFormModalApi.setData({ id: workItem.id }).open();
 }
 
 /** 查看工作项详情 */
@@ -574,7 +576,7 @@ defineExpose({ refresh: getWorkItemList });
           v-if="editable && isActiveLifecycle"
           v-access:code="['pms:pm:work-item:create']"
           type="primary"
-          @click="handleCreate"
+          @click="handleForm()"
         >
           创建{{ workItemTypeName }}
         </Button>
@@ -664,7 +666,7 @@ defineExpose({ refresh: getWorkItemList });
                 icon: ACTION_ICON.EDIT,
                 auth: ['pms:pm:work-item:update'],
                 ifShow: editable && isActiveLifecycle,
-                onClick: () => handleEdit(row),
+                onClick: () => handleForm(row),
               },
               {
                 label: '查看',

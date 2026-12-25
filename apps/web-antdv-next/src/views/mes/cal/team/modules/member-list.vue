@@ -7,7 +7,7 @@ import type {
   MesCalTeamMemberSaveReqVO,
 } from '#/api/mes/cal/team/member';
 
-import { computed, ref, watch } from 'vue';
+import { computed, markRaw, ref, watch } from 'vue';
 
 import { message, Modal } from 'antdv-next';
 
@@ -18,8 +18,8 @@ import {
   deleteTeamMember,
   getTeamMemberListByTeam,
 } from '#/api/mes/cal/team/member';
-import { getSimpleUserList } from '#/api/system/user';
 import { $t } from '#/locales';
+import { UserSelect } from '#/views/system/user/components';
 
 const props = withDefaults(
   defineProps<{ formType?: FormType; teamId: number }>(),
@@ -55,14 +55,11 @@ const [Form, formApi] = useVbenForm({
     {
       fieldName: 'userId',
       label: '用户',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
         placeholder: '请选择用户',
-        showSearch: true,
-        valueField: 'id',
       },
       rules: 'selectRequired',
     },

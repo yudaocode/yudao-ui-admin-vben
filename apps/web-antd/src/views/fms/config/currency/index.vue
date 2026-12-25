@@ -73,7 +73,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
             };
           }
           const list = await getCurrencyList(accountSetId.value);
-          return { list, total: list.length };
+          return {
+            list,
+            total: list.length,
+          };
         },
       },
     },

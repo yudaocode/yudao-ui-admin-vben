@@ -248,7 +248,10 @@ export function getSizeRatio(width: number, height: number) {
 /** 解析 宽x高 */
 export function parseSize(size: string) {
   const [width, height] = size.split('x').map(Number);
-  return { width: width as number, height: height as number };
+  return {
+    width: width as number,
+    height: height as number,
+  };
 }
 
 // ========== Midjourney ==========

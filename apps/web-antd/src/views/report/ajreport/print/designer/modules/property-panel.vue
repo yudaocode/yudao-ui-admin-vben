@@ -202,7 +202,10 @@ const groups = computed(() => {
   const result = GROUP_DEFINITIONS.map((group) => {
     const keys = group.keys.filter((key) => available.includes(key));
     keys.forEach((key) => used.add(key));
-    return { title: group.title, items: toItems(keys) };
+    return {
+      title: group.title,
+      items: toItems(keys),
+    };
   });
   const others = available.filter((key) => !used.has(key));
   if (others.length > 0) {

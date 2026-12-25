@@ -10,9 +10,9 @@ import { markRaw } from 'vue';
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
-import { getSimpleUserList } from '#/api/system/user';
 import { NumberRangeInput } from '#/components/number-range-input';
 import { getRangePickerDefaultProps } from '#/utils';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 表单字段的查询方式（formFieldsParams 的 op） */
 export type FormFieldQueryOp = 'dateRange' | 'like' | 'numberRange';
@@ -79,13 +79,10 @@ export function useGridFormSchema(
     {
       fieldName: 'startUserId',
       label: '发起人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
         placeholder: '请选择发起人',
         clearable: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
       },
     },
     {

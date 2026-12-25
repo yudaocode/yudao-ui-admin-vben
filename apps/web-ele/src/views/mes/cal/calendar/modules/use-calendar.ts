@@ -30,7 +30,10 @@ export function useCalendar() {
     const endDay = currentDate.value
       .endOf('month')
       .format('YYYY-MM-DD 23:59:59');
-    return { endDay, startDay };
+    return {
+      endDay,
+      startDay,
+    };
   }
 
   /**

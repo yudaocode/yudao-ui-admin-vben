@@ -2,11 +2,13 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { BpmTaskRespVO } from '#/api/bpm/task';
 
+import { markRaw } from 'vue';
+
 import { CommonStatusEnum } from '@vben/constants';
 
-import { getSimpleCategoryList } from '#/api/bpm/category';
-import { getSimpleProcessDefinitionList } from '#/api/bpm/definition';
 import { getRangePickerDefaultProps } from '#/utils';
+import { CategorySelect } from '#/views/bpm/category/components';
+import { ProcessDefinitionSelect } from '#/views/bpm/model/definition/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -23,25 +25,20 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'processDefinitionKey',
       label: '所属流程',
-      component: 'ApiSelect',
+      component: markRaw(ProcessDefinitionSelect),
       componentProps: {
         placeholder: '请选择流程定义',
         clearable: true,
-        api: getSimpleProcessDefinitionList,
-        labelField: 'name',
-        valueField: 'key',
       },
     },
     {
       fieldName: 'category',
       label: '流程分类',
-      component: 'ApiSelect',
+      component: markRaw(CategorySelect),
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请输入流程分类',
         clearable: true,
-        api: () => getSimpleCategoryList(CommonStatusEnum.ENABLE),
-        labelField: 'name',
-        valueField: 'code',
       },
     },
     {

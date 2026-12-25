@@ -13,16 +13,16 @@ import {
 } from 'vue';
 
 import { DocAlert, Page, useVbenDrawer } from '@vben/common-ui';
-import { AiOcrStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictLabel } from '@vben/hooks';
+import { AiOcrStatusEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { downloadFileFromBlobPart, formatMsDuration } from '@vben/utils';
 
 import { useClipboard, useEventListener } from '@vueuse/core';
-import { Button, Card, Empty, message, Result, Select } from 'antdv-next';
+import { Button, Card, Empty, message, Result } from 'antdv-next';
 
 import { getOcrModelList, recognizeOcr } from '#/api/ai/creation/ocr';
 import { useUpload } from '#/components/upload/use-upload';
+import { ModelSelect } from '#/views/ai/model/components';
 
 import History from './modules/history-drawer.vue';
 import ImagePane from './modules/image-pane.vue';
@@ -40,13 +40,6 @@ const imagePaneRef = ref<InstanceType<typeof ImagePane>>();
 const modelLoading = ref(false);
 const models = ref<AiModelRespVO[]>([]); // 可用的识别服务：后端已按启用、密钥、平台过滤并排序
 const modelId = ref<number>();
-const modelOptions = computed(() =>
-  models.value.map((item) => ({
-    label: item.name,
-    value: item.id,
-    item,
-  })),
-);
 
 /** 加载可用的识别服务：当前选中的不可用时选中第一个 */
 async function getModelList() {
@@ -286,31 +279,16 @@ onBeforeUnmount(revokeObjectUrl);
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <span class="text-sm">识别服务</span>
-            <Select
-              v-model:value="modelId"
-              :options="modelOptions"
+            <ModelSelect
+              v-model="modelId"
               placeholder="请选择识别服务"
               class="!w-60"
               :loading="modelLoading"
               :disabled="recognizing"
-            >
-              <template #optionRender="{ option }">
-                <div class="flex items-center justify-between gap-3">
-                  <span class="truncate">{{ option.data.label }}</span>
-                  <span class="flex-shrink-0 text-xs text-gray-500">
-                    {{
-                      getDictLabel(
-                        DICT_TYPE.AI_PLATFORM,
-                        option.data.item.platform,
-                      ) || option.data.item.platform
-                    }}
-                  </span>
-                </div>
-              </template>
-              <template #notFoundContent>
-                暂无可用的识别服务，请联系管理员配置
-              </template>
-            </Select>
+              :options="models"
+              show-platform
+              not-found-content="暂无可用的识别服务，请联系管理员配置"
+            />
             <Button
               type="primary"
               :loading="recognizing"

@@ -15,7 +15,12 @@ const PUBLIC_STATUS_OPTIONS = [
 
 const INPUT_SCHEMA_PLACEHOLDER = `如 ${JSON.stringify({
   type: 'object',
-  properties: { orderNo: { type: 'string', description: '订单号' } },
+  properties: {
+    orderNo: {
+      type: 'string',
+      description: '订单号',
+    },
+  },
   required: ['orderNo'],
 })}`; // 入参 Schema 的占位示例
 

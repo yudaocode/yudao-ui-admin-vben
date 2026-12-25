@@ -9,20 +9,20 @@ import type {
   CrmStatisticsPerformanceTargetRespVO,
 } from '#/api/crm/statistics/performance-target';
 
-import { onMounted, ref } from 'vue';
+import { markRaw, onMounted, ref } from 'vue';
 
 import { ContentWrap, Page } from '@vben/common-ui';
 import { BizTypeEnum } from '@vben/constants';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 import { useUserStore } from '@vben/stores';
-import { formatRatioAsPercent, formatYuan, handleTree } from '@vben/utils';
+import { formatRatioAsPercent, formatYuan } from '@vben/utils';
 
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getPerformanceTargetSummary } from '#/api/crm/statistics/performance-target';
-import { getSimpleDeptList } from '#/api/system/dept';
-import { getSimpleUserList } from '#/api/system/user';
 import { $t } from '#/locales';
+import { DeptUserSelect } from '#/views/crm/statistics/components';
+import { DeptSelect } from '#/views/system/dept/components';
 
 const userStore = useUserStore();
 const chartRef = ref<EchartsUIType>();
@@ -61,12 +61,9 @@ function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '归属部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         treeDefaultExpandAll: true,
         placeholder: '请选择归属部门',
       },
@@ -75,23 +72,15 @@ function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '员工',
-      component: 'ApiSelect',
+      component: markRaw(DeptUserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async ({ deptId }: { deptId?: number }) => {
-          if (!deptId) {
-            return [];
-          }
-          const list = await getSimpleUserList();
-          return list.filter((user) => user.deptId === deptId);
-        },
         allowClear: true,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择员工',
       },
       dependencies: {
         triggerFields: ['deptId'],
-        componentProps: (values) => ({ params: { deptId: values.deptId } }),
+        componentProps: (values) => ({ deptId: values.deptId }),
         trigger(_values, form) {
           void form.setFieldValue('userId', undefined);
         },

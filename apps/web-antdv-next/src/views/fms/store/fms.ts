@@ -53,7 +53,10 @@ export function getAccountSetOwner(): FmsAccountSetOwner | undefined {
   if (!userId) {
     return undefined;
   }
-  return { tenantId: useAccessStore().visitTenantId, userId };
+  return {
+    tenantId: useAccessStore().visitTenantId,
+    userId,
+  };
 }
 
 /** 判断账套归属是否为当前访问租户和登录用户 */

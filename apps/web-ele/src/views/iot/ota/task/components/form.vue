@@ -6,7 +6,6 @@ import { useVbenModal } from '@vben/common-ui';
 import { ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
-import { getSimpleDeviceList } from '#/api/iot/device/device';
 import { createOtaTask } from '#/api/iot/ota/task';
 import { $t } from '#/locales';
 
@@ -61,19 +60,11 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       await formApi.setValues({ firmwareId: data.firmwareId });
-      // 加载产品下的设备列表
-      const devices =
-        (await getSimpleDeviceList(undefined, data.productId)) || [];
-      // 注入到 deviceIds 字段的 options
+      // 设备选择器按所属产品查询
       formApi.updateSchema([
         {
           fieldName: 'deviceIds',
-          componentProps: {
-            options: devices.map((device) => ({
-              label: device.deviceName,
-              value: device.id,
-            })),
-          },
+          componentProps: { productId: data.productId },
         },
       ]);
     } finally {

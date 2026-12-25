@@ -7,9 +7,10 @@ import { computed, onMounted, ref } from 'vue';
 
 import { AiWorkflowNodeTypeEnum } from '@vben/constants';
 
-import { Form, InputNumber, Select } from 'ant-design-vue';
+import { Form, InputNumber } from 'ant-design-vue';
 
 import { getSimpleToolList } from '#/api/ai/tool';
+import { ToolSelect } from '#/views/ai/tool/components';
 import {
   getWorkflowSchemaArguments,
   WORKFLOW_TOOL_TIMEOUTS,
@@ -38,10 +39,10 @@ const focusedIndex = ref<number>(); // 最近聚焦的入参下标，用于插�
 
 const toolOptions = computed(() =>
   tools.value.map((tool) => ({
-    label: tool.needConfirm
+    ...tool,
+    name: tool.needConfirm
       ? `${tool.name}（需确认，不能在工作流里执行）`
       : tool.name,
-    value: tool.id,
     disabled: tool.needConfirm,
   })),
 ); // 调用前需要用户确认的工具不能在工作流里执行
@@ -88,12 +89,10 @@ onMounted(async () => {
 <template>
   <Form layout="vertical">
     <Form.Item label="工具" required>
-      <Select
-        v-model:value="config.toolId"
+      <ToolSelect
+        v-model="config.toolId"
         class="w-full"
         placeholder="请选择工具"
-        show-search
-        option-filter-prop="label"
         :loading="loading"
         :options="toolOptions"
         data-testid="workflow-tool-select"

@@ -6,6 +6,8 @@ import type {
 } from '#/api/ai/creation/write';
 import type { UserSimpleRespVO } from '#/api/system/user';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE } from '@vben/constants';
 import {
   getDictLabel,
@@ -16,6 +18,7 @@ import {
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 import { formatTokenCount } from '#/views/ai/utils';
+import { UserSelect } from '#/views/system/user/components';
 
 let userList: UserSimpleRespVO[] = [];
 
@@ -67,11 +70,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '用户编号',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择用户',
         allowClear: true,
       },

@@ -10,8 +10,8 @@ import { useUserStore } from '@vben/stores';
 import { EMAIL_REGEX } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getSimpleUserList } from '#/api/system/user';
 import { AreaCascader } from '#/views/system/area/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -58,15 +58,13 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'ownerUserId',
       label: '负责人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       dependencies: {
         triggerFields: ['id'],
         disabled: (values) => values.id,
       },
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择负责人',
         allowClear: true,
       },
@@ -240,14 +238,11 @@ export function useImportFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'ownerUserId',
       label: '负责人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择负责人',
         allowClear: true,
-        class: 'w-full',
       },
       dependencies: {
         triggerFields: ['id'],

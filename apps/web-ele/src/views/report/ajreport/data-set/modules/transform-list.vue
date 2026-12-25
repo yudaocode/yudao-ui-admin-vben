@@ -221,12 +221,18 @@ const dictRows = ref<DictField[]>([]);
 
 /** 创建字典项 */
 function newDictItem(): DictItem {
-  return { name: '', value: '' };
+  return {
+    name: '',
+    value: '',
+  };
 }
 
 /** 创建字典字段 */
 function newDictField(): DictField {
-  return { name: '', children: [newDictItem()] };
+  return {
+    name: '',
+    children: [newDictItem()],
+  };
 }
 
 function isPlainObject(value: unknown): value is Record<string, any> {

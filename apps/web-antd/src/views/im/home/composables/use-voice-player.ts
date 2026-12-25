@@ -79,5 +79,9 @@ export function useVoicePlayer() {
   function isPlaying(key: VoiceKey): boolean {
     return currentTask.value?.key === key;
   }
-  return { isPlaying, play, stop };
+  return {
+    isPlaying,
+    play,
+    stop,
+  };
 }

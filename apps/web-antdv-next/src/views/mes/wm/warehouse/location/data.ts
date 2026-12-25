@@ -2,7 +2,7 @@ import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesWmWarehouseLocationRespVO } from '#/api/mes/wm/warehouse/location';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import { DICT_TYPE, MesAutoCodeRuleCode } from '@vben/constants';
 
@@ -10,7 +10,7 @@ import { Button } from 'antdv-next';
 
 import { z } from '#/adapter/form';
 import { generateAutoCode } from '#/api/mes/md/auto-code/record';
-import { getSimpleWarehouseList } from '#/api/mes/wm/warehouse';
+import { WmWarehouseSelect } from '#/views/mes/wm/warehouse/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
@@ -65,12 +65,10 @@ export function useFormSchema(
     {
       fieldName: 'warehouseId',
       label: '所属仓库',
-      component: 'ApiSelect',
+      component: markRaw(WmWarehouseSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleWarehouseList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择仓库',
       },
       rules: 'required',

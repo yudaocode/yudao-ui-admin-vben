@@ -76,7 +76,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
           gridApi.setGridOptions({
             columns: buildMultiColumnColumns(result.columns),
           });
-          return { list: result.rows, total: result.rows.length };
+          return {
+            list: result.rows,
+            total: result.rows.length,
+          };
         },
       },
     },

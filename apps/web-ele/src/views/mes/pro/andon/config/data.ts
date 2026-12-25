@@ -2,12 +2,14 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesProAndonConfigRespVO } from '#/api/mes/pro/andon/config';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE, MesProAndonLevelEnum } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getSimpleRoleList } from '#/api/system/role';
-import { getSimpleUserList } from '#/api/system/user';
+import { RoleSelect } from '#/views/system/role/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 安灯配置列表的字段 */
 export function useGridColumns(): VxeTableGridOptions<MesProAndonConfigRespVO>['columns'] {
@@ -67,25 +69,19 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'handlerRoleId',
       label: '处置角色',
-      component: 'ApiSelect',
+      component: markRaw(RoleSelect),
       componentProps: {
-        api: getSimpleRoleList,
         clearable: true,
-        labelField: 'name',
         placeholder: '请选择角色（与处置人至少填一个）',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'handlerUserId',
       label: '处置人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
         clearable: true,
-        labelField: 'nickname',
         placeholder: '请选择处置人（与角色至少填一个）',
-        valueField: 'id',
       },
     },
     {

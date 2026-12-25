@@ -37,7 +37,10 @@ const selectedCodes = computed({
       codes.map((code) => {
         const selected = props.modelValue.find((item) => item.code === code);
         const option = optionList.value.find((item) => item.code === code);
-        return { code, name: option?.name || selected?.name || '' };
+        return {
+          code,
+          name: option?.name || selected?.name || '',
+        };
       }),
     );
   },

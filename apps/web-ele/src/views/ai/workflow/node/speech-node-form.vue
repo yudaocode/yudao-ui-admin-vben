@@ -1,6 +1,6 @@
 <!-- AI 工作流：语音合成节点配置。音色、格式、语速与语音创作页的平台能力一致，运行时按创作页的请求校验 -->
 <script lang="ts" setup>
-import type { SpeechModel } from '#/views/ai/utils';
+import type { AiModelRespVO } from '#/api/ai/model';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -11,11 +11,11 @@ import {
   ElFormItem,
   ElInput,
   ElInputNumber,
-  ElOption,
   ElSelect,
 } from 'element-plus';
 
 import { getSimpleModelList } from '#/api/ai/model';
+import { ModelSelect } from '#/views/ai/model/components';
 import { buildSpeechModels, SPEECH_TEXT_UNIT_GBK } from '#/views/ai/utils';
 import { WORKFLOW_MEDIA_TIMEOUTS } from '#/views/ai/workflow/utils';
 
@@ -35,18 +35,17 @@ const config = defineModel<Record<string, any>>('config', { required: true });
 
 const timeout = WORKFLOW_MEDIA_TIMEOUTS[AiWorkflowNodeTypeEnum.SPEECH]!;
 
-const models = ref<SpeechModel[]>([]);
+const modelList = ref<AiModelRespVO[]>([]); // 语音模型
+const models = computed(() => buildSpeechModels(modelList.value)); // 支持语音合成的模型及其平台能力
 const modelLoading = ref(false);
 
 const currentModel = computed(() =>
   models.value.find((item) => item.id === config.value.modelId),
 );
 const modelOptions = computed(() =>
-  models.value.map((item) => ({
-    value: item.id,
-    label: item.name,
-    platform: item.platform,
-  })),
+  modelList.value.filter((item) =>
+    models.value.some((model) => model.id === item.id),
+  ),
 ); // 模型下拉选项
 const voiceOptions = computed(() =>
   (currentModel.value?.voices || []).map((item) => ({
@@ -98,9 +97,7 @@ function handleInsert(reference: string) {
 onMounted(async () => {
   modelLoading.value = true;
   try {
-    models.value = buildSpeechModels(
-      await getSimpleModelList(AiModelTypeEnum.VOICE),
-    );
+    modelList.value = await getSimpleModelList(AiModelTypeEnum.VOICE);
   } finally {
     modelLoading.value = false;
   }
@@ -110,26 +107,15 @@ onMounted(async () => {
 <template>
   <ElForm label-position="top">
     <ElFormItem label="语音模型" required>
-      <ElSelect
+      <ModelSelect
         v-model="config.modelId"
         class="w-full"
         placeholder="请选择语音模型"
-        filterable
         :loading="modelLoading"
         @change="handleModelChange"
-      >
-        <ElOption
-          v-for="item in modelOptions"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
-        >
-          <span>{{ item.label }}</span>
-          <span class="text-muted-foreground ml-2 text-xs">
-            {{ item.platform }}
-          </span>
-        </ElOption>
-      </ElSelect>
+        :options="modelOptions"
+        show-platform
+      />
     </ElFormItem>
     <ElFormItem label="朗读文本" required>
       <ElInput

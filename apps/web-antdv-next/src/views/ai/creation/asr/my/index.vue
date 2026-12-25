@@ -15,8 +15,7 @@ import {
 } from 'vue';
 
 import { DocAlert, Page, useVbenDrawer } from '@vben/common-ui';
-import { AiAsrStatusEnum, AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
-import { getDictLabel } from '@vben/hooks';
+import { AiAsrStatusEnum, AiModelTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import {
   downloadFileFromBlobPart,
@@ -25,19 +24,12 @@ import {
 } from '@vben/utils';
 
 import { useClipboard } from '@vueuse/core';
-import {
-  Button,
-  Card,
-  Empty,
-  message,
-  Result,
-  Select,
-  Upload,
-} from 'antdv-next';
+import { Button, Card, Empty, message, Result, Upload } from 'antdv-next';
 
 import { recognizeAsr } from '#/api/ai/creation/asr';
 import { getSimpleModelList } from '#/api/ai/model';
 import { useUpload } from '#/components/upload/use-upload';
+import { ModelSelect } from '#/views/ai/model/components';
 import {
   convertToWav,
   getAsrMaxSeconds,
@@ -59,13 +51,6 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 选择音频的最大字节数：在�
 const modelLoading = ref(false);
 const models = ref<AiModelRespVO[]>([]); // 可用的语音识别模型
 const modelId = ref<number>();
-const modelOptions = computed(() =>
-  models.value.map((item) => ({
-    label: item.name,
-    value: item.id,
-    item,
-  })),
-);
 const model = computed(() =>
   models.value.find((item) => item.id === modelId.value),
 );
@@ -445,31 +430,16 @@ onBeforeUnmount(() => {
         <div class="mb-2 whitespace-nowrap text-sm">
           <span class="mr-1 text-red-500">*</span>识别模型
         </div>
-        <Select
-          v-model:value="modelId"
-          :options="modelOptions"
+        <ModelSelect
+          v-model="modelId"
           placeholder="请选择识别模型"
           class="mb-4 !w-full"
           :loading="modelLoading"
           :disabled="recording || recordStarting || recognizing"
-        >
-          <template #optionRender="{ option }">
-            <div class="flex items-center justify-between gap-3">
-              <span class="truncate">{{ option.data.label }}</span>
-              <span class="flex-shrink-0 text-xs text-gray-500">
-                {{
-                  getDictLabel(
-                    DICT_TYPE.AI_PLATFORM,
-                    option.data.item.platform,
-                  ) || option.data.item.platform
-                }}
-              </span>
-            </div>
-          </template>
-          <template #notFoundContent>
-            暂无可用的语音识别模型，请联系管理员配置
-          </template>
-        </Select>
+          :options="models"
+          show-platform
+          not-found-content="暂无可用的语音识别模型，请联系管理员配置"
+        />
 
         <div class="mb-2 flex items-center justify-between text-sm">
           <span><span class="mr-1 text-red-500">*</span>音频</span>

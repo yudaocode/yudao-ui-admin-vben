@@ -329,7 +329,10 @@ export function useInitializeFormSchema(): VbenFormSchema[] {
           { length: FMS_SUBJECT_LEVEL_MAX - FMS_SUBJECT_LEVEL_MIN + 1 },
           (_, index) => {
             const level = FMS_SUBJECT_LEVEL_MIN + index;
-            return { label: `${level} 级`, value: level };
+            return {
+              label: `${level} 级`,
+              value: level,
+            };
           },
         ),
         placeholder: '请选择科目级次',

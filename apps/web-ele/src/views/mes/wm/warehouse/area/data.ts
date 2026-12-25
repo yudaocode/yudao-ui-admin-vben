@@ -2,7 +2,7 @@ import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesWmWarehouseAreaRespVO } from '#/api/mes/wm/warehouse/area';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import {
   CommonStatusEnum,
@@ -15,8 +15,10 @@ import { ElButton } from 'element-plus';
 
 import { z } from '#/adapter/form';
 import { generateAutoCode } from '#/api/mes/md/auto-code/record';
-import { getSimpleWarehouseList } from '#/api/mes/wm/warehouse';
-import { getSimpleWarehouseLocationList } from '#/api/mes/wm/warehouse/location';
+import {
+  WmWarehouseLocationSelect,
+  WmWarehouseSelect,
+} from '#/views/mes/wm/warehouse/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
@@ -38,33 +40,26 @@ export function useFormSchema(
     {
       fieldName: 'warehouseId',
       label: '所属仓库',
-      component: 'ApiSelect',
+      component: markRaw(WmWarehouseSelect),
       componentProps: {
-        api: getSimpleWarehouseList,
         clearable: true,
-        labelField: 'name',
         // 仓库变更时清空所属库区
         onChange: () => formApi?.setFieldValue('locationId', undefined),
         placeholder: '请选择仓库',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'locationId',
       label: '所属库区',
-      component: 'ApiSelect',
+      component: markRaw(WmWarehouseLocationSelect),
       dependencies: {
         triggerFields: ['warehouseId'],
         componentProps: (values) => ({
-          api: () =>
-            getSimpleWarehouseLocationList(values.warehouseId as number),
           clearable: true,
           disabled: !values.warehouseId,
-          labelField: 'name',
           // 改变 warehouseId 时强制刷新选项
-          params: { warehouseId: values.warehouseId },
+          warehouseId: values.warehouseId,
           placeholder: '请选择库区',
-          valueField: 'id',
         }),
       },
       rules: 'required',

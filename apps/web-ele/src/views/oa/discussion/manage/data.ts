@@ -2,11 +2,13 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OaDiscussionRespVO } from '#/api/oa/discussion';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE, OA_DISCUSSION_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getSimpleUserList } from '#/api/system/user';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -166,13 +168,9 @@ export function useGridFormSchema(isSuperAdmin: boolean): VbenFormSchema[] {
     schema.push({
       fieldName: 'userId',
       label: '发布人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         clearable: true,
-        filterable: true,
         placeholder: '请选择发布人',
       },
     });

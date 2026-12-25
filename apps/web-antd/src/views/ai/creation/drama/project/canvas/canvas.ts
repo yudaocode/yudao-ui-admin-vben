@@ -443,7 +443,10 @@ export function buildDramaResourceGraph(detail: AiDramaProjectDetailRespVO) {
       link(`voice:${id}`, target, '指定发言'),
     );
   });
-  return { resources, links };
+  return {
+    resources,
+    links,
+  };
 }
 
 /**

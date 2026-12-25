@@ -12,7 +12,7 @@ const emit = defineEmits<{
   success: [];
 }>();
 const candidateIds = ref<number[]>([]);
-const getTitle = computed(() => '批量修改招聘渠道');
+const title = computed(() => '批量修改招聘渠道');
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -70,7 +70,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[520px]">
+  <Modal :title="title" class="w-[520px]">
     <Form class="mx-4" />
   </Modal>
 </template>

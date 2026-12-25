@@ -546,7 +546,11 @@ function getDefaultCollaborationConfig(projectType: number) {
   );
   const statuses = configs.flatMap((config) => config.statuses);
   const boards = configs.flatMap((config) => config.boards);
-  return { itemTypes, statuses, boards };
+  return {
+    itemTypes,
+    statuses,
+    boards,
+  };
 }
 
 /** 获得单个事项类型的默认状态和看板 */
@@ -621,7 +625,13 @@ function createBoard(
   sort: number,
   statusCodes: string[],
 ): PmsProjectTemplateSaveBoardTemplateReqVO {
-  return { code, name, workItemType, sort, statusCodes };
+  return {
+    code,
+    name,
+    workItemType,
+    sort,
+    statusCodes,
+  };
 }
 
 const [Modal, modalApi] = useVbenModal<{ id?: number }>({

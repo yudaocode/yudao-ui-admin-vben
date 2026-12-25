@@ -171,7 +171,10 @@ const [BurnDownGrid, burnDownGridApi] = useVbenVxeGrid({
       ajax: {
         query: async () => {
           const list = overview.value.burnDowns;
-          return { list, total: list.length };
+          return {
+            list,
+            total: list.length,
+          };
         },
       },
     },

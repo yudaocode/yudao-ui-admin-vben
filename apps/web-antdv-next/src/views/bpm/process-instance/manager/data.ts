@@ -2,13 +2,15 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { BpmProcessInstanceRespVO } from '#/api/bpm/process-instance';
 
+import { markRaw } from 'vue';
+
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
-import { getSimpleCategoryList } from '#/api/bpm/category';
-import { getSimpleProcessDefinitionList } from '#/api/bpm/definition';
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
+import { CategorySelect } from '#/views/bpm/category/components';
+import { ProcessDefinitionSelect } from '#/views/bpm/model/definition/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -16,13 +18,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'startUserId',
       label: '发起人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         placeholder: '请选择发起人',
         allowClear: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
       },
     },
     {
@@ -37,25 +37,22 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'processDefinitionKey',
       label: '所属流程',
-      component: 'ApiSelect',
+      component: markRaw(ProcessDefinitionSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         placeholder: '请选择流程定义',
         allowClear: true,
-        api: getSimpleProcessDefinitionList,
-        labelField: 'name',
-        valueField: 'key',
       },
     },
     {
       fieldName: 'category',
       label: '流程分类',
-      component: 'ApiSelect',
+      component: markRaw(CategorySelect),
+      modelPropName: 'modelValue',
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请输入流程分类',
         allowClear: true,
-        api: () => getSimpleCategoryList(CommonStatusEnum.ENABLE),
-        labelField: 'name',
-        valueField: 'code',
       },
     },
     {

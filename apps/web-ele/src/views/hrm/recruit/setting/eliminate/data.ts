@@ -42,5 +42,7 @@ export function parseRecruitEliminateReasons(rows: ReasonRow[]): {
       error: '淘汰原因不能重复',
     };
   }
-  return { reasons };
+  return {
+    reasons,
+  };
 }

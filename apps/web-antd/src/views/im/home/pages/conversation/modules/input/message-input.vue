@@ -728,7 +728,10 @@ function prepareMediaUpload():
   if (!conversation) {
     return undefined;
   }
-  return { conversation, quote: consumeReply() };
+  return {
+    conversation,
+    quote: consumeReply(),
+  };
 }
 
 /** 上传并发送 IMAGE 消息（占位 + 进度 + 真实 url ack 由 useMediaUploader 处理） */
@@ -923,7 +926,10 @@ async function probeVideoFile(file: File): Promise<VideoProbe> {
     } catch (error) {
       console.warn('[IM] 视频封面截取失败', error);
     }
-    return { ...meta, cover };
+    return {
+      ...meta,
+      cover,
+    };
   } finally {
     // 3. 显式释放 video 资源
     // 3.1 revoke 本地 objectUrl
@@ -1015,10 +1021,16 @@ async function uploadAndSendVideo(file: File) {
           type: 'image/jpeg',
         }),
       });
-      return { probe, coverUrl };
+      return {
+        probe,
+        coverUrl,
+      };
     } catch (error) {
       console.warn('[IM] 视频封面上传失败', error);
-      return { probe, coverUrl: undefined as string | undefined };
+      return {
+        probe,
+        coverUrl: undefined as string | undefined,
+      };
     }
   });
 

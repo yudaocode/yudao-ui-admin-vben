@@ -75,7 +75,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
             };
           }
           const list = await getDigestList(accountSetId.value);
-          return { list, total: list.length };
+          return {
+            list,
+            total: list.length,
+          };
         },
       },
     },

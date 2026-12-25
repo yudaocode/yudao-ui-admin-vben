@@ -3,13 +3,15 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { TenantRespVO, TenantSaveReqVO } from '#/api/system/tenant';
 import type { TenantPackageSimpleRespVO } from '#/api/system/tenant/package';
 
+import { markRaw } from 'vue';
+
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getSimpleTenantPackageList } from '#/api/system/tenant/package';
 import { getRangePickerDefaultProps } from '#/utils';
-import { buildStatusOptions } from '#/utils/format';
+import { TenantPackageSelect } from '#/views/system/tenant/package/components';
 
 let tenantPackageList: TenantPackageSimpleRespVO[] = []; // 关联数据
 
@@ -41,11 +43,9 @@ export function useFormSchema(): VbenFormSchema<TenantSaveReqVO>[] {
     {
       fieldName: 'packageId',
       label: '租户套餐',
-      component: 'ApiSelect',
+      component: markRaw(TenantPackageSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () => buildStatusOptions(await getSimpleTenantPackageList()),
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择租户套餐',
       },
       rules: 'required',

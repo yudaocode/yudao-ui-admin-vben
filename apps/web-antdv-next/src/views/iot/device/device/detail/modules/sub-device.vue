@@ -3,7 +3,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { IotDeviceRespVO } from '#/api/iot/device/device';
 
-import { ref, watch } from 'vue';
+import { markRaw, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
@@ -19,7 +19,7 @@ import {
   getUnboundSubDevicePage,
   unbindDeviceGateway,
 } from '#/api/iot/device/device';
-import { getSimpleProductList } from '#/api/iot/product/product';
+import { ProductSelect } from '#/views/iot/product/product/components';
 
 interface Props {
   deviceId: number;
@@ -175,11 +175,10 @@ function useAddGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'productId',
       label: '产品',
-      component: 'ApiSelect',
+      component: markRaw(ProductSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: () => getSimpleProductList(DeviceTypeEnum.GATEWAY_SUB),
-        labelField: 'name',
-        valueField: 'id',
+        deviceType: DeviceTypeEnum.GATEWAY_SUB,
         placeholder: '请选择产品',
         allowClear: true,
       },

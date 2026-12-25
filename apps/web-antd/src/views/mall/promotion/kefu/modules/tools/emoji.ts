@@ -123,5 +123,8 @@ export function useEmoji() {
     return false;
   }
 
-  return { replaceEmoji, getEmojiList };
+  return {
+    replaceEmoji,
+    getEmojiList,
+  };
 }

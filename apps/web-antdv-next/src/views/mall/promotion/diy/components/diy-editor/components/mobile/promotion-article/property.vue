@@ -2,14 +2,10 @@
 <script setup lang="ts">
 import type { PromotionArticleProperty } from './config';
 
-import type { ArticleRespVO } from '#/api/mall/promotion/article';
-
-import { onMounted, ref } from 'vue';
-
 import { useVModel } from '@vueuse/core';
-import { Form, FormItem, Select } from 'antdv-next';
+import { Form, FormItem } from 'antdv-next';
 
-import { getArticlePage } from '#/api/mall/promotion/article';
+import { ArticleSelect } from '#/views/mall/promotion/article/components';
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 
@@ -21,27 +17,6 @@ const emit = defineEmits<{
   'update:modelValue': [value: PromotionArticleProperty];
 }>();
 const formData = useVModel(props, 'modelValue', emit);
-
-const articles = ref<ArticleRespVO[]>([]);
-const loading = ref(false);
-
-/** 查询文章列表 */
-async function queryArticleList(title?: string) {
-  loading.value = true;
-  try {
-    const { list } = await getArticlePage({
-      title,
-      pageNo: 1,
-      pageSize: 10,
-    });
-    articles.value = list;
-  } finally {
-    loading.value = false;
-  }
-}
-
-/** 初始化 */
-onMounted(queryArticleList);
 </script>
 
 <template>
@@ -52,16 +27,10 @@ onMounted(queryArticleList);
       :model="formData"
     >
       <FormItem label="文章" name="id">
-        <Select
-          v-model:value="formData.id"
+        <ArticleSelect
+          v-model="formData.id"
           placeholder="请选择文章"
           class="w-full"
-          :show-search="true"
-          :loading="loading"
-          :options="
-            articles.map((item: any) => ({ label: item.title, value: item.id }))
-          "
-          @search="queryArticleList"
         />
       </FormItem>
     </Form>

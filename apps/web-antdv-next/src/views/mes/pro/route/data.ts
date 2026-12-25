@@ -22,6 +22,7 @@ import {
   MdItemSelect,
   MdProductBomSelect,
 } from '#/views/mes/md/item/components';
+import { ProProcessSelect } from '#/views/mes/pro/process/components';
 
 import { RouteColorPicker } from './components';
 
@@ -185,9 +186,7 @@ export function useGridColumns(
 }
 
 /** 工艺路线工序明细表单 */
-export function useRouteProcessFormSchema(
-  processOptions: Array<{ label: string; value: number }>,
-): VbenFormSchema[] {
+export function useRouteProcessFormSchema(): VbenFormSchema[] {
   return [
     {
       fieldName: 'id',
@@ -213,12 +212,10 @@ export function useRouteProcessFormSchema(
     {
       fieldName: 'processId',
       label: '工序',
-      component: 'Select',
+      component: markRaw(ProProcessSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        allowClear: true,
-        options: processOptions,
         placeholder: '请选择工序',
-        showSearch: true,
       },
       rules: 'selectRequired',
     },

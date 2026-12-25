@@ -16,10 +16,10 @@ import { useHandleFormSchema } from '../data';
 const emit = defineEmits<{
   success: [];
 }>();
-const formData = ref<OaContactRespVO>(); // 处理的共享联系人
-const getTitle = computed(() =>
+const title = computed(() =>
   formData.value?.handleStatus ? '移动联系人分类' : '处理共享联系人',
 );
+const formData = ref<OaContactRespVO>(); // 处理的共享联系人
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -69,7 +69,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[480px]">
+  <Modal :title="title" class="w-[480px]">
     <Form class="mx-4" />
   </Modal>
 </template>

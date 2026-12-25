@@ -8,13 +8,14 @@ import { nextTick, onMounted, ref, watch } from 'vue';
 import { BizTypeEnum } from '@vben/constants';
 import { buildShortId, multiplyAmount } from '@vben/utils';
 
-import { ElInputNumber, ElOption, ElSelect } from 'element-plus';
+import { ElInputNumber } from 'element-plus';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleProductList } from '#/api/crm/product';
 import { $t } from '#/locales';
 
 import { useProductEditTableColumns } from './data';
+import ProductSelect from './select.vue';
 
 const props = defineProps<{
   bizType: BizTypeEnum;
@@ -169,19 +170,11 @@ defineExpose({ validate });
 <template>
   <Grid class="w-full">
     <template #productId="{ row }">
-      <ElSelect
+      <ProductSelect
         v-model="row.productId"
-        :field-names="{ label: 'name', value: 'id' }"
-        class="w-full"
+        :options="productOptions"
         @change="handleProductChange($event, row)"
-      >
-        <ElOption
-          v-for="option in productOptions"
-          :key="option.id"
-          :label="option.name"
-          :value="option.id"
-        />
-      </ElSelect>
+      />
     </template>
     <template #sellingPrice="{ row }">
       <ElInputNumber

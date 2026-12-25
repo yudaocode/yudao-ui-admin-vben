@@ -89,7 +89,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
           const list = await getProjectGroupList();
           groupList.value = list;
           sortChanged.value = false;
-          return { list, total: list.length };
+          return {
+            list,
+            total: list.length,
+          };
         },
       },
     },

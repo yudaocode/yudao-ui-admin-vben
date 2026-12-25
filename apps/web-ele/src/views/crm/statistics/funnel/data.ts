@@ -3,15 +3,17 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmBusinessRespVO } from '#/api/crm/business';
 import type { CrmStatisticsBusinessSummaryByStatusRespVO } from '#/api/crm/statistics/funnel';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
-import { beginOfDay, endOfDay, formatDateTime, handleTree } from '@vben/utils';
+import { beginOfDay, endOfDay, formatDateTime } from '@vben/utils';
 
-import { getSimpleBusinessStatusTypeList } from '#/api/crm/business/status';
-import { getSimpleDeptList } from '#/api/system/dept';
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
+import { BusinessStatusTypeSelect } from '#/views/crm/business/status/components';
+import { DeptUserSelect } from '#/views/crm/statistics/components';
+import { DeptSelect } from '#/views/system/dept/components';
 
 const userStore = useUserStore();
 
@@ -60,28 +62,18 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'statusTypeId',
       label: '商机组',
-      component: 'ApiSelect',
+      component: markRaw(BusinessStatusTypeSelect),
       componentProps: {
-        api: getSimpleBusinessStatusTypeList,
         clearable: true,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择商机组',
       },
     },
     {
       fieldName: 'deptId',
       label: '归属部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
         checkStrictly: true,
-        api: async () => {
-          const data = await getSimpleDeptList();
-          return handleTree(data);
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         defaultExpandAll: true,
         placeholder: '请选择归属部门',
       },
@@ -90,23 +82,14 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '员工',
-      component: 'ApiSelect',
+      component: markRaw(DeptUserSelect),
       componentProps: {
-        api: async ({ deptId }: { deptId?: number }) => {
-          if (!deptId) {
-            return [];
-          }
-          const list = await getSimpleUserList();
-          return list.filter((user) => user.deptId === deptId);
-        },
         clearable: true,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择员工',
       },
       dependencies: {
         triggerFields: ['deptId'],
-        componentProps: (values) => ({ params: { deptId: values.deptId } }),
+        componentProps: (values) => ({ deptId: values.deptId }),
         trigger(_values, form) {
           void form.setFieldValue('userId', undefined);
         },

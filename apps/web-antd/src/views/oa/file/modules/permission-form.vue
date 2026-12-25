@@ -11,12 +11,13 @@ import {
 } from '@vben/constants';
 import { handleTree } from '@vben/utils';
 
-import { message, TreeSelect } from 'ant-design-vue';
+import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { saveFilePermission } from '#/api/oa/file/permission';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { $t } from '#/locales';
+import { DeptSelect } from '#/views/system/dept/components';
 import { UserDialogSelect } from '#/views/system/user/components';
 
 import { usePermissionFormSchema } from '../data';
@@ -128,19 +129,18 @@ const [Modal, modalApi] = useVbenModal({
             (value) => slotProps.componentField['onUpdate:modelValue'](value)
           "
         />
-        <TreeSelect
+        <DeptSelect
           v-else
-          :value="slotProps.componentField.modelValue"
+          :model-value="slotProps.componentField.modelValue"
           :disabled="!!formData?.id"
-          :field-names="{ label: 'name', value: 'id', children: 'children' }"
-          :tree-data="deptTree"
           allow-clear
           class="!w-full"
           placeholder="请选择部门"
           tree-default-expand-all
-          @update:value="
+          @update:model-value="
             (value) => slotProps.componentField['onUpdate:modelValue'](value)
           "
+          :options="deptTree"
         />
       </template>
     </Form>

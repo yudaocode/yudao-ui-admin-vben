@@ -15,10 +15,12 @@ const props = withDefaults(
   defineProps<{
     options?: (ErpWarehouseRespVO & { disabled?: boolean })[]; // 父级已加载的仓库列表，传入（含空数组）时原样使用，不再自行请求
     placeholder?: string;
+    status?: number; // 只查询该状态的仓库，参见 CommonStatusEnum 枚举；不传时查询全部
   }>(),
   {
     options: undefined,
     placeholder: '请选择仓库',
+    status: undefined,
   },
 );
 
@@ -38,7 +40,9 @@ onMounted(async () => {
   if (props.options) {
     return;
   }
-  warehouseList.value = buildStatusOptions(await getSimpleWarehouseList());
+  warehouseList.value = buildStatusOptions(
+    await getSimpleWarehouseList(props.status),
+  );
 });
 
 /** 供父组件获取选项的显示文本 */

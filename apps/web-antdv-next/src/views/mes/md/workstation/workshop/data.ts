@@ -2,7 +2,7 @@ import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesMdWorkshopRespVO } from '#/api/mes/md/workstation/workshop';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import {
   CommonStatusEnum,
@@ -15,7 +15,7 @@ import { Button } from 'antdv-next';
 
 import { z } from '#/adapter/form';
 import { generateAutoCode } from '#/api/mes/md/auto-code/record';
-import { getSimpleUserList } from '#/api/system/user';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
@@ -89,13 +89,11 @@ export function useFormSchema(
     {
       fieldName: 'chargeUserId',
       label: '负责人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
         placeholder: '请选择负责人',
-        valueField: 'id',
       },
     },
     {

@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { HrmPerformanceAssessmentRespVO } from '#/api/hrm/performance/assessment';
 
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page } from '@vben/common-ui';
@@ -15,7 +15,6 @@ import { Avatar, Button, Card, message } from 'antdv-next';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deletePerformanceArchiveRecords,
-  getPerformanceArchivePlanSimpleList,
   getPerformanceAssessmentArchivePage,
 } from '#/api/hrm/performance/assessment';
 import { $t } from '#/locales';
@@ -33,18 +32,7 @@ const { closeCurrentTab } = useTabs();
 const employeeId = computed(() => parseId(route.params.employeeId) as number);
 
 const employeeInfo = ref<Partial<HrmPerformanceAssessmentRespVO>>({});
-const planOptions = ref<{ label: string; value: number }[]>([]);
 const checkedIds = ref<number[]>([]);
-
-/** 加载绩效计划选项 */
-async function loadPlanOptions() {
-  const list = await getPerformanceArchivePlanSimpleList();
-  planOptions.value = list.map((item) => ({
-    label: item.name,
-    value: item.id,
-  }));
-  gridApi.formApi.updateSchema(useEmployeeArchiveFormSchema(planOptions.value));
-}
 
 /** 查看考核详情 */
 function openDetail(id: number) {
@@ -87,7 +75,7 @@ async function handleDelete(ids: number[]) {
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
-    schema: useEmployeeArchiveFormSchema([]),
+    schema: useEmployeeArchiveFormSchema(),
   },
   gridOptions: {
     columns: useEmployeeArchiveGridColumns(),
@@ -138,9 +126,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
   },
 });
-
-/** 初始化 */
-onMounted(loadPlanOptions);
 </script>
 
 <template>

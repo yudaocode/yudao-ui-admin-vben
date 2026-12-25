@@ -68,7 +68,12 @@ export interface WorkflowStructuredOutput {
 export const WORKFLOW_STRUCTURED_OUTPUT_DEFAULT_SCHEMA = JSON.stringify(
   {
     type: 'object',
-    properties: { result: { type: 'string', description: '结果' } },
+    properties: {
+      result: {
+        type: 'string',
+        description: '结果',
+      },
+    },
     required: ['result'],
   },
   null,
@@ -709,7 +714,13 @@ export function createWorkflowNodeConfig(type: string): Record<string, any> {
       modelId: undefined,
       query: '',
       instruction: '',
-      intents: [{ id: 'intent_1', name: '', description: '' }],
+      intents: [
+        {
+          id: 'intent_1',
+          name: '',
+          description: '',
+        },
+      ],
     };
   }
   if (type === AiWorkflowNodeTypeEnum.CHANNEL) {
@@ -946,7 +957,14 @@ export function pickWorkflowResourceNames(
   source: AiWorkflowResourceNames,
 ): AiWorkflowResourceNames {
   const { models, agents, knowledges, mcps, tools, channels } = source;
-  return { models, agents, knowledges, mcps, tools, channels };
+  return {
+    models,
+    agents,
+    knowledges,
+    mcps,
+    tools,
+    channels,
+  };
 }
 
 /** 保存前的基础校验；引用、连线等完整校验由后端 validate 负责。通过时返回 undefined */

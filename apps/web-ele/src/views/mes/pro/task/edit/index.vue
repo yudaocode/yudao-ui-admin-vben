@@ -52,7 +52,11 @@ async function handleSave() {
         const workOrder = task?.workOrderId
           ? await getWorkOrder(task.workOrderId)
           : undefined;
-        return { change, task, workOrder };
+        return {
+          change,
+          task,
+          workOrder,
+        };
       }),
     );
     const updates = checkedChanges.filter(

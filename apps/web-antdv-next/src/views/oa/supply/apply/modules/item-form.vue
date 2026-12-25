@@ -87,8 +87,8 @@ function handleSelectItem(item: OaSupplyItemRespVO) {
   emit('update:items', [...tableData.value]);
 }
 
-/** 删除领用物品 */
-function handleDelete(row: OaSupplyIssueRespVO) {
+/** 移除领用物品 */
+function handleRemove(row: OaSupplyIssueRespVO) {
   const index = tableData.value.findIndex((item) => item.itemId === row.itemId);
   if (index !== -1) {
     tableData.value.splice(index, 1);
@@ -144,7 +144,7 @@ defineExpose({
             label: '删除',
             type: 'link',
             danger: true,
-            onClick: handleDelete.bind(null, row),
+            onClick: handleRemove.bind(null, row),
           },
         ]"
       />

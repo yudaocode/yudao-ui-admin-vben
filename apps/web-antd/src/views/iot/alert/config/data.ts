@@ -11,13 +11,12 @@ import {
 } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
-import { getSimpleSceneRuleList } from '#/api/iot/rule/scene';
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
-import { buildStatusOptions } from '#/utils/format';
+import { SceneRuleSelect } from '#/views/iot/rule/scene/components';
 import { MailTemplateSelect } from '#/views/system/mail/template/components';
 import { NotifyTemplateSelect } from '#/views/system/notify/template/components';
 import { SmsTemplateSelect } from '#/views/system/sms/template/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 判断是否选择了指定的接收类型 */
 function hasReceiveType(values: Partial<Record<string, any>>, type: number) {
@@ -80,11 +79,9 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'sceneRuleIds',
       label: '关联场景联动规则',
-      component: 'ApiSelect',
+      component: markRaw(SceneRuleSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () => buildStatusOptions(await getSimpleSceneRuleList()),
-        labelField: 'name',
-        valueField: 'id',
         mode: 'multiple',
         placeholder: '请选择关联的场景联动规则',
       },
@@ -94,11 +91,9 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'receiveUserIds',
       label: '接收的用户',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         mode: 'multiple',
         placeholder: '请选择接收的用户',
       },

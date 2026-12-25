@@ -54,7 +54,10 @@ const [Grid] = useVbenVxeGrid({
       ajax: {
         query: async () => {
           const list = configurationList.value;
-          return { list, total: list.length };
+          return {
+            list,
+            total: list.length,
+          };
         },
       },
     },

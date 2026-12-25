@@ -22,12 +22,12 @@ import {
   ElMessage,
   ElOption,
   ElSelect,
-  ElTreeSelect,
 } from 'element-plus';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { createEmployeeList, getBoundUserIdList } from '#/api/hrm/employee';
 import { getSimpleDeptList } from '#/api/system/dept';
+import { DeptSelect } from '#/views/system/dept/components';
 import { UserDialogSelect } from '#/views/system/user/components';
 
 import { EmployeeSelect } from '../components';
@@ -190,16 +190,14 @@ async function removeRow(index: number) {
         <ElInput v-model="row.mobile" placeholder="请输入手机号" />
       </template>
       <template #deptId="{ row }">
-        <ElTreeSelect
+        <DeptSelect
           v-model="row.deptId"
-          :data="deptTree"
-          :props="{ label: 'name', children: 'children' }"
           check-strictly
           class="!w-full"
           clearable
           default-expand-all
-          node-key="id"
           placeholder="请选择部门"
+          :options="deptTree"
         />
       </template>
       <template #jobNumber="{ row }">

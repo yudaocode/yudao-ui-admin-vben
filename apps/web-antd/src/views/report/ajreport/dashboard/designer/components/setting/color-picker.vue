@@ -93,7 +93,12 @@ function parseColor(value: string): null | Rgba {
   const [r = 0, g = 0, b = 0, a = 1] = rgba[1]!
     .split(',')
     .map((part) => Number(part.trim()));
-  return { r, g, b, a };
+  return {
+    r,
+    g,
+    b,
+    a,
+  };
 }
 
 function toHex(n: number) {

@@ -17,8 +17,7 @@ import {
 } from 'vue';
 
 import { DocAlert, Page, useVbenDrawer } from '@vben/common-ui';
-import { AiAsrStatusEnum, AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
-import { getDictLabel } from '@vben/hooks';
+import { AiAsrStatusEnum, AiModelTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import {
   downloadFileFromBlobPart,
@@ -27,19 +26,12 @@ import {
 } from '@vben/utils';
 
 import { useClipboard } from '@vueuse/core';
-import {
-  ElButton,
-  ElEmpty,
-  ElMessage,
-  ElOption,
-  ElResult,
-  ElSelect,
-  ElUpload,
-} from 'element-plus';
+import { ElButton, ElEmpty, ElMessage, ElResult, ElUpload } from 'element-plus';
 
 import { recognizeAsr } from '#/api/ai/creation/asr';
 import { getSimpleModelList } from '#/api/ai/model';
 import { useUpload } from '#/components/upload/use-upload';
+import { ModelSelect } from '#/views/ai/model/components';
 import {
   convertToWav,
   getAsrMaxSeconds,
@@ -436,31 +428,16 @@ onBeforeUnmount(() => {
         <div class="mb-2 whitespace-nowrap text-sm">
           <span class="mr-1 text-[var(--el-color-danger)]">*</span>识别模型
         </div>
-        <ElSelect
+        <ModelSelect
           v-model="modelId"
           placeholder="请选择识别模型"
           class="mb-4 !w-full"
           :loading="modelLoading"
           :disabled="recording || recognizing"
           no-data-text="暂无可用的语音识别模型，请联系管理员配置"
-        >
-          <ElOption
-            v-for="item in models"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          >
-            <div class="flex items-center justify-between gap-3">
-              <span>{{ item.name }}</span>
-              <span class="text-xs text-[var(--el-text-color-secondary)]">
-                {{
-                  getDictLabel(DICT_TYPE.AI_PLATFORM, item.platform) ||
-                  item.platform
-                }}
-              </span>
-            </div>
-          </ElOption>
-        </ElSelect>
+          :options="models"
+          show-platform
+        />
 
         <div class="mb-2 flex items-center justify-between text-sm">
           <span>

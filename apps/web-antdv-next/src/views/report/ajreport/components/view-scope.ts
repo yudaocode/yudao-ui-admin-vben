@@ -4,7 +4,7 @@ import { markRaw } from 'vue';
 
 import { AJ_VIEW_SCOPE } from '@vben/plugins/ajreport';
 
-import { getSimpleRoleList } from '#/api/system/role';
+import { RoleSelect } from '#/views/system/role/components';
 import { UserDialogSelect } from '#/views/system/user/components';
 
 /**
@@ -42,11 +42,9 @@ export function useViewScopeFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'viewRoleIds',
       label: '可见角色',
-      component: 'ApiSelect',
+      component: markRaw(RoleSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleRoleList,
-        labelField: 'name',
-        valueField: 'id',
         mode: 'multiple',
         allowClear: true,
         placeholder: '请选择可见角色',

@@ -54,7 +54,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
             };
           }
           list.value = await getLedgerGeneralList(queryParams);
-          return { list: list.value, total: list.value.length };
+          return {
+            list: list.value,
+            total: list.value.length,
+          };
         },
       },
     },

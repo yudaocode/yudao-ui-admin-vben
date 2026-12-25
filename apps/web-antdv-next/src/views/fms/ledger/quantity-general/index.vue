@@ -56,7 +56,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
           const list = flattenBalanceTree(
             await getLedgerQuantityGeneralList(queryParams),
           );
-          return { list, total: list.length };
+          return {
+            list,
+            total: list.length,
+          };
         },
       },
     },

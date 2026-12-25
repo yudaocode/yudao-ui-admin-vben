@@ -138,7 +138,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
           const list = props.excludeId
             ? (data.list || []).filter((item) => item.id !== props.excludeId)
             : data.list || [];
-          return { list, total: data.total };
+          return {
+            list,
+            total: data.total,
+          };
         },
       },
     },

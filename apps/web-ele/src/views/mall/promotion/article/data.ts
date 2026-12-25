@@ -3,13 +3,15 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ArticleRespVO } from '#/api/mall/promotion/article';
 import type { ArticleCategorySimpleRespVO } from '#/api/mall/promotion/article/category';
 
+import { markRaw } from 'vue';
+
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getSimpleArticleCategoryList } from '#/api/mall/promotion/article/category';
 import { getRangePickerDefaultProps } from '#/utils';
-import { buildStatusOptions } from '#/utils/format';
+import { ArticleCategorySelect } from '#/views/mall/promotion/article/category/components';
 
 let categoryList: ArticleCategorySimpleRespVO[] = []; // 关联数据
 
@@ -41,12 +43,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'categoryId',
       label: '文章分类',
-      component: 'ApiSelect',
+      component: markRaw(ArticleCategorySelect),
       componentProps: {
-        api: async () =>
-          buildStatusOptions(await getSimpleArticleCategoryList()),
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择文章分类',
       },
       rules: 'required',
@@ -139,13 +137,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'categoryId',
       label: '文章分类',
-      component: 'ApiSelect',
+      component: markRaw(ArticleCategorySelect),
       componentProps: {
-        api: () => getSimpleArticleCategoryList(CommonStatusEnum.ENABLE),
+        status: CommonStatusEnum.ENABLE,
         clearable: true,
-        labelField: 'name',
         placeholder: '请选择文章分类',
-        valueField: 'id',
       },
     },
     {

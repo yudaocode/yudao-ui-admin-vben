@@ -35,7 +35,6 @@ import {
   RadioGroup,
   Row,
   Select,
-  TreeSelect,
 } from 'antdv-next';
 import dayjs from 'dayjs';
 
@@ -47,6 +46,7 @@ import {
 } from '#/api/hrm/salary/employee-info';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { EmployeeSelect as HrmEmployeeSelect } from '#/views/hrm/employee/components';
+import { DeptSelect } from '#/views/system/dept/components';
 
 import { useBatchSalaryEditGridColumns } from '../data';
 
@@ -202,22 +202,17 @@ watch(
       <Row :gutter="20">
         <Col :span="12">
           <FormItem label="部门范围">
-            <TreeSelect
-              v-model:value="formData.deptIds"
-              :field-names="{
-                label: 'name',
-                value: 'id',
-                children: 'children',
-              }"
-              :tree-data="deptTree"
+            <DeptSelect
+              v-model="formData.deptIds"
               allow-clear
               class="w-full"
               multiple
               placeholder="请选择调薪部门"
               show-search
-              tree-node-filter-prop="name"
               tree-default-expand-all
               @change="formRef?.validateFields(['employeeIds'])"
+              :options="deptTree"
+              tree-node-filter-prop="label"
             />
           </FormItem>
         </Col>

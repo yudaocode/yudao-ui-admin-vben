@@ -12,13 +12,12 @@ import { getIntDictOptions } from '@vben/hooks';
 import { formatYuan } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getSimpleProductList } from '#/api/erp/product/product';
-import { getSimpleCustomerList } from '#/api/erp/sale/customer';
-import { getSimpleWarehouseList } from '#/api/erp/stock/warehouse';
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
-import { buildStatusOptions } from '#/utils/format';
 import { ErpAccountSelect } from '#/views/erp/finance/account/components';
+import { ErpProductSelect } from '#/views/erp/product/product/components';
+import { ErpCustomerSelect } from '#/views/erp/sale/customer/components';
+import { ErpWarehouseSelect } from '#/views/erp/stock/warehouse/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'edit';
@@ -71,29 +70,22 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: '客户',
-      component: 'ApiSelect',
+      component: markRaw(ErpCustomerSelect),
       componentProps: {
         disabled: true,
         placeholder: '请选择客户',
         clearable: true,
         filterable: true,
-        api: async () => buildStatusOptions(await getSimpleCustomerList()),
-        labelField: 'name',
-        valueField: 'id',
       },
       rules: 'required',
     },
     {
       fieldName: 'saleUserId',
       label: '销售人员',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
         placeholder: '请选择销售人员',
         clearable: true,
-        filterable: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
       },
     },
     {
@@ -353,14 +345,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'productId',
       label: '产品',
-      component: 'ApiSelect',
+      component: markRaw(ErpProductSelect),
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择产品',
         clearable: true,
-        filterable: true,
-        api: () => getSimpleProductList(CommonStatusEnum.ENABLE),
-        labelField: 'name',
-        valueField: 'id',
       },
     },
     {
@@ -375,40 +364,31 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: '客户',
-      component: 'ApiSelect',
+      component: markRaw(ErpCustomerSelect),
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择客户',
         clearable: true,
         filterable: true,
-        api: () => getSimpleCustomerList(CommonStatusEnum.ENABLE),
-        labelField: 'name',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'warehouseId',
       label: '仓库',
-      component: 'ApiSelect',
+      component: markRaw(ErpWarehouseSelect),
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择仓库',
         clearable: true,
-        filterable: true,
-        api: () => getSimpleWarehouseList(CommonStatusEnum.ENABLE),
-        labelField: 'name',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'creator',
       label: '创建人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
         placeholder: '请选择创建人',
         clearable: true,
-        filterable: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
       },
     },
     {
@@ -560,14 +540,11 @@ export function useOrderGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'productId',
       label: '产品',
-      component: 'ApiSelect',
+      component: markRaw(ErpProductSelect),
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择产品',
         clearable: true,
-        filterable: true,
-        api: () => getSimpleProductList(CommonStatusEnum.ENABLE),
-        labelField: 'name',
-        valueField: 'id',
       },
     },
     {

@@ -5,12 +5,14 @@ import type {
   MailTemplateSaveReqVO,
 } from '#/api/system/mail/template';
 
+import { markRaw } from 'vue';
+
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getSimpleMailAccountList } from '#/api/system/mail/account';
 import { getRangePickerDefaultProps } from '#/utils';
+import { MailAccountSelect } from '#/views/system/mail/account/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema<MailTemplateSaveReqVO>[] {
@@ -44,11 +46,9 @@ export function useFormSchema(): VbenFormSchema<MailTemplateSaveReqVO>[] {
     {
       fieldName: 'accountId',
       label: '邮箱账号',
-      component: 'ApiSelect',
+      component: markRaw(MailAccountSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleMailAccountList,
-        labelField: 'mail',
-        valueField: 'id',
         placeholder: '请选择邮箱账号',
       },
       rules: 'required',
@@ -179,11 +179,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'accountId',
       label: '邮箱账号',
-      component: 'ApiSelect',
+      component: markRaw(MailAccountSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleMailAccountList,
-        labelField: 'mail',
-        valueField: 'id',
         allowClear: true,
         placeholder: '请选择邮箱账号',
       },

@@ -15,6 +15,7 @@ const props = withDefaults(
     clearable?: boolean;
     disabled?: boolean;
     excludeIds?: number[];
+    hideDisabled?: boolean; // 是否隐藏停用渠道，默认置底且不可选
     modelValue?: number;
     placeholder?: string;
     showSearch?: boolean;
@@ -23,6 +24,7 @@ const props = withDefaults(
     clearable: true,
     disabled: false,
     excludeIds: () => [],
+    hideDisabled: false,
     modelValue: undefined,
     placeholder: '请选择招聘渠道',
     showSearch: true,
@@ -42,7 +44,7 @@ const channelOptions = computed(() =>
     channelList.value.filter(
       (channel) => !props.excludeIds.includes(channel.id),
     ),
-  ),
+  ).filter((channel) => !props.hideDisabled || !channel.disabled),
 );
 
 const selectValue = computed({

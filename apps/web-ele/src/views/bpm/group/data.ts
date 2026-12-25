@@ -6,7 +6,7 @@ import type {
 } from '#/api/bpm/user-group';
 import type { UserSimpleRespVO } from '#/api/system/user';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
@@ -16,6 +16,7 @@ import { ElTag } from 'element-plus';
 import { z } from '#/adapter/form';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
+import { UserSelect } from '#/views/system/user/components';
 
 let userList: UserSimpleRespVO[] = []; // 关联数据
 
@@ -55,12 +56,9 @@ export function useFormSchema(): VbenFormSchema<BpmUserGroupSaveReqVO>[] {
     {
       fieldName: 'userIds',
       label: '成员',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
         placeholder: '请选择成员',
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         multiple: true,
       },
       rules: z

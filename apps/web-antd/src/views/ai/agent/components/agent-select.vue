@@ -1,4 +1,4 @@
-<!-- AI Agent 选择器：当前用户可用的（本人的，或已公开且启用的） -->
+<!-- AI Agent 选择器：默认是当前用户可用的（本人的，或已公开且启用的），控制台可选全部 -->
 <script lang="ts" setup>
 import type { AiAgentRespVO } from '#/api/ai/agent';
 
@@ -6,15 +6,17 @@ import { computed, onMounted, ref } from 'vue';
 
 import { Select } from 'ant-design-vue';
 
-import { getSimpleAgentList } from '#/api/ai/agent';
+import { getAgentAdminSimpleList, getSimpleAgentList } from '#/api/ai/agent';
 
 defineOptions({ name: 'AiAgentSelect', inheritAttrs: false });
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
+    admin?: boolean; // 是否控制台使用：是，全部 Agent；否，当前用户可用的 Agent
     placeholder?: string;
   }>(),
   {
+    admin: false,
     placeholder: '请选择 Agent',
   },
 );
@@ -40,7 +42,9 @@ function format(value?: number | number[]) {
 onMounted(async () => {
   loading.value = true;
   try {
-    list.value = await getSimpleAgentList();
+    list.value = await (props.admin
+      ? getAgentAdminSimpleList()
+      : getSimpleAgentList());
   } finally {
     loading.value = false;
   }

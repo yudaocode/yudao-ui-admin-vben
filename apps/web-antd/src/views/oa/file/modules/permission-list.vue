@@ -56,7 +56,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       ajax: {
         query: async () => {
           const data = await getFilePermissionList(nodeId.value);
-          return { list: data, total: data.length };
+          return {
+            list: data,
+            total: data.length,
+          };
         },
       },
     },

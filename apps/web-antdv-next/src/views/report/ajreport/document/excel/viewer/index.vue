@@ -418,7 +418,11 @@ function renderForm(
     name,
     children: Object.entries(params ?? {}).map(([paramName, value]) => {
       const config = viewConfig?.params?.[name]?.[paramName];
-      return { name: paramName, value: toFormValue(value, config), config };
+      return {
+        name: paramName,
+        value: toFormValue(value, config),
+        config,
+      };
     }),
   }));
 }
@@ -712,7 +716,10 @@ async function encodeBrowserXlsx(): Promise<null | {
     return null;
   }
   assertCurrent();
-  return { blob: new Blob([bytes], { type: XLSX_MIME_TYPE }), warnings };
+  return {
+    blob: new Blob([bytes], { type: XLSX_MIME_TYPE }),
+    warnings,
+  };
 }
 
 /**

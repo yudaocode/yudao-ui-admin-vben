@@ -429,5 +429,11 @@ export const useMessageSender = () => {
     }
   };
 
-  return { send, sendRaw, recall, readActive, syncPrivateReadStatus };
+  return {
+    send,
+    sendRaw,
+    recall,
+    readActive,
+    syncPrivateReadStatus,
+  };
 };

@@ -22,7 +22,10 @@ export function syncAntdGlobalConfig() {
     if (preferences.app.compact) {
       algorithm.push(theme.compactAlgorithm);
     }
-    return { algorithm, token: tokens };
+    return {
+      algorithm,
+      token: tokens,
+    };
   });
 
   const apply = () =>
@@ -32,7 +35,10 @@ export function syncAntdGlobalConfig() {
     });
 
   apply();
-  return { apply, tokenTheme };
+  return {
+    apply,
+    tokenTheme,
+  };
 }
 </script>
 

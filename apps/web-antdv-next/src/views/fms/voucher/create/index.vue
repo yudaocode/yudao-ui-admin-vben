@@ -79,8 +79,10 @@ import {
   updateVoucherReviewStatus,
 } from '#/api/fms/voucher';
 import { $t } from '#/locales';
-import { buildStatusOptions } from '#/utils/format';
-import { FmsAuxiliaryItemForm as ItemForm } from '#/views/fms/config/auxiliary/components';
+import {
+  FmsAuxiliaryItemSelect,
+  FmsAuxiliaryItemForm as ItemForm,
+} from '#/views/fms/config/auxiliary/components';
 import { FmsDigestLibrary } from '#/views/fms/config/digest/components';
 import { FmsSubjectForm as SubjectForm } from '#/views/fms/config/subject/components';
 import {
@@ -477,7 +479,11 @@ function disableVoucherDate(date: Dayjs) {
 
 /** 创建空白凭证分录 */
 function createEmptyEntry(): VoucherEntryForm {
-  return { rowKey: Symbol('voucher-entry'), digest: '', auxiliaries: [] };
+  return {
+    rowKey: Symbol('voucher-entry'),
+    digest: '',
+    auxiliaries: [],
+  };
 }
 
 /** 空摘要沿用上一条分录 */
@@ -701,17 +707,6 @@ function getEntrySubjectSelectOptions(entry: VoucherEntryForm) {
     label: `${subject.code} ${subject.name}`,
     value: subject.id!,
   }));
-}
-
-/** 构建辅助核算项目下拉选项 */
-function getAuxiliaryItemSelectOptions(auxiliaryTypeId: number) {
-  return buildStatusOptions(auxiliaryOptions[auxiliaryTypeId] || []).map(
-    (item) => ({
-      disabled: item.disabled,
-      label: `${item.code} ${item.name}`,
-      value: item.id,
-    }),
-  );
 }
 
 /** 格式化分录余额 */
@@ -1730,22 +1725,19 @@ onBeforeUnmount(removePageShortcutListener);
                         "
                         class="mt-[4px] flex flex-wrap gap-[4px]"
                       >
-                        <Select
+                        <FmsAuxiliaryItemSelect
                           v-for="auxiliaryTypeId in getSubject(entry.subjectId)
                             ?.auxiliaryTypeIds"
                           :key="auxiliaryTypeId"
-                          v-model:value="
+                          v-model="
                             getEntryAuxiliary(entry, auxiliaryTypeId).itemId
                           "
-                          :options="
-                            getAuxiliaryItemSelectOptions(auxiliaryTypeId)
-                          "
+                          :options="auxiliaryOptions[auxiliaryTypeId] || []"
+                          :clearable="false"
                           :placeholder="
                             auxiliaryTypeMap.get(auxiliaryTypeId)?.name
                           "
                           class="!w-[calc(50%-2px)]"
-                          option-filter-prop="label"
-                          show-search
                           @change="loadEntryAuxiliaryBalance(entry)"
                         >
                           <template
@@ -1754,9 +1746,8 @@ onBeforeUnmount(removePageShortcutListener);
                                 'fms:config:auxiliary:create',
                               ]) && fmsStore.isAccountSetWritable
                             "
-                            #popupRender="menuNode"
+                            #footer
                           >
-                            <component :is="menuNode" />
                             <Button
                               class="m-[4px]"
                               size="small"
@@ -1771,7 +1762,7 @@ onBeforeUnmount(removePageShortcutListener);
                               }}
                             </Button>
                           </template>
-                        </Select>
+                        </FmsAuxiliaryItemSelect>
                       </div>
                     </template>
                     <div

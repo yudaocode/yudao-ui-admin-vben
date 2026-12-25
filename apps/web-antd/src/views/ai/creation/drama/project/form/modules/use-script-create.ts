@@ -216,5 +216,11 @@ export function useScriptCreate() {
     onBeforeUnmount(() => viewers--);
   }
 
-  return { job, running, start, clear, watchJob };
+  return {
+    job,
+    running,
+    start,
+    clear,
+    watchJob,
+  };
 }

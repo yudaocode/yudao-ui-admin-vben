@@ -3,13 +3,14 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { DictDataSaveReqVO } from '#/api/system/dict/data';
 import type { DictTypeSaveReqVO } from '#/api/system/dict/type';
 
+import { markRaw } from 'vue';
+
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getSimpleDictTypeList } from '#/api/system/dict/type';
 import { getRangePickerDefaultProps } from '#/utils';
-import { buildStatusOptions } from '#/utils/format';
+import { DictTypeSelect } from '#/views/system/dict/components';
 
 /** 类型新增/修改的表单 */
 export function useTypeFormSchema(): VbenFormSchema<DictTypeSaveReqVO>[] {
@@ -185,12 +186,10 @@ export function useDataFormSchema(): VbenFormSchema<DictDataSaveReqVO>[] {
     {
       fieldName: 'dictType',
       label: '字典类型',
-      component: 'ApiSelect',
+      component: markRaw(DictTypeSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () => buildStatusOptions(await getSimpleDictTypeList()),
         placeholder: '请输入字典类型',
-        labelField: 'name',
-        valueField: 'type',
       },
       rules: 'required',
       dependencies: {

@@ -12,10 +12,10 @@ import {
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getAgentAdminSimpleList } from '#/api/ai/agent';
-import { getSimpleHookList } from '#/api/ai/hook';
-import { getSimpleSensitiveWordConfigList } from '#/api/ai/safety';
+import { AgentSelect } from '#/views/ai/agent/components';
+import { HookSelect } from '#/views/ai/hook/components';
 import { ModelSelect } from '#/views/ai/model/components';
+import { SensitiveWordConfigSelect } from '#/views/ai/safety/components';
 
 /** 高级设置的字段：打开时从编排台复制，确定时写回 */
 export type AgentAdvanced = Pick<
@@ -154,14 +154,9 @@ export function useAdvancedFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'hookIds',
       label: 'Hook',
-      component: 'ApiSelect',
+      component: markRaw(HookSelect),
       componentProps: {
-        api: getSimpleHookList,
-        labelField: 'name',
-        valueField: 'id',
-        multiple: true,
         clearable: true,
-        filterable: true,
         placeholder: '无（不使用 Hook）',
       },
       help: '在每条回复的模型执行前后、每次工具执行前后依次调用，选择顺序就是执行顺序',
@@ -175,13 +170,9 @@ export function useAdvancedFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'sensitiveWordConfigId',
       label: '敏感词配置',
-      component: 'ApiSelect',
+      component: markRaw(SensitiveWordConfigSelect),
       componentProps: {
-        api: getSimpleSensitiveWordConfigList,
-        labelField: 'name',
-        valueField: 'id',
         clearable: true,
-        filterable: true,
         placeholder: '请选择敏感词配置',
       },
       dependencies: {
@@ -237,12 +228,9 @@ export function useAgentFilterSchema() {
   return {
     fieldName: 'agentId',
     label: 'Agent',
-    component: 'ApiSelect',
+    component: markRaw(AgentSelect),
     componentProps: {
-      api: () => getAgentAdminSimpleList(),
-      labelField: 'name',
-      valueField: 'id',
-      filterable: true,
+      admin: true,
       clearable: true,
       placeholder: '请选择 Agent',
     },

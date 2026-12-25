@@ -2,7 +2,7 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmSalarySlipRespVO } from '#/api/hrm/salary/slip';
 
-import { ref } from 'vue';
+import { markRaw, ref } from 'vue';
 
 import { confirm, prompt, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
@@ -16,6 +16,7 @@ import {
   updateSalarySlipRemark,
 } from '#/api/hrm/salary/slip';
 import { executeBatch, formatHrmMoney } from '#/views/hrm/utils';
+import { DeptSelect } from '#/views/system/dept/components';
 
 import SlipDetail from './slip-detail.vue';
 
@@ -91,18 +92,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       {
         fieldName: 'deptId',
         label: '部门',
-        component: 'ApiTreeSelect',
+        component: markRaw(DeptSelect),
         componentProps: {
           checkStrictly: true,
           clearable: true,
-          api: async () => {
-            const { getSimpleDeptList } = await import('#/api/system/dept');
-            const { handleTree } = await import('@vben/utils');
-            return handleTree(await getSimpleDeptList());
-          },
-          labelField: 'name',
-          valueField: 'id',
-          childrenField: 'children',
           placeholder: '请选择部门',
           defaultExpandAll: true,
         },

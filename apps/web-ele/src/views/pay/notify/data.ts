@@ -3,15 +3,15 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PayNotifyTaskRespVO } from '#/api/pay/notify';
 import type { DescriptionItemSchema } from '#/components/description';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
-import { getSimpleAppList } from '#/api/pay/app';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
+import { PayAppSelect } from '#/views/pay/app/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -19,11 +19,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'appId',
       label: '应用编号',
-      component: 'ApiSelect',
+      component: markRaw(PayAppSelect),
       componentProps: {
-        api: getSimpleAppList,
-        labelField: 'name',
-        valueField: 'id',
         clearable: true,
         placeholder: '请选择应用编号',
       },

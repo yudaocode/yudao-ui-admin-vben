@@ -18,8 +18,8 @@ import { useReturnFormSchema } from '../data';
 const emit = defineEmits<{
   success: [];
 }>();
+const title = computed(() => `归还确认 - ${formData.value?.itemName || ''}`);
 const formData = ref<OaSupplyIssueRespVO>();
-const getTitle = computed(() => `归还确认 - ${formData.value?.itemName || ''}`);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -88,7 +88,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[550px]">
+  <Modal :title="title" class="w-[550px]">
     <Form class="mx-4" />
   </Modal>
 </template>

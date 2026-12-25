@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { AiChannelRespVO } from '#/api/ai/channel';
 
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 import { Select } from 'ant-design-vue';
 
@@ -10,18 +10,21 @@ import { getSimpleChannelList } from '#/api/ai/channel';
 
 defineOptions({ name: 'AiChannelSelect', inheritAttrs: false });
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
+    options?: Pick<AiChannelRespVO, 'id' | 'name'>[]; // 父级已加载的渠道，传入后（含空数组）不再自查
     placeholder?: string;
   }>(),
   {
+    options: undefined,
     placeholder: '请选择消息渠道',
   },
 );
 
 const modelValue = defineModel<number>();
 
-const list = ref<AiChannelRespVO[]>([]); // 当前用户可用的消息渠道
+const loadedList = ref<AiChannelRespVO[]>([]); // 未传 options 时查询的消息渠道
+const list = computed(() => props.options ?? loadedList.value);
 
 /** 按渠道名称过滤 */
 function filterOption(input: string, option: any) {
@@ -38,7 +41,10 @@ function format(value?: number) {
 
 /** 初始化 */
 onMounted(async () => {
-  list.value = await getSimpleChannelList();
+  if (props.options) {
+    return;
+  }
+  loadedList.value = await getSimpleChannelList();
 });
 
 /** 供父组件获取选项的显示文本 */

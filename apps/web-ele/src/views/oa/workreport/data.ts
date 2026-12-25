@@ -2,12 +2,13 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OaWorkReportRespVO } from '#/api/oa/workreport';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE, OA_WORK_REPORT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { handleTree } from '@vben/utils';
 
-import { getSimpleDeptList } from '#/api/system/dept';
 import { getRangePickerDefaultProps } from '#/utils';
+import { DeptSelect } from '#/views/system/dept/components';
 
 export const workReportTypeTabs = [
   { key: OA_WORK_REPORT_TYPE.DAILY, label: '工作日报' },
@@ -166,13 +167,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '申请部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
         checkStrictly: true,
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         clearable: true,
         placeholder: '请选择申请部门',
         defaultExpandAll: true,

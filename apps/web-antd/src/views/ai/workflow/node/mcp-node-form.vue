@@ -10,6 +10,7 @@ import { AiWorkflowNodeTypeEnum } from '@vben/constants';
 import { Form, InputNumber, Select } from 'ant-design-vue';
 
 import { getSimpleMcpList } from '#/api/ai/mcp';
+import { McpSelect } from '#/views/ai/mcp/components';
 import {
   getWorkflowSchemaArguments,
   WORKFLOW_TOOL_TIMEOUTS,
@@ -91,16 +92,13 @@ onMounted(async () => {
 <template>
   <Form layout="vertical">
     <Form.Item label="MCP 服务" required>
-      <Select
-        v-model:value="config.mcpId"
-        class="w-full"
+      <McpSelect
+        v-model="config.mcpId"
         placeholder="请选择 MCP 服务"
-        show-search
-        option-filter-prop="label"
         :loading="loading"
-        :options="mcps.map((item) => ({ label: item.name, value: item.id }))"
         data-testid="workflow-mcp-select"
         @change="handleMcpChange"
+        :options="mcps"
       />
       <div class="text-muted-foreground mt-1 text-xs leading-[18px]">
         列出你可用的 MCP

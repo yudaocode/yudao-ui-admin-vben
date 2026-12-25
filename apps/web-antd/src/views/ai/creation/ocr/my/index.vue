@@ -13,24 +13,16 @@ import {
 } from 'vue';
 
 import { DocAlert, Page, useVbenDrawer } from '@vben/common-ui';
-import { AiOcrStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictLabel } from '@vben/hooks';
+import { AiOcrStatusEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { downloadFileFromBlobPart, formatMsDuration } from '@vben/utils';
 
 import { useClipboard, useEventListener } from '@vueuse/core';
-import {
-  Button,
-  Card,
-  Empty,
-  message,
-  Result,
-  Select,
-  SelectOption,
-} from 'ant-design-vue';
+import { Button, Card, Empty, message, Result } from 'ant-design-vue';
 
 import { getOcrModelList, recognizeOcr } from '#/api/ai/creation/ocr';
 import { useUpload } from '#/components/upload/use-upload';
+import { ModelSelect } from '#/views/ai/model/components';
 
 import History from './modules/history-drawer.vue';
 import ImagePane from './modules/image-pane.vue';
@@ -287,31 +279,16 @@ onBeforeUnmount(revokeObjectUrl);
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <span class="text-sm">识别服务</span>
-            <Select
-              v-model:value="modelId"
+            <ModelSelect
+              v-model="modelId"
               placeholder="请选择识别服务"
               class="!w-60"
               :loading="modelLoading"
               :disabled="recognizing"
               not-found-content="暂无可用的识别服务，请联系管理员配置"
-            >
-              <SelectOption
-                v-for="model in models"
-                :key="model.id"
-                :value="model.id"
-                :label="model.name"
-              >
-                <div class="flex items-center justify-between gap-3">
-                  <span>{{ model.name }}</span>
-                  <span class="text-xs text-gray-500">
-                    {{
-                      getDictLabel(DICT_TYPE.AI_PLATFORM, model.platform) ||
-                      model.platform
-                    }}
-                  </span>
-                </div>
-              </SelectOption>
-            </Select>
+              :options="models"
+              show-platform
+            />
             <Button
               type="primary"
               :loading="recognizing"

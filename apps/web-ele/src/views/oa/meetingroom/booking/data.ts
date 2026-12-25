@@ -11,12 +11,12 @@ import {
   OaMeetingRoomReminderType,
 } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { formatDateTime, handleTree } from '@vben/utils';
+import { formatDateTime } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
+import { DeptSelect } from '#/views/system/dept/components';
 import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
@@ -227,13 +227,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '申请部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
         checkStrictly: true,
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         clearable: true,
         placeholder: '请选择申请部门',
         defaultExpandAll: true,

@@ -15,8 +15,8 @@ import { useStockFormSchema } from '../data';
 const emit = defineEmits<{
   success: [];
 }>();
+const title = computed(() => `入库 - ${formData.value?.name || ''}`);
 const formData = ref<OaSupplyItemRespVO>();
-const getTitle = computed(() => `入库 - ${formData.value?.name || ''}`);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -65,7 +65,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[550px]">
+  <Modal :title="title" class="w-[550px]">
     <Form class="mx-4" />
   </Modal>
 </template>

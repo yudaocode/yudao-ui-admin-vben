@@ -79,7 +79,10 @@ function calculateSpace(index: number) {
   const columns = props.property.layoutType === 'twoCol' ? 2 : 1; // 商品的列数
   const marginLeft = index % columns === 0 ? '0' : `${props.property.space}px`; // 第一列没有左边距
   const marginTop = index < columns ? '0' : `${props.property.space}px`; // 第一行没有上边距
-  return { marginLeft, marginTop };
+  return {
+    marginLeft,
+    marginTop,
+  };
 }
 
 const containerRef = ref();
@@ -91,7 +94,9 @@ function calculateWidth() {
     // 双列时每列的宽度为：（总宽度 - 间距）/ 2
     width = `${(containerRef.value.offsetWidth - props.property.space) / 2}px`;
   }
-  return { width };
+  return {
+    width,
+  };
 }
 </script>
 <template>

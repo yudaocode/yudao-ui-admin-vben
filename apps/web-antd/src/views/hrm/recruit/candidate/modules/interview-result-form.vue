@@ -18,9 +18,7 @@ const emit = defineEmits<{
 }>();
 const cancelMode = ref(false);
 const interviewId = ref(0);
-const getTitle = computed(() =>
-  cancelMode.value ? '取消面试' : '登记面试结果',
-);
+const title = computed(() => (cancelMode.value ? '取消面试' : '登记面试结果'));
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -91,7 +89,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[640px]">
+  <Modal :title="title" class="w-[640px]">
     <Form class="mx-4" />
   </Modal>
 </template>

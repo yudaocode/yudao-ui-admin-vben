@@ -9,11 +9,10 @@ import { useVbenModal } from '@vben/common-ui';
 import { ElButton, ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
-import { getSimpleTagList } from '#/api/member/tag';
 import { getUser, updateUser } from '#/api/member/user';
 import { $t } from '#/locales';
 
-import { TagForm } from '../../tag/components';
+import { MemberTagSelect, TagForm } from '../../tag/components';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits<{ success: [] }>();
@@ -39,21 +38,11 @@ const [TagFormModal, tagFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 新增标签后刷新当前选择项 */
-async function handleTagCreated() {
-  const tags = await getSimpleTagList();
-  await formApi.updateSchema([
-    {
-      fieldName: 'tagIds',
-      component: 'Select',
-      componentProps: {
-        options: tags.map((tag) => ({
-          label: tag.name,
-          value: tag.id,
-        })),
-      },
-    },
-  ]);
+/** 新增标签后刷新标签选项 */
+function handleTagCreated() {
+  formApi
+    .getFieldComponentRef<InstanceType<typeof MemberTagSelect>>('tagIds')
+    ?.reload();
 }
 
 const [Modal, modalApi] = useVbenModal<{ id?: number }>({

@@ -2,21 +2,19 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmAttendanceMonthRecordRespVO } from '#/api/hrm/attendance/statistics';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { formatDate, handleTree, isIdType, parseId } from '@vben/utils';
+import { formatDate, isIdType, parseId } from '@vben/utils';
 
-import { getSimpleDeptList } from '#/api/system/dept';
 import { formatHrmDays, formatHrmMoney } from '#/views/hrm/utils';
+import { DeptSelect } from '#/views/system/dept/components';
 
-/** 部门多选 ApiTreeSelect 配置 */
+/** 部门多选 选择配置 */
 export function useDeptTreeSelectProps() {
   return {
     checkStrictly: true,
-    api: async () => handleTree(await getSimpleDeptList()),
-    labelField: 'name',
-    valueField: 'id',
-    childrenField: 'children',
     multiple: true,
     placeholder: '请选择部门',
     defaultExpandAll: true,
@@ -49,7 +47,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptIds',
       label: '部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: useDeptTreeSelectProps(),
     },
     {

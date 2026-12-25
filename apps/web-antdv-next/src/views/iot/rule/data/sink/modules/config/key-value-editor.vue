@@ -61,7 +61,11 @@ watch(
     }
     items.value = Object.entries(props.modelValue).map(([key, value]) => {
       uidCounter += 1;
-      return { _uid: uidCounter, key, value };
+      return {
+        _uid: uidCounter,
+        key,
+        value,
+      };
     });
   },
 );

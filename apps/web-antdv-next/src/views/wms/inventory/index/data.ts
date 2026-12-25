@@ -4,9 +4,11 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { WmsInventoryRespVO } from '#/api/wms/inventory';
 
+import { markRaw } from 'vue';
+
 import { InventoryDimensionEnum } from '@vben/constants';
 
-import { getSimpleWarehouseList } from '#/api/wms/md/warehouse';
+import { WmsWarehouseSelect } from '#/views/wms/md/warehouse/components';
 
 const dimensionOptions = [
   { label: '仓库', value: InventoryDimensionEnum.WAREHOUSE },
@@ -58,14 +60,11 @@ export function useGridFormSchema(
     {
       fieldName: 'warehouseId',
       label: '仓库',
-      component: 'ApiSelect',
+      component: markRaw(WmsWarehouseSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleWarehouseList,
-        labelField: 'name',
         placeholder: '请选择仓库',
-        showSearch: true,
-        valueField: 'id',
       },
     },
     {

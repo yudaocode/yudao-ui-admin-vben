@@ -7,7 +7,7 @@ import type {
   MesMdWorkstationToolSaveReqVO,
 } from '#/api/mes/md/workstation/tool';
 
-import { computed, ref, watch } from 'vue';
+import { computed, markRaw, ref, watch } from 'vue';
 
 import { message, Modal } from 'ant-design-vue';
 
@@ -19,8 +19,8 @@ import {
   getWorkstationToolList,
   updateWorkstationTool,
 } from '#/api/mes/md/workstation/tool';
-import { getSimpleToolTypeList } from '#/api/mes/tm/tool/type';
 import { $t } from '#/locales';
+import { TmToolTypeSelect } from '#/views/mes/tm/tool/type/components';
 
 defineOptions({ name: 'MesMdWorkstationToolList' });
 
@@ -63,13 +63,11 @@ const [Form, formApi] = useVbenForm({
     {
       fieldName: 'toolTypeId',
       label: '工具类型',
-      component: 'ApiSelect',
+      component: markRaw(TmToolTypeSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleToolTypeList,
-        labelField: 'name',
         placeholder: '请选择工具类型',
-        valueField: 'id',
       },
       dependencies: {
         triggerFields: ['id'],

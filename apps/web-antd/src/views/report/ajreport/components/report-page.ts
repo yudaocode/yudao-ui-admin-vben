@@ -33,5 +33,8 @@ export function useReportPage() {
     openWindow(route.href);
   }
 
-  return { hasReportPage, openReportPage };
+  return {
+    hasReportPage,
+    openReportPage,
+  };
 }

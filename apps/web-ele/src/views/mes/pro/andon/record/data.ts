@@ -8,11 +8,11 @@ import { markRaw } from 'vue';
 import { DICT_TYPE, MesProWorkOrderStatusEnum } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 import { MdWorkstationSelect } from '#/views/mes/md/workstation/components';
 import { ProProcessSelect } from '#/views/mes/pro/process/components';
 import { ProWorkOrderSelect } from '#/views/mes/pro/work-order/components';
+import { UserSelect } from '#/views/system/user/components';
 
 import { AndonConfigSelect } from '../config/components';
 
@@ -34,25 +34,19 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '发起人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
         clearable: true,
-        labelField: 'nickname',
         placeholder: '请选择发起人',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'handlerUserId',
       label: '处置人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
         clearable: true,
-        labelField: 'nickname',
         placeholder: '请选择处置人',
-        valueField: 'id',
       },
     },
     {
@@ -167,13 +161,10 @@ export function useFormSchema(
       ? {
           fieldName: 'userId',
           label: '发起人',
-          component: 'ApiSelect',
+          component: markRaw(UserSelect),
           componentProps: {
-            api: getSimpleUserList,
             clearable: true,
-            labelField: 'nickname',
             placeholder: '请选择发起人',
-            valueField: 'id',
           },
           rules: 'selectRequired',
         }
@@ -284,13 +275,10 @@ export function useFormSchema(
             ? {
                 fieldName: 'handlerUserId',
                 label: '处置人',
-                component: 'ApiSelect',
+                component: markRaw(UserSelect),
                 componentProps: {
-                  api: getSimpleUserList,
                   clearable: true,
-                  labelField: 'nickname',
                   placeholder: '请选择处置人',
-                  valueField: 'id',
                 },
               }
             : {

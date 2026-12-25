@@ -105,7 +105,10 @@ function handleSpanMethod({
     }
     rowspan += 1;
   }
-  return { colspan: 1, rowspan };
+  return {
+    colspan: 1,
+    rowspan,
+  };
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

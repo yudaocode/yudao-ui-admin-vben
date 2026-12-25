@@ -26,7 +26,7 @@ const [PositionChangeModal, positionChangeModalApi] = useVbenModal({
 });
 
 /** 打开调岗表单弹窗 */
-function openForm() {
+function handleForm() {
   positionChangeModalApi
     .setData({ employee: props.employee, mode: 'transfer' })
     .open();
@@ -67,7 +67,7 @@ defineExpose({ refresh: () => gridApi.query() });
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:employee:update'],
-              onClick: openForm,
+              onClick: handleForm,
             },
           ]"
         />

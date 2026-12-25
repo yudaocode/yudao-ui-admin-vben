@@ -1234,7 +1234,11 @@ function buildAnswerData(
   ask: SessionMessageAsk,
   answers: SessionMessageAskAnswer[],
 ) {
-  return { messageId: askMessage.id, toolCallId: ask.toolCallId, answers };
+  return {
+    messageId: askMessage.id,
+    toolCallId: ask.toolCallId,
+    answers,
+  };
 }
 
 const confirmingTool = ref<{ messageId: number; partId: string }>(); // 正在提交确认的工具调用

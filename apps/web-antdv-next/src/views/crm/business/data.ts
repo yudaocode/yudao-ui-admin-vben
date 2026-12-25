@@ -4,13 +4,15 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmBusinessRespVO } from '#/api/crm/business';
 
+import { markRaw } from 'vue';
+
 import { useUserStore } from '@vben/stores';
 import { multiplyAmount, percentToRatio } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getSimpleBusinessStatusTypeList } from '#/api/crm/business/status';
-import { getSimpleCustomerList } from '#/api/crm/customer';
-import { getSimpleUserList } from '#/api/system/user';
+import { BusinessStatusTypeSelect } from '#/views/crm/business/status/components';
+import { CustomerSelect } from '#/views/crm/customer/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
@@ -37,15 +39,13 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
     {
       fieldName: 'ownerUserId',
       label: '负责人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       dependencies: {
         triggerFields: ['id'],
         disabled: (values) => values.id,
       },
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择负责人',
         allowClear: true,
       },
@@ -55,12 +55,10 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: '客户名称',
-      component: 'ApiSelect',
+      component: markRaw(CustomerSelect),
+      modelPropName: 'modelValue',
       componentProps: () => ({
         disabled: customerLocked.value,
-        api: getSimpleCustomerList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择客户',
         allowClear: true,
       }),
@@ -78,11 +76,9 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
     {
       fieldName: 'statusTypeId',
       label: '商机状态组',
-      component: 'ApiSelect',
+      component: markRaw(BusinessStatusTypeSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleBusinessStatusTypeList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择商机状态组',
         allowClear: true,
       },

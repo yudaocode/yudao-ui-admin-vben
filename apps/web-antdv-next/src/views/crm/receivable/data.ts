@@ -2,14 +2,18 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmReceivableRespVO } from '#/api/crm/receivable';
 
+import { markRaw } from 'vue';
+
 import { CrmAuditStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
 
 import { getSimpleContractList } from '#/api/crm/contract';
-import { getSimpleCustomerList } from '#/api/crm/customer';
 import { getSimpleReceivablePlanList } from '#/api/crm/receivable/plan';
-import { getSimpleUserList } from '#/api/system/user';
+import { ContractSelect } from '#/views/crm/contract/components';
+import { CustomerSelect } from '#/views/crm/customer/components';
+import { ReceivablePlanSelect } from '#/views/crm/receivable/plan/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -35,16 +39,14 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'ownerUserId',
       label: '负责人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       rules: 'required',
       dependencies: {
         triggerFields: ['id'],
         disabled: (values) => values.id,
       },
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择负责人',
         allowClear: true,
       },
@@ -53,12 +55,10 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: '客户名称',
-      component: 'ApiSelect',
+      component: markRaw(CustomerSelect),
+      modelPropName: 'modelValue',
       rules: 'required',
       componentProps: {
-        api: getSimpleCustomerList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择客户',
       },
       dependencies: {
@@ -78,7 +78,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'contractId',
       label: '合同名称',
-      component: 'Select',
+      component: markRaw(ContractSelect),
+      modelPropName: 'modelValue',
       rules: 'required',
       dependencies: {
         triggerFields: ['customerId'],
@@ -93,9 +94,8 @@ export function useFormSchema(): VbenFormSchema[] {
           const contracts = await getSimpleContractList(values.customerId);
           return {
             options: contracts.map((item) => ({
+              ...item,
               disabled: item.auditStatus !== CrmAuditStatusEnum.APPROVE,
-              label: item.name,
-              value: item.id,
             })),
             placeholder: '请选择合同',
             onChange: (value: number) => {
@@ -117,7 +117,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'planId',
       label: '回款期数',
-      component: 'Select',
+      component: markRaw(ReceivablePlanSelect),
+      modelPropName: 'modelValue',
       dependencies: {
         triggerFields: ['contractId'],
         disabled: (values) => !values.contractId || values.id,
@@ -134,9 +135,8 @@ export function useFormSchema(): VbenFormSchema[] {
           );
           return {
             options: plans.map((item) => ({
+              ...item,
               disabled: !!item.receivableId,
-              label: `第 ${item.period} 期`,
-              value: item.id,
             })),
             placeholder: '请选择回款期数',
             onChange: (value?: number) => {
@@ -212,11 +212,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: '客户',
-      component: 'ApiSelect',
+      component: markRaw(CustomerSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleCustomerList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择客户',
         allowClear: true,
       },

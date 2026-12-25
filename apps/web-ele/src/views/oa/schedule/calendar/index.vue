@@ -171,14 +171,9 @@ function getCalendarDaySchedules(date: string) {
   return calendarScheduleMap.value.get(date) || [];
 }
 
-/** 创建日程 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑日程 */
-function handleEdit(id: number) {
-  formModalApi.setData({ id }).open();
+/** 新增或编辑日程 */
+function handleForm(id?: number) {
+  formModalApi.setData(id ? { id } : null).open();
 }
 
 /** 查看日程详情 */
@@ -216,7 +211,7 @@ onMounted(getCalendarList);
     </template>
 
     <FormModal @success="getCalendarList" />
-    <DetailModal @edit="handleEdit" />
+    <DetailModal @edit="handleForm" />
 
     <!-- 搜索 -->
     <ElCard shadow="never" class="mb-4">
@@ -266,7 +261,7 @@ onMounted(getCalendarList);
         <ElButton
           v-if="hasAccessByCodes(['oa:schedule:create'])"
           type="primary"
-          @click="handleCreate"
+          @click="handleForm()"
         >
           新增
         </ElButton>

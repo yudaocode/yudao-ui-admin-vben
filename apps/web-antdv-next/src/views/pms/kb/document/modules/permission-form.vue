@@ -20,7 +20,7 @@ import {
 import { getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
-import { Alert, Button, message, Select, Tag, TreeSelect } from 'antdv-next';
+import { Alert, Button, message, Select, Tag } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -31,6 +31,7 @@ import {
 import { getKnowledgeLibrary } from '#/api/pms/kb/library';
 import { getKnowledgeLibraryMemberList } from '#/api/pms/kb/library/member';
 import { getDeptList } from '#/api/system/dept';
+import { DeptSelect } from '#/views/system/dept/components';
 import { UserDialogSelect } from '#/views/system/user/components';
 
 import { useGridColumns, usePermissionFormSchema } from '../data';
@@ -299,14 +300,13 @@ onMounted(async () => {
             placeholder="请选择知识库成员"
             show-search
           />
-          <TreeSelect
+          <DeptSelect
             v-else-if="libraryOpenStatus"
-            v-model:value="row.deptId"
-            :field-names="{ label: 'name', value: 'id', children: 'children' }"
-            :tree-data="deptTreeData"
+            v-model="row.deptId"
             class="!w-full"
             placeholder="请选择部门"
             tree-default-expand-all
+            :options="deptTreeData"
           />
           <Select
             v-else

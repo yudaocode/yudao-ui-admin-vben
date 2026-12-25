@@ -82,7 +82,7 @@ async function getCandidate() {
 }
 
 /** 编辑 */
-function openForm() {
+function handleForm() {
   formModalApi.setData({ id: candidateId }).open();
 }
 
@@ -109,7 +109,7 @@ onMounted(() => {
             icon: ACTION_ICON.EDIT,
             auth: ['hrm:recruit:candidate:update'],
             disabled: !candidate.id,
-            onClick: openForm,
+            onClick: handleForm,
           },
         ]"
       />

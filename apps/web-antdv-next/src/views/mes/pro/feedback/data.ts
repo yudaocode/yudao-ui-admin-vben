@@ -17,12 +17,12 @@ import { Button } from 'antdv-next';
 
 import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { getRouteProcessByRouteAndProcess } from '#/api/mes/pro/route/process';
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 import { MdItemSelect } from '#/views/mes/md/item/components';
 import { MdWorkstationSelect } from '#/views/mes/md/workstation/components';
 import { ProTaskSelect } from '#/views/mes/pro/task/components';
 import { ProWorkOrderSelect } from '#/views/mes/pro/work-order/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 生产报工表单类型 */
 export type FormType = 'approve' | 'create' | 'detail' | 'submit' | 'update';
@@ -70,25 +70,21 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'feedbackUserId',
       label: '报工人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
         placeholder: '请选择报工人',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'creator',
       label: '记录人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
         placeholder: '请选择记录人',
-        valueField: 'id',
       },
     },
     {
@@ -534,14 +530,12 @@ export function useFormSchema(
     {
       fieldName: 'feedbackUserId',
       label: '报工人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
         disabled: isHeaderReadonly,
-        labelField: 'nickname',
         placeholder: '请选择报工人',
-        valueField: 'id',
       },
       rules: 'selectRequired',
     },
@@ -562,14 +556,12 @@ export function useFormSchema(
     {
       fieldName: 'approveUserId',
       label: '审核人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
         disabled: isHeaderReadonly,
-        labelField: 'nickname',
         placeholder: '请选择审核人',
-        valueField: 'id',
       },
       rules: 'selectRequired',
     },

@@ -45,7 +45,11 @@ function handleAddIntent() {
     config.value.intents = [];
   }
   const list: WorkflowIntent[] = config.value.intents;
-  list.push({ id: nextWorkflowIntentId(list), name: '', description: '' });
+  list.push({
+    id: nextWorkflowIntentId(list),
+    name: '',
+    description: '',
+  });
 }
 
 /** 删除意图：通知编辑器删除该意图出口的连线 */
@@ -162,7 +166,13 @@ function handleInsert(reference: string) {
       每个意图和「其它意图」各连一条出边；模型回复无法识别出意图时节点失败，不会静默走「其它意图」
     </div>
     <div class="text-muted-foreground text-xs">
-      输出：<code v-pre>{{ 节点编号.branch }}</code>（命中的意图编号或 default）、<code v-pre>{{ 节点编号.intent }}</code>（意图名称）、<code v-pre>{{ 节点编号.reason }}</code>（理由）
+      <span>输出：</span>
+      <code v-pre>{{ 节点编号.branch }}</code>
+      <span>（命中的意图编号或 default）、</span>
+      <code v-pre>{{ 节点编号.intent }}</code>
+      <span>（意图名称）、</span>
+      <code v-pre>{{ 节点编号.reason }}</code>
+      <span>（理由）</span>
     </div>
     <NodeReferenceTags :references="references" @insert="handleInsert" />
   </ElForm>

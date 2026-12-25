@@ -7,7 +7,7 @@ import type {
   MesMdWorkstationWorkerSaveReqVO,
 } from '#/api/mes/md/workstation/worker';
 
-import { computed, ref, watch } from 'vue';
+import { computed, markRaw, ref, watch } from 'vue';
 
 import { ElButton, ElDialog, ElMessage } from 'element-plus';
 
@@ -19,9 +19,8 @@ import {
   getWorkstationWorkerList,
   updateWorkstationWorker,
 } from '#/api/mes/md/workstation/worker';
-import { getSimplePostList } from '#/api/system/post';
 import { $t } from '#/locales';
-import { buildStatusOptions } from '#/utils/format';
+import { PostSelect } from '#/views/system/post/components';
 
 defineOptions({ name: 'MesMdWorkstationWorkerList' });
 
@@ -64,13 +63,10 @@ const [Form, formApi] = useVbenForm({
     {
       fieldName: 'postId',
       label: '岗位',
-      component: 'ApiSelect',
+      component: markRaw(PostSelect),
       componentProps: {
-        api: async () => buildStatusOptions(await getSimplePostList()),
         clearable: true,
-        labelField: 'name',
         placeholder: '请选择岗位',
-        valueField: 'id',
       },
       rules: 'selectRequired',
     },

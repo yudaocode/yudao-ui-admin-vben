@@ -187,7 +187,10 @@ export function normalizeEdgeIds<T extends { id?: string }>(
     }
     const id = nextEdgeId([...used]);
     used.add(id);
-    return { ...edge, id };
+    return {
+      ...edge,
+      id,
+    };
   });
 }
 

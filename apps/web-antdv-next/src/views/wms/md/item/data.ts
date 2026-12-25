@@ -7,7 +7,6 @@ import { h, markRaw } from 'vue';
 import { Button } from 'antdv-next';
 
 import { z } from '#/adapter/form';
-import { getSimpleItemBrandList } from '#/api/wms/md/item/brand';
 import { generateWmsCode } from '#/views/wms/utils';
 
 import { WmsItemBrandSelect } from './brand/components';
@@ -114,14 +113,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'brandId',
       label: '商品品牌',
-      component: 'ApiSelect',
+      component: markRaw(WmsItemBrandSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleItemBrandList,
-        labelField: 'name',
         placeholder: '请选择商品品牌',
-        showSearch: true,
-        valueField: 'id',
       },
     },
   ];

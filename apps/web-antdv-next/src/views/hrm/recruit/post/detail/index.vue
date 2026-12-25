@@ -72,7 +72,7 @@ async function getPost() {
 }
 
 /** 编辑 */
-function openForm() {
+function handleForm() {
   formModalApi.setData({ id: postId }).open();
 }
 
@@ -99,7 +99,7 @@ onMounted(() => {
             icon: ACTION_ICON.EDIT,
             auth: ['hrm:recruit:post:update'],
             disabled: !post.id,
-            onClick: openForm,
+            onClick: handleForm,
           },
         ]"
       />

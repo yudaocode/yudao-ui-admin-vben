@@ -1,5 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 
+import { markRaw } from 'vue';
+
 import {
   AiModelTypeEnum,
   DICT_TYPE,
@@ -10,7 +12,7 @@ import {
 } from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 
-import { getSimpleModelList } from '#/api/ai/model';
+import { ModelSelect } from '#/views/ai/model/components';
 
 /** 知识库表单：基本信息 */
 export function useBasicFormSchema(): VbenFormSchema[] {
@@ -106,11 +108,9 @@ export function useSearchFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'embeddingModelId',
       label: '向量模型',
-      component: 'ApiSelect',
+      component: markRaw(ModelSelect),
       componentProps: {
-        api: () => getSimpleModelList(AiModelTypeEnum.EMBEDDING),
-        labelField: 'name',
-        valueField: 'id',
+        type: AiModelTypeEnum.EMBEDDING,
         clearable: true,
         placeholder: '请选择向量模型',
       },
@@ -119,11 +119,9 @@ export function useSearchFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'rerankModelId',
       label: '重排模型',
-      component: 'ApiSelect',
+      component: markRaw(ModelSelect),
       componentProps: {
-        api: () => getSimpleModelList(AiModelTypeEnum.RERANK),
-        labelField: 'name',
-        valueField: 'id',
+        type: AiModelTypeEnum.RERANK,
         clearable: true,
         placeholder: '不使用重排',
       },
@@ -264,11 +262,9 @@ export function useParseFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'ocrModelId',
       label: '图片 OCR 模型',
-      component: 'ApiSelect',
+      component: markRaw(ModelSelect),
       componentProps: {
-        api: () => getSimpleModelList(AiModelTypeEnum.OCR),
-        labelField: 'name',
-        valueField: 'id',
+        type: AiModelTypeEnum.OCR,
         clearable: true,
         placeholder: '请选择图片 OCR 模型',
       },

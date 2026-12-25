@@ -202,7 +202,10 @@ function getScoreSpanMethod({ columnIndex, rowIndex }: any) {
   if (columnIndex >= 1 && columnIndex <= 6) {
     return getRowSpan(rowIndex, (item) => item.quotaId === row!.quotaId);
   }
-  return { rowspan: 1, colspan: 1 };
+  return {
+    rowspan: 1,
+    colspan: 1,
+  };
 }
 
 /** 计算行合并数 */
@@ -220,7 +223,10 @@ function getRowSpan(rowIndex: number, matcher: (row: any) => boolean) {
   ) {
     rowSpan += 1;
   }
-  return { rowspan: rowSpan, colspan: 1 };
+  return {
+    rowspan: rowSpan,
+    colspan: 1,
+  };
 }
 
 watch(

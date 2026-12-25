@@ -30,17 +30,16 @@ import {
   HrmEmployeeType,
 } from '@vben/constants';
 import { getDictLabel, getIntDictOptions } from '@vben/hooks';
-import { EMAIL_REGEX, handleTree } from '@vben/utils';
+import { EMAIL_REGEX } from '@vben/utils';
 
 import dayjs from 'dayjs';
 
 import { z } from '#/adapter/form';
-import { getSimpleInsuranceSchemeList } from '#/api/hrm/insurance/scheme';
-import { getSimpleRecruitChannelList } from '#/api/hrm/recruit/channel';
-import { getSimpleDeptList } from '#/api/system/dept';
 import { getRangePickerDefaultProps } from '#/utils';
-import { buildStatusOptions } from '#/utils/format';
+import { InsuranceSchemeSelect } from '#/views/hrm/insurance/scheme/components';
+import { ChannelSelect } from '#/views/hrm/recruit/channel/components';
 import { AreaCascader } from '#/views/system/area/components';
+import { DeptSelect } from '#/views/system/dept/components';
 
 /** 从后台用户批量建档字段 */
 export function useCreateFromUserGridColumns(): VxeTableGridOptions['columns'] {
@@ -147,13 +146,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
         checkStrictly: true,
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         placeholder: '请选择部门',
         clearable: true,
         defaultExpandAll: true,
@@ -182,17 +177,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'channelId',
       label: '招聘渠道',
-      component: 'ApiSelect',
+      component: markRaw(ChannelSelect),
       componentProps: {
-        api: async () =>
-          buildStatusOptions(await getSimpleRecruitChannelList()).filter(
-            (item) => !item.disabled,
-          ),
-        labelField: 'name',
-        valueField: 'id',
+        hideDisabled: true,
         placeholder: '请选择招聘渠道',
         clearable: true,
-        filterable: true,
       },
     },
     {
@@ -418,15 +407,11 @@ export function useInsuranceSchemeFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'schemeId',
       label: '社保方案',
-      component: 'ApiSelect',
+      component: markRaw(InsuranceSchemeSelect),
       rules: 'required',
       componentProps: {
-        api: getSimpleInsuranceSchemeList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择社保方案',
         clearable: false,
-        filterable: true,
       },
     },
   ];
@@ -504,13 +489,9 @@ export function usePositionChangeFormSchema(
     {
       fieldName: 'newDeptId',
       label: `${postLabel}部门`,
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
         checkStrictly: true,
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         placeholder: '请选择部门',
         clearable: true,
         defaultExpandAll: true,
@@ -591,13 +572,9 @@ export function useFullTimeFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'newDeptId',
       label: '转全职后部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
         checkStrictly: true,
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         placeholder: '请选择部门',
         clearable: true,
         defaultExpandAll: true,
@@ -946,13 +923,9 @@ export function useEmployeeEntryFormSchema(
     {
       fieldName: 'deptId',
       label: '部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
         checkStrictly: true,
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         placeholder: '请选择部门',
         clearable: true,
         defaultExpandAll: true,
@@ -1087,15 +1060,10 @@ export function useEmployeeEntryFormSchema(
     {
       fieldName: 'channelId',
       label: '招聘渠道',
-      component: 'ApiSelect',
+      component: markRaw(ChannelSelect),
       componentProps: {
-        api: async () =>
-          buildStatusOptions(await getSimpleRecruitChannelList()),
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择招聘渠道',
         clearable: true,
-        filterable: true,
       },
     },
     {
@@ -1760,13 +1728,9 @@ export function useInsuranceInfoFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'schemeId',
       label: '参保方案',
-      component: 'ApiSelect',
+      component: markRaw(InsuranceSchemeSelect),
       componentProps: {
-        api: getSimpleInsuranceSchemeList,
-        labelField: 'name',
-        valueField: 'id',
         clearable: true,
-        filterable: true,
       },
     },
     {

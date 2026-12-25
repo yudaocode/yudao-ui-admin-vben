@@ -22,7 +22,7 @@ const loading = ref(false);
 const saving = ref(false);
 const fileList = ref<HrmEmployeeFileRespVO[]>([]);
 const dialogVisible = ref(false);
-const dialogTitle = ref('');
+const title = ref('');
 const selectedType = ref<number>();
 const dialogFileUrls = ref<string[]>([]);
 const canUpdate = hasAccessByCodes(['hrm:employee:update']);
@@ -48,7 +48,7 @@ async function getFileListData() {
 /** 打开材料上传弹窗 */
 function openFileDialog(option: { label: string; value: number }) {
   selectedType.value = option.value;
-  dialogTitle.value = option.label;
+  title.value = option.label;
   dialogFileUrls.value = [...getFileUrls(option.value)];
   dialogVisible.value = true;
 }
@@ -97,7 +97,7 @@ onMounted(getFileListData);
         </button>
       </div>
     </Card>
-    <Modal v-model:open="dialogVisible" :title="dialogTitle" width="620px">
+    <Modal v-model:open="dialogVisible" :title="title" width="620px">
       <FileUpload
         v-model="dialogFileUrls"
         :disabled="!canUpdate"

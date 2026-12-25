@@ -9,10 +9,10 @@ import { CommonStatusEnum, DeliveryTypeEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 import { formatFenToYuan, yuanToFen } from '@vben/utils';
 
-import { getSimpleDeliveryExpressList } from '#/api/mall/trade/delivery/express';
 import { getSimpleDeliveryPickUpStoreList } from '#/api/mall/trade/delivery/pick-up-store';
 import { getRangePickerDefaultProps } from '#/utils';
-import { buildStatusOptions } from '#/utils/format';
+import { ExpressSelect } from '#/views/mall/trade/delivery/express/components';
+import { PickUpStoreSelect } from '#/views/mall/trade/delivery/pick-up-store/components';
 import { AreaCascader } from '#/views/system/area/components';
 
 let pickUpStoreList: DeliveryPickUpStoreSimpleRespVO[] = []; // 关联数据
@@ -87,11 +87,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'logisticsId',
       label: '快递公司',
-      component: 'ApiSelect',
+      component: markRaw(ExpressSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: () => getSimpleDeliveryExpressList(CommonStatusEnum.ENABLE),
-        labelField: 'name',
-        valueField: 'id',
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择快递公司',
         allowClear: true,
       },
@@ -103,11 +102,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'pickUpStoreId',
       label: '自提门店',
-      component: 'ApiSelect',
+      component: markRaw(PickUpStoreSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleDeliveryPickUpStoreList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择自提门店',
         allowClear: true,
       },
@@ -442,12 +439,9 @@ export function useDeliveryFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'logisticsId',
       label: '物流公司',
-      component: 'ApiSelect',
+      component: markRaw(ExpressSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () =>
-          buildStatusOptions(await getSimpleDeliveryExpressList()),
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择物流公司',
       },
       dependencies: {

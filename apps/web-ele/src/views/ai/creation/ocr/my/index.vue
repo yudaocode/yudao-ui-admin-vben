@@ -13,23 +13,16 @@ import {
 } from 'vue';
 
 import { DocAlert, Page, useVbenDrawer } from '@vben/common-ui';
-import { AiOcrStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictLabel } from '@vben/hooks';
+import { AiOcrStatusEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { downloadFileFromBlobPart, formatMsDuration } from '@vben/utils';
 
 import { useClipboard, useEventListener } from '@vueuse/core';
-import {
-  ElButton,
-  ElEmpty,
-  ElMessage,
-  ElOption,
-  ElResult,
-  ElSelect,
-} from 'element-plus';
+import { ElButton, ElEmpty, ElMessage, ElResult } from 'element-plus';
 
 import { getOcrModelList, recognizeOcr } from '#/api/ai/creation/ocr';
 import { useUpload } from '#/components/upload/use-upload';
+import { ModelSelect } from '#/views/ai/model/components';
 
 import History from './modules/history-drawer.vue';
 import ImagePane from './modules/image-pane.vue';
@@ -286,31 +279,16 @@ onBeforeUnmount(revokeObjectUrl);
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <span class="text-sm">识别服务</span>
-            <ElSelect
+            <ModelSelect
               v-model="modelId"
               placeholder="请选择识别服务"
               class="!w-60"
               :loading="modelLoading"
               :disabled="recognizing"
               no-data-text="暂无可用的识别服务，请联系管理员配置"
-            >
-              <ElOption
-                v-for="model in models"
-                :key="model.id"
-                :label="model.name"
-                :value="model.id"
-              >
-                <div class="flex items-center justify-between gap-3">
-                  <span>{{ model.name }}</span>
-                  <span class="text-xs text-[var(--el-text-color-secondary)]">
-                    {{
-                      getDictLabel(DICT_TYPE.AI_PLATFORM, model.platform) ||
-                      model.platform
-                    }}
-                  </span>
-                </div>
-              </ElOption>
-            </ElSelect>
+              :options="models"
+              show-platform
+            />
             <ElButton
               type="primary"
               :loading="recognizing"

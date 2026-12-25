@@ -37,14 +37,9 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增回款 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑回款 */
-function handleEdit(row: CrmReceivableRespVO) {
-  formModalApi.setData({ receivable: row }).open();
+/** 新增或编辑回款 */
+function handleForm(row?: CrmReceivableRespVO) {
+  formModalApi.setData(row ? { receivable: row } : null).open();
 }
 
 /** 查看回款详情 */
@@ -178,7 +173,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['crm:receivable:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -218,7 +213,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['crm:receivable:update'],
               ifShow: row.auditStatus === CrmAuditStatusEnum.DRAFT,
-              onClick: handleEdit.bind(null, row),
+              onClick: handleForm.bind(null, row),
             },
             {
               label: '提交审核',

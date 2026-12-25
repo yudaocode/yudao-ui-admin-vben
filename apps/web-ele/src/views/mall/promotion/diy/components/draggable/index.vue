@@ -28,8 +28,8 @@ function handleAdd() {
   return formData.value.push(cloneDeep(props.emptyItem));
 }
 
-/** 处理删除 */
-function handleDelete(index: number) {
+/** 移除当前项 */
+function handleRemove(index: number) {
   return formData.value.splice(index, 1);
 }
 </script>
@@ -62,7 +62,7 @@ function handleDelete(index: number) {
               icon="ep:delete"
               class="cursor-pointer text-red-500"
               v-if="formData.length > min"
-              @click="handleDelete(index)"
+              @click="handleRemove(index)"
             />
           </ElTooltip>
         </div>

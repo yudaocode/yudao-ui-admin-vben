@@ -67,10 +67,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 /** 初始化 */
 onMounted(async () => {
-  const userList = await refreshGridRelatedData();
-  gridApi.formApi.updateSchema([
-    { fieldName: 'userId', componentProps: { options: userList } },
-  ]);
+  await refreshGridRelatedData();
   gridApi.query();
 });
 </script>

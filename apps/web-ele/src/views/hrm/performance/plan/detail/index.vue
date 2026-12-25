@@ -9,7 +9,7 @@ import type {
   HrmPerformancePlanStageCountRespVO,
 } from '#/api/hrm/performance/plan';
 
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, markRaw, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
@@ -20,7 +20,7 @@ import {
 } from '@vben/constants';
 import { getDictLabel, getIntDictOptions, useTabs } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
-import { handleTree, isPositiveId, parseId } from '@vben/utils';
+import { isPositiveId, parseId } from '@vben/utils';
 
 import {
   ElButton,
@@ -51,9 +51,9 @@ import {
   startPerformancePlanInterview,
   terminatePerformancePlan,
 } from '#/api/hrm/performance/plan';
-import { getSimpleDeptList } from '#/api/system/dept';
 import { OperateLog } from '#/components/operate-log';
 import { $t } from '#/locales';
+import { DeptSelect } from '#/views/system/dept/components';
 
 import AssessmentAddForm from '../modules/assessment-add-form.vue';
 import Header from './modules/header.vue';
@@ -276,15 +276,11 @@ function useEmployeeFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
         checkStrictly: true,
         clearable: true,
-        api: async () => handleTree(await getSimpleDeptList()),
         class: 'w-full',
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         defaultExpandAll: true,
       },
     },

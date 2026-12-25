@@ -3,6 +3,8 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmSalaryChangeRecordRespVO } from '#/api/hrm/salary/change-record';
 import type { HrmSalaryEmployeeInfoRespVO } from '#/api/hrm/salary/employee-info';
 
+import { markRaw } from 'vue';
+
 import {
   DICT_TYPE,
   HrmEmployeeStatus,
@@ -10,10 +12,9 @@ import {
   HrmSalaryRecordType,
 } from '@vben/constants';
 import { getDictLabel, getIntDictOptions } from '@vben/hooks';
-import { handleTree } from '@vben/utils';
 
-import { getSimpleDeptList } from '#/api/system/dept';
 import { formatHrmDate, formatHrmMoney } from '#/views/hrm/utils';
+import { DeptSelect } from '#/views/system/dept/components';
 
 /** 薪资档案状态页签 */
 export function getSalaryEmployeeStatusTabItems() {
@@ -94,13 +95,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
         checkStrictly: true,
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         placeholder: '请选择部门',
         clearable: true,
         defaultExpandAll: true,

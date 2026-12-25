@@ -10,15 +10,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { PmsKnowledgeLibraryMemberLevel } from '@vben/constants';
 import { handleTree } from '@vben/utils';
 
-import {
-  Alert,
-  Avatar,
-  Button,
-  message,
-  Select,
-  Tag,
-  TreeSelect,
-} from 'antdv-next';
+import { Alert, Avatar, Button, message, Select, Tag } from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -26,6 +18,7 @@ import {
   updateKnowledgeLibraryMemberList,
 } from '#/api/pms/kb/library/member';
 import { getDeptList } from '#/api/system/dept';
+import { DeptSelect } from '#/views/system/dept/components';
 import { UserDialogSelect } from '#/views/system/user/components';
 
 import {
@@ -213,17 +206,12 @@ onMounted(async () => {
             placeholder="请选择成员"
           />
           <div v-else>
-            <TreeSelect
-              v-model:value="row.deptId"
-              :field-names="{
-                label: 'name',
-                value: 'id',
-                children: 'children',
-              }"
-              :tree-data="deptTreeData"
+            <DeptSelect
+              v-model="row.deptId"
               class="!w-full"
               placeholder="请选择部门"
               tree-default-expand-all
+              :options="deptTreeData"
             />
             <div v-if="row.deptName" class="mt-1 text-xs text-muted-foreground">
               {{ row.parentDeptName ? `${row.parentDeptName} / ` : ''

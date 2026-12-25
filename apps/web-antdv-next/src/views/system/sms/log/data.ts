@@ -4,7 +4,7 @@ import type { SmsChannelSimpleRespVO } from '#/api/system/sms/channel';
 import type { SmsLogRespVO } from '#/api/system/sms/log';
 import type { DescriptionItemSchema } from '#/components/description';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
@@ -13,6 +13,7 @@ import { formatDateTime } from '@vben/utils';
 import { getSimpleSmsChannelList } from '#/api/system/sms/channel';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
+import { SmsChannelSelect } from '#/views/system/sms/channel/components';
 
 let channelList: SmsChannelSimpleRespVO[] = []; // 关联数据
 
@@ -36,11 +37,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'channelId',
       label: '短信渠道',
-      component: 'ApiSelect',
+      component: markRaw(SmsChannelSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleSmsChannelList,
-        labelField: 'signature',
-        valueField: 'id',
+        allowDisabled: true,
         allowClear: true,
         placeholder: '请选择短信渠道',
       },

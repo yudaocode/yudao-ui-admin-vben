@@ -11,6 +11,10 @@ import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'IotAlertConfigSelect' });
 
+const props = defineProps<{
+  status?: number; // 只查询该状态的告警配置，参见 CommonStatusEnum 枚举；不传时查询全部
+}>();
+
 const modelValue = defineModel<number>();
 
 const loading = ref(false);
@@ -20,7 +24,7 @@ const list = ref<IotAlertConfigRespVO[]>([]); // 告警配置列表
 async function getList() {
   loading.value = true;
   try {
-    list.value = await getSimpleAlertConfigList();
+    list.value = await getSimpleAlertConfigList(props.status);
   } finally {
     loading.value = false;
   }

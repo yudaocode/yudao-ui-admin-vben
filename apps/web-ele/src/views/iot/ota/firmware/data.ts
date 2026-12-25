@@ -4,10 +4,13 @@ import type { IotOtaFirmwareRespVO } from '#/api/iot/ota/firmware';
 import type { IotProductRespVO } from '#/api/iot/product/product';
 import type { DescriptionItemSchema } from '#/components/description';
 
+import { markRaw } from 'vue';
+
 import { formatDateTime } from '@vben/utils';
 
 import { getSimpleProductList } from '#/api/iot/product/product';
 import { getRangePickerDefaultProps } from '#/utils';
+import { ProductSelect } from '#/views/iot/product/product/components';
 
 let productList: IotProductRespVO[] = []; // 关联数据
 
@@ -65,11 +68,9 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'productId',
       label: '所属产品',
-      component: 'ApiSelect',
+      component: markRaw(ProductSelect),
       componentProps: {
-        api: getSimpleProductList,
-        labelField: 'name',
-        valueField: 'id',
+        clearable: false,
         placeholder: '请选择产品',
       },
       dependencies: {
@@ -138,11 +139,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'productId',
       label: '产品',
-      component: 'ApiSelect',
+      component: markRaw(ProductSelect),
       componentProps: {
-        api: getSimpleProductList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择产品',
         clearable: true,
       },

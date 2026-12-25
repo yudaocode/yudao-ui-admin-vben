@@ -232,7 +232,10 @@ function getCompareState(column: CompareColumn): {
       type: 'info',
     };
   }
-  return { text: `${count} 条`, type: 'success' };
+  return {
+    text: `${count} 条`,
+    type: 'success',
+  };
 }
 const compareColumns = computed(() =>
   (

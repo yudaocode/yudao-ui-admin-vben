@@ -49,7 +49,9 @@ function notify(options: AjDashboardNotifyOptions) {
     appendTo: options.appendTo,
     onClose: options.onClose,
   });
-  return { close: () => handle.close() };
+  return {
+    close: () => handle.close(),
+  };
 }
 
 /**

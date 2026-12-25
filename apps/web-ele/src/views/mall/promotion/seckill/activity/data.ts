@@ -2,12 +2,14 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { SeckillActivityRespVO } from '#/api/mall/promotion/seckill/seckill-activity';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { formatFenToYuan } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getSeckillConfigList } from '#/api/mall/promotion/seckill/seckill-config';
+import { SeckillConfigSelect } from '#/views/mall/promotion/seckill/config/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -84,13 +86,10 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'configIds',
       label: '秒杀时段',
-      component: 'ApiSelect',
+      component: markRaw(SeckillConfigSelect),
       componentProps: {
         placeholder: '请选择秒杀时段',
         multiple: true,
-        api: getSeckillConfigList,
-        labelField: 'name',
-        valueField: 'id',
         class: 'w-full',
       },
       rules: 'required',

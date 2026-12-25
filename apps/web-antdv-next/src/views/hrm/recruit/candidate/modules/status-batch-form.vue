@@ -15,7 +15,7 @@ const emit = defineEmits<{
 }>();
 const candidateIds = ref<number[]>([]);
 const sourceStatus = ref<HrmRecruitCandidateStatusValue>();
-const getTitle = computed(() => '批量流转候选人');
+const title = computed(() => '批量流转候选人');
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -81,7 +81,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[520px]">
+  <Modal :title="title" class="w-[520px]">
     <Form class="mx-4" />
   </Modal>
 </template>

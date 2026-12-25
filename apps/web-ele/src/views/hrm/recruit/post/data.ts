@@ -19,13 +19,11 @@ import {
   SALARY_NEGOTIABLE_VALUE,
 } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { formatDate, handleTree } from '@vben/utils';
+import { formatDate } from '@vben/utils';
 
-import { getRecruitPostTypeList } from '#/api/hrm/recruit/post/type';
-import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
-import { buildStatusOptions } from '#/utils/format';
 import { EmployeeSelect } from '#/views/hrm/employee/components';
+import { RecruitPostTypeSelect } from '#/views/hrm/recruit/post/components';
 import {
   formatRecruitPostAge,
   formatRecruitPostProgress,
@@ -33,6 +31,7 @@ import {
   formatRecruitPostSchedule,
 } from '#/views/hrm/utils';
 import { AreaCascader } from '#/views/system/area/components';
+import { DeptSelect } from '#/views/system/dept/components';
 
 import AgeRangeField from './modules/age-range-field.vue';
 import SalaryRangeField from './modules/salary-range-field.vue';
@@ -72,12 +71,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '用人部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         placeholder: '请选择用人部门',
         clearable: true,
         defaultExpandAll: true,
@@ -234,12 +229,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '用人部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         placeholder: '请选择用人部门',
         clearable: true,
         defaultExpandAll: true,
@@ -398,13 +389,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'postTypeId',
       label: '职位类型',
-      component: 'ApiTreeSelect',
+      component: markRaw(RecruitPostTypeSelect),
       componentProps: {
-        api: async () =>
-          handleTree(buildStatusOptions(await getRecruitPostTypeList())),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         placeholder: '请选择职位类型',
         clearable: true,
         defaultExpandAll: true,

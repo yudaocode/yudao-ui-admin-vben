@@ -11,10 +11,10 @@ import {
   MesDvSubjectTypeEnum,
 } from '@vben/constants';
 
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 import { DvCheckPlanSelect } from '#/views/mes/dv/checkplan/components';
 import { DvMachinerySelect } from '#/views/mes/dv/machinery/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
@@ -61,13 +61,11 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '保养人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
         placeholder: '请选择保养人',
-        valueField: 'id',
       },
     },
     {
@@ -113,12 +111,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '保养人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择保养人',
       },
     },

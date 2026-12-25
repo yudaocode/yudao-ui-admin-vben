@@ -33,7 +33,7 @@ async function load() {
 }
 
 /** 编辑员工社保信息 */
-function openForm() {
+function handleForm() {
   formModalApi
     .setData({ employeeId: props.employeeId, row: info.value })
     .open();
@@ -56,7 +56,7 @@ onMounted(load);
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:insurance:employee-info:update'],
-              onClick: openForm,
+              onClick: handleForm,
             },
           ]"
         />

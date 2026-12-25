@@ -63,7 +63,7 @@ const emit = defineEmits<{
 }>();
 
 const formRef = ref<FormInstance>();
-const dialogTitle = ref('定薪/调薪');
+const title = ref('定薪/调薪');
 const employeeDisabled = ref(false);
 const salaryOptionList = ref<HrmSalaryOptionRespVO[]>([]);
 const salaryTemplateList = ref<HrmSalaryChangeTemplateRespVO[]>([]);
@@ -326,15 +326,15 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const { employeeId, recordId } = (modalApi.getData() || {}) as any;
-    dialogTitle.value = '定薪/调薪';
+    title.value = '定薪/调薪';
     resetForm();
-    modalApi.setState({ title: dialogTitle.value });
+    modalApi.setState({ title: title.value });
     optionGridApi.setLoading(true);
     try {
       await loadSimpleData();
       if (recordId) {
-        dialogTitle.value = '编辑定薪调薪记录';
-        modalApi.setState({ title: dialogTitle.value });
+        title.value = '编辑定薪调薪记录';
+        modalApi.setState({ title: title.value });
         employeeDisabled.value = true;
         selectedTemplateId.value = undefined;
         const record = await getSalaryChangeRecord(recordId);
@@ -379,7 +379,7 @@ watch(
 </script>
 
 <template>
-  <Modal :title="dialogTitle" class="w-[980px]">
+  <Modal :title="title" class="w-[980px]">
     <Form
       ref="formRef"
       :model="formData"

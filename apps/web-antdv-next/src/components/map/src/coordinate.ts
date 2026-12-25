@@ -46,7 +46,10 @@ export function toMapCoordinate(
   if (lng === undefined || lat === undefined) {
     return undefined;
   }
-  return { longitude: lng, latitude: lat };
+  return {
+    longitude: lng,
+    latitude: lat,
+  };
 }
 
 /** GCJ02 转 BD09，中国大陆范围外不偏移 */

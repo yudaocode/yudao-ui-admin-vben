@@ -16,11 +16,11 @@ import { EMAIL_REGEX } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getRecruitEliminateReasonList } from '#/api/hrm/recruit/config';
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 import { EmployeeSelect } from '#/views/hrm/employee/components';
 import { ChannelSelect } from '#/views/hrm/recruit/channel/components';
 import { PostSelect } from '#/views/hrm/recruit/post/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改候选人表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -336,14 +336,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'creator',
       label: '创建人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择创建人',
         clearable: true,
-        filterable: true,
       },
     },
     {

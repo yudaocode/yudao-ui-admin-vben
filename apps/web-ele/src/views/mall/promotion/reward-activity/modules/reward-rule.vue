@@ -49,8 +49,8 @@ function handleAdd() {
   });
 }
 
-/** 处理删除 */
-function handleDelete(ruleIndex: number) {
+/** 移除优惠规则 */
+function handleRemove(ruleIndex: number) {
   formData.value.rules?.splice(ruleIndex, 1);
 }
 </script>
@@ -71,7 +71,7 @@ function handleDelete(ruleIndex: number) {
                 type="danger"
                 text
                 size="small"
-                @click="handleDelete(index)"
+                @click="handleRemove(index)"
               >
                 删除
               </ElButton>

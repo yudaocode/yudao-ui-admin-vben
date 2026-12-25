@@ -79,7 +79,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
             };
           }
           const list = await getMiscReceiptLineListByReceiptId(props.receiptId);
-          return { list, total: list.length };
+          return {
+            list,
+            total: list.length,
+          };
         },
       },
     },

@@ -14,11 +14,11 @@ import {
 import { Button } from 'antdv-next';
 
 import { generateAutoCode } from '#/api/mes/md/auto-code/record';
-import { getSimpleUserList } from '#/api/system/user';
 import { MdClientSelect } from '#/views/mes/md/client/components';
 import { MdItemSelect } from '#/views/mes/md/item/components';
 import { MdUnitMeasureSelect } from '#/views/mes/md/unit-measure/components';
 import { ProWorkOrderSelect } from '#/views/mes/pro/work-order/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
@@ -86,13 +86,11 @@ export function useFormSchema(
     {
       fieldName: 'inspectorUserId',
       label: '检查员',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
         placeholder: '请选择检查员',
-        valueField: 'id',
       },
     },
     {
@@ -235,13 +233,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'inspectorUserId',
       label: '检查员',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
         placeholder: '请选择检查员',
-        valueField: 'id',
       },
     },
   ];
@@ -557,13 +553,11 @@ export function useSelectGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'inspectorUserId',
       label: '检查员',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
         placeholder: '请选择检查员',
-        valueField: 'id',
       },
     },
   ];

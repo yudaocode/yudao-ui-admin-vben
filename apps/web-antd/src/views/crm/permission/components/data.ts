@@ -2,10 +2,12 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmPermissionRespVO } from '#/api/crm/permission';
 
+import { markRaw } from 'vue';
+
 import { BizTypeEnum, DICT_TYPE, PermissionLevelEnum } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
-import { getSimpleUserList } from '#/api/system/user';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 是否为非负责人的权限级别（负责人级别不可在此选择） */
 function isNonOwnerLevel(level: PermissionLevelEnum) {
@@ -26,12 +28,8 @@ export function useTransferFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'newOwnerUserId',
       label: '选择新负责人',
-      component: 'ApiSelect',
-      componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
-      },
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       rules: 'required',
     },
     {
@@ -118,12 +116,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '选择人员',
-      component: 'ApiSelect',
-      componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
-      },
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       dependencies: {
         triggerFields: ['ids'],
         show: (values) => values.ids === undefined,

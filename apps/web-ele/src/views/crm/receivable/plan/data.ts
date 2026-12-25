@@ -2,7 +2,7 @@ import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmReceivablePlanRespVO } from '#/api/crm/receivable/plan';
 
-import { ref } from 'vue';
+import { markRaw, ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
@@ -10,8 +10,9 @@ import { useUserStore } from '@vben/stores';
 import { formatYuan } from '@vben/utils';
 
 import { getSimpleContractList } from '#/api/crm/contract';
-import { getSimpleCustomerList } from '#/api/crm/customer';
-import { getSimpleUserList } from '#/api/system/user';
+import { ContractSelect } from '#/views/crm/contract/components';
+import { CustomerSelect } from '#/views/crm/customer/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
@@ -38,12 +39,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
     {
       fieldName: 'ownerUserId',
       label: '负责人',
-      component: 'ApiSelect',
-      componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
-      },
+      component: markRaw(UserSelect),
       dependencies: {
         triggerFields: ['id'],
         disabled: (values) => values.id,
@@ -54,12 +50,9 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: '客户',
-      component: 'ApiSelect',
+      component: markRaw(CustomerSelect),
       rules: 'required',
       componentProps: {
-        api: getSimpleCustomerList,
-        labelField: 'name',
-        valueField: 'id',
         onChange: () => {
           contractUnreceivedPrice.value = undefined;
           void formApi?.setFieldValue('contractId', undefined);
@@ -75,7 +68,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
     {
       fieldName: 'contractId',
       label: '合同',
-      component: 'Select',
+      component: markRaw(ContractSelect),
       rules: 'required',
       componentProps: {
         options: [],
@@ -94,10 +87,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
           }
           const res = await getSimpleContractList(values.customerId);
           return {
-            options: res.map((item) => ({
-              label: item.name,
-              value: item.id,
-            })),
+            options: res,
             placeholder: '请选择合同',
             onChange: (value?: number) => {
               const contract = res.find((item) => item.id === value);
@@ -178,11 +168,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: '客户',
-      component: 'ApiSelect',
+      component: markRaw(CustomerSelect),
       componentProps: {
-        api: getSimpleCustomerList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择客户',
         clearable: true,
       },

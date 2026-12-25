@@ -4,13 +4,17 @@ import type { IotAlertRecordRespVO } from '#/api/iot/alert/record';
 import type { IotDeviceRespVO } from '#/api/iot/device/device';
 import type { IotProductRespVO } from '#/api/iot/product/product';
 
+import { markRaw } from 'vue';
+
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 
-import { getSimpleAlertConfigList } from '#/api/iot/alert/config';
 import { getSimpleDeviceList } from '#/api/iot/device/device';
 import { getSimpleProductList } from '#/api/iot/product/product';
 import { getRangePickerDefaultProps } from '#/utils';
+import { AlertConfigSelect } from '#/views/iot/alert/config/components';
+import { DeviceSelect } from '#/views/iot/device/device/components';
+import { ProductSelect } from '#/views/iot/product/product/components';
 
 let productList: IotProductRespVO[] = []; // 关联数据
 let deviceList: IotDeviceRespVO[] = [];
@@ -29,14 +33,12 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'configId',
       label: '告警配置',
-      component: 'ApiSelect',
+      component: markRaw(AlertConfigSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: () => getSimpleAlertConfigList(CommonStatusEnum.ENABLE),
-        labelField: 'name',
-        valueField: 'id',
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择告警配置',
         allowClear: true,
-        showSearch: true,
       },
     },
     {
@@ -52,33 +54,27 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'productId',
       label: '产品',
-      component: 'ApiSelect',
+      component: markRaw(ProductSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleProductList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择产品',
         allowClear: true,
-        showSearch: true,
       },
     },
     {
       fieldName: 'deviceId',
       label: '设备',
-      component: 'ApiSelect',
+      component: markRaw(DeviceSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: (params?: { productId?: number }) =>
-          getSimpleDeviceList(undefined, params?.productId),
-        labelField: 'deviceName',
-        valueField: 'id',
+        allowAll: true,
         placeholder: '请选择设备',
         allowClear: true,
-        showSearch: true,
       },
       dependencies: {
         triggerFields: ['productId'],
         componentProps: (values) => ({
-          params: { productId: values.productId },
+          productId: values.productId,
         }),
         trigger: (values, formApi) => {
           if (values.deviceId !== undefined) {

@@ -93,7 +93,10 @@ async function getAllFormValues(): Promise<Record<string, any>> {
     extraValues = await subFormApi.getValues();
   }
   // 合并表单值
-  return { ...baseValues, ...extraValues };
+  return {
+    ...baseValues,
+    ...extraValues,
+  };
 }
 
 /** 验证所有表单 */

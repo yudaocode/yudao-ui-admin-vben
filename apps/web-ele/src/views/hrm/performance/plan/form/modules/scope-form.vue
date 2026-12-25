@@ -12,10 +12,11 @@ import {
 } from '@vben/constants';
 import { handleTree } from '@vben/utils';
 
-import { ElButton, ElOption, ElSelect, ElTreeSelect } from 'element-plus';
+import { ElButton, ElOption, ElSelect } from 'element-plus';
 
 import { getSimpleDeptList } from '#/api/system/dept';
 import { HrmEmployeeMultiSelect } from '#/views/hrm/employee/components';
+import { DeptSelect } from '#/views/system/dept/components';
 
 defineOptions({ name: 'HrmPerformancePlanScopeForm' });
 
@@ -142,20 +143,18 @@ onMounted(async () => {
           />
         </div>
         <div class="w-[280px] shrink-0">
-          <ElTreeSelect
+          <DeptSelect
             v-model="scope.deptIds"
-            :data="deptTree"
             :disabled="disabled"
-            :props="{ label: 'name', children: 'children' }"
             check-strictly
             class="!w-full"
             clearable
             default-expand-all
             filterable
             multiple
-            node-key="id"
             placeholder="请选择部门"
             show-checkbox
+            :options="deptTree"
           />
         </div>
       </template>

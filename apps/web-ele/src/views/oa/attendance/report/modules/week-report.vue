@@ -82,7 +82,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
             startDate,
             userId: formValues.userId,
           });
-          return { list, total: list.length };
+          return {
+            list,
+            total: list.length,
+          };
         },
       },
     },

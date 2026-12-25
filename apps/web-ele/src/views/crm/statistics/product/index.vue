@@ -9,28 +9,28 @@ import type {
   CrmStatisticsProductSalesRespVO,
 } from '#/api/crm/statistics/product';
 
-import { onMounted, ref } from 'vue';
+import { markRaw, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { ContentWrap, Page } from '@vben/common-ui';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 import { useUserStore } from '@vben/stores';
-import { beginOfDay, endOfDay, formatDateTime, handleTree } from '@vben/utils';
+import { beginOfDay, endOfDay, formatDateTime } from '@vben/utils';
 
 import { ElButton, ElTabPane, ElTabs } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getSimpleProductList } from '#/api/crm/product';
-import { getProductCategoryList } from '#/api/crm/product/category';
 import {
   getProductCategorySummary,
   getProductSalesList,
 } from '#/api/crm/statistics/product';
-import { getSimpleDeptList } from '#/api/system/dept';
-import { getSimpleUserList } from '#/api/system/user';
 import { $t } from '#/locales';
 import { getRangePickerDefaultProps } from '#/utils';
+import { ProductCategorySelect } from '#/views/crm/product/category/components';
+import { ProductSelect } from '#/views/crm/product/components';
+import { DeptUserSelect } from '#/views/crm/statistics/components';
+import { DeptSelect } from '#/views/system/dept/components';
 
 /** 产品销售统计行类型枚举 */
 enum ProductSalesRowTypeEnum {
@@ -87,13 +87,9 @@ function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '归属部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
         checkStrictly: true,
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         defaultExpandAll: true,
         placeholder: '请选择归属部门',
       },
@@ -102,23 +98,14 @@ function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '员工',
-      component: 'ApiSelect',
+      component: markRaw(DeptUserSelect),
       componentProps: {
-        api: async ({ deptId }: { deptId?: number }) => {
-          if (!deptId) {
-            return [];
-          }
-          const list = await getSimpleUserList();
-          return list.filter((user) => user.deptId === deptId);
-        },
         clearable: true,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择员工',
       },
       dependencies: {
         triggerFields: ['deptId'],
-        componentProps: (values) => ({ params: { deptId: values.deptId } }),
+        componentProps: (values) => ({ deptId: values.deptId }),
         trigger(_values, form) {
           void form.setFieldValue('userId', undefined);
         },
@@ -127,13 +114,9 @@ function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'categoryId',
       label: '产品分类',
-      component: 'ApiTreeSelect',
+      component: markRaw(ProductCategorySelect),
       componentProps: {
         checkStrictly: true,
-        api: async () => handleTree(await getProductCategoryList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         defaultExpandAll: true,
         placeholder: '请选择产品分类',
         clearable: true,
@@ -142,13 +125,10 @@ function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'productId',
       label: '产品',
-      component: 'ApiSelect',
+      component: markRaw(ProductSelect),
       componentProps: {
-        api: getSimpleProductList,
         clearable: true,
         filterable: true,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择产品',
       },
     },

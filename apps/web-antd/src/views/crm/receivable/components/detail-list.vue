@@ -33,19 +33,15 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增回款 */
-function handleCreate() {
+/** 新增或编辑回款 */
+function handleForm(row?: CrmReceivableRespVO) {
   formModalApi
-    .setData({
-      contractId: props.contractId,
-      customerId: props.customerId,
-    })
+    .setData(
+      row
+        ? { receivable: row }
+        : { contractId: props.contractId, customerId: props.customerId },
+    )
     .open();
-}
-
-/** 编辑回款 */
-function handleEdit(row: CrmReceivableRespVO) {
-  formModalApi.setData({ receivable: row }).open();
 }
 
 /** 删除回款 */
@@ -109,7 +105,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['crm:receivable:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -122,7 +118,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['crm:receivable:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: handleForm.bind(null, row),
               ifShow: row.auditStatus === CrmAuditStatusEnum.DRAFT,
             },
             {

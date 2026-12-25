@@ -2,12 +2,14 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiDramaTaskRespVO } from '#/api/ai/creation/drama/task';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
-import { getSimpleModelList } from '#/api/ai/model';
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
+import { ModelSelect } from '#/views/ai/model/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 列表的搜索表单 */
 export function useTaskGridFormSchema(): VbenFormSchema[] {
@@ -35,15 +37,11 @@ export function useTaskGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '用户',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择用户',
         allowClear: true,
-        showSearch: true,
-        optionFilterProp: 'label',
       },
     },
     {
@@ -58,15 +56,11 @@ export function useTaskGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'modelId',
       label: '模型',
-      component: 'ApiSelect',
+      component: markRaw(ModelSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleModelList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择模型',
         allowClear: true,
-        showSearch: true,
-        optionFilterProp: 'label',
       },
       help: '按模型筛选时，不含成片合成（合成不使用模型）',
     },

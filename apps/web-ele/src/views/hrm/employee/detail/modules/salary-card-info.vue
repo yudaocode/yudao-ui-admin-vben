@@ -40,7 +40,7 @@ async function load() {
 }
 
 /** 编辑工资卡 */
-function openForm() {
+function handleForm() {
   formModalApi
     .setData({ employeeId: props.employeeId, row: salaryCard.value })
     .open();
@@ -70,7 +70,7 @@ onMounted(load);
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:employee:update'],
-              onClick: openForm,
+              onClick: handleForm,
             },
             {
               label: '删除',

@@ -2,16 +2,18 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiUsageDetailRespVO } from '#/api/ai/usage';
 
+import { markRaw } from 'vue';
+
 import { AiModelTypeEnum, AiUsageDimensionEnum } from '@vben/constants';
 import { formatMsDuration } from '@vben/utils';
 
 import dayjs from 'dayjs';
 
-import { getSimpleModelList } from '#/api/ai/model';
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 import { useAgentFilterSchema } from '#/views/ai/agent/data';
+import { ModelSelect } from '#/views/ai/model/components';
 import { formatUsageCount, formatUsageTokens } from '#/views/ai/utils';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 默认时间范围：近 7 天（含今天） */
 export function getDefaultUsageTimes(): [string, string] {
@@ -38,13 +40,10 @@ export function useUsageFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'modelId',
       label: '模型',
-      component: 'ApiSelect',
+      component: markRaw(ModelSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: () => getSimpleModelList(AiModelTypeEnum.CHAT),
-        labelField: 'name',
-        valueField: 'id',
-        showSearch: true,
-        optionFilterProp: 'label',
+        type: AiModelTypeEnum.CHAT,
         allowClear: true,
         placeholder: '请选择模型',
       },
@@ -52,13 +51,9 @@ export function useUsageFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '用户',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
-        showSearch: true,
-        optionFilterProp: 'label',
         allowClear: true,
         placeholder: '请选择用户',
       },
