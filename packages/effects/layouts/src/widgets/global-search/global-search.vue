@@ -101,7 +101,7 @@ onMounted(() => {
   });
 });
 
-// 暴露给父组件，允许从外部触发搜索弹框（如 user-dropdown 里点击菜单项触发）
+/** 供父组件触发搜索弹框，如点击 user-dropdown 的菜单项 */
 defineExpose({
   open: () => modalApi.open(),
   close: () => modalApi.close(),

@@ -27,7 +27,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
   connectedComponent: PreferencesDrawer,
 });
 
-// 暴露打开抽屉的方法
+/** 供父组件打开偏好设置抽屉 */
 defineExpose({
   open: () => drawerApi.open(),
 });
