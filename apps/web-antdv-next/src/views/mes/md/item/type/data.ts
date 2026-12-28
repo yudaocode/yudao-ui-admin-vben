@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdItemTypeApi } from '#/api/mes/md/item/type';
+import type { MesMdItemTypeRespVO } from '#/api/mes/md/item/type';
 
 import { h } from 'vue';
 
@@ -10,19 +10,19 @@ import {
   MesAutoCodeRuleCode,
   MesItemOrProductEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import { Button } from 'antdv-next';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { getItemTypeList } from '#/api/mes/md/item/type';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
 
-/** 新增/修改物料分类的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(
   formType: FormType,
   formApi?: VbenFormApi,
@@ -105,7 +105,7 @@ export function useFormSchema(
       componentProps: {
         buttonStyle: 'solid',
         optionType: 'button',
-        options: getDictOptions(DICT_TYPE.MES_MD_ITEM_OR_PRODUCT),
+        options: getStringDictOptions(DICT_TYPE.MES_MD_ITEM_OR_PRODUCT),
       },
       rules: z.string().default(MesItemOrProductEnum.ITEM.value),
     },
@@ -127,7 +127,7 @@ export function useFormSchema(
       componentProps: {
         buttonStyle: 'solid',
         optionType: 'button',
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -161,7 +161,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
       },
     },
@@ -169,7 +169,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesMdItemTypeApi.ItemType>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesMdItemTypeRespVO>['columns'] {
   return [
     {
       field: 'name',

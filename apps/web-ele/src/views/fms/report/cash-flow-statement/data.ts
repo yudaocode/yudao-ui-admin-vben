@@ -1,11 +1,11 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsReportApi } from '#/api/fms/report';
-import type { FmsCashFlowStatementApi } from '#/api/fms/report/cash-flow-statement';
+import type { FmsReportItemRespVO } from '#/api/fms/report';
+import type { FmsCashFlowAdjustmentRespVO } from '#/api/fms/report/cash-flow-statement';
 
 /** 现金流量表行：报表项目或现金流量辅助数据 */
 export type FmsCashFlowStatementRow =
-  | FmsCashFlowStatementApi.CashFlowAdjustment
-  | FmsReportApi.ReportItem;
+  | FmsCashFlowAdjustmentRespVO
+  | FmsReportItemRespVO;
 
 /** 列表字段 */
 export function useGridColumns(

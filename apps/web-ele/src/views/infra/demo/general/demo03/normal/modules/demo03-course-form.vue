@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { VxeTableInstance } from '#/adapter/vxe-table';
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/normal';
+import type { Demo03Course } from '#/api/infra/demo/demo03/normal';
 
-import { h, ref, watch } from 'vue';
+import { h, ref } from 'vue';
 
 import { Plus } from '@vben/icons';
 
@@ -12,24 +12,25 @@ import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
 import { getDemo03CourseListByStudentId } from '#/api/infra/demo/demo03/normal';
 import { $t } from '#/locales';
 
-const props = defineProps<{
-  studentId?: number; // 学生编号（主表的关联字段）
-}>();
-
-const list = ref<Demo03StudentApi.Demo03Course[]>([]); // 列表的数据
+const list = ref<Demo03Course[]>([]);
 const tableRef = ref<VxeTableInstance>();
-/** 添加学生课程 */
-const onAdd = async () => {
-  await tableRef.value?.insertAt({} as Demo03StudentApi.Demo03Course, -1);
-};
+/** 加载学生课程 */
+async function load(studentId: number) {
+  list.value = await getDemo03CourseListByStudentId(studentId);
+}
 
-/** 删除学生课程 */
-const handleDelete = async (row: Demo03StudentApi.Demo03Course) => {
+/** 添加学生课程 */
+async function handleAdd() {
+  await tableRef.value?.insertAt({} as Demo03Course, -1);
+}
+
+/** 移除学生课程 */
+async function handleRemove(row: Demo03Course) {
   await tableRef.value?.remove(row);
-};
+}
 
 /** 获取当前课程，新增课程不提交表格生成的临时编号 */
-function getData(): Demo03StudentApi.Demo03Course[] {
+function getData(): Demo03Course[] {
   const table = tableRef.value;
   if (!table) {
     return [];
@@ -57,20 +58,7 @@ function validate(): boolean {
   return true;
 }
 
-defineExpose({ getData, validate });
-
-/** 监听主表的关联字段的变化，加载对应的子表数据 */
-watch(
-  () => props.studentId,
-  async (val) => {
-    list.value = [];
-    if (!val) {
-      return;
-    }
-    list.value = await getDemo03CourseListByStudentId(props.studentId!);
-  },
-  { immediate: true },
-);
+defineExpose({ getData, load, validate });
 </script>
 
 <template>
@@ -91,7 +79,7 @@ watch(
           size="small"
           type="danger"
           link
-          @click="handleDelete(row)"
+          @click="handleRemove(row)"
           v-access:code="['infra:demo03-student:delete']"
         >
           {{ $t('ui.actionTitle.delete') }}
@@ -104,7 +92,7 @@ watch(
       :icon="h(Plus)"
       type="primary"
       plain
-      @click="onAdd"
+      @click="handleAdd"
       v-access:code="['infra:demo03-student:create']"
     >
       {{ $t('ui.actionTitle.create', ['学生课程']) }}

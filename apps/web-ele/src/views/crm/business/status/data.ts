@@ -1,9 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmBusinessStatusRespVO } from '#/api/crm/business/status';
 
-import { handleTree } from '@vben/utils';
+import { markRaw } from 'vue';
 
-import { getSimpleDeptList } from '#/api/system/dept';
+import { DeptSelect } from '#/views/system/dept/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -28,16 +29,9 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptIds',
       label: '应用部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
-        api: async () => {
-          const data = await getSimpleDeptList();
-          return handleTree(data);
-        },
         multiple: true,
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         placeholder: '请选择应用部门',
         defaultExpandAll: true,
       },
@@ -53,7 +47,7 @@ export function useFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<CrmBusinessStatusRespVO>['columns'] {
   return [
     {
       field: 'name',
@@ -83,7 +77,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-/** 商机状态阶段列表列配置 */
+/** 商机阶段编辑表格的字段 */
 export function useFormColumns(): VxeTableGridOptions['columns'] {
   return [
     {

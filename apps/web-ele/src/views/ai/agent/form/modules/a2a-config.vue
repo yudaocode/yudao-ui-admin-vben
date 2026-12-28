@@ -1,0 +1,227 @@
+<!-- AI Agent 编排台的远端 A2A 连接配置：连接方式、Agent 名称；Well-Known 地址填服务地址、Agent Card 路径、鉴权请求头，Nacos 注册中心填连接参数 -->
+<script lang="ts" setup>
+import type { FormItemRule } from 'element-plus';
+
+import type { AiAgentA2aConfig } from '#/api/ai/agent';
+
+import { computed, ref } from 'vue';
+
+import { AiA2aTypeEnum, DICT_TYPE } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
+
+import {
+  ElAlert,
+  ElFormItem,
+  ElInput,
+  ElRadio,
+  ElRadioGroup,
+} from 'element-plus';
+
+import KeyValueEditor from './key-value-editor.vue';
+
+/** AI Agent 编排台的远端 A2A 连接配置；放在编排台的表单里，校验随表单一起执行 */
+defineOptions({ name: 'AiAgentA2aConfig' });
+
+const RELATIVE_CARD_PATH_DEFAULT = '/.well-known/agent-card.json'; // 默认的 Agent Card 路径
+const NACOS_PROPERTY_NAMES = [
+  'serverAddr',
+  'namespace',
+  'username',
+  'password',
+  'accessKey',
+  'secretKey',
+  'endpoint',
+  'endpointPort',
+  'contextPath',
+  'clusterName',
+]; // 允许填写的 Nacos 连接参数，取自后端 AiA2aUtils
+const NACOS_SERVER_ADDR_MESSAGE = '请添加 serverAddr 并填写 Nacos 的地址';
+
+const config = defineModel<AiAgentA2aConfig>({ required: true }); // 连接配置
+const nacos = computed(() => config.value.type === AiA2aTypeEnum.NACOS);
+
+const headersRef = ref<InstanceType<typeof KeyValueEditor>>(); // 鉴权请求头的编辑器
+const nacosRef = ref<InstanceType<typeof KeyValueEditor>>(); // Nacos 连接参数的编辑器
+
+const typeRules: FormItemRule[] = [
+  { required: true, message: '连接方式不能为空', trigger: 'change' },
+];
+const agentNameRules: FormItemRule[] = [
+  {
+    required: true,
+    whitespace: true,
+    message: 'Agent 名称不能为空',
+    trigger: 'blur',
+  },
+];
+const baseUrlRules: FormItemRule[] = [
+  {
+    required: true,
+    whitespace: true,
+    message: '服务地址不能为空',
+    trigger: 'blur',
+  },
+  {
+    pattern: /^https?:\/\/[^\s?#@]+$/i,
+    message: '请输入 http / https 地址，不带查询参数',
+    trigger: 'blur',
+  },
+];
+const cardPathRules: FormItemRule[] = [
+  {
+    pattern: /^\/\S*$/,
+    message: 'Agent Card 路径必须以 / 开头',
+    trigger: 'blur',
+  },
+];
+
+/** 键值的校验：名称由编辑器按行校验（不能为空、不能重复），值不能为空 */
+function createEntryRules(
+  editorRef: typeof headersRef,
+  valueMessage: string,
+): FormItemRule[] {
+  return [
+    {
+      validator: (
+        _rule,
+        value: Record<string, string> | undefined,
+        callback,
+      ) => {
+        const error = editorRef.value?.validate();
+        if (error) {
+          callback(new Error(error));
+          return;
+        }
+        if (Object.values(value ?? {}).some((item) => !item?.trim())) {
+          callback(new Error(valueMessage));
+          return;
+        }
+        callback();
+      },
+      trigger: 'change',
+    },
+  ];
+}
+const entryRules = createEntryRules(
+  headersRef,
+  '请求头的值不能为空，请填写或删除这一行',
+);
+const nacosRules: FormItemRule[] = [
+  {
+    validator: (_rule, value: Record<string, string> | undefined, callback) => {
+      if (value?.serverAddr?.trim()) {
+        callback();
+      } else {
+        callback(new Error(NACOS_SERVER_ADDR_MESSAGE));
+      }
+    },
+    trigger: 'change',
+  },
+  ...createEntryRules(nacosRef, '连接参数的值不能为空，请填写或删除这一行'),
+];
+</script>
+
+<template>
+  <div class="mb-3 text-base font-bold">A2A 连接配置</div>
+  <ElAlert
+    type="info"
+    :closable="false"
+    show-icon
+    class="!mb-4"
+    title="只作为 A2A 客户端调用对方的智能体：提问转发给远端，上下文由远端按会话维护"
+  />
+  <ElFormItem label="连接方式" prop="a2aConfig.type" :rules="typeRules">
+    <ElRadioGroup v-model="config.type">
+      <ElRadio
+        v-for="dict in getIntDictOptions(DICT_TYPE.AI_A2A_TYPE)"
+        :key="dict.value"
+        :value="dict.value"
+        border
+      >
+        {{ dict.label }}
+      </ElRadio>
+    </ElRadioGroup>
+    <div class="w-full text-xs text-muted-foreground">
+      {{
+        nacos
+          ? '按 Agent 名称从 Nacos 读取 Agent Card；后端需引入 Nacos 的按需依赖'
+          : '按「服务地址 + Agent Card 路径」读取 Agent Card'
+      }}
+    </div>
+  </ElFormItem>
+  <ElFormItem
+    label="Agent 名称"
+    prop="a2aConfig.agentName"
+    :rules="agentNameRules"
+  >
+    <ElInput
+      v-model="config.agentName"
+      maxlength="64"
+      :placeholder="
+        nacos ? '在 Nacos 里注册的 Agent 名称' : '远端 Agent 的名称，用于展示'
+      "
+    />
+  </ElFormItem>
+
+  <!-- Well-Known 地址 -->
+  <template v-if="!nacos">
+    <ElFormItem label="服务地址" prop="a2aConfig.baseUrl" :rules="baseUrlRules">
+      <ElInput
+        v-model="config.baseUrl"
+        maxlength="500"
+        placeholder="https://agent.example.com"
+      />
+    </ElFormItem>
+    <ElFormItem
+      label="Card 路径"
+      prop="a2aConfig.relativeCardPath"
+      :rules="cardPathRules"
+    >
+      <ElInput
+        v-model="config.relativeCardPath"
+        maxlength="200"
+        :placeholder="RELATIVE_CARD_PATH_DEFAULT"
+      />
+      <div class="w-full text-xs text-muted-foreground">
+        默认 {{ RELATIVE_CARD_PATH_DEFAULT }}，最终地址 = 服务地址 + 路径
+      </div>
+    </ElFormItem>
+    <ElFormItem
+      label="鉴权请求头"
+      prop="a2aConfig.authHeaders"
+      :rules="entryRules"
+    >
+      <KeyValueEditor
+        ref="headersRef"
+        v-model="config.authHeaders"
+        :secret-keys="['*']"
+        key-placeholder="名称，例如 Authorization"
+        value-placeholder="值，例如 Bearer xxx"
+        add-text="添加请求头"
+      />
+      <div class="w-full text-xs text-muted-foreground">
+        读取 Agent Card、发送消息时都会带上
+      </div>
+    </ElFormItem>
+  </template>
+
+  <!-- Nacos 注册中心 -->
+  <ElFormItem
+    v-else
+    label="连接参数"
+    prop="a2aConfig.nacosProperties"
+    :rules="nacosRules"
+  >
+    <KeyValueEditor
+      ref="nacosRef"
+      v-model="config.nacosProperties"
+      :key-options="NACOS_PROPERTY_NAMES"
+      :secret-keys="['password', 'secretKey']"
+      key-placeholder="请选择参数"
+      add-text="添加参数"
+    />
+    <div class="w-full text-xs text-muted-foreground">
+      serverAddr 必填，例如 127.0.0.1:8848
+    </div>
+  </ElFormItem>
+</template>

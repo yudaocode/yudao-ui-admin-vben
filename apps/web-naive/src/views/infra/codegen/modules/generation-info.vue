@@ -157,7 +157,6 @@ watch(
   { immediate: true },
 );
 
-/** 暴露出表单校验方法和表单值获取方法 */
 defineExpose({
   validate: validateAllForms,
   getValues: getAllFormValues,

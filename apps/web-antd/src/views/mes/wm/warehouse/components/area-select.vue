@@ -1,11 +1,12 @@
 <script lang="ts" setup>
-import type { MesWmWarehouseAreaApi } from '#/api/mes/wm/warehouse/area';
+import type { MesWmWarehouseAreaRespVO } from '#/api/mes/wm/warehouse/area';
 
 import { computed, ref, useAttrs, watch, watchEffect } from 'vue';
 
 import { Select, SelectOption, Tag, Tooltip } from 'ant-design-vue';
 
-import { getWarehouseAreaSimpleList } from '#/api/mes/wm/warehouse/area';
+import { getSimpleWarehouseAreaList } from '#/api/mes/wm/warehouse/area';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'WmWarehouseAreaSelect', inheritAttrs: false });
 
@@ -27,13 +28,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesWmWarehouseAreaApi.WarehouseArea | undefined];
+  change: [item: MesWmWarehouseAreaRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs();
-const allList = ref<MesWmWarehouseAreaApi.WarehouseArea[]>([]);
-const selectedItem = ref<MesWmWarehouseAreaApi.WarehouseArea>();
+const allList = ref<MesWmWarehouseAreaRespVO[]>([]);
+const areaOptions = computed(() => buildStatusOptions(allList.value)); // 下拉选项，停用项置底并禁用
+const selectedItem = ref<MesWmWarehouseAreaRespVO>();
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -60,6 +62,12 @@ function filterOption(input: string, option: any) {
   );
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return allList.value.find((item) => item.id === id)?.name ?? '';
+}
+
 watch(
   () => props.modelValue,
   (val) => {
@@ -73,23 +81,25 @@ watch(
   },
 );
 
-/** 库区变更或初始化时重新加载库位列表 */
 watchEffect(async () => {
-  allList.value = await getWarehouseAreaSimpleList(props.locationId);
+  allList.value = await getSimpleWarehouseAreaList(props.locationId);
   if (props.modelValue !== null && props.modelValue !== undefined) {
     selectedItem.value = allList.value.find((o) => o.id === props.modelValue);
   }
 });
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>
   <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
     <template #title>
       <div v-if="selectedItem" class="leading-6">
-        <div>编码：{{ selectedItem.code || '-' }}</div>
-        <div>名称：{{ selectedItem.name || '-' }}</div>
-        <div>所属仓库：{{ selectedItem.warehouseName || '-' }}</div>
-        <div>所属库区：{{ selectedItem.locationName || '-' }}</div>
+        <div>编码：{{ selectedItem.code }}</div>
+        <div>名称：{{ selectedItem.name }}</div>
+        <div>所属仓库：{{ selectedItem.warehouseName }}</div>
+        <div>所属库区：{{ selectedItem.locationName }}</div>
       </div>
     </template>
     <Select
@@ -103,7 +113,12 @@ watchEffect(async () => {
       show-search
       @change="handleChange"
     >
-      <SelectOption v-for="item in allList" :key="item.id" :value="item.id">
+      <SelectOption
+        v-for="item in areaOptions"
+        :key="item.id"
+        :disabled="item.disabled"
+        :value="item.id"
+      >
         <div class="flex items-center gap-2">
           <span>{{ item.name }}</span>
           <Tag v-if="item.code" color="blue">编号: {{ item.code }}</Tag>

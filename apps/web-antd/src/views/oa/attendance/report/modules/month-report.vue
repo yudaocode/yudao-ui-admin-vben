@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaAttendanceApi } from '#/api/oa/attendance';
+import type { OaAttendanceMonthReportRespVO } from '#/api/oa/attendance';
 
 import dayjs from 'dayjs';
 
@@ -31,7 +31,10 @@ const [Grid] = useVbenVxeGrid({
             month: monthDate.month() + 1,
             userId: formValues.userId,
           });
-          return { list, total: list.length };
+          return {
+            list,
+            total: list.length,
+          };
         },
       },
     },
@@ -43,7 +46,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaAttendanceApi.AttendanceMonthReport>,
+  } as VxeTableGridOptions<OaAttendanceMonthReportRespVO>,
 });
 </script>
 

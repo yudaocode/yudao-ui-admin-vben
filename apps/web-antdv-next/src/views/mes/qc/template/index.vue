@@ -1,10 +1,11 @@
+<!-- 质检方案列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcTemplateApi } from '#/api/mes/qc/template';
+import type { MesQcTemplateRespVO } from '#/api/mes/qc/template';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'antdv-next';
 
@@ -25,45 +26,43 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建质检方案 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑质检方案 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看质检方案 */
-function handleDetail(row: MesQcTemplateApi.Template) {
+function handleDetail(row: MesQcTemplateRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
-/** 编辑质检方案 */
-function handleEdit(row: MesQcTemplateApi.Template) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
-}
-
 /** 删除质检方案 */
-async function handleDelete(row: MesQcTemplateApi.Template) {
+async function handleDelete(row: MesQcTemplateRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
-    await deleteTemplate(row.id!);
+    // 发起删除
+    await deleteTemplate(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 导出表格 */
+/** 导出质检方案 */
 async function handleExport() {
+  // 发起导出
   const data = await exportTemplate(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '质检方案.xls', source: data });
+  download.excel(data, '质检方案.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -76,13 +75,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getTemplatePage({
+        query: async ({ page }, formValues) =>
+          getTemplatePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -93,7 +91,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesQcTemplateApi.Template>,
+  } as VxeTableGridOptions<MesQcTemplateRespVO>,
 });
 </script>
 
@@ -106,8 +104,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
-
     <Grid table-title="质检方案列表">
       <template #toolbar-tools>
         <TableAction
@@ -117,7 +113,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:qc-template:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -151,7 +147,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['mes:qc-template:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -168,5 +164,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

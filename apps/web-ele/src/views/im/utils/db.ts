@@ -2,11 +2,10 @@ import type { MessageDO, SettingDO } from '../home/types';
 
 import { toRaw } from 'vue';
 
+import { ImConversationType } from '@vben/constants';
 import { compareId, isPositiveId, parseId } from '@vben/utils';
 
-import { getCurrentUserId } from '#/views/im/utils/auth';
-
-import { ImConversationType } from './constants';
+import { getCurrentUserId } from './auth';
 
 export const DB_SCHEMA_VERSION = 2;
 
@@ -39,7 +38,7 @@ export interface MessageDOPageResult {
 /** IM 本地存储 key */
 export const StorageKeys = {
   localStorage: {
-    /** 侧边栏宽度，三个 Tab 共用一份记忆 */
+    /** 侧边栏宽度，两个 Tab 共用一份记忆 */
     asideWidth: 'im:aside',
     /** 会话列表置顶折叠展开态 */
     conversationPinnedExpanded: 'im:conversation:pinnedExpanded',
@@ -514,7 +513,15 @@ export class DbClient {
       } catch (error) {
         try {
           tx.abort();
-        } catch {}
+        } catch (abortError) {
+          // 事务已提交或已自动中止（如请求失败）时 abort 会抛 InvalidStateError，无需再中止
+          const finished =
+            abortError instanceof DOMException &&
+            abortError.name === 'InvalidStateError';
+          if (!finished) {
+            throw abortError;
+          }
+        }
         await done.catch(() => undefined);
         throw error;
       }
@@ -550,7 +557,10 @@ export function parseClientConversationId(
   if (!Number.isFinite(type) || !isPositiveId(targetId)) {
     return null;
   }
-  return { type, targetId };
+  return {
+    type,
+    targetId,
+  };
 }
 
 /** 服务端消息主键 */

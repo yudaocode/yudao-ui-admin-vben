@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { InfraJobLogApi } from '#/api/infra/job-log';
+import type { JobLogRespVO } from '#/api/infra/job-log';
 
 import { ref } from 'vue';
 
@@ -10,7 +10,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<InfraJobLogApi.JobLog>();
+const detailData = ref<JobLogRespVO>();
 
 const [Descriptions] = useDescription({
   border: true,
@@ -18,20 +18,22 @@ const [Descriptions] = useDescription({
   schema: useDetailSchema(),
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id: number }>({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = undefined;
+      detailData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as { id: number };
+    const data = modalApi.getData();
     if (!data?.id) {
       return;
     }
     modalApi.lock();
     try {
-      formData.value = await getJobLog(data.id);
+      detailData.value = await getJobLog(data.id);
+    } catch (error) {
+      await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }
@@ -46,6 +48,6 @@ const [Modal, modalApi] = useVbenModal({
     :show-cancel-button="false"
     :show-confirm-button="false"
   >
-    <Descriptions :data="formData" />
+    <Descriptions :data="detailData" />
   </Modal>
 </template>

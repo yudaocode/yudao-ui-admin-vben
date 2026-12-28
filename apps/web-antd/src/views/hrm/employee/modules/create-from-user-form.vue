@@ -1,12 +1,19 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemUserApi } from '#/api/system/user';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
+import type { UserRespVO } from '#/api/system/user';
 
 import { nextTick, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import {
+  DICT_TYPE,
+  HRM_EMPLOYEE_NON_FORMAL_STATUSES,
+  HrmEmployeeStatus,
+  HrmEmployeeType,
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
+import { handleTree } from '@vben/utils';
 
 import {
   DatePicker,
@@ -18,34 +25,29 @@ import {
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { createEmployeeList, getBoundUserIdList } from '#/api/hrm/employee';
-import {
-  HRM_EMPLOYEE_NON_FORMAL_STATUSES,
-  HrmEmployeeStatus,
-  HrmEmployeeType,
-} from '#/views/hrm/utils/constants';
-import { DeptTreeSelect } from '#/views/system/dept/components';
-import { UserSelect } from '#/views/system/user/components';
+import { getSimpleDeptList } from '#/api/system/dept';
+import { DeptSelect } from '#/views/system/dept/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
-import EmployeeSelect from '../components/employee-select.vue';
+import { EmployeeSelect } from '../components';
 import { useCreateFromUserGridColumns } from '../data';
 
 defineOptions({ name: 'HrmEmployeeCreateFromUserForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const loading = ref(false);
 const selectedUserIds = ref<number[]>([]);
 const boundUserIds = ref<number[]>([]);
+const deptTree = ref<DeptSimpleRespVO[]>([]);
 const employees = ref<any[]>([]);
-const employeeTypeOptions = getDictOptions(
-  DICT_TYPE.HRM_EMPLOYEE_TYPE,
-  'number',
-).map(({ label, value }) => ({ label, value: Number(value) }));
+const employeeTypeOptions = getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_TYPE).map(
+  ({ label, value }) => ({ label, value: Number(value) }),
+);
 const nonFormalStatusSet = new Set<number>(HRM_EMPLOYEE_NON_FORMAL_STATUSES);
-const nonFormalStatusOptions = getDictOptions(
-  DICT_TYPE.HRM_EMPLOYEE_STATUS,
-  'number',
-)
+const nonFormalStatusOptions = getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_STATUS)
   .filter(({ value }) => nonFormalStatusSet.has(Number(value)))
   .map(({ label, value }) => ({ label, value: Number(value) }));
 
@@ -91,7 +93,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     selectedUserIds.value = [];
     employees.value = [];
     await nextTick();
@@ -99,16 +103,20 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.setState({ title: '从后台用户批量建档' });
     loading.value = true;
     try {
-      boundUserIds.value = await getBoundUserIdList();
+      const [userIds, deptList] = await Promise.all([
+        getBoundUserIdList(),
+        getSimpleDeptList(),
+      ]);
+      boundUserIds.value = userIds;
+      deptTree.value = handleTree(deptList);
     } finally {
       loading.value = false;
     }
   },
 });
 
-async function handleUserChange(
-  users: SystemUserApi.User | SystemUserApi.User[] | undefined,
-) {
+/** 根据所选用户生成员工行 */
+async function handleUserChange(users: undefined | UserRespVO | UserRespVO[]) {
   const list = Array.isArray(users) ? users : [];
   if (users && !Array.isArray(users)) {
     list.push(users);
@@ -117,7 +125,10 @@ async function handleUserChange(
   employees.value = list.map((user, index) => {
     const old = oldMap.get(user.id!);
     if (old) {
-      return { ...old, index };
+      return {
+        ...old,
+        index,
+      };
     }
     return {
       index,
@@ -137,6 +148,7 @@ async function handleUserChange(
   await gridApi.grid.reloadData(employees.value);
 }
 
+/** 切换员工类型 */
 function handleTypeChange(row: any) {
   if (row.type === HrmEmployeeType.FORMAL) {
     row.status = undefined;
@@ -147,6 +159,7 @@ function handleTypeChange(row: any) {
   }
 }
 
+/** 移除员工行 */
 async function removeRow(index: number) {
   const removed = employees.value[index]?.userId;
   selectedUserIds.value = selectedUserIds.value.filter((id) => id !== removed);
@@ -160,7 +173,7 @@ async function removeRow(index: number) {
   <Modal class="w-[96%]" :loading="loading">
     <div class="mb-4 flex flex-wrap items-center gap-3">
       <span class="whitespace-nowrap">选择未建档用户</span>
-      <UserSelect
+      <UserDialogSelect
         v-model="selectedUserIds"
         :exclude-ids="boundUserIds"
         multiple
@@ -174,14 +187,21 @@ async function removeRow(index: number) {
     </div>
     <Grid class="w-full">
       <template #user="{ row }">
-        <div>{{ row.nickname || '-' }}</div>
+        <div>{{ row.nickname }}</div>
         <div class="text-muted-foreground text-xs">{{ row.username }}</div>
       </template>
       <template #mobile="{ row }">
         <Input v-model:value="row.mobile" placeholder="请输入手机号" />
       </template>
       <template #deptId="{ row }">
-        <DeptTreeSelect v-model="row.deptId" class="w-full" />
+        <DeptSelect
+          v-model="row.deptId"
+          allow-clear
+          class="w-full"
+          placeholder="请选择部门"
+          tree-default-expand-all
+          :options="deptTree"
+        />
       </template>
       <template #jobNumber="{ row }">
         <Input v-model:value="row.jobNumber" placeholder="请输入工号" />

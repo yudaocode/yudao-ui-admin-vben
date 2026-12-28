@@ -1,11 +1,12 @@
+<!-- 短信日志列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemSmsLogApi } from '#/api/system/sms/log';
+import type { SmsLogRespVO } from '#/api/system/sms/log';
 
 import { onMounted } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { exportSmsLog, getSmsLogPage } from '#/api/system/sms/log';
@@ -23,20 +24,15 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
-function handleRefresh() {
-  gridApi.query();
+/** 查看短信日志详情 */
+function handleDetail(row: SmsLogRespVO) {
+  detailModalApi.setData(row).open();
 }
 
-/** 导出表格 */
+/** 导出短信日志 */
 async function handleExport() {
   const data = await exportSmsLog(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '短信日志.xls', source: data });
-}
-
-/** 查看短信日志详情 */
-function handleDetail(row: SystemSmsLogApi.SmsLog) {
-  detailModalApi.setData(row).open();
+  download.excel(data, '短信日志.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -50,13 +46,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       autoLoad: false,
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSmsLogPage({
+        query: async ({ page }, formValues) =>
+          getSmsLogPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -67,10 +62,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemSmsLogApi.SmsLog>,
+  } as VxeTableGridOptions<SmsLogRespVO>,
 });
 
-/** 初始化列表关联数据 */
+/** 初始化 */
 onMounted(async () => {
   await refreshGridRelatedData();
   gridApi.query();
@@ -83,7 +78,8 @@ onMounted(async () => {
       <DocAlert title="短信配置" url="https://doc.iocoder.cn/sms/" />
     </template>
 
-    <DetailModal @success="handleRefresh" />
+    <!-- 详情弹窗 -->
+    <DetailModal />
     <Grid table-title="短信日志列表">
       <template #toolbar-tools>
         <TableAction

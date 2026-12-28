@@ -1,6 +1,7 @@
+<!-- 绩效档案列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceAssessmentApi } from '#/api/hrm/performance/assessment';
+import type { HrmPerformanceArchiveEmployeeRespVO } from '#/api/hrm/performance/assessment';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -23,6 +24,7 @@ defineOptions({ name: 'HrmPerformanceAssessment' });
 const router = useRouter();
 const checkedEmployeeIds = ref<number[]>([]);
 
+/** 查看员工绩效档案 */
 function openDetail(employeeId: number) {
   router.push({
     name: 'HrmPerformanceAssessmentEmployee',
@@ -30,9 +32,16 @@ function openDetail(employeeId: number) {
   });
 }
 
+/** 删除员工绩效档案 */
 async function handleDelete(employeeIds: number[]) {
-  if (employeeIds.length === 0) return;
-  await confirm($t('ui.actionMessage.deleteConfirm'));
+  if (employeeIds.length === 0) {
+    return;
+  }
+  try {
+    await confirm($t('ui.actionMessage.deleteConfirm'));
+  } catch {
+    return;
+  }
   await deletePerformanceArchiveEmployeeRecords(employeeIds);
   ElMessage.success($t('ui.actionMessage.deleteSuccess'));
   gridApi.query();
@@ -56,19 +65,19 @@ const [Grid, gridApi] = useVbenVxeGrid({
     rowConfig: { keyField: 'employeeId', isHover: true },
     checkboxConfig: { highlight: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmPerformanceAssessmentApi.PerformanceArchiveEmployee>,
+  } as VxeTableGridOptions<HrmPerformanceArchiveEmployeeRespVO>,
   gridEvents: {
     checkboxAll: ({
       records,
     }: {
-      records: HrmPerformanceAssessmentApi.PerformanceArchiveEmployee[];
+      records: HrmPerformanceArchiveEmployeeRespVO[];
     }) => {
       checkedEmployeeIds.value = records.map((r) => r.employeeId);
     },
     checkboxChange: ({
       records,
     }: {
-      records: HrmPerformanceAssessmentApi.PerformanceArchiveEmployee[];
+      records: HrmPerformanceArchiveEmployeeRespVO[];
     }) => {
       checkedEmployeeIds.value = records.map((r) => r.employeeId);
     },

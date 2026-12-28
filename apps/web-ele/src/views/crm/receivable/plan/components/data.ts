@@ -22,7 +22,7 @@ export function useDetailListColumns(): VxeTableGridOptions['columns'] {
       title: '计划回款(元)',
       field: 'price',
       minWidth: 150,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '计划回款日期',

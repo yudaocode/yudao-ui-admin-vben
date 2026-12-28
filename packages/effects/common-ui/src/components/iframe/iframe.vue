@@ -10,7 +10,7 @@ defineProps<IFrameProps>();
 
 const loading = ref(true);
 const height = ref('');
-// @ts-expect-error: composable typing does not preserve this node schema exactly
+// @ts-expect-error frameRef 只由模板 ref="frameRef" 绑定，脚本未读取；vue-tsc 不把字符串 ref 计为读取
 const frameRef = ref<HTMLElement | null>(null);
 
 function init() {

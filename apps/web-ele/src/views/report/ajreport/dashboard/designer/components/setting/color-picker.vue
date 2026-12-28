@@ -12,13 +12,18 @@ import { ElColorPicker, ElInput } from 'element-plus';
 
 defineOptions({ name: 'ColorPicker' });
 
-const props = defineProps({
-  value: {
-    type: [String],
-    default: '',
+const props = withDefaults(
+  defineProps<{
+    value?: string;
+  }>(),
+  {
+    value: '',
   },
-});
-const emit = defineEmits(['update:value', 'change']);
+);
+const emit = defineEmits<{
+  'update:value': [colorValue: string];
+  change: [colorValue: string];
+}>();
 
 const predefineColors = [
   '#ff4500',
@@ -38,16 +43,17 @@ watch(
   },
 );
 
-onMounted(() => {
-  colorValue.value = props.value;
-});
-
 /** 输入框回车或失焦、取色器选定后回传 */
-const changeColor = (val?: null | string) => {
+function changeColor(val?: null | string) {
   colorValue.value = val || '';
   emit('update:value', colorValue.value);
   emit('change', colorValue.value);
-};
+}
+
+/** 初始化 */
+onMounted(() => {
+  colorValue.value = props.value;
+});
 </script>
 
 <template>

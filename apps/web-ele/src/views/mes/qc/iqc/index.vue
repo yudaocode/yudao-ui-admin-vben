@@ -1,10 +1,11 @@
+<!-- 来料检验单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcIqcApi } from '#/api/mes/qc/iqc';
+import type { MesQcIqcRespVO } from '#/api/mes/qc/iqc';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesQcStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -12,52 +13,50 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteIqc, exportIqc, getIqcPage } from '#/api/mes/qc/iqc';
 import { $t } from '#/locales';
 
+import { QcIqcForm as Form } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建来料检验单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑来料检验单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看来料检验单 */
-function handleDetail(row: MesQcIqcApi.Iqc) {
+function handleDetail(row: MesQcIqcRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
-/** 编辑来料检验单 */
-function handleEdit(row: MesQcIqcApi.Iqc) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
-}
-
 /** 删除来料检验单 */
-async function handleDelete(row: MesQcIqcApi.Iqc) {
+async function handleDelete(row: MesQcIqcRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.code]),
   });
   try {
-    await deleteIqc(row.id!);
+    // 发起删除
+    await deleteIqc(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.code]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 导出表格 */
+/** 导出来料检验单 */
 async function handleExport() {
+  // 发起导出
   const data = await exportIqc(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '来料检验单.xls', source: data });
+  download.excel(data, '来料检验单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -70,13 +69,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getIqcPage({
+        query: async ({ page }, formValues) =>
+          getIqcPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -87,7 +85,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesQcIqcApi.Iqc>,
+  } as VxeTableGridOptions<MesQcIqcRespVO>,
 });
 </script>
 
@@ -100,8 +98,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
-
     <Grid table-title="来料检验单列表">
       <template #toolbar-tools>
         <TableAction
@@ -111,7 +107,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:qc-iqc:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -138,7 +134,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['mes:qc-iqc:update'],
               ifShow: row.status === MesQcStatusEnum.DRAFT,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -164,5 +160,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

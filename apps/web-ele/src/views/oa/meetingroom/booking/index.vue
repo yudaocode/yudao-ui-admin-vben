@@ -1,11 +1,16 @@
+<!-- 会议室预定列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaMeetingRoomBookingApi } from '#/api/oa/meetingroom/booking';
+import type { OaMeetingRoomBookingRespVO } from '#/api/oa/meetingroom/booking';
 
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
+import {
+  BpmProcessInstanceStatus,
+  DICT_TYPE,
+  OaMeetingRoomUseStatus,
+} from '@vben/constants';
 
 import { ElLoading, ElMessage, ElTag } from 'element-plus';
 
@@ -20,7 +25,6 @@ import {
 } from '#/api/oa/meetingroom/booking';
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
-import { OaMeetingRoomUseStatus } from '#/views/oa/utils/constants';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Detail from './modules/detail.vue';
@@ -45,18 +49,13 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建会议室预定 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑会议室预定 */
-function handleEdit(row: OaMeetingRoomBookingApi.MeetingRoomBooking) {
-  formModalApi.setData(row).open();
+/** 新增或编辑会议室预定 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看会议室预定详情 */
-function handleDetail(row: OaMeetingRoomBookingApi.MeetingRoomBooking) {
+function handleDetail(row: OaMeetingRoomBookingRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
@@ -71,36 +70,8 @@ function handleProcessDetail(processInstanceId?: string) {
   });
 }
 
-/** 提交预定 */
-async function handleSubmit(row: OaMeetingRoomBookingApi.MeetingRoomBooking) {
-  await submitMeetingRoomBooking(row.id!);
-  ElMessage.success('提交成功');
-  handleRefresh();
-}
-
-/** 取消预定 */
-async function handleCancel(row: OaMeetingRoomBookingApi.MeetingRoomBooking) {
-  await cancelMeetingRoomBooking(row.id!);
-  ElMessage.success('取消成功');
-  handleRefresh();
-}
-
-/** 开始使用预定 */
-async function handleStart(row: OaMeetingRoomBookingApi.MeetingRoomBooking) {
-  await startMeetingRoomBooking(row.id!);
-  ElMessage.success('开始使用成功');
-  handleRefresh();
-}
-
-/** 完成使用预定 */
-async function handleFinish(row: OaMeetingRoomBookingApi.MeetingRoomBooking) {
-  await finishMeetingRoomBooking(row.id!);
-  ElMessage.success('完成使用成功');
-  handleRefresh();
-}
-
 /** 删除会议室预定 */
-async function handleDelete(row: OaMeetingRoomBookingApi.MeetingRoomBooking) {
+async function handleDelete(row: OaMeetingRoomBookingRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -113,6 +84,34 @@ async function handleDelete(row: OaMeetingRoomBookingApi.MeetingRoomBooking) {
   }
 }
 
+/** 提交预定 */
+async function handleSubmit(row: OaMeetingRoomBookingRespVO) {
+  await submitMeetingRoomBooking(row.id!);
+  ElMessage.success('提交成功');
+  handleRefresh();
+}
+
+/** 取消预定 */
+async function handleCancel(row: OaMeetingRoomBookingRespVO) {
+  await cancelMeetingRoomBooking(row.id!);
+  ElMessage.success('取消成功');
+  handleRefresh();
+}
+
+/** 开始使用预定 */
+async function handleStart(row: OaMeetingRoomBookingRespVO) {
+  await startMeetingRoomBooking(row.id!);
+  ElMessage.success('开始使用成功');
+  handleRefresh();
+}
+
+/** 完成使用预定 */
+async function handleFinish(row: OaMeetingRoomBookingRespVO) {
+  await finishMeetingRoomBooking(row.id!);
+  ElMessage.success('完成使用成功');
+  handleRefresh();
+}
+
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: useGridFormSchema(),
@@ -123,13 +122,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getMeetingRoomBookingPage({
+        query: async ({ page }, formValues) =>
+          getMeetingRoomBookingPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -140,7 +138,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaMeetingRoomBookingApi.MeetingRoomBooking>,
+  } as VxeTableGridOptions<OaMeetingRoomBookingRespVO>,
 });
 </script>
 
@@ -165,7 +163,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:meeting-room-booking:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -206,7 +204,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['oa:meeting-room-booking:update'],
               ifShow: row.status === BpmProcessInstanceStatus.NOT_START,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '提交',

@@ -1,9 +1,10 @@
+<!-- 产品库存明细列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpStockRecordApi } from '#/api/erp/stock/record';
+import type { ErpStockRecordRespVO } from '#/api/erp/stock/record';
 
 import { DocAlert, Page } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { exportStockRecord, getStockRecordPage } from '#/api/erp/stock/record';
@@ -11,13 +12,12 @@ import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
-/** 产品库存明细管理 */
 defineOptions({ name: 'ErpStockRecord' });
 
-/** 导出库存明细 */
+/** 导出产品库存明细 */
 async function handleExport() {
   const data = await exportStockRecord(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '产品库存明细.xls', source: data });
+  download.excel(data, '产品库存明细.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -30,13 +30,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getStockRecordPage({
+        query: async ({ page }, formValues) =>
+          getStockRecordPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -47,7 +46,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpStockRecordApi.StockRecord>,
+  } as VxeTableGridOptions<ErpStockRecordRespVO>,
 });
 </script>
 

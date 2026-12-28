@@ -1,14 +1,18 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpWarehouseApi } from '#/api/erp/stock/warehouse';
+import type {
+  ErpWarehouseRespVO,
+  ErpWarehouseSaveReqVO,
+} from '#/api/erp/stock/warehouse';
 
+import { useAccess } from '@vben/access';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<ErpWarehouseSaveReqVO>[] {
   return [
     {
       component: 'Input',
@@ -40,7 +44,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '开启状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -98,7 +102,7 @@ export function useFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 搜索表单 */
+/** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -117,7 +121,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择仓库状态',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
     },
   ];
@@ -127,9 +131,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onDefaultStatusChange?: (
     newStatus: boolean,
-    row: ErpWarehouseApi.Warehouse,
+    row: ErpWarehouseRespVO,
   ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<ErpWarehouseRespVO>['columns'] {
+  const { hasAccessByCodes } = useAccess();
   return [
     {
       field: 'name',
@@ -146,13 +151,13 @@ export function useGridColumns(
       field: 'warehousePrice',
       title: '仓储费',
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'truckagePrice',
       title: '搬运费',
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'principal',
@@ -183,6 +188,7 @@ export function useGridColumns(
         props: {
           checkedValue: true,
           unCheckedValue: false,
+          disabled: !hasAccessByCodes(['erp:warehouse:update']),
         },
       },
     },

@@ -1,12 +1,13 @@
+<!-- 工作站列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdWorkstationApi } from '#/api/mes/md/workstation';
+import type { MesMdWorkstationRespVO } from '#/api/mes/md/workstation';
 
 import { ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { BarcodeBizTypeEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'ant-design-vue';
 
@@ -22,50 +23,54 @@ import { BarcodeDetail } from '#/views/mes/wm/barcode/components';
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
-const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>(); // 条码详情弹窗
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建工作站 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑工作站 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
-/** 查看工作站 */
-function handleDetail(row: MesMdWorkstationApi.Workstation) {
+/** 查看工作站详情 */
+function handleDetail(row: MesMdWorkstationRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
-/** 编辑工作站 */
-function handleEdit(row: MesMdWorkstationApi.Workstation) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
-}
-
 /** 删除工作站 */
-async function handleDelete(row: MesMdWorkstationApi.Workstation) {
+async function handleDelete(row: MesMdWorkstationRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
-    await deleteWorkstation(row.id!);
+    // 发起删除
+    await deleteWorkstation(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
+/** 导出工作站 */
+async function handleExport() {
+  // 发起导出
+  const data = await exportWorkstation(await gridApi.formApi.getValues());
+  download.excel(data, '工作站.xls');
+}
+
 /** 查看工作站条码 */
-function handleBarcode(row: MesMdWorkstationApi.Workstation) {
+function handleBarcode(row: MesMdWorkstationRespVO) {
   if (!row.id) {
     return;
   }
@@ -75,12 +80,6 @@ function handleBarcode(row: MesMdWorkstationApi.Workstation) {
     row.code,
     row.name,
   );
-}
-
-/** 导出工作站 */
-async function handleExport() {
-  const data = await exportWorkstation(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '工作站.xls', source: data });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -93,13 +92,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getWorkstationPage({
+        query: async ({ page }, formValues) =>
+          getWorkstationPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -110,7 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesMdWorkstationApi.Workstation>,
+  } as VxeTableGridOptions<MesMdWorkstationRespVO>,
 });
 </script>
 
@@ -123,9 +121,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
-    <BarcodeDetail ref="barcodeDetailRef" />
-
     <Grid table-title="工作站列表">
       <template #toolbar-tools>
         <TableAction
@@ -135,7 +130,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:md-workstation:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -160,7 +155,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['mes:md-workstation:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -183,5 +178,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <!-- 条码详情弹窗 -->
+    <BarcodeDetail ref="barcodeDetailRef" />
   </Page>
 </template>

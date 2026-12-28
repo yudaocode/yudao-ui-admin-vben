@@ -1,14 +1,17 @@
+<!-- 招聘职位列表页 -->
 <script lang="ts" setup>
+import type { HrmRecruitPostStatusValue } from '@vben/constants';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmRecruitPostApi } from '#/api/hrm/recruit/post';
-import type { HrmRecruitPostStatusValue } from '#/views/hrm/utils/constants';
+import type { HrmRecruitStatusCountRespVO } from '#/api/hrm/recruit/candidate';
+import type { HrmRecruitPostRespVO } from '#/api/hrm/recruit/post';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { DICT_TYPE, HrmRecruitPostStatus } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button, message, TabPane, Tabs } from 'antdv-next';
 
@@ -19,7 +22,6 @@ import {
   updateRecruitPostStatus,
 } from '#/api/hrm/recruit/post';
 import { $t } from '#/locales';
-import { HrmRecruitPostStatus } from '#/views/hrm/utils/constants';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
@@ -30,20 +32,18 @@ defineOptions({ name: 'HrmRecruitPost' });
 const { push } = useRouter();
 
 const activeStatus = ref(String(HrmRecruitPostStatus.RECRUITING));
-const statusCounts = ref<HrmRecruitPostApi.StatusCount[]>([]);
+const statusCounts = ref<HrmRecruitStatusCountRespVO[]>([]);
 
 const statusTabOptions = computed(() => {
   const countMap: Record<number, number> = {};
   for (const item of statusCounts.value) {
     countMap[item.status] = item.count;
   }
-  return getDictOptions(DICT_TYPE.HRM_RECRUIT_POST_STATUS, 'number').map(
-    (item) => ({
-      label: item.label,
-      value: String(item.value),
-      count: countMap[Number(item.value)] ?? 0,
-    }),
-  );
+  return getIntDictOptions(DICT_TYPE.HRM_RECRUIT_POST_STATUS).map((item) => ({
+    label: item.label,
+    value: String(item.value),
+    count: countMap[Number(item.value)] ?? 0,
+  }));
 });
 
 const [FormModal, formModalApi] = useVbenModal({
@@ -75,14 +75,9 @@ function handleStatusTabChange(key: number | string) {
   getStatusCounts();
 }
 
-/** 新增 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑 */
-function handleEdit(row: HrmRecruitPostApi.RecruitPost) {
-  formModalApi.setData(row).open();
+/** 新增或编辑招聘职位 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 详情 */
@@ -94,12 +89,12 @@ function handleDetail(id?: number) {
 }
 
 /** 是否正在招聘 */
-function isRecruiting(row: HrmRecruitPostApi.RecruitPost) {
+function isRecruiting(row: HrmRecruitPostRespVO) {
   return row.status === HrmRecruitPostStatus.RECRUITING;
 }
 
 /** 修改招聘职位状态 */
-async function handleStatus(row: HrmRecruitPostApi.RecruitPost) {
+async function handleStatus(row: HrmRecruitPostRespVO) {
   if (!row.id) {
     return;
   }
@@ -134,14 +129,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getRecruitPostPage({
+        query: async ({ page }, formValues) =>
+          getRecruitPostPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             status: Number(activeStatus.value) as HrmRecruitPostStatusValue,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -152,13 +146,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<HrmRecruitPostApi.RecruitPost>,
+  } as VxeTableGridOptions<HrmRecruitPostRespVO>,
 });
 
 /** 初始化 */
-onMounted(async () => {
-  await getStatusCounts();
-});
+onMounted(getStatusCounts);
 </script>
 
 <template>
@@ -196,7 +188,7 @@ onMounted(async () => {
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:recruit:post:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -214,7 +206,7 @@ onMounted(async () => {
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:recruit:post:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: isRecruiting(row) ? '停止招聘' : '重新招聘',

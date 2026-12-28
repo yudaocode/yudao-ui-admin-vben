@@ -1,3 +1,4 @@
+<!-- 大屏设计器 -->
 <script lang="ts" setup>
 import { AjDashboardDesigner } from '@vben/plugins/ajreport/dashboard';
 

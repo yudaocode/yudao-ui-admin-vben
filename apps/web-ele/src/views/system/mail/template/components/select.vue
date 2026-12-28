@@ -1,11 +1,12 @@
 <script lang="ts" setup>
-import type { SystemMailTemplateApi } from '#/api/system/mail/template';
+import type { MailTemplateSimpleRespVO } from '#/api/system/mail/template';
 
 import { computed, onMounted, ref } from 'vue';
 
 import { ElOption, ElSelect } from 'element-plus';
 
 import { getSimpleMailTemplateList } from '#/api/system/mail/template';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'MailTemplateSelect', inheritAttrs: false });
 
@@ -25,12 +26,13 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [template: SystemMailTemplateApi.MailTemplateSimple | undefined];
+  change: [template: MailTemplateSimpleRespVO | undefined];
   'update:modelValue': [value: string | undefined];
 }>();
 
 const loading = ref(false);
-const templateList = ref<SystemMailTemplateApi.MailTemplateSimple[]>([]);
+const templateList = ref<MailTemplateSimpleRespVO[]>([]);
+const options = computed(() => buildStatusOptions(templateList.value)); // 停用项置底并禁用
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -47,19 +49,28 @@ function handleChange(value: string | undefined) {
   );
 }
 
-/** 查询邮件模板精简列表 */
+/** 加载邮件模板精简列表 */
 async function getList() {
+  loading.value = true;
   try {
-    loading.value = true;
     templateList.value = await getSimpleMailTemplateList();
   } finally {
     loading.value = false;
   }
 }
 
-onMounted(() => {
-  getList();
-});
+/** 格式化选中值 */
+function format(value?: string) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  const item = templateList.value.find((option) => option.code === id);
+  return item ? `${item.name}（${item.code}）` : '';
+}
+
+/** 初始化 */
+onMounted(getList);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>
@@ -75,10 +86,11 @@ onMounted(() => {
     @change="handleChange"
   >
     <ElOption
-      v-for="template in templateList"
+      v-for="template in options"
       :key="template.id"
       :label="`${template.name}（${template.code}）`"
       :value="template.code"
+      :disabled="template.disabled"
     />
   </ElSelect>
 </template>

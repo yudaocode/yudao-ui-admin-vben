@@ -1,24 +1,23 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemUserApi } from '#/api/system/user';
+import type { OaMeetingRoomRespVO } from '#/api/oa/meetingroom/room';
+import type { UserRespVO } from '#/api/system/user';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-
-import { z } from '#/adapter/form';
 import {
+  DICT_TYPE,
   OaMeetingRoomBookingScope,
   OaMeetingRoomStatus,
-} from '#/views/oa/utils/constants';
-import { UserSelect } from '#/views/system/user/components';
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
+
+import { z } from '#/adapter/form';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(options: {
-  onManagerChange: (
-    user: SystemUserApi.User | SystemUserApi.User[] | undefined,
-  ) => void;
+  onManagerChange: (user: undefined | UserRespVO | UserRespVO[]) => void;
 }): VbenFormSchema[] {
   return [
     {
@@ -44,7 +43,7 @@ export function useFormSchema(options: {
       label: '会议室类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_MEETING_ROOM_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_TYPE),
         placeholder: '请选择类型',
       },
       rules: 'required',
@@ -63,7 +62,7 @@ export function useFormSchema(options: {
     {
       fieldName: 'managerUserId',
       label: '负责人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择负责人',
         onChange: options.onManagerChange,
@@ -84,7 +83,7 @@ export function useFormSchema(options: {
       label: '可用状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_MEETING_ROOM_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_STATUS),
       },
       rules: z.number().default(OaMeetingRoomStatus.NORMAL),
     },
@@ -92,9 +91,6 @@ export function useFormSchema(options: {
       fieldName: 'picUrl',
       label: '会议室图片',
       component: 'ImageUpload',
-      componentProps: {
-        maxNumber: 1,
-      },
     },
     {
       fieldName: 'seatCount',
@@ -112,7 +108,7 @@ export function useFormSchema(options: {
       label: '会议室设备',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_MEETING_ROOM_EQUIPMENT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_EQUIPMENT),
         multiple: true,
         placeholder: '请选择设备',
       },
@@ -135,10 +131,7 @@ export function useFormSchema(options: {
       label: '可用范围',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.OA_MEETING_ROOM_BOOKING_SCOPE,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_BOOKING_SCOPE),
       },
       rules: z.number().default(OaMeetingRoomBookingScope.ALL),
     },
@@ -157,7 +150,7 @@ export function useFormSchema(options: {
     {
       fieldName: 'bookingUserIds',
       label: '指定成员',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         multiple: true,
         placeholder: '请选择指定成员',
@@ -180,7 +173,6 @@ export function useFormSchema(options: {
       component: 'FileUpload',
       componentProps: {
         maxNumber: 10,
-        multiple: true,
         maxSize: 10,
       },
       formItemClass: 'col-span-2',
@@ -227,7 +219,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '会议室类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_MEETING_ROOM_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_TYPE),
         clearable: true,
         placeholder: '请选择会议室类型',
       },
@@ -246,7 +238,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '可用状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_MEETING_ROOM_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_STATUS),
         clearable: true,
         placeholder: '请选择可用状态',
       },
@@ -255,7 +247,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaMeetingRoomRespVO>['columns'] {
   return [
     {
       field: 'picUrl',
@@ -383,7 +375,7 @@ export function useRoomSelectGridFormSchema(): VbenFormSchema[] {
       label: '会议室类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_MEETING_ROOM_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_TYPE),
         clearable: true,
         placeholder: '请选择会议室类型',
       },

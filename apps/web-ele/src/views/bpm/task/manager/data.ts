@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { BpmTaskRespVO } from '#/api/bpm/task';
 
 import { DICT_TYPE } from '@vben/constants';
 
@@ -30,7 +31,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<BpmTaskRespVO>['columns'] {
   return [
     {
       field: 'processInstance.name',
@@ -88,7 +89,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'durationInMillis',
       title: '耗时',
       minWidth: 180,
-      formatter: 'formatPast2',
+      formatter: 'formatDuration',
     },
     {
       field: 'processInstanceId',

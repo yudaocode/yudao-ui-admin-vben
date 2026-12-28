@@ -1,14 +1,15 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { ImChannelMaterialRespVO } from '#/api/im/manager/channel/material';
 
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getRangePickerDefaultProps } from '#/utils';
-import { ChannelSelect } from '#/views/im/manager/channel/list/components';
+import { ChannelSelect } from '#/views/im/manager/channel/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -32,7 +33,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '内容类型',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IM_CHANNEL_MATERIAL_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IM_CHANNEL_MATERIAL_TYPE),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -52,9 +53,6 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'coverUrl',
       label: '封面图',
       component: 'ImageUpload',
-      componentProps: {
-        maxNumber: 1,
-      },
     },
     {
       fieldName: 'summary',
@@ -114,7 +112,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<ImChannelMaterialRespVO>['columns'] {
   return [
     {
       field: 'id',

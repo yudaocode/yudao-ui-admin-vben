@@ -11,7 +11,7 @@ export namespace SystemTenantPackageApi {
     remark: string;
     creator: string;
     updater: string;
-    updateTime: string;
+    updateTime: Date;
     menuIds: number[];
     createTime: Date;
   }
@@ -61,6 +61,6 @@ export function deleteTenantPackageList(ids: number[]) {
 /** 获取租户套餐精简信息列表 */
 export function getTenantPackageList() {
   return requestClient.get<SystemTenantPackageApi.TenantPackage[]>(
-    '/system/tenant-package/get-simple-list',
+    '/system/tenant-package/simple-list',
   );
 }

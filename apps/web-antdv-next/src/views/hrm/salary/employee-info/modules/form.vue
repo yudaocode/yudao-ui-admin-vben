@@ -1,17 +1,29 @@
+<!-- 员工定薪和调薪表单 -->
 <script lang="ts" setup>
-import type { Rule } from 'antdv-next';
+import type { FormInstance, Rule } from 'antdv-next';
 import type { Dayjs } from 'dayjs';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryChangeTemplateApi } from '#/api/hrm/salary/config/change-template';
-import type { HrmSalaryOptionApi } from '#/api/hrm/salary/config/option';
-import type { HrmSalaryEmployeeInfoApi } from '#/api/hrm/salary/employee-info';
+import type {
+  HrmSalaryChangeOptionVO,
+  HrmSalaryChangeTemplateRespVO,
+} from '#/api/hrm/salary/config/change-template';
+import type {
+  HrmSalaryOptionRespVO,
+  HrmSalaryOptionValueVO,
+} from '#/api/hrm/salary/config/option';
+import type { HrmSalaryEmployeeInfoUpdateReqVO } from '#/api/hrm/salary/employee-info';
 
 import { computed, reactive, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import {
+  DICT_TYPE,
+  HrmSalaryChangeReason,
+  HrmSalaryOptionCategoryCode,
+  HrmSalaryRecordType,
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 import { fromTimestampPickerValue, toTimestampPickerValue } from '@vben/utils';
 
 import {
@@ -33,45 +45,37 @@ import dayjs from 'dayjs';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSalaryChangeRecord } from '#/api/hrm/salary/change-record';
 import { getSalaryChangeTemplateList } from '#/api/hrm/salary/config/change-template';
-import { getSalaryOptionSimpleList } from '#/api/hrm/salary/config/option';
+import { getSimpleSalaryOptionList } from '#/api/hrm/salary/config/option';
 import {
   getSalaryAdjustmentMinEffectDate,
   getSalaryEmployeeInfo,
   updateSalaryEmployeeInfo,
 } from '#/api/hrm/salary/employee-info';
 import { $t } from '#/locales';
-import HrmEmployeeSelect from '#/views/hrm/employee/components/employee-select.vue';
-import {
-  HrmSalaryChangeReason,
-  HrmSalaryOptionCategoryCode,
-  HrmSalaryRecordType,
-} from '#/views/hrm/utils/constants';
+import { EmployeeSelect as HrmEmployeeSelect } from '#/views/hrm/employee/components';
 
-import ChangeTemplateSelect from '../components/change-template-select.vue';
+import { ChangeTemplateSelect } from '../components';
 import { useSalaryEditOptionGridColumns } from '../data';
 
 defineOptions({ name: 'HrmSalaryEmployeeInfoForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
-const formRef = ref();
-const formLoading = ref(false);
-const dialogTitle = ref('定薪/调薪');
+const formRef = ref<FormInstance>();
+const title = ref('定薪/调薪');
 const employeeDisabled = ref(false);
-const salaryOptionList = ref<HrmSalaryOptionApi.SalaryOption[]>([]);
-const salaryTemplateList = ref<
-  HrmSalaryChangeTemplateApi.SalaryChangeTemplate[]
->([]);
+const salaryOptionList = ref<HrmSalaryOptionRespVO[]>([]);
+const salaryTemplateList = ref<HrmSalaryChangeTemplateRespVO[]>([]);
 const selectedTemplateId = ref<number>();
 const minEffectDate = ref<string>();
 const beforeTotal = ref(0);
 const probationBeforeTotal = ref(0);
-let salaryDraftMap = new Map<number, HrmSalaryOptionApi.OptionValue>();
-let probationDraftMap = new Map<number, HrmSalaryOptionApi.OptionValue>();
+let salaryDraftMap = new Map<number, HrmSalaryOptionValueVO>();
+let probationDraftMap = new Map<number, HrmSalaryOptionValueVO>();
 
-const formData = ref<HrmSalaryEmployeeInfoApi.UpdateReq>(
-  createDefaultFormData(),
-);
+const formData = ref<HrmSalaryEmployeeInfoUpdateReqVO>(createDefaultFormData());
 const formRules = reactive<Record<string, Rule[]>>({
   employeeId: [{ required: true, message: '员工不能为空', trigger: 'change' }],
   recordType: [
@@ -126,6 +130,7 @@ const [OptionGrid, optionGridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
+/** 是否为待生效调薪 */
 function isPendingChange() {
   return (
     formData.value.recordType === HrmSalaryRecordType.CHANGE &&
@@ -134,13 +139,15 @@ function isPendingChange() {
   );
 }
 
+/** 禁用早于最早生效日期的日期 */
 function disabledEffectDate(current: Dayjs) {
   return (
     !!minEffectDate.value && current.isBefore(dayjs(minEffectDate.value), 'day')
   );
 }
 
-function createDefaultFormData(): HrmSalaryEmployeeInfoApi.UpdateReq {
+/** 创建定薪调薪默认表单数据 */
+function createDefaultFormData(): HrmSalaryEmployeeInfoUpdateReqVO {
   return {
     employeeId: undefined,
     recordType: HrmSalaryRecordType.FIXED,
@@ -152,6 +159,7 @@ function createDefaultFormData(): HrmSalaryEmployeeInfoApi.UpdateReq {
   };
 }
 
+/** 构建默认薪资项值 */
 function buildDefaultOptionValues() {
   return salaryOptionList.value.map((item) => ({
     code: item.code,
@@ -160,9 +168,10 @@ function buildDefaultOptionValues() {
   }));
 }
 
+/** 重置薪资项草稿 */
 function resetDraftMaps(
-  salaryOptions: HrmSalaryOptionApi.OptionValue[] = [],
-  probationSalaryOptions: HrmSalaryOptionApi.OptionValue[] = [],
+  salaryOptions: HrmSalaryOptionValueVO[] = [],
+  probationSalaryOptions: HrmSalaryOptionValueVO[] = [],
 ) {
   salaryDraftMap = new Map(
     salaryOptions
@@ -176,6 +185,7 @@ function resetDraftMaps(
   );
 }
 
+/** 同步表单薪资项到草稿 */
 function syncDraftMaps() {
   for (const item of formData.value.salaryOptions || []) {
     if (item.code !== undefined) {
@@ -189,7 +199,8 @@ function syncDraftMaps() {
   }
 }
 
-function getSelectedOptionDefinitions(): HrmSalaryChangeTemplateApi.ChangeOption[] {
+/** 获取所选模板的薪资项 */
+function getSelectedOptionDefinitions(): HrmSalaryChangeOptionVO[] {
   const template = salaryTemplateList.value.find(
     (item) => item.id === selectedTemplateId.value,
   );
@@ -210,9 +221,8 @@ function getSelectedOptionDefinitions(): HrmSalaryChangeTemplateApi.ChangeOption
   }));
 }
 
-function buildSelectedOptions(
-  draftMap: Map<number, HrmSalaryOptionApi.OptionValue>,
-) {
+/** 按所选模板构建薪资项值 */
+function buildSelectedOptions(draftMap: Map<number, HrmSalaryOptionValueVO>) {
   return getSelectedOptionDefinitions()
     .filter((item) => item.code !== undefined)
     .map((item) => {
@@ -225,6 +235,7 @@ function buildSelectedOptions(
     });
 }
 
+/** 应用所选调薪模板 */
 function applySelectedTemplate(syncDraft = true) {
   if (syncDraft) {
     syncDraftMaps();
@@ -234,15 +245,17 @@ function applySelectedTemplate(syncDraft = true) {
     buildSelectedOptions(probationDraftMap);
 }
 
+/** 选中默认调薪模板 */
 function selectDefaultTemplate() {
   selectedTemplateId.value = salaryTemplateList.value.find(
     (item) => item.defaultStatus,
   )?.id;
 }
 
+/** 加载薪资项、调薪模板和最早生效日期 */
 async function loadSimpleData() {
   const [options, templates, adjustmentMinEffectDate] = await Promise.all([
-    getSalaryOptionSimpleList(true),
+    getSimpleSalaryOptionList(true),
     getSalaryChangeTemplateList(),
     getSalaryAdjustmentMinEffectDate(),
   ]);
@@ -256,39 +269,34 @@ async function loadSimpleData() {
   selectDefaultTemplate();
 }
 
+/** 加载员工薪资档案 */
 async function loadSalaryEmployee() {
   if (!formData.value.employeeId) {
     return;
   }
-  formLoading.value = true;
-  try {
-    const salaryEmployee = await getSalaryEmployeeInfo(
-      formData.value.employeeId,
+  const salaryEmployee = await getSalaryEmployeeInfo(formData.value.employeeId);
+  if (salaryEmployee?.id) {
+    formData.value.recordType = HrmSalaryRecordType.CHANGE;
+    beforeTotal.value = salaryEmployee.regularSalary || 0;
+    probationBeforeTotal.value = salaryEmployee.probationSalary || 0;
+    resetDraftMaps(
+      salaryEmployee.salaryOptions?.length
+        ? salaryEmployee.salaryOptions
+        : buildDefaultOptionValues(),
+      salaryEmployee.probationSalaryOptions?.length
+        ? salaryEmployee.probationSalaryOptions
+        : buildDefaultOptionValues(),
     );
-    if (salaryEmployee?.id) {
-      formData.value.recordType = HrmSalaryRecordType.CHANGE;
-      beforeTotal.value = salaryEmployee.regularSalary || 0;
-      probationBeforeTotal.value = salaryEmployee.probationSalary || 0;
-      resetDraftMaps(
-        salaryEmployee.salaryOptions?.length
-          ? salaryEmployee.salaryOptions
-          : buildDefaultOptionValues(),
-        salaryEmployee.probationSalaryOptions?.length
-          ? salaryEmployee.probationSalaryOptions
-          : buildDefaultOptionValues(),
-      );
-    } else {
-      formData.value.recordType = HrmSalaryRecordType.FIXED;
-      beforeTotal.value = 0;
-      probationBeforeTotal.value = 0;
-      resetDraftMaps(buildDefaultOptionValues(), buildDefaultOptionValues());
-    }
-    applySelectedTemplate(false);
-  } finally {
-    formLoading.value = false;
+  } else {
+    formData.value.recordType = HrmSalaryRecordType.FIXED;
+    beforeTotal.value = 0;
+    probationBeforeTotal.value = 0;
+    resetDraftMaps(buildDefaultOptionValues(), buildDefaultOptionValues());
   }
+  applySelectedTemplate(false);
 }
 
+/** 重置表单 */
 function resetForm() {
   formData.value = createDefaultFormData();
   beforeTotal.value = 0;
@@ -302,16 +310,14 @@ function resetForm() {
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    await formRef.value?.validate();
+    await formRef.value!.validate();
     modalApi.lock();
-    formLoading.value = true;
     try {
       await updateSalaryEmployeeInfo(formData.value);
       message.success($t('ui.actionMessage.updateSuccess'));
       await modalApi.close();
       emit('success');
     } finally {
-      formLoading.value = false;
       modalApi.unlock();
     }
   },
@@ -321,16 +327,15 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const { employeeId, recordId } = (modalApi.getData() || {}) as any;
-    dialogTitle.value = '定薪/调薪';
+    title.value = '定薪/调薪';
     resetForm();
-    modalApi.setState({ title: dialogTitle.value });
-    formLoading.value = true;
+    modalApi.setState({ title: title.value });
     optionGridApi.setLoading(true);
     try {
       await loadSimpleData();
       if (recordId) {
-        dialogTitle.value = '编辑定薪调薪记录';
-        modalApi.setState({ title: dialogTitle.value });
+        title.value = '编辑定薪调薪记录';
+        modalApi.setState({ title: title.value });
         employeeDisabled.value = true;
         selectedTemplateId.value = undefined;
         const record = await getSalaryChangeRecord(recordId);
@@ -360,7 +365,6 @@ const [Modal, modalApi] = useVbenModal({
         applySelectedTemplate(false);
       }
     } finally {
-      formLoading.value = false;
       optionGridApi.setLoading(false);
     }
   },
@@ -376,7 +380,7 @@ watch(
 </script>
 
 <template>
-  <Modal :title="dialogTitle" class="w-[980px]">
+  <Modal :title="title" class="w-[980px]">
     <Form
       ref="formRef"
       :model="formData"
@@ -432,9 +436,7 @@ watch(
           <FormItem label="调整原因" name="changeReason">
             <Select
               v-model:value="formData.changeReason"
-              :options="
-                getDictOptions(DICT_TYPE.HRM_SALARY_CHANGE_REASON, 'number')
-              "
+              :options="getIntDictOptions(DICT_TYPE.HRM_SALARY_CHANGE_REASON)"
               class="w-full"
               placeholder="请选择调整原因"
             />

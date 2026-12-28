@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { FormRules } from 'element-plus';
+import type { FormInstance, FormRules } from 'element-plus';
 
 import type { SimpleFlowNode } from '../../consts';
 
 import { reactive, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
-import { BpmNodeTypeEnum } from '@vben/constants';
+import { BpmDelayTimerTypeEnum, BpmNodeTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -21,32 +21,24 @@ import {
   ElSelect,
 } from 'element-plus';
 
-import {
-  DELAY_TYPE,
-  DelayTypeEnum,
-  TIME_UNIT_TYPES,
-  TimeUnitType,
-} from '../../consts';
+import { DELAY_TYPE, TIME_UNIT_TYPES, TimeUnitType } from '../../consts';
 import { useNodeName, useWatchNode } from '../../helpers';
-import { convertTimeUnit } from './utils';
+import { convertTimeUnit } from '../../utils';
 
 defineOptions({ name: 'DelayTimerNodeConfig' });
 
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true,
-  },
-});
+const props = defineProps<{
+  flowNode: SimpleFlowNode;
+}>();
 
 // 当前节点
 const currentNode = useWatchNode(props);
 // 节点名称
-// @ts-expect-error unused
+// @ts-expect-error inputRef 只由模板 ref="inputRef" 绑定，供 useNodeName 显示输入框后聚焦；vue-tsc 不把字符串 ref 计为读取
 const { nodeName, showInput, clickIcon, changeNodeName, inputRef } =
   useNodeName(BpmNodeTypeEnum.DELAY_TIMER_NODE);
 // 抄送人表单配置
-const formRef = ref(); // 表单 Ref
+const formRef = ref<FormInstance>(); // 表单 Ref
 
 // 表单校验规则
 const formRules: FormRules = reactive({
@@ -63,25 +55,27 @@ const formRules: FormRules = reactive({
 
 // 配置表单数据
 const configForm = ref({
-  delayType: DelayTypeEnum.FIXED_TIME_DURATION,
+  delayType: BpmDelayTimerTypeEnum.FIXED_TIME_DURATION,
   timeDuration: 1,
   timeUnit: TimeUnitType.HOUR,
   dateTime: '',
 });
 
-// 获取显示文本
+/** 获取显示文本 */
 function getShowText(): string {
   let showText = '';
-  if (configForm.value.delayType === DelayTypeEnum.FIXED_TIME_DURATION) {
+  if (
+    configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION
+  ) {
     showText = `延迟${configForm.value.timeDuration}${TIME_UNIT_TYPES?.find((item) => item.value === configForm.value.timeUnit)?.label}`;
   }
-  if (configForm.value.delayType === DelayTypeEnum.FIXED_DATE_TIME) {
+  if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME) {
     showText = `延迟至${configForm.value.dateTime.replace('T', ' ')}`;
   }
   return showText;
 }
 
-// 获取ISO时间格式
+/** 获取ISO时间格式 */
 function getIsoTimeDuration() {
   let strTimeDuration = 'P';
   if (configForm.value.timeUnit === TimeUnitType.MINUTE) {
@@ -96,22 +90,30 @@ function getIsoTimeDuration() {
   return strTimeDuration;
 }
 
-// 保存配置
+/** 保存配置 */
 async function saveConfig() {
-  if (!formRef.value) return false;
+  if (!formRef.value) {
+    return false;
+  }
   const valid = await formRef.value.validate();
-  if (!valid) return false;
+  if (!valid) {
+    return false;
+  }
   const showText = getShowText();
-  if (!showText) return false;
+  if (!showText) {
+    return false;
+  }
   currentNode.value.name = nodeName.value!;
   currentNode.value.showText = showText;
-  if (configForm.value.delayType === DelayTypeEnum.FIXED_TIME_DURATION) {
+  if (
+    configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION
+  ) {
     currentNode.value.delaySetting = {
       delayType: configForm.value.delayType,
       delayTime: getIsoTimeDuration(),
     };
   }
-  if (configForm.value.delayType === DelayTypeEnum.FIXED_DATE_TIME) {
+  if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME) {
     currentNode.value.delaySetting = {
       delayType: configForm.value.delayType,
       delayTime: configForm.value.dateTime,
@@ -126,13 +128,15 @@ const [Drawer, drawerApi] = useVbenDrawer({
   onConfirm: saveConfig,
 });
 
-// 显示延迟器节点配置，由父组件调用
+/** 显示延迟器节点配置，由父组件调用 */
 function openDrawer(node: SimpleFlowNode) {
   nodeName.value = node.name;
   if (node.delaySetting) {
     configForm.value.delayType = node.delaySetting.delayType;
     // 固定时长
-    if (configForm.value.delayType === DelayTypeEnum.FIXED_TIME_DURATION) {
+    if (
+      configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION
+    ) {
       const strTimeDuration = node.delaySetting.delayTime;
       const parseTime = strTimeDuration.match(/\d+/)?.[0] ?? '';
       const parseTimeUnit = strTimeDuration.slice(-1);
@@ -140,14 +144,14 @@ function openDrawer(node: SimpleFlowNode) {
       configForm.value.timeUnit = convertTimeUnit(parseTimeUnit);
     }
     // 固定日期时间
-    if (configForm.value.delayType === DelayTypeEnum.FIXED_DATE_TIME) {
+    if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME) {
       configForm.value.dateTime = node.delaySetting.delayTime;
     }
   }
   drawerApi.open();
 }
 
-defineExpose({ openDrawer }); // 暴露方法给父组件
+defineExpose({ openDrawer });
 </script>
 <template>
   <Drawer class="w-1/3">
@@ -193,7 +197,9 @@ defineExpose({ openDrawer }); // 暴露方法给父组件
           </ElRadioGroup>
         </ElFormItem>
         <ElFormItem
-          v-if="configForm.delayType === DelayTypeEnum.FIXED_TIME_DURATION"
+          v-if="
+            configForm.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION
+          "
         >
           <div class="flex items-center gap-2">
             <ElInputNumber
@@ -216,7 +222,7 @@ defineExpose({ openDrawer }); // 暴露方法给父组件
           </div>
         </ElFormItem>
         <ElFormItem
-          v-if="configForm.delayType === DelayTypeEnum.FIXED_DATE_TIME"
+          v-if="configForm.delayType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME"
           prop="dateTime"
         >
           <div class="flex items-center gap-2">

@@ -1,6 +1,7 @@
+<!-- 公告列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaAnnouncementApi } from '#/api/oa/announcement';
+import type { OaAnnouncementRespVO } from '#/api/oa/announcement';
 
 import { ref } from 'vue';
 
@@ -16,13 +17,13 @@ import {
 } from '#/api/oa/announcement';
 import { $t } from '#/locales';
 
-import Detail from '../list/modules/detail.vue';
+import { OaAnnouncementDetail } from '../components';
 import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'OaAnnouncementMy' });
 
 const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: Detail,
+  connectedComponent: OaAnnouncementDetail,
   destroyOnClose: true,
 });
 
@@ -32,25 +33,38 @@ function handleRefresh() {
 }
 
 /** 查看公告详情，并同步阅读状态 */
-function handleDetail(row: OaAnnouncementApi.Announcement) {
+function handleDetail(row: OaAnnouncementRespVO) {
   detailModalApi.setData({ id: row.id, markAsRead: true }).open();
+}
+
+const forwardingIds = ref<number[]>([]); // 正在确认或提交转发的公告编号
+
+/** 删除接收的公告 */
+async function handleDelete(row: OaAnnouncementRespVO) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.id]),
+    duration: 0,
+  });
+  try {
+    await deleteReceivedAnnouncement(row.id!);
+    message.success($t('ui.actionMessage.deleteSuccess', [row.id]));
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
 }
 
 /** 标记列表中的公告为已读 */
 function handleRead(id: number) {
   const rows = gridApi.grid?.getTableData()?.fullData ?? [];
-  const row = rows.find(
-    (item: OaAnnouncementApi.Announcement) => item.id === id,
-  );
+  const row = rows.find((item: OaAnnouncementRespVO) => item.id === id);
   if (row) {
     row.readStatus = true;
   }
 }
 
-const forwardingIds = ref<number[]>([]); // 正在确认或提交转发的公告编号
-
 /** 转发公告给直属下属 */
-async function handleForward(row: OaAnnouncementApi.Announcement) {
+async function handleForward(row: OaAnnouncementRespVO) {
   if (!row.id || row.forwarded || forwardingIds.value.includes(row.id)) {
     return;
   }
@@ -75,21 +89,6 @@ async function handleForward(row: OaAnnouncementApi.Announcement) {
   }
 }
 
-/** 删除接收的公告 */
-async function handleDelete(row: OaAnnouncementApi.Announcement) {
-  const hideLoading = message.loading({
-    content: $t('ui.actionMessage.deleting', [row.id]),
-    duration: 0,
-  });
-  try {
-    await deleteReceivedAnnouncement(row.id!);
-    message.success($t('ui.actionMessage.deleteSuccess', [row.id]));
-    handleRefresh();
-  } finally {
-    hideLoading();
-  }
-}
-
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: useGridFormSchema(),
@@ -100,13 +99,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getReceivedAnnouncementPage({
+        query: async ({ page }, formValues) =>
+          getReceivedAnnouncementPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -117,7 +115,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaAnnouncementApi.Announcement>,
+  } as VxeTableGridOptions<OaAnnouncementRespVO>,
 });
 </script>
 
@@ -135,7 +133,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
     <Grid table-title="公告列表">
       <template #topTag="{ row }">
         <Tag v-if="row.top" color="red">置顶</Tag>
-        <span v-else>-</span>
       </template>
       <template #title="{ row }">
         <span

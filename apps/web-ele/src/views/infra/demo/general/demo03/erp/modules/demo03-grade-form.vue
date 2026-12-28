@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import type { FormRules } from 'element-plus';
+import type { FormInstance, FormRules } from 'element-plus';
 
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/erp';
+import type { Demo03Grade } from '#/api/infra/demo/demo03/erp';
 
 import { computed, reactive, ref } from 'vue';
 
@@ -16,15 +16,13 @@ import {
 } from '#/api/infra/demo/demo03/erp';
 import { $t } from '#/locales';
 
-const emit = defineEmits(['success']);
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['学生班级'])
-    : $t('ui.actionTitle.create', ['学生班级']);
-});
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}学生班级`);
 
-const formRef = ref();
-const formData = ref<Partial<Demo03StudentApi.Demo03Grade>>({
+const formRef = ref<FormInstance>();
+const formData = ref<Partial<Demo03Grade>>({
   id: undefined,
   studentId: undefined,
   name: undefined,
@@ -38,12 +36,16 @@ const rules = reactive<FormRules>({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    await formRef.value?.validate();
+    // 校验表单
+    const valid = await formRef.value?.validate(() => undefined);
+    if (!valid) {
+      return;
+    }
 
     modalApi.lock();
-    // 提交表单
-    const data = formData.value as Demo03StudentApi.Demo03Grade;
     try {
+      // 提交表单
+      const data = formData.value as Demo03Grade;
       await (formData.value?.id
         ? updateDemo03Grade(data)
         : createDemo03Grade(data));
@@ -61,8 +63,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
 
-    // 加载数据
-    let data = modalApi.getData() as Demo03StudentApi.Demo03Grade;
+    let data = modalApi.getData() as Demo03Grade;
     if (!data) {
       return;
     }
@@ -80,7 +81,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 重置表单 */
-const resetForm = () => {
+function resetForm() {
   formData.value = {
     id: undefined,
     studentId: undefined,
@@ -88,11 +89,11 @@ const resetForm = () => {
     teacher: undefined,
   };
   formRef.value?.resetFields();
-};
+}
 </script>
 
 <template>
-  <Modal :title="getTitle">
+  <Modal :title="title">
     <ElForm
       ref="formRef"
       :model="formData"

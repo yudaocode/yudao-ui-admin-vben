@@ -1,9 +1,10 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { BpmProcessDefinitionRespVO } from '#/api/bpm/definition';
 
 import { DICT_TYPE } from '@vben/constants';
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<BpmProcessDefinitionRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -28,10 +29,10 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       },
     },
     {
-      field: 'startUsers',
+      field: 'startUserIds',
       title: '可见范围',
       minWidth: 100,
-      slots: { default: 'startUsers' },
+      slots: { default: 'startUserIds' },
     },
     {
       field: 'modelType',

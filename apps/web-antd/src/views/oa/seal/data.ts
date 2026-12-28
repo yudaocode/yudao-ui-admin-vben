@@ -1,27 +1,23 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaSealRespVO } from '#/api/oa/seal';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { formatDate, handleTree } from '@vben/utils';
+import { DICT_TYPE, OaSealStatus } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
+import { formatDate } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
-import { OaSealStatus } from '#/views/oa/utils/constants';
-import { UserSelect } from '#/views/system/user/components';
+import { DeptSelect } from '#/views/system/dept/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 部门树选择配置 */
 export function useDeptTreeSelectProps() {
   return {
-    api: async () => handleTree(await getSimpleDeptList()),
-    labelField: 'name',
-    valueField: 'id',
-    childrenField: 'children',
     placeholder: '请选择部门',
     allowClear: true,
     treeDefaultExpandAll: true,
@@ -42,7 +38,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '所属部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
+      modelPropName: 'modelValue',
       componentProps: useDeptTreeSelectProps(),
       rules: 'required',
     },
@@ -69,7 +66,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '印章类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_TYPE),
         placeholder: '请选择印章类型',
       },
       rules: 'required',
@@ -79,7 +76,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '印章分类',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_CATEGORY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_CATEGORY),
         allowClear: true,
         placeholder: '请选择印章分类',
       },
@@ -87,15 +84,16 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'keeperUserId',
       label: '保管人',
-      component: markRaw(UserSelect),
-      // UserSelect 使用 modelValue 绑定，antd 适配层默认 v-model:value
+      component: markRaw(UserDialogSelect),
+      // UserDialogSelect 使用 modelValue 绑定，antd 适配层默认 v-model:value
       modelPropName: 'modelValue',
       rules: 'required',
     },
     {
       fieldName: 'keeperDeptId',
       label: '保管部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
+      modelPropName: 'modelValue',
       componentProps: useDeptTreeSelectProps(),
       rules: 'required',
     },
@@ -104,7 +102,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_STATUS),
         placeholder: '请选择状态',
       },
       rules: z.number().default(OaSealStatus.AVAILABLE),
@@ -197,7 +195,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '印章分类',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_CATEGORY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_CATEGORY),
         allowClear: true,
         placeholder: '请选择印章分类',
       },
@@ -205,7 +203,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '所属部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
+      modelPropName: 'modelValue',
       componentProps: useDeptTreeSelectProps(),
     },
     {
@@ -213,7 +212,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_STATUS),
         allowClear: true,
         placeholder: '请选择状态',
       },
@@ -223,7 +222,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '印章类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_TYPE),
         allowClear: true,
         placeholder: '请选择印章类型',
       },
@@ -231,8 +230,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'keeperUserId',
       label: '保管人',
-      component: markRaw(UserSelect),
-      // UserSelect 使用 modelValue 绑定，antd 适配层默认 v-model:value
+      component: markRaw(UserDialogSelect),
+      // UserDialogSelect 使用 modelValue 绑定，antd 适配层默认 v-model:value
       modelPropName: 'modelValue',
     },
     {
@@ -266,7 +265,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaSealRespVO>['columns'] {
   return [
     { field: 'deptName', title: '所属部门', minWidth: 150 },
     { field: 'no', title: '印章编号', minWidth: 180 },
@@ -373,17 +372,17 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'purchaseTime',
       label: '购买时间',
-      render: (value) => (value ? formatDate(value) : '-'),
+      render: (value) => formatDate(value),
     },
     {
       field: 'enableTime',
       label: '启用时间',
-      render: (value) => (value ? formatDate(value) : '-'),
+      render: (value) => formatDate(value),
     },
     {
       field: 'disableTime',
       label: '停用时间',
-      render: (value) => (value ? formatDate(value) : '-'),
+      render: (value) => formatDate(value),
     },
     {
       field: 'remark',

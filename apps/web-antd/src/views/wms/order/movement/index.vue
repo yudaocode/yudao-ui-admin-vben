@@ -1,7 +1,8 @@
+<!-- 移库单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsMovementOrderApi } from '#/api/wms/order/movement';
-import type { WmsMovementOrderDetailApi } from '#/api/wms/order/movement/detail';
+import type { WmsMovementOrderRespVO } from '#/api/wms/order/movement';
+import type { WmsMovementOrderDetailRespVO } from '#/api/wms/order/movement/detail';
 
 import { reactive, ref } from 'vue';
 
@@ -11,11 +12,7 @@ import {
   OrderStatusEnum,
   OrderUpdateStatusList,
 } from '@vben/constants';
-import {
-  downloadFileFromBlobPart,
-  formatDateTime,
-  isUndefined,
-} from '@vben/utils';
+import { download, formatDateTime, formatYuan, isUndefined } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -29,15 +26,11 @@ import {
 import {
   deleteMovementOrder,
   exportMovementOrder,
-  getMovementOrderDetailListByOrderId,
   getMovementOrderPage,
 } from '#/api/wms/order/movement';
+import { getMovementOrderDetailListByOrderId } from '#/api/wms/order/movement/detail';
 import { $t } from '#/locales';
-import {
-  formatPrice,
-  formatQuantity,
-  multiplyPrice,
-} from '#/views/wms/utils/format';
+import { formatQuantity, multiplyPrice } from '#/views/wms/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import MovementOrderDetail from './modules/detail.vue';
@@ -47,9 +40,7 @@ import MovementOrderPrint from './modules/print.vue';
 defineOptions({ name: 'WmsMovementOrder' });
 
 const printRef = ref<InstanceType<typeof MovementOrderPrint>>();
-const detailMap = reactive<
-  Record<number, WmsMovementOrderDetailApi.MovementOrderDetail[]>
->({});
+const detailMap = reactive<Record<number, WmsMovementOrderDetailRespVO[]>>({});
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: MovementOrderForm,
@@ -68,42 +59,63 @@ function clearDetailMap() {
   }
 }
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   clearDetailMap();
   gridApi.query();
 }
 
-/** 创建移库单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
-}
-
-/** 编辑移库单 */
-function handleEdit(row: WmsMovementOrderApi.MovementOrder) {
-  formModalApi.setData({ id: row.id!, formType: 'update' }).open();
+/** 新增或编辑移库单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看移库单详情 */
-function handleDetail(row: WmsMovementOrderApi.MovementOrder) {
-  detailModalApi.setData({ id: row.id! }).open();
+function handleDetail(id: number) {
+  detailModalApi.setData({ id }).open();
+}
+
+/** 删除移库单 */
+async function handleDelete(row: WmsMovementOrderRespVO) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.no]),
+    duration: 0,
+  });
+  try {
+    // 发起删除
+    await deleteMovementOrder(row.id);
+    message.success($t('ui.actionMessage.deleteSuccess', [row.no]));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 导出移库单 */
+async function handleExport() {
+  const data = await exportMovementOrder(await gridApi.formApi.getValues());
+  download.excel(data, '移库单.xls');
+}
+
+/** 打印移库单 */
+function handlePrint(id: number) {
+  printRef.value?.print(id);
 }
 
 /** 计算单据明细金额 */
-function getDetailTotalPrice(
-  detail: WmsMovementOrderDetailApi.MovementOrderDetail,
-) {
+function getDetailTotalPrice(detail: WmsMovementOrderDetailRespVO) {
   return detail.totalPrice ?? multiplyPrice(detail.quantity, detail.price);
 }
 
 /** 获取已展开行的明细 */
-function getExpandedDetails(row: WmsMovementOrderApi.MovementOrder) {
-  return detailMap[row.id!] || [];
+function getExpandedDetails(row: WmsMovementOrderRespVO) {
+  return detailMap[row.id] || [];
 }
 
 /** 展开列表行时懒加载移库明细 */
 async function handleExpandChange(
-  row: WmsMovementOrderApi.MovementOrder,
+  row: WmsMovementOrderRespVO,
   expanded: boolean,
 ) {
   if (!expanded) {
@@ -152,27 +164,6 @@ function getMovementOrderDeleteTip(status?: number) {
   return '当前状态无法删除';
 }
 
-/** 删除移库单 */
-async function handleDelete(row: WmsMovementOrderApi.MovementOrder) {
-  const hideLoading = message.loading({
-    content: $t('ui.actionMessage.deleting', [row.no]),
-    duration: 0,
-  });
-  try {
-    await deleteMovementOrder(row.id!);
-    message.success($t('ui.actionMessage.deleteSuccess', [row.no]));
-    handleRefresh();
-  } finally {
-    hideLoading();
-  }
-}
-
-/** 导出移库单 */
-async function handleExport() {
-  const data = await exportMovementOrder(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '移库单.xls', source: data });
-}
-
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     collapsed: true,
@@ -188,13 +179,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getMovementOrderPage({
+        query: async ({ page }, formValues) =>
+          getMovementOrderPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -205,14 +195,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<WmsMovementOrderApi.MovementOrder>,
+  } as VxeTableGridOptions<WmsMovementOrderRespVO>,
   gridEvents: {
     toggleRowExpand: ({
       expanded,
       row,
     }: {
       expanded: boolean;
-      row: WmsMovementOrderApi.MovementOrder;
+      row: WmsMovementOrderRespVO;
     }) => {
       handleExpandChange(row, expanded);
     },
@@ -228,10 +218,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/wms/order/movement/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
-    <DetailModal />
-    <MovementOrderPrint ref="printRef" />
-
     <Grid table-title="移库单列表">
       <template #expand_content="{ row }">
         <VxeTable
@@ -242,7 +228,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         >
           <VxeColumn title="商品信息" min-width="220">
             <template #default="{ row: detail }">
-              <div>{{ detail.itemName || '-' }}</div>
+              <div>{{ detail.itemName }}</div>
               <div v-if="detail.itemCode" class="text-xs text-gray-500">
                 商品编号：{{ detail.itemCode }}
               </div>
@@ -250,7 +236,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           </VxeColumn>
           <VxeColumn title="规格信息" min-width="220">
             <template #default="{ row: detail }">
-              <div>{{ detail.skuName || '-' }}</div>
+              <div>{{ detail.skuName }}</div>
               <div v-if="detail.skuCode" class="text-xs text-gray-500">
                 规格编号：{{ detail.skuCode }}
               </div>
@@ -263,12 +249,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
           </VxeColumn>
           <VxeColumn title="单价(元)" align="right" width="120">
             <template #default="{ row: detail }">
-              {{ formatPrice(detail.price) || '-' }}
+              {{ formatYuan(detail.price) }}
             </template>
           </VxeColumn>
           <VxeColumn title="金额(元)" align="right" width="120">
             <template #default="{ row: detail }">
-              {{ formatPrice(getDetailTotalPrice(detail)) || '-' }}
+              {{ formatYuan(getDetailTotalPrice(detail)) }}
             </template>
           </VxeColumn>
         </VxeTable>
@@ -281,7 +267,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['wms:movement-order:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -296,7 +282,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <template #no="{ row }">
         <div>
           单号：
-          <a class="text-primary" @click="handleDetail(row)">{{ row.no }}</a>
+          <a class="text-primary" @click="handleDetail(row.id)">{{ row.no }}</a>
         </div>
       </template>
       <template #quantityAmount="{ row }">
@@ -306,17 +292,17 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </div>
         <div class="flex items-center justify-between">
           <span>金额：</span>
-          <span>{{ formatPrice(row.totalPrice) }}</span>
+          <span>{{ formatYuan(row.totalPrice) }}</span>
         </div>
       </template>
       <template #operateInfo="{ row }">
         <div>
-          创建：{{ formatDateTime(row.createTime) || '-' }} /
-          {{ row.creatorName || row.creator || '-' }}
+          创建：{{ formatDateTime(row.createTime) }} /
+          {{ row.creatorName || row.creator }}
         </div>
         <div>
-          更新：{{ formatDateTime(row.updateTime) || '-' }} /
-          {{ row.updaterName || row.updater || '-' }}
+          更新：{{ formatDateTime(row.updateTime) }} /
+          {{ row.updaterName || row.updater }}
         </div>
       </template>
       <template #actions="{ row }">
@@ -329,7 +315,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               disabled: !canUpdateMovementOrder(row.status),
               tooltip: getMovementOrderUpdateTip(row.status),
               auth: ['wms:movement-order:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -348,11 +334,18 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '打印',
               type: 'link',
               auth: ['wms:movement-order:query'],
-              onClick: () => printRef?.print(row.id!),
+              onClick: () => handlePrint(row.id),
             },
           ]"
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <!-- 详情弹窗 -->
+    <DetailModal />
+    <!-- 打印 -->
+    <MovementOrderPrint ref="printRef" />
   </Page>
 </template>

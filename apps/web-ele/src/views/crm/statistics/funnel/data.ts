@@ -1,19 +1,23 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmBusinessRespVO } from '#/api/crm/business';
+import type { CrmStatisticsBusinessSummaryByStatusRespVO } from '#/api/crm/statistics/funnel';
+
+import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
-import { beginOfDay, endOfDay, formatDateTime, handleTree } from '@vben/utils';
+import { beginOfDay, endOfDay, formatDateTime } from '@vben/utils';
 
-import { getBusinessStatusTypeSimpleList } from '#/api/crm/business/status';
-import { getSimpleDeptList } from '#/api/system/dept';
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
+import { BusinessStatusTypeSelect } from '#/views/crm/business/status/components';
+import { DeptUserSelect } from '#/views/crm/statistics/components';
+import { DeptSelect } from '#/views/system/dept/components';
 
 const userStore = useUserStore();
 
-export const customerSummaryTabs = [
+export const funnelTabs = [
   {
     tab: '销售漏斗分析',
     key: 'funnel',
@@ -26,7 +30,7 @@ export const customerSummaryTabs = [
     tab: '商机转化率分析',
     key: 'businessInversionRateSummary',
   },
-];
+]; // 销售漏斗统计的页签
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -37,6 +41,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'RangePicker',
       componentProps: {
         ...getRangePickerDefaultProps(),
+        clearable: false,
       },
       defaultValue: [
         formatDateTime(beginOfDay(new Date(Date.now() - 3600 * 1000 * 24 * 7))),
@@ -50,35 +55,25 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         clearable: true,
         placeholder: '请选择时间间隔',
-        options: getDictOptions(DICT_TYPE.DATE_INTERVAL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.DATE_INTERVAL),
       },
       defaultValue: 2,
     },
     {
       fieldName: 'statusTypeId',
       label: '商机组',
-      component: 'ApiSelect',
+      component: markRaw(BusinessStatusTypeSelect),
       componentProps: {
-        api: getBusinessStatusTypeSimpleList,
         clearable: true,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择商机组',
       },
     },
     {
       fieldName: 'deptId',
       label: '归属部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
         checkStrictly: true,
-        api: async () => {
-          const data = await getSimpleDeptList();
-          return handleTree(data);
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         defaultExpandAll: true,
         placeholder: '请选择归属部门',
       },
@@ -87,13 +82,17 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '员工',
-      component: 'ApiSelect',
+      component: markRaw(DeptUserSelect),
       componentProps: {
-        api: getSimpleUserList,
         clearable: true,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择员工',
+      },
+      dependencies: {
+        triggerFields: ['deptId'],
+        componentProps: (values) => ({ deptId: values.deptId }),
+        trigger(_values, form) {
+          void form.setFieldValue('userId', undefined);
+        },
       },
     },
   ];
@@ -102,7 +101,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
 /** 列表的字段 */
 export function useGridColumns(
   activeTabName: any,
-): VxeTableGridOptions['columns'] {
+):
+  | VxeTableGridOptions<CrmBusinessRespVO>['columns']
+  | VxeTableGridOptions<CrmStatisticsBusinessSummaryByStatusRespVO>['columns'] {
   switch (activeTabName) {
     case 'businessInversionRateSummary': {
       return [
@@ -124,7 +125,7 @@ export function useGridColumns(
           field: 'totalPrice',
           title: '商机金额（元）',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
         {
           field: 'dealTime',
@@ -197,7 +198,7 @@ export function useGridColumns(
           field: 'totalPrice',
           title: '商机金额（元）',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
         {
           field: 'dealTime',
@@ -276,9 +277,9 @@ export function useGridColumns(
           field: 'totalPrice',
           title: '商机总金额(元)',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
-      ];
+      ] satisfies VxeTableGridOptions<CrmStatisticsBusinessSummaryByStatusRespVO>['columns'];
     }
     default: {
       return [];

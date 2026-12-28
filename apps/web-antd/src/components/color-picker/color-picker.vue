@@ -16,11 +16,11 @@ const emit = defineEmits<{
   'update:modelValue': [value: string];
 }>();
 
-/** input[type=color] 需要合法的六位 hex 值，空值时仅回退展示，不改动外部值。 */
 const colorValue = computed(() =>
   /^#[0-9a-f]{6}$/i.test(props.modelValue) ? props.modelValue : '#000000',
-);
+); // input[type=color] 需要合法的六位 hex 值，空值时仅回退展示，不改动外部值。
 
+/** 回传颜色值 */
 function handleInput(event: Event) {
   const value = (event.target as HTMLInputElement).value;
   emit('update:modelValue', value);

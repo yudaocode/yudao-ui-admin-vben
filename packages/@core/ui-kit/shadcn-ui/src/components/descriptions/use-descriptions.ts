@@ -12,7 +12,6 @@ import { Comment, computed, Fragment } from 'vue';
 
 import { useBreakpoints } from '@vueuse/core';
 
-/** 默认列数映射 */
 export const DEFAULT_COLUMN_MAP: Record<DescriptionsBreakpoint, number> = {
   lg: 3,
   md: 3,
@@ -21,7 +20,7 @@ export const DEFAULT_COLUMN_MAP: Record<DescriptionsBreakpoint, number> = {
   xs: 1,
   xxl: 3,
   xxxl: 4,
-};
+}; // 默认列数映射
 
 /** 由大到小的断点顺序，matchScreen 按此顺序取第一个命中的值 */
 const RESPONSIVE_ARRAY: DescriptionsBreakpoint[] = [
@@ -161,8 +160,7 @@ export function calcRows(
   return rows;
 }
 
-/** 标记组件类型为 DescriptionsItem，便于从插槽 vnode 中识别 */
-export const DESCRIPTIONS_ITEM_NAME = 'VbenDescriptionsItem';
+export const DESCRIPTIONS_ITEM_NAME = 'VbenDescriptionsItem'; // 标记组件类型为 DescriptionsItem，便于从插槽 vnode 中识别
 
 function isItemVNode(node: VNode): boolean {
   const type = node.type as any;

@@ -1,3 +1,4 @@
+<!-- 销售漏斗统计页 -->
 <script lang="ts" setup>
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
@@ -18,8 +19,8 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getChartDatas, getDatas } from '#/api/crm/statistics/funnel';
 import { $t } from '#/locales';
 
-import { getChartOptions } from './chartOptions';
-import { customerSummaryTabs, useGridColumns, useGridFormSchema } from './data';
+import { getChartOptions } from './chart-options';
+import { funnelTabs, useGridColumns, useGridFormSchema } from './data';
 
 const activeTabName = ref('funnel');
 const chartRef = ref<EchartsUIType>();
@@ -74,7 +75,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
-/** tab 切换 */
+/** 切换页签并加载统计数据 */
 async function handleTabChange(key: any) {
   activeTabName.value = key;
   gridApi.setGridOptions({
@@ -97,7 +98,7 @@ async function handleTabChange(key: any) {
   );
 }
 
-/** 视角切换 */
+/** 切换漏斗视角（阶段 / 金额） */
 async function handleActive(value: boolean) {
   active.value = value;
   const queryParams = await formApi.getValues();
@@ -105,7 +106,7 @@ async function handleActive(value: boolean) {
   renderEcharts(getChartOptions(activeTabName.value, active.value, res));
 }
 
-/** 初始化加载 */
+/** 初始化 */
 onMounted(() => {
   handleTabChange(activeTabName.value);
 });
@@ -121,7 +122,7 @@ onMounted(() => {
         @change="handleTabChange"
       >
         <Tabs.TabPane
-          v-for="item in customerSummaryTabs"
+          v-for="item in funnelTabs"
           :key="item.key"
           :tab="item.tab"
           :force-render="true"

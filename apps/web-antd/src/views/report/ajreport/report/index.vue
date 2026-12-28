@@ -1,7 +1,8 @@
+<!-- 报表查看页 -->
 <script lang="ts" setup>
 import type { Component } from 'vue';
 
-import type { ReportAjReportApi } from '#/api/report/ajreport/report';
+import type { AjReportRespVO } from '#/api/report/ajreport/report';
 
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -21,7 +22,6 @@ import { getReportByCode } from '#/api/report/ajreport/report';
  */
 defineOptions({ name: 'ReportAjReport' });
 
-// 各查看器体积大，按类型异步加载
 const viewers: Record<string, Component> = {
   [AJ_REPORT_TYPE.EXCEL]: defineAsyncComponent(
     () => import('../document/excel/viewer/index.vue'),
@@ -32,13 +32,13 @@ const viewers: Record<string, Component> = {
   [AJ_REPORT_TYPE.PDF]: defineAsyncComponent(
     () => import('../document/pdf/viewer/index.vue'),
   ),
-};
+}; // 各查看器体积大，按类型异步加载
 
 const route = useRoute();
 
 const loading = ref(false);
 const errorMessage = ref('');
-const report = ref<ReportAjReportApi.Report>();
+const report = ref<AjReportRespVO>();
 
 const reportCode = computed(() => {
   const code = route.query.reportCode;

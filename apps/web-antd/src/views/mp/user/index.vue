@@ -1,9 +1,10 @@
+<!-- 公众号粉丝列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MpTagApi } from '#/api/mp/tag';
-import type { MpUserApi } from '#/api/mp/user';
+import type { MpTagSimpleRespVO } from '#/api/mp/tag';
+import type { MpUserRespVO } from '#/api/mp/user';
 
-import { onMounted, ref } from 'vue';
+import { ref } from 'vue';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -13,44 +14,44 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleTagList } from '#/api/mp/tag';
 import { getUserPage, syncUser } from '#/api/mp/user';
 import { $t } from '#/locales';
-import { WxAccountSelect } from '#/views/mp/components';
+import { MpAccountSelect } from '#/views/mp/components';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
 defineOptions({ name: 'MpUser' });
 
-const tagList = ref<MpTagApi.SimpleTag[]>([]);
-
-onMounted(async () => {
-  tagList.value = await getSimpleTagList();
-});
-
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
+const tagList = ref<MpTagSimpleRespVO[]>([]);
+const selectedAccountId = ref<number>();
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-const selectedAccountId = ref<number>();
-
 /** 公众号变化时查询数据 */
 async function handleAccountChange(accountId: number) {
   selectedAccountId.value = accountId;
+  tagList.value = [];
   await gridApi.formApi.setValues({ accountId });
+  try {
+    tagList.value = await getSimpleTagList(accountId);
+  } catch {
+    // 标签只用于展示名称，加载失败时仍按新公众号查询粉丝
+  }
   await gridApi.formApi.submitForm();
 }
 
-/** 编辑用户 */
-function handleEdit(row: MpUserApi.User) {
-  formModalApi.setData({ id: row.id }).open();
+/** 编辑公众号粉丝 */
+function handleForm(id: number) {
+  formModalApi.setData({ id, tagList: tagList.value }).open();
 }
 
-/** 同步粉丝 */
+/** 同步公众号粉丝 */
 async function handleSync() {
   const formValues = await gridApi.formApi.getValues();
   const accountId = formValues.accountId;
@@ -59,7 +60,11 @@ async function handleSync() {
     return;
   }
 
-  await confirm('是否确认同步粉丝？');
+  try {
+    await confirm('是否确认同步粉丝？');
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: '正在同步粉丝...',
     duration: 0,
@@ -90,13 +95,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getUserPage({
+        query: async ({ page }, formValues) =>
+          getUserPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+            accountId: formValues.accountId,
+          }),
       },
       autoLoad: false,
     },
@@ -108,7 +113,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MpUserApi.User>,
+  } as VxeTableGridOptions<MpUserRespVO>,
 });
 </script>
 
@@ -122,7 +127,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
     <Grid table-title="粉丝列表">
       <template #form-accountId>
-        <WxAccountSelect @change="handleAccountChange" />
+        <MpAccountSelect auto-select @change="handleAccountChange" />
       </template>
       <template #toolbar-tools>
         <TableAction
@@ -150,7 +155,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['mp:user:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
           ]"
         />

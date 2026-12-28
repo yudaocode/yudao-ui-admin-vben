@@ -1,25 +1,20 @@
 <script lang="ts" setup>
-import type { UploadRawFile } from 'element-plus';
+import type { UploadProps, UploadRawFile } from 'element-plus';
 
 import type { Reply } from './types';
+
+import type { MpMaterialUploadRespVO } from '#/api/mp/material';
 
 import { computed, reactive, ref } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
-import { useAccessStore } from '@vben/stores';
 
-import {
-  ElButton,
-  ElCol,
-  ElDialog,
-  ElMessage,
-  ElRow,
-  ElUpload,
-} from 'element-plus';
+import { ElButton, ElCol, ElDialog, ElRow, ElUpload } from 'element-plus';
 
-import { UploadType, useBeforeUpload } from '#/utils/useUpload';
+import { uploadTemporaryMaterial } from '#/api/mp/material';
 import MaterialSelect from '#/views/mp/components/wx-material-select/wx-material-select.vue';
 import VoicePlayer from '#/views/mp/components/wx-voice-play/wx-voice-play.vue';
+import { UploadType, useBeforeUpload } from '#/views/mp/hooks/use-upload';
 
 defineOptions({ name: 'TabVoice' });
 
@@ -28,14 +23,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', v: Reply): void;
+  'update:modelValue': [value: Reply];
 }>();
-
-const accessStore = useAccessStore();
-const UPLOAD_URL = `${import.meta.env.VITE_BASE_URL}/admin-api/mp/material/upload-temporary`;
-const HEADERS = computed(() => ({
-  Authorization: `Bearer ${accessStore.accessToken}`,
-}));
 
 const reply = computed<Reply>({
   get: () => props.modelValue,
@@ -53,23 +42,34 @@ const uploadData = reactive({
 
 /** 语音上传前校验 */
 function beforeVoiceUpload(rawFile: UploadRawFile) {
-  return useBeforeUpload(UploadType.Voice, 10)(rawFile);
+  return useBeforeUpload(UploadType.Voice, 2)(rawFile);
 }
 
-/** 上传成功 */
-function onUploadSuccess(res: any) {
-  if (res.code !== 0) {
-    ElMessage.error(`上传出错：${res.msg}`);
-    return false;
-  }
+/** 自定义上传：上传临时素材 */
+const httpRequest: UploadProps['httpRequest'] = (options) =>
+  uploadTemporaryMaterial(options.file, uploadData, (e) => {
+    const percent = e.total ? Math.trunc((e.loaded / e.total) * 100) : 0;
+    options.onProgress(
+      Object.assign(
+        new ProgressEvent('progress', {
+          lengthComputable: true,
+          loaded: e.loaded,
+          total: e.total ?? 0,
+        }),
+        { percent },
+      ),
+    );
+  });
 
+/** 上传成功 */
+function onUploadSuccess(res: MpMaterialUploadRespVO) {
   // 清空上传时的各种数据
   fileList.value = [];
   uploadData.title = '';
   uploadData.introduction = '';
 
   // 上传好的文件，本质是个素材，所以可以进行选中
-  selectMaterial(res.data);
+  selectMaterial(res);
 }
 
 /** 删除语音 */
@@ -80,7 +80,7 @@ function onDelete() {
 }
 
 /** 选择素材 */
-function selectMaterial(item: Reply) {
+function selectMaterial(item: Pick<Reply, 'mediaId' | 'name' | 'url'>) {
   showDialog.value = false;
 
   // reply.value.type = ReplyType.Voice
@@ -138,12 +138,10 @@ function selectMaterial(item: Reply) {
         class="float-right h-[160px] w-[49.5%] border border-[rgb(234,234,234)] py-[50px]"
       >
         <ElUpload
-          :action="UPLOAD_URL"
-          :headers="HEADERS"
+          :http-request="httpRequest"
           multiple
           :limit="1"
           :file-list="fileList"
-          :data="uploadData"
           :before-upload="beforeVoiceUpload"
           :on-success="onUploadSuccess"
         >

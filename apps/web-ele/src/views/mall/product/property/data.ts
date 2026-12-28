@@ -1,10 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { getPropertySimpleList } from '#/api/mall/product/property';
-import { getRangePickerDefaultProps } from '#/utils';
+import { markRaw } from 'vue';
 
-// ============================== 属性 ==============================
+import { getRangePickerDefaultProps } from '#/utils';
+import { PropertySelect } from '#/views/mall/product/property/components';
 
 /** 属性新增/修改的表单 */
 export function usePropertyFormSchema(): VbenFormSchema[] {
@@ -94,8 +94,6 @@ export function usePropertyGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-// ============================== 属性值 ==============================
-
 /** 属性值新增/修改的表单 */
 export function useValueFormSchema(): VbenFormSchema[] {
   return [
@@ -110,12 +108,9 @@ export function useValueFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'propertyId',
       label: '属性',
-      component: 'ApiSelect',
+      component: markRaw(PropertySelect),
       componentProps: {
-        api: getPropertySimpleList,
         placeholder: '请选择属性',
-        labelField: 'name',
-        valueField: 'id',
       },
       rules: 'required',
       dependencies: {
@@ -149,12 +144,9 @@ export function useValueGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'propertyId',
       label: '属性项',
-      component: 'ApiSelect',
+      component: markRaw(PropertySelect),
       componentProps: {
-        api: getPropertySimpleList,
         placeholder: '请选择属性项',
-        labelField: 'name',
-        valueField: 'id',
         disabled: true,
         clearable: false,
       },

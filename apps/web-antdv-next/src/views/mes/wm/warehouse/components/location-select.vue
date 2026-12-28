@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import type { MesWmWarehouseLocationApi } from '#/api/mes/wm/warehouse/location';
+import type { MesWmWarehouseLocationRespVO } from '#/api/mes/wm/warehouse/location';
 
 import { computed, ref, useAttrs, watch, watchEffect } from 'vue';
 
 import { Select, Tag, Tooltip } from 'antdv-next';
 
-import { getWarehouseLocationSimpleList } from '#/api/mes/wm/warehouse/location';
+import { getSimpleWarehouseLocationList } from '#/api/mes/wm/warehouse/location';
 
 defineOptions({ name: 'WmWarehouseLocationSelect', inheritAttrs: false });
 
@@ -27,13 +27,13 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesWmWarehouseLocationApi.WarehouseLocation | undefined];
+  change: [item: MesWmWarehouseLocationRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs();
-const allList = ref<MesWmWarehouseLocationApi.WarehouseLocation[]>([]);
-const selectedItem = ref<MesWmWarehouseLocationApi.WarehouseLocation>();
+const allList = ref<MesWmWarehouseLocationRespVO[]>([]);
+const selectedItem = ref<MesWmWarehouseLocationRespVO>();
 const selectOptions = computed(() =>
   allList.value.map((item) => ({
     label: item.name,
@@ -56,9 +56,7 @@ function handleChange(val: any) {
 
 /** 前端过滤（name + code） */
 function filterOption(input: string, option: any) {
-  const item = option?.raw as
-    | MesWmWarehouseLocationApi.WarehouseLocation
-    | undefined;
+  const item = option?.raw as MesWmWarehouseLocationRespVO | undefined;
   if (!item) {
     return false;
   }
@@ -67,6 +65,12 @@ function filterOption(input: string, option: any) {
     !!item.name?.toLowerCase().includes(keyword) ||
     !!item.code?.toLowerCase().includes(keyword)
   );
+}
+
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return allList.value.find((item) => item.id === id)?.name ?? '';
 }
 
 watch(
@@ -82,22 +86,24 @@ watch(
   },
 );
 
-/** 仓库变更或初始化时重新加载库区列表 */
 watchEffect(async () => {
-  allList.value = await getWarehouseLocationSimpleList(props.warehouseId);
+  allList.value = await getSimpleWarehouseLocationList(props.warehouseId);
   if (props.modelValue !== null && props.modelValue !== undefined) {
     selectedItem.value = allList.value.find((o) => o.id === props.modelValue);
   }
 });
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>
   <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
     <template #title>
       <div v-if="selectedItem" class="leading-6">
-        <div>编码：{{ selectedItem.code || '-' }}</div>
-        <div>名称：{{ selectedItem.name || '-' }}</div>
-        <div>所属仓库：{{ selectedItem.warehouseName || '-' }}</div>
+        <div>编码：{{ selectedItem.code }}</div>
+        <div>名称：{{ selectedItem.name }}</div>
+        <div>所属仓库：{{ selectedItem.warehouseName }}</div>
       </div>
     </template>
     <Select

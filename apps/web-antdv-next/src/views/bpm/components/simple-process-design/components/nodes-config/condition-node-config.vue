@@ -4,37 +4,28 @@ import type { SimpleFlowNode } from '../../consts';
 import { nextTick, ref, watch } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
+import { BpmSimpleModeConditionTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { cloneDeep } from '@vben/utils';
 
 import { Input } from 'antdv-next';
 
-import { ConditionType } from '../../consts';
-import {
-  getConditionShowText,
-  getDefaultConditionNodeName,
-  useFormFieldsAndStartUser,
-} from '../../helpers';
+import { getConditionShowText, useFormFieldsAndStartUser } from '../../helpers';
+import { getDefaultConditionNodeName } from '../../utils';
 import Condition from './modules/condition.vue';
 
 defineOptions({
   name: 'ConditionNodeConfig',
 });
 
-const props = defineProps({
-  conditionNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true,
-  },
-  nodeIndex: {
-    type: Number,
-    required: true,
-  },
-});
+const props = defineProps<{
+  conditionNode: SimpleFlowNode;
+  nodeIndex: number;
+}>();
 
 const currentNode = ref<SimpleFlowNode>(props.conditionNode);
 const condition = ref<any>({
-  conditionType: ConditionType.RULE, // 设置默认值
+  conditionType: BpmSimpleModeConditionTypeEnum.RULE, // 设置默认值
   conditionExpression: '',
   conditionGroups: {
     and: true,
@@ -53,15 +44,20 @@ const condition = ref<any>({
   },
 });
 
-const conditionRef = ref();
+const conditionRef = ref<InstanceType<typeof Condition>>();
 const fieldOptions = useFormFieldsAndStartUser(); // 流程表单字段和发起人字段
 
 /** 保存配置 */
 async function saveConfig() {
   if (!currentNode.value.conditionSetting?.defaultFlow) {
     // 校验表单
+    if (!conditionRef.value) {
+      return false;
+    }
     const valid = await conditionRef.value.validate();
-    if (!valid) return false;
+    if (!valid) {
+      return false;
+    }
     const showText = getConditionShowText(
       condition.value?.conditionType,
       condition.value?.conditionExpression,
@@ -77,11 +73,12 @@ async function saveConfig() {
       ...currentNode.value.conditionSetting,
       conditionType: condition.value?.conditionType,
       conditionExpression:
-        condition.value?.conditionType === ConditionType.EXPRESSION
+        condition.value?.conditionType ===
+        BpmSimpleModeConditionTypeEnum.EXPRESSION
           ? condition.value?.conditionExpression
           : undefined,
       conditionGroups:
-        condition.value?.conditionType === ConditionType.RULE
+        condition.value?.conditionType === BpmSimpleModeConditionTypeEnum.RULE
           ? condition.value?.conditionGroups
           : undefined,
     });
@@ -95,12 +92,13 @@ const [Drawer, drawerApi] = useVbenDrawer({
   onConfirm: saveConfig,
 });
 
+/** 打开条件配置 */
 function open() {
   // 使用三元表达式代替 if-else，解决 linter 警告
   condition.value = currentNode.value.conditionSetting
     ? cloneDeep(currentNode.value.conditionSetting)
     : {
-        conditionType: ConditionType.RULE,
+        conditionType: BpmSimpleModeConditionTypeEnum.RULE,
         conditionExpression: '',
         conditionGroups: {
           and: true,
@@ -134,7 +132,6 @@ const showInput = ref(false);
 // 输入框的引用
 const inputRef = ref<HTMLInputElement | null>(null);
 
-// 监听 showInput 的变化，当变为 true 时自动聚焦
 watch(showInput, (value) => {
   if (value) {
     nextTick(() => {
@@ -143,11 +140,12 @@ watch(showInput, (value) => {
   }
 });
 
+/** 进入条件名称编辑 */
 function clickIcon() {
   showInput.value = true;
 }
 
-// 修改节点名称
+/** 修改节点名称 */
 function changeNodeName() {
   showInput.value = false;
   currentNode.value.name =
@@ -158,7 +156,8 @@ function changeNodeName() {
     );
 }
 
-defineExpose({ open }); // 提供 open 方法，用于打开弹窗
+/** 供父组件打开抽屉 */
+defineExpose({ open });
 </script>
 <template>
   <Drawer class="w-2/5">

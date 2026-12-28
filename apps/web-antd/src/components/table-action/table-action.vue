@@ -1,7 +1,5 @@
 <!-- add by 星语：参考 vben2 的方式，增加 TableAction 组件 -->
 <script setup lang="ts">
-import type { PropType } from 'vue';
-
 import type { ActionItem, PopConfirm } from './typing';
 
 import { computed, unref } from 'vue';
@@ -20,24 +18,18 @@ import {
   Tooltip,
 } from 'ant-design-vue';
 
-const props = defineProps({
-  actions: {
-    type: Array as PropType<ActionItem[]>,
-    default() {
-      return [];
-    },
+const props = withDefaults(
+  defineProps<{
+    actions?: ActionItem[];
+    divider?: boolean;
+    dropDownActions?: ActionItem[];
+  }>(),
+  {
+    actions: () => [],
+    divider: true,
+    dropDownActions: () => [],
   },
-  dropDownActions: {
-    type: Array as PropType<ActionItem[]>,
-    default() {
-      return [];
-    },
-  },
-  divider: {
-    type: Boolean,
-    default: true,
-  },
-});
+);
 
 const { hasAccessByCodes } = useAccess();
 
@@ -52,33 +44,32 @@ function isIfShow(action: ActionItem): boolean {
     isIfShow = ifShow(action);
   }
   if (isIfShow) {
-    isIfShow =
-      hasAccessByCodes(action.auth || []) || (action.auth || []).length === 0;
+    // 未配置 auth 时不做权限判断；配置了就按有效权限码判断，[]、空串等无效值不显示
+    isIfShow = action.auth === undefined || hasAccessByCodes(action.auth);
   }
   return isIfShow;
 }
 
-/** 处理按钮 actions */
 const getActions = computed(() => {
   const actions = props.actions || [];
   return actions.filter((action: ActionItem) => isIfShow(action));
-});
+}); // 处理按钮 actions
 
-/** 处理下拉菜单 actions */
 const getDropdownList = computed(() => {
   const dropDownActions = props.dropDownActions || [];
   return dropDownActions.filter((action: ActionItem) => isIfShow(action));
-});
+}); // 处理下拉菜单 actions
 
-/** Space 组件的 size */
 const spaceSize = computed(() => {
   const actions = unref(getActions);
   return actions?.some((item: ActionItem) => item.type === 'link') ? 0 : 8;
-});
+}); // Space 组件的 size
 
 /** 获取 PopConfirm 属性 */
 function getPopConfirmProps(popConfirm: PopConfirm) {
-  if (!popConfirm) return {};
+  if (!popConfirm) {
+    return {};
+  }
 
   const attrs: Record<string, any> = {};
 
@@ -113,7 +104,9 @@ function getButtonProps(action: ActionItem) {
 
 /** 获取 Tooltip 属性 */
 function getTooltipProps(tooltip: any | string) {
-  if (!tooltip) return {};
+  if (!tooltip) {
+    return {};
+  }
   return typeof tooltip === 'string' ? { title: tooltip } : { ...tooltip };
 }
 
@@ -121,7 +114,7 @@ function getTooltipProps(tooltip: any | string) {
 function handleMenuClick(e: any) {
   const action = getDropdownList.value[e.key];
   if (action && action.onClick && isFunction(action.onClick)) {
-    action.onClick();
+    return action.onClick();
   }
 }
 
@@ -133,7 +126,7 @@ function getActionKey(action: ActionItem, index: number) {
 /** 处理按钮点击 */
 function handleButtonClick(action: ActionItem) {
   if (action.onClick && isFunction(action.onClick)) {
-    action.onClick();
+    return action.onClick();
   }
 }
 </script>

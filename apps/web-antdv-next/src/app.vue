@@ -19,8 +19,13 @@ export function syncAntdGlobalConfig() {
       : [theme.defaultAlgorithm];
 
     // antd 紧凑模式算法
-    if (preferences.app.compact) algorithm.push(theme.compactAlgorithm);
-    return { algorithm, token: tokens };
+    if (preferences.app.compact) {
+      algorithm.push(theme.compactAlgorithm);
+    }
+    return {
+      algorithm,
+      token: tokens,
+    };
   });
 
   const apply = () =>
@@ -30,7 +35,10 @@ export function syncAntdGlobalConfig() {
     });
 
   apply();
-  return { apply, tokenTheme };
+  return {
+    apply,
+    tokenTheme,
+  };
 }
 </script>
 

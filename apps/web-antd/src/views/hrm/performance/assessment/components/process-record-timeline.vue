@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmPerformanceAssessmentApi } from '#/api/hrm/performance/assessment';
+import type { HrmPerformanceProcessRecordRespVO } from '#/api/hrm/performance/assessment';
 
 import { formatDateTime } from '@vben/utils';
 
@@ -9,7 +9,7 @@ defineOptions({ name: 'HrmPerformanceProcessRecordTimeline' });
 
 defineProps<{
   loading?: boolean;
-  records: HrmPerformanceAssessmentApi.PerformanceProcessRecord[];
+  records: HrmPerformanceProcessRecordRespVO[];
 }>();
 </script>
 

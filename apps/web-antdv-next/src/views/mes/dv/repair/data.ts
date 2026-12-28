@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvRepairApi } from '#/api/mes/dv/repair';
+import type { MesDvRepairRespVO } from '#/api/mes/dv/repair';
 
 import { h, markRaw } from 'vue';
 
@@ -9,14 +9,14 @@ import {
   MesAutoCodeRuleCode,
   MesDvRepairStatusEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'antdv-next';
 
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
-import { getSimpleUserList } from '#/api/system/user';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { getRangePickerDefaultProps } from '#/utils';
 import { DvMachinerySelect } from '#/views/mes/dv/machinery/components';
+import { UserSelect } from '#/views/system/user/components';
 /** 表单类型 */
 export type FormType = 'confirm' | 'create' | 'detail' | 'finish' | 'update';
 
@@ -118,14 +118,12 @@ export function useFormSchema(
     {
       fieldName: 'acceptedUserId',
       label: '维修人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
         disabled: true,
-        labelField: 'nickname',
         placeholder: '请选择维修人',
-        valueField: 'id',
       },
       // 维修人为待验收(≥APPROVING)态自动产生的只读回显字段
       dependencies: {
@@ -158,14 +156,12 @@ export function useFormSchema(
     {
       fieldName: 'confirmUserId',
       label: '验收人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
         disabled: true,
-        labelField: 'nickname',
         placeholder: '请选择验收人',
-        valueField: 'id',
       },
       // 验收信息为已确认(≥FINISHED)态自动产生的只读回显字段
       dependencies: {
@@ -202,7 +198,7 @@ export function useFormSchema(
         buttonStyle: 'solid',
         disabled: true,
         optionType: 'button',
-        options: getDictOptions(DICT_TYPE.MES_DV_REPAIR_RESULT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_REPAIR_RESULT),
       },
       // 验收信息为已确认(≥FINISHED)态自动产生的只读回显字段
       dependencies: {
@@ -225,6 +221,7 @@ export function useFormSchema(
     },
   ];
 }
+
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
@@ -269,7 +266,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_DV_REPAIR_RESULT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_REPAIR_RESULT),
         placeholder: '请选择维修结果',
       },
     },
@@ -279,14 +276,15 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_DV_REPAIR_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_REPAIR_STATUS),
         placeholder: '请选择状态',
       },
     },
   ];
 }
+
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesDvRepairApi.Repair>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesDvRepairRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -305,10 +303,17 @@ export function useGridColumns(): VxeTableGridOptions<MesDvRepairApi.Repair>['co
       width: 180,
       formatter: 'formatDateTime',
     },
+    { field: 'acceptedUserNickname', title: '维修人', minWidth: 120 },
     { field: 'confirmUserNickname', title: '验收人', minWidth: 120 },
     {
       field: 'finishDate',
       title: '完成日期',
+      width: 180,
+      formatter: 'formatDateTime',
+    },
+    {
+      field: 'confirmDate',
+      title: '验收日期',
       width: 180,
       formatter: 'formatDateTime',
     },

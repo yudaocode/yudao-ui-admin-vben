@@ -1,8 +1,10 @@
+<!-- 秒杀活动列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallSeckillActivityApi } from '#/api/mall/promotion/seckill/seckillActivity';
+import type { SeckillActivityRespVO } from '#/api/mall/promotion/seckill/seckill-activity';
+import type { SeckillConfigRespVO } from '#/api/mall/promotion/seckill/seckill-config';
 
-import { onMounted } from 'vue';
+import { onMounted, shallowRef } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -13,38 +15,35 @@ import {
   closeSeckillActivity,
   deleteSeckillActivity,
   getSeckillActivityPage,
-} from '#/api/mall/promotion/seckill/seckillActivity';
-import { getSimpleSeckillConfigList } from '#/api/mall/promotion/seckill/seckillConfig';
+} from '#/api/mall/promotion/seckill/seckill-activity';
+import { getSeckillConfigList } from '#/api/mall/promotion/seckill/seckill-config';
 import { $t } from '#/locales';
+import { formatConfigNames, formatTimeRange } from '#/views/mall/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
-import { formatConfigNames, formatTimeRange, setConfigList } from './formatter';
 import Form from './modules/form.vue';
 
 defineOptions({ name: 'SeckillActivity' });
+
+const configList = shallowRef<SeckillConfigRespVO[]>([]); // 秒杀时段列表
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 编辑活动 */
-function handleEdit(row: MallSeckillActivityApi.SeckillActivity) {
-  formModalApi.setData(row).open();
+/** 新增或编辑秒杀活动 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-/** 创建活动 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 关闭活动 */
-async function handleClose(row: MallSeckillActivityApi.SeckillActivity) {
+/** 关闭秒杀活动 */
+async function handleClose(row: SeckillActivityRespVO) {
   const loadingInstance = ElLoading.service({
     text: '活动关闭中...',
   });
@@ -57,14 +56,16 @@ async function handleClose(row: MallSeckillActivityApi.SeckillActivity) {
   }
 }
 
-/** 删除活动 */
-async function handleDelete(row: MallSeckillActivityApi.SeckillActivity) {
+/** 删除秒杀活动 */
+async function handleDelete(row: SeckillActivityRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
+    // 发起删除
     await deleteSeckillActivity(row.id as number);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -81,13 +82,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSeckillActivityPage({
+        query: async ({ page }, formValues) =>
+          getSeckillActivityPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -98,14 +98,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallSeckillActivityApi.SeckillActivity>,
+  } as VxeTableGridOptions<SeckillActivityRespVO>,
 });
 
 /** 初始化 */
 onMounted(async () => {
   // 获得秒杀时间段配置
-  const configList = await getSimpleSeckillConfigList();
-  setConfigList(configList);
+  configList.value = await getSeckillConfigList();
 });
 </script>
 
@@ -128,7 +127,7 @@ onMounted(async () => {
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['promotion:seckill-activity:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -141,7 +140,7 @@ onMounted(async () => {
             :key="index"
             class="mr-1"
           >
-            {{ formatConfigNames(configId) }}
+            {{ formatConfigNames(configList, configId) }}
           </ElTag>
         </div>
       </template>
@@ -159,7 +158,7 @@ onMounted(async () => {
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['promotion:seckill-activity:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '关闭',

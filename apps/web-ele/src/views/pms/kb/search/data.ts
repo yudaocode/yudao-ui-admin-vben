@@ -1,14 +1,14 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeDocumentApi } from '#/api/pms/kb/content/document';
+import type { PmsKnowledgeDocumentRespVO } from '#/api/pms/kb/content/document';
 
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
 
 import { getRangePickerDefaultProps } from '#/utils';
-import KnowledgeLibrarySelect from '#/views/pms/kb/library/components/knowledge-library-select.vue';
-import { UserSelect } from '#/views/system/user/components';
+import { KnowledgeLibrarySelect } from '#/views/pms/kb/library/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(defaultValues: any): VbenFormSchema[] {
@@ -35,7 +35,7 @@ export function useGridFormSchema(defaultValues: any): VbenFormSchema[] {
     {
       fieldName: 'creatorUserId',
       label: '创建人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择创建人',
       },
@@ -55,7 +55,7 @@ export function useGridFormSchema(defaultValues: any): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<PmsKnowledgeDocumentApi.KnowledgeDocument>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<PmsKnowledgeDocumentRespVO>['columns'] {
   return [
     {
       field: 'title',

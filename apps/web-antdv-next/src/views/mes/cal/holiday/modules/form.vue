@@ -1,5 +1,6 @@
+<!-- 节假日设置表单 -->
 <script lang="ts" setup>
-import type { MesCalHolidayApi } from '#/api/mes/cal/holiday';
+import type { MesCalHolidaySaveReqVO } from '#/api/mes/cal/holiday';
 
 import { useVbenModal } from '@vben/common-ui';
 import { HolidayType } from '@vben/constants';
@@ -12,7 +13,7 @@ import { getHolidayByDay, saveHoliday } from '#/api/mes/cal/holiday';
 
 import { useHolidayFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -29,23 +30,24 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as MesCalHolidayApi.Holiday & {
-      dayDisplay?: string;
-    };
     try {
+      const data = (await formApi.getValues()) as MesCalHolidaySaveReqVO & {
+        dayDisplay?: string;
+      };
+      // 提交请求
       await saveHoliday({
         day: data.day,
         type: data.type,
         remark: data.remark,
       });
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success('设置成功');
     } finally {

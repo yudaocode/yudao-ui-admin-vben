@@ -24,12 +24,12 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'startTime',
       label: '预计出车时间',
-      render: (value) => formatDateTime(value) || '-',
+      render: (value) => formatDateTime(value),
     },
     {
       field: 'endTime',
       label: '预计回车时间',
-      render: (value) => formatDateTime(value) || '-',
+      render: (value) => formatDateTime(value),
     },
     {
       field: 'startLocation',

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmRecruitInterviewApi } from '#/api/hrm/recruit/interview';
+import type { HrmRecruitInterviewRespVO } from '#/api/hrm/recruit/interview';
 
 import { nextTick, onMounted, watch } from 'vue';
 
@@ -8,7 +8,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { useInterviewColumns } from '../data';
 
 const props = defineProps<{
-  interviewList: HrmRecruitInterviewApi.RecruitInterview[];
+  interviewList: HrmRecruitInterviewRespVO[];
 }>();
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -38,9 +38,8 @@ watch(
   { deep: true },
 );
 
-onMounted(() => {
-  refreshData();
-});
+/** 初始化 */
+onMounted(refreshData);
 </script>
 
 <template>

@@ -1,13 +1,14 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallCategoryApi } from '#/api/mall/product/category';
+import type { ProductCategoryRespVO } from '#/api/mall/product/category';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getCategoryList } from '#/api/mall/product/category';
+import { buildStatusOptions } from '#/utils/format';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -28,17 +29,17 @@ export function useFormSchema(): VbenFormSchema[] {
         clearable: true,
         api: async () => {
           const data = await getCategoryList({ parentId: 0 });
-          data.unshift({
-            id: 0,
-            name: '顶级分类',
-          } as MallCategoryApi.Category);
-          return handleTree(data);
+          return handleTree([
+            { id: 0, name: '顶级分类' } as ProductCategoryRespVO,
+            ...buildStatusOptions(data),
+          ]);
         },
         labelField: 'name',
         valueField: 'id',
         childrenField: 'children',
         placeholder: '请选择上级分类',
         defaultExpandAll: true,
+        checkStrictly: true,
       },
       rules: 'selectRequired',
     },
@@ -77,7 +78,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '开启状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -100,7 +101,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MallCategoryApi.Category>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<ProductCategoryRespVO>['columns'] {
   return [
     {
       field: 'name',

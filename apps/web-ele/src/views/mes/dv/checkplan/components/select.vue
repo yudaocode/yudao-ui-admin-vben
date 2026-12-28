@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesDvCheckPlanApi } from '#/api/mes/dv/checkplan';
+import type { MesDvCheckPlanRespVO } from '#/api/mes/dv/check-plan';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -8,7 +8,7 @@ import { CircleX, Search } from '@vben/icons';
 
 import { ElInput, ElTooltip } from 'element-plus';
 
-import { getCheckPlan } from '#/api/mes/dv/checkplan';
+import { getCheckPlan } from '#/api/mes/dv/check-plan';
 import { DictTag } from '#/components/dict-tag';
 
 import DvCheckPlanSelectDialog from './select-dialog.vue';
@@ -34,13 +34,13 @@ const props = withDefaults(
   },
 );
 const emit = defineEmits<{
-  change: [item: MesDvCheckPlanApi.CheckPlan | undefined];
+  change: [item: MesDvCheckPlanRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
-const attrs = useAttrs(); // 透传属性
+const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof DvCheckPlanSelectDialog>>(); // 方案选择弹窗
-const hovering = ref(false); // 是否悬停
-const selectedItem = ref<MesDvCheckPlanApi.CheckPlan>(); // 当前选中方案
+const hovering = ref(false);
+const selectedItem = ref<MesDvCheckPlanRespVO>(); // 当前选中方案
 
 const displayLabel = computed(() => selectedItem.value?.name ?? ''); // 选择器展示名称
 const showClear = computed(
@@ -103,7 +103,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 回填选中的方案 */
-function handleSelected(rows: MesDvCheckPlanApi.CheckPlan[]) {
+function handleSelected(rows: MesDvCheckPlanRespVO[]) {
   const item = rows[0];
   if (!item) {
     return;
@@ -126,10 +126,10 @@ function handleSelected(rows: MesDvCheckPlanApi.CheckPlan[]) {
     <ElTooltip :disabled="!selectedItem" placement="top" :show-after="500">
       <template #content>
         <div v-if="selectedItem" class="leading-6">
-          <div>编码：{{ selectedItem.code || '-' }}</div>
-          <div>名称：{{ selectedItem.name || '-' }}</div>
+          <div>编码：{{ selectedItem.code }}</div>
+          <div>名称：{{ selectedItem.name }}</div>
           <div class="flex items-center">
-            频度：{{ selectedItem.cycleCount ?? '-' }}
+            频度：{{ selectedItem.cycleCount }}
             <DictTag
               class="ml-1"
               :type="DICT_TYPE.MES_DV_CYCLE_TYPE"

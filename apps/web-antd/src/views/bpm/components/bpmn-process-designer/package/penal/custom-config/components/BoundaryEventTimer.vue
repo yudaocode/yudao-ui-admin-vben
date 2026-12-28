@@ -15,12 +15,12 @@ import {
   TypographyText,
 } from 'ant-design-vue';
 
-import { convertTimeUnit } from '#/views/bpm/components/simple-process-design/components/nodes-config/utils';
 import {
   TIME_UNIT_TYPES,
   TIMEOUT_HANDLER_TYPES,
   TimeUnitType,
 } from '#/views/bpm/components/simple-process-design/consts';
+import { convertTimeUnit } from '#/views/bpm/components/simple-process-design/utils';
 
 defineOptions({ name: 'ElementCustomConfig4BoundaryEventTimer' });
 const props = defineProps({
@@ -36,7 +36,11 @@ const props = defineProps({
 const prefix = inject('prefix');
 
 const bpmnElement = ref<any>();
-const bpmnInstances = () => (window as Record<string, any>)?.bpmnInstances;
+
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as Record<string, any>)?.bpmnInstances;
+}
 
 const timeoutHandlerEnable = ref(false);
 const boundaryEventType = ref<any>();
@@ -55,7 +59,8 @@ const otherExtensions = ref<any[]>();
 const configExtensions = ref<any[]>([]);
 const eventDefinition = ref<any>();
 
-const resetElement = () => {
+/** 加载边界事件的超时配置 */
+function resetElement() {
   bpmnElement.value = bpmnInstances().bpmnElement;
   eventDefinition.value = bpmnElement.value.businessObject.eventDefinitions[0];
 
@@ -103,9 +108,10 @@ const resetElement = () => {
         ex.$type !== `${prefix}:BoundaryEventType` &&
         ex.$type !== `${prefix}:TimeoutHandlerType`,
     ) ?? [];
-};
+}
 
-const timeoutHandlerChange = (checked: any) => {
+/** 切换超时处理开关 */
+function timeoutHandlerChange(checked: any) {
   timeoutHandlerEnable.value = checked;
   if (checked) {
     // 启用自定义用户任务超时处理
@@ -140,15 +146,17 @@ const timeoutHandlerChange = (checked: any) => {
     delete eventDefinition.value.timeCycle;
   }
   updateElementExtensions();
-};
+}
 
-const onTimeoutHandlerTypeChanged = () => {
+/** 切换超时处理动作 */
+function onTimeoutHandlerTypeChanged() {
   maxRemindCount.value = 1;
   updateElementExtensions();
   updateTimeModdle();
-};
+}
 
-const onTimeUnitChange = () => {
+/** 切换时间单位并设置默认时长 */
+function onTimeUnitChange() {
   // 分钟，默认是 60 分钟
   if (timeUnit.value === TimeUnitType.MINUTE) {
     timeDuration.value = 60;
@@ -163,9 +171,10 @@ const onTimeUnitChange = () => {
   }
   updateTimeModdle();
   updateElementExtensions();
-};
+}
 
-const updateTimeModdle = () => {
+/** 更新定时器的时间表达式 */
+function updateTimeModdle() {
   if (maxRemindCount.value > 1) {
     timeModdle.value.body = `R${maxRemindCount.value}/${isoTimeDuration()}`;
     if (!eventDefinition.value.timeCycle) {
@@ -179,9 +188,10 @@ const updateTimeModdle = () => {
       eventDefinition.value.timeDuration = timeModdle.value;
     }
   }
-};
+}
 
-const isoTimeDuration = () => {
+/** 生成 ISO 8601 时长 */
+function isoTimeDuration() {
   let strTimeDuration = 'PT';
   if (timeUnit.value === TimeUnitType.MINUTE) {
     strTimeDuration += `${timeDuration.value}M`;
@@ -193,16 +203,17 @@ const isoTimeDuration = () => {
     strTimeDuration += `${timeDuration.value}D`;
   }
   return strTimeDuration;
-};
+}
 
-const updateElementExtensions = () => {
+/** 更新元素扩展属性 */
+function updateElementExtensions() {
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [...(otherExtensions.value || []), ...configExtensions.value],
   });
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
     extensionElements: extensions,
   });
-};
+}
 
 watch(
   () => props.id,

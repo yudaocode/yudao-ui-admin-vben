@@ -1,6 +1,7 @@
+<!-- 薪资组列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryGroupApi } from '#/api/hrm/salary/config/group';
+import type { HrmSalaryGroupRespVO } from '#/api/hrm/salary/config/group';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -23,20 +24,23 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-function handleCreate() {
-  formModalApi.setData({ type: 'create' }).open();
+/** 新增或编辑薪资组 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-function handleEdit(row: HrmSalaryGroupApi.SalaryGroup) {
-  formModalApi.setData({ type: 'update', id: row.id }).open();
-}
-
-async function handleDelete(row: HrmSalaryGroupApi.SalaryGroup) {
-  await confirm(`确认删除薪资组"${row.name}"吗？`);
+/** 删除薪资组 */
+async function handleDelete(row: HrmSalaryGroupRespVO) {
+  try {
+    await confirm(`确认删除薪资组"${row.name}"吗？`);
+  } catch {
+    return;
+  }
   await deleteSalaryGroup(row.id!);
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
   handleRefresh();
@@ -57,7 +61,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmSalaryGroupApi.SalaryGroup>,
+  } as VxeTableGridOptions<HrmSalaryGroupRespVO>,
 });
 </script>
 
@@ -79,7 +83,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:salary:group:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -92,7 +96,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:salary:group:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

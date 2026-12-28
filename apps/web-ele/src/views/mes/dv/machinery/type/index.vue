@@ -1,6 +1,7 @@
+<!-- 设备类型树表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvMachineryTypeApi } from '#/api/mes/dv/machinery/type';
+import type { MesDvMachineryTypeRespVO } from '#/api/mes/dv/machinery/type';
 
 import { ref } from 'vue';
 
@@ -26,44 +27,36 @@ const [FormModal, formModalApi] = useVbenModal({
 
 const isExpanded = ref(true); // 树形表格是否展开
 
-/** 切换树形展开/收缩状态 */
-function handleExpand() {
-  isExpanded.value = !isExpanded.value;
-  gridApi.grid.setAllTreeExpand(isExpanded.value);
-}
-
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建设备类型 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 添加下级设备类型 */
-function handleAppend(row: MesDvMachineryTypeApi.MachineryType) {
-  formModalApi.setData({ parentId: row.id }).open();
-}
-
-/** 编辑设备类型 */
-function handleEdit(row: MesDvMachineryTypeApi.MachineryType) {
-  formModalApi.setData(row).open();
+/** 新增或编辑设备类型 */
+function handleForm(id?: number, parentId?: number) {
+  formModalApi.setData({ id, parentId }).open();
 }
 
 /** 删除设备类型 */
-async function handleDelete(row: MesDvMachineryTypeApi.MachineryType) {
+async function handleDelete(row: MesDvMachineryTypeRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteMachineryType(row.id!);
+    // 发起删除
+    await deleteMachineryType(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
+}
+
+/** 展开或折叠全部设备类型 */
+function handleToggleExpandAll() {
+  isExpanded.value = !isExpanded.value;
+  gridApi.grid.setAllTreeExpand(isExpanded.value);
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -98,7 +91,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       expandAll: true,
       reserve: true,
     },
-  } as VxeTableGridOptions<MesDvMachineryTypeApi.MachineryType>,
+  } as VxeTableGridOptions<MesDvMachineryTypeRespVO>,
 });
 </script>
 
@@ -110,7 +103,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/dv/device/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
+
     <Grid table-title="设备类型列表">
       <template #toolbar-tools>
         <TableAction
@@ -120,12 +113,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:dv-machinery-type:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: isExpanded ? '收缩' : '展开',
               type: 'primary',
-              onClick: handleExpand,
+              onClick: handleToggleExpandAll,
             },
           ]"
         />
@@ -139,7 +132,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.ADD,
               auth: ['mes:dv-machinery-type:create'],
-              onClick: handleAppend.bind(null, row),
+              onClick: () => handleForm(undefined, row.id),
             },
             {
               label: $t('common.edit'),
@@ -147,7 +140,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['mes:dv-machinery-type:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -164,5 +157,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

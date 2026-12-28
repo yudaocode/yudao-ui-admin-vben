@@ -1,31 +1,28 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { WmsReceiptOrderRespVO } from '#/api/wms/order/receipt';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { formatDate, formatDateTime } from '@vben/utils';
+import { getIntDictOptions } from '@vben/hooks';
+import { formatDate, formatDateTime, formatYuan } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getSimpleUserList } from '#/api/system/user';
 import { DictTag } from '#/components/dict-tag';
 import { buildNumberRangeSchema } from '#/components/number-range-input';
 import { getRangePickerDefaultProps } from '#/utils';
+import { UserSelect } from '#/views/system/user/components';
 import { WmsMerchantSelect } from '#/views/wms/md/merchant/components';
 import { WmsWarehouseSelect } from '#/views/wms/md/warehouse/components';
 import {
-  formatPrice,
   formatQuantity,
   formatSumPrice,
   formatSumQuantity,
   PRICE_PRECISION,
   QUANTITY_PRECISION,
-} from '#/views/wms/utils/format';
-
-/** 表单类型 */
-export type FormType = 'create' | 'update';
+} from '#/views/wms/utils';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -52,7 +49,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.WMS_ORDER_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.WMS_ORDER_STATUS),
         placeholder: '请选择单据状态',
       },
       fieldName: 'status',
@@ -99,34 +96,28 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.WMS_RECEIPT_ORDER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.WMS_RECEIPT_ORDER_TYPE),
         placeholder: '请选择入库类型',
       },
       fieldName: 'type',
       label: '入库类型',
     },
     {
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
         placeholder: '请选择创建用户',
-        showSearch: true,
-        valueField: 'id',
       },
       fieldName: 'creator',
       label: '创建用户',
     },
     {
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
         placeholder: '请选择更新用户',
-        showSearch: true,
-        valueField: 'id',
       },
       fieldName: 'updater',
       label: '更新用户',
@@ -152,8 +143,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 列表表格列 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+/** 列表的字段 */
+export function useGridColumns(): VxeTableGridOptions<WmsReceiptOrderRespVO>['columns'] {
   return [
     {
       fixed: 'left',
@@ -232,7 +223,6 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'no',
       label: '入库单号',
-      render: (val) => val || '-',
     },
     {
       field: 'type',
@@ -248,7 +238,6 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'warehouseName',
       label: '仓库',
-      render: (val) => val || '-',
     },
     {
       field: 'status',
@@ -264,58 +253,55 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'orderTime',
       label: '单据日期',
-      render: (val) => formatDate(val, 'YYYY-MM-DD') || '-',
+      render: (val) => formatDate(val, 'YYYY-MM-DD'),
     },
     {
       field: 'merchantName',
       label: '供应商',
-      render: (val) => val || '-',
     },
     {
       field: 'bizOrderNo',
       label: '业务单号',
-      render: (val) => val || '-',
     },
     {
       field: 'totalQuantity',
       label: '总数量',
-      render: (val) => formatQuantity(val) || '-',
+      render: (val) => formatQuantity(val),
     },
     {
       field: 'totalPrice',
       label: '总金额',
-      render: (val) => formatPrice(val) || '-',
+      render: (val) => formatYuan(val),
     },
     {
       field: 'createTime',
       label: '创建时间',
-      render: (val) => formatDateTime(val) || '-',
+      render: (val) => formatDateTime(val),
     },
     {
       field: 'creatorName',
       label: '创建人',
-      render: (val, data) => val || data?.creator || '-',
+      render: (val, data) => val || data?.creator,
     },
     {
       field: 'updateTime',
       label: '更新时间',
-      render: (val) => formatDateTime(val) || '-',
+      render: (val) => formatDateTime(val),
     },
     {
       field: 'updaterName',
       label: '更新人',
-      render: (val, data) => val || data?.updater || '-',
+      render: (val, data) => val || data?.updater,
     },
     {
       field: 'remark',
       label: '备注',
-      render: (val) => val || '-',
       span: 2,
     },
   ];
 }
 
-/** 表单的配置项 */
+/** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -340,7 +326,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.WMS_RECEIPT_ORDER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.WMS_RECEIPT_ORDER_TYPE),
         placeholder: '请选择入库类型',
       },
       fieldName: 'type',
@@ -405,7 +391,7 @@ type ReceiptOrderDetailFooterColumn = Pick<
   'field'
 >;
 
-/** 明细表格的合计行 */
+/** 入库明细表格的合计行 */
 export function getDetailFooter({
   columns,
   data,

@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ImManagerGroupApi } from '#/api/im/manager/group';
+import type { ImGroupManagerRespVO } from '#/api/im/manager/group';
 
 import { nextTick, ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button, message, Modal } from 'antdv-next';
 
@@ -14,12 +14,12 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getManagerGroup, getManagerGroupPage } from '#/api/im/manager/group';
 
 const emit = defineEmits<{
-  selected: [rows: ImManagerGroupApi.Group[]];
+  selected: [rows: ImGroupManagerRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
-const multiple = ref(false); // 是否多选
-const selectedRows = ref<ImManagerGroupApi.Group[]>([]); // 已选群列表
+const open = ref(false);
+const multiple = ref(false);
+const selectedRows = ref<ImGroupManagerRespVO[]>([]); // 已选群列表
 const preSelectedIds = ref<number[]>([]); // 预选群编号列表
 
 /** 群选择弹窗的搜索表单 */
@@ -40,7 +40,7 @@ function useGroupSelectGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.IM_GROUP_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IM_GROUP_STATUS),
         placeholder: '请选择群状态',
       },
     },
@@ -50,7 +50,7 @@ function useGroupSelectGridFormSchema(): VbenFormSchema[] {
 /** 群选择弹窗的字段 */
 function useGroupSelectGridColumns(
   isMultiple = false,
-): VxeTableGridOptions<ImManagerGroupApi.Group>['columns'] {
+): VxeTableGridOptions<ImGroupManagerRespVO>['columns'] {
   return [
     {
       type: isMultiple ? 'checkbox' : 'radio',
@@ -90,11 +90,11 @@ function useGroupSelectGridColumns(
 
 /** 获取多选记录，包含 VXE reserve 跨页记录 */
 function getMultipleSelectedRows() {
-  const selectedMap = new Map<number, ImManagerGroupApi.Group>();
+  const selectedMap = new Map<number, ImGroupManagerRespVO>();
   const records = [
     ...(gridApi.grid.getCheckboxReserveRecords?.() ?? []),
     ...(gridApi.grid.getCheckboxRecords?.() ?? []),
-  ] as ImManagerGroupApi.Group[];
+  ] as ImGroupManagerRespVO[];
   records.forEach((row) => {
     selectedMap.set(row.id, row);
   });
@@ -107,19 +107,19 @@ function handleCheckboxSelectChange() {
 }
 
 /** 处理单选切换 */
-function handleRadioChange(row: ImManagerGroupApi.Group) {
+function handleRadioChange(row: ImGroupManagerRespVO) {
   selectedRows.value = [row];
 }
 
 /** 多选模式下切换行勾选 */
-async function toggleMultipleRow(row: ImManagerGroupApi.Group) {
+async function toggleMultipleRow(row: ImGroupManagerRespVO) {
   const selected = gridApi.grid.isCheckedByCheckboxRow(row);
   await gridApi.grid.setCheckboxRow(row, !selected);
   selectedRows.value = getMultipleSelectedRows();
 }
 
 /** 处理行双击：单选直接确认，多选切换勾选 */
-async function handleCellDblclick({ row }: { row: ImManagerGroupApi.Group }) {
+async function handleCellDblclick({ row }: { row: ImGroupManagerRespVO }) {
   if (multiple.value) {
     await toggleMultipleRow(row);
     return;
@@ -134,7 +134,7 @@ async function applyPreSelection() {
   if (preSelectedIds.value.length === 0) {
     return;
   }
-  const rows = gridApi.grid.getData() as ImManagerGroupApi.Group[];
+  const rows = gridApi.grid.getData() as ImGroupManagerRespVO[];
   for (const row of rows) {
     if (!preSelectedIds.value.includes(row.id)) {
       continue;
@@ -177,13 +177,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       autoLoad: false,
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getManagerGroupPage({
+        query: async ({ page }, formValues) =>
+          getManagerGroupPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -194,12 +193,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ImManagerGroupApi.Group>,
+  } as VxeTableGridOptions<ImGroupManagerRespVO>,
   gridEvents: {
     cellDblclick: handleCellDblclick,
     checkboxAll: handleCheckboxSelectChange,
     checkboxChange: handleCheckboxSelectChange,
-    radioChange: ({ row }: { row: ImManagerGroupApi.Group }) => {
+    radioChange: ({ row }: { row: ImGroupManagerRespVO }) => {
       handleRadioChange(row);
     },
   },
@@ -251,6 +250,7 @@ function handleConfirm() {
   open.value = false;
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open: openModal });
 </script>
 

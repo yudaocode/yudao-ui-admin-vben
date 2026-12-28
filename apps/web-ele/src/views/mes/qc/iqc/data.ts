@@ -1,20 +1,20 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcIqcApi } from '#/api/mes/qc/iqc';
-import type { MesQcIqcLineApi } from '#/api/mes/qc/iqc/line';
+import type { MesQcIqcRespVO } from '#/api/mes/qc/iqc';
+import type { MesQcIqcLineRespVO } from '#/api/mes/qc/iqc/line';
 
 import { h, markRaw } from 'vue';
 
 import { DICT_TYPE, MesAutoCodeRuleCode } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
-import { getSimpleUserList } from '#/api/system/user';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { getRangePickerDefaultProps } from '#/utils';
 import { MdItemSelect } from '#/views/mes/md/item/components';
 import { MdVendorSelect } from '#/views/mes/md/vendor/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
@@ -96,7 +96,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         disabled: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_SOURCE_DOC_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_SOURCE_DOC_TYPE),
         placeholder: '来源单据类型',
       },
       dependencies: {
@@ -220,13 +220,10 @@ export function useFormSchema(
     {
       fieldName: 'inspectorUserId',
       label: '检测人员',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
         clearable: true,
-        labelField: 'nickname',
         placeholder: '请选择检测人员',
-        valueField: 'id',
       },
       rules: 'selectRequired',
     },
@@ -248,7 +245,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT),
         placeholder: '请选择检测结果',
       },
     },
@@ -308,7 +305,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT),
         placeholder: '请选择检测结果',
       },
     },
@@ -333,20 +330,17 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'inspectorUserId',
       label: '检测人员',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
         clearable: true,
-        labelField: 'nickname',
         placeholder: '请选择检测人员',
-        valueField: 'id',
       },
     },
   ];
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesQcIqcApi.Iqc>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesQcIqcRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -439,7 +433,7 @@ export function useGridColumns(): VxeTableGridOptions<MesQcIqcApi.Iqc>['columns'
 }
 
 /** 来料检验行子表的字段 */
-export function useLineGridColumns(): VxeTableGridOptions<MesQcIqcLineApi.IqcLine>['columns'] {
+export function useLineGridColumns(): VxeTableGridOptions<MesQcIqcLineRespVO>['columns'] {
   return [
     {
       field: 'indicatorName',

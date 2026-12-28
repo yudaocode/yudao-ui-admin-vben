@@ -4,11 +4,11 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 import { GroupSelect } from '#/views/im/manager/group/components';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 私聊消息搜索表单 */
 export function usePrivateGridFormSchema(): VbenFormSchema[] {
@@ -16,7 +16,7 @@ export function usePrivateGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'senderId',
       label: '发送人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择发送人',
       },
@@ -24,7 +24,7 @@ export function usePrivateGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'receiverId',
       label: '接收人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择接收人',
       },
@@ -35,7 +35,7 @@ export function usePrivateGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.IM_CONTENT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IM_CONTENT_TYPE),
         placeholder: '请选择内容类型',
       },
     },
@@ -112,7 +112,7 @@ export function usePrivateGridColumns(
             width: 110,
             cellRender: {
               name: 'CellDict',
-              // 回执状态（私聊 / 群聊共用 im_message_receipt_status），与源端「回执」列对齐
+              // 回执状态（私聊 / 群聊共用 im_message_receipt_status）
               props: { type: DICT_TYPE.IM_MESSAGE_RECEIPT_STATUS },
             },
           },
@@ -144,7 +144,7 @@ export function useGroupGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'senderId',
       label: '发送人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择发送人',
       },
@@ -155,7 +155,7 @@ export function useGroupGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.IM_CONTENT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IM_CONTENT_TYPE),
         placeholder: '请选择内容类型',
       },
     },

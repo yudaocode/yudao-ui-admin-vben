@@ -155,48 +155,59 @@ const FMS_DICT = {
 
 /** ========== AI - 人工智能模块 ========== */
 const AI_DICT = {
-  AI_GENERATE_MODE: 'ai1_generate_mode', // AI 生成模式
-  AI_IMAGE_MODE: 'ai1_image_mode', // AI 绘图生成方式
-  AI_IMAGE_STATUS: 'ai1_image_status', // AI 图片状态
-  AI_MODEL_TYPE: 'ai1_model_type', // AI 模型类型
-  AI_MUSIC_STATUS: 'ai1_music_status', // AI 音乐状态
-  AI_PLATFORM: 'ai1_platform', // AI 平台
-  AI_PPT_STATUS: 'ai1_ppt_status', // AI PPT 状态
-  AI_VIDEO_STATUS: 'ai1_video_status', // AI 视频状态
-  AI_VIDEO_TYPE: 'ai1_video_type', // AI 视频创作类型
-  AI_DRAMA_STATUS: 'ai1_drama_status', // AI 短剧生成状态
-  AI_DRAMA_PROJECT_STATUS: 'ai1_drama_project_status', // AI 短剧项目状态
-  AI_DRAMA_STYLE: 'ai1_drama_style', // AI 短剧画风
-  AI_DRAMA_CHARACTER_ROLE_LEVEL: 'ai1_drama_character_role_level', // AI 短剧角色等级
-  AI_DRAMA_CHARACTER_COSTUME_TIER: 'ai1_drama_character_costume_tier', // AI 短剧角色服装华丽度
-  AI_DRAMA_SCENE_TYPE: 'ai1_drama_scene_type', // AI 短剧镜头场景类型
-  AI_DRAMA_TASK_TYPE: 'ai1_drama_task_type', // AI 短剧生成任务类型
-  AI_WRITE_FORMAT: 'ai1_write_format', // AI 写作格式
-  AI_WRITE_LANGUAGE: 'ai1_write_language', // AI 写作语言
-  AI_WRITE_LENGTH: 'ai1_write_length', // AI 写作长度
-  AI_WRITE_TONE: 'ai1_write_tone', // AI 写作语气
-  AI_WRITE_TYPE: 'ai1_write_type', // AI 写作类型
-  AI_MCP_CLIENT_NAME: 'ai1_mcp_client_name', // AI MCP Client 名字
-  AI_REQUEST_LOG_BIZ_TYPE: 'ai1_request_log_biz_type', // AI 请求日志业务类型
-  AI_REQUEST_LOG_STATUS: 'ai1_request_log_status', // AI 请求日志状态
-  AI_AGENT_CATEGORY: 'ai1_agent_category', // AI Agent 分类
-  AI_SESSION_MESSAGE_ROLE: 'ai1_session_message_role', // AI 会话消息角色
-  AI_SESSION_MESSAGE_STATUS: 'ai1_session_message_status', // AI 会话消息状态
-  AI_SESSION_MESSAGE_PART_TYPE: 'ai1_session_message_part_type', // AI 会话消息片段类型
-  AI_KNOWLEDGE_PROCESS_STATUS: 'ai1_knowledge_process_status', // AI 知识库文档处理状态
-  AI_KNOWLEDGE_CHUNK_STRATEGY: 'ai1_knowledge_chunk_strategy', // AI 知识库文档分段方式
-  AI_KNOWLEDGE_RETRIEVAL_MODE: 'ai1_knowledge_retrieval_mode', // AI 知识库检索模式
-  AI_KNOWLEDGE_SEARCH_INDEX_STATUS: 'ai1_knowledge_search_index_status', // AI 知识库全文索引状态
-  AI_KNOWLEDGE_FUSION_STRATEGY: 'ai1_knowledge_fusion_strategy', // AI 知识库融合策略
-  AI_KNOWLEDGE_PARSE_ENGINE: 'ai1_knowledge_parse_engine', // AI 知识库解析引擎
-  AI_KNOWLEDGE_DEDUP_STRATEGY: 'ai1_knowledge_dedup_strategy', // AI 知识库去重策略
-  AI_KNOWLEDGE_DEDUP_ACTION: 'ai1_knowledge_dedup_action', // AI 知识库冲突动作
-  AI_KNOWLEDGE_CHUNK_SOURCE: 'ai1_knowledge_chunk_source', // AI 知识库分段来源
-  AI_KNOWLEDGE_DOCUMENT_SOURCE: 'ai1_knowledge_document_source', // AI 知识库文档来源
-  AI_SANDBOX_BACKEND_TYPE: 'ai1_sandbox_backend_type', // AI 沙箱执行后端
-  AI_SANDBOX_INSTANCE_STATUS: 'ai1_sandbox_instance_status', // AI 沙箱实例状态
-  AI_WORKFLOW_RUN_STATUS: 'ai1_workflow_run_status', // AI 工作流运行状态
-  AI_WORKFLOW_NODE_RUN_STATUS: 'ai1_workflow_node_run_status', // AI 工作流节点运行状态
+  AI_GENERATE_MODE: 'ai_generate_mode', // AI 生成模式
+  AI_IMAGE_MODE: 'ai_image_mode', // AI 绘图生成方式
+  AI_IMAGE_STATUS: 'ai_image_status', // AI 图片状态
+  AI_MODEL_TYPE: 'ai_model_type', // AI 模型类型
+  AI_MUSIC_STATUS: 'ai_music_status', // AI 音乐状态
+  AI_PLATFORM: 'ai_platform', // AI 平台
+  AI_PPT_STATUS: 'ai_ppt_status', // AI PPT 状态
+  AI_VIDEO_STATUS: 'ai_video_status', // AI 视频状态
+  AI_VIDEO_TYPE: 'ai_video_type', // AI 视频创作类型
+  AI_DRAMA_STATUS: 'ai_drama_status', // AI 短剧生成状态
+  AI_DRAMA_PROJECT_STATUS: 'ai_drama_project_status', // AI 短剧项目状态
+  AI_DRAMA_STYLE: 'ai_drama_style', // AI 短剧画风
+  AI_DRAMA_CHARACTER_ROLE_LEVEL: 'ai_drama_character_role_level', // AI 短剧角色等级
+  AI_DRAMA_CHARACTER_COSTUME_TIER: 'ai_drama_character_costume_tier', // AI 短剧角色服装华丽度
+  AI_DRAMA_SCENE_TYPE: 'ai_drama_scene_type', // AI 短剧镜头场景类型
+  AI_DRAMA_TASK_TYPE: 'ai_drama_task_type', // AI 短剧生成任务类型
+  AI_WRITE_FORMAT: 'ai_write_format', // AI 写作格式
+  AI_WRITE_LANGUAGE: 'ai_write_language', // AI 写作语言
+  AI_WRITE_LENGTH: 'ai_write_length', // AI 写作长度
+  AI_WRITE_TONE: 'ai_write_tone', // AI 写作语气
+  AI_WRITE_TYPE: 'ai_write_type', // AI 写作类型
+  AI_MCP_CLIENT_NAME: 'ai_mcp_client_name', // AI MCP Client 名字
+  AI_SCRIPT_TYPE: 'ai_script_type', // AI 脚本类型：Hook、工具共用
+  AI_REQUEST_LOG_BIZ_TYPE: 'ai_request_log_biz_type', // AI 请求日志业务类型
+  AI_REQUEST_LOG_STATUS: 'ai_request_log_status', // AI 请求日志状态
+  AI_AGENT_CATEGORY: 'ai_agent_category', // AI Agent 分类
+  AI_SESSION_MESSAGE_ROLE: 'ai_session_message_role', // AI 会话消息角色
+  AI_SESSION_MESSAGE_STATUS: 'ai_session_message_status', // AI 会话消息状态
+  AI_SESSION_MESSAGE_PART_TYPE: 'ai_session_message_part_type', // AI 会话消息片段类型
+  AI_KNOWLEDGE_PROCESS_STATUS: 'ai_knowledge_process_status', // AI 知识库文档处理状态
+  AI_KNOWLEDGE_CHUNK_STRATEGY: 'ai_knowledge_chunk_strategy', // AI 知识库文档分段方式
+  AI_KNOWLEDGE_RETRIEVAL_MODE: 'ai_knowledge_retrieval_mode', // AI 知识库检索模式
+  AI_KNOWLEDGE_SEARCH_INDEX_STATUS: 'ai_knowledge_search_index_status', // AI 知识库全文索引状态
+  AI_KNOWLEDGE_FUSION_STRATEGY: 'ai_knowledge_fusion_strategy', // AI 知识库融合策略
+  AI_KNOWLEDGE_PARSE_ENGINE: 'ai_knowledge_parse_engine', // AI 知识库解析引擎
+  AI_KNOWLEDGE_DEDUP_STRATEGY: 'ai_knowledge_dedup_strategy', // AI 知识库去重策略
+  AI_KNOWLEDGE_DEDUP_ACTION: 'ai_knowledge_dedup_action', // AI 知识库冲突动作
+  AI_KNOWLEDGE_CHUNK_SOURCE: 'ai_knowledge_chunk_source', // AI 知识库分段来源
+  AI_KNOWLEDGE_DOCUMENT_SOURCE: 'ai_knowledge_document_source', // AI 知识库文档来源
+  AI_SANDBOX_BACKEND_TYPE: 'ai_sandbox_backend_type', // AI 沙箱执行后端
+  AI_SANDBOX_INSTANCE_STATUS: 'ai_sandbox_instance_status', // AI 沙箱实例状态
+  AI_SENSITIVE_WORD_CATEGORY: 'ai_sensitive_word_category', // AI 敏感词配置分类
+  AI_SENSITIVE_WORD_ACTION: 'ai_sensitive_word_action', // AI 敏感词命中动作
+  AI_CHANNEL_TYPE: 'ai_channel_type', // AI 消息渠道类型
+  AI_TOOL_CHOICE_STRATEGY: 'ai_tool_choice_strategy', // AI 工具选择策略
+  AI_AGENT_MODE: 'ai_agent_mode', // AI Agent 类型
+  AI_A2A_TYPE: 'ai_a2a_type', // AI 远端 A2A 的连接方式
+  AI_WORKFLOW_RUN_STATUS: 'ai_workflow_run_status', // AI 工作流运行状态
+  AI_WORKFLOW_NODE_RUN_STATUS: 'ai_workflow_node_run_status', // AI 工作流节点运行状态
+  AI_AUTOMATION_TARGET_TYPE: 'ai_automation_target_type', // AI 定时任务目标类型
+  AI_AUTOMATION_STATUS: 'ai_automation_status', // AI 定时任务状态
+  AI_AUTOMATION_TRIGGER_MODE: 'ai_automation_trigger_mode', // AI 定时任务触发方式
+  AI_AUTOMATION_LOG_STATUS: 'ai_automation_log_status', // AI 定时任务执行状态
 } as const;
 
 /** ========== IOT - 物联网模块 ========== */
@@ -204,9 +215,7 @@ const IOT_DICT = {
   IOT_ALERT_LEVEL: 'iot_alert_level', // IoT 告警级别
   IOT_ALERT_RECEIVE_TYPE: 'iot_alert_receive_type', // IoT 告警接收类型
   IOT_SERIALIZE_TYPE: 'iot_serialize_type', // IOT 序列化类型
-  IOT_DATA_FORMAT: 'iot_data_format', // IOT 数据格式
   IOT_DATA_SINK_TYPE_ENUM: 'iot_data_sink_type_enum', // IoT 数据流转目的类型
-  IOT_DATA_TYPE: 'iot_data_type', // IOT 数据类型
   IOT_DEVICE_STATE: 'iot_device_state', // IOT 设备状态
   IOT_LOCATION_TYPE: 'iot_location_type', // IOT 定位类型
   IOT_NET_TYPE: 'iot_net_type', // IOT 联网方式
@@ -214,7 +223,6 @@ const IOT_DICT = {
   IOT_OTA_TASK_RECORD_STATUS: 'iot_ota_task_record_status', // IoT OTA 记录状态
   IOT_OTA_TASK_STATUS: 'iot_ota_task_status', // IoT OTA 任务状态
   IOT_PRODUCT_DEVICE_TYPE: 'iot_product_device_type', // IOT 产品设备类型
-  IOT_PRODUCT_FUNCTION_TYPE: 'iot_product_function_type', // IOT 产品功能类型
   IOT_PRODUCT_STATUS: 'iot_product_status', // IOT 产品状态
   IOT_PROTOCOL_TYPE: 'iot_protocol_type', // IOT 接入网关协议
   IOT_RULE_SCENE_ACTION_TYPE_ENUM: 'iot_rule_scene_action_type_enum', // IoT 规则场景的触发类型枚举
@@ -222,8 +230,6 @@ const IOT_DICT = {
   IOT_RW_TYPE: 'iot_rw_type', // IOT 读写类型
   IOT_THING_MODEL_TYPE: 'iot_thing_model_type', // IOT 产品功能类型
   IOT_THING_MODEL_UNIT: 'iot_thing_model_unit', // IOT 物模型单位
-  IOT_UNIT_TYPE: 'iot_unit_type', // IOT 单位类型
-  IOT_VALIDATE_TYPE: 'iot_validate_type', // IOT 数据校验级别
   IOT_MODBUS_MODE: 'iot_modbus_mode', // IoT Modbus 工作模式
   IOT_MODBUS_FRAME_FORMAT: 'iot_modbus_frame_format', // IoT Modbus 帧格式
 } as const;
@@ -237,12 +243,14 @@ const HRM_DICT = {
   HRM_SALARY_CHANGE_REASON: 'hrm_salary_change_reason', // HRM 薪资调整原因
   HRM_SALARY_CHANGE_TYPE: 'hrm_salary_change_type', // HRM 薪资档案状态
   HRM_SALARY_CHANGE_RECORD_STATUS: 'hrm_salary_change_record_status', // HRM 调薪记录状态
+  HRM_SALARY_MONTH_STATUS: 'hrm_salary_month_status', // HRM 工资表状态
   HRM_SALARY_SLIP_READ_STATUS: 'hrm_salary_slip_read_status', // HRM 工资条查看状态
   HRM_SALARY_TAX_TYPE: 'hrm_salary_tax_type', // HRM 薪资计税类型
   HRM_SALARY_YES_NO: 'hrm_salary_yes_no', // HRM 薪资是否
   HRM_SALARY_OPTION_TYPE: 'hrm_salary_option_type', // HRM 薪资项加减类型
   HRM_INSURANCE_PROJECT_TYPE: 'hrm_insurance_project_type', // HRM 社保项目类型
   HRM_INSURANCE_SCHEME_TYPE: 'hrm_insurance_scheme_type', // HRM 社保方案类型
+  HRM_INSURANCE_MONTH_STATUS: 'hrm_insurance_month_status', // HRM 社保表状态
   HRM_INSURANCE_EMP_STATUS: 'hrm_insurance_emp_status', // HRM 员工参保状态
   HRM_ATTENDANCE_HOLIDAY_TYPE: 'hrm_attendance_holiday_type', // HRM 考勤节假日类型
   HRM_RECRUIT_CANDIDATE_STATUS: 'hrm_recruit_candidate_status', // HRM 招聘候选人状态
@@ -362,6 +370,7 @@ const MES_DICT = {
   MES_WM_RETURN_ISSUE_STATUS: 'mes_wm_return_issue_status', // MES 生产退料单状态
   MES_WM_RETURN_ISSUE_TYPE: 'mes_wm_return_issue_type', // MES 退料类型
   MES_WM_PRODUCT_ISSUE_STATUS: 'mes_wm_product_issue_status', // MES 领料出库单状态
+  MES_WM_PRODUCT_PRODUCE_STATUS: 'mes_wm_product_produce_status', // MES 生产入库单状态
   MES_WM_PRODUCT_RECEIPT_STATUS: 'mes_wm_product_receipt_status', // MES 产品入库单状态
   MES_WM_STOCK_TAKING_TYPE: 'mes_wm_stock_taking_type', // MES 盘点类型
   MES_WM_STOCK_TAKING_TASK_STATUS: 'mes_wm_stock_taking_task_status', // MES 盘点任务状态

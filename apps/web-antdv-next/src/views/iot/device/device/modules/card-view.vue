@@ -1,7 +1,8 @@
 <script lang="ts" setup>
-import type { PageParam } from '@vben/request';
-
-import type { IotDeviceApi } from '#/api/iot/device/device';
+import type {
+  IotDevicePageReqVO,
+  IotDeviceRespVO,
+} from '#/api/iot/device/device';
 
 import { onMounted, ref } from 'vue';
 
@@ -51,9 +52,9 @@ const emit = defineEmits<{
 const { hasAccessByCodes } = useAccess();
 
 const loading = ref(false);
-const list = ref<IotDeviceApi.Device[]>([]);
+const list = ref<IotDeviceRespVO[]>([]);
 const total = ref(0);
-const queryParams = ref<Partial<PageParam>>({
+const queryParams = ref<IotDevicePageReqVO>({
   pageNo: 1,
   pageSize: 12,
 });
@@ -61,17 +62,17 @@ const queryParams = ref<Partial<PageParam>>({
 /** 获取产品名称 */
 function getProductName(productId: number) {
   const product = props.products.find((p: any) => p.id === productId);
-  return product?.name || '-';
+  return product?.name;
 }
 
-/** 获取设备列表 */
+/** 加载设备列表 */
 async function getList() {
   loading.value = true;
   try {
     const data = await getDevicePage({
       ...queryParams.value,
       ...props.searchParams,
-    } as PageParam);
+    });
     list.value = data.list || [];
     total.value = data.total || 0;
   } finally {
@@ -86,6 +87,9 @@ function handlePageChange(page: number, pageSize: number) {
   getList();
 }
 
+/** 初始化 */
+onMounted(getList);
+
 defineExpose({
   reload: getList,
   search: () => {
@@ -96,11 +100,6 @@ defineExpose({
     queryParams.value.pageNo = 1;
     getList();
   },
-});
-
-/** 初始化 */
-onMounted(() => {
-  getList();
 });
 </script>
 

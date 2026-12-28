@@ -5,7 +5,7 @@ import { inject, nextTick, ref, watch } from 'vue';
 
 import { BpmNodeTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { buildShortUUID as generateUUID } from '@vben/utils';
+import { buildShortId as generateUUID } from '@vben/utils';
 
 import { ElButton, ElInput } from 'element-plus';
 
@@ -16,22 +16,19 @@ import NodeHandler from './node-handler.vue';
 
 defineOptions({ name: 'ParallelNode' });
 
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true,
-  },
-});
+const props = defineProps<{
+  flowNode: SimpleFlowNode;
+}>();
 
 // 定义事件，更新父组件
 const emits = defineEmits<{
-  findParnetNode: [nodeList: SimpleFlowNode[], nodeType: number];
+  findParentNode: [nodeList: SimpleFlowNode[], nodeType: number];
   recursiveFindParentNode: [
     nodeList: SimpleFlowNode[],
     currentNode: SimpleFlowNode,
     nodeType: number,
   ];
-  'update:modelValue': [node: SimpleFlowNode | undefined];
+  'update:flowNode': [node: SimpleFlowNode | undefined];
 }>();
 
 const currentNode = ref<SimpleFlowNode>(props.flowNode);
@@ -50,7 +47,6 @@ const inputRefs = ref<HTMLInputElement[]>([]);
 // 节点名称输入框显示状态
 const showInputs = ref<boolean[]>([]);
 
-// 监听显示状态变化
 watch(
   showInputs,
   (newValues) => {
@@ -67,7 +63,7 @@ watch(
   { deep: true },
 );
 
-// 修改节点名称
+/** 修改节点名称 */
 function changeNodeName(index: number) {
   showInputs.value[index] = false;
   const conditionNode = currentNode.value.conditionNodes?.at(
@@ -76,12 +72,12 @@ function changeNodeName(index: number) {
   conditionNode.name = conditionNode.name || `并行${index + 1}`;
 }
 
-// 点击条件名称
+/** 点击条件名称 */
 function clickEvent(index: number) {
   showInputs.value[index] = true;
 }
 
-// 新增条件
+/** 新增条件 */
 function addCondition() {
   const conditionNodes = currentNode.value.conditionNodes;
   if (conditionNodes) {
@@ -99,7 +95,7 @@ function addCondition() {
   }
 }
 
-// 删除条件
+/** 删除条件 */
 function deleteCondition(index: number) {
   const conditionNodes = currentNode.value.conditionNodes;
   if (conditionNodes) {
@@ -107,12 +103,12 @@ function deleteCondition(index: number) {
     if (conditionNodes.length === 1) {
       const childNode = currentNode.value.childNode;
       // 更新此节点为后续孩子节点
-      emits('update:modelValue', childNode);
+      emits('update:flowNode', childNode);
     }
   }
 }
 
-// 递归从父节点中查询匹配的节点
+/** 递归从父节点中查询匹配的节点 */
 function recursiveFindParentNode(
   nodeList: SimpleFlowNode[],
   node: SimpleFlowNode,
@@ -125,7 +121,7 @@ function recursiveFindParentNode(
     nodeList.push(node);
   }
   // 条件节点 (NodeType.CONDITION_NODE) 比较特殊。需要调用其父节点并行节点（NodeType.PARALLEL_NODE) 继续查找
-  emits('findParnetNode', nodeList, nodeType);
+  emits('findParentNode', nodeList, nodeType);
 }
 </script>
 <template>

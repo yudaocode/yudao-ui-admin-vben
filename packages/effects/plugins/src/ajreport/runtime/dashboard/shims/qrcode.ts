@@ -9,4 +9,4 @@ export interface QrcodeLogo {
   src?: string;
 }
 
-export { default as Qrcode } from './Qrcode.vue';
+export { default as Qrcode } from './qrcode.vue';

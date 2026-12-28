@@ -6,6 +6,8 @@ import FcDesigner from '@form-create/antd-designer';
 
 import { setupFormCreate } from './index';
 
+import './designer-dark.css';
+
 const installedApps = new WeakSet<App>(); // 已安装表单设计器的应用
 
 /** 安装表单设计器（依赖 form-create 渲染器及自定义组件） */

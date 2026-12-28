@@ -1,25 +1,27 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPortalInsuranceRecordApi } from '#/api/hrm/portal/insurance/record';
+import type {
+  HrmPortalInsuranceProjectRespVO,
+  HrmPortalInsuranceRecordRespVO,
+} from '#/api/hrm/portal/insurance/record';
 
 import { computed, nextTick, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, HrmInsuranceSchemeType } from '@vben/constants';
 
 import { ElDescriptions, ElDescriptionsItem } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getInsuranceRecord } from '#/api/hrm/portal/insurance/record';
 import { DictTag } from '#/components/dict-tag';
-import { HrmInsuranceSchemeType } from '#/views/hrm/utils/constants';
-import { formatHrmMoney } from '#/views/hrm/utils/format';
+import { formatHrmMoney } from '#/views/hrm/utils';
 
 import { buildProjectFooterMethod, useProjectGridColumns } from '../data';
 
 defineOptions({ name: 'HrmPortalInsuranceRecordDetail' });
 
-const record = ref<HrmPortalInsuranceRecordApi.PortalInsuranceRecord>();
+const record = ref<HrmPortalInsuranceRecordRespVO>();
 const personalTotal = computed(
   () =>
     Number(record.value?.personalInsuranceAmount || 0) +
@@ -41,7 +43,7 @@ const [ProjectGrid, projectGridApi] = useVbenVxeGrid({
     footerMethod: buildProjectFooterMethod(),
     rowConfig: { keyField: 'schemeProjectId', isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmPortalInsuranceRecordApi.SchemeProject>,
+  } as VxeTableGridOptions<HrmPortalInsuranceProjectRespVO>,
 });
 
 const [Modal, modalApi] = useVbenModal({
@@ -74,7 +76,7 @@ const [Modal, modalApi] = useVbenModal({
   <Modal class="w-[1060px]">
     <ElDescriptions border class="mb-4" :column="2" size="small">
       <ElDescriptionsItem label="参保方案">
-        {{ record?.schemeName || '-' }}
+        {{ record?.schemeName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="方案类型">
         <DictTag
@@ -82,7 +84,6 @@ const [Modal, modalApi] = useVbenModal({
           :type="DICT_TYPE.HRM_INSURANCE_SCHEME_TYPE"
           :value="record.schemeType"
         />
-        <span v-else>-</span>
       </ElDescriptionsItem>
       <ElDescriptionsItem label="个人缴纳">
         ¥ {{ formatHrmMoney(personalTotal) }}

@@ -1,30 +1,33 @@
 <!-- 设备配置 -->
 <script lang="ts" setup>
-import type { IotDeviceApi } from '#/api/iot/device/device';
+import type { IotDeviceRespVO } from '#/api/iot/device/device';
 
-import { computed, ref, watchEffect } from 'vue';
+import { ref, watchEffect } from 'vue';
 
+import { useAccess } from '@vben/access';
+import { JsonViewer } from '@vben/common-ui';
 import { IotDeviceMessageMethodEnum } from '@vben/constants';
+import { CodeEditor, MODE } from '@vben/plugins/code-editor';
 
-import { Alert, Button, message, Popconfirm, TextArea } from 'antdv-next';
+import { Alert, Button, message, Popconfirm } from 'antdv-next';
 
 import { sendDeviceMessage, updateDevice } from '#/api/iot/device/device';
 
 const props = defineProps<{
-  device: IotDeviceApi.Device;
+  device: IotDeviceRespVO;
 }>();
 
-const emit = defineEmits<{
-  (e: 'success'): void; // 定义 success 事件，不需要参数
-}>();
+const emit = defineEmits<{ success: [] }>();
 
-const loading = ref(false); // 加载中
-const pushLoading = ref(false); // 推送加载中
-const saveLoading = ref(false); // 保存加载中
-const config = ref<any>({}); // 只存储 config 字段
-const configString = ref(''); // 用于编辑器的字符串格式
+const { hasAccessByCodes } = useAccess();
 
-/** 监听 props.device 的变化，只更新 config 字段 */
+const loading = ref(false);
+const pushLoading = ref(false);
+const saveLoading = ref(false);
+const config = ref<any>({}); // 设备配置对象，只存储 config 字段
+const configString = ref(''); // 编辑中的配置 JSON 文本
+const jsonError = ref(''); // 编辑中的配置 JSON 校验错误
+
 watchEffect(() => {
   try {
     config.value = props.device.config ? JSON.parse(props.device.config) : {};
@@ -36,29 +39,18 @@ watchEffect(() => {
   }
 });
 
-const isEditing = ref(false); // 编辑状态
+const isEditing = ref(false);
 
-/** 格式化的配置用于只读展示 */
-const formattedConfig = computed(() => {
-  try {
-    if (typeof config.value === 'string') {
-      return JSON.stringify(JSON.parse(config.value), null, 2);
-    }
-    return JSON.stringify(config.value, null, 2);
-  } catch {
-    return JSON.stringify(config.value, null, 2);
-  }
-});
-
-/** 启用编辑模式的函数 */
-function handleEdit() {
+/** 进入编辑模式 */
+function enableEdit() {
   isEditing.value = true;
   // 重新同步编辑器内容
   configString.value = JSON.stringify(config.value, null, 2);
+  jsonError.value = '';
 }
 
-/** 取消编辑的函数 */
-function handleCancelEdit() {
+/** 取消编辑 */
+function cancelEdit() {
   try {
     config.value = props.device.config ? JSON.parse(props.device.config) : {};
     configString.value = JSON.stringify(config.value, null, 2);
@@ -67,16 +59,16 @@ function handleCancelEdit() {
     configString.value = '{}';
   }
   isEditing.value = false;
+  jsonError.value = '';
 }
 
-/** 保存配置的函数 */
+/** 保存设备配置 */
 async function saveConfig() {
   // 验证 JSON 格式
   try {
     config.value = JSON.parse(configString.value);
   } catch (error) {
-    console.error('JSON格式错误:', error);
-    message.error('JSON格式错误，请修正后再提交！');
+    message.error(`JSON格式错误，请修正后再提交！${(error as Error).message}`);
     return;
   }
   saveLoading.value = true;
@@ -88,17 +80,16 @@ async function saveConfig() {
   }
 }
 
-/** 配置推送处理函数 */
+/** 推送设备配置 */
 async function handleConfigPush() {
   pushLoading.value = true;
   try {
-    // 调用配置推送接口
+    // 提交请求
     await sendDeviceMessage({
       deviceId: props.device.id!,
       method: IotDeviceMessageMethodEnum.CONFIG_PUSH.method,
       params: config.value,
     });
-    // 提示成功
     message.success('配置推送成功！');
   } finally {
     pushLoading.value = false;
@@ -113,9 +104,8 @@ async function updateDeviceConfig() {
     await updateDevice({
       id: props.device.id,
       config: JSON.stringify(config.value),
-    } as IotDeviceApi.Device);
+    } as IotDeviceRespVO);
     message.success('更新成功！');
-    // 触发 success 事件
     emit('success');
   } finally {
     loading.value = false;
@@ -135,34 +125,48 @@ async function updateDeviceConfig() {
     />
 
     <!-- 代码视图 - 只读展示 -->
-    <pre
+    <div
       v-if="!isEditing"
-      class="m-0 h-[460px] overflow-y-auto whitespace-pre-wrap break-words rounded border border-[#d9d9d9] bg-[#f5f5f5] p-3 font-mono text-[13px] leading-normal text-[#333] dark:border-[#3a3a3a] dark:bg-[#1a1a1a] dark:text-gray-300"
-      v-text="formattedConfig"
-    ></pre>
+      class="h-[460px] overflow-y-auto rounded border border-border p-3"
+    >
+      <JsonViewer :value="config" copyable expanded />
+    </div>
 
-    <!-- 编辑器视图 - 可编辑 -->
-    <TextArea
-      v-else
-      v-model:value="configString"
-      class="!h-[460px] font-mono text-[13px]"
-      placeholder="请输入 JSON 格式的配置信息"
-    />
+    <!-- 编辑器视图 - 可编辑：JSON 校验错误时禁用保存 -->
+    <template v-else>
+      <div class="h-[460px]">
+        <CodeEditor
+          v-model:value="configString"
+          :mode="MODE.JSON"
+          bordered
+          @validate="jsonError = $event.valid ? '' : ($event.message ?? '')"
+        />
+      </div>
+      <div v-if="jsonError" class="mt-1 text-xs text-destructive">
+        JSON 格式错误：{{ jsonError }}
+      </div>
+    </template>
 
     <!-- 操作按钮 -->
     <div class="mt-4 flex justify-center gap-2">
-      <Button v-if="isEditing" @click="handleCancelEdit">取消</Button>
+      <Button v-if="isEditing" @click="cancelEdit">取消</Button>
       <Button
-        v-if="isEditing"
+        v-if="isEditing && hasAccessByCodes(['iot:device:update'])"
+        :disabled="!!jsonError"
         :loading="saveLoading"
         type="primary"
         @click="saveConfig"
       >
         保存
       </Button>
-      <Button v-else @click="handleEdit">编辑</Button>
+      <Button
+        v-if="!isEditing && hasAccessByCodes(['iot:device:update'])"
+        @click="enableEdit"
+      >
+        编辑
+      </Button>
       <Popconfirm
-        v-if="!isEditing"
+        v-if="!isEditing && hasAccessByCodes(['iot:device:message-send'])"
         title="确定要推送配置到设备吗？此操作将远程更新设备配置。"
         @confirm="handleConfigPush"
       >

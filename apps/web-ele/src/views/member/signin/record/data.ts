@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { MemberSignInRecordRespVO } from '#/api/member/signin/record';
 
 import { h } from 'vue';
 
@@ -41,7 +42,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MemberSignInRecordRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -64,15 +65,14 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '获得积分',
       minWidth: 120,
       slots: {
-        default: ({ row }) => {
-          return h(
+        default: ({ row }) =>
+          h(
             ElTag,
             {
               type: row.point > 0 ? 'primary' : 'danger',
             },
             () => (row.point > 0 ? `+${row.point}` : row.point),
-          );
-        },
+          ),
       },
     },
     {

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesProWorkRecordApi } from '#/api/mes/pro/workrecord';
+import type { MesProWorkRecordRespVO } from '#/api/mes/pro/workrecord';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -21,14 +21,12 @@ const emit = defineEmits<{
   (e: 'change'): void;
 }>();
 
-const myWorkstation = ref<MesProWorkRecordApi.MyWorkRecord | null>(null); // 当前用户绑定的工作站状态
+const myWorkstation = ref<MesProWorkRecordRespVO | null>(null); // 当前用户绑定的工作站状态
 const clockInModalVisible = ref(false); // 上工弹窗是否可见
 const selectedWorkstationId = ref<number>(); // 当前选中的工作站编号
 
 const isClockIn = computed(
-  () =>
-    // 是否处于上工状态
-    myWorkstation.value?.type === MesProWorkRecordTypeEnum.CLOCK_IN,
+  () => myWorkstation.value?.type === MesProWorkRecordTypeEnum.CLOCK_IN,
 );
 
 /** 加载当前用户工作站 */
@@ -68,6 +66,7 @@ async function handleClockOut() {
   emit('change');
 }
 
+/** 初始化 */
 onMounted(loadMyWorkstation);
 </script>
 
@@ -89,7 +88,7 @@ onMounted(loadMyWorkstation);
       </template>
       <Tag v-else>当前未上工</Tag>
     </div>
-    <div>
+    <div v-access:code="['mes:pro-workrecord:clock']">
       <Button v-if="!isClockIn" type="primary" @click="handleOpenClockIn">
         <IconifyIcon class="mr-1 inline-block size-4" icon="lucide:play" />
         上工

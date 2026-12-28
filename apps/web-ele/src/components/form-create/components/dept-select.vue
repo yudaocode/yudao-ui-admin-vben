@@ -1,5 +1,7 @@
 <!-- 部门选择器 - 树形结构显示 -->
 <script lang="ts" setup>
+import type { TreeOptionProps } from 'element-plus';
+
 import { inject, onMounted, ref, watch } from 'vue';
 
 import { useUserStore } from '@vben/stores';
@@ -52,13 +54,7 @@ interface Props {
   formCreateInject?: any;
 }
 
-// TODO @AI：可以使用 element plus 自带的对象么？
-// Element Plus TreeSelect 的 props 配置
-const treeProps = {
-  label: 'name',
-  value: 'id',
-  children: 'children',
-};
+const treeProps: TreeOptionProps = { label: 'name' }; // 节点值由 node-key 指定为 id，children 用默认字段
 
 const deptTree = ref<any[]>([]); // 部门树形数据
 const deptList = ref<DeptVO[]>([]); // 原始部门列表（用于 returnType='name' 时查找名称）
@@ -116,7 +112,9 @@ function handleChange(value: number | number[] | undefined): void {
 
 /** 树节点过滤方法（支持搜索过滤） */
 function filterNode(value: string, data: any): boolean {
-  if (!value) return true;
+  if (!value) {
+    return true;
+  }
   return data.name?.toLowerCase().includes(value.toLowerCase());
 }
 
@@ -146,10 +144,9 @@ function syncSelectedValue(): void {
   }
 }
 
-/** 监听 modelValue 变化，同步到内部选中值 */
 watch(() => props.modelValue, syncSelectedValue, { immediate: true });
 
-/** 监听 deptList 变化，重新同步选中值（解决数据加载完成后的回显问题） */
+/** 部门列表加载后重新同步选中值，解决回显问题 */
 watch(() => deptList.value, syncSelectedValue);
 
 /** 检查是否有有效的预设值 */
@@ -191,6 +188,16 @@ function setDefaultValue(): void {
   const deptId = userStore.userInfo?.deptId;
   // 处理 deptId 为空或 0 的边界情况
   if (!deptId || deptId === 0) {
+    return;
+  }
+
+  // 名称模式从已加载的部门列表取名称，取不到（如部门已停用）时不预填
+  if (props.returnType === 'name') {
+    const name = getDeptNameById(deptId);
+    if (!name) {
+      return;
+    }
+    emit('update:modelValue', props.multiple ? [name] : name);
     return;
   }
 

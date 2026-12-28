@@ -1,13 +1,21 @@
+<!-- 收件箱页 -->
 <script lang="ts" setup>
-import type { OaMailAccountApi } from '#/api/oa/mail/account';
-import type { OaMailFolderApi } from '#/api/oa/mail/folder';
-import type { OaMailMessageApi } from '#/api/oa/mail/message';
+import type { OaMailAccountRespVO } from '#/api/oa/mail/account';
+import type { OaMailFolderRespVO } from '#/api/oa/mail/folder';
+import type {
+  OaMailMessageRespVO,
+  OaMailMessageSaveReqVO,
+} from '#/api/oa/mail/message';
 
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page } from '@vben/common-ui';
-import { CommonStatusEnum } from '@vben/constants';
+import {
+  CommonStatusEnum,
+  OA_MAIL_COMPOSE_MODE,
+  OA_MAIL_FOLDER_KEY,
+} from '@vben/constants';
 
 import { message, Spin } from 'antdv-next';
 
@@ -22,10 +30,6 @@ import {
   syncMailMessageList,
   updateMailMessageRead,
 } from '#/api/oa/mail/message';
-import {
-  OA_MAIL_COMPOSE_MODE,
-  OA_MAIL_FOLDER_KEY,
-} from '#/views/oa/utils/constants';
 
 import MailFolderList from './modules/folder-list.vue';
 import MailMessageDetail from './modules/message-detail.vue';
@@ -39,12 +43,12 @@ const loading = ref(false); // 列表加载中
 const detailLoading = ref(false); // 详情加载中
 const syncing = ref(false); // 同步中
 const operating = ref(false); // 远端操作中
-const accounts = ref<OaMailAccountApi.MailAccount[]>([]); // 本人邮箱账号
-const folders = ref<OaMailFolderApi.MailFolder[]>([]); // 已同步的文件夹
-const list = ref<OaMailMessageApi.MailMessage[]>([]); // 当前页索引
+const accounts = ref<OaMailAccountRespVO[]>([]); // 本人邮箱账号
+const folders = ref<OaMailFolderRespVO[]>([]); // 已同步的文件夹
+const list = ref<OaMailMessageRespVO[]>([]); // 当前页索引
 const total = ref(0); // 邮件总数
-const detail = ref<OaMailMessageApi.MailMessage>(); // 当前邮件
-const composeData = ref<OaMailMessageApi.MailMessage>(); // 写信数据
+const detail = ref<OaMailMessageRespVO>(); // 当前邮件
+const composeData = ref<OaMailMessageSaveReqVO>(); // 写信数据
 const composeKey = ref(0); // 表单重新初始化标识
 const listError = ref(''); // 列表错误
 const detailError = ref(''); // 详情错误
@@ -76,7 +80,9 @@ async function getList(keepDetail = false) {
     detailError.value = '';
   }
   listError.value = '';
-  if (!queryParams.accountId) return;
+  if (!queryParams.accountId) {
+    return;
+  }
   loading.value = true;
   try {
     const data = await getMailMessagePage({
@@ -126,7 +132,9 @@ async function handleAccountChange() {
 
 /** 手动全量同步索引，不受当前列表页码影响，不创建后台 Job */
 async function handleSync() {
-  if (!queryParams.accountId) return;
+  if (!queryParams.accountId) {
+    return;
+  }
   syncing.value = true;
   try {
     const count = await syncMailMessageList(queryParams.accountId);
@@ -140,7 +148,7 @@ async function handleSync() {
 }
 
 /** 点击邮件读取正文，成功后同步已读状态 */
-async function handleDetail(row: OaMailMessageApi.MailMessage) {
+async function handleDetail(row: OaMailMessageRespVO) {
   if (queryParams.folderKey === OA_MAIL_FOLDER_KEY.DRAFTS) {
     detail.value = row;
     await openForm(OA_MAIL_COMPOSE_MODE.DRAFT);
@@ -150,12 +158,12 @@ async function handleDetail(row: OaMailMessageApi.MailMessage) {
   detailError.value = '';
   detail.value = undefined;
   try {
-    const data = await getMailMessage(row.id!);
+    const data = await getMailMessage(row.id);
     detail.value = data;
     // 正文读取成功才标记已读，远端更新失败时保留正文和原状态
     if (!data.readStatus) {
       try {
-        await updateMailMessageRead(data.id!, true);
+        await updateMailMessageRead(data.id, true);
         if (detail.value && detail.value.id === data.id) {
           detail.value.readStatus = true;
         }
@@ -169,7 +177,7 @@ async function handleDetail(row: OaMailMessageApi.MailMessage) {
           await getList(true);
         }
       } catch {
-        message.error('正文已加载，已读状态更新失败，请重试');
+        // 已读状态更新失败时保留已加载的正文
       }
     }
   } catch {
@@ -181,7 +189,9 @@ async function handleDetail(row: OaMailMessageApi.MailMessage) {
 
 /** 打开写信、回复、转发或草稿 */
 async function openForm(mode: string) {
-  if (!queryParams.accountId) return;
+  if (!queryParams.accountId) {
+    return;
+  }
   if (mode === OA_MAIL_COMPOSE_MODE.NEW) {
     composeData.value = {
       accountId: queryParams.accountId,
@@ -194,7 +204,7 @@ async function openForm(mode: string) {
   } else if (detail.value) {
     detailLoading.value = true;
     try {
-      composeData.value = await getMailMessageCompose(detail.value.id!, mode);
+      composeData.value = await getMailMessageCompose(detail.value.id, mode);
     } finally {
       detailLoading.value = false;
     }
@@ -204,14 +214,18 @@ async function openForm(mode: string) {
 
 /** 修改已读或未读状态 */
 async function handleRead() {
-  if (!detail.value) return;
+  if (!detail.value) {
+    return;
+  }
   const current = detail.value;
   operating.value = true;
   try {
-    await updateMailMessageRead(current.id!, !current.readStatus);
+    await updateMailMessageRead(current.id, !current.readStatus);
     current.readStatus = !current.readStatus;
     const row = list.value.find((mail) => mail.id === current.id);
-    if (row) row.readStatus = current.readStatus;
+    if (row) {
+      row.readStatus = current.readStatus;
+    }
     message.success('修改成功');
     folders.value = await getMailFolderList(current.accountId);
     if (
@@ -227,13 +241,19 @@ async function handleRead() {
 
 /** 删除当前邮件，彻底删除需要明确确认 */
 async function handleDelete() {
-  if (!detail.value) return;
-  const id = detail.value.id!;
-  await confirm(
-    queryParams.folderKey === OA_MAIL_FOLDER_KEY.TRASH
-      ? '确认彻底删除这封邮件？此操作无法恢复。'
-      : '确认将这封邮件移至已删除？',
-  );
+  if (!detail.value) {
+    return;
+  }
+  const id = detail.value.id;
+  try {
+    await confirm(
+      queryParams.folderKey === OA_MAIL_FOLDER_KEY.TRASH
+        ? '确认彻底删除这封邮件？此操作无法恢复。'
+        : '确认将这封邮件移至已删除？',
+    );
+  } catch {
+    return;
+  }
   operating.value = true;
   try {
     await deleteMailMessage(id);
@@ -246,10 +266,12 @@ async function handleDelete() {
 
 /** 将垃圾箱中的邮件恢复到收件箱 */
 async function handleRestore() {
-  if (!detail.value) return;
+  if (!detail.value) {
+    return;
+  }
   operating.value = true;
   try {
-    await restoreMailMessage(detail.value.id!);
+    await restoreMailMessage(detail.value.id);
     message.success('已恢复到收件箱');
     await handleSync();
   } finally {

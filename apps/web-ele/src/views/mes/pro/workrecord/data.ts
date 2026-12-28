@@ -1,15 +1,15 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProWorkRecordApi } from '#/api/mes/pro/workrecord';
+import type { MesProWorkRecordLogRespVO } from '#/api/mes/pro/workrecord';
 
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 import { MdWorkstationSelect } from '#/views/mes/md/workstation/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -17,13 +17,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '用户',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
         clearable: true,
-        labelField: 'nickname',
         placeholder: '请选择用户',
-        valueField: 'id',
       },
     },
     {
@@ -40,7 +37,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_PRO_WORK_RECORD_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_WORK_RECORD_TYPE),
         placeholder: '请选择操作类型',
       },
     },
@@ -57,7 +54,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesProWorkRecordApi.WorkRecordLog>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesProWorkRecordLogRespVO>['columns'] {
   return [
     {
       field: 'id',

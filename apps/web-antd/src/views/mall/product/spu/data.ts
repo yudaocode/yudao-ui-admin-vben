@@ -1,8 +1,8 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallSpuApi } from '#/api/mall/product/spu';
+import type { ProductSpuRespVO } from '#/api/mall/product/spu';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import { handleTree, treeToString } from '@vben/utils';
 
@@ -10,9 +10,20 @@ import { Switch, Tag } from 'ant-design-vue';
 
 import { getCategoryList } from '#/api/mall/product/category';
 import { getRangePickerDefaultProps } from '#/utils';
+import { ProductCategorySelect } from '#/views/mall/product/category/components';
 
-/** 关联数据 */
-let categoryList: any[] = [];
+let categoryList: any[] = []; // 关联数据
+
+/** 刷新列表关联数据 */
+export async function refreshGridRelatedData() {
+  categoryList = handleTree(
+    await getCategoryList({}).catch(() => []),
+    'id',
+    'parentId',
+    'children',
+  );
+  return categoryList;
+}
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -29,22 +40,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'categoryId',
       label: '商品分类',
-      component: 'ApiTreeSelect',
+      component: markRaw(ProductCategorySelect),
+      modelPropName: 'modelValue',
       componentProps: {
         placeholder: '请选择商品分类',
         allowClear: true,
-        api: async () => {
-          categoryList = handleTree(
-            await getCategoryList({}),
-            'id',
-            'parentId',
-            'children',
-          );
-          return categoryList;
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
       },
     },
     {
@@ -63,9 +63,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onStatusChange?: (
     newStatus: number,
-    row: MallSpuApi.Spu,
+    row: ProductSpuRespVO,
   ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<
+  ProductSpuRespVO & { __loading_status?: boolean }
+>['columns'] {
   return [
     {
       field: 'id',
@@ -91,9 +93,7 @@ export function useGridColumns(
       field: 'categoryId',
       title: '商品分类',
       minWidth: 150,
-      formatter: ({ row }) => {
-        return treeToString(categoryList, row.categoryId);
-      },
+      formatter: ({ row }) => treeToString(categoryList, row.categoryId),
     },
     {
       field: 'status',
@@ -104,6 +104,7 @@ export function useGridColumns(
           if (row.status < 0) {
             return h(Tag, {}, () => '回收站');
           }
+          // 同适配器 CellSwitch，用 __loading_<字段> 记录行内切换状态
           return h(Switch, {
             checkedValue: 1,
             unCheckedValue: 0,
@@ -131,19 +132,19 @@ export function useGridColumns(
       field: 'price',
       title: '价格(元)',
       minWidth: 100,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'marketPrice',
       title: '市场价(元)',
       minWidth: 100,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'costPrice',
       title: '成本价(元)',
       minWidth: 100,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'salesCount',

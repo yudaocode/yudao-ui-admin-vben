@@ -30,15 +30,6 @@ const routes: RouteRecordRaw[] = [
         component: () => import('#/views/mes/wm/warehouse/area/index.vue'),
       },
       {
-        path: 'wm/barcode/config',
-        name: 'MesWmBarcodeConfig',
-        meta: {
-          title: '条码配置',
-          activePath: '/mes/wm/barcode',
-        },
-        component: () => import('#/views/mes/wm/barcode/config/index.vue'),
-      },
-      {
         path: 'pro/task/gantt-edit',
         name: 'MesProTaskGanttEdit',
         meta: {

@@ -1,11 +1,12 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { JobRespVO, JobSaveReqVO } from '#/api/infra/job';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { ElTimeline, ElTimelineItem } from 'element-plus';
@@ -14,7 +15,7 @@ import { CronTab } from '#/components/cron-tab';
 import { DictTag } from '#/components/dict-tag';
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<JobSaveReqVO>[] {
   return [
     {
       fieldName: 'id',
@@ -118,7 +119,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '任务状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_JOB_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.INFRA_JOB_STATUS),
         clearable: true,
         placeholder: '请选择任务状态',
       },
@@ -136,7 +137,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<JobRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {
@@ -196,12 +197,11 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'status',
       label: '任务状态',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.INFRA_JOB_STATUS,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'handlerName',
@@ -222,16 +222,12 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       label: '重试间隔',
       field: 'retryInterval',
-      render: (val) => {
-        return val ? `${val} 毫秒` : '无间隔';
-      },
+      render: (val) => (val ? `${val} 毫秒` : '无间隔'),
     },
     {
       label: '监控超时时间',
       field: 'monitorTimeout',
-      render: (val) => {
-        return val && val > 0 ? `${val} 毫秒` : '未开启';
-      },
+      render: (val) => (val && val > 0 ? `${val} 毫秒` : '未开启'),
     },
     {
       field: 'nextTimes',

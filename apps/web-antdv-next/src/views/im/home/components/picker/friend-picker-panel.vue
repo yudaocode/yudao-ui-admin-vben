@@ -7,27 +7,21 @@ import { IconifyIcon as Icon } from '@vben/icons';
 
 import { Input, message } from 'antdv-next';
 
-import { PagedScroller } from '..';
-import { useFriendBuckets } from '../../composables/useFriendBuckets';
-import { useSelectedItems } from '../../composables/useSelectedItems';
-import { UserAvatar } from '../user';
+import { useFriendBuckets } from '../../composables/use-friend-buckets';
+import { useSelectedItems } from '../../composables/use-selected-items';
+import PagedScroller from '../paged-scroller.vue';
+import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImFriendPickerPanel' });
 
 const props = withDefaults(
   defineProps<{
-    /** 禁用 id：列表里展示置灰、不可勾选、不计入已选数（典型：邀请入群时已在群成员） */
-    disabledIds?: number[];
-    /** 全量好友列表 */
-    friends: FriendLite[];
-    /** 隐藏 id：不展示（hide > locked > disabled） */
-    hideIds?: number[];
-    /** 锁定 id：默认勾选、不可取消、计入已选数（典型：私聊侧 +建群锁定对方） */
-    lockedIds?: number[];
-    /** 已选数上限；不传或 <=0 时不限 */
-    maxSize?: number;
-    /** 已选好友 id（v-model）；按数组顺序即为点击顺序 */
-    selectedIds: number[];
+    disabledIds?: number[]; // 禁用 id：列表里展示置灰、不可勾选、不计入已选数（典型：邀请入群时已在群成员）
+    friends: FriendLite[]; // 全量好友列表
+    hideIds?: number[]; // 隐藏 id：不展示（hide > locked > disabled）
+    lockedIds?: number[]; // 锁定 id：默认勾选、不可取消、计入已选数（典型：私聊侧 +建群锁定对方）
+    maxSize?: number; // 已选数上限；不传或 <=0 时不限
+    selectedIds: number[]; // 已选好友 id（v-model）；按数组顺序即为点击顺序
   }>(),
   {
     lockedIds: () => [],
@@ -43,28 +37,24 @@ const emit = defineEmits<{
 
 const keyword = ref('');
 
-/** id → friend 映射，已选反查 / 三态判定共用，避免每次 O(N) 扫 */
 const byId = computed(() => {
   const map = new Map<number, FriendLite>();
   for (const friend of props.friends) {
     map.set(friend.id, friend);
   }
   return map;
-});
+}); // id → friend 映射，已选反查 / 三态判定共用，避免每次 O(N) 扫
 
-/** 三态 id 集合：每次过滤复用 */
-const hideSet = computed(() => new Set(props.hideIds));
+const hideSet = computed(() => new Set(props.hideIds)); // 三态 id 集合：每次过滤复用
 const lockedSet = computed(() => new Set(props.lockedIds));
 const disabledSet = computed(() => new Set(props.disabledIds));
 const selectedSet = computed(() => new Set(props.selectedIds));
 
-/** 候选好友：剔除 hideIds（hide 优先级最高） */
 const candidates = computed(() =>
   props.friends.filter((friend) => !hideSet.value.has(friend.id)),
-);
+); // 候选好友：剔除 hideIds（hide 优先级最高）
 
-/** 委托 useFriendBuckets：搜索规则复用，左侧列表按滚动分页渲染 */
-const { filtered } = useFriendBuckets(candidates, keyword);
+const { filtered } = useFriendBuckets(candidates, keyword); // 委托 useFriendBuckets：搜索规则复用，左侧列表按滚动分页渲染
 
 /** 已选数 + 已选好友列表：三态优先级 + 顺序拼接由 useSelectedItems 统一承担 */
 const { selectedCount, selectedItems: selectedFriends } =

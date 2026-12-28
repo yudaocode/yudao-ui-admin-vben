@@ -26,14 +26,16 @@ const props = defineProps({
     default: undefined,
   },
 });
-const emit = defineEmits(['update:formData', 'change']);
+const emit = defineEmits<{
+  'update:formData': [formData: any[] | undefined];
+  change: [formData: any[] | undefined];
+}>();
 
-/** 表格列：颜色、位置（编辑）、操作（删除） */
 const columns = [
   { title: '颜色', key: 'color', align: 'center' as const },
   { title: '位置', key: 'position', align: 'center' as const },
   { title: '操作', key: 'action', align: 'center' as const },
-];
+]; // 表格列：颜色、位置（编辑）、操作（删除）
 
 const colorValue = ref('');
 const dialogVisible = ref(false);
@@ -41,26 +43,26 @@ const flag = ref(true); // true 新增， false 编辑
 const indexEditor = ref(-1); // 编辑第几个数据
 
 /** 回传修改后的数组 */
-const emitFormData = () => {
+function emitFormData() {
   emit('update:formData', props.formData);
   emit('change', props.formData);
-};
+}
 
 /** 弹出框关闭 */
-const handleClose = () => {
+function handleClose() {
   dialogVisible.value = false;
   colorValue.value = '';
-};
+}
 
 /** 新增 */
-const handleAddClick = () => {
+function handleAddClick() {
   colorValue.value = '';
   flag.value = true;
   dialogVisible.value = true;
-};
+}
 
 /** 确定 */
-const handleSaveClick = () => {
+function handleSaveClick() {
   if (flag.value) {
     // 新增
     props.formData!.push({ color: colorValue.value });
@@ -70,21 +72,21 @@ const handleSaveClick = () => {
   }
   dialogVisible.value = false;
   emitFormData();
-};
+}
 
 /** 编辑 */
-const handleEditorClick = (index: number, row: any) => {
+function handleEditorClick(index: number, row: any) {
   flag.value = false;
   colorValue.value = row.color;
   dialogVisible.value = true;
   indexEditor.value = index;
-};
+}
 
 /** 删除 */
-const handleDeleteClick = (index: number) => {
+function handleDeleteClick(index: number) {
   props.formData!.splice(index, 1);
   emitFormData();
-};
+}
 </script>
 <template>
   <div>

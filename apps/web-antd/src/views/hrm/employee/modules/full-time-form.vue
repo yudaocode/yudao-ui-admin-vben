@@ -1,25 +1,30 @@
 <script lang="ts" setup>
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type {
+  HrmEmployeeConvertToFullTimeReqVO,
+  HrmEmployeeRespVO,
+} from '#/api/hrm/employee';
 
 import { ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import {
+  HRM_EMPLOYEE_NO_PROBATION_MONTHS,
+  HrmEmployeeChangeReason,
+} from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
 import { convertEmployeeToFullTime } from '#/api/hrm/employee';
-import {
-  HRM_EMPLOYEE_NO_PROBATION_MONTHS,
-  HrmEmployeeChangeReason,
-} from '#/views/hrm/utils/constants';
 
-import EmployeeSelect from '../components/employee-select.vue';
+import { EmployeeSelect } from '../components';
 import { useFullTimeFormSchema } from '../data';
 
 defineOptions({ name: 'HrmEmployeeFullTimeForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const disabledLeaderIds = ref<number[]>([]);
 const leaderEmployeeId = ref<number>();
 
@@ -34,14 +39,16 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const values = await formApi.getValues();
       await convertEmployeeToFullTime({
         ...values,
         newLeaderEmployeeId: leaderEmployeeId.value,
-      } as HrmEmployeeApi.ConvertToFullTimeReq);
+      } as HrmEmployeeConvertToFullTimeReqVO);
       message.success('转为全职办理成功');
       await modalApi.close();
       emit('success');
@@ -50,9 +57,13 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
-    const employee = modalApi.getData() as HrmEmployeeApi.Employee;
-    if (!employee) return;
+    if (!isOpen) {
+      return;
+    }
+    const employee = modalApi.getData() as HrmEmployeeRespVO;
+    if (!employee) {
+      return;
+    }
     disabledLeaderIds.value = employee.id ? [employee.id] : [];
     leaderEmployeeId.value = employee.leaderEmployeeId;
     modalApi.setState({ title: '转为全职' });

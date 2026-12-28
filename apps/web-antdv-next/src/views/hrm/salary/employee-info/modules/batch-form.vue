@@ -1,16 +1,21 @@
 <script lang="ts" setup>
-import type { Rule } from 'antdv-next';
+import type { FormInstance, Rule } from 'antdv-next';
 import type { Dayjs } from 'dayjs';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryEmployeeInfoApi } from '#/api/hrm/salary/employee-info';
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { HrmSalaryEmployeeInfoUpdateListReqVO } from '#/api/hrm/salary/employee-info';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 
 import { reactive, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import {
+  DICT_TYPE,
+  HrmSalaryBatchAdjustType,
+  HrmSalaryChangeReason,
+  HrmSalaryOptionCategoryCode,
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 import {
   fromTimestampPickerValue,
   handleTree,
@@ -30,35 +35,31 @@ import {
   RadioGroup,
   Row,
   Select,
-  TreeSelect,
 } from 'antdv-next';
 import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getSalaryOptionSimpleList } from '#/api/hrm/salary/config/option';
+import { getSimpleSalaryOptionList } from '#/api/hrm/salary/config/option';
 import {
   getSalaryAdjustmentMinEffectDate,
   updateSalaryEmployeeInfoList,
 } from '#/api/hrm/salary/employee-info';
 import { getSimpleDeptList } from '#/api/system/dept';
-import HrmEmployeeSelect from '#/views/hrm/employee/components/employee-select.vue';
-import {
-  HrmSalaryBatchAdjustType,
-  HrmSalaryChangeReason,
-  HrmSalaryOptionCategoryCode,
-} from '#/views/hrm/utils/constants';
+import { EmployeeSelect as HrmEmployeeSelect } from '#/views/hrm/employee/components';
+import { DeptSelect } from '#/views/system/dept/components';
 
 import { useBatchSalaryEditGridColumns } from '../data';
 
 defineOptions({ name: 'HrmSalaryEmployeeInfoBatchForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
-const formRef = ref();
-const formLoading = ref(false);
+const formRef = ref<FormInstance>();
 const minEffectDate = ref<string>();
-const deptTree = ref<SystemDeptApi.Dept[]>([]);
-const formData = ref<HrmSalaryEmployeeInfoApi.UpdateListReq>(
+const deptTree = ref<DeptSimpleRespVO[]>([]);
+const formData = ref<HrmSalaryEmployeeInfoUpdateListReqVO>(
   createDefaultFormData(),
 );
 const formRules = reactive<Record<string, Rule[]>>({
@@ -98,7 +99,8 @@ const [OptionGrid, optionGridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
-function createDefaultFormData(): HrmSalaryEmployeeInfoApi.UpdateListReq {
+/** 创建批量调薪默认表单数据 */
+function createDefaultFormData(): HrmSalaryEmployeeInfoUpdateListReqVO {
   return {
     employeeIds: [],
     deptIds: [],
@@ -110,10 +112,12 @@ function createDefaultFormData(): HrmSalaryEmployeeInfoApi.UpdateListReq {
   };
 }
 
+/** 是否为待生效调薪 */
 function isPendingChange() {
   return dayjs(Number(formData.value.effectTime)).isAfter(dayjs(), 'day');
 }
 
+/** 禁用早于最早生效日期的日期 */
 function disabledEffectDate(current: Dayjs) {
   return (
     !!minEffectDate.value && current.isBefore(dayjs(minEffectDate.value), 'day')
@@ -122,9 +126,11 @@ function disabledEffectDate(current: Dayjs) {
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    await formRef.value?.validate();
+    if (!formRef.value) {
+      return;
+    }
+    await formRef.value.validate();
     modalApi.lock();
-    formLoading.value = true;
     try {
       const data = await updateSalaryEmployeeInfoList(formData.value);
       const successCount = data.successEmployeeIds.length;
@@ -142,7 +148,6 @@ const [Modal, modalApi] = useVbenModal({
         emit('success');
       }
     } finally {
-      formLoading.value = false;
       modalApi.unlock();
     }
   },
@@ -154,11 +159,10 @@ const [Modal, modalApi] = useVbenModal({
     }
     formData.value = createDefaultFormData();
     formData.value.employeeIds = [...((modalApi.getData() as number[]) || [])];
-    formLoading.value = true;
     optionGridApi.setLoading(true);
     try {
       const [options, adjustmentMinEffectDate, deptList] = await Promise.all([
-        getSalaryOptionSimpleList(true),
+        getSimpleSalaryOptionList(true),
         getSalaryAdjustmentMinEffectDate(),
         getSimpleDeptList(),
       ]);
@@ -171,7 +175,6 @@ const [Modal, modalApi] = useVbenModal({
         .map((option) => ({ code: option.code, name: option.name, value: 0 }));
       minEffectDate.value = adjustmentMinEffectDate || undefined;
     } finally {
-      formLoading.value = false;
       optionGridApi.setLoading(false);
     }
   },
@@ -199,22 +202,17 @@ watch(
       <Row :gutter="20">
         <Col :span="12">
           <FormItem label="部门范围">
-            <TreeSelect
-              v-model:value="formData.deptIds"
-              :field-names="{
-                label: 'name',
-                value: 'id',
-                children: 'children',
-              }"
-              :tree-data="deptTree"
+            <DeptSelect
+              v-model="formData.deptIds"
               allow-clear
               class="w-full"
               multiple
               placeholder="请选择调薪部门"
               show-search
-              tree-node-filter-prop="name"
               tree-default-expand-all
               @change="formRef?.validateFields(['employeeIds'])"
+              :options="deptTree"
+              tree-node-filter-prop="label"
             />
           </FormItem>
         </Col>
@@ -232,9 +230,7 @@ watch(
           <FormItem label="调整原因" name="changeReason">
             <Select
               v-model:value="formData.changeReason"
-              :options="
-                getDictOptions(DICT_TYPE.HRM_SALARY_CHANGE_REASON, 'number')
-              "
+              :options="getIntDictOptions(DICT_TYPE.HRM_SALARY_CHANGE_REASON)"
               class="w-full"
               placeholder="请选择调整原因"
             />

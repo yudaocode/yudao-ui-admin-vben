@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { ref } from 'vue';
 
@@ -10,12 +10,12 @@ import { Button, Card, Descriptions, message } from 'ant-design-vue';
 import { DictTag } from '#/components/dict-tag';
 
 interface Props {
-  product: IotProductApi.Product;
+  product: IotProductRespVO;
 }
 
 defineProps<Props>();
 
-const showProductSecret = ref(false); // 是否显示产品密钥
+const showProductSecret = ref(false);
 
 /** 格式化日期 */
 function formatDate(date?: Date | string) {
@@ -48,7 +48,7 @@ async function copyToClipboard(text: string) {
         {{ product.name }}
       </Descriptions.Item>
       <Descriptions.Item label="所属分类">
-        {{ product.categoryName || '-' }}
+        {{ product.categoryName }}
       </Descriptions.Item>
       <Descriptions.Item label="设备类型">
         <DictTag
@@ -103,7 +103,7 @@ async function copyToClipboard(text: string) {
         {{ product.registerEnabled ? '已开启' : '未开启' }}
       </Descriptions.Item>
       <Descriptions.Item :span="3" label="产品描述">
-        {{ product.description || '-' }}
+        {{ product.description }}
       </Descriptions.Item>
     </Descriptions>
   </Card>

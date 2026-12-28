@@ -12,9 +12,9 @@ import { ElDialog, ElTable, ElTableColumn } from 'element-plus';
 
 defineOptions({ name: 'AjShortcutHelp' });
 
-defineProps({
-  modelValue: Boolean,
-});
+defineProps<{
+  modelValue?: boolean;
+}>();
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
 
 const mac = isMacPlatform();

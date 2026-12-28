@@ -1,5 +1,6 @@
+<!-- 个人中心页 -->
 <script setup lang="ts">
-import type { SystemUserProfileApi } from '#/api/system/user/profile';
+import type { UserProfileRespVO } from '#/api/system/user/profile';
 
 import { onMounted, ref } from 'vue';
 
@@ -8,7 +9,7 @@ import { useUserStore } from '@vben/stores';
 
 import { Card, TabPane, Tabs } from 'antdv-next';
 
-import { getAuthPermissionInfoApi } from '#/api';
+import { getAuthPermissionInfo } from '#/api';
 import { getUserProfile } from '#/api/system/user/profile';
 
 import BaseInfo from './modules/base-info.vue';
@@ -19,8 +20,8 @@ import UserSocial from './modules/user-social.vue';
 const userStore = useUserStore();
 const activeName = ref('basicInfo');
 
+const profile = ref<UserProfileRespVO>();
 /** 加载个人信息 */
-const profile = ref<SystemUserProfileApi.UserProfileRespVO>();
 async function loadProfile() {
   profile.value = await getUserProfile();
 }
@@ -31,8 +32,12 @@ async function refreshProfile() {
   await loadProfile();
 
   // 更新 store
-  const authPermissionInfo = await getAuthPermissionInfoApi();
-  userStore.setUserInfo(authPermissionInfo.user);
+  const authPermissionInfo = await getAuthPermissionInfo();
+  if (!authPermissionInfo) {
+    return;
+  }
+  const { user } = authPermissionInfo;
+  userStore.setUserInfo({ ...user, userId: String(user.id) });
 }
 
 /** 初始化 */
@@ -62,7 +67,7 @@ onMounted(loadProfile);
             tab="社交绑定"
             v-bind="{ forceRender: true }"
           >
-            <UserSocial @update:active-name="activeName = $event" />
+            <UserSocial v-model:active-name="activeName" />
           </TabPane>
           <!-- TODO @芋艿：在线设备 -->
         </Tabs>

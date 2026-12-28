@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue';
 
 import {
+  DEVICE_SELECTOR_OPTIONS,
   IotDeviceMessageMethodEnum,
   IoTThingModelTypeEnum,
 } from '@vben/constants';
@@ -12,28 +13,27 @@ import { ElButton, ElMessage, ElOption, ElSelect } from 'element-plus';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleDeviceList } from '#/api/iot/device/device';
 import { getSimpleProductList } from '#/api/iot/product/product';
-import { getThingModelListByProductId } from '#/api/iot/thingmodel';
+import { getThingModelList } from '#/api/iot/thing-model';
+import { DeviceSelect } from '#/views/iot/device/device/components';
+import { ProductSelect } from '#/views/iot/product/product/components';
 
 import { useSourceConfigColumns } from '../data';
 
 const formData = ref<any[]>([]);
-const productList = ref<any[]>([]); // 产品列表
-const deviceList = ref<any[]>([]); // 设备列表
-const thingModelCache = ref<Map<number, any[]>>(new Map()); // 缓存物模型数据，key 为 productId
+const productList = ref<any[]>([]);
+const deviceList = ref<any[]>([]);
+const thingModelCache = ref<Map<number, any[]>>(new Map()); // 物模型缓存，key 为 productId
 
-/** 上行消息方法列表 */
-const upstreamMethods = computed(() => {
-  return Object.values(IotDeviceMessageMethodEnum).filter(
-    (item) => item.upstream,
-  );
-});
+const upstreamMethods = computed(() =>
+  Object.values(IotDeviceMessageMethodEnum).filter((item) => item.upstream),
+); // 上行消息方法列表
 
-/** 根据产品 ID 过滤设备 */
-function getFilteredDevices(productId: number) {
-  if (!productId) return [];
-  return deviceList.value.filter(
-    (device: any) => device.productId === productId,
-  );
+/** 获取设备选项：全部设备，以及所选产品下的设备 */
+function getDeviceOptions(productId?: number) {
+  const devices = productId
+    ? deviceList.value.filter((device: any) => device.productId === productId)
+    : [];
+  return [DEVICE_SELECTOR_OPTIONS.ALL_DEVICES, ...devices];
 }
 
 /** 判断是否需要显示标识符选择器 */
@@ -42,6 +42,13 @@ function shouldShowIdentifierSelect(row: any) {
     IotDeviceMessageMethodEnum.EVENT_POST.method,
     IotDeviceMessageMethodEnum.PROPERTY_POST.method,
   ].includes(row.method);
+}
+
+/** 获取标识符留空时的提示：留空表示转发全部 */
+function getIdentifierPlaceholder(row: any) {
+  return row.method === IotDeviceMessageMethodEnum.EVENT_POST.method
+    ? '全部事件'
+    : '全部属性';
 }
 
 /** 获取物模型选项 */
@@ -90,7 +97,7 @@ async function loadThingModel(productId: number) {
     return;
   }
   try {
-    const thingModels = await getThingModelListByProductId(productId);
+    const thingModels = await getThingModelList({ productId });
     thingModelCache.value.set(productId, thingModels);
   } catch (error) {
     console.error('加载物模型失败:', error);
@@ -115,7 +122,6 @@ async function handleMethodChange(row: any) {
   }
 }
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useSourceConfigColumns(),
@@ -135,7 +141,7 @@ async function reloadGrid() {
   await gridApi.grid?.reloadData(formData.value);
 }
 
-/** 新增一行数据源 */
+/** 添加数据源 */
 async function handleAdd() {
   formData.value.push({
     productId: undefined,
@@ -147,8 +153,8 @@ async function handleAdd() {
   await reloadGrid();
 }
 
-/** 删除一行数据源 */
-async function handleDelete(rowIndex: number) {
+/** 移除数据源 */
+async function handleRemove(rowIndex: number) {
   formData.value.splice(rowIndex, 1);
   await reloadGrid();
 }
@@ -199,6 +205,7 @@ async function setData(data: any[]) {
   await reloadGrid();
 }
 
+/** 初始化 */
 onMounted(async () => {
   await Promise.all([loadProductList(), loadDeviceList()]);
 });
@@ -210,38 +217,17 @@ defineExpose({ validate, getData, setData });
   <div>
     <Grid>
       <template #productId="{ row }">
-        <ElSelect
+        <ProductSelect
           v-model="row.productId"
-          placeholder="请选择产品"
-          filterable
-          clearable
-          class="w-full"
+          :options="productList"
           @change="() => handleProductChange(row)"
-        >
-          <ElOption
-            v-for="p in productList"
-            :key="p.id"
-            :label="p.name"
-            :value="p.id"
-          />
-        </ElSelect>
+        />
       </template>
       <template #deviceId="{ row }">
-        <ElSelect
+        <DeviceSelect
           v-model="row.deviceId"
-          placeholder="请选择设备"
-          filterable
-          clearable
-          class="w-full"
-        >
-          <ElOption label="全部设备" :value="0" />
-          <ElOption
-            v-for="d in getFilteredDevices(row.productId)"
-            :key="d.id"
-            :label="d.deviceName"
-            :value="d.id"
-          />
-        </ElSelect>
+          :options="getDeviceOptions(row.productId)"
+        />
       </template>
       <template #method="{ row }">
         <ElSelect
@@ -264,7 +250,7 @@ defineExpose({ validate, getData, setData });
         <ElSelect
           v-if="shouldShowIdentifierSelect(row)"
           v-model="row.identifier"
-          placeholder="请选择标识符"
+          :placeholder="getIdentifierPlaceholder(row)"
           filterable
           clearable
           :loading="row.identifierLoading"
@@ -277,10 +263,9 @@ defineExpose({ validate, getData, setData });
             :value="option.value"
           />
         </ElSelect>
-        <span v-else class="text-xs text-muted-foreground">-</span>
       </template>
       <template #actions="{ rowIndex }">
-        <ElButton type="danger" link @click="handleDelete(rowIndex)">
+        <ElButton type="danger" link @click="handleRemove(rowIndex)">
           删除
         </ElButton>
       </template>

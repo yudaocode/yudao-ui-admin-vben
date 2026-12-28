@@ -24,8 +24,7 @@ export interface TreeProps {
   disabled?: boolean;
   /** 禁用字段名 */
   disabledField?: string;
-  /** 自定义节点类名 */
-  getNodeClass?: (item: FlattenedItem<Recordable<any>>) => string;
+  getNodeClass?: (item: FlattenedItem<Recordable<any>>) => string; // 自定义节点类名
   iconField?: string;
   /** 返回值是否包含半选节点（默认 false，仅返回全选节点；true 则返回全选 ∪ 半选） */
   includeIndeterminate?: boolean;

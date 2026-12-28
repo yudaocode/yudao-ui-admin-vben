@@ -1,10 +1,10 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeInteractionApi } from '#/api/pms/kb/interaction/types';
+import type { PmsKnowledgeInteractionItemRespVO } from '#/api/pms/kb/interaction/types';
 
 import { DICT_TYPE } from '@vben/constants';
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<PmsKnowledgeInteractionApi.KnowledgeInteractionItem>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<PmsKnowledgeInteractionItemRespVO>['columns'] {
   return [
     {
       field: 'name',

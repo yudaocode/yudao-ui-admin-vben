@@ -1,10 +1,11 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { MemberPointRecordRespVO } from '#/api/member/point/record';
 
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Tag } from 'ant-design-vue';
 
@@ -27,7 +28,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择业务类型',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MEMBER_POINT_BIZ_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MEMBER_POINT_BIZ_TYPE),
       },
     },
     {
@@ -43,7 +44,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MemberPointRecordRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -66,15 +67,14 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '获得积分',
       minWidth: 120,
       slots: {
-        default: ({ row }) => {
-          return h(
+        default: ({ row }) =>
+          h(
             Tag,
             {
               color: row.point > 0 ? 'blue' : 'red',
             },
             () => (row.point > 0 ? `+${row.point}` : row.point),
-          );
-        },
+          ),
       },
     },
     {

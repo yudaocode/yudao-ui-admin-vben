@@ -1,12 +1,14 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaDiscussionRespVO } from '#/api/oa/discussion';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { markRaw } from 'vue';
+
+import { DICT_TYPE, OA_DISCUSSION_TYPE } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getSimpleUserList } from '#/api/system/user';
-import { OA_DISCUSSION_TYPE } from '#/views/oa/utils/constants';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -16,13 +18,13 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '讨论类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_DISCUSSION_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_DISCUSSION_TYPE),
         placeholder: '请选择讨论类型',
       },
       dependencies: {
         triggerFields: ['id'],
         componentProps: (values) => ({
-          options: getDictOptions(DICT_TYPE.OA_DISCUSSION_TYPE, 'number'),
+          options: getIntDictOptions(DICT_TYPE.OA_DISCUSSION_TYPE),
           placeholder: '请选择讨论类型',
           disabled: !!values.id,
         }),
@@ -56,7 +58,6 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'FileUpload',
       componentProps: {
         maxNumber: 5,
-        multiple: true,
       },
       formItemClass: 'col-span-3',
     },
@@ -154,7 +155,7 @@ export function useGridFormSchema(isSuperAdmin: boolean): VbenFormSchema[] {
       label: '讨论类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_DISCUSSION_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_DISCUSSION_TYPE),
         allowClear: true,
         placeholder: '请选择讨论类型',
       },
@@ -164,13 +165,10 @@ export function useGridFormSchema(isSuperAdmin: boolean): VbenFormSchema[] {
     schema.push({
       fieldName: 'userId',
       label: '发布人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         allowClear: true,
-        showSearch: true,
         placeholder: '请选择发布人',
       },
     });
@@ -179,7 +177,7 @@ export function useGridFormSchema(isSuperAdmin: boolean): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaDiscussionRespVO>['columns'] {
   return [
     {
       field: 'title',

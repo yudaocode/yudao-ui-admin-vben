@@ -1,20 +1,25 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AlertRecordApi } from '#/api/iot/alert/record';
-import type { IotDeviceApi } from '#/api/iot/device/device';
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotAlertRecordRespVO } from '#/api/iot/alert/record';
+import type { IotDeviceRespVO } from '#/api/iot/device/device';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { markRaw } from 'vue';
 
-import { getSimpleAlertConfigList } from '#/api/iot/alert/config';
+import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
+
 import { getSimpleDeviceList } from '#/api/iot/device/device';
 import { getSimpleProductList } from '#/api/iot/product/product';
 import { getRangePickerDefaultProps } from '#/utils';
+import { AlertConfigSelect } from '#/views/iot/alert/config/components';
+import { DeviceSelect } from '#/views/iot/device/device/components';
+import { ProductSelect } from '#/views/iot/product/product/components';
 
-/** 关联数据 */
-let productList: IotProductApi.Product[] = [];
-let deviceList: IotDeviceApi.Device[] = [];
+let productList: IotProductRespVO[] = []; // 关联数据
+let deviceList: IotDeviceRespVO[] = [];
+
+/** 加载列表关联的产品和设备 */
 export async function loadReferenceList() {
   [productList, deviceList] = await Promise.all([
     getSimpleProductList(),
@@ -28,14 +33,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'configId',
       label: '告警配置',
-      component: 'ApiSelect',
+      component: markRaw(AlertConfigSelect),
       componentProps: {
-        api: getSimpleAlertConfigList,
-        labelField: 'name',
-        valueField: 'id',
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择告警配置',
         clearable: true,
-        filterable: true,
       },
     },
     {
@@ -43,7 +45,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '告警级别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IOT_ALERT_LEVEL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IOT_ALERT_LEVEL),
         placeholder: '请选择告警级别',
         clearable: true,
       },
@@ -51,36 +53,26 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'productId',
       label: '产品',
-      component: 'ApiSelect',
+      component: markRaw(ProductSelect),
       componentProps: {
-        api: getSimpleProductList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择产品',
         clearable: true,
-        filterable: true,
       },
     },
     {
       fieldName: 'deviceId',
       label: '设备',
-      component: 'ApiSelect',
+      component: markRaw(DeviceSelect),
       componentProps: {
-        api: (params?: { productId?: number }) =>
-          getSimpleDeviceList(undefined, params?.productId),
-        labelField: 'deviceName',
-        valueField: 'id',
+        allowAll: true,
         placeholder: '请选择设备',
         clearable: true,
-        filterable: true,
       },
       dependencies: {
         triggerFields: ['productId'],
-        componentProps: (values) => {
-          return {
-            params: { productId: values.productId },
-          };
-        },
+        componentProps: (values) => ({
+          productId: values.productId,
+        }),
         trigger: (values, formApi) => {
           if (values.deviceId !== undefined) {
             void formApi.setFieldValue('deviceId', undefined);
@@ -93,7 +85,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '是否处理',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
         placeholder: '请选择是否处理',
         clearable: true,
       },
@@ -111,7 +103,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<AlertRecordApi.AlertRecord>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<IotAlertRecordRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -137,14 +129,14 @@ export function useGridColumns(): VxeTableGridOptions<AlertRecordApi.AlertRecord
       title: '产品名称',
       minWidth: 120,
       formatter: ({ cellValue }) =>
-        productList.find((product) => product.id === cellValue)?.name || '-',
+        productList.find((product) => product.id === cellValue)?.name ?? '',
     },
     {
       field: 'deviceId',
       title: '设备名称',
       minWidth: 120,
       formatter: ({ cellValue }) =>
-        deviceList.find((device) => device.id === cellValue)?.deviceName || '-',
+        deviceList.find((device) => device.id === cellValue)?.deviceName ?? '',
     },
     {
       field: 'deviceMessage',

@@ -1,17 +1,25 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type {
+  CrmStatisticCustomerAreaRespVO,
+  CrmStatisticCustomerIndustryRespVO,
+  CrmStatisticCustomerLevelRespVO,
+  CrmStatisticCustomerSourceRespVO,
+} from '#/api/crm/statistics/portrait';
+
+import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
 import { useUserStore } from '@vben/stores';
-import { beginOfDay, endOfDay, formatDateTime, handleTree } from '@vben/utils';
+import { beginOfDay, endOfDay, formatDateTime } from '@vben/utils';
 
-import { getSimpleDeptList } from '#/api/system/dept';
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
+import { DeptUserSelect } from '#/views/crm/statistics/components';
+import { DeptSelect } from '#/views/system/dept/components';
 
 const userStore = useUserStore();
 
-export const customerSummaryTabs = [
+export const portraitTabs = [
   {
     tab: '城市分布分析',
     key: 'area',
@@ -28,7 +36,7 @@ export const customerSummaryTabs = [
     tab: '客户行业分析',
     key: 'industry',
   },
-];
+]; // 客户画像统计的页签
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -39,6 +47,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'RangePicker',
       componentProps: {
         ...getRangePickerDefaultProps(),
+        allowClear: false,
       },
       defaultValue: [
         formatDateTime(beginOfDay(new Date(Date.now() - 3600 * 1000 * 24 * 7))),
@@ -48,15 +57,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '归属部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () => {
-          const data = await getSimpleDeptList();
-          return handleTree(data);
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         treeDefaultExpandAll: true,
         placeholder: '请选择归属部门',
       },
@@ -65,13 +68,18 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '员工',
-      component: 'ApiSelect',
+      component: markRaw(DeptUserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择员工',
         allowClear: true,
+      },
+      dependencies: {
+        triggerFields: ['deptId'],
+        componentProps: (values) => ({ deptId: values.deptId }),
+        trigger(_values, form) {
+          void form.setFieldValue('userId', undefined);
+        },
       },
     },
   ];
@@ -80,7 +88,12 @@ export function useGridFormSchema(): VbenFormSchema[] {
 /** 列表的字段 */
 export function useGridColumns(
   activeTabName: any,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<
+  | CrmStatisticCustomerAreaRespVO
+  | CrmStatisticCustomerIndustryRespVO
+  | CrmStatisticCustomerLevelRespVO
+  | CrmStatisticCustomerSourceRespVO
+>['columns'] {
   switch (activeTabName) {
     case 'industry': {
       return [
@@ -145,8 +158,8 @@ export function useGridColumns(
           minWidth: 200,
         },
         {
-          field: 'industryPortion',
-          title: '行业占比(%)',
+          field: 'levelPortion',
+          title: '级别占比(%)',
           minWidth: 200,
         },
         {
@@ -182,8 +195,8 @@ export function useGridColumns(
           minWidth: 200,
         },
         {
-          field: 'industryPortion',
-          title: '行业占比(%)',
+          field: 'sourcePortion',
+          title: '来源占比(%)',
           minWidth: 200,
         },
         {

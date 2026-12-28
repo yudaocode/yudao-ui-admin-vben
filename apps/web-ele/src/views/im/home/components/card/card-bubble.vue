@@ -1,29 +1,24 @@
 <script lang="ts" setup>
-import type { CardMessage, CardTarget } from '#/views/im/utils/message';
+import type { CardMessage, CardTarget } from '#/views/im/utils';
 
 import { computed } from 'vue';
 
-import { isPrivateConversation } from '#/views/im/utils/constants';
-import { getCardLabelInfo } from '#/views/im/utils/message';
+import { getCardLabelInfo, isPrivateConversation } from '#/views/im/utils';
 
-import { UserAvatar } from '../user';
+import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImCardBubble' });
 
 const props = withDefaults(
   defineProps<{
-    /** 名片数据；CardMessage（接收侧消息体）或 CardTarget（发送侧预览）共用结构 */
-    card: CardMessage | CardTarget;
-    /** 是否显示 cursor: pointer；调用方负责绑 @click 监听 */
-    clickable?: boolean;
+    card: CardMessage | CardTarget; // 名片数据；CardMessage（接收侧消息体）或 CardTarget（发送侧预览）共用结构
+    clickable?: boolean; // 是否显示 cursor: pointer；调用方负责绑 @click 监听
   }>(),
   { clickable: false },
 );
 
-/** 是否用户名片：决定 UserAvatar 是否带 id 触发 UserInfoCard */
-const isUser = computed(() => isPrivateConversation(props.card.targetType));
-/** 名片标签信息 */
-const labelInfo = computed(() => getCardLabelInfo(props.card));
+const isUser = computed(() => isPrivateConversation(props.card.targetType)); // 是否用户名片：决定 UserAvatar 是否带 id 触发 UserInfoCard
+const labelInfo = computed(() => getCardLabelInfo(props.card)); // 名片标签信息
 </script>
 
 <template>

@@ -1,6 +1,5 @@
 /**
- * 源工程 @/views/report/ajreport/utils/constants 里大屏运行时用到的常量：
- * 已在 @vben/plugins/ajreport 共用常量里的直接转出，源里只有大屏用到的放这里
+ * 大屏运行时用到的常量：报表共用的从 ajreport/constants 转出，只有大屏用到的放这里
  */
 export {
   AJ_DASHBOARD_EXPORT_TYPE,

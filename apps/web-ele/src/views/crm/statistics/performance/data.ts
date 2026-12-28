@@ -1,14 +1,15 @@
 import type { VbenFormSchema } from '#/adapter/form';
 
-import { useUserStore } from '@vben/stores';
-import { handleTree } from '@vben/utils';
+import { markRaw } from 'vue';
 
-import { getSimpleDeptList } from '#/api/system/dept';
-import { getSimpleUserList } from '#/api/system/user';
+import { useUserStore } from '@vben/stores';
+
+import { DeptUserSelect } from '#/views/crm/statistics/components';
+import { DeptSelect } from '#/views/system/dept/components';
 
 const userStore = useUserStore();
 
-export const customerSummaryTabs = [
+export const performanceTabs = [
   {
     tab: '员工合同数量统计',
     key: 'ContractCountPerformance',
@@ -25,7 +26,7 @@ export const customerSummaryTabs = [
     tab: '合同汇总表',
     key: 'ContractSummary',
   },
-];
+]; // 员工业绩统计的页签
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -39,22 +40,16 @@ export function useGridFormSchema(): VbenFormSchema[] {
         format: 'YYYY',
         valueFormat: 'YYYY',
         placeholder: '请选择年份',
+        clearable: false,
       },
       defaultValue: new Date().getFullYear().toString(),
     },
     {
       fieldName: 'deptId',
       label: '归属部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
         checkStrictly: true,
-        api: async () => {
-          const data = await getSimpleDeptList();
-          return handleTree(data);
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         defaultExpandAll: true,
         placeholder: '请选择归属部门',
       },
@@ -63,13 +58,17 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '员工',
-      component: 'ApiSelect',
+      component: markRaw(DeptUserSelect),
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择员工',
         clearable: true,
+      },
+      dependencies: {
+        triggerFields: ['deptId'],
+        componentProps: (values) => ({ deptId: values.deptId }),
+        trigger(_values, form) {
+          void form.setFieldValue('userId', undefined);
+        },
       },
     },
   ];

@@ -76,9 +76,11 @@ const condition = ref('');
 provide('prefix', props.prefix);
 provide('width', props.width);
 
-// 初始化 bpmnInstances
-const initBpmnInstances = () => {
-  if (!props.bpmnModeler) return false;
+/** 初始化 bpmnInstances */
+function initBpmnInstances() {
+  if (!props.bpmnModeler) {
+    return false;
+  }
   try {
     const instances = {
       modeler: props.bpmnModeler,
@@ -104,11 +106,13 @@ const initBpmnInstances = () => {
     console.error('初始化 bpmnInstances 失败:', error);
     return false;
   }
-};
+}
 
-const bpmnInstances = () => (window as any)?.bpmnInstances;
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
 
-// 监听 props.bpmnModeler 然后 initModels
 watch(
   () => props.bpmnModeler,
   async () => {
@@ -137,8 +141,11 @@ watch(
   },
 );
 
-const getActiveElement = () => {
-  if (!isReady.value || !props.bpmnModeler) return;
+/** 监听建模器事件，同步当前激活元素 */
+function getActiveElement() {
+  if (!isReady.value || !props.bpmnModeler) {
+    return;
+  }
 
   // 初始第一个选中元素 bpmn:Process
   initFormOnChanged(null);
@@ -159,11 +166,13 @@ const getActiveElement = () => {
       initFormOnChanged(element);
     }
   });
-};
+}
 
-// 初始化数据
-const initFormOnChanged = (element: any) => {
-  if (!isReady.value || !bpmnInstances()) return;
+/** 初始化数据 */
+function initFormOnChanged(element: any) {
+  if (!isReady.value || !bpmnInstances()) {
+    return;
+  }
 
   let activatedElement = element;
   if (!activatedElement) {
@@ -175,7 +184,9 @@ const initFormOnChanged = (element: any) => {
         (el: any) => el.type === 'bpmn:Collaboration',
       );
   }
-  if (!activatedElement) return;
+  if (!activatedElement) {
+    return;
+  }
 
   try {
     // console.log(`
@@ -214,13 +225,7 @@ const initFormOnChanged = (element: any) => {
   } catch (error) {
     console.error('初始化表单数据失败:', error);
   }
-};
-
-onBeforeUnmount(() => {
-  const w = window as any;
-  w.bpmnInstances = null;
-  isReady.value = false;
-});
+}
 
 watch(
   () => elementId.value,
@@ -228,6 +233,7 @@ watch(
     activeTab.value = 'base';
   },
 );
+
 //
 // function updateNode() {
 //   const moddle = window.bpmnInstances?.moddle;
@@ -269,7 +275,7 @@ watch(
 //   });
 // }
 
-// 初始化和监听
+/** 初始化和监听 */
 function syncFromBusinessObject() {
   if (props.businessObject) {
     const timerDef = (props.businessObject.eventDefinitions || [])[0];
@@ -288,9 +294,17 @@ function syncFromBusinessObject() {
   }
 }
 
-onMounted(syncFromBusinessObject);
-
 watch(() => props.businessObject, syncFromBusinessObject, { deep: true });
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  const w = window as any;
+  w.bpmnInstances = null;
+  isReady.value = false;
+});
+
+/** 初始化 */
+onMounted(syncFromBusinessObject);
 </script>
 <template>
   <div

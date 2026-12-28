@@ -1,8 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { BargainRecordPageItemRespVO } from '#/api/mall/promotion/bargain/bargain-record';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -16,10 +17,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择砍价状态',
         clearable: true,
-        options: getDictOptions(
-          DICT_TYPE.PROMOTION_BARGAIN_RECORD_STATUS,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.PROMOTION_BARGAIN_RECORD_STATUS),
       },
     },
     {
@@ -35,7 +33,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<BargainRecordPageItemRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -75,13 +73,13 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'activity.bargainMinPrice',
       title: '最低价',
       minWidth: 100,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'bargainPrice',
       title: '当前价',
       minWidth: 100,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'activity.helpMaxCount',
@@ -152,7 +150,7 @@ export function useHelpGridColumns(): VxeTableGridOptions['columns'] {
       field: 'reducePrice',
       title: '砍价金额',
       minWidth: 100,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'createTime',

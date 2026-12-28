@@ -20,14 +20,17 @@ import { parseSnapshot } from './view-config';
 import { fromNativeCharts, toEncodableSnapshot } from './xlsx-native';
 
 /** 处理方式 */
-export const XLSX_IO_MODE = { SERVER: 'server', BROWSER: 'browser' } as const;
+export const XLSX_IO_MODE = {
+  SERVER: 'server', // 服务端处理
+  BROWSER: 'browser', // 浏览器处理
+} as const;
 export type XlsxIoMode = (typeof XLSX_IO_MODE)[keyof typeof XLSX_IO_MODE];
 
 /** 处理方式的显示名 */
 export const xlsxIoModeLabel = (mode: XlsxIoMode) =>
   mode === XLSX_IO_MODE.BROWSER ? '浏览器处理' : '服务端处理';
 
-/** 报表内容（快照 JSON）的上限，同后端 AjDocumentExcelHandler.CONTENT_MAX_BYTES：超过时保存不了，导入时就拒绝 */
+/** 报表内容（快照 JSON）的上限：超过时保存不了，导入时就拒绝 */
 const CONTENT_MAX_BYTES = 16_777_215;
 
 /** 组件模板数据：编解码把原生图表等放在快照顶层的 __templateMetadata，或同名插件资源里 */

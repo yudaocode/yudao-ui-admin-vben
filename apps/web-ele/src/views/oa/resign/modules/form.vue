@@ -1,5 +1,9 @@
+<!-- 离职申请新增和编辑表单 -->
 <script lang="ts" setup>
-import type { OaResignApplyApi } from '#/api/oa/resign';
+import type {
+  OaResignApplyRespVO,
+  OaResignApplySaveReqVO,
+} from '#/api/oa/resign';
 
 import { computed, ref } from 'vue';
 
@@ -14,17 +18,15 @@ import {
   updateResignApply,
 } from '#/api/oa/resign';
 import { $t } from '#/locales';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<OaResignApplyApi.ResignApply>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['离职申请'])
-    : $t('ui.actionTitle.create', ['离职申请']);
-});
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}离职申请`);
+const formData = ref<OaResignApplyRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -46,9 +48,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaResignApplyApi.ResignApply;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaResignApplySaveReqVO;
       await (formData.value?.id
         ? updateResignApply(data)
         : createResignApply(data));
@@ -65,8 +67,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as OaResignApplyApi.ResignApply;
+    const data = modalApi.getData() as OaResignApplyRespVO;
     if (!data || !data.id) {
       return;
     }
@@ -75,6 +76,9 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = await getResignApply(data.id);
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch (error) {
+      await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }
@@ -83,10 +87,10 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[800px]">
+  <Modal :title="title" class="w-[800px]">
     <Form class="mx-4">
       <template #handoverUserId="slotProps">
-        <UserSelect
+        <UserDialogSelect
           :model-value="slotProps.componentField.modelValue"
           placeholder="请选择工作交接人"
           @update:model-value="slotProps.componentField['onUpdate:modelValue']"

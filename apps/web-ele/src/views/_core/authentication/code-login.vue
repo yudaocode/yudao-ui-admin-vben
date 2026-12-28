@@ -2,7 +2,7 @@
 import type { VbenFormSchema } from '@vben/common-ui';
 import type { Recordable } from '@vben/types';
 
-import type { AuthApi } from '#/api';
+import type { TenantRespVO } from '#/api/system/tenant';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -10,7 +10,7 @@ import { AuthenticationCodeLogin, z } from '@vben/common-ui';
 import { isTenantEnable } from '@vben/hooks';
 import { $t } from '@vben/locales';
 import { useAccessStore } from '@vben/stores';
-import { isPositiveId, parseId } from '@vben/utils';
+import { isMobile, isPositiveId, parseId } from '@vben/utils';
 
 import { ElMessage } from 'element-plus';
 
@@ -27,10 +27,10 @@ const tenantEnable = isTenantEnable();
 const loading = ref(false);
 const CODE_LENGTH = 4;
 
-const loginRef = ref();
+const loginRef = ref<InstanceType<typeof AuthenticationCodeLogin>>();
 
+const tenantList = ref<TenantRespVO[]>([]); // 租户列表
 /** 获取租户列表，并默认选中 */
-const tenantList = ref<AuthApi.TenantResult[]>([]); // 租户列表
 async function fetchTenantList() {
   if (!tenantEnable) {
     return;
@@ -61,16 +61,13 @@ async function fetchTenantList() {
 
     // 设置选中的租户编号
     accessStore.setTenantId(tenantId);
-    loginRef.value.getFormApi().setFieldValue('tenantId', tenantId?.toString());
+    loginRef.value
+      ?.getFormApi()
+      .setFieldValue('tenantId', tenantId?.toString());
   } catch (error) {
     console.error('获取租户列表失败:', error);
   }
 }
-
-/** 组件挂载时获取租户信息 */
-onMounted(() => {
-  fetchTenantList();
-});
 
 const formSchema = computed((): VbenFormSchema[] => {
   return [
@@ -109,7 +106,7 @@ const formSchema = computed((): VbenFormSchema[] => {
       rules: z
         .string()
         .min(1, { message: $t('authentication.mobileTip') })
-        .refine((v) => /^\d{11}$/.test(v), {
+        .refine(isMobile, {
           message: $t('authentication.mobileErrortip'),
         }),
     },
@@ -180,6 +177,9 @@ async function handleLogin(values: Recordable<any>) {
     console.error('Error in handleLogin:', error);
   }
 }
+
+/** 初始化 */
+onMounted(fetchTenantList);
 </script>
 
 <template>

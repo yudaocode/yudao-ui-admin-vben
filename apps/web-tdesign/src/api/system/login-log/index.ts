@@ -15,7 +15,7 @@ export namespace SystemLoginLogApi {
     status: number;
     userIp: string;
     userAgent: string;
-    createTime: string;
+    createTime: Date;
   }
 }
 

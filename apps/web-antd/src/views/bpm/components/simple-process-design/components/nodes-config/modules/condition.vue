@@ -1,11 +1,16 @@
 <script setup lang="ts">
+import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
 
 import type { Ref } from 'vue';
 
 import { computed, inject, reactive, ref } from 'vue';
 
-import { BpmModelFormType, ProcessVariableEnum } from '@vben/constants';
+import {
+  BpmModelFormType,
+  BpmSimpleModeConditionTypeEnum,
+  ProcessVariableEnum,
+} from '@vben/constants';
 import { IconifyIcon, Plus, Trash2 } from '@vben/icons';
 import { cloneDeep } from '@vben/utils';
 
@@ -29,7 +34,6 @@ import {
 import {
   COMPARISON_OPERATORS,
   CONDITION_CONFIG_TYPES,
-  ConditionType,
   DEFAULT_CONDITION_GROUP_VALUE,
 } from '../../../consts';
 import { useFormFieldsAndStartUser } from '../../../helpers';
@@ -38,15 +42,18 @@ defineOptions({
   name: 'Condition',
 });
 
-const props = defineProps({
-  modelValue: {
-    type: Object,
-    required: false,
-    default: () => ({}),
+const props = withDefaults(
+  defineProps<{
+    modelValue?: Record<string, any>;
+  }>(),
+  {
+    modelValue: () => ({}),
   },
-});
+);
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits<{
+  'update:modelValue': [newValue: Record<string, any>];
+}>();
 
 const condition = computed({
   get() {
@@ -85,26 +92,29 @@ const formRules: Record<string, Rule[]> = reactive({
   ],
 });
 
-const formRef = ref(); // 表单 Ref
+const formRef = ref<FormInstance>(); // 表单 Ref
 
 /** 切换条件配置方式 */
 function changeConditionType() {
   if (
-    condition.value.conditionType === ConditionType.RULE &&
+    condition.value.conditionType === BpmSimpleModeConditionTypeEnum.RULE &&
     !condition.value.conditionGroups
   ) {
     condition.value.conditionGroups = cloneDeep(DEFAULT_CONDITION_GROUP_VALUE);
   }
 }
 
+/** 删除条件组 */
 function deleteConditionGroup(conditions: any, index: number | string) {
   conditions.splice(Number(index), 1);
 }
 
+/** 删除条件规则 */
 function deleteConditionRule(condition: any, index: number | string) {
   condition.rules.splice(Number(index), 1);
 }
 
+/** 添加条件规则 */
 function addConditionRule(condition: any, index: number | string) {
   const rule = {
     opCode: '==',
@@ -114,6 +124,7 @@ function addConditionRule(condition: any, index: number | string) {
   condition.rules.splice(Number(index) + 1, 0, rule);
 }
 
+/** 添加条件组 */
 function addConditionGroup(conditions: any) {
   const condition = {
     and: true,
@@ -128,8 +139,11 @@ function addConditionGroup(conditions: any) {
   conditions.push(condition);
 }
 
+/** 校验条件表单 */
 async function validate() {
-  if (!formRef.value) return false;
+  if (!formRef.value) {
+    return false;
+  }
   return await formRef.value.validate();
 }
 
@@ -159,7 +173,7 @@ defineExpose({ validate });
     </FormItem>
     <FormItem
       v-if="
-        condition.conditionType === ConditionType.RULE &&
+        condition.conditionType === BpmSimpleModeConditionTypeEnum.RULE &&
         condition.conditionGroups
       "
     >
@@ -330,7 +344,9 @@ defineExpose({ validate });
       </div>
     </FormItem>
     <FormItem
-      v-if="condition.conditionType === ConditionType.EXPRESSION"
+      v-if="
+        condition.conditionType === BpmSimpleModeConditionTypeEnum.EXPRESSION
+      "
       label="条件表达式"
       name="conditionExpression"
     >

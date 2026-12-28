@@ -1,18 +1,19 @@
+<!-- 工作计划报表页 -->
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaPlanApi } from '#/api/oa/plan';
+import type { OaPlanReportRespVO } from '#/api/oa/plan';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OA_PLAN_TYPE } from '@vben/constants';
+import { formatDateWithPattern } from '@vben/utils';
 
 import dayjs from 'dayjs';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getPlanReportPage } from '#/api/oa/plan';
 import { DictTag } from '#/components/dict-tag';
-import { OA_PLAN_TYPE } from '#/views/oa/utils/constants';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import CommentForm from './modules/comment-form.vue';
@@ -87,7 +88,7 @@ async function handlePeriodChange(step: number) {
 }
 
 /** 打开点评表单 */
-function handleComment(row: OaPlanApi.PlanReport) {
+function handleComment(row: OaPlanReportRespVO) {
   commentFormModalApi.setData({ id: row.planId }).open();
 }
 
@@ -121,10 +122,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
             pageSize: page.pageSize,
             userName: formValues?.userName,
             type,
-            // 查询时间覆盖整个自然周期，包含结束日的最后一秒
             createTime: [
-              beginTime.startOf('day').format('YYYY-MM-DD HH:mm:ss'),
-              endTime.endOf('day').format('YYYY-MM-DD HH:mm:ss'),
+              formatDateWithPattern(
+                beginTime.startOf('day'),
+                'YYYY-MM-DD HH:mm:ss',
+              ),
+              formatDateWithPattern(
+                endTime.endOf('day'),
+                'YYYY-MM-DD HH:mm:ss',
+              ),
             ],
           });
         },
@@ -138,7 +144,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaPlanApi.PlanReport>,
+  } as VxeTableGridOptions<OaPlanReportRespVO>,
 });
 </script>
 
@@ -195,10 +201,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
           :type="DICT_TYPE.OA_PLAN_STATUS"
           :value="row.status"
         />
-        <span v-else>-</span>
       </template>
       <template #commentText="{ row }">
-        <div class="whitespace-pre-line">{{ row.comment || '-' }}</div>
+        <div class="whitespace-pre-line">{{ row.comment }}</div>
       </template>
       <template #actions="{ row }">
         <TableAction

@@ -1,10 +1,16 @@
+<!-- 项目详情页 -->
 <script lang="ts" setup>
-import type { PmsProjectApi } from '#/api/pms/pm/project';
+import type { PmsProjectRespVO } from '#/api/pms/pm/project';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, Page } from '@vben/common-ui';
+import {
+  PmsProjectStatus,
+  PmsProjectType,
+  PmsWorkItemType,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { parseId } from '@vben/utils';
 
@@ -24,19 +30,16 @@ import {
   deleteProjectFavorite,
 } from '#/api/pms/pm/project/favorite';
 import { exitProject } from '#/api/pms/pm/project/member';
-import IterationList from '#/views/pms/pm/iteration/list/iteration-list.vue';
+import { IterationList } from '#/views/pms/pm/iteration/components';
 import {
-  PmsProjectStatus,
-  PmsProjectType,
-  PmsWorkItemType,
-} from '#/views/pms/pm/utils/constants';
-import WorkItemAllList from '#/views/pms/pm/workitem/list/work-item-all-list.vue';
-import WorkItemList from '#/views/pms/pm/workitem/list/work-item-list.vue';
+  WorkItemAllList,
+  WorkItemList,
+} from '#/views/pms/pm/workitem/list/components';
 
-import PlanningBoard from './planning-board.vue';
-import ProjectGantt from './project-gantt.vue';
-import ProjectOverview from './project-overview.vue';
-import ProjectWorkLog from './project-work-log.vue';
+import ProjectGantt from './modules/gantt.vue';
+import ProjectOverview from './modules/overview.vue';
+import PlanningBoard from './modules/planning-board.vue';
+import ProjectWorkLog from './modules/work-log.vue';
 
 defineOptions({ name: 'PmsProjectDetail' });
 
@@ -51,18 +54,19 @@ type ProjectDetailTab =
   | 'task'
   | 'worklog';
 
-const { push, replace } = useRouter(); // 路由操作
-const route = useRoute(); // 当前路由
-const loading = ref(true); // 项目详情加载中
-const project = ref<PmsProjectApi.Project>({} as PmsProjectApi.Project); // 项目详情
-const activeTab = ref<ProjectDetailTab>('task'); // 当前项目详情页签
+const { push, replace } = useRouter();
+const route = useRoute();
+const loading = ref(true);
+const project = ref<PmsProjectRespVO>();
+const activeTab = ref<ProjectDetailTab>('task');
 const agileProject = computed(
-  () => project.value.type === PmsProjectType.AGILE,
-); // 是否为敏捷项目
-const editable = computed(
-  () =>
-    project.value.writeStatus &&
+  () => project.value?.type === PmsProjectType.AGILE,
+);
+const editable = computed(() =>
+  Boolean(
+    project.value?.writeStatus &&
     project.value.status === PmsProjectStatus.ACTIVE,
+  ),
 ); // 当前用户是否可以编辑项目业务数据
 const agileTabs: ProjectDetailTab[] = [
   'overview',
@@ -81,9 +85,7 @@ const generalTabs: ProjectDetailTab[] = ['overview', 'task', 'gantt']; // 普通
 async function getProjectDetail() {
   loading.value = true;
   try {
-    // 1. 查询项目详情
     project.value = await getProject(parseId(route.params.id) as number);
-    // 2. 初始化当前业务页签
     initActiveTab();
   } finally {
     loading.value = false;
@@ -114,49 +116,58 @@ function handleTabChange(tab: number | string) {
 }
 
 /** 切换项目关注状态 */
-async function handleCollect() {
-  await (project.value.favoriteStatus
-    ? deleteProjectFavorite(project.value.id)
-    : createProjectFavorite(project.value.id));
-  // 更新当前页面的关注状态
-  project.value.favoriteStatus = !project.value.favoriteStatus;
-  ElMessage.success(project.value.favoriteStatus ? '收藏成功' : '已取消收藏');
+async function handleCollect(currentProject: PmsProjectRespVO) {
+  try {
+    await (currentProject.favoriteStatus
+      ? deleteProjectFavorite(currentProject.id)
+      : createProjectFavorite(currentProject.id));
+  } catch {
+    // 请求失败时在此中止，保留原收藏状态
+    return;
+  }
+  currentProject.favoriteStatus = !currentProject.favoriteStatus;
+  ElMessage.success(currentProject.favoriteStatus ? '收藏成功' : '已取消收藏');
 }
 
 /** 处理项目更多操作 */
 function handleProjectCommand(command: string) {
+  const currentProject = project.value;
+  if (!currentProject) {
+    return;
+  }
   if (command === 'favorite') {
-    handleCollect();
+    return handleCollect(currentProject);
   } else if (command === 'config') {
-    openProjectConfig();
+    handleConfig(currentProject);
   } else if (command === 'exit') {
-    handleExit();
+    return handleExit(currentProject);
   }
 }
 
-/** 打开项目配置 */
-function openProjectConfig() {
+/** 打开项目设置 */
+function handleConfig(currentProject: PmsProjectRespVO) {
   push({
     name: 'PmsProjectConfig',
     params: {
-      id: project.value.id,
+      id: currentProject.id,
     },
     query: { pageKey: 'PmsProjectConfig' },
   });
 }
 
 /** 主动退出项目 */
-async function handleExit() {
+async function handleExit(currentProject: PmsProjectRespVO) {
   try {
-    // 1. 退出的二次确认
     await confirm(
-      `确认退出项目“${project.value.name}”吗？退出后将不能访问该项目，需要项目管理员重新邀请才能加入。`,
+      `确认退出项目“${currentProject.name}”吗？退出后将不能访问该项目，需要项目管理员重新邀请才能加入。`,
     );
-    // 2. 发起退出
-    await exitProject(project.value.id);
-    ElMessage.success('已退出项目');
-    close();
-  } catch {}
+  } catch {
+    return;
+  }
+  // 发起退出
+  await exitProject(currentProject.id);
+  ElMessage.success('已退出项目');
+  close();
 }
 
 /** 关闭项目详情 */
@@ -164,30 +175,30 @@ function close() {
   push({ name: 'PmsProjectList' });
 }
 
+/** 同步浏览器前进、后退触发的页签变化 */
+watch(
+  () => route.query.tabs,
+  () => {
+    if (project.value?.id) {
+      initActiveTab();
+    }
+  },
+);
+
 /** 初始化 */
-onMounted(() => {
+onMounted(async () => {
   if (!route.params.id || parseId(route.params.id) === undefined) {
     ElMessage.warning('参数错误，项目不能为空！');
     close();
     return;
   }
-  getProjectDetail();
+  await getProjectDetail();
 });
-
-/** 同步浏览器前进、后退触发的页签变化 */
-watch(
-  () => route.query.tabs,
-  () => {
-    if (project.value.id) {
-      initActiveTab();
-    }
-  },
-);
 </script>
 
 <template>
   <Page auto-content-height>
-    <div v-loading="loading" class="p-4">
+    <div v-loading="loading" class="flex h-full flex-col p-4">
       <!-- 项目工作区标题 -->
       <div class="flex items-center justify-between gap-4 pb-4">
         <div class="flex min-w-0 items-center gap-3">
@@ -196,15 +207,18 @@ watch(
           </ElButton>
           <div class="min-w-0">
             <h2 class="m-0 truncate text-xl font-semibold">
-              {{ project.name }}
+              {{ project?.name }}
             </h2>
-            <div class="mt-1 text-[13px] text-[var(--el-text-color-secondary)]">
-              {{ project.description || '暂无项目描述' }}
+            <div
+              class="mt-1 truncate text-[13px] text-[var(--el-text-color-secondary)]"
+              :title="project?.description"
+            >
+              {{ project?.description || '暂无项目描述' }}
             </div>
           </div>
         </div>
         <ElDropdown
-          v-if="project.id"
+          v-if="project?.id"
           trigger="click"
           @command="handleProjectCommand"
         >
@@ -229,9 +243,9 @@ watch(
       </div>
 
       <ElTabs
-        v-if="project.id"
+        v-if="project?.id"
         v-model="activeTab"
-        class="[&_.el-tabs__header]:!mb-5"
+        class="min-h-0 flex-1 [&>div>.el-tab-pane]:h-full [&>div>.el-tab-pane]:overflow-y-auto [&_.el-tabs__header]:!mb-5"
         @tab-change="handleTabChange"
       >
         <ElTabPane label="项目概况" lazy name="overview">

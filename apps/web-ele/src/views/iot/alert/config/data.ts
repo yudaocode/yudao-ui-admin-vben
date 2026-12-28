@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AlertConfigApi } from '#/api/iot/alert/config';
+import type { IotAlertConfigRespVO } from '#/api/iot/alert/config';
 
 import { markRaw } from 'vue';
 
@@ -9,15 +9,16 @@ import {
   DICT_TYPE,
   IotAlertReceiveTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
-import { getSimpleRuleSceneList } from '#/api/iot/rule/scene';
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
+import { SceneRuleSelect } from '#/views/iot/rule/scene/components';
 import { MailTemplateSelect } from '#/views/system/mail/template/components';
 import { NotifyTemplateSelect } from '#/views/system/notify/template/components';
 import { SmsTemplateSelect } from '#/views/system/sms/template/components';
+import { UserSelect } from '#/views/system/user/components';
 
+/** 判断是否选择了指定的接收类型 */
 function hasReceiveType(values: Partial<Record<string, any>>, type: number) {
   return (
     Array.isArray(values.receiveTypes) && values.receiveTypes.includes(type)
@@ -58,7 +59,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '告警级别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IOT_ALERT_LEVEL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IOT_ALERT_LEVEL),
         placeholder: '请选择告警级别',
       },
       rules: 'required',
@@ -68,7 +69,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '配置状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       defaultValue: CommonStatusEnum.ENABLE,
       rules: 'required',
@@ -76,11 +77,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'sceneRuleIds',
       label: '关联场景联动规则',
-      component: 'ApiSelect',
+      component: markRaw(SceneRuleSelect),
       componentProps: {
-        api: getSimpleRuleSceneList,
-        labelField: 'name',
-        valueField: 'id',
         multiple: true,
         placeholder: '请选择关联的场景联动规则',
       },
@@ -90,11 +88,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'receiveUserIds',
       label: '接收的用户',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         multiple: true,
         placeholder: '请选择接收的用户',
       },
@@ -106,7 +101,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '接收类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IOT_ALERT_RECEIVE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IOT_ALERT_RECEIVE_TYPE),
         multiple: true,
         placeholder: '请选择接收类型',
       },
@@ -188,7 +183,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '配置状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择配置状态',
         clearable: true,
       },
@@ -206,7 +201,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<AlertConfigApi.AlertConfig>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<IotAlertConfigRespVO>['columns'] {
   return [
     {
       field: 'id',

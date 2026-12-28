@@ -1,3 +1,4 @@
+<!-- 快捷入口卡片 -->
 <script lang="ts" setup>
 import { useRouter } from 'vue-router';
 
@@ -5,12 +6,10 @@ import { IconifyIcon } from '@vben/icons';
 
 import { ElCard } from 'element-plus';
 
-/** 快捷入口卡片 */
 defineOptions({ name: 'ShortcutCard' });
 
 const router = useRouter();
 
-/** 菜单列表 */
 const menuList = [
   {
     name: '用户管理',
@@ -60,7 +59,7 @@ const menuList = [
     bgColor: 'bg-rose-500',
     routerName: 'TradeBrokerageWithdraw',
   },
-];
+]; // 菜单列表
 
 /** 跳转到菜单对应页面 */
 function handleMenuClick(routerName: string) {

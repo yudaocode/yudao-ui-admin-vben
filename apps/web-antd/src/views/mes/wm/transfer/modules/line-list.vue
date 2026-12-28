@@ -1,9 +1,10 @@
+<!-- 转移单行列表 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmTransferDetailApi } from '#/api/mes/wm/transfer/detail';
-import type { MesWmTransferLineApi } from '#/api/mes/wm/transfer/line';
+import type { MesWmTransferDetailRespVO } from '#/api/mes/wm/transfer/detail';
+import type { MesWmTransferLineRespVO } from '#/api/mes/wm/transfer/line';
 
 import { computed, reactive } from 'vue';
 
@@ -34,9 +35,7 @@ const isEditable = computed(() =>
   ['create', 'update'].includes(props.formType),
 ); // 是否可编辑调拨物料行
 const isStock = computed(() => props.formType === 'stock'); // 是否为上架模式
-const detailMap = reactive<
-  Record<number, MesWmTransferDetailApi.TransferDetail[]>
->({}); // 已展开行的调拨明细缓存
+const detailMap = reactive<Record<number, MesWmTransferDetailRespVO[]>>({}); // 已展开行的调拨明细缓存
 
 const [LineFormModal, lineFormModalApi] = useVbenModal({
   connectedComponent: LineForm,
@@ -48,7 +47,7 @@ const [DetailFormModal, detailFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   for (const id of Object.keys(detailMap)) {
     Reflect.deleteProperty(detailMap, id);
@@ -56,25 +55,22 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 添加调拨物料 */
-function handleCreate() {
-  lineFormModalApi.setData({ transferId: props.transferId }).open();
-}
-
-/** 编辑调拨物料 */
-function handleEdit(row: MesWmTransferLineApi.TransferLine) {
-  lineFormModalApi.setData({ id: row.id, transferId: props.transferId }).open();
+/** 新增或编辑调拨物料 */
+function handleForm(id?: number) {
+  lineFormModalApi.setData({ id, transferId: props.transferId }).open();
 }
 
 /** 删除调拨物料 */
-async function handleDelete(row: MesWmTransferLineApi.TransferLine) {
+async function handleDelete(row: MesWmTransferLineRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.itemName]),
     duration: 0,
   });
   try {
+    // 发起删除
     await deleteTransferLine(row.id!);
     message.success($t('ui.actionMessage.deleteSuccess', [row.itemName]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -82,7 +78,7 @@ async function handleDelete(row: MesWmTransferLineApi.TransferLine) {
 }
 
 /** 上架：直接打开明细新增表单 */
-function handleStock(row: MesWmTransferLineApi.TransferLine) {
+function handleStock(row: MesWmTransferLineRespVO) {
   openDetailForm(row.id!, row.itemId);
 }
 
@@ -94,7 +90,7 @@ function openDetailForm(lineId: number, itemId?: number, detailId?: number) {
 }
 
 /** 获取已展开行的调拨明细 */
-function getExpandedDetails(row: MesWmTransferLineApi.TransferLine) {
+function getExpandedDetails(row: MesWmTransferLineRespVO) {
   return detailMap[row.id!] || [];
 }
 
@@ -105,7 +101,7 @@ async function loadLineDetails(lineId: number) {
 
 /** 展开行时懒加载调拨明细 */
 async function handleExpandChange(
-  row: MesWmTransferLineApi.TransferLine,
+  row: MesWmTransferLineRespVO,
   expanded: boolean,
 ) {
   if (!expanded) {
@@ -147,14 +143,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmTransferLineApi.TransferLine>,
+  } as VxeTableGridOptions<MesWmTransferLineRespVO>,
   gridEvents: {
     toggleRowExpand: ({
       expanded,
       row,
     }: {
       expanded: boolean;
-      row: MesWmTransferLineApi.TransferLine;
+      row: MesWmTransferLineRespVO;
     }) => {
       handleExpandChange(row, expanded);
     },
@@ -174,7 +170,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '添加调拨物料',
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -195,7 +191,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               ifShow: isEditable,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

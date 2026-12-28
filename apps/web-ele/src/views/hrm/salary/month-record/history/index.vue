@@ -1,16 +1,17 @@
+<!-- 历史工资表列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryMonthRecordApi } from '#/api/hrm/salary/month-record';
+import type { HrmSalaryMonthRecordRespVO } from '#/api/hrm/salary/month-record';
 
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import { HrmSalaryMonthStatus } from '@vben/constants';
 
 import { ElButton } from 'element-plus';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSalaryMonthRecordPage } from '#/api/hrm/salary/month-record';
-import { HrmSalaryMonthStatus } from '#/views/hrm/utils/constants';
 
 import {
   buildHistoryQueryParams,
@@ -22,7 +23,8 @@ defineOptions({ name: 'HrmSalaryHistory' });
 
 const router = useRouter();
 
-function openDetail(row: HrmSalaryMonthRecordApi.SalaryMonthRecord) {
+/** 查看历史工资表详情 */
+function openDetail(row: HrmSalaryMonthRecordRespVO) {
   if (!row.id) {
     return;
   }
@@ -43,14 +45,13 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSalaryMonthRecordPage({
+        query: async ({ page }, formValues) =>
+          getSalaryMonthRecordPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             status: HrmSalaryMonthStatus.HISTORY,
             ...buildHistoryQueryParams(formValues),
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -61,7 +62,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<HrmSalaryMonthRecordApi.SalaryMonthRecord>,
+  } as VxeTableGridOptions<HrmSalaryMonthRecordRespVO>,
 });
 </script>
 
@@ -76,7 +77,7 @@ const [Grid] = useVbenVxeGrid({
     <Grid table-title="历史工资表">
       <template #title="{ row }">
         <ElButton link type="primary" @click="openDetail(row)">
-          {{ row.title || '-' }}
+          {{ row.title }}
         </ElButton>
       </template>
       <template #actions="{ row }">

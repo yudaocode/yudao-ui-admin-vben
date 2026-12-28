@@ -23,7 +23,7 @@ import WidgetSelect from '../components/widgets/form/widget-select.vue';
 import TableExportDialog from '../components/widgets/texts/table-export-dialog.vue';
 import TablePagination from '../components/widgets/texts/table-pagination.vue';
 
-/** 大屏运行时的提示（同 Vue3 源 useMessage：ElMessage、ElMessageBox、ElNotification） */
+/** 大屏运行时的提示：ElMessage、ElMessageBox、ElNotification */
 export const dashboardMessage: AjDashboardHostMessage = {
   info: (content) => ElMessage.info(content),
   error: (content) => ElMessage.error(content),
@@ -49,7 +49,9 @@ function notify(options: AjDashboardNotifyOptions) {
     appendTo: options.appendTo,
     onClose: options.onClose,
   });
-  return { close: () => handle.close() };
+  return {
+    close: () => handle.close(),
+  };
 }
 
 /**
@@ -60,7 +62,9 @@ function previewImage(options: AjDashboardImagePreviewOptions) {
   const container = document.createElement('div');
   let destroyed = false;
   const destroy = () => {
-    if (destroyed) return;
+    if (destroyed) {
+      return;
+    }
     destroyed = true;
     render(null, container);
     container.remove();

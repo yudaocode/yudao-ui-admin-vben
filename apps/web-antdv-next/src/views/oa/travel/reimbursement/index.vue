@@ -1,6 +1,7 @@
+<!-- 差旅报销列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaTravelReimbursementApi } from '#/api/oa/travel/reimbursement';
+import type { OaTravelReimbursementRespVO } from '#/api/oa/travel/reimbursement';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
@@ -39,23 +40,18 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 新增差旅报销 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 修改差旅报销 */
-function handleEdit(row: OaTravelReimbursementApi.TravelReimbursement) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑差旅报销 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看差旅报销详情 */
-function handleDetail(row: OaTravelReimbursementApi.TravelReimbursement) {
+function handleDetail(row: OaTravelReimbursementRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 判断单据是否允许修改、提交及删除 */
-function isEditable(row: OaTravelReimbursementApi.TravelReimbursement) {
+function isEditable(row: OaTravelReimbursementRespVO) {
   return [
     BpmProcessInstanceStatus.CANCEL,
     BpmProcessInstanceStatus.NOT_START,
@@ -64,7 +60,7 @@ function isEditable(row: OaTravelReimbursementApi.TravelReimbursement) {
 }
 
 /** 删除差旅报销 */
-async function handleDelete(row: OaTravelReimbursementApi.TravelReimbursement) {
+async function handleDelete(row: OaTravelReimbursementRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.no]),
     duration: 0,
@@ -79,7 +75,7 @@ async function handleDelete(row: OaTravelReimbursementApi.TravelReimbursement) {
 }
 
 /** 提交差旅报销 */
-async function handleSubmit(row: OaTravelReimbursementApi.TravelReimbursement) {
+async function handleSubmit(row: OaTravelReimbursementRespVO) {
   const hideLoading = message.loading({
     content: '正在提交中...',
     duration: 0,
@@ -94,7 +90,7 @@ async function handleSubmit(row: OaTravelReimbursementApi.TravelReimbursement) {
 }
 
 /** 撤回差旅报销 */
-async function handleCancel(row: OaTravelReimbursementApi.TravelReimbursement) {
+async function handleCancel(row: OaTravelReimbursementRespVO) {
   const hideLoading = message.loading({
     content: '正在撤回中...',
     duration: 0,
@@ -109,7 +105,7 @@ async function handleCancel(row: OaTravelReimbursementApi.TravelReimbursement) {
 }
 
 /** 查看审批进度 */
-function handleProgress(row: OaTravelReimbursementApi.TravelReimbursement) {
+function handleProgress(row: OaTravelReimbursementRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
@@ -126,13 +122,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getTravelReimbursementPage({
+        query: async ({ page }, formValues) =>
+          getTravelReimbursementPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -143,7 +138,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaTravelReimbursementApi.TravelReimbursement>,
+  } as VxeTableGridOptions<OaTravelReimbursementRespVO>,
 });
 </script>
 
@@ -167,7 +162,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:travel-reimbursement:save'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -196,7 +191,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['oa:travel-reimbursement:save'],
               ifShow: isEditable(row),
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '提交',

@@ -1,13 +1,14 @@
+<!-- 工资项列表页 -->
 <script lang="ts" setup>
 import type { SalaryOptionTab } from './data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryOptionApi } from '#/api/hrm/salary/config/option';
+import type { HrmSalaryOptionRespVO } from '#/api/hrm/salary/config/option';
 
 import { ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, HrmSalaryOptionType } from '@vben/constants';
 
 import {
   ElButton,
@@ -31,7 +32,6 @@ import {
 } from '#/api/hrm/salary/config/option';
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
-import { HrmSalaryOptionType } from '#/views/hrm/utils/constants';
 
 import {
   filterSalaryOptions,
@@ -47,23 +47,26 @@ import Form from './modules/form.vue';
 defineOptions({ name: 'HrmSalaryOption' });
 
 const activeTab = ref<SalaryOptionTab>('enterprise');
-const sourceOptions = ref<HrmSalaryOptionApi.SalaryOption[]>([]);
+const sourceOptions = ref<HrmSalaryOptionRespVO[]>([]);
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
 
+/** 查询薪资项列表 */
 async function queryOptions() {
   sourceOptions.value = await getSalaryOptionList();
   return filterSalaryOptions(sourceOptions.value, activeTab.value);
 }
 
-function getInactiveStandardOptions(category: HrmSalaryOptionApi.SalaryOption) {
+/** 获取分类下未启用的标准项 */
+function getInactiveStandardOptions(category: HrmSalaryOptionRespVO) {
   return getInactiveSalaryStandardOptions(sourceOptions.value, category);
 }
 
-async function handleUpdateEnabled(option: HrmSalaryOptionApi.SalaryOption) {
+/** 更新薪资项启用状态 */
+async function handleUpdateEnabled(option: HrmSalaryOptionRespVO) {
   try {
     await updateSalaryOptionEnabled(option.id, option.enabled);
     ElMessage.success($t('ui.actionMessage.operationSuccess'));
@@ -72,7 +75,8 @@ async function handleUpdateEnabled(option: HrmSalaryOptionApi.SalaryOption) {
   }
 }
 
-async function handleUpdateVisible(option: HrmSalaryOptionApi.SalaryOption) {
+/** 更新薪资项显示状态 */
+async function handleUpdateVisible(option: HrmSalaryOptionRespVO) {
   try {
     await updateSalaryOptionVisible(option.id, option.visible);
     ElMessage.success($t('ui.actionMessage.operationSuccess'));
@@ -81,6 +85,7 @@ async function handleUpdateVisible(option: HrmSalaryOptionApi.SalaryOption) {
   }
 }
 
+/** 同步标准薪资项 */
 async function handleSync() {
   await syncSalaryOption();
   ElMessage.success(
@@ -89,9 +94,10 @@ async function handleSync() {
   await gridApi.query();
 }
 
+/** 添加薪资项 */
 async function handleAddOption(
   command: number | string,
-  category: HrmSalaryOptionApi.SalaryOption,
+  category: HrmSalaryOptionRespVO,
 ) {
   if (command === 'custom') {
     formModalApi.setData({ parentCode: category.code }).open();
@@ -100,13 +106,16 @@ async function handleAddOption(
   const option = getInactiveStandardOptions(category).find(
     (item) => item.code === command,
   );
-  if (!option) return;
+  if (!option) {
+    return;
+  }
   await updateSalaryOptionEnabled(option.id, true);
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
   await gridApi.query();
 }
 
-async function handleDelete(option: HrmSalaryOptionApi.SalaryOption) {
+/** 删除薪资项 */
+async function handleDelete(option: HrmSalaryOptionRespVO) {
   await (option.templateId
     ? updateSalaryOptionEnabled(option.id, false)
     : deleteSalaryOption(option.id));
@@ -114,6 +123,7 @@ async function handleDelete(option: HrmSalaryOptionApi.SalaryOption) {
   await gridApi.query();
 }
 
+/** 切换薪资项分类 */
 async function handleTabChange() {
   gridApi.setGridOptions({ columns: useGridColumns(activeTab.value) });
   await gridApi.query();
@@ -134,7 +144,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       expandAll: true,
       reserve: true,
     },
-  } as VxeTableGridOptions<HrmSalaryOptionApi.SalaryOption>,
+  } as VxeTableGridOptions<HrmSalaryOptionRespVO>,
 });
 </script>
 
@@ -180,7 +190,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
           :type="DICT_TYPE.HRM_SALARY_OPTION_TYPE"
           :value="row.type"
         />
-        <span v-else>-</span>
       </template>
       <template #tax="{ row }">
         <DictTag
@@ -188,7 +197,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
           :type="DICT_TYPE.HRM_SALARY_YES_NO"
           :value="row.taxEnabled ? 1 : 0"
         />
-        <span v-else>-</span>
       </template>
       <template #status="{ row }">
         <ElSwitch
@@ -203,7 +211,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
           v-model="row.visible"
           @change="handleUpdateVisible(row)"
         />
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <ElDropdown

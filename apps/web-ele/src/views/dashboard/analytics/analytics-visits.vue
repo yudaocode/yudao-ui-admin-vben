@@ -8,6 +8,7 @@ import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
 
+/** 初始化 */
 onMounted(() => {
   renderEcharts({
     grid: {

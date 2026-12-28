@@ -23,8 +23,7 @@ import {
   loadUniverManifest,
 } from './univer-runtime';
 
-/** 工作台入口名 */
-export const UNIVER_WORKBENCH_ENTRY = 'sheets-workbench' as const;
+export const UNIVER_WORKBENCH_ENTRY = 'sheets-workbench' as const; // 工作台入口名
 /** 字段树的数据集：fields 是字段名，键为「数据集编码.字段」；unavailable 的数据集只显示、不列字段 */
 export interface UniverWorkbenchDataset {
   code: string;
@@ -59,12 +58,11 @@ export interface UniverWorkbenchBlocked {
 /** mountWorkbench 的选项 */
 export interface UniverWorkbenchMountOptions {
   datasets?: UniverWorkbenchDataset[]; // 左栏字段树的数据集
-  /** 图表由宿主的 ECharts 画在运行时提供的容器里（见 UniverSheet.vue） */
   renderChart?: (
     element: HTMLElement,
     chart: AjExcelChart,
     context: { mode: 'edit'; chartId: string; sheetId?: string },
-  ) => UniverChartInstance | void;
+  ) => UniverChartInstance | void; // 图表由宿主的 ECharts 画在运行时提供的容器里（见 UniverSheet.vue）
   onSelection?: (cell: UniverCellInfo) => void; // 选区变化
   onDrop?: (cell: { row: number; column: number; sheetId: string }) => void; // 字段拖入单元格
   onBlocked?: (info: UniverWorkbenchBlocked) => void; // 组件被拦截的命令（显示原因）
@@ -87,8 +85,7 @@ export interface UniverWorkbenchMountOptions {
 export interface UniverWorkbenchHandle extends UniverHandle {
   setDatasets: (datasets: UniverWorkbenchDataset[]) => void;
   getBlocked: () => (UniverWorkbenchBlocked & { at: string })[];
-  /** 右侧属性面板是否显示；显示或收起 */
-  isInspectorOpen: () => boolean;
+  isInspectorOpen: () => boolean; // 右侧属性面板是否显示；显示或收起
   setInspectorOpen: (open: boolean) => void;
 }
 
@@ -103,10 +100,10 @@ export interface UniverWorkbenchRuntime {
   ) => Promise<UniverWorkbenchHandle>;
 }
 
-/** 快照格式版本标记，同后端 AjUniverSnapshotUtil */
+/** 快照格式版本标记 */
 const AJ_FORMAT_KEY = 'ajFormat';
 const AJ_FORMAT = { type: 'univer', version: 1 };
-/** 绘图资源的名称；浮动 DOM 的绘图类型；图表的组件键，同后端 AjUniverSnapshotUtil */
+/** 绘图资源的名称；浮动 DOM 的绘图类型；图表的组件键 */
 const RESOURCE_DRAWING = 'SHEET_DRAWING_PLUGIN';
 const DRAWING_TYPE_DOM = 8;
 export const AJ_CHART_COMPONENT_KEY = 'AjExcelChart';
@@ -130,13 +127,12 @@ const ajTransformSavedSnapshot: NonNullable<
   return snapshot;
 };
 
-/** Excel 经典（sheets）、工作台（sheets-workbench）两个入口共用的 AJ 合同选项 */
 export const AJ_SHEETS_CONTRACT_OPTIONS = {
   // 单元格属性只写顶层 expand、group（'1'、'0'）、hideIf、auto（'1'），不写 yudaoMeta
   cellMetaLayout: 'flat',
   // 固定 #{数据集.字段}
   placeholderSyntax: 'hash',
-  // 没设 expand 的占位符按纵向扩展（角标同），同后端 AjExcelSheetExpander：只有 'h' 横向
+  // 没设 expand 的占位符按纵向扩展（角标同）：只有 'h' 横向
   implicitExpand: 'v',
   chartComponentKey: AJ_CHART_COMPONENT_KEY,
   prepareSnapshot: ajPrepareSnapshot,
@@ -149,7 +145,7 @@ export const AJ_SHEETS_CONTRACT_OPTIONS = {
   | 'placeholderSyntax'
   | 'prepareSnapshot'
   | 'transformSavedSnapshot'
->;
+>; // Excel 经典（sheets）、工作台（sheets-workbench）两个入口共用的 AJ 合同选项
 
 /**
  * 工作台的界面裁剪：只留数据集绑定与 AJ 后端读取的单元格属性，其余面板项关闭；
@@ -210,7 +206,6 @@ const AJ_WORKBENCH_BLOCKED_COMMANDS: Record<string, string> = {
   'yudao-sheets-ui.operation.update-features': '工作台的能力开关由 AJ 宿主决定',
 };
 
-/** 工作台的 AJ 合同选项：在 AJ_SHEETS_CONTRACT_OPTIONS 之上加拖拽字段、界面裁剪、菜单与命令限制 */
 export const AJ_WORKBENCH_OPTIONS = {
   ...AJ_SHEETS_CONTRACT_OPTIONS,
   // 组件左栏字段树的 MIME，外加 AJ 字段的 MIME
@@ -228,7 +223,7 @@ export const AJ_WORKBENCH_OPTIONS = {
       sidebar: { inspectorTitle: '单元格绑定与扩展' },
     },
   },
-} satisfies UniverWorkbenchMountOptions;
+} satisfies UniverWorkbenchMountOptions; // 工作台的 AJ 合同选项：在 AJ_SHEETS_CONTRACT_OPTIONS 之上加拖拽字段、界面裁剪、菜单与命令限制
 
 /**
  * 合同摘要（保存前检查）：工作表、图表、格式标记、绑定格，以及不该出现在 AJ 快照里的 yudao 键

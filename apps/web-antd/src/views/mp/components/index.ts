@@ -1,9 +1,11 @@
-export { default as WxAccountSelect } from './wx-account-select/wx-account-select.vue';
+export { default as MpAccountSelect } from './mp-account-select/mp-account-select.vue';
+export { default as MpTagSelect } from './mp-tag-select/mp-tag-select.vue';
 export { default as WxLocation } from './wx-location/wx-location.vue';
 export { default as WxMaterialSelect } from './wx-material-select/wx-material-select.vue';
 export { default as WxMsg } from './wx-msg/wx-msg.vue';
 export { default as WxMusic } from './wx-music/wx-music.vue';
 export { default as WxNews } from './wx-news/wx-news.vue';
+export type { Reply } from './wx-reply/types';
 export { default as WxReply } from './wx-reply/wx-reply.vue';
 export { default as WxVideoPlayer } from './wx-video-play/wx-video-play.vue';
 export { default as WxVoicePlayer } from './wx-voice-play/wx-voice-play.vue';

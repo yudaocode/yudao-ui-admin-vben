@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmAttendanceGroupApi } from '#/api/hrm/attendance/group';
+import type { HrmAttendanceGroupWifi } from '#/api/hrm/attendance/group';
 
 import { ref } from 'vue';
 
@@ -12,7 +12,7 @@ import { useWifiFormSchema } from '../data';
 defineOptions({ name: 'HrmAttendanceGroupWifiForm' });
 
 const emit = defineEmits<{
-  confirm: [wifi: HrmAttendanceGroupApi.Wifi, index?: number];
+  confirm: [wifi: HrmAttendanceGroupWifi, index?: number];
 }>();
 const editIndex = ref<number>();
 
@@ -26,23 +26,29 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     emit(
       'confirm',
-      (await formApi.getValues()) as HrmAttendanceGroupApi.Wifi,
+      (await formApi.getValues()) as HrmAttendanceGroupWifi,
       editIndex.value,
     );
     await modalApi.close();
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const { index, wifi } = modalApi.getData() as any;
     editIndex.value = index;
     modalApi.setState({
       title: index === undefined ? '新增打卡 WiFi' : '编辑打卡 WiFi',
     });
     await formApi.reset();
-    if (wifi) await formApi.setValues(wifi);
+    if (wifi) {
+      await formApi.setValues(wifi);
+    }
   },
 });
 </script>

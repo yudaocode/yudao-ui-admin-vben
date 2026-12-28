@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MemberAddressApi } from '#/api/member/address';
+import type { AddressRespVO } from '#/api/member/address';
 
 import { DICT_TYPE } from '@vben/constants';
 
@@ -63,11 +63,7 @@ const [Grid] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async () => {
-          return await getAddressList({
-            userId: props.userId,
-          });
-        },
+        query: async () => getAddressList({ userId: props.userId }),
       },
     },
     rowConfig: {
@@ -78,7 +74,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MemberAddressApi.Address>,
+  } as VxeTableGridOptions<AddressRespVO>,
 });
 </script>
 

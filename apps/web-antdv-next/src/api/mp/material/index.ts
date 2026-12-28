@@ -1,42 +1,97 @@
-import type { PageParam, PageResult } from '@vben/request';
-
-import { MaterialType } from '@vben/constants';
+import type { AxiosRequestConfig, PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace MpMaterialApi {
-  /** 素材信息 */
-  export interface Material {
-    id?: number;
-    accountId: number;
-    type: MaterialType;
-    mediaId: string;
-    url: string;
-    name: string;
-    size: number;
-    remark?: string;
-    createTime?: Date;
-  }
+/** 公众号素材的分页 Request VO */
+export interface MpMaterialPageReqVO extends PageParam {
+  accountId: number; // 公众号账号的编号
+  permanent?: boolean; // 是否永久
+  type?: string; // 文件类型，参见 WxConsts.MediaFileType 枚举
 }
 
-/** 查询素材列表 */
-export function getMaterialPage(params: PageParam) {
-  return requestClient.get<PageResult<MpMaterialApi.Material>>(
-    '/mp/material/page',
-    {
-      params,
-    },
+/** 公众号素材 Response VO */
+export interface MpMaterialRespVO {
+  id: number; // 主键
+  accountId: number; // 公众号账号的编号
+  appId: string; // 公众号账号的 appId
+  mediaId: string; // 素材的 media_id
+  type: string; // 文件类型，参见 WxConsts.MediaFileType 枚举
+  permanent: boolean; // 是否永久，true - 永久；false - 临时
+  url: string; // 素材的 URL
+  name?: string; // 名字
+  mpUrl?: string; // 公众号文件 URL，只有【永久素材】使用
+  title?: string; // 视频素材的标题，只有【永久素材】使用
+  introduction?: string; // 视频素材的描述，只有【永久素材】使用
+  createTime: Date; // 创建时间
+}
+
+/** 公众号素材上传临时 Request VO（file 为 multipart 文件，另行传递） */
+export interface MpMaterialUploadTemporaryReqVO {
+  accountId: number; // 公众号账号的编号
+  type: string; // 文件类型，参见 WxConsts.MediaFileType 枚举
+}
+
+/** 公众号素材上传永久 Request VO（file 为 multipart 文件，另行传递） */
+export interface MpMaterialUploadPermanentReqVO {
+  accountId: number; // 公众号账号的编号
+  type: string; // 文件类型，参见 WxConsts.MediaFileType 枚举
+  name?: string; // 名字，如果 name 为空，则使用 file 文件名
+  title?: string; // 视频素材的标题，文件类型为 video 时，必填
+  introduction?: string; // 视频素材的描述，文件类型为 video 时，必填
+}
+
+/** 公众号素材上传图文内容中的图片 Request VO（file 为 multipart 文件，另行传递） */
+export interface MpMaterialUploadNewsImageReqVO {
+  accountId: number; // 公众号账号的编号
+}
+
+/** 公众号素材上传结果 Response VO */
+export interface MpMaterialUploadRespVO {
+  mediaId: string; // 素材的 media_id
+  url: string; // 素材的 URL
+}
+
+/** 查询素材分页 */
+export function getMaterialPage(params: MpMaterialPageReqVO) {
+  return requestClient.get<PageResult<MpMaterialRespVO>>('/mp/material/page', {
+    params,
+  });
+}
+
+/** 上传临时素材 */
+export function uploadTemporaryMaterial(
+  file: File,
+  data: MpMaterialUploadTemporaryReqVO,
+  onUploadProgress?: AxiosRequestConfig['onUploadProgress'],
+) {
+  return requestClient.upload<MpMaterialUploadRespVO>(
+    '/mp/material/upload-temporary',
+    { ...data, file },
+    { onUploadProgress },
   );
 }
 
-/** 删除永久素材 */
+/** 上传永久素材 */
+export function uploadPermanentMaterial(
+  file: File,
+  data: MpMaterialUploadPermanentReqVO,
+  onUploadProgress?: AxiosRequestConfig['onUploadProgress'],
+) {
+  return requestClient.upload<MpMaterialUploadRespVO>(
+    '/mp/material/upload-permanent',
+    { ...data, file },
+    { onUploadProgress },
+  );
+}
+
+/** 删除素材 */
 export function deletePermanentMaterial(id: number) {
-  return requestClient.delete('/mp/material/delete-permanent', {
+  return requestClient.delete<boolean>('/mp/material/delete-permanent', {
     params: { id },
   });
 }
 
-/** 上传图文正文中的图片 */
+/** 上传图文内容中的图片 */
 export function uploadNewsImage(file: File, accountId: number) {
   return requestClient.upload<string>('/mp/material/upload-news-image', {
     file,

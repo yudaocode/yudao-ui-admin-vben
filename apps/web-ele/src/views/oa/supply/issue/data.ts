@@ -1,8 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaSupplyIssueRespVO } from '#/api/oa/supply/issue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -150,7 +151,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '管理类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SUPPLY_MANAGE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SUPPLY_MANAGE_TYPE),
         clearable: true,
         placeholder: '请选择管理类型',
       },
@@ -160,7 +161,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '使用类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SUPPLY_USE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SUPPLY_USE_TYPE),
         clearable: true,
         placeholder: '请选择使用类型',
       },
@@ -178,7 +179,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaSupplyIssueRespVO>['columns'] {
   return [
     {
       field: 'no',

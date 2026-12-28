@@ -1,13 +1,20 @@
+<!-- 客户画像统计页 -->
 <script lang="ts" setup>
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmStatisticsCustomerApi } from '#/api/crm/statistics/customer';
+import type {
+  CrmStatisticCustomerAreaRespVO,
+  CrmStatisticCustomerIndustryRespVO,
+  CrmStatisticCustomerLevelRespVO,
+  CrmStatisticCustomerSourceRespVO,
+} from '#/api/crm/statistics/portrait';
 
 import { onMounted, ref } from 'vue';
 
 import { ContentWrap, Page } from '@vben/common-ui';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
+import { formatRatioAsPercent } from '@vben/utils';
 
 import { Tabs } from 'ant-design-vue';
 
@@ -16,8 +23,8 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDatas } from '#/api/crm/statistics/portrait';
 import { $t } from '#/locales';
 
-import { getChartOptions } from './chartOptions';
-import { customerSummaryTabs, useGridColumns, useGridFormSchema } from './data';
+import { getChartOptions } from './chart-options';
+import { portraitTabs, useGridColumns, useGridFormSchema } from './data';
 
 const activeTabName = ref('area');
 const leftChartRef = ref<EchartsUIType>();
@@ -56,10 +63,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<CrmStatisticsCustomerApi.CustomerSummaryByUserRespVO>,
+  } as VxeTableGridOptions<
+    | CrmStatisticCustomerAreaRespVO
+    | CrmStatisticCustomerIndustryRespVO
+    | CrmStatisticCustomerLevelRespVO
+    | CrmStatisticCustomerSourceRespVO
+  >,
 });
 
-/** tab 切换 */
+/** 切换页签并加载统计数据 */
 async function handleTabChange(key: any) {
   activeTabName.value = key;
   gridApi.setGridOptions({
@@ -69,9 +81,36 @@ async function handleTabChange(key: any) {
   const res = await getDatas(activeTabName.value, queryParams);
   await renderLeftEcharts(getChartOptions(activeTabName.value, res).left);
   await renderRightEcharts(getChartOptions(activeTabName.value, res).right);
-  await gridApi.grid.reloadData(res);
+  await gridApi.grid.reloadData(calculateProportion(activeTabName.value, res));
 }
 
+/** 计算行业、级别、来源页签的客户个数占比与成交个数占比 */
+function calculateProportion(
+  key: string,
+  list: { customerCount: number; dealCount: number }[],
+) {
+  if (!['industry', 'level', 'source'].includes(key)) {
+    return list;
+  }
+  const sumCustomerCount = list.reduce(
+    (sum, item) => sum + item.customerCount,
+    0,
+  );
+  const sumDealCount = list.reduce((sum, item) => sum + item.dealCount, 0);
+  return list.map((item) => ({
+    ...item,
+    [`${key}Portion`]:
+      item.customerCount === 0
+        ? 0
+        : formatRatioAsPercent(item.customerCount, sumCustomerCount),
+    dealPortion:
+      item.dealCount === 0
+        ? 0
+        : formatRatioAsPercent(item.dealCount, sumDealCount),
+  }));
+}
+
+/** 初始化 */
 onMounted(() => {
   handleTabChange(activeTabName.value);
 });
@@ -87,7 +126,7 @@ onMounted(() => {
         @change="handleTabChange"
       >
         <Tabs.TabPane
-          v-for="item in customerSummaryTabs"
+          v-for="item in portraitTabs"
           :key="item.key"
           :tab="item.tab"
           :force-render="true"

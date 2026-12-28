@@ -62,7 +62,8 @@
     "confirmAriaLabel": "Confirm selection",
     "confirm": "Confirm",
     "pointAriaLabel": "Click point",
-    "clickInOrder": "Please click in order"
+    "clickInOrder": "Please click in order",
+    "inputCode": "Please enter the captcha"
   },
   "iconPicker": {
     "placeholder": "Select an icon",

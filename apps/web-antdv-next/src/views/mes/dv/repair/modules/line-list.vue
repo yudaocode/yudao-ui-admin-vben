@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvRepairLineApi } from '#/api/mes/dv/repair/line';
+import type {
+  MesDvRepairLineRespVO,
+  MesDvRepairLineSaveReqVO,
+} from '#/api/mes/dv/repair/line';
 
 import { computed, ref, watch } from 'vue';
 
@@ -21,9 +24,9 @@ import { DvSubjectSelect } from '#/views/mes/dv/subject/components';
 const props = defineProps<{ disabled?: boolean; repairId: number }>();
 const formOpen = ref(false);
 const formLoading = ref(false);
-const lineFormType = ref<'create' | 'update'>('create');
-const formTitle = computed(() =>
-  lineFormType.value === 'create' ? '添加维修项目' : '修改维修项目',
+const formData = ref<MesDvRepairLineRespVO | null>();
+const formTitle = computed(
+  () => `${formData.value?.id ? '修改' : '添加'}维修项目`,
 );
 
 const [Form, formApi] = useVbenForm({
@@ -138,27 +141,27 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesDvRepairLineApi.RepairLine>,
+  } as VxeTableGridOptions<MesDvRepairLineRespVO>,
 });
 
-/** 打开维修明细表单 */
-async function openForm(
-  type: 'create' | 'update',
-  row?: MesDvRepairLineApi.RepairLine,
-) {
+/** 新增或编辑维修明细 */
+async function handleForm(row?: MesDvRepairLineRespVO) {
+  const detail = row ? await getRepairLine(row.id) : undefined;
+  if (row && !detail) {
+    message.warning('记录不存在或已删除');
+    return;
+  }
   formOpen.value = true;
-  lineFormType.value = type;
+  formData.value = detail;
   await formApi.reset();
   await formApi.setValues(
-    row
-      ? await getRepairLine(row.id!)
-      : {
-          repairId: props.repairId,
-          malfunction: '',
-          malfunctionUrl: '',
-          description: '',
-          remark: '',
-        },
+    detail ?? {
+      repairId: props.repairId,
+      malfunction: '',
+      malfunctionUrl: '',
+      description: '',
+      remark: '',
+    },
   );
 }
 
@@ -170,7 +173,7 @@ async function submitForm() {
   }
   formLoading.value = true;
   try {
-    const data = (await formApi.getValues()) as MesDvRepairLineApi.RepairLine;
+    const data = (await formApi.getValues()) as MesDvRepairLineSaveReqVO;
     await (data.id ? updateRepairLine(data) : createRepairLine(data));
     formOpen.value = false;
     message.success($t('ui.actionMessage.operationSuccess'));
@@ -196,6 +199,7 @@ watch(
   },
 );
 </script>
+
 <template>
   <div class="mx-4 mt-4">
     <div v-if="!disabled" class="mb-3">
@@ -204,7 +208,7 @@ watch(
           {
             label: '添加维修项目',
             type: 'primary',
-            onClick: openForm.bind(null, 'create'),
+            onClick: () => handleForm(),
           },
         ]"
       />
@@ -216,7 +220,7 @@ watch(
             {
               label: '编辑',
               type: 'link',
-              onClick: openForm.bind(null, 'update', row),
+              onClick: handleForm.bind(null, row),
             },
             {
               label: '删除',
@@ -224,7 +228,7 @@ watch(
               danger: true,
               popConfirm: {
                 title: '确认删除该维修项目吗？',
-                confirm: handleDelete.bind(null, row.id!),
+                confirm: handleDelete.bind(null, row.id),
               },
             },
           ]"

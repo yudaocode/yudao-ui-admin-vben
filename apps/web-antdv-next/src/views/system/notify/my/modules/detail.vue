@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemNotifyMessageApi } from '#/api/system/notify/message';
+import type { NotifyMessageRespVO } from '#/api/system/notify/message';
 
 import { ref } from 'vue';
 
@@ -9,7 +9,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<SystemNotifyMessageApi.NotifyMessage>();
+const detailData = ref<NotifyMessageRespVO>();
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -17,23 +17,18 @@ const [Descriptions] = useDescription({
   schema: useDetailSchema(),
 });
 
-const [Modal, modalApi] = useVbenModal({
-  async onOpenChange(isOpen: boolean) {
+const [Modal, modalApi] = useVbenModal<NotifyMessageRespVO>({
+  onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = undefined;
+      detailData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as SystemNotifyMessageApi.NotifyMessage;
-    if (!data || !data.id) {
+    // 列表行即详情数据，不再请求
+    const data = modalApi.getData();
+    if (!data?.id) {
       return;
     }
-    modalApi.lock();
-    try {
-      formData.value = data;
-    } finally {
-      modalApi.unlock();
-    }
+    detailData.value = data;
   },
 });
 </script>
@@ -45,6 +40,6 @@ const [Modal, modalApi] = useVbenModal({
     :show-cancel-button="false"
     :show-confirm-button="false"
   >
-    <Descriptions :data="formData" />
+    <Descriptions :data="detailData" />
   </Modal>
 </template>

@@ -6,13 +6,13 @@ import type {
   UploadUserFile,
 } from 'element-plus';
 
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
+import type { FmsSubjectImportRespVO } from '#/api/fms/config/subject';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import {
   ElButton,
@@ -31,22 +31,22 @@ import {
 
 defineOptions({ name: 'FmsSubjectImportForm' });
 
-const emit = defineEmits(['success']); // 定义 success 事件，用于导入成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
-const formLoading = ref(false); // 表单的加载中
-const templateLoading = ref(false); // 导入模板的下载中
-const accountSetId = ref(0); // 当前账套编号
-const file = ref<File>(); // 待导入的文件
-const uploadRef = ref<UploadInstance>(); // 上传组件
-const fileList = ref<UploadUserFile[]>([]); // 上传组件的文件列表
-const importResult = ref<FmsSubjectApi.ImportResp>(); // 导入结果
+const formLoading = ref(false);
+const templateLoading = ref(false);
+const accountSetId = ref(0);
+const file = ref<File>();
+const uploadRef = ref<UploadInstance>();
+const fileList = ref<UploadUserFile[]>([]);
+const importResult = ref<FmsSubjectImportRespVO>();
 
 const failureRows = computed(() =>
   Object.entries(importResult.value?.failureReasons || {}).map(
     ([label, reason]) => ({ label, reason }),
   ),
-); // 导入失败明细
-const failureCount = computed(() => failureRows.value.length); // 导入失败数量
+);
+const failureCount = computed(() => failureRows.value.length);
 
 /** 文件改变时：拦截文件，等待手动提交导入 */
 function handleChange(uploadFile: UploadFile) {
@@ -61,18 +61,20 @@ function handleRemove() {
 /** 文件数超出提示 */
 function handleExceed(files: File[]) {
   const file = files[0] as undefined | UploadRawFile;
-  if (!file) return;
+  if (!file) {
+    return;
+  }
   uploadRef.value?.clearFiles();
   file.uid = genFileId();
   uploadRef.value?.handleStart(file);
 }
 
-/** 下载模板操作 */
+/** 下载导入模板 */
 async function handleDownloadTemplate() {
   templateLoading.value = true;
   try {
     const data = await getSubjectImportTemplate();
-    downloadFileFromBlobPart({ fileName: '科目导入模板.xlsx', source: data });
+    download.excel(data, '科目导入模板.xlsx');
   } finally {
     templateLoading.value = false;
   }
@@ -113,7 +115,9 @@ const [Modal, modalApi] = useVbenModal({
   showCancelButton: false,
   showConfirmButton: false,
   onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     accountSetId.value = (
       modalApi.getData() as {
         accountSetId: number;

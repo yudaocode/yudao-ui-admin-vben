@@ -44,11 +44,12 @@ function handleMessage(event: MessageEvent) {
   }
 }
 
-// 重新进入视口或坐标变化时会创建新的预览页面，清除上一次的失败状态
+/** 重新进入视口或坐标变化时会创建新的预览页面，清除上一次的失败状态 */
 watch([visible, previewHtml], () => {
   frameFailed.value = false;
 });
 
+/** 初始化 */
 onMounted(() => {
   window.addEventListener('message', handleMessage);
   const container = containerRef.value;
@@ -70,6 +71,7 @@ onMounted(() => {
   observer.observe(container);
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   window.removeEventListener('message', handleMessage);
   observer?.disconnect();

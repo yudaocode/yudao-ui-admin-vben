@@ -1,18 +1,19 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type { HrmPerformancePlanHandlerStage } from '#/api/hrm/performance/plan';
 
 import { nextTick, watch } from 'vue';
+
+import {
+  HrmPerformanceHandlerTypeOptions,
+  HrmPerformanceRaterType,
+} from '@vben/constants';
 
 import { Button, Select } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import EmployeeSelect from '#/views/hrm/employee/components/employee-select.vue';
-import RaterLevelSelect from '#/views/hrm/performance/components/rater-level-select.vue';
-import {
-  HrmPerformanceHandlerTypeOptions,
-  HrmPerformanceRaterType,
-} from '#/views/hrm/utils/constants';
+import { EmployeeSelect } from '#/views/hrm/employee/components';
+import { RaterLevelSelect } from '#/views/hrm/performance/components';
 
 import { useHandlerStageGridColumns } from '../../data';
 
@@ -22,7 +23,7 @@ const props = withDefaults(defineProps<{ disabled?: boolean }>(), {
   disabled: false,
 });
 
-const model = defineModel<HrmPerformancePlanApi.PerformanceHandlerStage[]>({
+const model = defineModel<HrmPerformancePlanHandlerStage[]>({
   required: true,
 });
 
@@ -37,25 +38,29 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
-function createDefaultHandlerStage(): HrmPerformancePlanApi.PerformanceHandlerStage {
+/** 创建默认处理人 */
+function createDefaultHandlerStage(): HrmPerformancePlanHandlerStage {
   return {
     type: HrmPerformanceRaterType.SUPERIOR,
     level: 1,
   };
 }
 
+/** 添加处理人 */
 function addStage() {
   model.value = [...(model.value || []), createDefaultHandlerStage()];
 }
 
+/** 删除处理人 */
 function removeStage(index: number) {
-  if ((model.value?.length || 0) <= 1) return;
+  if ((model.value?.length || 0) <= 1) {
+    return;
+  }
   model.value = model.value.filter((_, stageIndex) => stageIndex !== index);
 }
 
-function handleHandlerTypeChange(
-  stage: HrmPerformancePlanApi.PerformanceHandlerStage,
-) {
+/** 切换处理人类型 */
+function handleHandlerTypeChange(stage: HrmPerformancePlanHandlerStage) {
   stage.level =
     stage.type === HrmPerformanceRaterType.SUPERIOR ||
     stage.type === HrmPerformanceRaterType.DEPT_LEADER

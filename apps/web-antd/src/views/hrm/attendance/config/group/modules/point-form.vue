@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmAttendanceGroupApi } from '#/api/hrm/attendance/group';
+import type { HrmAttendanceGroupPoint } from '#/api/hrm/attendance/group';
 
 import { ref } from 'vue';
 
@@ -15,7 +15,7 @@ import { usePointFormSchema } from '../data';
 defineOptions({ name: 'HrmAttendanceGroupPointForm' });
 
 const emit = defineEmits<{
-  confirm: [point: HrmAttendanceGroupApi.Point, index?: number];
+  confirm: [point: HrmAttendanceGroupPoint, index?: number];
 }>();
 
 const editIndex = ref<number>();
@@ -28,6 +28,7 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
+/** 打开地图选点弹窗 */
 async function openMap() {
   const values = await formApi.getValues();
   mapDialogRef.value?.open(
@@ -36,6 +37,7 @@ async function openMap() {
   );
 }
 
+/** 回填地图选点结果 */
 async function handleMapConfirm(data: {
   address: string;
   latitude: string;
@@ -51,23 +53,29 @@ async function handleMapConfirm(data: {
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     emit(
       'confirm',
-      (await formApi.getValues()) as HrmAttendanceGroupApi.Point,
+      (await formApi.getValues()) as HrmAttendanceGroupPoint,
       editIndex.value,
     );
     await modalApi.close();
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const { index, point } = modalApi.getData() as any;
     editIndex.value = index;
     modalApi.setState({
       title: index === undefined ? '新增打卡地址' : '编辑打卡地址',
     });
     await formApi.reset();
-    if (point) await formApi.setValues(point);
+    if (point) {
+      await formApi.setValues(point);
+    }
   },
 });
 </script>

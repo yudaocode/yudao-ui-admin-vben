@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
@@ -72,7 +72,7 @@ export function useInfoSchema(): DescriptionItemSchema[] {
     {
       field: 'createTime',
       label: '创建时间',
-      render: (val) => (val ? formatDateTime(val) : '-'),
+      render: (val) => formatDateTime(val),
     },
   ];
 }
@@ -93,7 +93,7 @@ export function useEmployeeGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 员工列表列 */
-export function useEmployeeGridColumns(): VxeTableGridOptions<HrmEmployeeApi.Employee>['columns'] {
+export function useEmployeeGridColumns(): VxeTableGridOptions<HrmEmployeeRespVO>['columns'] {
   return [
     {
       field: 'name',
@@ -107,21 +107,18 @@ export function useEmployeeGridColumns(): VxeTableGridOptions<HrmEmployeeApi.Emp
       title: '工号',
       minWidth: 120,
       align: 'center',
-      formatter: ({ cellValue }) => cellValue || '-',
     },
     {
       field: 'deptName',
       title: '部门',
       minWidth: 140,
       align: 'center',
-      formatter: ({ cellValue }) => cellValue || '-',
     },
     {
       field: 'postName',
       title: '岗位',
       minWidth: 140,
       align: 'center',
-      formatter: ({ cellValue }) => cellValue || '-',
     },
     {
       field: 'type',

@@ -1,7 +1,7 @@
 <!-- 待审核合同 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmContractApi } from '#/api/crm/contract';
+import type { CrmContractRespVO } from '#/api/crm/contract';
 
 import { useRouter } from 'vue-router';
 
@@ -16,29 +16,30 @@ import { AUDIT_STATUS } from '../data';
 const { push } = useRouter();
 
 /** 查看审批 */
-function handleProcessDetail(row: CrmContractApi.Contract) {
+function handleProcessDetail(row: CrmContractRespVO) {
   push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
   });
 }
 
-/** 打开合同详情 */
-function handleContractDetail(row: CrmContractApi.Contract) {
+/** 查看合同详情 */
+function handleContractDetail(row: CrmContractRespVO) {
   push({ name: 'CrmContractDetail', params: { id: row.id } });
 }
-/** 打开客户详情 */
-function handleCustomerDetail(row: CrmContractApi.Contract) {
+
+/** 查看客户详情 */
+function handleCustomerDetail(row: CrmContractRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
-/** 打开联系人详情 */
-function handleContactDetail(row: CrmContractApi.Contract) {
+/** 查看联系人详情 */
+function handleContactDetail(row: CrmContractRespVO) {
   push({ name: 'CrmContactDetail', params: { id: row.signContactId } });
 }
 
-/** 打开商机详情 */
-function handleBusinessDetail(row: CrmContractApi.Contract) {
+/** 查看商机详情 */
+function handleBusinessDetail(row: CrmContractRespVO) {
   push({ name: 'CrmBusinessDetail', params: { id: row.businessId } });
 }
 
@@ -81,7 +82,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmContractApi.Contract>,
+  } as VxeTableGridOptions<CrmContractRespVO>,
 });
 </script>
 
@@ -104,7 +105,7 @@ const [Grid] = useVbenVxeGrid({
     </template>
     <template #contactName="{ row }">
       <Button type="link" @click="handleContactDetail(row)">
-        {{ row.contactName }}
+        {{ row.signContactName }}
       </Button>
     </template>
     <template #actions="{ row }">

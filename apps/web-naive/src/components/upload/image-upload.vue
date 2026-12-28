@@ -12,7 +12,7 @@ import { $t } from '@vben/locales';
 import {
   defaultImageAccepts,
   isFunction,
-  isImage,
+  isImageFile,
   isObject,
   isString,
 } from '@vben/utils';
@@ -157,7 +157,7 @@ function beforeUpload(options: {
   }
 
   const { maxSize, accept } = props;
-  const isAct = isImage(file.name, accept);
+  const isAct = isImageFile(file.name, accept);
   if (!isAct) {
     message.error($t('ui.upload.acceptUpload', [accept]));
     isActMsg.value = false;

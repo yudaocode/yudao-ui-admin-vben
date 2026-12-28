@@ -1,5 +1,6 @@
+<!-- 费用报销详情页 -->
 <script lang="ts" setup>
-import type { OaReimbursementApi } from '#/api/oa/reimbursement';
+import type { OaReimbursementRespVO } from '#/api/oa/reimbursement';
 
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -12,7 +13,7 @@ import { Button, Spin, Tag } from 'ant-design-vue';
 import { getReimbursement } from '#/api/oa/reimbursement';
 import { useDescription } from '#/components/description';
 import { DictTag } from '#/components/dict-tag';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 import { useDetailSchema } from '../data';
 import ItemForm from '../modules/item-form.vue';
@@ -22,7 +23,7 @@ defineOptions({ name: 'OaReimbursementDetail' });
 const props = defineProps<{ id?: number | string }>(); // 费用报销编号，BPM 通过业务编号传入
 const route = useRoute();
 const detailLoading = ref(false); // 详情的加载中
-const detailData = ref<OaReimbursementApi.Reimbursement>(); // 详情数据
+const detailData = ref<OaReimbursementRespVO>(); // 详情数据
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -44,7 +45,6 @@ async function getInfo() {
   }
 }
 
-/** 初始化及切换申请 */
 watch(
   () => props.id || route.params.id || route.query.id,
   () => {
@@ -58,7 +58,7 @@ watch(
   <Spin :spinning="detailLoading">
     <Descriptions :data="detailData">
       <template #witnessUserId="{ data }">
-        <UserSelect :model-value="data?.witnessUserId" disabled />
+        <UserDialogSelect :model-value="data?.witnessUserId" disabled />
       </template>
       <template #fileUrls="{ data }">
         <div v-if="data?.fileUrls?.length" class="flex flex-col items-start">
@@ -72,7 +72,6 @@ watch(
             {{ getFileNameFromUrl(url) }}
           </Button>
         </div>
-        <span v-else>-</span>
       </template>
       <template #reason="{ data }">
         <span class="whitespace-pre-wrap break-words">{{ data?.reason }}</span>

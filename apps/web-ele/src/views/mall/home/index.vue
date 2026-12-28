@@ -1,34 +1,34 @@
+<!-- 商城首页 -->
 <script lang="ts" setup>
 import type { DataComparisonRespVO } from '#/api/mall/statistics/common';
-import type { MallMemberStatisticsApi } from '#/api/mall/statistics/member';
-import type { MallTradeStatisticsApi } from '#/api/mall/statistics/trade';
+import type { MemberCountRespVO } from '#/api/mall/statistics/member';
+import type { TradeOrderSummaryRespVO } from '#/api/mall/statistics/trade';
 
 import { onMounted, ref } from 'vue';
 
 import { DocAlert, Page } from '@vben/common-ui';
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { ElCol, ElRow } from 'element-plus';
 
 import { getUserCountComparison } from '#/api/mall/statistics/member';
 import { getOrderComparison } from '#/api/mall/statistics/trade';
 
-import MemberFunnelCard from '../statistics/member/modules/funnel-card.vue';
-import MemberTerminalCard from '../statistics/member/modules/terminal-card.vue';
+import {
+  MemberFunnelCard,
+  MemberTerminalCard,
+} from '../statistics/member/components';
 import ComparisonCard from './modules/comparison-card.vue';
 import MemberStatisticsCard from './modules/member-statistics-card.vue';
 import OperationDataCard from './modules/operation-data-card.vue';
 import ShortcutCard from './modules/shortcut-card.vue';
 import TradeTrendCard from './modules/trade-trend-card.vue';
 
-/** 商城首页 */
 defineOptions({ name: 'MallHome' });
 
-const loading = ref(true); // 加载中
-const orderComparison =
-  ref<DataComparisonRespVO<MallTradeStatisticsApi.TradeOrderSummaryRespVO>>(); // 交易对照数据
-const userComparison =
-  ref<DataComparisonRespVO<MallMemberStatisticsApi.MemberCountRespVO>>(); // 用户对照数据
+const loading = ref(true);
+const orderComparison = ref<DataComparisonRespVO<TradeOrderSummaryRespVO>>(); // 交易对照数据
+const userComparison = ref<DataComparisonRespVO<MemberCountRespVO>>(); // 用户对照数据
 
 /** 查询交易对照卡片数据 */
 async function loadOrderComparison() {
@@ -43,8 +43,11 @@ async function loadUserCountComparison() {
 /** 初始化 */
 onMounted(async () => {
   loading.value = true;
-  await Promise.all([loadOrderComparison(), loadUserCountComparison()]);
-  loading.value = false;
+  try {
+    await Promise.all([loadOrderComparison(), loadUserCountComparison()]);
+  } finally {
+    loading.value = false;
+  }
 });
 </script>
 
@@ -66,9 +69,9 @@ onMounted(async () => {
             title="销售额"
             prefix="￥"
             :decimals="2"
-            :value="fenToYuan(orderComparison?.value?.orderPayPrice || 0)"
+            :value="formatFenToYuan(orderComparison?.value?.orderPayPrice || 0)"
             :reference="
-              fenToYuan(orderComparison?.reference?.orderPayPrice || 0)
+              formatFenToYuan(orderComparison?.reference?.orderPayPrice || 0)
             "
           />
         </ElCol>

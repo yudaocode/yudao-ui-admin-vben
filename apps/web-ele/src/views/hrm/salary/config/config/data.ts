@@ -1,10 +1,11 @@
 import type { VbenFormSchema } from '#/adapter/form';
 
-import { z } from '#/adapter/form';
 import {
   HrmSalarySocialSecurityMonthType,
   HrmSalarySocialSecurityMonthTypeOptions,
-} from '#/views/hrm/utils/constants';
+} from '@vben/constants';
+
+import { z } from '#/adapter/form';
 
 /** 计薪设置表单 */
 export function useFormSchema(initialized: boolean): VbenFormSchema[] {
@@ -14,14 +15,24 @@ export function useFormSchema(initialized: boolean): VbenFormSchema[] {
       label: '计薪周期开始日',
       component: 'InputNumber',
       rules: z.number().min(1).max(31).default(1),
-      componentProps: { disabled: initialized, max: 31, min: 1 },
+      componentProps: {
+        controlsPosition: 'right',
+        disabled: initialized,
+        max: 31,
+        min: 1,
+      },
     },
     {
       fieldName: 'cycleEndDay',
       label: '工资周期结束日',
       component: 'InputNumber',
       defaultValue: 31,
-      componentProps: { disabled: true, max: 31, min: 1 },
+      componentProps: {
+        controlsPosition: 'right',
+        disabled: true,
+        max: 31,
+        min: 1,
+      },
     },
     {
       fieldName: 'startYearMonth',

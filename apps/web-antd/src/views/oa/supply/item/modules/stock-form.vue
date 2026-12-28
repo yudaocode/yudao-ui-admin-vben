@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaSupplyItemApi } from '#/api/oa/supply/item';
+import type { OaSupplyItemRespVO } from '#/api/oa/supply/item';
 
 import { computed, ref } from 'vue';
 
@@ -12,9 +12,11 @@ import { stockInSupplyItem } from '#/api/oa/supply/item';
 
 import { useStockFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<OaSupplyItemApi.SupplyItem>();
-const getTitle = computed(() => `入库 - ${formData.value?.name || ''}`);
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `入库 - ${formData.value?.name || ''}`);
+const formData = ref<OaSupplyItemRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -35,11 +37,11 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaSupplyItemApi.SupplyItem & {
-      quantity: number;
-    };
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaSupplyItemRespVO & {
+        quantity: number;
+      };
       await stockInSupplyItem(formData.value!.id!, data.quantity);
       // 关闭并提示
       await modalApi.close();
@@ -55,7 +57,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 设置当前入库物品
-    const data = modalApi.getData() as OaSupplyItemApi.SupplyItem;
+    const data = modalApi.getData() as OaSupplyItemRespVO;
     formData.value = data;
     await formApi.setValues({ ...data, quantity: undefined });
   },
@@ -63,7 +65,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[550px]">
+  <Modal :title="title" class="w-[550px]">
     <Form class="mx-4" />
   </Modal>
 </template>

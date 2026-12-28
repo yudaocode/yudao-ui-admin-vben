@@ -1,36 +1,33 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaContactRespVO } from '#/api/oa/contact';
 import type { DescriptionItemSchema } from '#/components/description';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OA_CONTACT_SCENE_TYPE } from '@vben/constants';
+import { EMAIL_REGEX } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { DictTag } from '#/components/dict-tag';
-import { OA_CONTACT_SCENE_TYPE } from '#/views/oa/utils/constants';
 
-/** 姓名拼音首字母选项 */
-const ALPHABET_OPTIONS = [
-  { label: '全部', value: '' },
-  ...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ', (value) => ({
-    label: value,
-    value,
-  })),
-];
+import OaContactCategorySelect from './modules/oa-contact-category-select.vue';
 
-/** 联系人性别选项 */
+const ALPHABET_OPTIONS = Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ', (value) => ({
+  label: value,
+  value,
+})); // 姓名拼音首字母选项
+
 const SEX_OPTIONS = [
   { label: '男', value: 1 },
   { label: '女', value: 2 },
   { label: '未知', value: 0 },
-];
+]; // 联系人性别选项
 
-/** 共享处理状态选项 */
 const HANDLE_STATUS_OPTIONS = [
   { label: '待处理', value: false },
   { label: '已处理', value: true },
-];
+]; // 共享处理状态选项
 
 /** 新增/修改联系人的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -57,13 +54,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'categoryId',
       label: '分类名称',
-      component: 'Select',
-      componentProps: {
-        options: [],
-        allowClear: true,
-        showSearch: true,
-        placeholder: '请选择分类',
-      },
+      component: markRaw(OaContactCategorySelect),
+      modelPropName: 'modelValue',
     },
     {
       fieldName: 'sex',
@@ -92,7 +84,10 @@ export function useFormSchema(): VbenFormSchema[] {
         maxlength: 100,
         placeholder: '请输入邮箱',
       },
-      rules: z.string().min(1, '邮箱不能为空').email('邮箱格式不正确'),
+      rules: z
+        .string()
+        .min(1, '邮箱不能为空')
+        .regex(EMAIL_REGEX, '邮箱格式不正确'),
     },
     {
       fieldName: 'companyPhone',
@@ -184,11 +179,9 @@ export function useHandleFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'categoryId',
       label: '归入分类',
-      component: 'Select',
+      component: markRaw(OaContactCategorySelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        options: [],
-        allowClear: true,
-        showSearch: true,
         placeholder: '不选择时暂不分类',
       },
     },
@@ -246,8 +239,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(scene: number): VxeTableGridOptions['columns'] {
-  const columns: VxeTableGridOptions['columns'] = [
+export function useGridColumns(
+  scene: number,
+): VxeTableGridOptions<OaContactRespVO>['columns'] {
+  const columns: VxeTableGridOptions<OaContactRespVO>['columns'] = [
     {
       field: 'name',
       title: '姓名',
@@ -374,9 +369,9 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       label: '分类',
       render: (_value, data) =>
         // 接收人查看共享联系人时，展示本人归入的分类
-        (data?.handleStatus === null || data?.handleStatus === undefined
+        data?.handleStatus === null || data?.handleStatus === undefined
           ? data?.categoryName
-          : data?.sharedCategoryName) || '-',
+          : data?.sharedCategoryName,
     },
     {
       field: 'ownerUserName',

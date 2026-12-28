@@ -1,6 +1,7 @@
+<!-- 告警记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AlertRecordApi } from '#/api/iot/alert/record';
+import type { IotAlertRecordRespVO } from '#/api/iot/alert/record';
 
 import { Page, prompt } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
@@ -13,7 +14,7 @@ import { getAlertRecordPage, processAlertRecord } from '#/api/iot/alert/record';
 import { loadReferenceList, useGridColumns, useGridFormSchema } from './data';
 
 /** 把设备消息序列化成可读字符串 */
-function stringifyDeviceMessage(deviceMessage: any) {
+function stringifyDeviceMessage(deviceMessage: unknown) {
   if (!deviceMessage) {
     return '';
   }
@@ -22,13 +23,13 @@ function stringifyDeviceMessage(deviceMessage: any) {
     : String(deviceMessage);
 }
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
 /** 处理告警记录 */
-async function handleProcess(row: AlertRecordApi.AlertRecord) {
+async function handleProcess(row: IotAlertRecordRespVO) {
   let processRemark: string | undefined;
   try {
     processRemark = await prompt<string>({
@@ -80,7 +81,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AlertRecordApi.AlertRecord>,
+  } as VxeTableGridOptions<IotAlertRecordRespVO>,
 });
 </script>
 
@@ -104,7 +105,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
             查看消息
           </Button>
         </Popover>
-        <span v-else class="text-gray-400">-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

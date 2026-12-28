@@ -1,9 +1,10 @@
+<!-- 支付订单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PayOrderApi } from '#/api/pay/order';
+import type { PayOrderPageItemRespVO } from '#/api/pay/order';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Tag } from 'ant-design-vue';
 
@@ -19,20 +20,20 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
+}
+
+/** 查看支付订单详情 */
+function handleDetail(row: PayOrderPageItemRespVO) {
+  detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 导出支付订单 */
 async function handleExport() {
   const data = await exportOrder(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '支付订单.xls', source: data });
-}
-
-/** 查看详情 */
-function handleDetail(row: PayOrderApi.Order) {
-  detailModalApi.setData(row).open();
+  download.excel(data, '支付订单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -48,13 +49,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getOrderPage({
+        query: async ({ page }, formValues) =>
+          getOrderPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -65,7 +65,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PayOrderApi.Order>,
+  } as VxeTableGridOptions<PayOrderPageItemRespVO>,
 });
 </script>
 

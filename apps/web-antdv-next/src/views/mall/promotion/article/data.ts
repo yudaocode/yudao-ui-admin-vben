@@ -1,16 +1,19 @@
 import type { VbenFormSchema } from '#/adapter/form';
-import type { VxeGridPropTypes } from '#/adapter/vxe-table';
-import type { MallArticleCategoryApi } from '#/api/mall/promotion/article/category';
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { ArticleRespVO } from '#/api/mall/promotion/article';
+import type { ArticleCategorySimpleRespVO } from '#/api/mall/promotion/article/category';
+
+import { markRaw } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getSimpleArticleCategoryList } from '#/api/mall/promotion/article/category';
 import { getRangePickerDefaultProps } from '#/utils';
+import { ArticleCategorySelect } from '#/views/mall/promotion/article/category/components';
 
-/** 关联数据 */
-let categoryList: MallArticleCategoryApi.ArticleCategory[] = [];
+let categoryList: ArticleCategorySimpleRespVO[] = []; // 关联数据
 
 /** 刷新列表关联数据 */
 export async function refreshGridRelatedData() {
@@ -40,11 +43,9 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'categoryId',
       label: '文章分类',
-      component: 'ApiSelect',
+      component: markRaw(ArticleCategorySelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleArticleCategoryList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择文章分类',
       },
       rules: 'required',
@@ -82,7 +83,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         buttonStyle: 'solid',
         optionType: 'button',
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
       },
       rules: z.boolean().default(false),
     },
@@ -93,7 +94,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         buttonStyle: 'solid',
         optionType: 'button',
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
       },
       rules: z.boolean().default(false),
     },
@@ -102,6 +103,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '商品关联',
       component: 'Input',
       formItemClass: 'col-span-2',
+      rules: 'selectRequired',
     },
     {
       fieldName: 'sort',
@@ -119,7 +121,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -141,11 +143,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'categoryId',
       label: '文章分类',
-      component: 'ApiSelect',
+      component: markRaw(ArticleCategorySelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleArticleCategoryList,
-        labelField: 'name',
-        valueField: 'id',
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择文章分类',
         allowClear: true,
       },
@@ -164,7 +165,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
         allowClear: true,
       },
@@ -182,7 +183,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeGridPropTypes.Columns {
+export function useGridColumns(): VxeTableGridOptions<ArticleRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -207,7 +208,7 @@ export function useGridColumns(): VxeGridPropTypes.Columns {
       title: '分类',
       minWidth: 100,
       formatter: ({ cellValue }) =>
-        categoryList.find((item) => item.id === cellValue)?.name || '-',
+        categoryList.find((item) => item.id === cellValue)?.name ?? '',
     },
     {
       field: 'browseCount',

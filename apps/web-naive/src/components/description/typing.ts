@@ -16,15 +16,13 @@ export interface DescriptionItemSchema {
   label: JSX.Element | string | VNode;
   // 包含列的数量
   span?: number;
-  // 是否显示
-  show?: (...arg: any) => boolean;
+  show?: (...arg: any) => boolean; // 是否显示
   // 插槽名称
   slot?: string;
-  // 自定义需要展示的内容
   render?: (
     val: any,
     data?: Recordable<any>,
-  ) => Element | JSX.Element | number | string | undefined | VNode;
+  ) => Element | JSX.Element | number | string | undefined | VNode; // 自定义需要展示的内容
 }
 
 export interface DescriptionProps extends NDescriptionsProps {

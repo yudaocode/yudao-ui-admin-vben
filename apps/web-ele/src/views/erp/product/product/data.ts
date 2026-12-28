@@ -1,13 +1,15 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { ErpProductRespVO } from '#/api/erp/product/product';
+
+import { markRaw } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { handleTree } from '@vben/utils';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getProductCategorySimpleList } from '#/api/erp/product/category';
-import { getProductUnitSimpleList } from '#/api/erp/product/unit';
+import { ErpProductCategorySelect } from '#/views/erp/product/category/components';
+import { ErpProductUnitSelect } from '#/views/erp/product/unit/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -41,16 +43,9 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'categoryId',
       label: '分类',
-      component: 'ApiTreeSelect',
+      component: markRaw(ErpProductCategorySelect),
       componentProps: {
-        api: async () => {
-          const data = await getProductCategorySimpleList();
-          return handleTree(data);
-        },
-
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
+        checkStrictly: true,
         placeholder: '请选择分类',
         defaultExpandAll: true,
       },
@@ -59,11 +54,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'unitId',
       label: '单位',
-      component: 'ApiSelect',
+      component: markRaw(ErpProductUnitSelect),
       componentProps: {
-        api: getProductUnitSimpleList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择单位',
       },
       rules: 'required',
@@ -73,7 +65,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -173,16 +165,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'categoryId',
       label: '分类',
-      component: 'ApiTreeSelect',
+      component: markRaw(ErpProductCategorySelect),
       componentProps: {
-        api: async () => {
-          const data = await getProductCategorySimpleList();
-          return handleTree(data);
-        },
-
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
+        status: CommonStatusEnum.ENABLE,
+        checkStrictly: true,
         placeholder: '请选择分类',
         defaultExpandAll: true,
       },
@@ -191,7 +177,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<ErpProductRespVO>['columns'] {
   return [
     {
       field: 'barCode',
@@ -222,19 +208,19 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'purchasePrice',
       title: '采购价格',
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'salePrice',
       title: '销售价格',
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'minPrice',
       title: '最低价格',
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'status',

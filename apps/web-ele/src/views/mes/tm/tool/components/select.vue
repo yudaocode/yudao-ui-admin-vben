@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesTmToolApi } from '#/api/mes/tm/tool';
+import type { MesTmToolRespVO } from '#/api/mes/tm/tool';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -28,13 +28,13 @@ const props = withDefaults(
   },
 );
 const emit = defineEmits<{
-  change: [item: MesTmToolApi.Tool | undefined];
+  change: [item: MesTmToolRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
-const attrs = useAttrs(); // 透传属性
+const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof TmToolSelectDialog>>(); // 工具选择弹窗
-const hovering = ref(false); // 是否悬停
-const selectedItem = ref<MesTmToolApi.Tool>(); // 当前选中工具
+const hovering = ref(false);
+const selectedItem = ref<MesTmToolRespVO>(); // 当前选中工具
 
 const displayLabel = computed(() => selectedItem.value?.name ?? ''); // 选择器展示名称
 const showClear = computed(
@@ -93,7 +93,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 回填选中的工具 */
-function handleSelected(rows: MesTmToolApi.Tool[]) {
+function handleSelected(rows: MesTmToolRespVO[]) {
   const item = rows[0];
   if (!item) {
     return;
@@ -116,8 +116,8 @@ function handleSelected(rows: MesTmToolApi.Tool[]) {
     <ElTooltip :disabled="!selectedItem" placement="top" :show-after="500">
       <template #content>
         <div v-if="selectedItem" class="leading-6">
-          <div>工具编码：{{ selectedItem.code || '-' }}</div>
-          <div>工具名称：{{ selectedItem.name || '-' }}</div>
+          <div>工具编码：{{ selectedItem.code }}</div>
+          <div>工具名称：{{ selectedItem.name }}</div>
           <div v-if="selectedItem.brand">品牌：{{ selectedItem.brand }}</div>
           <div v-if="selectedItem.specification">
             型号规格：{{ selectedItem.specification }}

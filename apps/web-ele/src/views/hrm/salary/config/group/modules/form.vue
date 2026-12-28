@@ -1,6 +1,5 @@
+<!-- 薪资组新增和编辑表单 -->
 <script lang="ts" setup>
-import { ref } from 'vue';
-
 import { useVbenModal } from '@vben/common-ui';
 
 import { ElMessage } from 'element-plus';
@@ -17,8 +16,9 @@ import { useFormSchema } from '../data';
 
 defineOptions({ name: 'HrmSalaryGroupForm' });
 
-const emit = defineEmits(['success']);
-const formType = ref<'create' | 'update'>('create');
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { componentProps: { class: 'w-full' }, labelWidth: 104 },
@@ -31,13 +31,15 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const values = await formApi.getValues();
-      await (formType.value === 'create'
-        ? createSalaryGroup(values as any)
-        : updateSalaryGroup(values as any));
+      await (values.id
+        ? updateSalaryGroup(values as any)
+        : createSalaryGroup(values as any));
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
       await modalApi.close();
       emit('success');
@@ -46,24 +48,22 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
-    const { id, type = 'create' } = modalApi.getData() as {
-      id?: number;
-      type?: 'create' | 'update';
-    };
-    formType.value = type;
-    modalApi.setState({
-      title: $t(
-        type === 'create' ? 'ui.actionTitle.create' : 'ui.actionTitle.edit',
-        ['薪资组'],
-      ),
-    });
+    if (!isOpen) {
+      return;
+    }
+    const { id } = modalApi.getData() as { id?: number };
+    modalApi.setState({ title: `${id ? '编辑' : '新增'}薪资组` });
     await formApi.reset();
-    await formApi.setValues(
-      id
-        ? await getSalaryGroup(id)
-        : { deptIds: [], employeeIds: [], name: '', taxRuleId: undefined },
-    );
+    try {
+      await formApi.setValues(
+        id
+          ? await getSalaryGroup(id)
+          : { deptIds: [], employeeIds: [], name: '', taxRuleId: undefined },
+      );
+    } catch (error) {
+      await modalApi.close();
+      throw error;
+    }
   },
 });
 </script>

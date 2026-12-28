@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { bd09ToGcj02, gcj02ToBd09, toMapCoordinate } from '../coordinate';
 
-/** 百度 BMapGL.Convertor 官方转换结果（GCJ02 -> BD09） */
 const OFFICIAL_POINTS = [
   {
     gcj02: [116.404, 39.915],
@@ -12,7 +11,7 @@ const OFFICIAL_POINTS = [
     gcj02: [121.4737, 31.2304],
     bd09: [121.48023740340795, 31.23633481986451],
   },
-] as const;
+] as const; // 百度 BMapGL.Convertor 官方转换结果（GCJ02 -> BD09）
 
 describe('map coordinate', () => {
   it('matches official Baidu results inside mainland China', () => {

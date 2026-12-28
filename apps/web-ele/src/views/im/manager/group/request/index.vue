@@ -1,15 +1,13 @@
+<!-- 加群申请列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ImManagerGroupRequestApi } from '#/api/im/manager/group/request';
+import type { ImGroupRequestManagerRespVO } from '#/api/im/manager/group/request';
 
 import { Page } from '@vben/common-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getManagerGroupRequestPage } from '#/api/im/manager/group/request';
-import {
-  formatGroupLabel,
-  formatUserLabel,
-} from '#/views/im/manager/utils/format';
+import { formatGroupLabel, formatUserLabel } from '#/views/im/utils';
 
 import {
   useGroupRequestGridColumns,
@@ -28,13 +26,12 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getManagerGroupRequestPage({
+        query: async ({ page }, formValues) =>
+          getManagerGroupRequestPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -45,7 +42,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ImManagerGroupRequestApi.GroupRequest>,
+  } as VxeTableGridOptions<ImGroupRequestManagerRespVO>,
 });
 </script>
 
@@ -68,7 +65,6 @@ const [Grid] = useVbenVxeGrid({
         <template v-if="row.handleUserId">
           {{ formatUserLabel(row.handleNickname, row.handleUserId) }}
         </template>
-        <span v-else>-</span>
       </template>
     </Grid>
   </Page>

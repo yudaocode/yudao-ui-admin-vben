@@ -30,6 +30,26 @@ describe('form value transforms', () => {
     });
   });
 
+  it('formats range times and passes through values formatDate cannot parse', () => {
+    const result = transformRangeTimeValues(
+      {
+        business: [new Date(2024, 0, 1, 9, 5), new Date(2024, 0, 1, 18, 30)],
+        period: ['09:00', '18:00'],
+      },
+      [
+        ['business', ['openingTime', 'closingTime'], 'HH:mm'],
+        ['period', ['startTime', 'endTime'], 'HH:mm'],
+      ],
+    );
+
+    expect(result).toEqual({
+      closingTime: '18:30',
+      endTime: '18:00',
+      openingTime: '09:05',
+      startTime: '09:00',
+    });
+  });
+
   it('formats array children with row and root paths', () => {
     const values = {
       contacts: [{ name: ' Ada ' }, { name: ' Grace ' }],

@@ -73,16 +73,22 @@ const httpTaskForm = ref<any>({ ...DEFAULT_HTTP_FORM });
 const bpmnElement = ref();
 const httpInitializing = ref(false);
 
-const bpmnInstances = () => (window as any)?.bpmnInstances;
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
 
-// 判断字符串是否包含表达式
-const isExpression = (value: string): boolean => {
-  if (!value) return false;
+/** 判断字符串是否包含表达式 */
+function isExpression(value: string): boolean {
+  if (!value) {
+    return false;
+  }
   // 检测 ${...} 或 #{...} 格式的表达式
   return /\$\{[^}]+\}/.test(value) || /#\{[^}]+\}/.test(value);
-};
+}
 
-const collectHttpExtensionInfo = () => {
+/** 拆分 HTTP 字段与其它扩展属性 */
+function collectHttpExtensionInfo() {
   const businessObject = bpmnElement.value?.businessObject;
   const extensionElements = businessObject?.extensionElements;
   const httpFields = new Map<string, string>();
@@ -104,17 +110,19 @@ const collectHttpExtensionInfo = () => {
   });
 
   return { httpFields, httpFieldTypes, otherExtensions };
-};
+}
 
-const resetHttpDefaults = () => {
+/** 重置 HTTP 配置为默认值 */
+function resetHttpDefaults() {
   httpInitializing.value = true;
   httpTaskForm.value = { ...DEFAULT_HTTP_FORM };
   nextTick(() => {
     httpInitializing.value = false;
   });
-};
+}
 
-const resetHttpForm = () => {
+/** 从扩展属性加载 HTTP 配置 */
+function resetHttpForm() {
   httpInitializing.value = true;
   const { httpFields } = collectHttpExtensionInfo();
   const nextForm: any = { ...DEFAULT_HTTP_FORM };
@@ -133,9 +141,10 @@ const resetHttpForm = () => {
     httpInitializing.value = false;
     updateHttpExtensions(true);
   });
-};
+}
 
-const resetServiceTaskForm = () => {
+/** 加载服务任务配置 */
+function resetServiceTaskForm() {
   const businessObject = bpmnElement.value?.businessObject;
   const nextForm = { ...DEFAULT_TASK_FORM };
 
@@ -170,18 +179,28 @@ const resetServiceTaskForm = () => {
   } else {
     resetHttpDefaults();
   }
-};
+}
 
-const shouldPersistField = (name: string, value: any) => {
-  if (HTTP_BOOLEAN_FIELDS.has(name)) return true;
-  if (name === 'requestMethod') return true;
-  if (name === 'requestUrl') return !!value;
+/** 判断 HTTP 字段是否需要保存 */
+function shouldPersistField(name: string, value: any) {
+  if (HTTP_BOOLEAN_FIELDS.has(name)) {
+    return true;
+  }
+  if (name === 'requestMethod') {
+    return true;
+  }
+  if (name === 'requestUrl') {
+    return !!value;
+  }
   return value !== undefined && value !== '';
-};
+}
 
-const updateHttpExtensions = (force = false) => {
+/** 更新 HTTP 扩展属性 */
+function updateHttpExtensions(force = false) {
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
   // 直接使用原始BPMN元素，避免Vue响应式代理问题
   const bpmnElement = instances.bpmnElement;
   if (
@@ -244,11 +263,14 @@ const updateHttpExtensions = (force = false) => {
     ...otherExtensions,
     ...httpFieldElements,
   ]);
-};
+}
 
-const removeHttpExtensions = () => {
+/** 移除 HTTP 扩展属性 */
+function removeHttpExtensions() {
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
   // 直接使用原始BPMN元素，避免Vue响应式代理问题
   const bpmnElement = instances.bpmnElement;
   const { httpFields, otherExtensions } = collectHttpExtensionInfo();
@@ -264,11 +286,14 @@ const removeHttpExtensions = () => {
   }
 
   updateElementExtensions(bpmnElement, otherExtensions);
-};
+}
 
-const updateElementTask = () => {
+/** 更新服务任务属性 */
+function updateElementTask() {
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
   // 直接使用原始BPMN元素，避免Vue响应式代理问题
   const bpmnElement = instances.bpmnElement;
 
@@ -297,36 +322,33 @@ const updateElementTask = () => {
   } else {
     removeHttpExtensions();
   }
-};
+}
 
-const handleExecuteTypeChange = (value: any) => {
+/** 切换执行类型 */
+function handleExecuteTypeChange(value: any) {
   serviceTaskForm.value.executeType = value;
   if (value === 'http') {
     resetHttpForm();
   }
   updateElementTask();
-};
+}
 
 /** 打开请求头编辑器 */
-const openHttpHeaderEditor = () => {
+function openHttpHeaderEditor() {
   httpHeaderEditorApi
     .setData({
       headers: httpTaskForm.value.requestHeaders,
     })
     .open();
-};
+}
 
 /** 保存请求头 */
-const handleHeadersSave = (headersStr: string) => {
+function handleHeadersSave(headersStr: string) {
   httpTaskForm.value.requestHeaders = headersStr;
-};
+}
 
 const [HttpHeaderEditorModal, httpHeaderEditorApi] = useVbenModal({
   connectedComponent: HttpHeaderEditor,
-});
-
-onBeforeUnmount(() => {
-  bpmnElement.value = null;
 });
 
 watch(
@@ -347,6 +369,11 @@ watch(
   },
   { deep: true },
 );
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  bpmnElement.value = null;
+});
 </script>
 
 <template>

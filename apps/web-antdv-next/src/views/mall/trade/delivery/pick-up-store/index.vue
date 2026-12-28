@@ -1,0 +1,144 @@
+<!-- 自提门店列表页 -->
+<script lang="ts" setup>
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { DeliveryPickUpStoreRespVO } from '#/api/mall/trade/delivery/pick-up-store';
+
+import { Page, useVbenModal } from '@vben/common-ui';
+
+import { message } from 'antdv-next';
+
+import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
+import {
+  deleteDeliveryPickUpStore,
+  getDeliveryPickUpStorePage,
+} from '#/api/mall/trade/delivery/pick-up-store';
+import { $t } from '#/locales';
+
+import { useGridColumns, useGridFormSchema } from './data';
+import BindForm from './modules/bind-form.vue';
+import Form from './modules/form.vue';
+
+const [FormModal, formModalApi] = useVbenModal({
+  connectedComponent: Form,
+  destroyOnClose: true,
+});
+
+const [BindFormModal, bindFormModalApi] = useVbenModal({
+  connectedComponent: BindForm,
+  destroyOnClose: true,
+});
+
+/** 刷新列表 */
+function handleRefresh() {
+  gridApi.query();
+}
+
+/** 新增或编辑门店 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
+}
+
+/** 删除门店 */
+async function handleDelete(row: DeliveryPickUpStoreRespVO) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.name]),
+    duration: 0,
+  });
+  try {
+    // 发起删除
+    await deleteDeliveryPickUpStore(row.id as number);
+    message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 绑定门店店员 */
+function handleBind(row: DeliveryPickUpStoreRespVO) {
+  bindFormModalApi.setData(row).open();
+}
+
+const [Grid, gridApi] = useVbenVxeGrid({
+  formOptions: {
+    schema: useGridFormSchema(),
+  },
+  gridOptions: {
+    columns: useGridColumns(),
+    height: 'auto',
+    keepSource: true,
+    proxyConfig: {
+      ajax: {
+        query: async ({ page }, formValues) =>
+          getDeliveryPickUpStorePage({
+            pageNo: page.currentPage,
+            pageSize: page.pageSize,
+            ...formValues,
+          }),
+      },
+    },
+    rowConfig: {
+      keyField: 'id',
+      isHover: true,
+    },
+    toolbarConfig: {
+      refresh: true,
+      search: true,
+    },
+  } as VxeTableGridOptions<DeliveryPickUpStoreRespVO>,
+});
+</script>
+
+<template>
+  <Page auto-content-height>
+    <FormModal @success="handleRefresh" />
+    <BindFormModal />
+    <Grid table-title="门店列表">
+      <template #toolbar-tools>
+        <TableAction
+          :actions="[
+            {
+              label: $t('ui.actionTitle.create', ['门店']),
+              type: 'primary',
+              icon: ACTION_ICON.ADD,
+              auth: ['trade:delivery:pick-up-store:create'],
+              onClick: () => handleForm(),
+            },
+          ]"
+        />
+      </template>
+      <template #actions="{ row }">
+        <TableAction
+          :actions="[
+            {
+              label: $t('common.edit'),
+              type: 'link',
+              icon: ACTION_ICON.EDIT,
+              auth: ['trade:delivery:pick-up-store:update'],
+              onClick: () => handleForm(row.id),
+            },
+            {
+              label: '绑定店员',
+              type: 'link',
+              icon: ACTION_ICON.ADD,
+              auth: ['trade:delivery:pick-up-store:update'],
+              onClick: handleBind.bind(null, row),
+            },
+            {
+              label: $t('common.delete'),
+              type: 'link',
+              danger: true,
+              icon: ACTION_ICON.DELETE,
+              auth: ['trade:delivery:pick-up-store:delete'],
+              popConfirm: {
+                title: $t('ui.actionMessage.deleteConfirm', [row.name]),
+                confirm: handleDelete.bind(null, row),
+              },
+            },
+          ]"
+        />
+      </template>
+    </Grid>
+  </Page>
+</template>

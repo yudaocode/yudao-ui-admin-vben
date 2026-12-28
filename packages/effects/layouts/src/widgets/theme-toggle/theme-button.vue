@@ -41,7 +41,7 @@ const bindProps = computed(() => {
 
 function toggleTheme(event: MouseEvent) {
   const isAppearanceTransition =
-    // @ts-expect-error - startViewTransition is not available in the current DOM lib target
+    // @ts-expect-error DOM 类型把 startViewTransition 声明为必有方法（TS2774 恒真），旧浏览器运行时可能没有，需保留特性检测
     document.startViewTransition &&
     !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!isAppearanceTransition || !event) {

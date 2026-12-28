@@ -1,5 +1,9 @@
+<!-- 大屏新增和编辑表单：基本信息和可见范围，设计内容在大屏设计器里 -->
 <script lang="ts" setup>
-import type { ReportAjReportApi } from '#/api/report/ajreport/report';
+import type {
+  AjReportRespVO,
+  AjReportSaveReqVO,
+} from '#/api/report/ajreport/report';
 
 import { computed, ref } from 'vue';
 
@@ -19,16 +23,11 @@ import { $t } from '#/locales';
 import { normalizeViewScope } from '../../components/view-scope';
 import { useFormSchema } from '../data';
 
-/** 大屏的新增、编辑表单：基本信息和可见范围，设计内容在大屏设计器里 */
 defineOptions({ name: 'ReportAjDashboardForm' });
 
-const emit = defineEmits(['success']);
-const formData = ref<ReportAjReportApi.Report>();
-const getTitle = computed(() =>
-  formData.value?.id
-    ? $t('ui.actionTitle.edit', ['大屏'])
-    : $t('ui.actionTitle.create', ['大屏']),
-);
+const emit = defineEmits<{ success: [] }>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}大屏`);
+const formData = ref<AjReportRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -57,7 +56,7 @@ const [Modal, modalApi] = useVbenModal({
         ...formData.value,
         ...(await formApi.getValues()),
         type: AJ_REPORT_TYPE.DASHBOARD,
-      } as ReportAjReportApi.Report);
+      } as AjReportSaveReqVO);
       await (formData.value?.id
         ? updateDashboard(data)
         : createDashboard(data));
@@ -73,7 +72,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as ReportAjReportApi.Report;
+    const data = modalApi.getData() as AjReportRespVO;
     if (!data || !data.id) {
       return;
     }
@@ -99,7 +98,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal class="w-[640px]" :title="getTitle">
+  <Modal class="w-[640px]" :title="title">
     <Form class="mx-4" />
   </Modal>
 </template>

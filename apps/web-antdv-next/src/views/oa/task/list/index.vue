@@ -1,6 +1,7 @@
+<!-- 任务列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaTaskApi } from '#/api/oa/task';
+import type { OaTaskRespVO } from '#/api/oa/task';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { formatDate } from '@vben/utils';
@@ -10,10 +11,10 @@ import { message, Progress, Tag } from 'antdv-next';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteTask, getPublishedTaskPage } from '#/api/oa/task';
 import { $t } from '#/locales';
-import { getTaskStatusProgress } from '#/views/oa/utils/format';
+import { getTaskStatusProgress } from '#/views/oa/utils';
 
+import { OaTaskDetail } from '../components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Detail from './modules/detail.vue';
 import Form from './modules/form.vue';
 
 defineOptions({ name: 'OaTaskList' });
@@ -24,7 +25,7 @@ const [FormModal, formModalApi] = useVbenModal({
 });
 
 const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: Detail,
+  connectedComponent: OaTaskDetail,
   destroyOnClose: true,
 });
 
@@ -33,23 +34,18 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建任务 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑任务 */
-function handleEdit(row: OaTaskApi.Task) {
-  formModalApi.setData(row).open();
+/** 新增或编辑任务 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看任务详情 */
-function handleDetail(row: OaTaskApi.Task) {
+function handleDetail(row: OaTaskRespVO) {
   detailModalApi.setData({ id: row.id, mode: 'published' }).open();
 }
 
 /** 删除发布的任务 */
-async function handleDelete(row: OaTaskApi.Task) {
+async function handleDelete(row: OaTaskRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,
@@ -73,13 +69,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getPublishedTaskPage({
+        query: async ({ page }, formValues) =>
+          getPublishedTaskPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -90,7 +85,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaTaskApi.Task>,
+  } as VxeTableGridOptions<OaTaskRespVO>,
 });
 </script>
 
@@ -114,7 +109,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:task:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -130,7 +125,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           row.receivers
             ?.map((receiver) => receiver.userName)
             .filter(Boolean)
-            .join('、') || '-'
+            .join('、')
         }}
       </template>
       <template #statusProgress="{ row }">
@@ -153,7 +148,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['oa:task:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

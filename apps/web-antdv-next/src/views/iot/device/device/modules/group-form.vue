@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import type { IotDeviceApi } from '#/api/iot/device/device';
+import type { IotDeviceUpdateGroupReqVO } from '#/api/iot/device/device';
 
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -13,9 +13,10 @@ import { $t } from '#/locales';
 
 import { useGroupFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
+const title = '添加设备到分组';
 const deviceIds = ref<number[]>([]);
-const getTitle = computed(() => '添加设备到分组');
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -32,18 +33,19 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = await formApi.getValues();
     try {
+      // 提交请求
+      const data = await formApi.getValues();
       await updateDeviceGroup({
         ids: deviceIds.value,
         groupIds: data.groupIds as number[],
-      } as IotDeviceApi.DeviceUpdateGroupReqVO);
+      } as IotDeviceUpdateGroupReqVO);
       // 关闭并提示
       await modalApi.close();
       emit('success');
@@ -57,7 +59,6 @@ const [Modal, modalApi] = useVbenModal({
       deviceIds.value = [];
       return;
     }
-    // 加载数据
     const ids = modalApi.getData() as number[];
     if (ids) {
       deviceIds.value = ids;
@@ -67,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/3">
+  <Modal :title="title" class="w-1/3">
     <Form class="mx-4" />
   </Modal>
 </template>

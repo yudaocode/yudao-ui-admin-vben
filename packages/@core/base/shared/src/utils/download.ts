@@ -1,5 +1,3 @@
-import { openWindow } from './window';
-
 interface DownloadOptions<T = string> {
   fileName?: string;
   source: T;
@@ -10,7 +8,10 @@ const DEFAULT_FILENAME = 'downloaded_file';
 
 /**
  * 通过 URL 下载文件，支持跨域
- * @throws {Error} - 当下载失败时抛出错误
+ *
+ * 同源、blob: 与 data: 地址按 download 属性直接下载，不打开新窗口；跨域地址的 download 属性会被浏览器忽略，
+ * 此时按 target 打开（默认新窗口，带 noopener），不替换当前页面。不释放调用方传入的 blob: 地址
+ * @throws {Error} - 地址为空或无法解析时抛出错误
  */
 export async function downloadFileFromUrl({
   fileName,
@@ -20,24 +21,27 @@ export async function downloadFileFromUrl({
   if (!source || typeof source !== 'string') {
     throw new Error('Invalid URL.');
   }
-
-  const isChrome = window.navigator.userAgent.toLowerCase().includes('chrome');
-  const isSafari = window.navigator.userAgent.toLowerCase().includes('safari');
-
-  if (/iP/.test(window.navigator.userAgent)) {
-    console.error('Your browser does not support download!');
-    return;
+  let url: URL;
+  try {
+    url = new URL(source, window.location.href);
+  } catch {
+    throw new Error('Invalid URL.');
   }
 
-  if (isChrome || isSafari) {
-    triggerDownload(source, resolveFileName(source, fileName));
-    return;
+  const link = document.createElement('a');
+  link.href = source;
+  link.download = resolveFileName(source, fileName);
+  link.style.display = 'none';
+  if (
+    !['blob:', 'data:'].includes(url.protocol) &&
+    url.origin !== window.location.origin
+  ) {
+    link.target = target;
+    link.rel = 'noopener';
   }
-  if (!source.includes('?')) {
-    source += '?download';
-  }
-
-  openWindow(source, { target });
+  document.body.append(link);
+  link.click();
+  link.remove();
 }
 
 /**
@@ -60,7 +64,7 @@ export function downloadImageByCanvas({
   url: string;
 }) {
   const image = new Image();
-  // image.setAttribute('crossOrigin', 'anonymous')
+  image.setAttribute('crossOrigin', 'anonymous'); // 跨域图片按 CORS 加载，否则画布被污染、无法导出
   image.src = url;
   image.addEventListener('load', () => {
     const canvas = document.createElement('canvas');
@@ -144,10 +148,54 @@ export function downloadFileFromBlobPart({
   triggerDownload(url, fileName);
 }
 
+/** 按指定 MIME 重新包装为 Blob 后下载，文件字节不变 */
+function downloadByMimeType(data: Blob, fileName: string, mimeType: string) {
+  downloadFileFromBlobPart({
+    fileName,
+    source: new Blob([data], { type: mimeType }),
+  });
+}
+
+/** 业务文件下载：按文件类型重新包装 Blob，触发下载后延迟释放对象 URL */
+export const download = {
+  /** 下载文件，未指定 MIME 时按 application/octet-stream */
+  file: (
+    data: Blob,
+    fileName: string,
+    mimeType = 'application/octet-stream',
+  ) => {
+    downloadByMimeType(data, fileName, mimeType);
+  },
+  /** 下载 Excel */
+  excel: (data: Blob, fileName: string) => {
+    downloadByMimeType(data, fileName, 'application/vnd.ms-excel');
+  },
+  /** 下载 Zip */
+  zip: (data: Blob, fileName: string) => {
+    downloadByMimeType(data, fileName, 'application/zip');
+  },
+  /** 下载 JSON */
+  json: (data: Blob, fileName: string) => {
+    downloadByMimeType(data, fileName, 'application/json');
+  },
+  /** 下载 PPTX */
+  pptx: (data: Blob, fileName: string) => {
+    downloadByMimeType(
+      data,
+      fileName,
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    );
+  },
+  /** 下载 PDF */
+  pdf: (data: Blob, fileName: string) => {
+    downloadByMimeType(data, fileName, 'application/pdf');
+  },
+};
+
 /**
  * @description: base64 to blob
  */
-export function dataURLtoBlob(base64Buf: string): Blob {
+export function dataUrlToBlob(base64Buf: string): Blob {
   const arr = base64Buf.split(',');
   const typeItem = arr[0];
   const dataItem = arr[1];
@@ -186,9 +234,18 @@ export function urlToBase64(url: string, mineType?: string): Promise<string> {
       canvas.height = img.height;
       canvas.width = img.width;
       ctx.drawImage(img, 0, 0);
-      const dataURL = canvas.toDataURL(mineType || 'image/png');
+      try {
+        resolve(canvas.toDataURL(mineType || 'image/png'));
+      } catch (error) {
+        // 跨域图片未开 CORS 时画布被污染，toDataURL 会抛错
+        reject(error);
+      } finally {
+        canvas = null;
+      }
+    });
+    img.addEventListener('error', () => {
       canvas = null;
-      resolve(dataURL);
+      reject(new Error(`Failed to load image: ${url}`));
     });
     img.src = url;
   });

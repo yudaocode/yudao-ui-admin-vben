@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesTmToolTypeApi } from '#/api/mes/tm/tool/type';
+import type { MesTmToolTypeRespVO } from '#/api/mes/tm/tool/type';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -9,16 +9,16 @@ import { IconifyIcon } from '@vben/icons';
 import { Input } from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getToolTypeSimpleList } from '#/api/mes/tm/tool/type';
+import { getSimpleToolTypeList } from '#/api/mes/tm/tool/type';
 
 defineOptions({ name: 'TmToolTypeList' });
 
 const emit = defineEmits<{
-  select: [row?: MesTmToolTypeApi.ToolType];
+  select: [row?: MesTmToolTypeRespVO];
 }>();
 const selectedId = ref<number>(); // 当前选中工具类型编号
 const filterText = ref(''); // 工具类型搜索关键字
-const toolTypeList = ref<MesTmToolTypeApi.ToolType[]>([]); // 工具类型列表
+const toolTypeList = ref<MesTmToolTypeRespVO[]>([]);
 const filteredList = computed(() =>
   filterText.value
     ? toolTypeList.value.filter((item) => item.name?.includes(filterText.value))
@@ -44,9 +44,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesTmToolTypeApi.ToolType>,
+  } as VxeTableGridOptions<MesTmToolTypeRespVO>,
   gridEvents: {
-    cellClick: ({ row }: { row: MesTmToolTypeApi.ToolType }) => {
+    cellClick: ({ row }: { row: MesTmToolTypeRespVO }) => {
       // 再次点击同一项：取消选中
       if (selectedId.value === row.id) {
         selectedId.value = undefined;
@@ -67,7 +67,7 @@ function refreshGridData() {
 
 /** 加载工具类型列表 */
 async function loadList() {
-  toolTypeList.value = await getToolTypeSimpleList();
+  toolTypeList.value = await getSimpleToolTypeList();
   refreshGridData();
 }
 
@@ -84,6 +84,7 @@ watch(filterText, () => {
   refreshGridData();
 });
 
+/** 初始化 */
 onMounted(loadList);
 
 defineExpose({ loadList, reset });

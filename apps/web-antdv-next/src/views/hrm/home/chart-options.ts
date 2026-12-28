@@ -1,10 +1,10 @@
 import type { EChartsOption } from '@vben/plugins/echarts';
 
-import type { HrmHomeApi } from '#/api/hrm/home';
+import type { HrmHrHomeStatisticsSalaryDept } from '#/api/hrm/home';
 
 /** 部门薪资占比饼图配置 */
 export function getSalaryDeptPieChartOptions(
-  deptProportions: HrmHomeApi.HrHomeSalaryDept[],
+  deptProportions: HrmHrHomeStatisticsSalaryDept[],
 ): EChartsOption {
   return {
     title: {

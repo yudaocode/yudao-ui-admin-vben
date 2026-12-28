@@ -1,22 +1,28 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type {
+  ErpPurchaseReturnItemRespVO,
+  ErpPurchaseReturnRespVO,
+} from '#/api/erp/purchase/return';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { erpNumberFormatter, erpPriceInputFormatter } from '@vben/utils';
+import { markRaw } from 'vue';
+
+import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
+import { formatYuan } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getAccountSimpleList } from '#/api/erp/finance/account';
-import { getProductSimpleList } from '#/api/erp/product/product';
-import { getSupplierSimpleList } from '#/api/erp/purchase/supplier';
-import { getWarehouseSimpleList } from '#/api/erp/stock/warehouse';
-import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
+import { ErpAccountSelect } from '#/views/erp/finance/account/components';
+import { ErpProductSelect } from '#/views/erp/product/product/components';
+import { ErpSupplierSelect } from '#/views/erp/purchase/supplier/components';
+import { ErpWarehouseSelect } from '#/views/erp/stock/warehouse/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'edit';
 
-/** 表单的配置项 */
+/** 新增/修改的表单 */
 export function useFormSchema(formType: FormType): VbenFormSchema[] {
   return [
     {
@@ -43,8 +49,8 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
       componentProps: {
         disabled: formType === 'detail',
         placeholder: '选择退货时间',
-        type: 'datetime',
-        format: 'YYYY-MM-DD HH:mm:ss',
+        type: 'date',
+        format: 'YYYY-MM-DD',
         valueFormat: 'x',
         class: '!w-full',
       },
@@ -64,15 +70,12 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
     {
       fieldName: 'supplierId',
       label: '供应商',
-      component: 'ApiSelect',
+      component: markRaw(ErpSupplierSelect),
       componentProps: {
         disabled: true,
         placeholder: '请选择供应商',
         clearable: true,
         filterable: true,
-        api: getSupplierSimpleList,
-        labelField: 'name',
-        valueField: 'id',
       },
       rules: 'required',
     },
@@ -92,7 +95,6 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
       label: '附件',
       component: 'FileUpload',
       componentProps: {
-        maxNumber: 1,
         maxSize: 10,
         accept: [
           'pdf',
@@ -136,7 +138,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
       component: 'InputNumber',
       componentProps: {
         precision: 2,
-        formatter: erpPriceInputFormatter,
+        formatter: (value) => formatYuan(value),
         disabled: true,
         controlsPosition: 'right',
         class: '!w-full',
@@ -149,7 +151,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
       componentProps: {
         placeholder: '优惠后金额',
         precision: 2,
-        formatter: erpPriceInputFormatter,
+        formatter: (value) => formatYuan(value),
         disabled: true,
         controlsPosition: 'right',
         class: '!w-full',
@@ -176,7 +178,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         disabled: formType === 'detail',
         placeholder: '请输入其他费用',
         precision: 2,
-        formatter: erpPriceInputFormatter,
+        formatter: (value) => formatYuan(value),
         controlsPosition: 'right',
         class: '!w-full',
       },
@@ -184,15 +186,14 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
     {
       fieldName: 'accountId',
       label: '结算账户',
-      component: 'ApiSelect',
+      component: markRaw(ErpAccountSelect),
       componentProps: {
         placeholder: '请选择结算账户',
         clearable: true,
         filterable: true,
-        api: getAccountSimpleList,
-        labelField: 'name',
-        valueField: 'id',
+        autoSelect: formType === 'create',
       },
+      rules: 'selectRequired',
     },
     {
       fieldName: 'totalPrice',
@@ -233,7 +234,7 @@ export function useFormItemColumns(
       field: 'stockCount',
       title: '库存',
       minWidth: 80,
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
     },
     {
       field: 'productBarCode',
@@ -254,7 +255,7 @@ export function useFormItemColumns(
     {
       field: 'inCount',
       title: '已入库',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
       fixed: 'right',
       visible: formData && formData[0]?.inCount !== undefined,
@@ -262,7 +263,7 @@ export function useFormItemColumns(
     {
       field: 'returnCount',
       title: '已退货',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
       fixed: 'right',
       visible: formData && formData[0]?.returnCount !== undefined,
@@ -286,7 +287,7 @@ export function useFormItemColumns(
       fixed: 'right',
       title: '产品金额',
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       fixed: 'right',
@@ -300,14 +301,14 @@ export function useFormItemColumns(
       field: 'taxPrice',
       title: '税额',
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'totalPrice',
       fixed: 'right',
       title: '合计金额',
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '操作',
@@ -334,14 +335,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'productId',
       label: '产品',
-      component: 'ApiSelect',
+      component: markRaw(ErpProductSelect),
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择产品',
         clearable: true,
-        filterable: true,
-        api: getProductSimpleList,
-        labelField: 'name',
-        valueField: 'id',
       },
     },
     {
@@ -356,40 +354,31 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'supplierId',
       label: '供应商',
-      component: 'ApiSelect',
+      component: markRaw(ErpSupplierSelect),
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择供应商',
         clearable: true,
         filterable: true,
-        api: getSupplierSimpleList,
-        labelField: 'name',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'warehouseId',
       label: '仓库',
-      component: 'ApiSelect',
+      component: markRaw(ErpWarehouseSelect),
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择仓库',
         clearable: true,
-        filterable: true,
-        api: getWarehouseSimpleList,
-        labelField: 'name',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'creator',
       label: '创建人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
         placeholder: '请选择创建人',
         clearable: true,
-        filterable: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
       },
     },
     {
@@ -399,6 +388,16 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请输入关联订单号',
         clearable: true,
+      },
+    },
+    {
+      fieldName: 'accountId',
+      label: '结算账户',
+      component: markRaw(ErpAccountSelect),
+      componentProps: {
+        placeholder: '请选择结算账户',
+        clearable: true,
+        filterable: true,
       },
     },
     {
@@ -420,7 +419,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '审批状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.ERP_AUDIT_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.ERP_AUDIT_STATUS),
         placeholder: '请选择审批状态',
         clearable: true,
       },
@@ -438,11 +437,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<ErpPurchaseReturnRespVO>['columns'] {
   return [
     {
       type: 'checkbox',
-      width: 50,
+      width: 40,
       fixed: 'left',
     },
     {
@@ -476,27 +475,26 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalCount',
       title: '总数量',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
     },
     {
       field: 'totalPrice',
       title: '应退金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'refundPrice',
       title: '已退金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'unRefundPrice',
       title: '未退金额',
-      formatter: ({ row }) => {
-        return `${erpNumberFormatter(row.totalPrice - row.refundPrice, 2)}元`;
-      },
+      formatter: ({ row }) =>
+        `${formatYuan(row.totalPrice - row.refundPrice)}元`,
       minWidth: 120,
     },
     {
@@ -517,7 +515,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-/** 列表的搜索表单 */
+/** 选择采购订单的搜索表单 */
 export function useOrderGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -532,14 +530,11 @@ export function useOrderGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'productId',
       label: '产品',
-      component: 'ApiSelect',
+      component: markRaw(ErpProductSelect),
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择产品',
         clearable: true,
-        filterable: true,
-        api: getProductSimpleList,
-        labelField: 'name',
-        valueField: 'id',
       },
     },
     {
@@ -554,7 +549,7 @@ export function useOrderGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 列表的字段 */
+/** 选择采购订单的列表字段 */
 export function useOrderGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
@@ -593,32 +588,41 @@ export function useOrderGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalCount',
       title: '总数量',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
     },
     {
       field: 'inCount',
       title: '已入库数量',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
     },
     {
       field: 'returnCount',
       title: '已退货数量',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
     },
     {
       field: 'totalProductPrice',
       title: '金额合计',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'totalPrice',
       title: '含税金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
   ];
 }
+
+/** 采购退货明细表单行（后端明细字段 + 前端计算字段） */
+export type PurchaseReturnItemRow = {
+  seq?: number; // 前端行号
+  totalCount?: number; // 订单项原数量（前端计算）
+  returnCount?: number; // 已退货数量
+  totalProductPrice?: number; // 产品金额（前端计算）
+  totalPrice?: number; // 含税金额（前端计算）
+} & Partial<ErpPurchaseReturnItemRespVO>;

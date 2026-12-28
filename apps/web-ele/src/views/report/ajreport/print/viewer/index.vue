@@ -1,3 +1,4 @@
+<!-- 打印模板预览页，也供匿名分享页复用 -->
 <script lang="ts" setup>
 import type { PropType } from 'vue';
 
@@ -7,7 +8,8 @@ import type {
   PrintSampleData,
 } from '@vben/plugins/ajreport/runtime';
 
-import type { ReportAjPrintApi } from '#/api/report/ajreport/print';
+import type { AjDataSetCodeRespVO } from '#/api/report/ajreport/data-set';
+import type { AjPrintRespVO } from '#/api/report/ajreport/print';
 
 import {
   computed,
@@ -34,6 +36,7 @@ import {
   AjPrintPreview as PrintPreview,
   summarizePrintSample,
 } from '@vben/plugins/ajreport/runtime';
+import { parseId } from '@vben/utils';
 
 import {
   ElAlert,
@@ -77,15 +80,14 @@ const props = defineProps({
   },
 });
 
-/** 数据来源 */
-const SOURCE = { DATA_SET: 'dataSet', SAMPLE: 'sample' } as const;
+const SOURCE = { DATA_SET: 'dataSet', SAMPLE: 'sample' } as const; // 数据来源
 
 const route = useRoute();
 const { hasAccessByCodes } = useAccess();
 
 const shareName = ref(props.fileName); // 分享：模板名称，取到模板后换成服务端返回的
 
-const template = ref<ReportAjPrintApi.Print>();
+const template = ref<AjPrintRespVO>();
 const content = ref<PrintContent>();
 const data = ref<PrintSampleData>();
 const loadError = ref('');
@@ -97,19 +99,18 @@ const renderKey = ref(0);
 const state = ref<{ pageCount: number }>();
 const previewRef = ref<InstanceType<typeof PrintPreview>>();
 const source = ref<(typeof SOURCE)[keyof typeof SOURCE]>(SOURCE.SAMPLE);
-const dataSet = ref<null | ReportAjPrintApi.PrintDataSet>(null); // 模板关联的数据集：字段、查询参数
+const dataSet = ref<AjDataSetCodeRespVO | null>(null); // 模板关联的数据集：字段、查询参数
 const dataSetLoading = ref(false);
 const dataSetParams = ref<
   { description?: string; name: string; required?: boolean; value: string }[]
 >([]);
 const dataSetMode = ref<PrintDataSetMode>('single');
 const emptyResult = ref(false); // 上一次查询没有数据
-// 页面已离开：之后返回的请求不再更新页面、不再换令牌
-let unmounted = false;
+let unmounted = false; // 页面已离开：之后返回的请求不再更新页面、不再换令牌
 // 当前模板的请求（模板、数据集、取数、PDF）：换模板或离开页面时作废，之前的请求返回后丢弃（不中止底层请求）
 let loadAbort = new AbortController();
 
-// 后台预览：模板查询或设计权限任一即可（与后端 AjPrintController 一致）；匿名分享凭令牌
+// 后台预览：模板查询或设计权限任一即可；匿名分享凭令牌
 const hasViewPermission = computed(
   () =>
     !!props.shareToken ||
@@ -124,12 +125,11 @@ const title = computed(() => {
     : '打印模板预览';
 });
 const rowSummary = computed(() => summarizePrintSample(data.value));
-/** 按数据集取数时需等数据集加载完且可用；样例 JSON 不受影响 */
 const dataSetReady = computed(
   () =>
     source.value !== SOURCE.DATA_SET ||
     (!dataSetLoading.value && !!dataSet.value),
-);
+); // 按数据集取数时需等数据集加载完且可用；样例 JSON 不受影响
 
 /** 样例、查询条件变化或解析失败时清掉旧预览，避免打印、下载的不是当前数据 */
 function clearPreview() {
@@ -206,7 +206,7 @@ async function loadTemplate() {
   loadAbort.abort();
   loadAbort = new AbortController();
   const signal = loadAbort.signal;
-  const id = Number(route.query.id);
+  const id = parseId(route.query.id);
   if (!id) {
     loadError.value = '缺少模板编号';
     return;
@@ -415,14 +415,6 @@ async function handleDownloadPdf() {
   }
 }
 
-/** 初始化：分享按令牌加载，后台按路由的模板编号加载 */
-onMounted(() => {
-  if (!hasViewPermission.value) {
-    return;
-  }
-  void (props.shareToken ? loadShare() : loadTemplate());
-});
-
 /** 同一标签页改 query.id（含浏览器前进、后退）时组件复用、不重新挂载：清掉旧模板后按新编号重新加载 */
 watch(
   () => route.query.id,
@@ -435,6 +427,15 @@ watch(
   },
 );
 
+/** 初始化：分享按令牌加载，后台按路由的模板编号加载 */
+onMounted(() => {
+  if (!hasViewPermission.value) {
+    return;
+  }
+  void (props.shareToken ? loadShare() : loadTemplate());
+});
+
+/** 卸载 */
 onBeforeUnmount(() => {
   unmounted = true;
   loadAbort.abort();
@@ -589,11 +590,11 @@ onBeforeUnmount(() => {
               {{ source === SOURCE.DATA_SET ? '查询结果' : '样例数据' }}
             </div>
             <div class="break-all text-[13px]">
-              {{ emptyResult ? '查询结果为空' : rowSummary || '-' }}
+              {{ emptyResult ? '查询结果为空' : rowSummary }}
             </div>
             <div class="text-muted-foreground mb-1 mt-3 text-xs">页数</div>
             <div class="break-all text-[13px]">
-              {{ state?.pageCount ?? '-' }}
+              {{ state?.pageCount }}
             </div>
             <div class="text-muted-foreground mt-4 text-xs leading-relaxed">
               {{

@@ -1,8 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmCustomerRespVO } from '#/api/crm/customer';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -30,7 +31,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '所属行业',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.CRM_CUSTOMER_INDUSTRY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_CUSTOMER_INDUSTRY),
         placeholder: '请选择所属行业',
         clearable: true,
       },
@@ -40,7 +41,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '客户级别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.CRM_CUSTOMER_LEVEL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_CUSTOMER_LEVEL),
         placeholder: '请选择客户级别',
         clearable: true,
       },
@@ -50,7 +51,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '客户来源',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.CRM_CUSTOMER_SOURCE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_CUSTOMER_SOURCE),
         placeholder: '请选择客户来源',
         clearable: true,
       },
@@ -58,7 +59,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+/** 列表的字段 */
+export function useGridColumns(): VxeTableGridOptions<CrmCustomerRespVO>['columns'] {
   return [
     {
       title: '客户名称',

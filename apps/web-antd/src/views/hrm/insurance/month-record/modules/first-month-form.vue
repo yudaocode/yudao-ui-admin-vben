@@ -63,6 +63,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
+/** 供父组件打开表单弹窗 */
 defineExpose({
   open: () => modalApi.open(),
 });

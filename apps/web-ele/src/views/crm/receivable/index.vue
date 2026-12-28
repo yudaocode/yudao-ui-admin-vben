@@ -1,12 +1,14 @@
+<!-- 回款列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmReceivableApi } from '#/api/crm/receivable';
+import type { CrmReceivableRespVO } from '#/api/crm/receivable';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { CrmAuditStatusEnum } from '@vben/constants';
+import { download } from '@vben/utils';
 
 import {
   ElButton,
@@ -25,69 +27,65 @@ import {
 } from '#/api/crm/receivable';
 import { $t } from '#/locales';
 
+import { ReceivableForm } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 
 const { push } = useRouter();
 const sceneType = ref('1');
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: ReceivableForm,
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 处理场景类型的切换 */
-function handleChangeSceneType(key: number | string) {
-  sceneType.value = key.toString();
-  gridApi.query();
+/** 新增或编辑回款 */
+function handleForm(row?: CrmReceivableRespVO) {
+  formModalApi.setData(row ? { receivable: row } : null).open();
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const formValues = await gridApi.formApi.getValues();
-  const data = await exportReceivable({
-    sceneType: sceneType.value,
-    ...formValues,
-  });
-  downloadFileFromBlobPart({ fileName: '回款.xls', source: data });
-}
-
-/** 创建回款 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑回款 */
-function handleEdit(row: CrmReceivableApi.Receivable) {
-  formModalApi.setData({ receivable: row }).open();
+/** 查看回款详情 */
+function handleDetail(row: CrmReceivableRespVO) {
+  push({ name: 'CrmReceivableDetail', params: { id: row.id } });
 }
 
 /** 删除回款 */
-async function handleDelete(row: CrmReceivableApi.Receivable) {
+async function handleDelete(row: CrmReceivableRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.no]),
   });
   try {
-    await deleteReceivable(row.id!);
+    // 发起删除
+    await deleteReceivable(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.no]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 提交审核 */
-async function handleSubmit(row: CrmReceivableApi.Receivable) {
+/** 导出回款 */
+async function handleExport() {
+  const formValues = await gridApi.formApi.getValues();
+  const data = await exportReceivable({
+    sceneType: Number(sceneType.value),
+    ...formValues,
+  });
+  download.excel(data, '回款.xls');
+}
+
+/** 提交回款审批 */
+async function handleSubmit(row: CrmReceivableRespVO) {
   const loadingInstance = ElLoading.service({
     text: '提交审核中...',
   });
   try {
-    await submitReceivable(row.id!);
+    await submitReceivable(row.id);
     ElMessage.success('提交审核成功');
     handleRefresh();
   } finally {
@@ -95,27 +93,28 @@ async function handleSubmit(row: CrmReceivableApi.Receivable) {
   }
 }
 
-/** 查看回款详情 */
-function handleDetail(row: CrmReceivableApi.Receivable) {
-  push({ name: 'CrmReceivableDetail', params: { id: row.id } });
-}
-
 /** 查看客户详情 */
-function handleCustomerDetail(row: CrmReceivableApi.Receivable) {
+function handleCustomerDetail(row: CrmReceivableRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
 /** 查看合同详情 */
-function handleContractDetail(row: CrmReceivableApi.Receivable) {
+function handleContractDetail(row: CrmReceivableRespVO) {
   push({ name: 'CrmContractDetail', params: { id: row.contractId } });
 }
 
 /** 查看审批详情 */
-function handleProcessDetail(row: CrmReceivableApi.Receivable) {
+function handleProcessDetail(row: CrmReceivableRespVO) {
   push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
   });
+}
+
+/** 切换场景类型 */
+function handleChangeSceneType(key: number | string) {
+  sceneType.value = key.toString();
+  gridApi.query();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -128,14 +127,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getReceivablePage({
+        query: async ({ page }, formValues) =>
+          getReceivablePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
-            sceneType: sceneType.value,
+            sceneType: Number(sceneType.value),
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -146,7 +144,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmReceivableApi.Receivable>,
+  } as VxeTableGridOptions<CrmReceivableRespVO>,
 });
 </script>
 
@@ -163,7 +161,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid>
       <template #toolbar-actions>
         <ElTabs
@@ -184,7 +181,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['crm:receivable:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -215,7 +212,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         >
           {{ row.contract.no }}
         </ElButton>
-        <span v-else>--</span>
       </template>
       <template #actions="{ row }">
         <TableAction
@@ -226,15 +222,19 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['crm:receivable:update'],
-              onClick: handleEdit.bind(null, row),
+              ifShow: row.auditStatus === CrmAuditStatusEnum.DRAFT,
+              onClick: handleForm.bind(null, row),
             },
             {
               label: '提交审核',
               type: 'primary',
               link: true,
               auth: ['crm:receivable:update'],
-              onClick: handleSubmit.bind(null, row),
-              ifShow: row.auditStatus === 0,
+              ifShow: row.auditStatus === CrmAuditStatusEnum.DRAFT,
+              popConfirm: {
+                title: `您确定提交编号为【${row.no}】的回款审核吗？`,
+                confirm: handleSubmit.bind(null, row),
+              },
             },
             {
               label: '查看审批',
@@ -242,7 +242,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               auth: ['crm:receivable:update'],
               onClick: handleProcessDetail.bind(null, row),
-              ifShow: row.auditStatus !== 0,
+              ifShow: row.auditStatus !== CrmAuditStatusEnum.DRAFT,
             },
             {
               label: $t('common.delete'),
@@ -259,5 +259,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
+
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
@@ -11,7 +13,7 @@ const emit = defineEmits<{
   confirm: [data: { id: string; name: string }];
 }>();
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const form = ref<{ id: string; name: string }>({ id: '', name: '' });
 const modelType = ref<'message' | 'signal'>('message');
 const isEdit = ref(false);

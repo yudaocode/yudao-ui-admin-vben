@@ -1,3 +1,4 @@
+<!-- 大屏预览页，也供匿名分享页复用 -->
 <script lang="ts" setup>
 import { AjDashboardViewer } from '@vben/plugins/ajreport/dashboard';
 
@@ -11,9 +12,14 @@ import { useDashboardHost } from '../runtime/host';
  */
 defineOptions({ name: 'ReportAjDashboardViewer', inheritAttrs: false });
 
-defineProps({
-  shareToken: { type: String, default: '' },
-});
+withDefaults(
+  defineProps<{
+    shareToken?: string;
+  }>(),
+  {
+    shareToken: '',
+  },
+);
 
 const host = useDashboardHost();
 </script>

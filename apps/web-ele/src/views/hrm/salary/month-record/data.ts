@@ -1,28 +1,27 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryOptionApi } from '#/api/hrm/salary/config/option';
-import type { HrmSalaryMonthEmployeeRecordApi } from '#/api/hrm/salary/month-record/employee';
+import type { HrmSalaryOptionRespVO } from '#/api/hrm/salary/config/option';
+import type { HrmSalaryMonthEmployeeRecordRespVO } from '#/api/hrm/salary/month-record/employee';
 
-import { formatDateTime, handleTree } from '@vben/utils';
+import { markRaw } from 'vue';
 
-import { getSimpleDeptList } from '#/api/system/dept';
+import { formatDateTime } from '@vben/utils';
+
 import {
+  formatHrmDays,
+  formatHrmMoney,
   getSalaryLeafOptions,
   getSalaryOptionValue,
-} from '#/views/hrm/salary/utils/option';
-import { formatHrmDays, formatHrmMoney } from '#/views/hrm/utils/format';
+} from '#/views/hrm/utils';
+import { DeptSelect } from '#/views/system/dept/components';
 
-/** 部门单选 ApiTreeSelect 配置 */
+/** 部门单选 选择配置 */
 export function useDeptTreeSelectProps() {
   return {
-    api: async () => handleTree(await getSimpleDeptList()),
     checkStrictly: true,
     class: 'w-full',
     clearable: true,
     defaultExpandAll: true,
-    labelField: 'name',
-    valueField: 'id',
-    childrenField: 'children',
     placeholder: '请选择部门',
   };
 }
@@ -51,7 +50,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: useDeptTreeSelectProps(),
     },
   ];
@@ -59,18 +58,15 @@ export function useGridFormSchema(): VbenFormSchema[] {
 
 /** 构建动态表格列 */
 export function buildGridColumns(
-  optionHeaders?: HrmSalaryOptionApi.SalaryOption[],
-): VxeTableGridOptions<HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord>['columns'] {
+  optionHeaders?: HrmSalaryOptionRespVO[],
+): VxeTableGridOptions<HrmSalaryMonthEmployeeRecordRespVO>['columns'] {
   const optionColumns = getSalaryLeafOptions(optionHeaders).map((option) => ({
     align: 'right' as const,
     field: `option-${option.code}`,
     minWidth: 120,
     title: option.name,
-    formatter: ({
-      row,
-    }: {
-      row: HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord;
-    }) => formatHrmMoney(getSalaryOptionValue(row, option.code)),
+    formatter: ({ row }: { row: HrmSalaryMonthEmployeeRecordRespVO }) =>
+      formatHrmMoney(getSalaryOptionValue(row, option.code)),
   }));
   return [
     {
@@ -114,8 +110,8 @@ export function buildGridColumns(
 
 /** 在线编辑工资字段 */
 export function buildEditableGridColumns(
-  options: Array<Pick<HrmSalaryOptionApi.SalaryOption, 'code' | 'name'>>,
-): VxeTableGridOptions<HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord>['columns'] {
+  options: Array<Pick<HrmSalaryOptionRespVO, 'code' | 'name'>>,
+): VxeTableGridOptions<HrmSalaryMonthEmployeeRecordRespVO>['columns'] {
   return [
     { field: 'employeeName', fixed: 'left', title: '员工姓名', minWidth: 150 },
     { field: 'jobNumber', fixed: 'left', title: '工号', width: 120 },
@@ -146,6 +142,7 @@ export function buildFooterMethod(summaryMap: Record<number, number>) {
     ];
   };
 }
+
 /** 工资核算就绪员工字段 */
 export function usePayrollReadinessEmployeeGridColumns(): VxeTableGridOptions['columns'] {
   return [
@@ -165,7 +162,7 @@ export function usePayrollReadinessEmployeeGridColumns(): VxeTableGridOptions['c
       title: '入职日期',
       width: 180,
       formatter: ({ cellValue }) =>
-        cellValue ? formatDateTime(cellValue as number | string) : '-',
+        formatDateTime(cellValue as number | string),
     },
   ];
 }

@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PayNotifyApi } from '#/api/pay/notify';
+import type { PayNotifyTaskDetailRespVO } from '#/api/pay/notify';
 
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { Divider } from 'ant-design-vue';
+import { Divider, message } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getNotifyTaskDetail } from '#/api/pay/notify';
@@ -14,7 +14,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailLogColumns, useDetailSchema } from '../data';
 
-const formData = ref<PayNotifyApi.NotifyTask>();
+const detailData = ref<PayNotifyTaskDetailRespVO>();
 
 const [Description] = useDescription({
   bordered: true,
@@ -44,18 +44,23 @@ const [LogGrid, logGridApi] = useVbenVxeGrid({
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = undefined;
+      detailData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as PayNotifyApi.NotifyTask;
-    if (!data || !data.id) {
+    const data = modalApi.getData() as { id?: number };
+    if (!data?.id) {
       return;
     }
     modalApi.lock();
     try {
-      formData.value = await getNotifyTaskDetail(data.id);
-      logGridApi.grid?.reloadData(formData.value?.logs || []);
+      const res = await getNotifyTaskDetail(data.id);
+      if (!res) {
+        message.warning('记录不存在或已删除');
+        await modalApi.close();
+        return;
+      }
+      detailData.value = res;
+      logGridApi.grid?.reloadData(detailData.value?.logs || []);
     } finally {
       modalApi.unlock();
     }
@@ -70,7 +75,7 @@ const [Modal, modalApi] = useVbenModal({
     :show-cancel-button="false"
     :show-confirm-button="false"
   >
-    <Description :data="formData" />
+    <Description :data="detailData" />
 
     <Divider />
 

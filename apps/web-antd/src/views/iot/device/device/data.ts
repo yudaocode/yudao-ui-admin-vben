@@ -1,13 +1,15 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IotDeviceApi } from '#/api/iot/device/device';
+import type { IotDeviceRespVO } from '#/api/iot/device/device';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { markRaw } from 'vue';
+
+import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getSimpleDeviceGroupList } from '#/api/iot/device/group';
-import { getSimpleProductList } from '#/api/iot/product/product';
+import { DeviceGroupSelect } from '#/views/iot/device/group/components';
+import { ProductSelect } from '#/views/iot/product/product/components';
 
 /** 基础表单字段 */
 export function useBasicFormSchema(): VbenFormSchema[] {
@@ -23,11 +25,10 @@ export function useBasicFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'productId',
       label: '产品',
-      component: 'ApiSelect',
+      component: markRaw(ProductSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleProductList,
-        labelField: 'name',
-        valueField: 'id',
+        allowClear: false,
         placeholder: '请选择产品',
       },
       dependencies: {
@@ -102,11 +103,9 @@ export function useAdvancedFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'groupIds',
       label: '设备分组',
-      component: 'ApiSelect',
+      component: markRaw(DeviceGroupSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleDeviceGroupList,
-        labelField: 'name',
-        valueField: 'id',
         mode: 'multiple',
         placeholder: '请选择设备分组',
       },
@@ -170,39 +169,13 @@ export function useGroupFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'groupIds',
       label: '设备分组',
-      component: 'ApiSelect',
+      component: markRaw(DeviceGroupSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleDeviceGroupList,
-        labelField: 'name',
-        valueField: 'id',
         mode: 'multiple',
         placeholder: '请选择设备分组',
       },
       rules: 'required',
-    },
-  ];
-}
-
-/** 设备导入表单 */
-export function useImportFormSchema(): VbenFormSchema[] {
-  return [
-    {
-      fieldName: 'file',
-      label: '设备数据',
-      component: 'Upload',
-      rules: 'required',
-      help: '仅允许导入 xls、xlsx 格式文件',
-    },
-    {
-      fieldName: 'updateSupport',
-      label: '是否覆盖',
-      component: 'Switch',
-      componentProps: {
-        checkedChildren: '是',
-        unCheckedChildren: '否',
-      },
-      rules: z.boolean().default(false),
-      help: '是否更新已经存在的设备数据',
     },
   ];
 }
@@ -213,11 +186,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'productId',
       label: '产品',
-      component: 'ApiSelect',
+      component: markRaw(ProductSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleProductList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择产品',
         allowClear: true,
       },
@@ -245,7 +216,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '设备类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE),
         placeholder: '请选择设备类型',
         allowClear: true,
       },
@@ -255,7 +226,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '设备状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IOT_DEVICE_STATE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IOT_DEVICE_STATE),
         placeholder: '请选择设备状态',
         allowClear: true,
       },
@@ -263,11 +234,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'groupId',
       label: '设备分组',
-      component: 'ApiSelect',
+      component: markRaw(DeviceGroupSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleDeviceGroupList,
-        labelField: 'name',
-        valueField: 'id',
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择设备分组',
         allowClear: true,
       },
@@ -276,7 +246,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<IotDeviceApi.Device>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<IotDeviceRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {

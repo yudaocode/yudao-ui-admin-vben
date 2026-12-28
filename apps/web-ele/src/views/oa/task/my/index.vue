@@ -1,6 +1,7 @@
+<!-- 我的任务列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaTaskApi } from '#/api/oa/task';
+import type { OaTaskRespVO } from '#/api/oa/task';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { formatDate } from '@vben/utils';
@@ -10,15 +11,15 @@ import { ElLoading, ElMessage, ElProgress, ElTag } from 'element-plus';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteReceivedTask, getReceivedTaskPage } from '#/api/oa/task';
 import { $t } from '#/locales';
-import { getTaskStatusProgress } from '#/views/oa/utils/format';
+import { getTaskStatusProgress } from '#/views/oa/utils';
 
-import Detail from '../list/modules/detail.vue';
+import { OaTaskDetail } from '../components';
 import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'OaTaskMy' });
 
 const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: Detail,
+  connectedComponent: OaTaskDetail,
   destroyOnClose: true,
 });
 
@@ -28,12 +29,12 @@ function handleRefresh() {
 }
 
 /** 查看任务详情 */
-function handleDetail(row: OaTaskApi.Task) {
+function handleDetail(row: OaTaskRespVO) {
   detailModalApi.setData({ id: row.id, mode: 'received' }).open();
 }
 
 /** 删除接收的任务 */
-async function handleDelete(row: OaTaskApi.Task) {
+async function handleDelete(row: OaTaskRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -56,13 +57,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getReceivedTaskPage({
+        query: async ({ page }, formValues) =>
+          getReceivedTaskPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -73,7 +73,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaTaskApi.Task>,
+  } as VxeTableGridOptions<OaTaskRespVO>,
 });
 </script>
 

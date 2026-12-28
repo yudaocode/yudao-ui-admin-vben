@@ -1,10 +1,11 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { MpDraftItem } from '#/api/mp/draft';
 
 import { formatDateTime } from '@vben/utils';
 
-/** 获取表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+/** 列表的字段 */
+export function useGridColumns(): VxeTableGridOptions<MpDraftItem>['columns'] {
   return [
     {
       field: 'cover',
@@ -20,9 +21,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'updateTime',
       title: '修改时间',
-      formatter: ({ row }) => {
-        return formatDateTime(row.updateTime * 1000);
-      },
+      formatter: ({ row }) => formatDateTime(row.updateTime * 1000),
     },
     {
       title: '操作',

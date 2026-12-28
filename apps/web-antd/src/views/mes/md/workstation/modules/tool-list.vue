@@ -2,9 +2,12 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdWorkstationToolApi } from '#/api/mes/md/workstation/tool';
+import type {
+  MesMdWorkstationToolRespVO,
+  MesMdWorkstationToolSaveReqVO,
+} from '#/api/mes/md/workstation/tool';
 
-import { computed, ref, watch } from 'vue';
+import { computed, markRaw, ref, watch } from 'vue';
 
 import { message, Modal } from 'ant-design-vue';
 
@@ -16,8 +19,8 @@ import {
   getWorkstationToolList,
   updateWorkstationTool,
 } from '#/api/mes/md/workstation/tool';
-import { getToolTypeSimpleList } from '#/api/mes/tm/tool/type';
 import { $t } from '#/locales';
+import { TmToolTypeSelect } from '#/views/mes/tm/tool/type/components';
 
 defineOptions({ name: 'MesMdWorkstationToolList' });
 
@@ -31,11 +34,11 @@ const props = withDefaults(
   },
 );
 
-const isReadOnly = computed(() => props.formType === 'detail'); // 是否只读
+const isReadOnly = computed(() => props.formType === 'detail');
 const formOpen = ref(false); // 工装夹具表单是否打开
-const formLoading = ref(false); // 工装夹具表单提交中
-const formData = ref<MesMdWorkstationToolApi.WorkstationTool>();
-const list = ref<MesMdWorkstationToolApi.WorkstationTool[]>([]); // 工装夹具列表
+const formLoading = ref(false);
+const formData = ref<MesMdWorkstationToolRespVO>();
+const list = ref<MesMdWorkstationToolRespVO[]>([]);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -60,13 +63,11 @@ const [Form, formApi] = useVbenForm({
     {
       fieldName: 'toolTypeId',
       label: '工具类型',
-      component: 'ApiSelect',
+      component: markRaw(TmToolTypeSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getToolTypeSimpleList,
-        labelField: 'name',
         placeholder: '请选择工具类型',
-        valueField: 'id',
       },
       dependencies: {
         triggerFields: ['id'],
@@ -144,11 +145,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesMdWorkstationToolApi.WorkstationTool>,
+  } as VxeTableGridOptions<MesMdWorkstationToolRespVO>,
 });
 
-/** 加载工装夹具列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   gridApi.setLoading(true);
   try {
     list.value = await getWorkstationToolList(props.workstationId);
@@ -158,8 +159,8 @@ async function getList() {
   }
 }
 
-/** 打开工装夹具表单 */
-async function openForm(row?: MesMdWorkstationToolApi.WorkstationTool) {
+/** 新增或编辑工装夹具 */
+async function handleForm(row?: MesMdWorkstationToolRespVO) {
   formOpen.value = true;
   formData.value = row;
   await formApi.reset();
@@ -172,20 +173,21 @@ async function openForm(row?: MesMdWorkstationToolApi.WorkstationTool) {
 
 /** 提交工装夹具表单 */
 async function submitForm() {
+  // 校验表单
   const { valid } = await formApi.validate();
   if (!valid) {
     return;
   }
   formLoading.value = true;
   try {
-    const data =
-      (await formApi.getValues()) as MesMdWorkstationToolApi.WorkstationTool;
+    const data = (await formApi.getValues()) as MesMdWorkstationToolSaveReqVO;
+    // 提交请求
     await (formData.value?.id
       ? updateWorkstationTool(data)
       : createWorkstationTool(data));
     formOpen.value = false;
     message.success($t('ui.actionMessage.operationSuccess'));
-    await getList();
+    await handleRefresh();
   } finally {
     formLoading.value = false;
   }
@@ -193,16 +195,18 @@ async function submitForm() {
 
 /** 删除工装夹具 */
 async function handleDelete(id: number) {
+  // 发起删除
   await deleteWorkstationTool(id);
   message.success($t('ui.actionMessage.deleteSuccess', ['工装夹具']));
-  await getList();
+  // 刷新列表
+  await handleRefresh();
 }
 
 watch(
   () => props.workstationId,
   (value) => {
     if (value) {
-      getList();
+      handleRefresh();
     }
   },
   { immediate: true },
@@ -217,7 +221,7 @@ watch(
           {
             label: '添加工具',
             type: 'primary',
-            onClick: openForm.bind(null, undefined),
+            onClick: handleForm.bind(null, undefined),
           },
         ]"
       />
@@ -229,7 +233,7 @@ watch(
             {
               label: '编辑',
               type: 'link',
-              onClick: openForm.bind(null, row),
+              onClick: handleForm.bind(null, row),
             },
             {
               label: '删除',
@@ -237,7 +241,7 @@ watch(
               danger: true,
               popConfirm: {
                 title: '确认删除该工装夹具吗？',
-                confirm: handleDelete.bind(null, row.id!),
+                confirm: handleDelete.bind(null, row.id),
               },
             },
           ]"

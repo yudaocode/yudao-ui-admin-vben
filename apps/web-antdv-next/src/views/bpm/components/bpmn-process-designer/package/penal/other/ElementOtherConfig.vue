@@ -15,9 +15,13 @@ const props = defineProps({
 const documentation = ref('');
 const bpmnElement = ref();
 
-const bpmnInstances = () => (window as any).bpmnInstances;
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any).bpmnInstances;
+}
 
-const updateDocumentation = () => {
+/** 更新元素文档说明 */
+function updateDocumentation() {
   (bpmnElement.value && bpmnElement.value.id === props.id) ||
     (bpmnElement.value = bpmnInstances().elementRegistry.get(props.id));
   const documentations = bpmnInstances().bpmnFactory.create(
@@ -29,11 +33,7 @@ const updateDocumentation = () => {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
     documentation: [documentations],
   });
-};
-
-onBeforeUnmount(() => {
-  bpmnElement.value = null;
-});
+}
 
 watch(
   () => props.id,
@@ -53,6 +53,11 @@ watch(
   },
   { immediate: true },
 );
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  bpmnElement.value = null;
+});
 </script>
 
 <template>

@@ -1,14 +1,14 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { DescriptionItemSchema } from '#/components/description';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
 import { useUserStore } from '@vben/stores';
 import { formatDateTime } from '@vben/utils';
 
-import { getSimpleUserList } from '#/api/system/user';
 import { DictTag } from '#/components/dict-tag';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 分配客户表单 */
 export function useDistributeFormSchema(): VbenFormSchema[] {
@@ -25,19 +25,14 @@ export function useDistributeFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'ownerUserId',
       label: '负责人',
-      component: 'ApiSelect',
-      componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
-      },
+      component: markRaw(UserSelect),
       defaultValue: userStore.userInfo?.id,
       rules: 'required',
     },
   ];
 }
 
-/** 详情页的字段 */
+/** 详情头部的字段 */
 export function useDetailSchema(): DescriptionItemSchema[] {
   return [
     {
@@ -63,7 +58,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
   ];
 }
 
-/** 详情页的基础字段 */
+/** 详情基本信息的字段 */
 export function useDetailBaseSchema(): DescriptionItemSchema[] {
   return [
     {
@@ -114,6 +109,15 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
       render: (val) =>
         h(DictTag, {
           type: DICT_TYPE.CRM_CUSTOMER_INDUSTRY,
+          value: val,
+        }),
+    },
+    {
+      field: 'level',
+      label: '客户级别',
+      render: (val) =>
+        h(DictTag, {
+          type: DICT_TYPE.CRM_CUSTOMER_LEVEL,
           value: val,
         }),
     },

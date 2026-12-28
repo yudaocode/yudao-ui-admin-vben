@@ -1,19 +1,23 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaMeetingRoomBookingRespVO } from '#/api/oa/meetingroom/booking';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
 
-import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { formatDateTime, handleTree } from '@vben/utils';
+import {
+  BpmProcessInstanceStatus,
+  DICT_TYPE,
+  OaMeetingRoomReminderType,
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
+import { formatDateTime } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
-import { OaMeetingRoomReminderType } from '#/views/oa/utils/constants';
-import { UserSelect } from '#/views/system/user/components';
+import { DeptSelect } from '#/views/system/dept/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -102,7 +106,7 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'moderatorUserId',
       label: '主持人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择主持人',
       },
@@ -113,10 +117,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '会议提醒',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.OA_MEETING_ROOM_REMINDER_TYPE,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_REMINDER_TYPE),
         placeholder: '请选择提醒方式',
       },
       rules: z.number().default(OaMeetingRoomReminderType.NONE),
@@ -124,7 +125,7 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'attendeeUserIds',
       label: '参会人员',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         multiple: true,
         placeholder: '请选择参会人员',
@@ -162,7 +163,6 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'FileUpload',
       componentProps: {
         maxNumber: 5,
-        multiple: true,
       },
       formItemClass: 'col-span-2',
       defaultValue: [],
@@ -189,10 +189,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         options: [
           { label: '未提交', value: BpmProcessInstanceStatus.NOT_START },
-          ...getDictOptions(
-            DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS,
-            'number',
-          ).filter((item) => item.value !== BpmProcessInstanceStatus.NOT_START),
+          ...getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS).filter(
+            (item) => item.value !== BpmProcessInstanceStatus.NOT_START,
+          ),
         ],
         clearable: true,
         placeholder: '请选择单据状态',
@@ -228,13 +227,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '申请部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
         checkStrictly: true,
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         clearable: true,
         placeholder: '请选择申请部门',
         defaultExpandAll: true,
@@ -245,7 +240,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '使用状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_MEETING_ROOM_USE_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_USE_STATUS),
         clearable: true,
         placeholder: '请选择使用状态',
       },
@@ -271,7 +266,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'creator',
       label: '创建人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择创建人',
       },
@@ -289,7 +284,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaMeetingRoomBookingRespVO>['columns'] {
   return [
     {
       field: 'no',
@@ -418,17 +413,17 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'startTime',
       label: '开始时间',
-      render: (value) => formatDateTime(value) || '-',
+      render: (value) => formatDateTime(value),
     },
     {
       field: 'endTime',
       label: '结束时间',
-      render: (value) => formatDateTime(value) || '-',
+      render: (value) => formatDateTime(value),
     },
     {
       field: 'attendeeNames',
       label: '参会人',
-      render: (value) => (value || []).join('、') || '-',
+      render: (value) => (value || []).join('、'),
     },
     {
       field: 'reminderType',
@@ -459,7 +454,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'createTime',
       label: '创建时间',
-      render: (value) => formatDateTime(value) || '-',
+      render: (value) => formatDateTime(value),
     },
     {
       field: 'description',

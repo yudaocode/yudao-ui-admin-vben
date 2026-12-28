@@ -1,15 +1,15 @@
+<!-- 邮箱账号选择 -->
 <script lang="ts" setup>
-import type { OaMailAccountApi } from '#/api/oa/mail/account';
+import type { OaMailAccountRespVO } from '#/api/oa/mail/account';
 
 import { computed } from 'vue';
 
 import { Select } from 'antdv-next';
 
-/** 邮箱账号选择 */
 defineOptions({ name: 'OaMailAccountSelect' });
 
 const props = defineProps<{
-  accounts: OaMailAccountApi.MailAccount[];
+  accounts: OaMailAccountRespVO[];
   disabled?: boolean;
 }>();
 
@@ -22,6 +22,15 @@ const options = computed(() =>
     value: account.id!,
   })),
 );
+
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : selectValue.value;
+  return props.accounts.find((item) => item.id === id)?.mail ?? '';
+}
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

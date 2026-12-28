@@ -1,5 +1,6 @@
+<!-- 会议室预定详情页 -->
 <script lang="ts" setup>
-import type { OaMeetingRoomBookingApi } from '#/api/oa/meetingroom/booking';
+import type { OaMeetingRoomBookingRespVO } from '#/api/oa/meetingroom/booking';
 
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -22,7 +23,7 @@ const props = defineProps<{ id?: number | string }>(); // 预定编号，BPM 通
 
 const route = useRoute();
 const detailLoading = ref(false); // 详情的加载中
-const detailData = ref<OaMeetingRoomBookingApi.MeetingRoomBooking>(); // 详情数据
+const detailData = ref<OaMeetingRoomBookingRespVO>(); // 详情数据
 
 const [Descriptions] = useDescription({
   border: true,
@@ -44,7 +45,6 @@ async function getInfo() {
   }
 }
 
-/** 初始化及切换预定 */
 watch(
   () => props.id || route.params.id || route.query.id,
   () => {

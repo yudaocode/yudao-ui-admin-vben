@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaNoteCategoryApi } from '#/api/oa/note/category';
+import type { OaNoteCategoryRespVO } from '#/api/oa/note/category';
 
 import { onMounted, ref } from 'vue';
 
@@ -11,7 +11,7 @@ defineOptions({ name: 'OaNoteCategorySelect' });
 
 const props = withDefaults(
   defineProps<{
-    categories?: OaNoteCategoryApi.NoteCategory[];
+    categories?: OaNoteCategoryRespVO[];
     disabled?: boolean;
     modelValue?: number;
     placeholder?: string;
@@ -28,7 +28,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined];
 }>();
 
-const categoryList = ref<OaNoteCategoryApi.NoteCategory[]>([]); // 分类列表
+const categoryList = ref<OaNoteCategoryRespVO[]>([]); // 分类列表
 const loading = ref(false); // 分类加载中
 
 /** 选中变化 */
@@ -50,10 +50,17 @@ async function getCategoryList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return categoryList.value.find((item) => item.id === id)?.name ?? '';
+}
+
 /** 初始化 */
-onMounted(() => {
-  getCategoryList();
-});
+onMounted(getCategoryList);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

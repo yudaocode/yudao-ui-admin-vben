@@ -4,10 +4,10 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 好友关系搜索表单 */
 export function useFriendGridFormSchema(): VbenFormSchema[] {
@@ -15,12 +15,12 @@ export function useFriendGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '用户',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
     },
     {
       fieldName: 'friendUserId',
       label: '好友',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择好友',
       },
@@ -31,7 +31,7 @@ export function useFriendGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.IM_FRIEND_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IM_FRIEND_STATUS),
         placeholder: '请选择好友状态',
       },
     },
@@ -41,7 +41,7 @@ export function useFriendGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
         placeholder: '请选择免打扰状态',
       },
     },
@@ -152,7 +152,7 @@ export function useFriendRequestGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'fromUserId',
       label: '发起方',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择发起方',
       },
@@ -160,7 +160,7 @@ export function useFriendRequestGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'toUserId',
       label: '接收方',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择接收方',
       },
@@ -171,10 +171,7 @@ export function useFriendRequestGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(
-          DICT_TYPE.IM_FRIEND_REQUEST_HANDLE_RESULT,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.IM_FRIEND_REQUEST_HANDLE_RESULT),
         placeholder: '请选择处理结果',
       },
     },
@@ -184,7 +181,7 @@ export function useFriendRequestGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.IM_FRIEND_ADD_SOURCE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IM_FRIEND_ADD_SOURCE),
         placeholder: '请选择添加来源',
       },
     },

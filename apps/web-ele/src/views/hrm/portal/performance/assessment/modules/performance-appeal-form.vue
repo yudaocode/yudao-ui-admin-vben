@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { HrmPerformanceAssessmentStageStatus } from '@vben/constants';
 
 import { ElMessage as message } from 'element-plus';
 
@@ -8,7 +9,6 @@ import {
   submitPerformanceAssessmentAppeal,
 } from '#/api/hrm/portal/performance/assessment';
 import { FileUpload } from '#/components/upload';
-import { HrmPerformanceAssessmentStageStatus } from '#/views/hrm/utils/constants';
 
 import { useAppealFormSchema } from '../data';
 
@@ -26,11 +26,15 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
-    const values = await formApi.getValues();
-    if (!values.assessmentId) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
+      const values = await formApi.getValues();
+      if (!values.assessmentId) {
+        return;
+      }
       await submitPerformanceAssessmentAppeal({
         assessmentId: values.assessmentId as number,
         appealReason: values.appealReason as string,
@@ -45,7 +49,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const assessmentId = (modalApi.getData() as { assessmentId?: number })
       ?.assessmentId;
     if (!assessmentId) {

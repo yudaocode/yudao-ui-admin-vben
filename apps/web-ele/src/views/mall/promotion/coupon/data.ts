@@ -1,11 +1,11 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CouponPageItemRespVO } from '#/api/mall/promotion/coupon/coupon';
 
 import { DICT_TYPE } from '@vben/constants';
 
 import { getRangePickerDefaultProps } from '#/utils';
-
-import { discountFormat } from './formatter';
+import { discountFormat } from '#/views/mall/utils';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -32,7 +32,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<CouponPageItemRespVO>['columns'] {
   return [
     {
       field: 'nickname',
@@ -66,9 +66,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'discountPrice',
       title: '优惠力度',
       minWidth: 110,
-      formatter: ({ row }) => {
-        return discountFormat(row);
-      },
+      formatter: ({ row }) => discountFormat(row),
     },
     {
       field: 'takeType',

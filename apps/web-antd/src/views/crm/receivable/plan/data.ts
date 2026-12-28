@@ -1,18 +1,23 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmReceivablePlanRespVO } from '#/api/crm/receivable/plan';
+
+import { markRaw, ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
-import { erpPriceInputFormatter } from '@vben/utils';
+import { formatYuan } from '@vben/utils';
 
-import { getContractSimpleList } from '#/api/crm/contract';
-import { getCustomerSimpleList } from '#/api/crm/customer';
-import { getSimpleUserList } from '#/api/system/user';
+import { getSimpleContractList } from '#/api/crm/contract';
+import { ContractSelect } from '#/views/crm/contract/components';
+import { CustomerSelect } from '#/views/crm/customer/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
   const userStore = useUserStore();
+  const contractUnreceivedPrice = ref<number>();
   return [
     {
       fieldName: 'id',
@@ -34,12 +39,8 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
     {
       fieldName: 'ownerUserId',
       label: '负责人',
-      component: 'ApiSelect',
-      componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
-      },
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       dependencies: {
         triggerFields: ['id'],
         disabled: (values) => values.id,
@@ -50,13 +51,14 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: '客户',
-      component: 'ApiSelect',
+      component: markRaw(CustomerSelect),
+      modelPropName: 'modelValue',
       rules: 'required',
       componentProps: {
-        api: getCustomerSimpleList,
-        labelField: 'name',
-        valueField: 'id',
-        onChange: () => formApi?.setFieldValue('contractId', undefined),
+        onChange: () => {
+          contractUnreceivedPrice.value = undefined;
+          void formApi?.setFieldValue('contractId', undefined);
+        },
         placeholder: '请选择客户',
         allowClear: true,
       },
@@ -68,7 +70,8 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
     {
       fieldName: 'contractId',
       label: '合同',
-      component: 'Select',
+      component: markRaw(ContractSelect),
+      modelPropName: 'modelValue',
       rules: 'required',
       componentProps: {
         options: [],
@@ -85,21 +88,16 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
               placeholder: '请选择客户',
             };
           }
-          const res = await getContractSimpleList(values.customerId);
+          const res = await getSimpleContractList(values.customerId);
           return {
-            options: res.map((item) => ({
-              label: item.name,
-              value: item.id,
-            })),
+            options: res,
             placeholder: '请选择合同',
-            onChange: (value: number) => {
+            onChange: (value?: number) => {
               const contract = res.find((item) => item.id === value);
-              if (contract) {
-                void formApi?.setFieldValue(
-                  'price',
-                  contract.totalPrice - contract.totalReceivablePrice,
-                );
-              }
+              contractUnreceivedPrice.value = contract
+                ? (contract.totalPrice ?? 0) -
+                  (contract.totalReceivablePrice ?? 0)
+                : undefined;
             },
           };
         },
@@ -110,6 +108,10 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       label: '计划回款金额',
       component: 'InputNumber',
       rules: 'required',
+      description: () =>
+        contractUnreceivedPrice.value === undefined
+          ? ''
+          : `合同未回款金额：${formatYuan(contractUnreceivedPrice.value)} 元`,
       componentProps: {
         class: '!w-full',
         placeholder: '请输入计划回款金额',
@@ -144,7 +146,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       label: '回款方式',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE),
         placeholder: '请选择回款方式',
       },
     },
@@ -167,11 +169,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: '客户',
-      component: 'ApiSelect',
+      component: markRaw(CustomerSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getCustomerSimpleList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择客户',
         allowClear: true,
       },
@@ -188,7 +188,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+/** 列表的字段 */
+export function useGridColumns(): VxeTableGridOptions<CrmReceivablePlanRespVO>['columns'] {
   return [
     {
       title: '客户名称',
@@ -212,7 +213,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '计划回款金额（元）',
       field: 'price',
       minWidth: 160,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '计划回款日期',
@@ -254,7 +255,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '实际回款金额（元）',
       field: 'receivable.price',
       minWidth: 160,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '实际回款日期',
@@ -268,9 +269,9 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       minWidth: 160,
       formatter: ({ row }) => {
         if (row.receivable) {
-          return erpPriceInputFormatter(row.price - row.receivable.price);
+          return formatYuan(row.price - row.receivable.price);
         }
-        return erpPriceInputFormatter(row.price);
+        return formatYuan(row.price);
       },
     },
     {

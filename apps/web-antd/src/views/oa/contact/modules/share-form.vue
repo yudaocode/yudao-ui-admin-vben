@@ -7,18 +7,19 @@ import { message } from 'ant-design-vue';
 
 import { getContact, shareContact } from '#/api/oa/contact';
 import { $t } from '#/locales';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const contactId = ref<number>(); // 共享联系人编号
 const shareUserIds = ref<number[]>([]); // 共享接收人编号列表
 const sharedUserIds = ref<number[]>([]); // 已共享的接收人编号列表
 
-/** 是否存在新增的共享接收人 */
 const hasNewReceiver = computed(() =>
   shareUserIds.value.some((id) => !sharedUserIds.value.includes(id)),
-);
+); // 是否存在新增的共享接收人
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
@@ -44,7 +45,6 @@ const [Modal, modalApi] = useVbenModal({
       sharedUserIds.value = [];
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { id: number };
     if (!data?.id) {
       return;
@@ -74,7 +74,7 @@ const [Modal, modalApi] = useVbenModal({
     <div class="mx-4">
       <div class="flex items-center gap-2">
         <span class="w-20 shrink-0">共享接收人</span>
-        <UserSelect
+        <UserDialogSelect
           v-model="shareUserIds"
           class="flex-1"
           multiple

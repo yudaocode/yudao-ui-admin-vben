@@ -1,10 +1,10 @@
 <script lang="ts" setup>
-import type { InfraRedisApi } from '#/api/infra/redis';
+import type { RedisMonitorRespVO } from '#/api/infra/redis';
 
 import { useDescription } from '#/components/description';
 
 defineProps<{
-  redisData?: InfraRedisApi.RedisMonitorInfo;
+  redisData?: RedisMonitorRespVO;
 }>();
 
 const [Descriptions] = useDescription({

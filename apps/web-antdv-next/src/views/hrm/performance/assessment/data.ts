@@ -1,8 +1,15 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceAssessmentApi } from '#/api/hrm/performance/assessment';
+import type {
+  HrmPerformanceArchiveEmployeeRespVO,
+  HrmPerformanceAssessmentRespVO,
+} from '#/api/hrm/performance/assessment';
+
+import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
+
+import { PerformanceArchivePlanSelect } from '#/views/hrm/performance/plan/components';
 
 /** 档案员工列表搜索 */
 export function useArchiveGridFormSchema(): VbenFormSchema[] {
@@ -20,9 +27,9 @@ export function useArchiveGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 档案员工列表列 */
-export function useArchiveGridColumns(): VxeTableGridOptions<HrmPerformanceAssessmentApi.PerformanceArchiveEmployee>['columns'] {
+export function useArchiveGridColumns(): VxeTableGridOptions<HrmPerformanceArchiveEmployeeRespVO>['columns'] {
   return [
-    { type: 'checkbox', width: 46 },
+    { type: 'checkbox', width: 40 },
     {
       field: 'employeeName',
       title: '员工姓名',
@@ -67,9 +74,9 @@ export function useArchiveGridColumns(): VxeTableGridOptions<HrmPerformanceAsses
 }
 
 /** 员工历史考核列表列 */
-export function useEmployeeArchiveGridColumns(): VxeTableGridOptions<HrmPerformanceAssessmentApi.PerformanceAssessment>['columns'] {
+export function useEmployeeArchiveGridColumns(): VxeTableGridOptions<HrmPerformanceAssessmentRespVO>['columns'] {
   return [
-    { type: 'checkbox', width: 46 },
+    { type: 'checkbox', width: 40 },
     {
       field: 'name',
       title: '方案名称',
@@ -96,16 +103,14 @@ export function useEmployeeArchiveGridColumns(): VxeTableGridOptions<HrmPerforma
 }
 
 /** 员工历史筛选 */
-export function useEmployeeArchiveFormSchema(
-  planOptions: { label: string; value: number }[],
-): VbenFormSchema[] {
+export function useEmployeeArchiveFormSchema(): VbenFormSchema[] {
   return [
     {
       fieldName: 'planId',
       label: '考核计划',
-      component: 'Select',
+      component: markRaw(PerformanceArchivePlanSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        options: planOptions,
         placeholder: '请选择考核计划',
         allowClear: true,
       },

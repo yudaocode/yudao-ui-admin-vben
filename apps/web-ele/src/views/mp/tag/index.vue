@@ -1,6 +1,7 @@
+<!-- 公众号标签列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MpTagApi } from '#/api/mp/tag';
+import type { MpTagRespVO } from '#/api/mp/tag';
 
 import { ref } from 'vue';
 
@@ -11,7 +12,7 @@ import { ElLoading, ElMessage } from 'element-plus';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteTag, getTagPage, syncTag } from '#/api/mp/tag';
 import { $t } from '#/locales';
-import { WxAccountSelect } from '#/views/mp/components';
+import { MpAccountSelect } from '#/views/mp/components';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
@@ -20,13 +21,12 @@ const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
+const selectedAccountId = ref<number>();
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
-
-const selectedAccountId = ref<number>();
 
 /** 公众号变化时查询数据 */
 async function handleAccountChange(accountId: number) {
@@ -35,19 +35,8 @@ async function handleAccountChange(accountId: number) {
   await gridApi.formApi.submitForm();
 }
 
-/** 创建标签 */
-async function handleCreate() {
-  const formValues = await gridApi.formApi.getValues();
-  const accountId = formValues.accountId;
-  if (!accountId) {
-    ElMessage.warning('请先选择公众号');
-    return;
-  }
-  formModalApi.setData({ accountId }).open();
-}
-
-/** 编辑标签 */
-async function handleEdit(row: MpTagApi.Tag) {
+/** 新增或编辑公众号标签 */
+async function handleForm(row?: MpTagRespVO) {
   const formValues = await gridApi.formApi.getValues();
   const accountId = formValues.accountId;
   if (!accountId) {
@@ -57,21 +46,23 @@ async function handleEdit(row: MpTagApi.Tag) {
   formModalApi.setData({ row, accountId }).open();
 }
 
-/** 删除标签 */
-async function handleDelete(row: MpTagApi.Tag) {
+/** 删除公众号标签 */
+async function handleDelete(row: MpTagRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteTag(row.id!);
+    // 发起删除
+    await deleteTag(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 同步标签 */
+/** 同步公众号标签 */
 async function handleSync() {
   const formValues = await gridApi.formApi.getValues();
   const accountId = formValues.accountId;
@@ -80,7 +71,11 @@ async function handleSync() {
     return;
   }
 
-  await confirm('是否确认同步标签？');
+  try {
+    await confirm('是否确认同步标签？');
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: '正在同步标签...',
   });
@@ -108,13 +103,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getTagPage({
+        query: async ({ page }, formValues) =>
+          getTagPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+            accountId: formValues.accountId,
+          }),
       },
       autoLoad: false,
     },
@@ -126,7 +121,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MpTagApi.Tag>,
+  } as VxeTableGridOptions<MpTagRespVO>,
 });
 </script>
 
@@ -135,7 +130,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     <FormModal @success="handleRefresh" />
     <Grid table-title="公众号标签列表">
       <template #form-accountId>
-        <WxAccountSelect @change="handleAccountChange" />
+        <MpAccountSelect auto-select @change="handleAccountChange" />
       </template>
       <template #toolbar-tools>
         <TableAction
@@ -145,7 +140,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mp:tag:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: '同步',
@@ -166,7 +161,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['mp:tag:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: handleForm.bind(null, row),
             },
             {
               label: $t('common.delete'),

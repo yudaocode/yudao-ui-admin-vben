@@ -1,5 +1,5 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceStatisticsApi } from '#/api/hrm/attendance/statistics';
+import type { HrmAttendanceDailyDetailRespVO } from '#/api/hrm/attendance/statistics';
 
 import { formatDate } from '@vben/utils';
 
@@ -38,7 +38,7 @@ export function getAttendanceResultTagType(
 
 /** 判断每日考勤明细是否符合筛选条件 */
 export function isDailyDetailVisible(
-  item: HrmAttendanceStatisticsApi.DailyDetail,
+  item: HrmAttendanceDailyDetailRespVO,
   filter: DailyStatusFilter,
 ) {
   switch (filter) {
@@ -66,7 +66,7 @@ export function isDailyDetailVisible(
 /** 构建月度考勤日历格子 */
 export function buildCalendarDays(
   yearMonth: string,
-  dailyDetails: HrmAttendanceStatisticsApi.DailyDetail[] = [],
+  dailyDetails: HrmAttendanceDailyDetailRespVO[] = [],
 ) {
   const dailyDetailMap = new Map(
     dailyDetails.map((item) => [

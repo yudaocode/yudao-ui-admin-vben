@@ -1,23 +1,19 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsVoucherApi } from '#/api/fms/voucher';
+import type { FmsVoucherRespVO } from '#/api/fms/voucher';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { DICT_TYPE, FMS_VOUCHER_TIDY_TYPE } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDate } from '@vben/utils';
 
 import { NumberRangeInput } from '#/components/number-range-input';
-import FmsSubjectSelect from '#/views/fms/config/subject/components/subject-select.vue';
-import FmsVoucherWordSelect from '#/views/fms/config/voucher-word/components/voucher-word-select.vue';
-import { FMS_VOUCHER_TIDY_TYPE } from '#/views/fms/utils/constants';
-import { UserSelect } from '#/views/system/user/components';
+import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
+import { FmsVoucherWordSelect } from '#/views/fms/config/voucher-word/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
-const voucherStatusOptions = getDictOptions(
-  DICT_TYPE.FMS_VOUCHER_STATUS,
-  'number',
-);
+const voucherStatusOptions = getIntDictOptions(DICT_TYPE.FMS_VOUCHER_STATUS);
 
 /** 拆分数字区间到最小/最大查询字段 */
 function splitNumberRange(minFieldName: string, maxFieldName: string) {
@@ -100,7 +96,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'creatorUserId',
       label: '制单人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
     },
     {
       fieldName: 'status',
@@ -118,7 +114,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 /** 列表字段 */
 export function useGridColumns(
   showSelection: boolean,
-): VxeTableGridOptions<FmsVoucherApi.Voucher>['columns'] {
+): VxeTableGridOptions<FmsVoucherRespVO>['columns'] {
   return [
     ...(showSelection ? [{ type: 'checkbox' as const, width: 46 }] : []),
     {

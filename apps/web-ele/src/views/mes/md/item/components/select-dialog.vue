@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdItemApi } from '#/api/mes/md/item';
-import type { MesMdItemTypeApi } from '#/api/mes/md/item/type';
+import type { MesMdItemRespVO } from '#/api/mes/md/item';
+import type { MesMdItemTypeRespVO } from '#/api/mes/md/item/type';
 
 import { nextTick, ref } from 'vue';
 
@@ -18,28 +18,28 @@ import { useItemSelectGridColumns, useItemSelectGridFormSchema } from '../data';
 defineOptions({ name: 'MdItemSelectDialog' });
 
 const emit = defineEmits<{
-  selected: [rows: MesMdItemApi.Item[]];
+  selected: [rows: MesMdItemRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
-const multiple = ref(true); // 是否多选
-const selectedRows = ref<MesMdItemApi.Item[]>([]); // 已选物料列表
+const open = ref(false);
+const multiple = ref(true);
+const selectedRows = ref<MesMdItemRespVO[]>([]); // 已选物料列表
 const selectedItemTypeId = ref<number>(); // 当前筛选分类编号
 const preSelectedIds = ref<number[]>([]); // 预选物料编号列表
 const typeTreeRef = ref<InstanceType<typeof MdItemTypeTree>>(); // 物料分类树
 
 /** 获取当前表格数据 */
 function getTableRows() {
-  return gridApi.grid.getTableData().fullData as MesMdItemApi.Item[];
+  return gridApi.grid.getTableData().fullData as MesMdItemRespVO[];
 }
 
 /** 获取多选记录，包含 VXE reserve 跨页记录 */
 function getMultipleSelectedRows() {
-  const selectedMap = new Map<number, MesMdItemApi.Item>();
+  const selectedMap = new Map<number, MesMdItemRespVO>();
   const records = [
     ...(gridApi.grid.getCheckboxReserveRecords?.() ?? []),
     ...(gridApi.grid.getCheckboxRecords?.() ?? []),
-  ] as MesMdItemApi.Item[];
+  ] as MesMdItemRespVO[];
   records.forEach((row) => {
     const rowId = row.id;
     if (rowId !== undefined && rowId !== null) {
@@ -55,19 +55,19 @@ function handleCheckboxSelectChange() {
 }
 
 /** 处理单选变化 */
-function handleRadioChange(row: MesMdItemApi.Item) {
+function handleRadioChange(row: MesMdItemRespVO) {
   selectedRows.value = [row];
 }
 
 /** 多选模式下切换行勾选 */
-async function toggleMultipleRow(row: MesMdItemApi.Item) {
+async function toggleMultipleRow(row: MesMdItemRespVO) {
   const selected = gridApi.grid.isCheckedByCheckboxRow(row);
   await gridApi.grid.setCheckboxRow(row, !selected);
   selectedRows.value = getMultipleSelectedRows();
 }
 
 /** 处理行双击 */
-async function handleCellDblclick({ row }: { row: MesMdItemApi.Item }) {
+async function handleCellDblclick({ row }: { row: MesMdItemRespVO }) {
   if (multiple.value) {
     await toggleMultipleRow(row);
     return;
@@ -78,7 +78,7 @@ async function handleCellDblclick({ row }: { row: MesMdItemApi.Item }) {
 }
 
 /** 按分类筛选物料 */
-function handleItemTypeNodeClick(row: MesMdItemTypeApi.ItemType | undefined) {
+function handleItemTypeNodeClick(row: MesMdItemTypeRespVO | undefined) {
   selectedItemTypeId.value = row?.id;
   gridApi.query();
 }
@@ -130,15 +130,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       autoLoad: false,
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getItemPage({
+        query: async ({ page }, formValues) =>
+          getItemPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
             itemTypeId: selectedItemTypeId.value,
             status: CommonStatusEnum.ENABLE,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -149,12 +148,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesMdItemApi.Item>,
+  } as VxeTableGridOptions<MesMdItemRespVO>,
   gridEvents: {
     cellDblclick: handleCellDblclick,
     checkboxAll: handleCheckboxSelectChange,
     checkboxChange: handleCheckboxSelectChange,
-    radioChange: ({ row }: { row: MesMdItemApi.Item }) => {
+    radioChange: ({ row }: { row: MesMdItemRespVO }) => {
       handleRadioChange(row);
     },
   },
@@ -209,6 +208,7 @@ function handleConfirm() {
   open.value = false;
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open: openModal });
 </script>
 

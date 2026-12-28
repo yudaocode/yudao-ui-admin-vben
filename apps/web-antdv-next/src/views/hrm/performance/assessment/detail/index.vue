@@ -1,12 +1,22 @@
+<!-- 员工考核详情页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceAssessmentApi } from '#/api/hrm/performance/assessment';
+import type {
+  HrmPerformanceAssessmentQuotaRespVO,
+  HrmPerformanceAssessmentRespVO,
+  HrmPerformanceAssessmentStageRespVO,
+  HrmPerformanceProcessRecordRespVO,
+} from '#/api/hrm/performance/assessment';
 
 import { computed, h, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HrmPerformanceAssessmentStageStatus,
+  HrmPerformancePlanStatus,
+} from '@vben/constants';
 import { getDictLabel, useTabs } from '@vben/hooks';
 import { parseId } from '@vben/utils';
 
@@ -17,6 +27,7 @@ import {
   DescriptionsItem,
   Empty,
   Steps,
+  TabPane,
   Tabs,
   Tag,
 } from 'antdv-next';
@@ -30,15 +41,11 @@ import {
 } from '#/api/hrm/performance/assessment';
 import { DictTag } from '#/components/dict-tag';
 import {
-  HrmPerformanceAssessmentStageStatus,
-  HrmPerformancePlanStatus,
-} from '#/views/hrm/utils/constants';
-import {
-  formatHrmDateRange,
   formatHrmPerformanceCycleType,
-} from '#/views/hrm/utils/format-performance';
+  formatHrmPerformanceDateRange,
+} from '#/views/hrm/utils';
 
-import ProcessRecordTimeline from '../components/process-record-timeline.vue';
+import { ProcessRecordTimeline } from '../components';
 import { useScoreGridColumns } from '../data';
 
 defineOptions({ name: 'HrmPerformanceAssessmentDetail' });
@@ -54,10 +61,8 @@ const archived = route.query.archived === 'true';
 
 const loading = ref(false);
 const recordLoading = ref(false);
-const detail = ref<HrmPerformanceAssessmentApi.PerformanceAssessment>({});
-const processRecordList = ref<
-  HrmPerformanceAssessmentApi.PerformanceProcessRecord[]
->([]);
+const detail = ref<Partial<HrmPerformanceAssessmentRespVO>>({});
+const processRecordList = ref<HrmPerformanceProcessRecordRespVO[]>([]);
 const activeTab = ref('score');
 
 const stageList = computed(() =>
@@ -99,6 +104,7 @@ const [ScoreGrid, scoreGridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
+/** 关闭当前页并返回来源页 */
 function close() {
   closeCurrentTab();
   if (planId) {
@@ -116,11 +122,14 @@ function close() {
     });
     return;
   }
-  router.push('/hrm/performance/assessment');
+  router.push({ name: 'HrmPerformanceAssessment' });
 }
 
+/** 加载考核详情 */
 async function getDetail() {
-  if (!assessmentId) return;
+  if (!assessmentId) {
+    return;
+  }
   loading.value = true;
   recordLoading.value = true;
   scoreGridApi.setLoading(true);
@@ -143,13 +152,14 @@ async function getDetail() {
   }
 }
 
-function buildQuotaScoreRows(
-  quota: HrmPerformanceAssessmentApi.PerformanceAssessmentQuota,
-) {
+/** 构建指标的评分行 */
+function buildQuotaScoreRows(quota: HrmPerformanceAssessmentQuotaRespVO) {
   const scoreStages = (detail.value.reviewStages || []).filter((stage) =>
     stage.quotaScoreList?.some((score) => score.assessmentQuotaId === quota.id),
   );
-  if (scoreStages.length === 0) return [buildScoreRow(quota)];
+  if (scoreStages.length === 0) {
+    return [buildScoreRow(quota)];
+  }
   return scoreStages.map((stage) => {
     const quotaScore = stage.quotaScoreList?.find(
       (score) => score.assessmentQuotaId === quota.id,
@@ -158,9 +168,10 @@ function buildQuotaScoreRows(
   });
 }
 
+/** 构建评分行 */
 function buildScoreRow(
-  quota: HrmPerformanceAssessmentApi.PerformanceAssessmentQuota,
-  stage?: HrmPerformanceAssessmentApi.PerformanceAssessmentStage,
+  quota: HrmPerformanceAssessmentQuotaRespVO,
+  stage?: HrmPerformanceAssessmentStageRespVO,
   score?: number,
   comment?: string,
 ) {
@@ -181,6 +192,7 @@ function buildScoreRow(
   };
 }
 
+/** 合并评分表单元格 */
 function getScoreSpanMethod({ columnIndex, rowIndex }: any) {
   const row = scoreRows.value[rowIndex];
   if (columnIndex === 0) {
@@ -192,12 +204,19 @@ function getScoreSpanMethod({ columnIndex, rowIndex }: any) {
   if (columnIndex >= 1 && columnIndex <= 6) {
     return getRowSpan(rowIndex, (item) => item.quotaId === row!.quotaId);
   }
-  return { rowspan: 1, colspan: 1 };
+  return {
+    rowspan: 1,
+    colspan: 1,
+  };
 }
 
+/** 计算行合并数 */
 function getRowSpan(rowIndex: number, matcher: (row: any) => boolean) {
   if (rowIndex > 0 && matcher(scoreRows.value[rowIndex - 1]!)) {
-    return { rowspan: 0, colspan: 0 };
+    return {
+      rowspan: 0,
+      colspan: 0,
+    };
   }
   let rowSpan = 1;
   while (
@@ -206,7 +225,10 @@ function getRowSpan(rowIndex: number, matcher: (row: any) => boolean) {
   ) {
     rowSpan += 1;
   }
-  return { rowspan: rowSpan, colspan: 1 };
+  return {
+    rowspan: rowSpan,
+    colspan: 1,
+  };
 }
 
 watch(
@@ -218,6 +240,7 @@ watch(
   { immediate: true },
 );
 
+/** 初始化 */
 onMounted(getDetail);
 </script>
 
@@ -233,9 +256,9 @@ onMounted(getDetail);
         <Avatar :size="48">{{ detail.employeeName?.slice(0, 1) }}</Avatar>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="truncate text-xl font-semibold">{{
-              detail.name || '-'
-            }}</span>
+            <span class="truncate text-xl font-semibold">
+              {{ detail.name }}
+            </span>
             <Tag v-if="detail.status !== null && detail.status !== undefined">
               {{
                 getDictLabel(
@@ -246,7 +269,9 @@ onMounted(getDetail);
             </Tag>
           </div>
           <div class="mt-1 text-gray-500">
-            {{ detail.employeeName || '-' }} · {{ detail.jobNumber || '-' }}
+            {{ detail.employeeName }}
+            {{ detail.employeeName && detail.jobNumber ? '·' : '' }}
+            {{ detail.jobNumber }}
           </div>
         </div>
       </div>
@@ -254,13 +279,13 @@ onMounted(getDetail);
         <div>
           <div class="text-sm text-gray-500">绩效得分</div>
           <div class="mt-1 text-2xl font-semibold">
-            {{ detail.score ?? '-' }}
+            {{ detail.score }}
           </div>
         </div>
         <div>
           <div class="text-sm text-gray-500">考核结果</div>
           <div class="mt-1 text-lg font-semibold">
-            {{ detail.resultLevel || '-' }}
+            {{ detail.resultLevel }}
             <span
               v-if="
                 detail.coefficient !== null && detail.coefficient !== undefined
@@ -279,19 +304,19 @@ onMounted(getDetail);
         {{ formatHrmPerformanceCycleType(detail.cycleType) }}
       </DescriptionsItem>
       <DescriptionsItem label="周期范围">
-        {{ detail.cycle || '-' }}
+        {{ detail.cycle }}
       </DescriptionsItem>
       <DescriptionsItem label="部门">
-        {{ detail.deptName || '-' }}
+        {{ detail.deptName }}
       </DescriptionsItem>
       <DescriptionsItem label="职位">
-        {{ detail.postName || '-' }}
+        {{ detail.postName }}
       </DescriptionsItem>
       <DescriptionsItem label="聘用形式">
         {{
           detail.employeeType !== null && detail.employeeType !== undefined
             ? getDictLabel(DICT_TYPE.HRM_EMPLOYEE_TYPE, detail.employeeType)
-            : '-'
+            : ''
         }}
       </DescriptionsItem>
       <DescriptionsItem label="当前阶段">
@@ -301,14 +326,14 @@ onMounted(getDetail);
                 DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS,
                 detail.stageType,
               )
-            : '-'
+            : ''
         }}
       </DescriptionsItem>
       <DescriptionsItem label="当前处理人">
-        {{ detail.currentHandlerName || '-' }}
+        {{ detail.currentHandlerName }}
       </DescriptionsItem>
       <DescriptionsItem label="考核时间">
-        {{ formatHrmDateRange(detail.startTime, detail.endTime) }}
+        {{ formatHrmPerformanceDateRange(detail.startTime, detail.endTime) }}
       </DescriptionsItem>
     </Descriptions>
 
@@ -329,7 +354,7 @@ onMounted(getDetail);
                 value: stage.status ?? 0,
               }),
             ]),
-            title: stage.name || '-',
+            title: stage.name ?? '',
           }))
         "
         class="mb-4"
@@ -338,7 +363,7 @@ onMounted(getDetail);
     </div>
 
     <Tabs v-model:active-key="activeTab">
-      <Tabs.TabPane key="score" tab="考核评分">
+      <TabPane key="score" tab="考核评分">
         <div
           class="mb-3 border-l-4 border-primary pl-3 text-base font-semibold"
         >
@@ -355,23 +380,23 @@ onMounted(getDetail);
           </div>
           <Descriptions bordered :column="3">
             <DescriptionsItem label="自评说明">
-              {{ detail.selfComment || '-' }}
+              {{ detail.selfComment }}
             </DescriptionsItem>
             <DescriptionsItem label="评分说明">
-              {{ detail.reviewerComment || '-' }}
+              {{ detail.reviewerComment }}
             </DescriptionsItem>
             <DescriptionsItem label="结果说明">
-              {{ detail.resultComment || '-' }}
+              {{ detail.resultComment }}
             </DescriptionsItem>
           </Descriptions>
         </template>
-      </Tabs.TabPane>
-      <Tabs.TabPane key="record" tab="考核记录">
+      </TabPane>
+      <TabPane key="record" tab="考核记录">
         <ProcessRecordTimeline
           :loading="recordLoading"
           :records="processRecordList"
         />
-      </Tabs.TabPane>
+      </TabPane>
     </Tabs>
   </Page>
 </template>

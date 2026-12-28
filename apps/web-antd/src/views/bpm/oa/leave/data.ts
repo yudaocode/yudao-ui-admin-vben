@@ -1,11 +1,12 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { BpmOALeaveRespVO } from '#/api/bpm/oa/leave';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDate } from '@vben/utils';
 
 import { DictTag } from '#/components/dict-tag';
@@ -28,7 +29,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         placeholder: '请选择请假类型',
-        options: getDictOptions(DICT_TYPE.BPM_OA_LEAVE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.BPM_OA_LEAVE_TYPE),
         allowClear: true,
       },
       rules: 'required',
@@ -79,7 +80,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         placeholder: '请选择请假类型',
-        options: getDictOptions(DICT_TYPE.BPM_OA_LEAVE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.BPM_OA_LEAVE_TYPE),
         allowClear: true,
       },
     },
@@ -99,10 +100,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择审批结果',
         allowClear: true,
-        options: getDictOptions(
-          DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS),
       },
     },
     {
@@ -118,7 +116,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<BpmOALeaveRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -175,7 +173,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-/** 详情 */
+/** 详情的字段 */
 export function useDetailFormSchema(): DescriptionItemSchema[] {
   return [
     {

@@ -1,11 +1,17 @@
 <!-- 数据解析 -->
 <script lang="ts" setup>
-import type { IotProductApi } from '#/api/iot/product/product';
+import type {
+  IotProductRespVO,
+  IotProductScriptDebugReqVO,
+  IotProductScriptDebugRespVO,
+} from '#/api/iot/product/product';
 
 import { computed, ref, watch } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { confirm, JsonViewer } from '@vben/common-ui';
+import { IotProductScriptDirectionEnum } from '@vben/constants';
+import { CodeEditor, MODE } from '@vben/plugins/code-editor';
 
 import {
   Button,
@@ -27,10 +33,10 @@ import {
   getUtf8ByteLength,
   hexToBytes,
   sha256ShortHash,
-} from '#/views/iot/utils/raw';
+} from '#/views/iot/utils';
 
 interface Props {
-  product: IotProductApi.Product;
+  product: IotProductRespVO;
 }
 
 const props = defineProps<Props>();
@@ -43,10 +49,7 @@ const SCRIPT_MAX_BYTES = 32 * 1024; // 脚本 UTF-8 最大字节数
 const SCRIPT_PLACEHOLDER =
   'function decode(ctx) { ... }\nfunction encode(ctx) { ... }';
 const DEBUG_HEX_PLACEHOLDER = '输入 HEX，例如 01 03 02 00 FA';
-const DEBUG_JSON_PLACEHOLDER =
-  '输入 JSON 消息，例如 {"method":"thing.property.set","params":{}}';
 
-/** 调试错误类型 */
 const DEBUG_ERROR_TYPE_LABELS: Record<string, string> = {
   ERROR: '运行错误',
   TIMEOUT: '执行超时',
@@ -56,21 +59,16 @@ const DEBUG_ERROR_TYPE_LABELS: Record<string, string> = {
 };
 
 const { hasAccessByCodes } = useAccess();
-// 是否有编辑权限（保存、启停、调试）
-const canEdit = computed(() => hasAccessByCodes(['iot:product:update']));
+const canEdit = computed(() => hasAccessByCodes(['iot:product:update'])); // 是否有编辑权限（保存、启停、调试）
 
 const editorContent = ref(''); // 编辑区内容（未保存的修改只保存在页面中）
 const shortHash = ref<string>(); // 已保存内容的 SHA-256 短码
-const saveLoading = ref(false); // 保存中
-const toggleLoading = ref(false); // 启停中
+const saveLoading = ref(false);
+const toggleLoading = ref(false);
 
-// 已保存内容
 const savedContent = computed(() => props.product.scriptContent ?? '');
-// 是否启用
 const enabled = computed(() => props.product.scriptEnabled === true);
-// 是否有未保存的修改
-const dirty = computed(() => editorContent.value !== savedContent.value);
-// 编辑区字节数
+const dirty = computed(() => editorContent.value !== savedContent.value); // 是否有未保存的修改
 const editorBytes = computed(() => getUtf8ByteLength(editorContent.value));
 
 /** 已保存内容变化时：编辑区没有未保存的修改，才同步为最新的已保存内容 */
@@ -84,16 +82,10 @@ watch(
   { immediate: true },
 );
 
-/** 计算已保存内容的 hash 短码 */
-let hashToken = 0;
 watch(
   savedContent,
   async (content) => {
-    const token = ++hashToken;
-    const hash = await sha256ShortHash(content);
-    if (token === hashToken) {
-      shortHash.value = hash;
-    }
+    shortHash.value = await sha256ShortHash(content);
   },
   { immediate: true },
 );
@@ -152,13 +144,24 @@ function handleRestore() {
 }
 
 // ========== 调试 ==========
-const debugDirection = ref<'decode' | 'encode'>('decode'); // 调试方向
+
+const debugDirection = ref<IotProductScriptDirectionEnum>(
+  IotProductScriptDirectionEnum.DECODE,
+);
 const debugInputHex = ref(''); // 上行解码：输入 HEX
-const debugInputJson = ref(''); // 下行编码：输入 JSON 消息
-const debugLoading = ref(false); // 调试中
-const debugResult = ref<IotProductApi.ProductScriptDebugResp>(); // 调试结果
-// 调试结果对应的方向
-const debugResultDirection = ref<'decode' | 'encode'>('decode');
+const debugInputJson = ref(
+  JSON.stringify(
+    { method: 'thing.property.set', requestId: 'debug-1', params: {} },
+    null,
+    2,
+  ),
+); // 下行编码：输入 JSON 消息（JSON 文本）
+const debugMessageError = ref(''); // 下行编码输入消息的 JSON 校验错误
+const debugLoading = ref(false);
+const debugResult = ref<IotProductScriptDebugRespVO>();
+const debugResultDirection = ref<IotProductScriptDirectionEnum>(
+  IotProductScriptDirectionEnum.DECODE,
+); // 调试结果对应的方向
 
 /** 格式化 HEX 展示 */
 function formatHex(hex?: string) {
@@ -175,12 +178,13 @@ async function handleDebug() {
     message.warning('请先输入脚本内容');
     return;
   }
-  const data: IotProductApi.ProductScriptDebugReq = {
+  const direction = debugDirection.value;
+  const data: IotProductScriptDebugReqVO = {
     id: props.product.id!,
     scriptContent: editorContent.value,
-    direction: debugDirection.value,
+    direction,
   };
-  if (debugDirection.value === 'decode') {
+  if (direction === IotProductScriptDirectionEnum.DECODE) {
     if (!hexToBytes(debugInputHex.value)) {
       message.warning('请输入合法的 HEX，例如 01 03 02 00 FA');
       return;
@@ -190,8 +194,8 @@ async function handleDebug() {
     let debugMessage: any;
     try {
       debugMessage = JSON.parse(debugInputJson.value);
-    } catch {
-      message.warning('请输入合法的 JSON 消息');
+    } catch (error) {
+      message.warning(`请输入合法的 JSON 消息：${(error as Error).message}`);
       return;
     }
     if (
@@ -208,7 +212,7 @@ async function handleDebug() {
   debugLoading.value = true;
   try {
     debugResult.value = await debugProductScript(data);
-    debugResultDirection.value = data.direction;
+    debugResultDirection.value = direction;
   } finally {
     debugLoading.value = false;
   }
@@ -308,28 +312,39 @@ async function handleDebug() {
           button-style="solid"
           option-type="button"
         >
-          <Radio.Button value="decode">上行解码</Radio.Button>
-          <Radio.Button value="encode">下行编码</Radio.Button>
+          <Radio.Button :value="IotProductScriptDirectionEnum.DECODE">
+            上行解码
+          </Radio.Button>
+          <Radio.Button :value="IotProductScriptDirectionEnum.ENCODE">
+            下行编码
+          </Radio.Button>
         </Radio.Group>
         <div class="my-2 text-sm text-gray-500">
           调试对象：当前编辑内容（未保存也可以），不会发送给设备
         </div>
         <Textarea
-          v-if="debugDirection === 'decode'"
+          v-if="debugDirection === IotProductScriptDirectionEnum.DECODE"
           v-model:value="debugInputHex"
           :placeholder="DEBUG_HEX_PLACEHOLDER"
           :rows="3"
           :spellcheck="false"
           class="font-mono"
         />
-        <Textarea
-          v-else
-          v-model:value="debugInputJson"
-          :placeholder="DEBUG_JSON_PLACEHOLDER"
-          :rows="5"
-          :spellcheck="false"
-          class="font-mono"
-        />
+        <template v-else>
+          <div class="h-[220px]">
+            <CodeEditor
+              v-model:value="debugInputJson"
+              :mode="MODE.JSON"
+              bordered
+              @validate="
+                debugMessageError = $event.valid ? '' : ($event.message ?? '')
+              "
+            />
+          </div>
+          <div v-if="debugMessageError" class="mt-1 text-xs text-destructive">
+            JSON 格式错误：{{ debugMessageError }}
+          </div>
+        </template>
         <div class="mt-3">
           <Button :loading="debugLoading" type="primary" @click="handleDebug">
             调试
@@ -359,7 +374,10 @@ async function handleDebug() {
             </span>
           </div>
           <template
-            v-if="debugResult.success && debugResultDirection === 'decode'"
+            v-if="
+              debugResult.success &&
+              debugResultDirection === IotProductScriptDirectionEnum.DECODE
+            "
           >
             <div>
               <div class="mb-1 text-sm text-gray-500">解析消息</div>

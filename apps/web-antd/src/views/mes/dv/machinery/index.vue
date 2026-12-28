@@ -1,13 +1,14 @@
+<!-- 设备台账列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvMachineryApi } from '#/api/mes/dv/machinery';
-import type { MesDvMachineryTypeApi } from '#/api/mes/dv/machinery/type';
+import type { MesDvMachineryRespVO } from '#/api/mes/dv/machinery';
+import type { MesDvMachineryTypeRespVO } from '#/api/mes/dv/machinery/type';
 
 import { ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { BarcodeBizTypeEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'ant-design-vue';
 
@@ -37,55 +38,44 @@ const [ImportModal, importModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>(); // 条码详情弹窗
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 
-/** 查看设备条码 */
-function handleBarcode(row: MesDvMachineryApi.Machinery) {
-  barcodeDetailRef.value?.openByBusiness(row.id!, BarcodeBizTypeEnum.MACHINERY);
-}
-
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建设备 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 按设备类型筛选 */
+function handleTypeNodeClick(row: MesDvMachineryTypeRespVO | undefined) {
+  selectedMachineryTypeId.value = row?.id;
+  handleRefresh();
 }
 
-/** 查看设备 */
-function handleDetail(row: MesDvMachineryApi.Machinery) {
+/** 新增或编辑设备 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
+}
+
+/** 查看设备详情 */
+function handleDetail(row: MesDvMachineryRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
-/** 编辑设备 */
-function handleEdit(row: MesDvMachineryApi.Machinery) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
-}
-
 /** 删除设备 */
-async function handleDelete(row: MesDvMachineryApi.Machinery) {
+async function handleDelete(row: MesDvMachineryRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
-    await deleteMachinery(row.id!);
+    // 发起删除
+    await deleteMachinery(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
-}
-
-/** 导出设备 */
-async function handleExport() {
-  const data = await exportMachinery({
-    ...(await gridApi.formApi.getValues()),
-    machineryTypeId: selectedMachineryTypeId.value,
-  });
-  downloadFileFromBlobPart({ fileName: '设备台账.xls', source: data });
 }
 
 /** 导入设备 */
@@ -93,12 +83,19 @@ function handleImport() {
   importModalApi.open();
 }
 
-/** 按设备类型筛选 */
-function handleTypeNodeClick(
-  row: MesDvMachineryTypeApi.MachineryType | undefined,
-) {
-  selectedMachineryTypeId.value = row?.id;
-  handleRefresh();
+/** 导出设备 */
+async function handleExport() {
+  // 发起导出
+  const data = await exportMachinery({
+    ...(await gridApi.formApi.getValues()),
+    machineryTypeId: selectedMachineryTypeId.value,
+  });
+  download.excel(data, '设备台账.xls');
+}
+
+/** 查看设备条码 */
+function handleBarcode(row: MesDvMachineryRespVO) {
+  barcodeDetailRef.value?.openByBusiness(row.id, BarcodeBizTypeEnum.MACHINERY);
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -134,7 +131,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesDvMachineryApi.Machinery>,
+  } as VxeTableGridOptions<MesDvMachineryRespVO>,
 });
 </script>
 
@@ -146,9 +143,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/dv/device/"
       />
     </template>
-    <BarcodeDetail ref="barcodeDetailRef" />
-    <FormModal @success="handleRefresh" />
-    <ImportModal @success="handleRefresh" />
+
     <div class="flex h-full w-full">
       <div class="mr-4 h-full w-1/6">
         <MachineryTypeTree
@@ -166,7 +161,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   type: 'primary',
                   icon: ACTION_ICON.ADD,
                   auth: ['mes:dv-machinery:create'],
-                  onClick: handleCreate,
+                  onClick: () => handleForm(),
                 },
                 {
                   label: $t('ui.actionTitle.import'),
@@ -203,7 +198,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   type: 'link',
                   icon: ACTION_ICON.EDIT,
                   auth: ['mes:dv-machinery:update'],
-                  onClick: handleEdit.bind(null, row),
+                  onClick: () => handleForm(row.id),
                 },
                 {
                   label: $t('common.delete'),
@@ -229,5 +224,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </Grid>
       </div>
     </div>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <!-- 导入弹窗 -->
+    <ImportModal @success="handleRefresh" />
+    <!-- 条码详情弹窗 -->
+    <BarcodeDetail ref="barcodeDetailRef" />
   </Page>
 </template>

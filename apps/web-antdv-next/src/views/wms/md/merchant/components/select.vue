@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { SelectValue } from 'antdv-next';
 
-import type { WmsMerchantApi } from '#/api/wms/md/merchant';
+import type { WmsMerchantRespVO } from '#/api/wms/md/merchant';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -13,7 +13,7 @@ import { parseId } from '@vben/utils';
 
 import { Select } from 'antdv-next';
 
-import { getMerchantSimpleList } from '#/api/wms/md/merchant';
+import { getSimpleMerchantList } from '#/api/wms/md/merchant';
 
 defineOptions({ name: 'WmsMerchantSelect', inheritAttrs: false });
 
@@ -37,12 +37,12 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [merchant: undefined | WmsMerchantApi.Merchant];
+  change: [merchant: undefined | WmsMerchantRespVO];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const loading = ref(false);
-const merchantList = ref<WmsMerchantApi.Merchant[]>([]);
+const merchantList = ref<WmsMerchantRespVO[]>([]);
 
 const options = computed(() =>
   merchantList.value
@@ -63,7 +63,7 @@ function handleChange(value: SelectValue) {
   );
 }
 
-/** 查询往来企业精简列表 */
+/** 加载往来企业选项 */
 async function getList() {
   let types: number[] | undefined;
   if (props.supplier) {
@@ -73,12 +73,18 @@ async function getList() {
   }
   loading.value = true;
   try {
-    merchantList.value = await getMerchantSimpleList(
+    merchantList.value = await getSimpleMerchantList(
       types ? { types } : undefined,
     );
   } finally {
     loading.value = false;
   }
+}
+
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return merchantList.value.find((item) => item.id === id)?.name ?? '';
 }
 
 watch(
@@ -88,9 +94,11 @@ watch(
   },
 );
 
-onMounted(() => {
-  getList();
-});
+/** 初始化 */
+onMounted(getList);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

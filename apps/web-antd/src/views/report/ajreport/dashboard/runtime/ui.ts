@@ -24,7 +24,7 @@ import WidgetSelect from '../components/widgets/form/widget-select.vue';
 import TableExportDialog from '../components/widgets/texts/table-export-dialog.vue';
 import TablePagination from '../components/widgets/texts/table-pagination.vue';
 
-/** 大屏运行时的提示（同 Vue3 源 useMessage 的用法：消息、取数失败的通知、确认框） */
+/** 大屏运行时的提示：消息、取数失败的通知、确认框 */
 export const dashboardMessage: AjDashboardHostMessage = {
   info: (content) => void message.info(content),
   error: (content) => void message.error(content),
@@ -45,30 +45,25 @@ export const dashboardMessage: AjDashboardHostMessage = {
     }),
 };
 
-/** 通知位置：运行时按源的 top-right 等写法传入，antd 用 topRight 等 */
 const NOTIFY_PLACEMENT = {
   'bottom-left': 'bottomLeft',
   'bottom-right': 'bottomRight',
   'top-left': 'topLeft',
   'top-right': 'topRight',
-} as const;
+} as const; // 通知位置：运行时按源的 top-right 等写法传入，antd 用 topRight 等
 
 type NotificationApi = ReturnType<typeof notification.useNotification>[0];
 
 /** 大屏自己的通知 holder：按挂载容器（body 或全屏元素）各建一个，不用全局静态通知，也不影响宿主的其他通知 */
 interface DashboardNotificationHolder {
-  /** 尚未关闭的通知数（含等待 holder 就绪的），为 0 时才收尾 */
-  active: number;
-  /** holder 挂载完成（holderRef 已建立）后再下一帧可用的通知 API；未就绪时库的 open 会直接丢弃 */
-  ready: Promise<NotificationApi>;
-  /** 卸载 holder 并移出缓存，可重复调用 */
-  teardown: () => void;
+  active: number; // 尚未关闭的通知数（含等待 holder 就绪的），为 0 时才收尾
+  ready: Promise<NotificationApi>; // holder 挂载完成（holderRef 已建立）后再下一帧可用的通知 API；未就绪时库的 open 会直接丢弃
+  teardown: () => void; // 卸载 holder 并移出缓存，可重复调用
 }
 
 const notificationHolders = new Map<HTMLElement, DashboardNotificationHolder>();
 
-/** 关闭通知离场动画的预留时间（毫秒）：主动关闭后等动画结束再检查收尾 */
-const NOTIFICATION_LEAVE_MS = 1000;
+const NOTIFICATION_LEAVE_MS = 1000; // 通知离场动画的预留时间（毫秒）：主动关闭后等动画结束再收尾
 
 /**
  * 安排一次收尾检查：放到定时器里执行，避开库的渲染回调，执行时重查 active，仍为 0 才卸载 holder。
@@ -76,10 +71,13 @@ const NOTIFICATION_LEAVE_MS = 1000;
  */
 function scheduleHolderCleanup(holder: DashboardNotificationHolder, delay = 0) {
   setTimeout(() => {
-    if (holder.active === 0) holder.teardown();
+    if (holder.active === 0) {
+      holder.teardown();
+    }
   }, delay);
 }
 
+/** 为挂载容器创建通知 holder */
 function createNotificationHolder(
   container: HTMLElement,
 ): DashboardNotificationHolder {
@@ -96,7 +94,9 @@ function createNotificationHolder(
       if (notificationHolders.get(container) === holder) {
         notificationHolders.delete(container);
       }
-      if (unmounted) return;
+      if (unmounted) {
+        return;
+      }
       unmounted = true;
       render(null, mountPoint);
     },
@@ -127,7 +127,9 @@ function createNotificationHolder(
 /** 取容器的 holder：容器已不在文档里（大屏卸载）的 holder 一并收尾 */
 function getNotificationHolder(container: HTMLElement) {
   notificationHolders.forEach((holder, element) => {
-    if (!element.isConnected) holder.teardown();
+    if (!element.isConnected) {
+      holder.teardown();
+    }
   });
   let holder = notificationHolders.get(container);
   if (!holder) {
@@ -150,13 +152,17 @@ function notify(options: AjDashboardNotifyOptions) {
   let opened = false;
   let closed = false;
   const finish = () => {
-    if (closed) return false;
+    if (closed) {
+      return false;
+    }
     closed = true;
     holder.active--;
     return true;
   };
   void holder.ready.then((api) => {
-    if (closed) return;
+    if (closed) {
+      return;
+    }
     opened = true;
     api.open({
       key,
@@ -166,14 +172,18 @@ function notify(options: AjDashboardNotifyOptions) {
       duration: options.duration > 0 ? options.duration / 1000 : 0,
       placement: NOTIFY_PLACEMENT[options.position],
       onClose: () => {
-        if (finish()) options.onClose();
+        if (finish()) {
+          options.onClose();
+        }
       },
     });
   });
   return {
     close: () => {
       const wasOpened = opened;
-      if (!finish()) return;
+      if (!finish()) {
+        return;
+      }
       if (!wasOpened) {
         // 从未 open：不会有 onAllRemoved，单独安排收尾
         scheduleHolderCleanup(holder);
@@ -196,7 +206,9 @@ function previewImage(options: AjDashboardImagePreviewOptions) {
   const container = document.createElement('div');
   let destroyed = false;
   const destroy = () => {
-    if (destroyed) return;
+    if (destroyed) {
+      return;
+    }
     destroyed = true;
     render(null, container);
     container.remove();
@@ -210,7 +222,9 @@ function previewImage(options: AjDashboardImagePreviewOptions) {
           visible: true,
           current: options.initialIndex ?? 0,
           onVisibleChange: (visible: boolean) => {
-            if (!visible) destroy();
+            if (!visible) {
+              destroy();
+            }
           },
         },
       },

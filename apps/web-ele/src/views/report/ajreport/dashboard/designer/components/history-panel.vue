@@ -3,8 +3,6 @@
   点击任一步跳到该步（之前的可再撤销、之后的可再重做）。列表来自 utils/revoke.ts 的 list，跳转由设计器调用 goTo
 -->
 <script lang="ts" setup>
-import type { PropType } from 'vue';
-
 import type { HistoryItem } from '@vben/plugins/ajreport/dashboard/designer-shared';
 
 import { computed } from 'vue';
@@ -15,22 +13,28 @@ import { ElScrollbar } from 'element-plus';
 
 defineOptions({ name: 'AjHistoryPanel' });
 
-const props = defineProps({
-  items: {
-    type: Array as PropType<HistoryItem[]>,
-    default: () => [],
+const props = withDefaults(
+  defineProps<{
+    items?: HistoryItem[];
+  }>(),
+  {
+    items: () => [],
   },
-});
+);
 const emit = defineEmits<{ jump: [index: number] }>();
 
 const max = Revoke.MAX;
 const reversed = computed(() => props.items.toReversed());
 
-const pad = (value: number) => String(value).padStart(2, '0');
-const formatTime = (time: number) => {
+function pad(value: number) {
+  return String(value).padStart(2, '0');
+}
+
+/** 格式化为时:分:秒 */
+function formatTime(time: number) {
   const date = new Date(time);
   return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-};
+}
 </script>
 
 <template>
@@ -66,12 +70,12 @@ const formatTime = (time: number) => {
         >
           {{ item.index + 1 }}
         </span>
-        <span class="min-w-0 flex-1 truncate" :title="item.label">{{
-          item.label
-        }}</span>
-        <span class="shrink-0 text-[var(--el-text-color-placeholder)]">{{
-          formatTime(item.time)
-        }}</span>
+        <span class="min-w-0 flex-1 truncate" :title="item.label">
+          {{ item.label }}
+        </span>
+        <span class="shrink-0 text-[var(--el-text-color-placeholder)]">
+          {{ formatTime(item.time) }}
+        </span>
       </button>
     </ElScrollbar>
   </div>

@@ -1,15 +1,15 @@
 <script lang="ts" setup>
-import type { WmsItemCategoryApi } from '#/api/wms/md/item/category';
+import type { WmsItemCategoryRespVO } from '#/api/wms/md/item/category';
 
 import { computed, onMounted, ref } from 'vue';
 
-import { handleTree } from '@vben/utils';
+import { handleTree, traverseTreeValues } from '@vben/utils';
 
 import { TreeSelect } from 'antdv-next';
 
-import { getItemCategorySimpleList } from '#/api/wms/md/item/category';
+import { getSimpleItemCategoryList } from '#/api/wms/md/item/category';
+import { buildStatusOptions } from '#/utils/format';
 
-/** WMS 商品分类选择器 */
 defineOptions({ name: 'WmsItemCategorySelect', inheritAttrs: false });
 
 const props = withDefaults(
@@ -31,7 +31,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined];
 }>();
 
-const categoryTree = ref<WmsItemCategoryApi.ItemCategory[]>([]);
+const categoryTree = ref<WmsItemCategoryRespVO[]>([]);
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -40,15 +40,27 @@ const selectValue = computed({
   },
 });
 
-/** 查询商品分类树 */
+/** 加载商品分类树 */
 async function getCategoryTree() {
-  const data = await getItemCategorySimpleList();
+  const data = buildStatusOptions(await getSimpleItemCategoryList());
   categoryTree.value = handleTree(data, 'id', 'parentId');
 }
 
-onMounted(() => {
-  getCategoryTree();
-});
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return (
+    traverseTreeValues(categoryTree.value, (node) => node).find(
+      (item) => item.id === id,
+    )?.name ?? ''
+  );
+}
+
+/** 初始化 */
+onMounted(getCategoryTree);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

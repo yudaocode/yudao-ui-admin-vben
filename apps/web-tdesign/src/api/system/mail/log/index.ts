@@ -20,10 +20,10 @@ export namespace SystemMailLogApi {
     templateContent: string;
     templateParams: string;
     sendStatus: number;
-    sendTime: string;
+    sendTime: Date;
     sendMessageId: string;
     sendException: string;
-    createTime: string;
+    createTime: Date;
   }
 }
 

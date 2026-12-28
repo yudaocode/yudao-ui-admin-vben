@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MpDraftApi } from '#/api/mp/draft';
+import type { MpDraftArticle } from '#/api/mp/draft';
 
 import { computed, ref } from 'vue';
 
@@ -27,14 +27,14 @@ defineOptions({ name: 'NewsForm' });
 const props = defineProps<{
   accountId: number;
   isCreating: boolean;
-  modelValue: MpDraftApi.NewsItem[] | null;
+  modelValue: MpDraftArticle[] | null;
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', v: MpDraftApi.NewsItem[]): void;
+  'update:modelValue': [value: MpDraftArticle[]];
 }>();
 
-const newsList = computed<MpDraftApi.NewsItem[]>({
+const newsList = computed<MpDraftArticle[]>({
   get() {
     return props.modelValue === null
       ? [createEmptyNewsItem()]
@@ -83,7 +83,11 @@ function moveUpNews(index: number) {
 
 /** 删除指定 index 的图文 */
 async function removeNews(index: number) {
-  await confirm('确定删除该图文吗?');
+  try {
+    await confirm('确定删除该图文吗?');
+  } catch {
+    return;
+  }
   newsList.value.splice(index, 1);
   if (activeNewsIndex.value === index) {
     activeNewsIndex.value = 0;
@@ -258,7 +262,7 @@ function plusNews() {
             />
           </ElCol>
         </ElRow>
-        <!--富文本编辑器组件-->
+        <!-- 富文本编辑器 -->
         <ElRow class="mb-5 last:mb-0">
           <RichTextarea
             v-model="activeNewsItem.content"

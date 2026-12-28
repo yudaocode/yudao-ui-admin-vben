@@ -2,7 +2,10 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvCheckPlanSubjectApi } from '#/api/mes/dv/checkplan/subject';
+import type {
+  MesDvCheckPlanSubjectRespVO,
+  MesDvCheckPlanSubjectSaveReqVO,
+} from '#/api/mes/dv/check-plan/subject';
 
 import { computed, ref, watch } from 'vue';
 
@@ -16,7 +19,7 @@ import {
   createCheckPlanSubject,
   deleteCheckPlanSubject,
   getCheckPlanSubjectListByPlan,
-} from '#/api/mes/dv/checkplan/subject';
+} from '#/api/mes/dv/check-plan/subject';
 import { $t } from '#/locales';
 import { DvSubjectSelect } from '#/views/mes/dv/subject/components';
 
@@ -27,7 +30,7 @@ const props = withDefaults(
 const isEditable = computed(() => props.formType !== 'detail');
 const formOpen = ref(false);
 const formLoading = ref(false);
-const list = ref<MesDvCheckPlanSubjectApi.CheckPlanSubject[]>([]);
+const list = ref<MesDvCheckPlanSubjectRespVO[]>([]);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -112,7 +115,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesDvCheckPlanSubjectApi.CheckPlanSubject>,
+  } as VxeTableGridOptions<MesDvCheckPlanSubjectRespVO>,
 });
 
 /** 加载点检项目列表 */
@@ -126,8 +129,8 @@ async function getList() {
   }
 }
 
-/** 打开点检项目表单 */
-async function openForm() {
+/** 新增点检项目 */
+async function handleForm() {
   formOpen.value = true;
   await formApi.reset();
   await formApi.setValues({ planId: props.planId });
@@ -142,7 +145,7 @@ async function submitForm() {
   formLoading.value = true;
   try {
     await createCheckPlanSubject(
-      (await formApi.getValues()) as MesDvCheckPlanSubjectApi.CheckPlanSubject,
+      (await formApi.getValues()) as MesDvCheckPlanSubjectSaveReqVO,
     );
     formOpen.value = false;
     message.success($t('ui.actionMessage.operationSuccess'));
@@ -169,11 +172,12 @@ watch(
   { immediate: true },
 );
 </script>
+
 <template>
   <div>
     <div v-if="isEditable" class="mb-3 flex items-center justify-start">
       <TableAction
-        :actions="[{ label: '添加项目', type: 'primary', onClick: openForm }]"
+        :actions="[{ label: '添加项目', type: 'primary', onClick: handleForm }]"
       />
     </div>
     <Grid class="w-full">
@@ -186,7 +190,7 @@ watch(
               danger: true,
               popConfirm: {
                 title: '确认删除该项目吗？',
-                confirm: handleDelete.bind(null, row.id!),
+                confirm: handleDelete.bind(null, row.id),
               },
             },
           ]"

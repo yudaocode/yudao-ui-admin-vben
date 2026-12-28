@@ -1,16 +1,17 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaReimbursementRespVO } from '#/api/oa/reimbursement';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
 
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { DictTag } from '#/components/dict-tag';
-import { UserSelect } from '#/views/system/user/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -40,7 +41,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '紧急程度',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_APPLY_URGENCY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_APPLY_URGENCY),
         placeholder: '请选择紧急程度',
       },
       rules: 'required',
@@ -48,7 +49,7 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'witnessUserId',
       label: '证明人',
-      component: markRaw(UserSelect),
+      component: markRaw(UserDialogSelect),
       componentProps: {
         placeholder: '请选择证明人',
       },
@@ -69,10 +70,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '报销方式',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.OA_REIMBURSEMENT_PAYMENT_METHOD,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.OA_REIMBURSEMENT_PAYMENT_METHOD),
         placeholder: '请选择报销方式',
       },
       rules: 'required',
@@ -96,7 +94,6 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         maxNumber: 5,
         maxSize: 5,
-        multiple: true,
       },
       formItemClass: 'col-span-2',
       defaultValue: [],
@@ -109,9 +106,33 @@ export function useFormSchema(): VbenFormSchema[] {
       defaultValue: [],
       rules: z
         .array(z.record(z.string(), z.any()))
+        .min(1, '报销明细不能为空')
+        .refine((items) => items.every((item) => item.expenseTime), {
+          message: '费用发生时间不能为空',
+        })
+        .refine(
+          (items) =>
+            items.every((item) => typeof item.expenseType === 'number'),
+          { message: '费用类型不能为空' },
+        )
         .refine((items) => items.every((item) => item.description?.trim()), {
           message: '费用说明不能为空',
-        }),
+        })
+        .refine(
+          (items) =>
+            items.every(
+              (item) =>
+                Number.isInteger(item.invoiceCount) && item.invoiceCount >= 0,
+            ),
+          { message: '票据张数必须是非负整数' },
+        )
+        .refine(
+          (items) =>
+            items.every((item) =>
+              /^\d+(?:\.\d{1,2})?$/.test(String(item.price)),
+            ),
+          { message: '报销金额不能小于 0，且最多 2 位小数' },
+        ),
     },
   ];
 }
@@ -135,10 +156,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         options: [
           { label: '未提交', value: BpmProcessInstanceStatus.NOT_START },
-          ...getDictOptions(
-            DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS,
-            'number',
-          ).filter((item) => item.value !== BpmProcessInstanceStatus.NOT_START),
+          ...getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS).filter(
+            (item) => item.value !== BpmProcessInstanceStatus.NOT_START,
+          ),
         ],
         clearable: true,
         placeholder: '请选择审批状态',
@@ -148,7 +168,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaReimbursementRespVO>['columns'] {
   return [
     {
       field: 'title',
@@ -292,7 +312,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'createTime',
       label: '申请时间',
-      render: (value) => formatDateTime(value) || '-',
+      render: (value) => formatDateTime(value),
     },
     {
       field: 'status',

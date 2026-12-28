@@ -1,80 +1,45 @@
 <!-- 图片选择 -->
 <script lang="ts" setup>
+import { ref } from 'vue';
+
 import { Image, message } from 'ant-design-vue';
 
 import { useUpload } from '#/components/upload/use-upload';
 import { $t } from '#/locales';
 import Picture from '#/views/mall/promotion/kefu/asserts/picture.svg';
 
-/** 选择并上传文件 */
 const emits = defineEmits<{
-  (e: 'sendPicture', v: string): void;
+  sendPicture: [url: string];
 }>();
 
-async function selectAndUpload() {
-  const files: any = await getFiles();
-  message.success($t('ui.upload.imgUploading'));
-  const res = await useUpload().httpRequest(files[0].file);
-  message.success($t('ui.upload.uploadSuccess'));
-  emits('sendPicture', res);
+const LIMIT = 1; // 单次上传最大文件数
+const FILE_SIZE = 500; // 单个文件大小限制，单位 MB
+
+const inputRef = ref<HTMLInputElement>();
+
+/** 唤起图片选择窗口 */
+function selectPicture() {
+  inputRef.value?.click();
 }
 
-/** 唤起文件选择窗口，并获取选择的文件 */
-async function getFiles(options = {}) {
-  const { multiple, accept, limit, fileSize } = {
-    multiple: true,
-    accept: 'image/jpeg, image/png, image/gif', // 默认选择图片
-    limit: 1,
-    fileSize: 500,
-    ...options,
-  };
-
-  // 创建文件选择元素
-  const input = document.createElement('input');
-  input.type = 'file';
-  input.style.display = 'none';
-  if (multiple) input.multiple = true;
-  if (accept) input.accept = accept;
-
-  // 将文件选择元素添加到文档中
-  document.body.append(input);
-
-  // 触发文件选择元素的点击事件
-  input.click();
-
-  // 等待文件选择元素的 change 事件
-  // 移除不必要的 try/catch 包装，直接返回 Promise
-  return await new Promise((resolve, reject) => {
-    input.addEventListener('change', (event: any) => {
-      const filesArray = [...(event?.target?.files || [])];
-
-      // 从文档中移除文件选择元素
-      input.remove();
-
-      // 判断是否超出上传数量限制
-      if (filesArray.length > limit) {
-        // 使用 Error 对象作为 reject 的原因
-        reject(new Error(`超出上传数量限制，最多允许 ${limit} 个文件`));
-        return;
-      }
-      // 判断是否超出上传文件大小限制
-      const overSizedFiles = filesArray.filter(
-        (file: File) => file.size / 1024 ** 2 > fileSize,
-      );
-      if (overSizedFiles.length > 0) {
-        // 使用 Error 对象作为 reject 的原因
-        reject(new Error(`文件大小超出限制，单个文件最大允许 ${fileSize}MB`));
-        return;
-      }
-
-      // 生成文件列表，并添加 uid
-      const fileList = filesArray.map((file, index) => ({
-        file,
-        uid: Date.now() + index,
-      }));
-      resolve(fileList);
-    });
-  });
+/** 校验并上传选中的图片；取消选择不派发 change，没有待结束的等待 */
+async function handleChange(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const files = [...(input.files ?? [])];
+  input.value = ''; // 清空后可再次选择同一张图片
+  if (files.length === 0) {
+    return;
+  }
+  if (files.length > LIMIT) {
+    throw new Error(`超出上传数量限制，最多允许 ${LIMIT} 个文件`);
+  }
+  if (files.some((file) => file.size / 1024 ** 2 > FILE_SIZE)) {
+    throw new Error(`文件大小超出限制，单个文件最大允许 ${FILE_SIZE}MB`);
+  }
+  message.success($t('ui.upload.imgUploading'));
+  const url = await useUpload().httpRequest(files[0]!);
+  message.success($t('ui.upload.uploadSuccess'));
+  emits('sendPicture', url);
 }
 </script>
 
@@ -85,7 +50,15 @@ async function getFiles(options = {}) {
       :src="Picture"
       width="35px"
       height="35px"
-      @click="selectAndUpload"
+      @click="selectPicture"
+    />
+    <input
+      ref="inputRef"
+      type="file"
+      accept="image/jpeg, image/png, image/gif"
+      multiple
+      hidden
+      @change="handleChange"
     />
   </div>
 </template>

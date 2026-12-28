@@ -8,7 +8,7 @@ import { useRoute } from 'vue-router';
 import { confirm } from '@vben/common-ui';
 import { DICT_TYPE, SystemUserSocialTypeEnum } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
-import { getUrlValue } from '@vben/utils';
+import { getQueryParam } from '@vben/utils';
 
 import { Button, Card, Image } from 'tdesign-vue-next';
 
@@ -124,7 +124,7 @@ async function onBind(bind: any) {
   }
   try {
     // 计算 redirectUri
-    // tricky: type 需要先 encode 一次，否则钉钉回调会丢失。配合 getUrlValue() 使用
+    // tricky: type 需要先 encode 一次，否则钉钉回调会丢失。配合 getQueryParam() 使用
     const redirectUri = `${location.origin}/profile?${encodeURIComponent(`type=${type}`)}`;
 
     // 进行跳转
@@ -137,7 +137,7 @@ async function onBind(bind: any) {
 /** 监听路由变化，处理社交绑定回调 */
 async function bindSocial() {
   // 社交绑定
-  const type = Number(getUrlValue('type'));
+  const type = Number(getQueryParam('type'));
   const code = route.query.code as string;
   const state = route.query.state as string;
   if (!code) {

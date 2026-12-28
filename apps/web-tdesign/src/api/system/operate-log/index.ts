@@ -21,7 +21,7 @@ export namespace SystemOperateLogApi {
     userAgent: string;
     creator: string;
     creatorName: string;
-    createTime: string;
+    createTime: Date;
   }
 }
 

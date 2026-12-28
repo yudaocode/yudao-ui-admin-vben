@@ -1,6 +1,6 @@
 <!-- Modbus 连接配置弹窗 -->
 <script lang="ts" setup>
-import type { IotDeviceModbusConfigApi } from '#/api/iot/device/modbus/config';
+import type { IotDeviceModbusConfigRespVO } from '#/api/iot/device/modbus/config';
 
 import { computed, ref } from 'vue';
 
@@ -10,19 +10,19 @@ import {
   DICT_TYPE,
   ModbusFrameFormatEnum,
   ModbusModeEnum,
+  ProtocolTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { message } from 'antdv-next';
 
 import { useVbenForm, z } from '#/adapter/form';
-import { saveModbusConfig } from '#/api/iot/device/modbus/config';
-import { ProtocolTypeEnum } from '#/api/iot/product/product';
+import { saveDeviceModbusConfig } from '#/api/iot/device/modbus/config';
 import { $t } from '#/locales';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
-const formData = ref<IotDeviceModbusConfigApi.ModbusConfig>();
+const formData = ref<IotDeviceModbusConfigRespVO>();
 const deviceId = ref<number>(0);
 const protocolType = ref<string>('');
 
@@ -144,7 +144,7 @@ const [Form, formApi] = useVbenForm({
       label: '工作模式',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IOT_MODBUS_MODE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IOT_MODBUS_MODE),
       },
       dependencies: {
         triggerFields: [''],
@@ -158,7 +158,7 @@ const [Form, formApi] = useVbenForm({
       label: '帧格式',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IOT_MODBUS_FRAME_FORMAT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IOT_MODBUS_FRAME_FORMAT),
       },
       dependencies: {
         triggerFields: [''],
@@ -172,7 +172,7 @@ const [Form, formApi] = useVbenForm({
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -184,17 +184,17 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data =
-      (await formApi.getValues()) as IotDeviceModbusConfigApi.ModbusConfig;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as IotDeviceModbusConfigRespVO;
       data.deviceId = deviceId.value;
-      await saveModbusConfig(data);
+      await saveDeviceModbusConfig(data);
       // 关闭并提示
       await modalApi.close();
       emit('success');
@@ -208,9 +208,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as {
-      config?: IotDeviceModbusConfigApi.ModbusConfig;
+      config?: IotDeviceModbusConfigRespVO;
       deviceId: number;
       protocolType: string;
     };

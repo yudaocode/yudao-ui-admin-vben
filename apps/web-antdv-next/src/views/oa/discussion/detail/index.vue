@@ -1,10 +1,12 @@
+<!-- 讨论详情页 -->
 <script lang="ts" setup>
-import type { OaDiscussionApi } from '#/api/oa/discussion';
+import type { OaDiscussionRespVO } from '#/api/oa/discussion';
 
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { ContentWrap, Page } from '@vben/common-ui';
+import { OA_DISCUSSION_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { formatDate, parseId } from '@vben/utils';
 
@@ -15,7 +17,6 @@ import {
   createDiscussionLike,
   deleteDiscussionLike,
 } from '#/api/oa/discussion/like';
-import { OA_DISCUSSION_TYPE } from '#/views/oa/utils/constants';
 
 import Reply from './modules/reply.vue';
 import Vote from './modules/vote.vue';
@@ -25,12 +26,16 @@ defineOptions({ name: 'OaDiscussionDetail' });
 const route = useRoute();
 const loading = ref(false); // 详情加载中
 const likeLoading = ref(false); // 点赞提交中
-const detail = ref<OaDiscussionApi.Discussion>(); // 讨论详情
+const detail = ref<OaDiscussionRespVO>(); // 讨论详情
 const replyRef = ref<InstanceType<typeof Reply>>(); // 回复区域
 
 /** 查询讨论详情，只有进入页面时记录访问 */
 async function getDetail(visit = false) {
-  detail.value = await getDiscussion(parseId(route.params.id) as number, visit);
+  const id = parseId(route.params.id);
+  if (!id) {
+    return;
+  }
+  detail.value = await getDiscussion(id, visit);
 }
 
 /** 点赞或取消点赞 */

@@ -1,15 +1,18 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmStatisticsRankRespVO } from '#/api/crm/statistics/rank';
+
+import { markRaw } from 'vue';
 
 import { useUserStore } from '@vben/stores';
-import { beginOfDay, endOfDay, formatDateTime, handleTree } from '@vben/utils';
+import { beginOfDay, endOfDay, formatDateTime } from '@vben/utils';
 
-import { getSimpleDeptList } from '#/api/system/dept';
 import { getRangePickerDefaultProps } from '#/utils';
+import { DeptSelect } from '#/views/system/dept/components';
 
 const userStore = useUserStore();
 
-export const customerSummaryTabs = [
+export const rankTabs = [
   {
     tab: '合同金额排行',
     key: 'contractPriceRank',
@@ -42,7 +45,7 @@ export const customerSummaryTabs = [
     tab: '跟进客户数排行',
     key: 'followCustomerCountRank',
   },
-];
+]; // 排行榜统计的页签
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -53,6 +56,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'RangePicker',
       componentProps: {
         ...getRangePickerDefaultProps(),
+        clearable: false,
       },
       defaultValue: [
         formatDateTime(beginOfDay(new Date(Date.now() - 3600 * 1000 * 24 * 7))),
@@ -62,16 +66,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '归属部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
         checkStrictly: true,
-        api: async () => {
-          const data = await getSimpleDeptList();
-          return handleTree(data);
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         defaultExpandAll: true,
         placeholder: '请选择归属部门',
       },
@@ -83,7 +80,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 /** 列表的字段 */
 export function useGridColumns(
   activeTabName: any,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<CrmStatisticsRankRespVO>['columns'] {
   switch (activeTabName) {
     case 'contactCountRank': {
       return [
@@ -151,7 +148,7 @@ export function useGridColumns(
           field: 'count',
           title: '合同金额（元）',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
       ];
     }
@@ -163,7 +160,7 @@ export function useGridColumns(
         },
         {
           field: 'nickname',
-          title: '签订人',
+          title: '创建人',
           minWidth: 200,
         },
         {
@@ -186,7 +183,7 @@ export function useGridColumns(
         },
         {
           field: 'nickname',
-          title: '签订人',
+          title: '员工',
           minWidth: 200,
         },
         {
@@ -209,7 +206,7 @@ export function useGridColumns(
         },
         {
           field: 'nickname',
-          title: '签订人',
+          title: '员工',
           minWidth: 200,
         },
         {
@@ -232,7 +229,7 @@ export function useGridColumns(
         },
         {
           field: 'nickname',
-          title: '签订人',
+          title: '员工',
           minWidth: 200,
         },
         {
@@ -267,7 +264,7 @@ export function useGridColumns(
           field: 'count',
           title: '回款金额（元）',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
       ];
     }

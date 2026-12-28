@@ -11,7 +11,8 @@ const routes: RouteRecordRaw[] = [
     children: [
       {
         path: 'process-instance/detail',
-        component: () => import('#/views/bpm/processInstance/detail/index.vue'),
+        component: () =>
+          import('#/views/bpm/process-instance/detail/index.vue'),
         name: 'BpmProcessInstanceDetail',
         meta: {
           title: '流程详情',
@@ -20,13 +21,11 @@ const routes: RouteRecordRaw[] = [
           keepAlive: false,
           hideInMenu: true,
         },
-        props: (route) => {
-          return {
-            id: route.query.id,
-            taskId: route.query.taskId,
-            activityId: route.query.activityId,
-          };
-        },
+        props: (route) => ({
+          id: route.query.id,
+          taskId: route.query.taskId,
+          activityId: route.query.activityId,
+        }),
       },
       {
         path: '/bpm/manager/form/edit',
@@ -36,13 +35,11 @@ const routes: RouteRecordRaw[] = [
           title: '设计流程表单',
           activePath: '/bpm/manager/form',
         },
-        props: (route) => {
-          return {
-            id: route.query.id,
-            type: route.query.type,
-            copyId: route.query.copyId,
-          };
-        },
+        props: (route) => ({
+          id: route.query.id,
+          type: route.query.type,
+          copyId: route.query.copyId,
+        }),
       },
       {
         path: 'manager/model/create',
@@ -82,7 +79,8 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'process-instance/report',
-        component: () => import('#/views/bpm/processInstance/report/index.vue'),
+        component: () =>
+          import('#/views/bpm/process-instance/report/index.vue'),
         name: 'BpmProcessInstanceReport',
         meta: {
           title: '数据报表',

@@ -1,6 +1,7 @@
+<!-- 流程表单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BpmFormApi } from '#/api/bpm/form';
+import type { BpmFormRespVO } from '#/api/bpm/form';
 
 import { onActivated } from 'vue';
 
@@ -13,17 +14,17 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteForm, getFormPage } from '#/api/bpm/form';
 import { router } from '#/router';
 
+import { FormCreateDetail } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Detail from './modules/detail.vue';
 
 defineOptions({ name: 'BpmForm' });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 新增表单 */
+/** 新增流程表单 */
 function handleCreate() {
   router.push({
     name: 'BpmFormEditor',
@@ -33,8 +34,8 @@ function handleCreate() {
   });
 }
 
-/** 编辑表单 */
-function handleEdit(row: BpmFormApi.Form) {
+/** 编辑流程表单 */
+function handleEdit(row: BpmFormRespVO) {
   router.push({
     name: 'BpmFormEditor',
     query: {
@@ -44,8 +45,30 @@ function handleEdit(row: BpmFormApi.Form) {
   });
 }
 
-/** 复制表单 */
-function handleCopy(row: BpmFormApi.Form) {
+/** 查看流程表单详情 */
+function handleDetail(row: BpmFormRespVO) {
+  detailModalApi.setData(row).open();
+}
+
+/** 删除流程表单 */
+async function handleDelete(row: BpmFormRespVO) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.name]),
+    duration: 0,
+  });
+  try {
+    // 发起删除
+    await deleteForm(row.id!);
+    message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 复制流程表单 */
+function handleCopy(row: BpmFormRespVO) {
   router.push({
     name: 'BpmFormEditor',
     query: {
@@ -55,28 +78,8 @@ function handleCopy(row: BpmFormApi.Form) {
   });
 }
 
-/** 删除表单 */
-async function handleDelete(row: BpmFormApi.Form) {
-  const hideLoading = message.loading({
-    content: $t('ui.actionMessage.deleting', [row.name]),
-    duration: 0,
-  });
-  try {
-    await deleteForm(row.id!);
-    message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
-    handleRefresh();
-  } finally {
-    hideLoading();
-  }
-}
-
-/** 查看表单详情 */
-async function handleDetail(row: BpmFormApi.Form) {
-  detailModalApi.setData(row).open();
-}
-
 const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: Detail,
+  connectedComponent: FormCreateDetail,
   destroyOnClose: true,
 });
 
@@ -90,13 +93,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getFormPage({
+        query: async ({ page }, formValues) =>
+          getFormPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -107,13 +109,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<BpmFormApi.Form>,
+  } as VxeTableGridOptions<BpmFormRespVO>,
 });
 
-/** 激活时 */
-onActivated(() => {
-  handleRefresh();
-});
+/** 激活时刷新列表 */
+onActivated(handleRefresh);
 </script>
 
 <template>
@@ -125,7 +125,6 @@ onActivated(() => {
       />
     </template>
 
-    <DetailModal />
     <Grid table-title="流程表单">
       <template #toolbar-tools>
         <TableAction
@@ -179,5 +178,8 @@ onActivated(() => {
         />
       </template>
     </Grid>
+
+    <!-- 详情弹窗 -->
+    <DetailModal />
   </Page>
 </template>

@@ -1,12 +1,15 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { BpmTaskRespVO } from '#/api/bpm/task';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { markRaw } from 'vue';
 
-import { getCategorySimpleList } from '#/api/bpm/category';
-import { getSimpleProcessDefinitionList } from '#/api/bpm/definition';
+import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
+
 import { getRangePickerDefaultProps } from '#/utils';
+import { CategorySelect } from '#/views/bpm/category/components';
+import { ProcessDefinitionSelect } from '#/views/bpm/model/definition/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -23,25 +26,20 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'processDefinitionKey',
       label: '所属流程',
-      component: 'ApiSelect',
+      component: markRaw(ProcessDefinitionSelect),
       componentProps: {
         placeholder: '请选择流程定义',
         clearable: true,
-        api: getSimpleProcessDefinitionList,
-        labelField: 'name',
-        valueField: 'key',
       },
     },
     {
       fieldName: 'category',
       label: '流程分类',
-      component: 'ApiSelect',
+      component: markRaw(CategorySelect),
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请输入流程分类',
         clearable: true,
-        api: getCategorySimpleList,
-        labelField: 'name',
-        valueField: 'code',
       },
     },
     {
@@ -49,7 +47,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '审批状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.BPM_TASK_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.BPM_TASK_STATUS),
         placeholder: '请选择审批状态',
         clearable: true,
       },
@@ -67,7 +65,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<BpmTaskRespVO>['columns'] {
   return [
     {
       field: 'processInstance.name',
@@ -78,13 +76,12 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'processInstance.summary',
       title: '摘要',
       minWidth: 200,
-      formatter: ({ cellValue }) => {
-        return cellValue && cellValue.length > 0
+      formatter: ({ cellValue }) =>
+        cellValue && cellValue.length > 0
           ? cellValue
               .map((item: any) => `${item.key} : ${item.value}`)
               .join('\n')
-          : '-';
-      },
+          : '-',
     },
     {
       field: 'processInstance.startUser.nickname',
@@ -132,7 +129,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'durationInMillis',
       title: '耗时',
       minWidth: 180,
-      formatter: 'formatPast2',
+      formatter: 'formatDuration',
     },
     {
       field: 'processInstanceId',

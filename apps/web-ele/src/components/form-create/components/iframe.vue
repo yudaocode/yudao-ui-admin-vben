@@ -2,7 +2,9 @@
 <script lang="ts" setup>
 import { computed } from 'vue';
 
-import { isUrl } from '#/utils';
+import { isUrl } from '@vben/utils';
+
+import { ElEmpty } from 'element-plus';
 
 defineOptions({ name: 'IframeComponent' });
 
@@ -17,7 +19,7 @@ const props = withDefaults(defineProps<Props>(), {
   sandbox: '',
 });
 
-// 接受父组件参数
+/** 接受父组件参数 */
 interface Props {
   modelValue?: string;
   url?: string;
@@ -35,9 +37,7 @@ interface Props {
 const displayUrl = computed(() => props.url || props.modelValue || '');
 
 // 是否显示预览
-const showPreview = computed(() => {
-  return displayUrl.value && isUrl(displayUrl.value);
-});
+const showPreview = computed(() => displayUrl.value && isUrl(displayUrl.value));
 </script>
 
 <template>
@@ -58,7 +58,7 @@ const showPreview = computed(() => {
 
     <!-- 无 URL 或无效 URL 提示 -->
     <div v-else class="iframe-placeholder">
-      <el-empty description="请在右侧属性面板配置 URL 地址" />
+      <ElEmpty description="请在右侧属性面板配置 URL 地址" />
     </div>
   </div>
 </template>

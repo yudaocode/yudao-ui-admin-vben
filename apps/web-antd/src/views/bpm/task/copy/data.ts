@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { BpmProcessInstanceCopyRespVO } from '#/api/bpm/process-instance';
 
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -28,7 +29,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<BpmProcessInstanceCopyRespVO>['columns'] {
   return [
     {
       field: 'processInstanceName',
@@ -39,13 +40,12 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'summary',
       title: '摘要',
       minWidth: 200,
-      formatter: ({ cellValue }) => {
-        return cellValue && cellValue.length > 0
+      formatter: ({ cellValue }) =>
+        cellValue && cellValue.length > 0
           ? cellValue
               .map((item: any) => `${item.key} : ${item.value}`)
               .join('\n')
-          : '-';
-      },
+          : '-',
     },
     {
       field: 'startUser.nickname',
@@ -67,9 +67,6 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'createUser.nickname',
       title: '抄送人',
       minWidth: 120,
-      formatter: ({ cellValue }) => {
-        return cellValue || '-';
-      },
     },
     {
       field: 'reason',

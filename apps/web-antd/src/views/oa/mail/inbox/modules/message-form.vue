@@ -1,7 +1,8 @@
+<!-- 写信表单 -->
 <script lang="ts" setup>
 import type { UploadFile } from 'ant-design-vue';
 
-import type { OaMailMessageApi } from '#/api/oa/mail/message';
+import type { OaMailMessageSaveReqVO } from '#/api/oa/mail/message';
 
 import { computed, ref } from 'vue';
 
@@ -16,23 +17,24 @@ import {
   sendMailMessage,
 } from '#/api/oa/mail/message';
 import { Tinymce } from '#/components/tinymce';
-import MailAddressSelect from '#/views/oa/mail/account/components/address-select.vue';
+import { MailAddressSelect } from '#/views/oa/mail/account/components';
 
-/** 写信表单 */
 defineOptions({ name: 'OaMailMessageForm' });
 
-const props = defineProps<{ data: OaMailMessageApi.MailMessage }>();
-const emit = defineEmits(['success', 'close']);
-const formLoading = ref(false); // 表单提交中
+const props = defineProps<{ data: OaMailMessageSaveReqVO }>();
+const emit = defineEmits<{
+  success: [];
+  close: [];
+}>();
+const formLoading = ref(false);
 const fileList = ref<UploadFile[]>([]); // 本次新增附件
-const formData = ref<OaMailMessageApi.MailMessage>({ ...props.data }); // 表单数据
+const formData = ref<OaMailMessageSaveReqVO>({ ...props.data });
 
-// 正文字数（不计空白字符）
 const wordCount = computed(() => {
   const element = document.createElement('div');
   element.innerHTML = formData.value.content || '';
   return [...(element.textContent || '').replaceAll(/\s/g, '')].length;
-});
+}); // 正文字数（不计空白字符）
 
 /** 移除草稿或转发邮件中不再保留的附件 */
 function removeAttachment(part: string) {
@@ -65,7 +67,11 @@ async function submitForm() {
     return;
   }
   // 发送的二次确认
-  await confirm('确认发送这封邮件？');
+  try {
+    await confirm('确认发送这封邮件？');
+  } catch {
+    return;
+  }
   // 提交请求
   formLoading.value = true;
   try {
@@ -97,9 +103,14 @@ async function handleSaveDraft() {
 
 /** 删除草稿 */
 async function handleDelete() {
-  if (!formData.value.draftId) return;
-  // 删除的二次确认
-  await confirm('确认将这封草稿移至已删除？');
+  if (!formData.value.draftId) {
+    return;
+  }
+  try {
+    await confirm('确认将这封草稿移至已删除？');
+  } catch {
+    return;
+  }
   formLoading.value = true;
   try {
     await deleteMailMessage(formData.value.draftId);
@@ -112,7 +123,11 @@ async function handleDelete() {
 
 /** 关闭前确认，避免丢失未保存内容 */
 async function handleClose() {
-  await confirm('确认关闭写信？未保存的内容将丢失。');
+  try {
+    await confirm('确认关闭写信？未保存的内容将丢失。');
+  } catch {
+    return;
+  }
   emit('close');
 }
 </script>

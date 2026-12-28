@@ -1,6 +1,6 @@
 import type { EChartsOption } from '@vben/plugins/echarts';
 
-import type { WmsHomeStatisticsApi } from '#/api/wms/home';
+import type { WmsHomeOrderTrendRespVO } from '#/api/wms/home';
 
 import { DICT_TYPE, OrderTypeEnum } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
@@ -10,7 +10,7 @@ interface OrderDefinition {
   color: string;
   title: string;
   trendField: keyof Pick<
-    WmsHomeStatisticsApi.OrderTrend,
+    WmsHomeOrderTrendRespVO,
     'checkCount' | 'movementCount' | 'receiptCount' | 'shipmentCount'
   >;
   type: number;
@@ -55,17 +55,11 @@ const orderDefinitions: OrderDefinition[] = [
   },
 ];
 
-/** 格式化趋势接口返回的时间戳为图表横轴日期 */
-function formatTrendTime(time: number | string) {
-  const date = new Date(time);
-  return Number.isNaN(date.getTime()) ? `${time}` : formatDate(date, 'MM-DD');
-}
-
 /** 单据趋势图表配置 */
 export function getOrderTrendChartOptions(
-  list: WmsHomeStatisticsApi.OrderTrend[],
+  list: WmsHomeOrderTrendRespVO[],
 ): EChartsOption {
-  const labels = list.map((item) => formatTrendTime(item.time));
+  const labels = list.map((item) => formatDate(item.time, 'MM-DD'));
   return {
     color: orderDefinitions.map((item) => item.color),
     grid: { bottom: 24, containLabel: true, left: 28, right: 24, top: 48 },

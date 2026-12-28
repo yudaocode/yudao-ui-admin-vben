@@ -1,6 +1,7 @@
+<!-- 物料分类树表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdItemTypeApi } from '#/api/mes/md/item/type';
+import type { MesMdItemTypeRespVO } from '#/api/mes/md/item/type';
 
 import { ref } from 'vue';
 
@@ -22,45 +23,37 @@ const [FormModal, formModalApi] = useVbenModal({
 
 const isExpanded = ref(true); // 树形表格是否展开
 
-/** 切换树形展开/收缩状态 */
-function handleExpand() {
-  isExpanded.value = !isExpanded.value;
-  gridApi.grid.setAllTreeExpand(isExpanded.value);
-}
-
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建分类 */
-function handleCreate() {
-  formModalApi.setData(null).open();
+/** 新增或编辑物料分类 */
+function handleForm(id?: number, parentId?: number) {
+  formModalApi.setData({ id, parentId }).open();
 }
 
-/** 添加下级分类 */
-function handleAppend(row: MesMdItemTypeApi.ItemType) {
-  formModalApi.setData({ parentId: row.id }).open();
-}
-
-/** 编辑分类 */
-function handleEdit(row: MesMdItemTypeApi.ItemType) {
-  formModalApi.setData(row).open();
-}
-
-/** 删除分类 */
-async function handleDelete(row: MesMdItemTypeApi.ItemType) {
+/** 删除物料分类 */
+async function handleDelete(row: MesMdItemTypeRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
-    await deleteItemType(row.id!);
+    // 发起删除
+    await deleteItemType(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
+}
+
+/** 展开或折叠全部物料分类 */
+function handleToggleExpandAll() {
+  isExpanded.value = !isExpanded.value;
+  gridApi.grid.setAllTreeExpand(isExpanded.value);
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -76,9 +69,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async (_, formValues) => {
-          return await getItemTypeList(formValues);
-        },
+        query: async (_, formValues) => await getItemTypeList(formValues),
       },
     },
     rowConfig: {
@@ -96,7 +87,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       expandAll: true,
       reserve: true,
     },
-  } as VxeTableGridOptions<MesMdItemTypeApi.ItemType>,
+  } as VxeTableGridOptions<MesMdItemTypeRespVO>,
 });
 </script>
 
@@ -108,7 +99,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/md/product/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
+
     <Grid table-title="物料分类列表">
       <template #toolbar-tools>
         <TableAction
@@ -118,12 +109,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:md-item-type:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: isExpanded ? '收缩' : '展开',
               type: 'primary',
-              onClick: handleExpand,
+              onClick: handleToggleExpandAll,
             },
           ]"
         />
@@ -136,14 +127,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.ADD,
               auth: ['mes:md-item-type:create'],
-              onClick: handleAppend.bind(null, row),
+              onClick: () => handleForm(undefined, row.id),
             },
             {
               label: $t('common.edit'),
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['mes:md-item-type:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -161,5 +152,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

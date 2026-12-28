@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallCouponApi } from '#/api/mall/promotion/coupon/coupon';
+import type { CouponPageItemRespVO } from '#/api/mall/promotion/coupon/coupon';
 
 import { ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getStringDictOptions } from '@vben/hooks';
 
 import { message, TabPane, Tabs } from 'antdv-next';
 
@@ -50,7 +50,7 @@ function getStatusTabs() {
       value: 'all',
     },
   ];
-  const statusOptions = getDictOptions(DICT_TYPE.PROMOTION_COUPON_STATUS);
+  const statusOptions = getStringDictOptions(DICT_TYPE.PROMOTION_COUPON_STATUS);
   for (const option of statusOptions) {
     tabs.push({
       label: option.label,
@@ -67,7 +67,7 @@ function handleTabChange(tabName: any) {
 }
 
 /** 删除优惠券 */
-async function handleDelete(row: MallCouponApi.Coupon) {
+async function handleDelete(row: CouponPageItemRespVO) {
   const hideLoading = message.loading({
     content: '回收中...',
     duration: 0,
@@ -115,7 +115,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallCouponApi.Coupon>,
+  } as VxeTableGridOptions<CouponPageItemRespVO>,
 });
 </script>
 

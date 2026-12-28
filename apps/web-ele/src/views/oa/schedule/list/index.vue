@@ -1,6 +1,7 @@
+<!-- 日程列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaScheduleApi } from '#/api/oa/schedule';
+import type { OaScheduleRespVO } from '#/api/oa/schedule';
 
 import { nextTick } from 'vue';
 
@@ -13,26 +14,25 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteSchedule, getSchedulePage } from '#/api/oa/schedule';
 import { $t } from '#/locales';
 
+import { OaScheduleDetail, OaScheduleForm } from '../components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Detail from './modules/detail.vue';
-import Form from './modules/form.vue';
 
 defineOptions({ name: 'OaScheduleList' });
 
 const userStore = useUserStore(); // 当前用户信息
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: OaScheduleForm,
   destroyOnClose: true,
 });
 
 const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: Detail,
+  connectedComponent: OaScheduleDetail,
   destroyOnClose: true,
 });
 
 /** 是否为日程创建人，仅创建人可以修改、删除 */
-function isCreator(row: OaScheduleApi.Schedule) {
+function isCreator(row: OaScheduleRespVO) {
   return row.creator === String(userStore.userInfo?.id);
 }
 
@@ -48,23 +48,18 @@ async function handleScopeChange() {
   await gridApi.formApi.submit();
 }
 
-/** 创建日程 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑日程 */
-function handleEdit(id: number) {
+/** 新增或编辑日程 */
+function handleForm(id?: number) {
   formModalApi.setData({ id }).open();
 }
 
 /** 查看日程详情 */
-function handleDetail(row: OaScheduleApi.Schedule) {
+function handleDetail(row: OaScheduleRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除日程 */
-async function handleDelete(row: OaScheduleApi.Schedule) {
+async function handleDelete(row: OaScheduleRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -87,13 +82,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSchedulePage({
+        query: async ({ page }, formValues) =>
+          getSchedulePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -104,7 +98,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaScheduleApi.Schedule>,
+  } as VxeTableGridOptions<OaScheduleRespVO>,
 });
 </script>
 
@@ -118,7 +112,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     </template>
 
     <FormModal @success="handleRefresh" />
-    <DetailModal @edit="handleEdit" />
+    <DetailModal @edit="handleForm" />
 
     <Grid table-title="日程列表">
       <template #toolbar-tools>
@@ -129,7 +123,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:schedule:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -149,7 +143,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['oa:schedule:update'],
               ifShow: isCreator(row),
-              onClick: handleEdit.bind(null, row.id!),
+              onClick: () => handleForm(row.id!),
             },
             {
               label: $t('common.delete'),

@@ -1,3 +1,4 @@
+<!-- 交易量趋势 -->
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
@@ -5,6 +6,7 @@ import type { EchartsUIType } from '@vben/plugins/echarts';
 
 import { onMounted, ref } from 'vue';
 
+import { TimeRangeTypeEnum } from '@vben/constants';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 import { fenToYuan } from '@vben/utils';
 
@@ -13,12 +15,8 @@ import { ElCard, ElRadio, ElRadioGroup } from 'element-plus';
 
 import { getOrderCountTrendComparison } from '#/api/mall/statistics/trade';
 
-import {
-  getTradeTrendChartOptions,
-  TimeRangeTypeEnum,
-} from './trade-trend-chart-options';
+import { getTradeTrendChartOptions } from './trade-trend-chart-options';
 
-/** 交易量趋势 */
 defineOptions({ name: 'TradeTrendCard' });
 
 const loading = ref(false);
@@ -95,7 +93,7 @@ async function loadOrderCountTrendComparison(beginTime: Dayjs, endTime: Dayjs) {
     const config = timeRangeConfig[timeRangeType.value];
     // 情况一：seriesCount 为 2（近 30 天）
     if (config.seriesCount === 2) {
-      const orderPayPriceData: string[] = [];
+      const orderPayPriceData: number[] = [];
       const orderPayCountData: number[] = [];
       for (const item of list) {
         dates.push(item.value.date);
@@ -118,8 +116,8 @@ async function loadOrderCountTrendComparison(beginTime: Dayjs, endTime: Dayjs) {
       );
     } else {
       // 情况二：seriesCount 为 4
-      const refPriceData: string[] = [];
-      const curPriceData: string[] = [];
+      const refPriceData: number[] = [];
+      const curPriceData: number[] = [];
       const refCountData: number[] = [];
       const curCountData: number[] = [];
       for (const item of list) {
@@ -176,9 +174,7 @@ async function loadOrderCountTrendComparison(beginTime: Dayjs, endTime: Dayjs) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  handleTimeRangeTypeChange();
-});
+onMounted(handleTimeRangeTypeChange);
 </script>
 
 <template>

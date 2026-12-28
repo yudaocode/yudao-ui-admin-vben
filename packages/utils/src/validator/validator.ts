@@ -1,19 +1,14 @@
-import { MOBILE_REGEX } from './regex';
+import { EMAIL_REGEX, MOBILE_REGEX } from './regex';
 
-/**
- * 验证是否为手机号码（中国）
- *
- * @param value 值
- * @returns 是否为手机号码（中国）
- */
-function isMobile(value?: null | string): boolean {
-  if (!value) {
-    return false;
-  }
-  return MOBILE_REGEX.test(value);
+/** 校验中国大陆手机号，不含区号前缀 */
+export function isMobile(value?: null | string): boolean {
+  return !!value && MOBILE_REGEX.test(value);
 }
 
-export { isMobile };
+/** 校验邮箱 */
+export function isEmail(value?: null | string): boolean {
+  return !!value && EMAIL_REGEX.test(value);
+}
 
 /** 校验服务器主机名或 IP，不包含协议、路径和端口 */
 export function isServerHost(value?: null | string): boolean {

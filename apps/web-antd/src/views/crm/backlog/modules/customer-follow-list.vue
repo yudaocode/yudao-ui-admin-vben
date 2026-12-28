@@ -1,7 +1,7 @@
 <!-- 分配给我的客户 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmCustomerApi } from '#/api/crm/customer';
+import type { CrmCustomerRespVO } from '#/api/crm/customer';
 
 import { useRouter } from 'vue-router';
 
@@ -15,8 +15,8 @@ import { FOLLOWUP_STATUS } from '../data';
 
 const { push } = useRouter();
 
-/** 打开客户详情 */
-function handleDetail(row: CrmCustomerApi.Customer) {
+/** 查看客户详情 */
+function handleDetail(row: CrmCustomerRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.id } });
 }
 
@@ -41,14 +41,13 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getCustomerPage({
+        query: async ({ page }, formValues) =>
+          getCustomerPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             sceneType: 1,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -59,7 +58,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmCustomerApi.Customer>,
+  } as VxeTableGridOptions<CrmCustomerRespVO>,
 });
 </script>
 

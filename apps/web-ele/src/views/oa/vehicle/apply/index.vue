@@ -1,9 +1,14 @@
+<!-- 用车申请列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaVehicleApplyApi } from '#/api/oa/vehicle/apply';
+import type { OaVehicleApplyRespVO } from '#/api/oa/vehicle/apply';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
+import {
+  BpmProcessInstanceStatus,
+  DICT_TYPE,
+  OA_VEHICLE_RETURN_STATUS,
+} from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 
 import { ElLoading, ElMessage, ElTag } from 'element-plus';
@@ -18,9 +23,8 @@ import {
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
 import { router } from '#/router';
-import { OA_VEHICLE_RETURN_STATUS } from '#/views/oa/utils/constants';
 
-import ReturnForm from '../return/modules/form.vue';
+import { OaVehicleReturnForm } from '../return/components';
 import { useGridColumns, useGridFormSchema } from './data';
 import Detail from './modules/detail.vue';
 import Form from './modules/form.vue';
@@ -38,7 +42,7 @@ const [DetailModal, detailModalApi] = useVbenModal({
 });
 
 const [ReturnFormModal, returnFormModalApi] = useVbenModal({
-  connectedComponent: ReturnForm,
+  connectedComponent: OaVehicleReturnForm,
   destroyOnClose: true,
 });
 
@@ -47,41 +51,31 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建用车申请 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑用车申请草稿 */
-function handleEdit(row: OaVehicleApplyApi.VehicleApply) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑用车申请 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看用车申请详情 */
-function handleDetail(row: OaVehicleApplyApi.VehicleApply) {
+function handleDetail(row: OaVehicleApplyRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 审批进度 */
-function handleProcessDetail(row: OaVehicleApplyApi.VehicleApply) {
+function handleProcessDetail(row: OaVehicleApplyRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
   });
 }
 
-/** 发起还车 */
-function handleReturn(row: OaVehicleApplyApi.VehicleApply) {
-  returnFormModalApi.setData({ applyId: row.id }).open();
-}
-
 /** 保存还车草稿后进入还车列表继续提交 */
 function handleReturnSuccess() {
-  router.push('/oa/vehicle/return');
+  router.push({ name: 'OaVehicleReturn' });
 }
 
 /** 删除用车申请草稿 */
-async function handleDelete(row: OaVehicleApplyApi.VehicleApply) {
+async function handleDelete(row: OaVehicleApplyRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -94,8 +88,13 @@ async function handleDelete(row: OaVehicleApplyApi.VehicleApply) {
   }
 }
 
+/** 发起还车 */
+function handleReturn(row: OaVehicleApplyRespVO) {
+  returnFormModalApi.setData({ applyId: row.id }).open();
+}
+
 /** 提交用车申请 */
-async function handleSubmit(row: OaVehicleApplyApi.VehicleApply) {
+async function handleSubmit(row: OaVehicleApplyRespVO) {
   const loadingInstance = ElLoading.service({
     text: '正在提交中...',
   });
@@ -109,7 +108,7 @@ async function handleSubmit(row: OaVehicleApplyApi.VehicleApply) {
 }
 
 /** 取消用车申请 */
-async function handleCancel(row: OaVehicleApplyApi.VehicleApply) {
+async function handleCancel(row: OaVehicleApplyRespVO) {
   const loadingInstance = ElLoading.service({
     text: '正在取消中...',
   });
@@ -132,13 +131,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getVehicleApplyPage({
+        query: async ({ page }, formValues) =>
+          getVehicleApplyPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -149,7 +147,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaVehicleApplyApi.VehicleApply>,
+  } as VxeTableGridOptions<OaVehicleApplyRespVO>,
 });
 </script>
 
@@ -175,7 +173,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:vehicle-apply:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -241,7 +239,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['oa:vehicle-apply:update'],
               ifShow: row.status === BpmProcessInstanceStatus.NOT_START,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '提交',

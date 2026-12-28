@@ -7,14 +7,16 @@ import { message } from 'ant-design-vue';
 
 import { eliminateRecruitCandidate } from '#/api/hrm/recruit/candidate';
 import { $t } from '#/locales';
-import { executeBatch } from '#/views/hrm/utils/batch';
+import { executeBatch } from '#/views/hrm/utils';
 
 import { useEliminateFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const batchMode = ref(false);
 const candidateIds = ref<number[]>([]);
-const getTitle = computed(() =>
+const title = computed(() =>
   batchMode.value ? '批量淘汰候选人' : '淘汰候选人',
 );
 
@@ -46,15 +48,14 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const values = await formApi.getValues();
-    const eliminate = normalizeEliminate(values.eliminate);
-    if (!eliminate) {
-      message.warning('淘汰原因不能为空');
-      modalApi.unlock();
-      return;
-    }
     try {
+      // 提交表单
+      const values = await formApi.getValues();
+      const eliminate = normalizeEliminate(values.eliminate);
+      if (!eliminate) {
+        message.warning('淘汰原因不能为空');
+        return;
+      }
       if (batchMode.value) {
         const hasSuccess = await executeBatch(
           candidateIds.value.map((id) =>
@@ -89,7 +90,6 @@ const [Modal, modalApi] = useVbenModal({
       candidateIds.value = [];
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as {
       ids: number | number[];
       name?: string;
@@ -112,7 +112,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[560px]">
+  <Modal :title="title" class="w-[560px]">
     <Form class="mx-4" />
   </Modal>
 </template>

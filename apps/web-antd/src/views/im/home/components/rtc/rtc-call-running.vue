@@ -5,33 +5,27 @@ import { computed, onUnmounted, ref, watch } from 'vue';
 
 import { IconifyIcon as Icon } from '@vben/icons';
 
-import { formatCallDuration } from '#/views/im/utils/time';
+import { formatCallDuration } from '#/views/im/utils';
 
-import { useMediaStreamElement } from '../../composables/useMediaStreamElement';
-import { UserAvatar } from '../user';
+import { useMediaStreamElement } from '../../composables/use-media-stream-element';
+import UserAvatar from '../user/user-avatar.vue';
 import RtcCallParticipantTile from './rtc-call-participant-tile.vue';
 
 const props = defineProps<{
   cameraEnabled: boolean;
   hangingUp?: boolean;
-  /** 是否群通话；决定网格 / 单点布局 + 浮窗大小 */
-  isGroup: boolean;
+  isGroup: boolean; // 是否群通话；决定网格 / 单点布局 + 浮窗大小
   isVideo: boolean;
   localStream?: MediaStream | null;
   micEnabled: boolean;
-  /** 网格视图用：所有参与者（含自己） */
-  participants: CallParticipantVM[];
+  participants: CallParticipantVM[]; // 网格视图用：所有参与者（含自己）
   peerAvatar?: string;
-  /** 1v1 视图用 */
-  peerNickname?: string;
-  /** 是否处于网络重连中；显示顶部黄色提示条 */
-  reconnecting?: boolean;
+  peerNickname?: string; // 1v1 视图用
+  reconnecting?: boolean; // 是否处于网络重连中；显示顶部黄色提示条
   remoteAudioStream?: MediaStream | null;
   remoteVideoStream?: MediaStream | null;
-  /** 是否正在屏幕共享；按钮高亮 + 文案切换 */
-  screenShareEnabled?: boolean;
-  /** 扬声器开关；true 时正常播放远端音频，false 时所有远端 audio 元素静音 */
-  speakerEnabled: boolean;
+  screenShareEnabled?: boolean; // 是否正在屏幕共享；按钮高亮 + 文案切换
+  speakerEnabled: boolean; // 扬声器开关；true 时正常播放远端音频，false 时所有远端 audio 元素静音
   startedAt: number;
 }>();
 
@@ -44,22 +38,24 @@ defineEmits<{
   toggleSpeaker: [];
 }>();
 
-/** 网格列数；按人数自适应；返回 UnoCSS class 字面量让 JIT 扫描器静态识别 */
 const gridColsClass = computed(() => {
   const n = props.participants.length;
-  if (n <= 1) return 'grid-cols-1';
-  if (n <= 4) return 'grid-cols-2';
+  if (n <= 1) {
+    return 'grid-cols-1';
+  }
+  if (n <= 4) {
+    return 'grid-cols-2';
+  }
   return 'grid-cols-3';
-});
+}); // 网格列数；按人数自适应；返回 UnoCSS class 字面量让 JIT 扫描器静态识别
 
 const setLocalVideoRef = useMediaStreamElement(() => props.localStream);
 const setRemoteVideoRef = useMediaStreamElement(() => props.remoteVideoStream);
 const setRemoteAudioRef = useMediaStreamElement(() => props.remoteAudioStream);
 
-/** 1v1 视频：是否有远端视频流 */
 const hasRemoteVideo = computed(
   () => !props.isGroup && !!props.remoteVideoStream,
-);
+); // 1v1 视频：是否有远端视频流
 
 const now = ref(Date.now()); // 通话时长；仅 1v1 语音视图需要展示，其它视图不启 tick
 let tick = 0;
@@ -82,16 +78,16 @@ watch(
   { immediate: true },
 );
 
+const formattedDuration = computed(() =>
+  formatCallDuration(Math.floor((now.value - props.startedAt) / 1000)),
+); // 通话时长 MM:SS / HH:MM:SS
+
+/** 卸载 */
 onUnmounted(() => {
   if (tick) {
     clearInterval(tick);
   }
 });
-
-/** 通话时长 MM:SS / HH:MM:SS */
-const formattedDuration = computed(() =>
-  formatCallDuration(Math.floor((now.value - props.startedAt) / 1000)),
-);
 </script>
 
 <template>

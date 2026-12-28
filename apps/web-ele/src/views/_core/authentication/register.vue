@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '@vben/common-ui';
 
-import type { AuthApi } from '#/api/core/auth';
+import type { TenantRespVO } from '#/api/system/tenant';
 
 import { computed, h, onMounted, ref } from 'vue';
 
@@ -28,13 +28,13 @@ const authStore = useAuthStore();
 const tenantEnable = isTenantEnable();
 const captchaEnable = isCaptchaEnable();
 
-const registerRef = ref();
-const verifyRef = ref();
+const registerRef = ref<InstanceType<typeof AuthenticationRegister>>();
+const verifyRef = ref<InstanceType<typeof Verification>>();
 
-const captchaType = 'blockPuzzle'; // 验证码类型：'blockPuzzle' | 'clickWord'
+const captchaType = 'blockPuzzle'; // 验证码类型：'blockPuzzle' | 'clickWord' | 'pictureWord'
 
+const tenantList = ref<TenantRespVO[]>([]); // 租户列表
 /** 获取租户列表，并默认选中 */
-const tenantList = ref<AuthApi.TenantResult[]>([]); // 租户列表
 async function fetchTenantList() {
   if (!tenantEnable) {
     return;
@@ -66,7 +66,7 @@ async function fetchTenantList() {
     // 设置选中的租户编号
     accessStore.setTenantId(tenantId);
     registerRef.value
-      .getFormApi()
+      ?.getFormApi()
       .setFieldValue('tenantId', tenantId?.toString());
   } catch (error) {
     console.error('获取租户列表失败:', error);
@@ -77,7 +77,7 @@ async function fetchTenantList() {
 async function handleRegister(values: any) {
   // 如果开启验证码，则先验证验证码
   if (captchaEnable) {
-    verifyRef.value.show();
+    verifyRef.value?.show();
     return;
   }
 
@@ -86,7 +86,10 @@ async function handleRegister(values: any) {
 }
 
 /** 验证码通过，执行注册 */
-const handleVerifySuccess = async ({ captchaVerification }: any) => {
+async function handleVerifySuccess({ captchaVerification }: any) {
+  if (!registerRef.value) {
+    return;
+  }
   try {
     await authStore.authLogin('register', {
       ...(await registerRef.value.getFormApi().getValues()),
@@ -95,12 +98,7 @@ const handleVerifySuccess = async ({ captchaVerification }: any) => {
   } catch (error) {
     console.error('Error in handleRegister:', error);
   }
-};
-
-/** 组件挂载时获取租户信息 */
-onMounted(() => {
-  fetchTenantList();
-});
+}
 
 const formSchema = computed((): VbenFormSchema[] => {
   return [
@@ -205,6 +203,9 @@ const formSchema = computed((): VbenFormSchema[] => {
     },
   ];
 });
+
+/** 初始化 */
+onMounted(fetchTenantList);
 </script>
 
 <template>

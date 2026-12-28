@@ -1,3 +1,4 @@
+<!-- 公众号数据统计页 -->
 <script lang="ts" setup>
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
@@ -16,7 +17,7 @@ import {
   getUserCumulate,
   getUserSummary,
 } from '#/api/mp/statistics';
-import { WxAccountSelect } from '#/views/mp/components';
+import { MpAccountSelect } from '#/views/mp/components';
 
 import {
   interfaceSummaryOption,
@@ -41,7 +42,7 @@ const interfaceSummaryRef = ref<EchartsUIType>();
 const { renderEcharts: renderInterfaceSummaryEcharts } =
   useEcharts(interfaceSummaryRef);
 
-/** 加载数据 */
+/** 加载统计数据 */
 async function getSummary(values: Record<string, any>) {
   const accountId = values.accountId;
   if (!accountId) {
@@ -123,7 +124,7 @@ const [QueryForm, queryFormApi] = useVbenForm({
     <ContentWrap class="h-full w-full">
       <QueryForm>
         <template #accountId>
-          <WxAccountSelect @change="handleAccountChange" />
+          <MpAccountSelect auto-select @change="handleAccountChange" />
         </template>
       </QueryForm>
 

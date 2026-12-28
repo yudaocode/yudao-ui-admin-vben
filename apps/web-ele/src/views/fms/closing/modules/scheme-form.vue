@@ -1,12 +1,21 @@
+<!-- 期末结转方案新增和编辑表单 -->
 <script lang="ts" setup>
-import type { FmsClosingSchemeApi } from '#/api/fms/closing/scheme';
-import type { FmsClosingTemplateApi } from '#/api/fms/closing/template';
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
-import type { FmsVoucherWordApi } from '#/api/fms/config/voucher-word';
+import type {
+  FmsClosingSchemeRespVO,
+  FmsClosingSchemeSaveReqVO,
+} from '#/api/fms/closing/scheme';
+import type { FmsClosingTemplateRespVO } from '#/api/fms/closing/template';
+import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
+import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
 
 import { computed, ref } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
+import {
+  FMS_CLOSING_TIME_TYPE,
+  FMS_DEBIT_CREDIT_DIRECTION,
+  FMS_FORMULA_RULE,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -26,36 +35,28 @@ import {
   deleteClosingScheme,
   updateClosingScheme,
 } from '#/api/fms/closing/scheme';
-import FmsSubjectSelect from '#/views/fms/config/subject/components/subject-select.vue';
-import {
-  FMS_CLOSING_TIME_TYPE,
-  FMS_DEBIT_CREDIT_DIRECTION,
-  FMS_FORMULA_RULE,
-} from '#/views/fms/utils/constants';
+import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
 
 import { useSchemeFormSchema } from '../data';
 
 defineOptions({ name: 'FmsClosingSchemeForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 /** 弹窗数据 */
 interface SchemeFormData {
   accountSetId: number; // 账套编号
-  subjects: FmsSubjectApi.Subject[]; // 末级科目列表
-  voucherWords: FmsVoucherWordApi.VoucherWord[]; // 凭证字列表
-  scheme?: FmsClosingSchemeApi.ClosingScheme; // 编辑的结账方案
-  template?: FmsClosingTemplateApi.ClosingTemplate; // 选用的结账模板
+  subjects: FmsSubjectRespVO[]; // 末级科目列表
+  voucherWords: FmsVoucherWordRespVO[]; // 凭证字列表
+  scheme?: FmsClosingSchemeRespVO; // 编辑的结账方案
+  template?: FmsClosingTemplateRespVO; // 选用的结账模板
 }
 
+const title = computed(() => `${schemeId.value ? '编辑' : '新增'}期末结转方案`);
 const modalData = ref<SchemeFormData>(); // 弹窗数据
-const submitting = ref(false); // 表单的提交中
+const submitting = ref(false);
 const schemeId = ref<number>(); // 编辑的方案编号
-const subjectRules = ref<FmsClosingSchemeApi.SubjectRule[]>([]); // 凭证分录规则
-
-const getTitle = computed(() =>
-  schemeId.value ? '编辑期末结转方案' : '新增期末结转方案',
-);
+const subjectRules = ref<FmsClosingSchemeRespVO['subjects']>([]); // 凭证分录规则
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -81,7 +82,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as SchemeFormData;
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     modalData.value = data;
     schemeId.value = undefined;
     subjectRules.value = [];
@@ -123,16 +126,14 @@ const [Modal, modalApi] = useVbenModal({
         timeType: FMS_CLOSING_TIME_TYPE.PERIOD_END,
         voucherWordId: defaultVoucherWordId,
       });
-      await addSubjectRule(FMS_DEBIT_CREDIT_DIRECTION.DEBIT);
-      await addSubjectRule(FMS_DEBIT_CREDIT_DIRECTION.CREDIT);
+      await handleAdd(FMS_DEBIT_CREDIT_DIRECTION.DEBIT);
+      await handleAdd(FMS_DEBIT_CREDIT_DIRECTION.CREDIT);
     }
   },
 });
 
 /** 添加凭证分录规则 */
-async function addSubjectRule(
-  direction: number = FMS_DEBIT_CREDIT_DIRECTION.DEBIT,
-) {
+async function handleAdd(direction: number = FMS_DEBIT_CREDIT_DIRECTION.DEBIT) {
   const values = await formApi.getValues();
   subjectRules.value.push({
     subjectId: undefined,
@@ -140,6 +141,11 @@ async function addSubjectRule(
     direction,
     amountRatio: 100,
   });
+}
+
+/** 移除凭证分录规则 */
+function handleRemove(index: number) {
+  subjectRules.value.splice(index, 1);
 }
 
 /** 校验凭证分录规则，返回错误提示 */
@@ -168,14 +174,16 @@ function validateSubjectRules() {
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formApi.validate();
-  if (!valid || !modalData.value) return;
+  if (!valid || !modalData.value) {
+    return;
+  }
   const ruleError = validateSubjectRules();
   if (ruleError) {
     ElMessage.warning(ruleError);
     return;
   }
   const values = await formApi.getValues();
-  const data: FmsClosingSchemeApi.SaveReq = {
+  const data: FmsClosingSchemeSaveReqVO = {
     id: schemeId.value,
     accountSetId: modalData.value.accountSetId,
     name: values.name,
@@ -184,6 +192,7 @@ async function handleSubmit() {
     formulaRule: values.formulaRule,
     timeType: values.timeType,
     voucherWordId: values.voucherWordId,
+    // 分录规则已通过 validateSubjectRules 校验，科目均已选择
     subjects: subjectRules.value.map(
       ({ digest, direction, amountRatio, subjectId, subjectCode }) => ({
         digest,
@@ -192,7 +201,7 @@ async function handleSubmit() {
         subjectId,
         subjectCode,
       }),
-    ),
+    ) as FmsClosingSchemeSaveReqVO['subjects'],
   };
   submitting.value = true;
   try {
@@ -212,7 +221,9 @@ async function handleSubmit() {
 
 /** 删除结账方案 */
 async function handleDelete() {
-  if (!schemeId.value || !modalData.value) return;
+  if (!schemeId.value || !modalData.value) {
+    return;
+  }
   try {
     await confirm('确认删除该结账方案吗？');
   } catch {
@@ -226,13 +237,13 @@ async function handleDelete() {
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[920px]">
+  <Modal :title="title" class="w-[920px]">
     <Form class="mx-4" />
 
     <!-- 凭证分录规则 -->
     <div class="mb-2.5 flex items-center justify-between">
       <span class="font-semibold">凭证分录规则</span>
-      <ElButton link type="primary" @click="addSubjectRule()">
+      <ElButton link type="primary" @click="handleAdd()">
         <IconifyIcon class="mr-1" icon="lucide:plus" />添加分录
       </ElButton>
     </div>
@@ -273,7 +284,7 @@ async function handleDelete() {
       </ElTableColumn>
       <ElTableColumn align="center" label="操作" width="70">
         <template #default="{ $index }">
-          <ElButton link type="danger" @click="subjectRules.splice($index, 1)">
+          <ElButton link type="danger" @click="handleRemove($index)">
             删除
           </ElButton>
         </template>

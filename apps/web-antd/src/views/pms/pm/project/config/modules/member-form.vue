@@ -1,31 +1,31 @@
+<!-- 项目成员新增和编辑表单 -->
 <script lang="ts" setup>
-import type { PmsProjectMemberApi } from '#/api/pms/pm/project/member';
+import type { PmsProjectMemberRespVO } from '#/api/pms/pm/project/member';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { PmsProjectMemberLevel } from '@vben/constants';
 
 import { Avatar, message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { updateProjectMemberList } from '#/api/pms/pm/project/member';
-import { PmsProjectMemberLevel } from '#/views/pms/pm/utils/constants';
 
 import { useProjectMemberFormSchema } from '../data';
 
 defineOptions({ name: 'PmsProjectMemberForm' });
 
-const emit = defineEmits<{ success: [] }>(); // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
-const formType = ref<'create' | 'update'>('create'); // 表单类型
-const projectId = ref<number>(); // 当前项目编号
-const projectName = ref(''); // 当前项目名称
-const currentMember = ref<PmsProjectMemberApi.ProjectMember>(); // 当前编辑成员
-const existingUserIds = ref<number[]>([]); // 已加入项目的用户编号
-const dialogTitle = computed(
+const title = computed(
   () =>
-    `${projectName.value} - ${formType.value === 'create' ? '新增成员' : '修改成员'}`,
-); // 弹窗的标题
+    `${projectName.value} - ${currentMember.value ? '修改成员' : '新增成员'}`,
+);
+const projectId = ref<number>();
+const projectName = ref('');
+const currentMember = ref<PmsProjectMemberRespVO>(); // 当前编辑成员
+const existingUserIds = ref<number[]>([]); // 已加入项目的用户编号
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -47,19 +47,25 @@ function resetForm() {
   existingUserIds.value = [];
 }
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{
+  member?: PmsProjectMemberRespVO;
+  memberList: PmsProjectMemberRespVO[];
+  projectId: number;
+  projectName: string;
+}>({
   class: 'w-[560px]',
   async onConfirm() {
-    // 校验表单
     if (!projectId.value) {
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
     try {
+      // 提交请求
       const values = (await formApi.getValues()) as {
         level: number;
         userIds: number[];
@@ -68,9 +74,7 @@ const [Modal, modalApi] = useVbenModal({
         projectId.value,
         values.userIds.map((userId) => ({ userId, level: values.level })),
       );
-      message.success(
-        formType.value === 'create' ? '成员添加成功' : '成员修改成功',
-      );
+      message.success(currentMember.value ? '成员修改成功' : '成员添加成功');
       await modalApi.close();
       // 发送操作成功的事件
       emit('success');
@@ -82,20 +86,12 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    const data = modalApi.getData() as {
-      formType: 'create' | 'update';
-      member?: PmsProjectMemberApi.ProjectMember;
-      memberList: PmsProjectMemberApi.ProjectMember[];
-      projectId: number;
-      projectName: string;
-    };
+    const data = modalApi.getData()!;
     resetForm();
-    formType.value = data.formType;
     projectId.value = data.projectId;
     projectName.value = data.projectName;
     currentMember.value = data.member;
     existingUserIds.value = data.memberList.map((item) => item.userId);
-    // 回填表单数据
     await formApi.setValues({
       memberId: data.member?.userId,
       userIds: data.member ? [data.member.userId] : [],
@@ -106,7 +102,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="dialogTitle">
+  <Modal :title="title">
     <Form class="mx-4">
       <!-- 修改成员时，只读展示当前成员 -->
       <template #member>

@@ -1,26 +1,27 @@
 <script lang="ts" setup>
-import type { UploadRawFile } from 'element-plus';
+import type { UploadProps, UploadRawFile } from 'element-plus';
 
 import type { Reply } from './types';
+
+import type { MpMaterialUploadRespVO } from '#/api/mp/material';
 
 import { computed, reactive, ref } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
-import { useAccessStore } from '@vben/stores';
 
 import {
   ElButton,
   ElCol,
   ElDialog,
   ElInput,
-  ElMessage,
   ElRow,
   ElUpload,
 } from 'element-plus';
 
-import { UploadType, useBeforeUpload } from '#/utils/useUpload';
+import { uploadTemporaryMaterial } from '#/api/mp/material';
 import MaterialSelect from '#/views/mp/components/wx-material-select/wx-material-select.vue';
 import VideoPlayer from '#/views/mp/components/wx-video-play/wx-video-play.vue';
+import { UploadType, useBeforeUpload } from '#/views/mp/hooks/use-upload';
 
 defineOptions({ name: 'TabVideo' });
 
@@ -29,14 +30,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', v: Reply): void;
+  'update:modelValue': [value: Reply];
 }>();
-
-const accessStore = useAccessStore();
-const UPLOAD_URL = `${import.meta.env.VITE_BASE_URL}/admin-api/mp/material/upload-temporary`;
-const HEADERS = computed(() => ({
-  Authorization: `Bearer ${accessStore.accessToken}`,
-}));
 
 const reply = computed<Reply>({
   get: () => props.modelValue,
@@ -57,19 +52,30 @@ function beforeVideoUpload(rawFile: UploadRawFile) {
   return useBeforeUpload(UploadType.Video, 10)(rawFile);
 }
 
-/** 上传成功 */
-function onUploadSuccess(res: any) {
-  if (res.code !== 0) {
-    ElMessage.error(`上传出错：${res.msg}`);
-    return false;
-  }
+/** 自定义上传：上传临时素材 */
+const httpRequest: UploadProps['httpRequest'] = (options) =>
+  uploadTemporaryMaterial(options.file, uploadData, (e) => {
+    const percent = e.total ? Math.trunc((e.loaded / e.total) * 100) : 0;
+    options.onProgress(
+      Object.assign(
+        new ProgressEvent('progress', {
+          lengthComputable: true,
+          loaded: e.loaded,
+          total: e.total ?? 0,
+        }),
+        { percent },
+      ),
+    );
+  });
 
+/** 上传成功 */
+function onUploadSuccess(res: MpMaterialUploadRespVO) {
   // 清空上传时的各种数据
   fileList.value = [];
   uploadData.title = '';
   uploadData.introduction = '';
 
-  selectMaterial(res.data);
+  selectMaterial(res);
 }
 
 /** 选择素材后设置 */
@@ -132,12 +138,10 @@ function selectMaterial(item: any) {
           <!-- 文件上传 -->
           <ElCol :span="12">
             <ElUpload
-              :action="UPLOAD_URL"
-              :headers="HEADERS"
+              :http-request="httpRequest"
               multiple
               :limit="1"
               :file-list="fileList"
-              :data="uploadData"
               :before-upload="beforeVideoUpload"
               :on-success="onUploadSuccess"
             >

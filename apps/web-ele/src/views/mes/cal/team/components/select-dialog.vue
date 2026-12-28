@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesCalTeamApi } from '#/api/mes/cal/team';
+import type { MesCalTeamRespVO } from '#/api/mes/cal/team';
 
 import { nextTick, ref } from 'vue';
 
@@ -11,13 +11,14 @@ import { getTeamPage } from '#/api/mes/cal/team';
 
 import { useTeamSelectGridColumns, useTeamSelectGridFormSchema } from '../data';
 
-const emit = defineEmits<{ selected: [rows: MesCalTeamApi.Team[]] }>();
-const open = ref(false); // 弹窗是否打开
-const multiple = ref(true); // 是否多选
-const selectedRows = ref<MesCalTeamApi.Team[]>([]); // 已选班组列表
+const emit = defineEmits<{ selected: [rows: MesCalTeamRespVO[]] }>();
+const open = ref(false);
+const multiple = ref(true);
+const selectedRows = ref<MesCalTeamRespVO[]>([]); // 已选班组列表
 const preSelectedIds = ref<number[]>([]); // 预选班组编号列表
 
-function getSelectedRows(): MesCalTeamApi.Team[] {
+/** 获取勾选的班组（含跨页保留的） */
+function getSelectedRows(): MesCalTeamRespVO[] {
   return [
     ...gridApi.grid.getCheckboxReserveRecords(),
     ...gridApi.grid.getCheckboxRecords(),
@@ -35,9 +36,9 @@ function handleCheckboxAll() {
 }
 
 /** 双击行：多选切换勾选，单选直接确认 */
-function handleCellDblclick({ row }: { row: MesCalTeamApi.Team }) {
+function handleCellDblclick({ row }: { row: MesCalTeamRespVO }) {
   if (multiple.value) {
-    const records = gridApi.grid.getCheckboxRecords() as MesCalTeamApi.Team[];
+    const records = gridApi.grid.getCheckboxRecords() as MesCalTeamRespVO[];
     const checked = records.some((item) => item.id === row.id);
     gridApi.grid.setCheckboxRow(row, !checked);
     selectedRows.value = getSelectedRows();
@@ -52,7 +53,7 @@ function applyPreSelection() {
   if (preSelectedIds.value.length === 0) {
     return;
   }
-  const rows = gridApi.grid.getData() as MesCalTeamApi.Team[];
+  const rows = gridApi.grid.getData() as MesCalTeamRespVO[];
   for (const row of rows) {
     if (row.id && preSelectedIds.value.includes(row.id)) {
       gridApi.grid.setCheckboxRow(row, true);
@@ -93,7 +94,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesCalTeamApi.Team>,
+  } as VxeTableGridOptions<MesCalTeamRespVO>,
   gridEvents: {
     checkboxAll: handleCheckboxAll,
     checkboxChange: handleCheckboxChange,
@@ -148,6 +149,7 @@ function handleConfirm() {
   open.value = false;
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open: openModal });
 </script>
 

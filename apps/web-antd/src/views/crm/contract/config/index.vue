@@ -1,5 +1,6 @@
+<!-- 合同配置页 -->
 <script lang="ts" setup>
-import type { CrmContractConfigApi } from '#/api/crm/contract/config';
+import type { CrmContractConfigSaveReqVO } from '#/api/crm/contract/config';
 
 import { onMounted } from 'vue';
 
@@ -33,11 +34,13 @@ const [Form, formApi] = useVbenForm({
 
 /** 提交表单 */
 async function handleSubmit() {
+  // 校验表单
   const { valid } = await formApi.validate();
   if (!valid) {
     return;
   }
-  const data = (await formApi.getValues()) as CrmContractConfigApi.Config;
+  // 提交请求
+  const data = (await formApi.getValues()) as CrmContractConfigSaveReqVO;
   if (!data.notifyEnabled) {
     data.notifyDays = undefined;
   }
@@ -46,16 +49,14 @@ async function handleSubmit() {
   message.success($t('ui.actionMessage.operationSuccess'));
 }
 
-/** 获取配置 */
+/** 加载合同配置 */
 async function getConfigInfo() {
   const res = await getContractConfig();
   await formApi.setValues(res);
 }
 
 /** 初始化 */
-onMounted(() => {
-  getConfigInfo();
-});
+onMounted(getConfigInfo);
 </script>
 
 <template>

@@ -1,12 +1,13 @@
 <script lang="ts" setup>
-import type { HrmSalaryOptionApi } from '#/api/hrm/salary/config/option';
+import type { HrmSalaryOptionRespVO } from '#/api/hrm/salary/config/option';
 
 import { computed, ref } from 'vue';
 
+import { HrmSalaryOptionCategoryCode } from '@vben/constants';
+
 import { ElOption, ElSelect } from 'element-plus';
 
-import { getSalaryOptionSimpleList } from '#/api/hrm/salary/config/option';
-import { HrmSalaryOptionCategoryCode } from '#/views/hrm/utils/constants';
+import { getSimpleSalaryOptionList } from '#/api/hrm/salary/config/option';
 
 defineOptions({ name: 'HrmSalaryOptionSelect' });
 
@@ -31,7 +32,7 @@ const emit = defineEmits<{
 }>();
 
 const loading = ref(false);
-const optionList = ref<HrmSalaryOptionApi.SalaryOption[]>([]);
+const optionList = ref<HrmSalaryOptionRespVO[]>([]);
 const selectableOptionList = computed(() =>
   optionList.value.filter(
     (option) => option.parentCode !== HrmSalaryOptionCategoryCode.ROOT,
@@ -45,11 +46,12 @@ const selectedCodes = computed({
   },
 });
 
+/** 加载薪资项选项 */
 async function init() {
   if (optionList.value.length === 0) {
     loading.value = true;
     try {
-      optionList.value = await getSalaryOptionSimpleList(props.adjustable);
+      optionList.value = await getSimpleSalaryOptionList(props.adjustable);
     } finally {
       loading.value = false;
     }
@@ -57,7 +59,22 @@ async function init() {
   return optionList.value;
 }
 
-defineExpose({ init });
+/** 格式化选中值 */
+function format(value?: number[]) {
+  const codes = (arguments.length > 0 ? value : props.modelValue) ?? [];
+  return codes
+    .map((code) => {
+      const option = selectableOptionList.value.find(
+        (item) => item.code === code,
+      );
+      return option ? `${option.name} / ${option.code}` : '';
+    })
+    .filter(Boolean)
+    .join('、');
+}
+
+/** format 供父组件获取选项的显示文本 */
+defineExpose({ format, init });
 </script>
 
 <template>

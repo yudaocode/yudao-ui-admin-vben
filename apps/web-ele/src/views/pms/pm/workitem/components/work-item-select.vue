@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PmsWorkItemApi } from '#/api/pms/pm/workitem';
+import type { PmsWorkItemRespVO } from '#/api/pms/pm/workitem';
 
 import { ref, watch } from 'vue';
 
@@ -30,12 +30,14 @@ const props = withDefaults(
   },
 );
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits<{
+  'update:modelValue': [value: number | undefined];
+}>();
 
-const loading = ref(false); // 选项加载中
-const workItemList = ref<PmsWorkItemApi.WorkItem[]>([]); // 工作项选项
+const loading = ref(false);
+const workItemList = ref<PmsWorkItemRespVO[]>([]);
 
-/** 查询工作项选项 */
+/** 加载工作项选项 */
 async function getWorkItemList() {
   if (!props.projectId || props.type === undefined) {
     workItemList.value = [];
@@ -43,14 +45,13 @@ async function getWorkItemList() {
   }
   loading.value = true;
   try {
-    const list = await getAllPageItems<PmsWorkItemApi.WorkItem>(
-      (pageNo, pageSize) =>
-        getWorkItemPage({
-          pageNo,
-          pageSize,
-          projectId: props.projectId,
-          type: props.type,
-        }),
+    const list = await getAllPageItems<PmsWorkItemRespVO>((pageNo, pageSize) =>
+      getWorkItemPage({
+        pageNo,
+        pageSize,
+        projectId: props.projectId,
+        type: props.type,
+      }),
     );
     workItemList.value = list.filter(
       (workItem) => workItem.id !== props.excludeId,
@@ -60,9 +61,19 @@ async function getWorkItemList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  const item = workItemList.value.find((option) => option.id === id);
+  return item ? `#${item.serialNumber} ${item.name}` : '';
+}
+
 watch(() => [props.projectId, props.type, props.excludeId], getWorkItemList, {
   immediate: true,
 });
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>
@@ -74,7 +85,9 @@ watch(() => [props.projectId, props.type, props.excludeId], getWorkItemList, {
     :placeholder="placeholder"
     class="w-full"
     filterable
-    @update:model-value="emit('update:modelValue', $event)"
+    @update:model-value="
+      emit('update:modelValue', $event as number | undefined)
+    "
   >
     <ElOption
       v-for="workItem in workItemList"

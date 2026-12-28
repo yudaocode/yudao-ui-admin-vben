@@ -1,5 +1,7 @@
 <script lang="ts" setup>
-import type { HrmHomeApi } from '#/api/hrm/home';
+import type { EchartsUIType } from '@vben/plugins/echarts';
+
+import type { HrmTeamHomeStatisticsAnalysisItem } from '#/api/hrm/home';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
@@ -12,12 +14,12 @@ import { getTeamSurveyPieChartOptions } from '../../chart-options';
 defineOptions({ name: 'HrmTeamSurveyChart' });
 
 const props = defineProps<{
-  data: HrmHomeApi.TeamHomeAnalysisItem[];
+  data: HrmTeamHomeStatisticsAnalysisItem[];
   formatType: (type: null | number) => string;
   title: string;
 }>();
 
-const chartRef = ref();
+const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
 
 const hasData = computed(() => props.data.some((item) => item.count > 0));
@@ -46,9 +48,7 @@ watch(
 );
 
 /** 初始化 */
-onMounted(() => {
-  renderChart();
-});
+onMounted(renderChart);
 </script>
 
 <template>

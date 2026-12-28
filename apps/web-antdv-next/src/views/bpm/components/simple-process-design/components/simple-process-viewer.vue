@@ -11,10 +11,8 @@ defineOptions({ name: 'SimpleProcessViewer' });
 const props = withDefaults(
   defineProps<{
     flowNode: SimpleFlowNode;
-    // 流程实例
-    processInstance?: any;
-    // 流程任务
-    tasks?: any[];
+    processInstance?: any; // 流程实例
+    tasks?: any[]; // 流程任务
   }>(),
   {
     processInstance: undefined,

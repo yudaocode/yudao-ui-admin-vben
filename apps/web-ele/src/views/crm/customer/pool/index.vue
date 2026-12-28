@@ -1,11 +1,12 @@
+<!-- 公海客户列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmCustomerApi } from '#/api/crm/customer';
+import type { CrmCustomerRespVO } from '#/api/crm/customer';
 
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton } from 'element-plus';
 
@@ -17,18 +18,18 @@ import { useGridColumns, useGridFormSchema } from './data';
 
 const { push } = useRouter();
 
-/** 导出表格 */
+/** 查看客户详情 */
+function handleDetail(row: CrmCustomerRespVO) {
+  push({ name: 'CrmCustomerDetail', params: { id: row.id } });
+}
+
+/** 导出公海客户 */
 async function handleExport() {
   const data = await exportCustomer({
     ...(await gridApi.formApi.getValues()),
     pool: true,
   });
-  downloadFileFromBlobPart({ fileName: '客户公海.xls', source: data });
-}
-
-/** 查看客户详情 */
-function handleDetail(row: CrmCustomerApi.Customer) {
-  push({ name: 'CrmCustomerDetail', params: { id: row.id } });
+  download.excel(data, '客户公海.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -41,14 +42,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getCustomerPage({
+        query: async ({ page }, formValues) =>
+          getCustomerPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             pool: true,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -59,7 +59,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmCustomerApi.Customer>,
+  } as VxeTableGridOptions<CrmCustomerRespVO>,
 });
 </script>
 

@@ -2,7 +2,7 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProRouteProductApi } from '#/api/mes/pro/route/product';
+import type { MesProRouteProductRespVO } from '#/api/mes/pro/route/product';
 
 import { ref, watch } from 'vue';
 
@@ -27,8 +27,8 @@ const props = defineProps<{
   routeId: number;
 }>();
 
-const isEditable = ref(props.formType !== 'detail'); // 是否可编辑
-const list = ref<MesProRouteProductApi.RouteProduct[]>([]); // 工艺路线产品列表
+const isEditable = ref(props.formType !== 'detail');
+const list = ref<MesProRouteProductRespVO[]>([]); // 工艺路线产品列表
 
 const [ProductFormModal, productFormModalApi] = useVbenModal({
   connectedComponent: ProductForm,
@@ -46,11 +46,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
     rowConfig: { isHover: true, keyField: 'id' },
     showOverflow: true,
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<MesProRouteProductApi.RouteProduct>,
+  } as VxeTableGridOptions<MesProRouteProductRespVO>,
 });
 
-/** 加载工艺路线产品列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   gridApi.setLoading(true);
   try {
     list.value = await getRouteProductListByRoute(props.routeId);
@@ -60,28 +60,25 @@ async function getList() {
   }
 }
 
-/** 新增工艺路线产品 */
-function handleCreate() {
-  productFormModalApi.setData({ routeId: props.routeId }).open();
-}
-
-/** 编辑工艺路线产品 */
-function handleEdit(row: MesProRouteProductApi.RouteProduct) {
-  productFormModalApi.setData({ id: row.id, routeId: props.routeId }).open();
+/** 新增或编辑工艺路线产品 */
+function handleForm(id?: number) {
+  productFormModalApi.setData({ id, routeId: props.routeId }).open();
 }
 
 /** 删除工艺路线产品 */
-async function handleDelete(row: MesProRouteProductApi.RouteProduct) {
-  await deleteRouteProduct(row.id!);
+async function handleDelete(row: MesProRouteProductRespVO) {
+  // 发起删除
+  await deleteRouteProduct(row.id);
   message.success($t('ui.actionMessage.deleteSuccess', ['工艺路线产品']));
-  await getList();
+  // 刷新列表
+  await handleRefresh();
 }
 
 watch(
   () => props.routeId,
   (value) => {
     if (value) {
-      getList();
+      handleRefresh();
     }
   },
   { immediate: true },
@@ -89,14 +86,14 @@ watch(
 </script>
 
 <template>
-  <ProductFormModal @success="getList" />
+  <ProductFormModal @success="handleRefresh" />
   <div v-if="isEditable" class="mb-3 flex items-center justify-start">
     <TableAction
       :actions="[
         {
           label: $t('ui.actionTitle.create', ['关联产品']),
           type: 'primary',
-          onClick: handleCreate,
+          onClick: () => handleForm(),
         },
       ]"
     />
@@ -115,7 +112,7 @@ watch(
             label: $t('common.edit'),
             type: 'link',
             ifShow: () => isEditable,
-            onClick: handleEdit.bind(null, row),
+            onClick: () => handleForm(row.id),
           },
           {
             label: $t('common.delete'),

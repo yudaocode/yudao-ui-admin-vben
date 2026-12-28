@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpSaleOutApi } from '#/api/erp/sale/out';
+import type { ErpSaleOutRespVO } from '#/api/erp/sale/out';
 
 import { nextTick, ref } from 'vue';
 
@@ -12,14 +12,13 @@ import { getSaleOutPage } from '#/api/erp/sale/out';
 import { useSaleOutGridColumns, useSaleOutGridFormSchema } from '../data';
 
 const emit = defineEmits<{
-  success: [rows: ErpSaleOutApi.SaleOut[]];
+  success: [rows: ErpSaleOutRespVO[]];
 }>();
 
-const customerId = ref<number>(); // 客户ID
-const open = ref<boolean>(false); // 弹窗是否打开
-const selectedRows = ref<ErpSaleOutApi.SaleOut[]>([]); // 选中的行
+const customerId = ref<number>();
+const open = ref<boolean>(false);
+const selectedRows = ref<ErpSaleOutRespVO[]>([]);
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: useSaleOutGridFormSchema(),
@@ -54,12 +53,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpSaleOutApi.SaleOut>,
+  } as VxeTableGridOptions<ErpSaleOutRespVO>,
   gridEvents: {
-    checkboxChange: ({ records }: { records: ErpSaleOutApi.SaleOut[] }) => {
+    checkboxChange: ({ records }: { records: ErpSaleOutRespVO[] }) => {
       selectedRows.value = records;
     },
-    checkboxAll: ({ records }: { records: ErpSaleOutApi.SaleOut[] }) => {
+    checkboxAll: ({ records }: { records: ErpSaleOutRespVO[] }) => {
       selectedRows.value = records;
     },
   },
@@ -89,6 +88,7 @@ function handleOk() {
   open.value = false;
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open: openModal });
 </script>
 

@@ -1,39 +1,37 @@
 <script lang="ts" setup>
-import type { OaFilePermissionApi } from '#/api/oa/file/permission';
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { OaFilePermissionRespVO } from '#/api/oa/file/permission';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import {
+  OA_FILE_PERMISSION_LEVEL,
+  OA_FILE_SUBJECT_TYPE,
+} from '@vben/constants';
 import { handleTree } from '@vben/utils';
 
-import { ElMessage, ElTreeSelect } from 'element-plus';
+import { ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
 import { saveFilePermission } from '#/api/oa/file/permission';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { $t } from '#/locales';
-import {
-  OA_FILE_PERMISSION_LEVEL,
-  OA_FILE_SUBJECT_TYPE,
-} from '#/views/oa/utils/constants';
-import { UserSelect } from '#/views/system/user/components';
+import { DeptSelect } from '#/views/system/dept/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 import { usePermissionFormSchema } from '../data';
 
 defineOptions({ name: 'OaFilePermissionForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
-const formData = ref<OaFilePermissionApi.FilePermission>(); // 表单数据
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}共享`);
+const formData = ref<OaFilePermissionRespVO>();
 const subjectType = ref<number>(OA_FILE_SUBJECT_TYPE.USER); // 当前共享类型
-const deptTree = ref<SystemDeptApi.Dept[]>([]); // 部门树
-
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['共享'])
-    : $t('ui.actionTitle.create', ['共享']);
-});
+const deptTree = ref<DeptSimpleRespVO[]>([]);
 
 /** 加载部门树 */
 async function loadDeptTree() {
@@ -76,9 +74,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 2. 提交请求
     modalApi.lock();
-    const data =
-      (await formApi.getValues()) as OaFilePermissionApi.FilePermission;
     try {
+      const data = (await formApi.getValues()) as OaFilePermissionRespVO;
       await saveFilePermission(data);
       // 3. 关闭并提示
       await modalApi.close();
@@ -95,9 +92,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 初始化表单，修改时回显已有授权，仅调整权限、继承和到期时间
     const data = modalApi.getData() as {
-      formType: string;
       nodeId: number;
-      row?: OaFilePermissionApi.FilePermission;
+      row?: OaFilePermissionRespVO;
     };
     formData.value = data.row ? { ...data.row } : undefined;
     subjectType.value = data.row?.subjectType ?? OA_FILE_SUBJECT_TYPE.USER;
@@ -122,28 +118,26 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[700px]">
+  <Modal :title="title" class="w-[700px]">
     <Form class="mx-4">
       <template #subjectId="slotProps">
-        <UserSelect
+        <UserDialogSelect
           v-if="subjectType === OA_FILE_SUBJECT_TYPE.USER"
           :model-value="slotProps.componentField.modelValue"
           :disabled="!!formData?.id"
           @update:model-value="slotProps.componentField['onUpdate:modelValue']"
         />
-        <ElTreeSelect
+        <DeptSelect
           v-else
           :model-value="slotProps.componentField.modelValue"
           :disabled="!!formData?.id"
-          :data="deptTree"
-          :props="{ label: 'name', children: 'children' }"
-          node-key="id"
           check-strictly
           clearable
           default-expand-all
           class="!w-full"
           placeholder="请选择部门"
           @update:model-value="slotProps.componentField['onUpdate:modelValue']"
+          :options="deptTree"
         />
       </template>
     </Form>

@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmPackageApi } from '#/api/mes/wm/packages';
-import type { MesWmPackageLineApi } from '#/api/mes/wm/packages/line';
+import type { MesWmPackageRespVO } from '#/api/mes/wm/packages';
+import type { MesWmPackageLineRespVO } from '#/api/mes/wm/packages/line';
 
 import { h, markRaw } from 'vue';
 
@@ -13,12 +13,12 @@ import {
 
 import { Button } from 'antdv-next';
 
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
-import { getSimpleUserList } from '#/api/system/user';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { MdClientSelect } from '#/views/mes/md/client/components';
 import { MdItemSelect } from '#/views/mes/md/item/components';
-import { MdUnitMeasureSelect } from '#/views/mes/md/unitmeasure/components';
-import { ProWorkOrderSelect } from '#/views/mes/pro/workorder/components';
+import { MdUnitMeasureSelect } from '#/views/mes/md/unit-measure/components';
+import { ProWorkOrderSelect } from '#/views/mes/pro/work-order/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
@@ -86,13 +86,11 @@ export function useFormSchema(
     {
       fieldName: 'inspectorUserId',
       label: '检查员',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
         placeholder: '请选择检查员',
-        valueField: 'id',
       },
     },
     {
@@ -235,20 +233,18 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'inspectorUserId',
       label: '检查员',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
         placeholder: '请选择检查员',
-        valueField: 'id',
       },
     },
   ];
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmPackageApi.Package>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmPackageRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -343,7 +339,7 @@ export function useGridColumns(): VxeTableGridOptions<MesWmPackageApi.Package>['
 }
 
 /** 子箱列表的字段 */
-export function useSubPackageGridColumns(): VxeTableGridOptions<MesWmPackageApi.Package>['columns'] {
+export function useSubPackageGridColumns(): VxeTableGridOptions<MesWmPackageRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -473,7 +469,7 @@ export function useLineFormSchema(): VbenFormSchema[] {
 }
 
 /** 装箱明细列表的字段 */
-export function useLineGridColumns(): VxeTableGridOptions<MesWmPackageLineApi.PackageLine>['columns'] {
+export function useLineGridColumns(): VxeTableGridOptions<MesWmPackageLineRespVO>['columns'] {
   return [
     {
       field: 'itemCode',
@@ -557,13 +553,11 @@ export function useSelectGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'inspectorUserId',
       label: '检查员',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
         placeholder: '请选择检查员',
-        valueField: 'id',
       },
     },
   ];
@@ -572,7 +566,7 @@ export function useSelectGridFormSchema(): VbenFormSchema[] {
 /** 选择弹窗的字段 */
 export function useSelectGridColumns(
   multiple = true,
-): VxeTableGridOptions<MesWmPackageApi.Package>['columns'] {
+): VxeTableGridOptions<MesWmPackageRespVO>['columns'] {
   return [
     {
       type: multiple ? 'checkbox' : 'radio',

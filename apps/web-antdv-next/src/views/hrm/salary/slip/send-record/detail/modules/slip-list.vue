@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalarySlipApi } from '#/api/hrm/salary/slip';
+import type { HrmSalarySlipRespVO } from '#/api/hrm/salary/slip';
 
-import { ref } from 'vue';
+import { markRaw, ref } from 'vue';
 
 import { confirm, prompt, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { message } from 'antdv-next';
 
@@ -15,8 +15,8 @@ import {
   getSalarySlipPage,
   updateSalarySlipRemark,
 } from '#/api/hrm/salary/slip';
-import { executeBatch } from '#/views/hrm/utils/batch';
-import { formatHrmMoney } from '#/views/hrm/utils/format';
+import { executeBatch, formatHrmMoney } from '#/views/hrm/utils';
+import { DeptSelect } from '#/views/system/dept/components';
 
 import SlipDetail from './slip-detail.vue';
 
@@ -24,21 +24,23 @@ defineOptions({ name: 'HrmSalarySlipList' });
 
 const props = defineProps<{ sendRecordId: number }>();
 
-const checkedRows = ref<HrmSalarySlipApi.SalarySlip[]>([]);
+const checkedRows = ref<HrmSalarySlipRespVO[]>([]);
 
 const [SlipDetailModal, slipDetailModalApi] = useVbenModal({
   connectedComponent: SlipDetail,
   destroyOnClose: true,
 });
 
+/** 处理行勾选 */
 function handleRowCheckboxChange({
   records,
 }: {
-  records: HrmSalarySlipApi.SalarySlip[];
+  records: HrmSalarySlipRespVO[];
 }) {
   checkedRows.value = records;
 }
 
+/** 批量设置或清除备注 */
 async function handleBatchRemark(clear: boolean) {
   let remark = '';
   try {
@@ -60,10 +62,7 @@ async function handleBatchRemark(clear: boolean) {
   }
   const success = await executeBatch(
     checkedRows.value
-      .filter(
-        (item): item is HrmSalarySlipApi.SalarySlip & { id: number } =>
-          !!item.id,
-      )
+      .filter((item): item is HrmSalarySlipRespVO & { id: number } => !!item.id)
       .map((item) => updateSalarySlipRemark({ id: item.id, remark })),
   );
   if (success) {
@@ -71,8 +70,11 @@ async function handleBatchRemark(clear: boolean) {
   }
 }
 
+/** 查看工资条详情 */
 function openDetail(id?: number) {
-  if (id) slipDetailModalApi.setData({ id }).open();
+  if (id) {
+    slipDetailModalApi.setData({ id }).open();
+  }
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -90,17 +92,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       {
         fieldName: 'deptId',
         label: '部门',
-        component: 'ApiTreeSelect',
+        component: markRaw(DeptSelect),
+        modelPropName: 'modelValue',
         componentProps: {
           allowClear: true,
-          api: async () => {
-            const { getSimpleDeptList } = await import('#/api/system/dept');
-            const { handleTree } = await import('@vben/utils');
-            return handleTree(await getSimpleDeptList());
-          },
-          labelField: 'name',
-          valueField: 'id',
-          childrenField: 'children',
           placeholder: '请选择部门',
           treeDefaultExpandAll: true,
         },
@@ -111,10 +106,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         component: 'Select',
         componentProps: {
           allowClear: true,
-          options: getDictOptions(
-            DICT_TYPE.HRM_SALARY_SLIP_READ_STATUS,
-            'number',
-          ),
+          options: getIntDictOptions(DICT_TYPE.HRM_SALARY_SLIP_READ_STATUS),
           placeholder: '请选择查看状态',
         },
       },
@@ -132,7 +124,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
   gridOptions: {
     columns: [
-      { type: 'checkbox', width: 50, fixed: 'left' },
+      { type: 'checkbox', width: 40, fixed: 'left' },
       {
         field: 'employeeName',
         title: '员工姓名',
@@ -204,14 +196,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSalarySlipPage({
+        query: async ({ page }, formValues) =>
+          getSalarySlipPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             sendRecordId: props.sendRecordId,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -225,7 +216,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     checkboxConfig: {
       highlight: true,
     },
-  } as VxeTableGridOptions<HrmSalarySlipApi.SalarySlip>,
+  } as VxeTableGridOptions<HrmSalarySlipRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

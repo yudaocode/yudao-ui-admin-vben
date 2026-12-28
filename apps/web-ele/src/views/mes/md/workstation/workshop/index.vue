@@ -1,6 +1,7 @@
+<!-- 车间列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdWorkshopApi } from '#/api/mes/md/workstation/workshop';
+import type { MesMdWorkshopRespVO } from '#/api/mes/md/workstation/workshop';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -21,34 +22,31 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建车间 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑车间 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
-/** 查看车间 */
-function handleDetail(row: MesMdWorkshopApi.Workshop) {
+/** 查看车间详情 */
+function handleDetail(row: MesMdWorkshopRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
-/** 编辑车间 */
-function handleEdit(row: MesMdWorkshopApi.Workshop) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
-}
-
 /** 删除车间 */
-async function handleDelete(row: MesMdWorkshopApi.Workshop) {
+async function handleDelete(row: MesMdWorkshopRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteWorkshop(row.id!);
+    // 发起删除
+    await deleteWorkshop(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -65,13 +63,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getWorkshopPage({
+        query: async ({ page }, formValues) =>
+          getWorkshopPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -82,7 +79,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesMdWorkshopApi.Workshop>,
+  } as VxeTableGridOptions<MesMdWorkshopRespVO>,
 });
 </script>
 
@@ -95,7 +92,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid table-title="车间列表">
       <template #toolbar-tools>
         <TableAction
@@ -105,7 +101,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:md-workshop:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -124,7 +120,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['mes:md-workshop:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -141,5 +137,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

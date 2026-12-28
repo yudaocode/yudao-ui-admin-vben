@@ -1,12 +1,11 @@
 <script lang="ts" setup>
 import type { Reply } from './types';
 
-import type { UploadRawFile } from '#/views/mp/hooks/useUpload';
+import type { UploadRawFile } from '#/views/mp/hooks/use-upload';
 
 import { computed, reactive, ref } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
-import { useAccessStore } from '@vben/stores';
 
 import {
   Button,
@@ -18,8 +17,10 @@ import {
   Upload,
 } from 'ant-design-vue';
 
-import { WxMaterialSelect, WxVideoPlayer } from '#/views/mp/components';
-import { UploadType, useBeforeUpload } from '#/views/mp/hooks/useUpload';
+import { uploadTemporaryMaterial } from '#/api/mp/material';
+import WxMaterialSelect from '#/views/mp/components/wx-material-select/wx-material-select.vue';
+import WxVideoPlayer from '#/views/mp/components/wx-video-play/wx-video-play.vue';
+import { UploadType, useBeforeUpload } from '#/views/mp/hooks/use-upload';
 
 defineOptions({ name: 'TabVideo' });
 
@@ -28,14 +29,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', v: Reply): void;
+  'update:modelValue': [value: Reply];
 }>();
-
-const accessStore = useAccessStore();
-const UPLOAD_URL = `${import.meta.env.VITE_BASE_URL}/admin-api/mp/material/upload-temporary`;
-const HEADERS = computed(() => ({
-  Authorization: `Bearer ${accessStore.accessToken}`,
-}));
 
 const reply = computed<Reply>({
   get: () => props.modelValue,
@@ -60,38 +55,18 @@ function beforeVideoUpload(rawFile: UploadRawFile) {
 async function customRequest(options: any) {
   const { file, onSuccess, onError } = options;
 
-  const formData = new FormData();
-  formData.append('file', file);
-  formData.append('accountId', String(uploadData.accountId));
-  formData.append('type', uploadData.type);
-  formData.append('title', uploadData.title);
-  formData.append('introduction', uploadData.introduction);
-
   try {
-    const response = await fetch(UPLOAD_URL, {
-      method: 'POST',
-      headers: HEADERS.value,
-      body: formData,
-    });
-
-    const result = await response.json();
-
-    if (result.code !== 0) {
-      message.error(result.msg || '上传出错');
-      onError(new Error(result.msg || '上传失败'));
-      return;
-    }
+    const result = await uploadTemporaryMaterial(file, uploadData);
     // 清空上传时的各种数据
     fileList.value = [];
     uploadData.title = '';
     uploadData.introduction = '';
 
     // 选择素材
-    selectMaterial(result.data);
+    selectMaterial(result);
     message.success('上传成功');
     onSuccess(result, file);
   } catch (error) {
-    message.error('上传失败，请重试');
     onError(error);
   }
 }

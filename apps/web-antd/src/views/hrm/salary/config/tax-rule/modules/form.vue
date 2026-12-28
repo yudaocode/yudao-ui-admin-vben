@@ -1,7 +1,7 @@
+<!-- 计税规则新增和编辑表单 -->
 <script lang="ts" setup>
-import { ref } from 'vue';
-
 import { useVbenModal } from '@vben/common-ui';
+import { HrmSalaryTaxCycleType, HrmSalaryTaxType } from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 
@@ -12,17 +12,14 @@ import {
   updateSalaryTaxRule,
 } from '#/api/hrm/salary/config/tax-rule';
 import { $t } from '#/locales';
-import {
-  HrmSalaryTaxCycleType,
-  HrmSalaryTaxType,
-} from '#/views/hrm/utils/constants';
 
 import { useFormSchema } from '../data';
 
 defineOptions({ name: 'HrmSalaryTaxRuleForm' });
 
-const emit = defineEmits(['success']);
-const formType = ref<'create' | 'update'>('create');
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { componentProps: { class: 'w-full' }, labelWidth: 96 },
@@ -31,7 +28,9 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1 md:grid-cols-2',
   handleValuesChange(values, fieldsChanged) {
-    if (!fieldsChanged.includes('type')) return;
+    if (!fieldsChanged.includes('type')) {
+      return;
+    }
     if (values.type === HrmSalaryTaxType.SALARY) {
       formApi.setValues({
         cycleType: HrmSalaryTaxCycleType.JANUARY_TO_DECEMBER,
@@ -60,13 +59,15 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const values = await formApi.getValues();
-      await (formType.value === 'create'
-        ? createSalaryTaxRule(values as any)
-        : updateSalaryTaxRule(values as any));
+      await (values.id
+        ? updateSalaryTaxRule(values as any)
+        : createSalaryTaxRule(values as any));
       message.success($t('ui.actionMessage.operationSuccess'));
       await modalApi.close();
       emit('success');
@@ -75,31 +76,29 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
-    const { id, type = 'create' } = modalApi.getData() as {
-      id?: number;
-      type?: 'create' | 'update';
-    };
-    formType.value = type;
-    modalApi.setState({
-      title: $t(
-        type === 'create' ? 'ui.actionTitle.create' : 'ui.actionTitle.edit',
-        ['计税规则'],
-      ),
-    });
+    if (!isOpen) {
+      return;
+    }
+    const { id } = modalApi.getData() as { id?: number };
+    modalApi.setState({ title: `${id ? '编辑' : '新增'}计税规则` });
     await formApi.reset();
-    await formApi.setValues(
-      id
-        ? await getSalaryTaxRule(id)
-        : {
-            cycleType: HrmSalaryTaxCycleType.JANUARY_TO_DECEMBER,
-            decimalScale: 2,
-            name: '',
-            taxEnabled: true,
-            threshold: 5000,
-            type: HrmSalaryTaxType.SALARY,
-          },
-    );
+    try {
+      await formApi.setValues(
+        id
+          ? await getSalaryTaxRule(id)
+          : {
+              cycleType: HrmSalaryTaxCycleType.JANUARY_TO_DECEMBER,
+              decimalScale: 2,
+              name: '',
+              taxEnabled: true,
+              threshold: 5000,
+              type: HrmSalaryTaxType.SALARY,
+            },
+      );
+    } catch (error) {
+      await modalApi.close();
+      throw error;
+    }
   },
 });
 </script>

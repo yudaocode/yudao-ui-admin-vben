@@ -1,12 +1,13 @@
+<!-- 好友申请列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ImManagerFriendRequestApi } from '#/api/im/manager/friend/request';
+import type { ImFriendRequestManagerRespVO } from '#/api/im/manager/friend/request';
 
 import { Page } from '@vben/common-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getManagerFriendRequestPage } from '#/api/im/manager/friend/request';
-import { formatUserLabel } from '#/views/im/manager/utils/format';
+import { formatUserLabel } from '#/views/im/utils';
 
 import {
   useFriendRequestGridColumns,
@@ -25,13 +26,12 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getManagerFriendRequestPage({
+        query: async ({ page }, formValues) =>
+          getManagerFriendRequestPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -42,7 +42,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ImManagerFriendRequestApi.FriendRequest>,
+  } as VxeTableGridOptions<ImFriendRequestManagerRespVO>,
 });
 </script>
 

@@ -106,7 +106,7 @@ export function useUpload(directory?: string) {
         .then(() => {
           // 1.4. 记录文件信息到后端（异步）
           createFile0(presignedInfo, file);
-          // 通知成功，数据格式保持与后端上传的返回结果一致
+          // 通知成功，返回 { url: 文件访问地址 }
           return { url: presignedInfo.url };
         });
     } else {

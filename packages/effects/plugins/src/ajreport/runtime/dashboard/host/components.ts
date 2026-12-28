@@ -1,4 +1,4 @@
-import { defineComponent, h, ref, watch } from 'vue';
+import { defineComponent, h, ref, toRaw, watch } from 'vue';
 
 import { getActiveAjDashboardHost } from './context';
 
@@ -26,11 +26,11 @@ export const JsonEditor = defineComponent({
   setup(props, { emit, attrs }) {
     const text = ref(stringify(props.modelValue));
     let lastEmitted: unknown;
-    // 外部改了值（不是本编辑器回写的）时重新显示
+    // 外部改了值（不是本编辑器回写的）时重新显示；父级是响应式对象时读回的是回写值的代理，按原始值比较
     watch(
       () => props.modelValue,
       (value) => {
-        if (value !== lastEmitted) text.value = stringify(value);
+        if (toRaw(value) !== lastEmitted) text.value = stringify(value);
       },
       { deep: true },
     );

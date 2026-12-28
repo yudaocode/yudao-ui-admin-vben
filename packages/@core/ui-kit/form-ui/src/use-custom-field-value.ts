@@ -32,8 +32,7 @@ export interface UseCustomFieldValueReturn<T> {
   error: Readonly<Ref<string | undefined>>;
   /** 所在表单项的字段名，不在表单项内时为 undefined */
   fieldName: string | undefined;
-  /** 清除该表单项的校验状态 */
-  resetValidation: () => void;
+  resetValidation: () => void; // 清除该表单项的校验状态
   /** 表单中该字段的值，可用于响应 setValues / resetForm */
   value: ComputedRef<T | undefined>;
 }

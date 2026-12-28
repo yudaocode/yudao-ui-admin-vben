@@ -1,12 +1,15 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaOfficialDocTemplateApi } from '#/api/oa/officialdoc/template';
+import type { OaOfficialDocTemplateRespVO } from '#/api/oa/officialdoc/template';
 
-import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import {
+  CommonStatusEnum,
+  DICT_TYPE,
+  OaOfficialDocSeparatorType,
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { OaOfficialDocSeparatorType } from '#/views/oa/utils/constants';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -67,10 +70,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Select',
       rules: z.number().default(OaOfficialDocSeparatorType.SINGLE),
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.OA_OFFICIAL_DOC_SEPARATOR_TYPE,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.OA_OFFICIAL_DOC_SEPARATOR_TYPE),
         placeholder: '请选择分隔线样式',
       },
     },
@@ -80,7 +80,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Select',
       rules: z.number().default(CommonStatusEnum.ENABLE),
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
       },
     },
@@ -124,7 +124,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         allowClear: true,
         placeholder: '请选择状态',
       },
@@ -133,7 +133,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions<OaOfficialDocTemplateApi.OfficialDocTemplate>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaOfficialDocTemplateRespVO>['columns'] {
   return [
     {
       field: 'id',

@@ -1,12 +1,14 @@
 import type { VbenFormSchema } from '#/adapter/form';
-import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { HrmInsuranceSchemeRespVO } from '#/api/hrm/insurance/scheme';
 
 import { markRaw } from 'vue';
 
+import { HrmInsuranceSchemeType } from '@vben/constants';
+
 import { z } from '#/adapter/form';
-import { AreaCascader } from '#/components/area';
-import { HrmInsuranceSchemeType } from '#/views/hrm/utils/constants';
-import { formatHrmMoney } from '#/views/hrm/utils/format';
+import { formatHrmMoney } from '#/views/hrm/utils';
+import { AreaCascader } from '#/views/system/area/components';
 
 /** 参保方案基础信息表单 */
 export function useInsuranceBaseFormSchema(
@@ -65,7 +67,8 @@ export function useInsuranceBaseFormSchema(
   ];
 }
 
-export function useGridColumns(): VxeGridProps['columns'] {
+/** 列表的字段 */
+export function useGridColumns(): VxeTableGridOptions<HrmInsuranceSchemeRespVO>['columns'] {
   return [
     { field: 'name', title: '方案名称', minWidth: 180 },
     { field: 'areaName', title: '参保城市', minWidth: 180 },

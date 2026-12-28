@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesWmStockTakingPlanApi } from '#/api/mes/wm/stocktaking/plan';
+import type { MesWmStockTakingPlanRespVO } from '#/api/mes/wm/stocktaking/plan';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -29,14 +29,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesWmStockTakingPlanApi.StockTakingPlan | undefined];
+  change: [item: MesWmStockTakingPlanRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof StockTakingPlanSelectDialog>>();
 const hovering = ref(false);
-const selectedItem = ref<MesWmStockTakingPlanApi.StockTakingPlan>();
+const selectedItem = ref<MesWmStockTakingPlanRespVO>();
 
 const displayLabel = computed(() => selectedItem.value?.name ?? '');
 
@@ -90,7 +90,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 弹窗选中回调 */
-function handleSelected(rows: MesWmStockTakingPlanApi.StockTakingPlan[]) {
+function handleSelected(rows: MesWmStockTakingPlanRespVO[]) {
   const item = rows[0];
   if (!item) {
     return;
@@ -113,8 +113,8 @@ function handleSelected(rows: MesWmStockTakingPlanApi.StockTakingPlan[]) {
     <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
       <template #title>
         <div v-if="selectedItem" class="leading-6">
-          <div>编码：{{ selectedItem.code || '-' }}</div>
-          <div>名称：{{ selectedItem.name || '-' }}</div>
+          <div>编码：{{ selectedItem.code }}</div>
+          <div>名称：{{ selectedItem.name }}</div>
           <div>是否盲盘：{{ selectedItem.blindFlag ? '是' : '否' }}</div>
           <div>是否冻结库存：{{ selectedItem.frozen ? '是' : '否' }}</div>
         </div>

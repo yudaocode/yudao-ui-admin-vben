@@ -1,3 +1,4 @@
+<!-- 文件上传表单 -->
 <script lang="ts" setup>
 import type { UploadFile, UploadRawFile } from 'element-plus';
 
@@ -11,7 +12,7 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -29,17 +30,20 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = await formApi.getValues();
     try {
-      await useUpload().httpRequest(data.file);
-      // 关闭并提示
+      // 上传文件
+      const data = await formApi.getValues();
+      await useUpload(undefined, { waitForFileRecord: true }).httpRequest(
+        data.file,
+      );
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {

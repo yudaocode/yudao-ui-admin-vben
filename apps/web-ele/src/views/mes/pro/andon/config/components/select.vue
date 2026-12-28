@@ -1,5 +1,6 @@
+<!-- MES 安灯配置选择器：纯下拉，前端按 reason 过滤 -->
 <script lang="ts" setup>
-import type { MesProAndonConfigApi } from '#/api/mes/pro/andon/config';
+import type { MesProAndonConfigRespVO } from '#/api/mes/pro/andon/config';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -8,9 +9,8 @@ import { DICT_TYPE } from '@vben/constants';
 import { ElOption, ElSelect } from 'element-plus';
 
 import { getAndonConfigList } from '#/api/mes/pro/andon/config';
-import DictTag from '#/components/dict-tag/dict-tag.vue';
+import { DictTag } from '#/components/dict-tag';
 
-/** MES 安灯配置选择器：纯下拉，前端按 reason 过滤 */
 defineOptions({ name: 'AndonConfigSelect', inheritAttrs: false });
 
 const props = withDefaults(
@@ -29,12 +29,12 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesProAndonConfigApi.AndonConfig | undefined];
+  change: [item: MesProAndonConfigRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-const allList = ref<MesProAndonConfigApi.AndonConfig[]>([]);
-const filteredList = ref<MesProAndonConfigApi.AndonConfig[]>([]);
+const allList = ref<MesProAndonConfigRespVO[]>([]);
+const filteredList = ref<MesProAndonConfigRespVO[]>([]);
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -61,10 +61,20 @@ function handleChange(value: number | undefined) {
   emit('change', item);
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return allList.value.find((item) => item.id === id)?.reason ?? '';
+}
+
+/** 初始化 */
 onMounted(async () => {
   allList.value = (await getAndonConfigList()) || [];
   filteredList.value = allList.value;
 });
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

@@ -1,8 +1,8 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalarySlipTemplateApi } from '#/api/hrm/salary/slip/template';
+import type { HrmSalarySlipTemplateOptionVO } from '#/api/hrm/salary/slip/template';
 
 /** 工资条模板明细字段 */
-export function useTemplateOptionGridColumns(): VxeTableGridOptions<HrmSalarySlipTemplateApi.TemplateOption>['columns'] {
+export function useTemplateOptionGridColumns(): VxeTableGridOptions<HrmSalarySlipTemplateOptionVO>['columns'] {
   return [
     { field: 'type', title: '类型', width: 80, slots: { default: 'type' } },
     { field: 'name', title: '名称', width: 160, slots: { default: 'name' } },

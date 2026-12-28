@@ -1,20 +1,18 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaPlanReportRespVO } from '#/api/oa/plan';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { DICT_TYPE, OA_PLAN_TYPE } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 
 import dayjs from 'dayjs';
 
 import { z } from '#/adapter/form';
-import { OA_PLAN_TYPE } from '#/views/oa/utils/constants';
 
 /** 报表搜索表单的事件回调 */
 interface ReportFormEvents {
-  /** 切换计划类型 */
-  onTypeChange: () => void;
-  /** 选择统计日期 */
-  onPeriodDateChange: (date: unknown) => void;
+  onTypeChange: () => void; // 切换计划类型
+  onPeriodDateChange: (date: unknown) => void; // 选择统计日期
 }
 
 /** 列表的搜索表单 */
@@ -37,7 +35,7 @@ export function useGridFormSchema(events: ReportFormEvents): VbenFormSchema[] {
       componentProps: {
         buttonStyle: 'solid',
         optionType: 'button',
-        options: getDictOptions(DICT_TYPE.OA_PLAN_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_PLAN_TYPE),
         onChange: () => events.onTypeChange(),
       },
     },
@@ -65,7 +63,7 @@ export function useGridFormSchema(events: ReportFormEvents): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaPlanReportRespVO>['columns'] {
   return [
     {
       field: 'deptName',

@@ -1,8 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { BrokerageWithdrawRespVO } from '#/api/mall/trade/brokerage/withdraw';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -25,7 +26,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择提现类型',
         clearable: true,
-        options: getDictOptions(DICT_TYPE.BROKERAGE_WITHDRAW_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.BROKERAGE_WITHDRAW_TYPE),
       },
     },
     {
@@ -53,7 +54,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择提现银行',
         clearable: true,
-        options: getDictOptions(DICT_TYPE.BROKERAGE_BANK_NAME, 'string'),
+        options: getStringDictOptions(DICT_TYPE.BROKERAGE_BANK_NAME),
       },
     },
     {
@@ -63,7 +64,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择状态',
         clearable: true,
-        options: getDictOptions(DICT_TYPE.BROKERAGE_WITHDRAW_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.BROKERAGE_WITHDRAW_STATUS),
       },
     },
     {
@@ -79,7 +80,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<BrokerageWithdrawRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -100,13 +101,13 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'price',
       title: '提现金额',
       minWidth: 80,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'feePrice',
       title: '提现手续费',
       minWidth: 80,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'type',

@@ -1,9 +1,10 @@
+<!-- 质检指标列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcIndicatorApi } from '#/api/mes/qc/indicator';
+import type { MesQcIndicatorRespVO } from '#/api/mes/qc/indicator';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -23,40 +24,38 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建质检指标 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑质检指标 */
-function handleEdit(row: MesQcIndicatorApi.Indicator) {
-  formModalApi.setData(row).open();
+/** 新增或编辑质检指标 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除质检指标 */
-async function handleDelete(row: MesQcIndicatorApi.Indicator) {
+async function handleDelete(row: MesQcIndicatorRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
-    await deleteIndicator(row.id!);
+    // 发起删除
+    await deleteIndicator(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 导出表格 */
+/** 导出质检指标 */
 async function handleExport() {
+  // 发起导出
   const data = await exportIndicator(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '质检指标.xls', source: data });
+  download.excel(data, '质检指标.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -69,13 +68,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getIndicatorPage({
+        query: async ({ page }, formValues) =>
+          getIndicatorPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -86,7 +84,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesQcIndicatorApi.Indicator>,
+  } as VxeTableGridOptions<MesQcIndicatorRespVO>,
 });
 </script>
 
@@ -99,8 +97,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
-
     <Grid table-title="质检指标列表">
       <template #toolbar-tools>
         <TableAction
@@ -110,7 +106,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:qc-indicator:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -130,7 +126,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['mes:qc-indicator:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -147,5 +143,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

@@ -1,22 +1,23 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmPerformanceConfigRespVO } from '#/api/crm/performance/config';
 
-import { handleTree } from '@vben/utils';
+import { markRaw } from 'vue';
 
-import { PerformanceConfigObjectTypeEnum } from '#/api/crm/performance/config';
-import { BizTypeEnum } from '#/api/crm/permission';
-import { getSimpleDeptList } from '#/api/system/dept';
-import { getSimpleUserList } from '#/api/system/user';
+import { BizTypeEnum, PerformanceConfigObjectTypeEnum } from '@vben/constants';
+
+import { DeptSelect } from '#/views/system/dept/components';
+import { UserSelect } from '#/views/system/user/components';
 
 export const bizTypeOptions = [
   { label: '销售目标', value: BizTypeEnum.CRM_CONTRACT },
   { label: '回款目标', value: BizTypeEnum.CRM_RECEIVABLE },
-];
+]; // 目标类型的选项
 
 export const objectTypeOptions = [
   { label: '部门', value: PerformanceConfigObjectTypeEnum.DEPT },
   { label: '员工', value: PerformanceConfigObjectTypeEnum.USER },
-];
+]; // 对象类型的选项
 
 export const monthFields = [
   { label: '一月', prop: 'januaryTargetPrice' },
@@ -31,7 +32,7 @@ export const monthFields = [
   { label: '十月', prop: 'octoberTargetPrice' },
   { label: '十一月', prop: 'novemberTargetPrice' },
   { label: '十二月', prop: 'decemberTargetPrice' },
-] as const;
+] as const; // 各月目标的字段
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -71,13 +72,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptObjectId',
       label: '部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
         checkStrictly: true,
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         defaultExpandAll: true,
         placeholder: '请选择部门',
         clearable: true,
@@ -91,13 +88,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userObjectId',
       label: '员工',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
         clearable: true,
-        filterable: true,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择员工',
       },
       dependencies: {
@@ -155,12 +148,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptObjectId',
       label: '目标对象',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         defaultExpandAll: true,
         checkStrictly: true,
         placeholder: '请选择部门',
@@ -174,13 +163,9 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userObjectId',
       label: '目标对象',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
         clearable: true,
-        filterable: true,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择员工',
       },
       dependencies: {
@@ -205,7 +190,7 @@ export function useFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<CrmPerformanceConfigRespVO>['columns'] {
   return [
     { field: 'year', title: '年份', width: 90, fixed: 'left' },
     {
@@ -230,13 +215,13 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     ...monthFields.map((item) => ({
       field: item.prop,
       title: item.label,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       width: 120,
     })),
     {
       field: 'yearTargetPrice',
       title: '年度目标',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       width: 140,
     },
     {
@@ -254,12 +239,12 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-/** 获取目标类型名称 */
+/** 获得目标类型名称 */
 export function getBizTypeLabel(value: BizTypeEnum) {
   return bizTypeOptions.find((item) => item.value === value)?.label || '';
 }
 
-/** 获取对象类型名称 */
+/** 获得对象类型名称 */
 export function getObjectTypeLabel(value: PerformanceConfigObjectTypeEnum) {
   return objectTypeOptions.find((item) => item.value === value)?.label || '';
 }

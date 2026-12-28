@@ -1,8 +1,9 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { erpPriceInputFormatter } from '@vben/utils';
+import { formatYuan } from '@vben/utils';
 
+/** 合同关联列表的字段 */
 export function useDetailListColumns(): VxeTableGridOptions['columns'] {
   return [
     {
@@ -22,7 +23,7 @@ export function useDetailListColumns(): VxeTableGridOptions['columns'] {
       title: '合同金额（元）',
       field: 'totalPrice',
       minWidth: 150,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '合同开始时间',
@@ -40,17 +41,14 @@ export function useDetailListColumns(): VxeTableGridOptions['columns'] {
       title: '已回款金额（元）',
       field: 'totalReceivablePrice',
       minWidth: 150,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '未回款金额（元）',
       field: 'unpaidPrice',
       minWidth: 150,
-      formatter: ({ row }) => {
-        return erpPriceInputFormatter(
-          row.totalPrice - row.totalReceivablePrice,
-        );
-      },
+      formatter: ({ row }) =>
+        formatYuan(row.totalPrice - row.totalReceivablePrice),
     },
     {
       title: '负责人',

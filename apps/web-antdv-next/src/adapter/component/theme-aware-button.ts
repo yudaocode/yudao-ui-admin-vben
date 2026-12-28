@@ -29,7 +29,10 @@ function createThemeAwareButton(
         if (preferences.app.compact) {
           algorithm.push(theme.compactAlgorithm);
         }
-        return { algorithm, token: tokens };
+        return {
+          algorithm,
+          token: tokens,
+        };
       });
 
       return () =>

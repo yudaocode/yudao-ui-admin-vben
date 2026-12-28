@@ -1,12 +1,14 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaVehicleApplyRespVO } from '#/api/oa/vehicle/apply';
+
+import { markRaw } from 'vue';
 
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { handleTree } from '@vben/utils';
+import { getIntDictOptions } from '@vben/hooks';
 
-import { getSimpleDeptList } from '#/api/system/dept';
 import { getRangePickerDefaultProps } from '#/utils';
+import { DeptSelect } from '#/views/system/dept/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -43,7 +45,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         showTime: true,
         format: 'YYYY-MM-DD HH:mm:ss',
-        valueFormat: 'YYYY-MM-DD HH:mm:ss',
+        valueFormat: 'x',
         placeholder: '请选择出车时间',
       },
       rules: 'required',
@@ -55,7 +57,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         showTime: true,
         format: 'YYYY-MM-DD HH:mm:ss',
-        valueFormat: 'YYYY-MM-DD HH:mm:ss',
+        valueFormat: 'x',
         placeholder: '请选择回车时间',
       },
       rules: 'required',
@@ -121,7 +123,6 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'FileUpload',
       componentProps: {
         maxNumber: 5,
-        multiple: true,
         maxSize: 5,
       },
       formItemClass: 'col-span-2',
@@ -148,10 +149,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         options: [
           { label: '未提交', value: BpmProcessInstanceStatus.NOT_START },
-          ...getDictOptions(
-            DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS,
-            'number',
-          ).filter((item) => item.value !== BpmProcessInstanceStatus.NOT_START),
+          ...getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS).filter(
+            (item) => item.value !== BpmProcessInstanceStatus.NOT_START,
+          ),
         ],
         allowClear: true,
         placeholder: '请选择单据状态',
@@ -169,15 +169,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '申请部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () => {
-          const data = await getSimpleDeptList();
-          return handleTree(data);
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         placeholder: '请选择申请部门',
         allowClear: true,
         treeDefaultExpandAll: true,
@@ -197,7 +191,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '还车状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_VEHICLE_RETURN_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_VEHICLE_RETURN_STATUS),
         allowClear: true,
         placeholder: '请选择还车状态',
       },
@@ -206,7 +200,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaVehicleApplyRespVO>['columns'] {
   return [
     {
       field: 'no',

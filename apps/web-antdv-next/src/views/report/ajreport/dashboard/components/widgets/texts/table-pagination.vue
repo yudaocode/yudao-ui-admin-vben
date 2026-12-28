@@ -6,19 +6,27 @@ import { Pagination } from 'antdv-next';
 
 defineOptions({ name: 'AjTablePaginationView' });
 
-const props = defineProps({
-  color: { type: String, default: undefined },
-  currentPage: { type: Number, required: true },
-  pageSize: { type: Number, required: true },
-  total: { type: Number, required: true },
-});
+const props = withDefaults(
+  defineProps<{
+    color?: string;
+    currentPage: number;
+    pageSize: number;
+    total: number;
+  }>(),
+  {
+    color: undefined,
+  },
+);
 const emit = defineEmits<{ currentChange: [page: number] }>();
 
-/** 颜色写成变量，由下面的样式用到总数、页码、翻页按钮上；未配置时用组件库默认色 */
 const pagerStyle = computed(() =>
   props.color ? { '--aj-pager-color': props.color } : {},
-);
-const showTotal = (total: number) => `共 ${total} 条`;
+); // 颜色写成变量，由下面的样式用到总数、页码、翻页按钮上；未配置时用组件库默认色
+
+/** 总条数文字 */
+function showTotal(total: number) {
+  return `共 ${total} 条`;
+}
 </script>
 
 <template>

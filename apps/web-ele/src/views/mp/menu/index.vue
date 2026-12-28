@@ -1,7 +1,8 @@
+<!-- 公众号菜单页 -->
 <script lang="ts" setup>
 import type { Menu, RawMenu } from './modules/types';
 
-import { nextTick, onMounted, ref } from 'vue';
+import { ref } from 'vue';
 
 import { confirm, ContentWrap, DocAlert, Page } from '@vben/common-ui';
 import { handleTree } from '@vben/utils';
@@ -9,45 +10,30 @@ import { handleTree } from '@vben/utils';
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
-import { getSimpleAccountList } from '#/api/mp/account';
 import { deleteMenu, getMenuList, saveMenu } from '#/api/mp/menu';
-import {
-  Level,
-  MENU_NOT_SELECTED,
-  useGridFormSchema,
-} from '#/views/mp/menu/data';
-import Editor from '#/views/mp/menu/modules/editor.vue';
-import Previewer from '#/views/mp/menu/modules/previewer.vue';
+import { MpAccountSelect } from '#/views/mp/components';
 
-import iphoneBackImg from './assets/iphone_backImg.png';
-import menuFootImg from './assets/menu_foot.png';
-import menuHeadImg from './assets/menu_head.png';
+import iphoneBackImg from './assets/iphone-back-img.png';
+import menuFootImg from './assets/menu-foot.png';
+import menuHeadImg from './assets/menu-head.png';
+import { Level, MENU_NOT_SELECTED, useGridFormSchema } from './data';
+import Editor from './modules/editor.vue';
+import Previewer from './modules/previewer.vue';
 
 defineOptions({ name: 'MpMenu' });
 
 // ======================== 列表查询 ========================
 
-const loading = ref(false); // 遮罩层
+const loading = ref(false);
 const accountId = ref(-1);
 const accountName = ref<string>('');
 const menuList = ref<Menu[]>([]);
 
-const [AccountForm, accountFormApi] = useVbenForm({
-  commonConfig: {
-    componentProps: {
-      class: 'w-[240px]',
-    },
-  },
+const [AccountForm] = useVbenForm({
   layout: 'horizontal',
   schema: useGridFormSchema(),
   wrapperClass: 'grid-cols-1',
   showDefaultActions: false,
-  handleValuesChange: async (values, changedFields) => {
-    // 当 accountId 字段变化时（包括 autoSelect 自动选择），同步更新 accountId
-    if (changedFields.includes('accountId') && values.accountId) {
-      await onAccountChanged(values);
-    }
-  },
 });
 
 // ======================== 菜单操作 ========================
@@ -81,30 +67,11 @@ const tempSelfObj = ref<{
 const dialogNewsVisible = ref(false); // 跳转图文时的素材选择弹窗
 
 /** 侦听公众号变化 */
-async function onAccountChanged(values: Record<string, any>) {
-  accountId.value = values.accountId;
-  // 从 API 获取公众号列表并查找对应的公众号名称
-  const accountList = await getSimpleAccountList();
-  const account = accountList.find((item) => item.id === values.accountId);
-  accountName.value = account?.name || '';
+async function onAccountChanged(id: number, name: string) {
+  accountId.value = id;
+  accountName.value = name;
   await getList();
 }
-
-/** 初始化账号ID - 作为备用方案，防止 handleValuesChange 未触发 */
-async function initAccountId() {
-  await nextTick(); // 等待表单初始化完成
-  const values = await accountFormApi.getValues();
-  if (values?.accountId && accountId.value === -1) {
-    // 如果表单有值但 accountId 还是初始值，则手动触发一次
-    await onAccountChanged(values);
-  }
-}
-
-/** 组件挂载时初始化账号 ID */
-onMounted(async () => {
-  await nextTick();
-  await initAccountId();
-});
 
 /** 查询并转换菜单 */
 async function getList() {
@@ -199,7 +166,11 @@ function subMenuClicked(child: Menu, x: number, y: number) {
 
 /** 删除当前菜单 */
 async function onDeleteMenu() {
-  await confirm('确定要删除吗?');
+  try {
+    await confirm('确定要删除吗?');
+  } catch {
+    return;
+  }
   if (tempSelfObj.value.grand === Level.Parent) {
     // 一级菜单的删除方法
     menuList.value.splice(tempSelfObj.value.x, 1);
@@ -223,7 +194,11 @@ async function onDeleteMenu() {
 
 /** 保存菜单 */
 async function onSave() {
-  await confirm('确定要保存吗?');
+  try {
+    await confirm('确定要保存吗?');
+  } catch {
+    return;
+  }
   const hideLoading = ElLoading.service({
     text: '保存中...',
   });
@@ -238,7 +213,11 @@ async function onSave() {
 
 /** 清空菜单 */
 async function onClear() {
-  await confirm('确定要删除吗?');
+  try {
+    await confirm('确定要删除吗?');
+  } catch {
+    return;
+  }
   const hideLoading = ElLoading.service({
     text: '删除中...',
   });
@@ -284,7 +263,11 @@ function menuToBackend(menu: any) {
     replyDescription: menu.reply.description,
     replyThumbMediaId: menu.reply.thumbMediaId,
     replyThumbMediaUrl: menu.reply.thumbMediaUrl,
-    replyArticles: menu.reply.articles,
+    // 跳转图文的图文存于顶层 replyArticles，click 等回复图文存于 reply.articles
+    replyArticles:
+      menu.type === 'article_view_limited'
+        ? menu.replyArticles
+        : menu.reply.articles,
     replyMusicUrl: menu.reply.musicUrl,
     replyHqMusicUrl: menu.reply.hqMusicUrl,
   };
@@ -298,14 +281,20 @@ function menuToBackend(menu: any) {
     </template>
 
     <!-- 搜索工作栏 -->
-    <AccountForm class="-mb-15px w-240px" />
+    <AccountForm class="-mb-15px w-240px">
+      <template #accountId>
+        <div class="w-[240px]">
+          <MpAccountSelect auto-select @change="onAccountChanged" />
+        </div>
+      </template>
+    </AccountForm>
 
     <ContentWrap>
       <div
         class="mx-auto flex w-full max-w-[1200px] flex-wrap items-start gap-[20px]"
         v-loading="loading"
       >
-        <!--左边配置菜单-->
+        <!-- 左边配置菜单 -->
         <div
           class="relative float-left box-border block h-[715px] w-[350px] bg-[length:100%_auto] bg-no-repeat p-[518px_25px_88px]"
           :style="{ backgroundImage: `url(${iphoneBackImg})` }"
@@ -329,8 +318,8 @@ function menuToBackend(menu: any) {
               :account-id="accountId"
               :active-index="activeIndex"
               :parent-index="parentIndex"
-              @menu-clicked="(parent, x) => menuClicked(parent, x)"
-              @submenu-clicked="(child, x, y) => subMenuClicked(child, x, y)"
+              @menu-clicked="menuClicked"
+              @submenu-clicked="subMenuClicked"
             />
           </div>
           <div class="mt-[15px] flex items-center justify-center gap-[10px]">
@@ -352,7 +341,7 @@ function menuToBackend(menu: any) {
             </ElButton>
           </div>
         </div>
-        <!--右边配置-->
+        <!-- 右边配置 -->
         <div
           class="float-left ml-5 box-border w-[63%] bg-[#e8e7e7] p-5"
           v-if="showRightPanel"
@@ -365,7 +354,7 @@ function menuToBackend(menu: any) {
             @delete="onDeleteMenu"
           />
         </div>
-        <!-- 一进页面就显示的默认页面，当点击左边按钮的时候，就不显示了-->
+        <!-- 一进页面就显示的默认页面，当点击左边按钮的时候，就不显示了 -->
         <div v-else class="float-left ml-5 box-border w-[63%] bg-[#e8e7e7] p-5">
           <p>请选择菜单配置</p>
         </div>

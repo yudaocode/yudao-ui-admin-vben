@@ -6,15 +6,22 @@
      5. 字段权限
      6. 审批类型
      7. 是否需要签名
+     8. 自动去重
 -->
 <script lang="ts" setup>
 import type { ComponentPublicInstance } from 'vue';
 
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { inject, nextTick, onMounted, ref, toRaw, watch } from 'vue';
 
-import { BpmModelFormType } from '@vben/constants';
+import {
+  BpmFieldPermissionType,
+  BpmModelFormType,
+  BpmUserTaskApproveTypeEnum,
+  BpmUserTaskAssignEmptyHandlerTypeEnum,
+  BpmUserTaskRejectHandlerTypeEnum,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -26,21 +33,19 @@ import {
   RadioGroup,
   Select,
   Switch,
+  TypographyText,
 } from 'antdv-next';
 
 import { getSimpleUserList } from '#/api/system/user';
 import { FieldsPermissionSetting } from '#/views/bpm/components/simple-process-design';
 import {
   APPROVE_TYPE,
-  ApproveType,
   ASSIGN_EMPTY_HANDLER_TYPES,
   ASSIGN_START_USER_HANDLER_TYPES,
-  AssignEmptyHandlerType,
   DEFAULT_BUTTON_SETTING,
-  FieldPermissionType,
+  NODE_AUTO_APPROVAL_TYPES,
   OPERATION_BUTTON_NAME,
   REJECT_HANDLER_TYPES,
-  RejectHandlerType,
 } from '#/views/bpm/components/simple-process-design/consts';
 import { useFormFieldsPermission } from '#/views/bpm/components/simple-process-design/helpers';
 
@@ -59,19 +64,18 @@ const props = defineProps({
 });
 const prefix = inject('prefix');
 
-// 审批人与提交人为同一人时
-const assignStartUserHandlerTypeEl = ref<any>();
+const assignStartUserHandlerTypeEl = ref<any>(); // 审批人与提交人为同一人时
 const assignStartUserHandlerType = ref<any>();
 
-// 审批人拒绝时
-const rejectHandlerTypeEl = ref<any>();
+const autoApprovalType = ref<number | string>(''); // 自动去重类型，空字符串表示跟随流程设置
+
+const rejectHandlerTypeEl = ref<any>(); // 审批人拒绝时
 const rejectHandlerType = ref<any>();
 const returnNodeIdEl = ref<any>();
 const returnNodeId = ref<any>();
 const returnTaskList = ref<any[]>([]);
 
-// 审批人为空时
-const assignEmptyHandlerTypeEl = ref<any>();
+const assignEmptyHandlerTypeEl = ref<any>(); // 审批人为空时
 const assignEmptyHandlerType = ref<any>();
 const assignEmptyUserIdsEl = ref<any>();
 const assignEmptyUserIds = ref<any>();
@@ -87,7 +91,6 @@ const assignEmptyUserIds = ref<any>();
 //   updateElementExtensions();
 // };
 
-// 操作按钮设置
 const {
   buttonsSetting,
   btnDisplayNameEdit,
@@ -117,12 +120,13 @@ function useButtonsSetting() {
   const btnDisplayNameBlurEvent = (index: number) => {
     btnDisplayNameEdit.value[index] = false;
     const buttonItem = buttonsSetting.value![index];
-    if (buttonItem)
+    if (buttonItem) {
       buttonItem.displayName =
         buttonItem.displayName || OPERATION_BUTTON_NAME.get(buttonItem.id)!;
+    }
   };
 
-  // 设置 ref 引用的方法
+  /** 记录按钮名称输入框的引用 */
   const setInputRef = (
     el: ComponentPublicInstance | Element | null,
     index: number,
@@ -139,30 +143,31 @@ function useButtonsSetting() {
   };
 }
 
-// 字段权限
 const fieldsPermissionEl = ref<any[]>([]);
 const {
   formType,
   fieldsPermissionConfig,
   getNodeConfigFormFields,
   getFieldsPermission,
-} = useFormFieldsPermission(FieldPermissionType.READ);
+} = useFormFieldsPermission(BpmFieldPermissionType.READ);
 
-// 审批类型
-const approveType = ref({ value: ApproveType.USER });
+const approveType = ref({ value: BpmUserTaskApproveTypeEnum.USER });
 
-// 是否需要签名
-const signEnable = ref({ value: false });
+const signEnable = ref({ value: false }); // 是否需要签名
 
 // 审批意见
 const reasonRequire = ref({ value: false });
 
 const elExtensionElements = ref<any>();
-const otherExtensions = ref<any>();
 const bpmnElement = ref<any>();
-const bpmnInstances = () => (window as any)?.bpmnInstances;
 
-const resetCustomConfigList = () => {
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
+
+/** 加载用户任务的自定义配置 */
+function resetCustomConfigList() {
   bpmnElement.value = bpmnInstances().bpmnElement;
 
   // 获取可回退的列表
@@ -181,7 +186,7 @@ const resetCustomConfigList = () => {
       (ex: any) => ex.$type === `${prefix}:ApproveType`,
     ) ||
     bpmnInstances().moddle.create(`${prefix}:ApproveType`, {
-      value: ApproveType.USER,
+      value: BpmUserTaskApproveTypeEnum.USER,
     });
 
   // 审批人与提交人为同一人时
@@ -193,6 +198,12 @@ const resetCustomConfigList = () => {
       value: 1,
     });
   assignStartUserHandlerType.value = assignStartUserHandlerTypeEl.value.value;
+
+  // 自动去重
+  autoApprovalType.value =
+    elExtensionElements.value.values?.find(
+      (ex: any) => ex.$type === `${prefix}:AutoApprovalType`,
+    )?.value ?? '';
 
   // 审批人拒绝时
   rejectHandlerTypeEl.value =
@@ -275,11 +286,69 @@ const resetCustomConfigList = () => {
     ) ||
     bpmnInstances().moddle.create(`${prefix}:ReasonRequire`, { value: false });
 
-  // 保留剩余扩展元素，便于后面更新该元素对应属性
-  otherExtensions.value =
-    elExtensionElements.value.values?.filter(
+  // 更新元素扩展属性，避免后续报错
+  updateElementExtensions();
+}
+
+/** 更新审批人与发起人相同时的处理方式 */
+function updateAssignStartUserHandlerType() {
+  assignStartUserHandlerTypeEl.value.value = assignStartUserHandlerType.value;
+
+  updateElementExtensions();
+}
+
+/** 更新审批拒绝时的处理方式 */
+function updateRejectHandlerType() {
+  rejectHandlerTypeEl.value.value = rejectHandlerType.value;
+
+  returnNodeId.value = returnTaskList.value[0]?.id;
+  returnNodeIdEl.value.value = returnNodeId.value;
+
+  updateElementExtensions();
+}
+
+/** 更新驳回的目标节点 */
+function updateReturnNodeId() {
+  returnNodeIdEl.value.value = returnNodeId.value;
+
+  updateElementExtensions();
+}
+
+/** 更新审批人为空时的处理方式 */
+function updateAssignEmptyHandlerType() {
+  assignEmptyHandlerTypeEl.value.value = assignEmptyHandlerType.value;
+
+  updateElementExtensions();
+}
+
+/** 更新审批人为空时的指定人员 */
+function updateAssignEmptyUserIds() {
+  assignEmptyUserIdsEl.value.value = assignEmptyUserIds.value.toString();
+
+  updateElementExtensions();
+}
+
+/** 设置字段权限的扩展元素：子表单的子字段，仅保存单独设置的权限 */
+function setFieldsPermissionEl() {
+  fieldsPermissionEl.value = getFieldsPermission().map((item) =>
+    bpmnInstances().moddle.create(`${prefix}:FieldsPermission`, item),
+  );
+}
+
+/** 更新表单字段权限 */
+function updateFieldsPermission() {
+  setFieldsPermissionEl();
+  updateElementExtensions();
+}
+
+/** 更新元素扩展属性 */
+function updateElementExtensions() {
+  // 重新读取其它扩展配置，避免覆盖其它面板的修改
+  const otherExtensions =
+    bpmnElement.value.businessObject?.extensionElements?.values?.filter(
       (ex: any) =>
         ex.$type !== `${prefix}:AssignStartUserHandlerType` &&
+        ex.$type !== `${prefix}:AutoApprovalType` &&
         ex.$type !== `${prefix}:RejectHandlerType` &&
         ex.$type !== `${prefix}:RejectReturnTaskId` &&
         ex.$type !== `${prefix}:AssignEmptyHandlerType` &&
@@ -290,61 +359,18 @@ const resetCustomConfigList = () => {
         ex.$type !== `${prefix}:SignEnable` &&
         ex.$type !== `${prefix}:ReasonRequire`,
     ) ?? [];
-
-  // 更新元素扩展属性，避免后续报错
-  updateElementExtensions();
-};
-
-const updateAssignStartUserHandlerType = () => {
-  assignStartUserHandlerTypeEl.value.value = assignStartUserHandlerType.value;
-
-  updateElementExtensions();
-};
-
-const updateRejectHandlerType = () => {
-  rejectHandlerTypeEl.value.value = rejectHandlerType.value;
-
-  returnNodeId.value = returnTaskList.value[0]?.id;
-  returnNodeIdEl.value.value = returnNodeId.value;
-
-  updateElementExtensions();
-};
-
-const updateReturnNodeId = () => {
-  returnNodeIdEl.value.value = returnNodeId.value;
-
-  updateElementExtensions();
-};
-
-const updateAssignEmptyHandlerType = () => {
-  assignEmptyHandlerTypeEl.value.value = assignEmptyHandlerType.value;
-
-  updateElementExtensions();
-};
-
-const updateAssignEmptyUserIds = () => {
-  assignEmptyUserIdsEl.value.value = assignEmptyUserIds.value.toString();
-
-  updateElementExtensions();
-};
-
-/** 设置字段权限的扩展元素：子表单的子字段，仅保存单独设置的权限 */
-const setFieldsPermissionEl = () => {
-  fieldsPermissionEl.value = getFieldsPermission().map((item) =>
-    bpmnInstances().moddle.create(`${prefix}:FieldsPermission`, item),
-  );
-};
-
-const updateFieldsPermission = () => {
-  setFieldsPermissionEl();
-  updateElementExtensions();
-};
-
-const updateElementExtensions = () => {
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [
-      ...otherExtensions.value,
+      ...otherExtensions,
       assignStartUserHandlerTypeEl.value,
+      // 跟随流程设置时，不保存该元素
+      ...(autoApprovalType.value === ''
+        ? []
+        : [
+            bpmnInstances().moddle.create(`${prefix}:AutoApprovalType`, {
+              value: autoApprovalType.value,
+            }),
+          ]),
       rejectHandlerTypeEl.value,
       returnNodeIdEl.value,
       assignEmptyHandlerTypeEl.value,
@@ -359,7 +385,7 @@ const updateElementExtensions = () => {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
     extensionElements: extensions,
   });
-};
+}
 
 watch(
   () => props.id,
@@ -373,6 +399,7 @@ watch(
   { immediate: true },
 );
 
+/** 查找除开始事件外的所有前置节点 */
 function findAllPredecessorsExcludingStart(elementId: string, modeler: any) {
   const elementRegistry = modeler.get('elementRegistry');
   const allConnections = elementRegistry.filter(
@@ -381,7 +408,7 @@ function findAllPredecessorsExcludingStart(elementId: string, modeler: any) {
   const predecessors = new Set(); // 使用 Set 来避免重复节点
   const visited = new Set(); // 用于记录已访问的节点
 
-  // 检查是否是开始事件节点
+  /** 判断是否为开始事件节点 */
   function isStartEvent(element: any) {
     return element.type === 'bpmn:StartEvent';
   }
@@ -434,8 +461,9 @@ function findAllPredecessorsExcludingStart(elementId: string, modeler: any) {
 //   };
 // }
 
-const userOptions = ref<SystemUserApi.User[]>([]); // 用户列表
+const userOptions = ref<UserSimpleRespVO[]>([]);
 
+/** 初始化 */
 onMounted(async () => {
   // 获得用户列表
   userOptions.value = await getSimpleUserList();
@@ -474,7 +502,9 @@ onMounted(async () => {
       </RadioGroup>
     </FormItem>
     <FormItem
-      v-if="rejectHandlerType === RejectHandlerType.RETURN_USER_TASK"
+      v-if="
+        rejectHandlerType === BpmUserTaskRejectHandlerTypeEnum.RETURN_USER_TASK
+      "
       name="returnNodeId"
       label="驳回节点"
     >
@@ -505,7 +535,10 @@ onMounted(async () => {
       </RadioGroup>
     </FormItem>
     <FormItem
-      v-if="assignEmptyHandlerType === AssignEmptyHandlerType.ASSIGN_USER"
+      v-if="
+        assignEmptyHandlerType ===
+        BpmUserTaskAssignEmptyHandlerTypeEnum.ASSIGN_USER
+      "
       label="指定用户"
       name="assignEmptyHandlerUserIds"
     >
@@ -536,6 +569,23 @@ onMounted(async () => {
         </div>
       </div>
     </RadioGroup>
+
+    <Divider title-placement="left">自动去重</Divider>
+    <RadioGroup
+      v-model:value="autoApprovalType"
+      @change="updateElementExtensions"
+    >
+      <div class="flex flex-col gap-2">
+        <div v-for="item in NODE_AUTO_APPROVAL_TYPES" :key="item.value">
+          <Radio :value="item.value">
+            {{ item.label }}
+          </Radio>
+        </div>
+      </div>
+    </RadioGroup>
+    <div class="mt-2">
+      <TypographyText type="secondary">仅对当前节点生效</TypographyText>
+    </div>
 
     <Divider title-placement="left">操作按钮</Divider>
     <div class="mt-2 text-sm">

@@ -1,6 +1,11 @@
-import type { AuthPermissionInfo, Recordable, UserInfo } from '@vben/types';
+import type { MenuRecordRaw, Recordable, UserInfo } from '@vben/types';
 
-import type { AuthApi } from '#/api';
+import type {
+  AuthLoginRespVO,
+  AuthRegisterReqVO,
+  AuthSmsLoginReqVO,
+  AuthSocialLoginReqVO,
+} from '#/api';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -15,8 +20,8 @@ import { ElNotification } from 'element-plus';
 import { defineStore } from 'pinia';
 
 import {
-  getAuthPermissionInfoApi,
-  loginApi,
+  getAuthPermissionInfo,
+  login,
   logoutApi,
   register,
   smsLogin,
@@ -48,30 +53,32 @@ export const useAuthStore = defineStore('auth', () => {
       if (!isPositiveId(tenantId)) {
         accessStore.setTenantId(null);
         ElNotification.warning({ message: '请选择有效租户' });
-        return { userInfo: null };
+        return {
+          userInfo: null,
+        };
       }
       accessStore.setTenantId(tenantId);
     }
     // 异步处理用户登录操作并获取 accessToken
     let userInfo: null | UserInfo = null;
     try {
-      let loginResult: AuthApi.LoginResult;
+      let loginResult: AuthLoginRespVO;
       loginLoading.value = true;
       switch (type) {
         case 'mobile': {
-          loginResult = await smsLogin(params as AuthApi.SmsLoginParams);
+          loginResult = await smsLogin(params as AuthSmsLoginReqVO);
           break;
         }
         case 'register': {
-          loginResult = await register(params as AuthApi.RegisterParams);
+          loginResult = await register(params as AuthRegisterReqVO);
           break;
         }
         case 'social': {
-          loginResult = await socialLogin(params as AuthApi.SocialLoginParams);
+          loginResult = await socialLogin(params as AuthSocialLoginReqVO);
           break;
         }
         default: {
-          loginResult = await loginApi(params);
+          loginResult = await login(params);
         }
       }
       const { accessToken, refreshToken } = loginResult;
@@ -89,9 +96,16 @@ export const useAuthStore = defineStore('auth', () => {
         //   fetchUserInfo(),
         //   // getAccessCodesApi(),
         // ]);
-        const fetchUserInfoResult = await fetchUserInfo();
-
-        userInfo = fetchUserInfoResult.user;
+        userInfo = await fetchUserInfo();
+        // 用户不存在时清理令牌，停留在当前登录界面
+        if (!userInfo) {
+          accessStore.setAccessToken(null);
+          accessStore.setRefreshToken(null);
+          ElNotification.warning({ message: '登录用户不存在' });
+          return {
+            userInfo: null,
+          };
+        }
 
         if (accessStore.loginExpired) {
           accessStore.setLoginExpired(false);
@@ -150,17 +164,26 @@ export const useAuthStore = defineStore('auth', () => {
     });
   }
 
+  /** 加载登录用户的信息和权限，用户不存在时返回 null */
   async function fetchUserInfo() {
     // 加载
-    const authPermissionInfo: AuthPermissionInfo | null =
-      await getAuthPermissionInfoApi();
+    const authPermissionInfo = await getAuthPermissionInfo();
+    if (!authPermissionInfo) {
+      return null;
+    }
     // userStore
-    userStore.setUserInfo(authPermissionInfo.user);
+    const { user } = authPermissionInfo;
+    const userInfo: UserInfo = {
+      ...user,
+      homePath: '', // 后端不返回，留空时使用默认首页
+      userId: String(user.id),
+    };
+    userStore.setUserInfo(userInfo);
     userStore.setUserRoles(authPermissionInfo.roles);
-    // accessStore
-    accessStore.setAccessMenus(authPermissionInfo.menus);
+    // accessStore：菜单在生成路由时再转换
+    accessStore.setAccessMenus(authPermissionInfo.menus as MenuRecordRaw[]);
     accessStore.setAccessCodes(authPermissionInfo.permissions);
-    return authPermissionInfo;
+    return userInfo;
   }
 
   function $reset() {

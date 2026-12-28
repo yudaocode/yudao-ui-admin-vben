@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import type { PropType } from 'vue';
-
 import { ref } from 'vue';
 
 import {
@@ -20,20 +18,24 @@ import {
 
 defineOptions({ name: 'MultiIframeManager' });
 
-const props = defineProps({
-  formData: {
-    type: Array as PropType<any[]>,
-    default: () => [],
+const props = withDefaults(
+  defineProps<{
+    formData?: any[];
+  }>(),
+  {
+    formData: () => [],
   },
-});
-const emit = defineEmits(['update:formData', 'change']);
+);
+const emit = defineEmits<{
+  'update:formData': [list: any[]];
+  change: [list: any[]];
+}>();
 
-/** 表格列：名称、地址、操作 */
 const columns = [
   { title: '名称', key: 'name', width: 80 },
   { title: '地址', key: 'url' },
   { title: '操作', key: 'action', width: 150, align: 'center' as const },
-];
+]; // 表格列：名称、地址、操作
 
 const message = useMessage();
 const isAddFlag = ref(true); // true 新增， false 编辑
@@ -45,42 +47,42 @@ const iframeForm = ref({
 const dialogVisible = ref(false); // 显示弹窗
 
 /** 回传修改后的数组 */
-const emitFormData = (list: any[]) => {
+function emitFormData(list: any[]) {
   emit('update:formData', list);
   emit('change', list);
-};
+}
 
 /** 重置表单 */
-const resetForm = () => {
+function resetForm() {
   iframeForm.value = {
     name: '',
     url: '',
   };
-};
+}
 
 /** 弹出框关闭 */
-const handleClose = () => {
+function handleClose() {
   dialogVisible.value = false;
   resetForm();
-};
+}
 
 /** 新增按钮 */
-const handleAddClick = () => {
+function handleAddClick() {
   resetForm();
   isAddFlag.value = true;
   dialogVisible.value = true;
-};
+}
 
 /** 修改按钮 */
-const handleEditorClick = (index: number, row: any) => {
+function handleEditorClick(index: number, row: any) {
   isAddFlag.value = false;
   iframeForm.value = JSON.parse(JSON.stringify(row));
   dialogVisible.value = true;
   indexEditor.value = index;
-};
+}
 
 /** 删除 */
-const handleDeleteClick = async (index: number) => {
+async function handleDeleteClick(index: number) {
   try {
     await message.confirm('确定要删除该地址吗?', '提示');
   } catch {
@@ -88,10 +90,10 @@ const handleDeleteClick = async (index: number) => {
   }
   emitFormData(props.formData.filter((_item, i) => i !== index));
   message.success('删除成功!');
-};
+}
 
 /** 确定 */
-const handleSaveClick = () => {
+function handleSaveClick() {
   if (!iframeForm.value.url) {
     message.error('请输入iframe地址');
     return;
@@ -116,7 +118,7 @@ const handleSaveClick = () => {
   dialogVisible.value = false;
   emitFormData(list);
   resetForm();
-};
+}
 </script>
 
 <template>
@@ -139,9 +141,9 @@ const handleSaveClick = () => {
         </template>
         <template v-else-if="column.key === 'url'">
           <Tooltip placement="top" :title="record.url">
-            <span class="inline-block max-w-[150px] truncate">{{
-              record.url
-            }}</span>
+            <span class="inline-block max-w-[150px] truncate">
+              {{ record.url }}
+            </span>
           </Tooltip>
         </template>
         <template v-else-if="column.key === 'action'">

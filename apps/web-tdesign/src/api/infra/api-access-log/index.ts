@@ -19,12 +19,12 @@ export namespace InfraApiAccessLogApi {
     operateModule: string;
     operateName: string;
     operateType: number;
-    beginTime: string;
-    endTime: string;
+    beginTime: Date;
+    endTime: Date;
     duration: number;
     resultCode: number;
     resultMsg: string;
-    createTime: string;
+    createTime: Date;
   }
 }
 

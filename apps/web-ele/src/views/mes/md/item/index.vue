@@ -1,14 +1,15 @@
+<!-- 物料产品列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdItemApi } from '#/api/mes/md/item';
-import type { MesMdItemTypeApi } from '#/api/mes/md/item/type';
+import type { MesMdItemRespVO } from '#/api/mes/md/item';
+import type { MesMdItemTypeRespVO } from '#/api/mes/md/item/type';
 
 import { ref } from 'vue';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElCard, ElLoading, ElMessage } from 'element-plus';
 
@@ -23,8 +24,8 @@ import { $t } from '#/locales';
 import { MdItemTypeTree } from '#/views/mes/md/item/type/components';
 import { PrinterLabel } from '#/views/mes/wm/barcode/components';
 
+import { MdItemForm as Form } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 import ImportForm from './modules/import-form.vue';
 
 const itemTypeTreeRef = ref<InstanceType<typeof MdItemTypeTree>>();
@@ -40,47 +41,35 @@ const [ImportModal, importModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建物料 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑物料 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
-/** 查看物料 */
-function handleDetail(row: MesMdItemApi.Item) {
+/** 查看物料详情 */
+function handleDetail(row: MesMdItemRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
-/** 编辑物料 */
-function handleEdit(row: MesMdItemApi.Item) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
-}
-
 /** 删除物料 */
-async function handleDelete(row: MesMdItemApi.Item) {
+async function handleDelete(row: MesMdItemRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteItem(row.id!);
+    // 发起删除
+    await deleteItem(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
-}
-
-/** 导出物料 */
-async function handleExport() {
-  const data = await exportItem({
-    ...(await gridApi.formApi.getValues()),
-    itemTypeId: selectedItemTypeId.value,
-  });
-  downloadFileFromBlobPart({ fileName: '物料产品.xls', source: data });
 }
 
 /** 导入物料 */
@@ -88,8 +77,18 @@ function handleImport() {
   importModalApi.open();
 }
 
+/** 导出物料 */
+async function handleExport() {
+  // 发起导出
+  const data = await exportItem({
+    ...(await gridApi.formApi.getValues()),
+    itemTypeId: selectedItemTypeId.value,
+  });
+  download.excel(data, '物料产品.xls');
+}
+
 /** 分类树点击 */
-function handleTypeNodeClick(row: MesMdItemTypeApi.ItemType | undefined) {
+function handleTypeNodeClick(row: MesMdItemTypeRespVO | undefined) {
   selectedItemTypeId.value = row?.id;
   handleRefresh();
 }
@@ -97,7 +96,7 @@ function handleTypeNodeClick(row: MesMdItemTypeApi.ItemType | undefined) {
 /** 更新物料状态 */
 async function handleStatusChange(
   newStatus: number,
-  row: MesMdItemApi.Item,
+  row: MesMdItemRespVO,
 ): Promise<boolean | undefined> {
   try {
     await confirm(
@@ -106,7 +105,7 @@ async function handleStatusChange(
   } catch {
     return false;
   }
-  await updateItemStatus(row.id!, newStatus);
+  await updateItemStatus(row.id, newStatus);
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
   return true;
 }
@@ -127,14 +126,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getItemPage({
+        query: async ({ page }, formValues) =>
+          getItemPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
             itemTypeId: selectedItemTypeId.value,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -145,7 +143,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesMdItemApi.Item>,
+  } as VxeTableGridOptions<MesMdItemRespVO>,
 });
 </script>
 
@@ -157,9 +155,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/md/product/"
       />
     </template>
-
-    <FormModal @success="handleRefresh" />
-    <ImportModal @success="handleRefresh" />
 
     <div class="flex h-full w-full">
       <ElCard class="mr-4 h-full w-1/6">
@@ -178,7 +173,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   type: 'primary',
                   icon: ACTION_ICON.ADD,
                   auth: ['mes:md-item:create'],
-                  onClick: handleCreate,
+                  onClick: () => handleForm(),
                 },
                 {
                   label: $t('ui.actionTitle.import'),
@@ -212,7 +207,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                     link: true,
                     icon: ACTION_ICON.EDIT,
                     auth: ['mes:md-item:update'],
-                    onClick: handleEdit.bind(null, row),
+                    onClick: () => handleForm(row.id),
                   },
                   {
                     label: $t('common.delete'),
@@ -237,5 +232,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </Grid>
       </div>
     </div>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <!-- 导入弹窗 -->
+    <ImportModal @success="handleRefresh" />
   </Page>
 </template>

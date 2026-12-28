@@ -1,11 +1,12 @@
 <script lang="ts" setup>
-import type { MesCalTeamApi } from '#/api/mes/cal/team';
+import type { MesCalTeamRespVO } from '#/api/mes/cal/team';
 
 import { onMounted, ref } from 'vue';
 
 import { getTeamList } from '#/api/mes/cal/team';
 
-import { CalendarPanel, useCalendar } from '../components';
+import CalendarPanel from './panel.vue';
+import { useCalendar } from './use-calendar';
 
 const {
   calendarDayMap,
@@ -17,7 +18,7 @@ const {
   watchMonth,
 } = useCalendar();
 
-const teamList = ref<MesCalTeamApi.Team[]>([]);
+const teamList = ref<MesCalTeamRespVO[]>([]);
 const selectedTeamId = ref<number>();
 
 /** 查询当前月份的排班日历，按选中班组过滤 */
@@ -41,6 +42,7 @@ watchMonth(() => {
   }
 });
 
+/** 初始化 */
 onMounted(async () => {
   // 假期列表与班组列表并行加载，避免假期接口无权限或异常时阻断班组排班查询
   void loadHolidays();

@@ -1,5 +1,5 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeInteractionApi } from '#/api/pms/kb/interaction/types';
+import type { PmsKnowledgeInteractionItemRespVO } from '#/api/pms/kb/interaction/types';
 
 import { DICT_TYPE } from '@vben/constants';
 
@@ -7,9 +7,9 @@ import { DICT_TYPE } from '@vben/constants';
 export function useGridColumns(
   onFavoriteChange: (
     newStatus: boolean,
-    row: PmsKnowledgeInteractionApi.KnowledgeInteractionItem,
+    row: PmsKnowledgeInteractionItemRespVO,
   ) => Promise<boolean>,
-): VxeTableGridOptions<PmsKnowledgeInteractionApi.KnowledgeInteractionItem>['columns'] {
+): VxeTableGridOptions<PmsKnowledgeInteractionItemRespVO>['columns'] {
   return [
     {
       showOverflow: false,

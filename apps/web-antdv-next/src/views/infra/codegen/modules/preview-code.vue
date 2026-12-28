@@ -1,11 +1,14 @@
 <script lang="ts" setup>
-import type { InfraCodegenApi } from '#/api/infra/codegen';
+import type {
+  CodegenPreviewRespVO,
+  CodegenTableRespVO,
+} from '#/api/infra/codegen';
 
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
-import { CodeEditor } from '@vben/plugins/code-editor';
+import { CodeEditor, MODE } from '@vben/plugins/code-editor';
 
 import { useClipboard } from '@vueuse/core';
 import { Button, DirectoryTree, message, TabPane, Tabs } from 'antdv-next';
@@ -21,15 +24,15 @@ interface FileNode {
   children?: FileNode[];
 }
 
-/** 组件状态 */
 const loading = ref(false);
 const fileTree = ref<FileNode[]>([]);
-const previewFiles = ref<InfraCodegenApi.CodegenPreview[]>([]);
+const previewFiles = ref<CodegenPreviewRespVO[]>([]);
 const activeKey = ref<string>('');
 const selectedKeys = ref<string[]>([]);
 
-/** 代码地图 */
 const codeMap = ref<Map<string, string>>(new Map<string, string>());
+
+/** 缓存代码视图 */
 function setCodeMap(key: string, code: string) {
   // 处理可能的缩进问题，特别是对Java文件
   const trimmedCode = code.trimStart();
@@ -51,6 +54,23 @@ function removeCodeMapKey(targetKey: any) {
   }
 }
 
+const CODE_MODES: Record<string, string> = {
+  html: MODE.HTML,
+  java: MODE.JAVA,
+  js: MODE.JS,
+  json: MODE.JSON,
+  sql: MODE.SQL,
+  ts: MODE.TS,
+  vue: MODE.HTML,
+  xml: MODE.XML,
+}; // 文件扩展名对应的编辑器模式，未列出的按纯文本显示
+
+/** 按文件扩展名取编辑器模式 */
+function getCodeMode(filePath: string) {
+  const extension = filePath.slice(filePath.lastIndexOf('.') + 1).toLowerCase();
+  return CODE_MODES[extension] ?? 'text/plain';
+}
+
 /** 复制代码 */
 async function copyCode() {
   const { copy } = useClipboard();
@@ -61,6 +81,7 @@ async function copyCode() {
   }
 }
 
+/** 查找预览文件 */
 function findPreviewFile(fileKey: string) {
   return previewFiles.value.find((item) => {
     const list = fileKey.split('.');
@@ -91,7 +112,7 @@ function handleNodeClick(_: any[], e: any) {
 }
 
 /** 处理文件树 */
-function handleFiles(data: InfraCodegenApi.CodegenPreview[]): FileNode[] {
+function handleFiles(data: CodegenPreviewRespVO[]): FileNode[] {
   const exists: Record<string, boolean> = {};
   const files: FileNode[] = [];
 
@@ -176,7 +197,6 @@ function handleFiles(data: InfraCodegenApi.CodegenPreview[]): FileNode[] {
   return buildTree('/');
 }
 
-/** 模态框实例 */
 const [Modal, modalApi] = useVbenModal({
   footer: false,
   fullscreen: true,
@@ -188,7 +208,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
 
-    const row = modalApi.getData() as InfraCodegenApi.CodegenTable;
+    const row = modalApi.getData() as CodegenTableRespVO;
     if (!row) {
       return;
     }
@@ -248,7 +268,7 @@ const [Modal, modalApi] = useVbenModal({
               <CodeEditor
                 class="max-h-200"
                 :value="codeMap.get(key)"
-                mode="application/json"
+                :mode="getCodeMode(key)"
                 :readonly="true"
                 :bordered="true"
                 :auto-format="false"

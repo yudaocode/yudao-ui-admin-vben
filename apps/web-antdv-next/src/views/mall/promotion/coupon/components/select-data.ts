@@ -2,14 +2,14 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import {
   discountFormat,
   remainedCountFormat,
   takeLimitCountFormat,
   validityTypeFormat,
-} from '../formatter';
+} from '#/views/mall/utils';
 
 /** 优惠券选择的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -28,7 +28,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '优惠类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.PROMOTION_DISCOUNT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PROMOTION_DISCOUNT_TYPE),
         placeholder: '请选择优惠类型',
         allowClear: true,
       },
@@ -39,7 +39,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 /** 优惠券选择的表格列 */
 export function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
-    { type: 'checkbox', width: 55 },
+    { type: 'checkbox', width: 40 },
     {
       field: 'name',
       title: '优惠券名称',

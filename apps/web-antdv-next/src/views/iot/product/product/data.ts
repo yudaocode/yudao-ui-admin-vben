@@ -1,16 +1,16 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import { DeviceTypeEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 
 import { Button } from 'antdv-next';
 
 import { z } from '#/adapter/form';
-import { getSimpleProductCategoryList } from '#/api/iot/product/category';
+import { ProductCategorySelect } from '#/views/iot/product/category/components';
 
 /** 基础表单字段（不含图标、图片、描述） */
 export function useBasicFormSchema(
@@ -92,11 +92,9 @@ export function useBasicFormSchema(
     {
       fieldName: 'categoryId',
       label: '产品分类',
-      component: 'ApiSelect',
+      component: markRaw(ProductCategorySelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleProductCategoryList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择产品分类',
       },
       rules: 'required',
@@ -106,7 +104,7 @@ export function useBasicFormSchema(
       label: '设备类型',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -124,7 +122,7 @@ export function useBasicFormSchema(
       label: '联网方式',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IOT_NET_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IOT_NET_TYPE),
         placeholder: '请选择联网方式',
       },
       // 网关子设备走网关联网，不需要联网方式
@@ -142,7 +140,7 @@ export function useBasicFormSchema(
       label: '协议类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IOT_PROTOCOL_TYPE, 'string'),
+        options: getStringDictOptions(DICT_TYPE.IOT_PROTOCOL_TYPE),
         placeholder: '请选择协议类型',
       },
       defaultValue: 'mqtt',
@@ -153,7 +151,7 @@ export function useBasicFormSchema(
       label: '序列化类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IOT_SERIALIZE_TYPE, 'string'),
+        options: getStringDictOptions(DICT_TYPE.IOT_SERIALIZE_TYPE),
         placeholder: '请选择序列化类型',
       },
       defaultValue: 'json',
@@ -200,7 +198,7 @@ export function useAdvancedFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<IotProductApi.Product>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<IotProductRespVO>['columns'] {
   return [
     {
       field: 'id',

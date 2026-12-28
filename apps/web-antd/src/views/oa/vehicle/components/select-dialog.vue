@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaVehicleApi } from '#/api/oa/vehicle';
+import type { OaVehicleRespVO } from '#/api/oa/vehicle';
 
 import { nextTick, ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getStringDictOptions } from '@vben/hooks';
 
 import { Modal } from 'ant-design-vue';
 
@@ -16,11 +16,11 @@ import { getAvailableVehiclePage } from '#/api/oa/vehicle/apply';
 defineOptions({ name: 'OaVehicleSelectDialog' });
 
 const emit = defineEmits<{
-  selected: [item: OaVehicleApi.Vehicle];
+  selected: [item: OaVehicleRespVO];
 }>();
 
 const open = ref(false); // 弹窗是否打开
-const selectedItem = ref<OaVehicleApi.Vehicle>(); // 当前选中的车辆，翻页时保留
+const selectedItem = ref<OaVehicleRespVO>(); // 当前选中的车辆，翻页时保留
 
 /** 搜索表单 */
 function useSelectGridFormSchema(): VbenFormSchema[] {
@@ -57,7 +57,7 @@ function useSelectGridFormSchema(): VbenFormSchema[] {
       label: '车辆分类',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_VEHICLE_CATEGORY, 'string'),
+        options: getStringDictOptions(DICT_TYPE.OA_VEHICLE_CATEGORY),
         allowClear: true,
         placeholder: '请选择车辆分类',
       },
@@ -122,13 +122,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       autoLoad: false,
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getAvailableVehiclePage({
+        query: async ({ page }, formValues) =>
+          getAvailableVehiclePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -143,9 +142,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaVehicleApi.Vehicle>,
+  } as VxeTableGridOptions<OaVehicleRespVO>,
   gridEvents: {
-    radioChange: ({ row }: { row: OaVehicleApi.Vehicle }) => {
+    radioChange: ({ row }: { row: OaVehicleRespVO }) => {
       selectedItem.value = row;
     },
   },
@@ -157,7 +156,7 @@ async function applyPreSelection() {
   if (id === undefined) {
     return;
   }
-  const rows = gridApi.grid.getData() as OaVehicleApi.Vehicle[];
+  const rows = gridApi.grid.getData() as OaVehicleRespVO[];
   const row = rows.find((item) => item.id === id);
   if (row) {
     await gridApi.grid.setRadioRow(row);
@@ -165,7 +164,7 @@ async function applyPreSelection() {
 }
 
 /** 打开弹窗，重置搜索条件和页码，恢复当前车辆选择 */
-async function openDialog(item?: OaVehicleApi.Vehicle) {
+async function openDialog(item?: OaVehicleRespVO) {
   selectedItem.value = item;
   open.value = true;
   await nextTick();
@@ -187,7 +186,8 @@ function handleConfirm() {
   open.value = false;
 }
 
-defineExpose({ open: openDialog }); // 提供 open 方法，用于打开弹窗
+/** 供父组件打开选择器 */
+defineExpose({ open: openDialog });
 </script>
 
 <template>

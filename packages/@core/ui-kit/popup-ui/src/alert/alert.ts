@@ -11,10 +11,9 @@ export type BeforeCloseScope = {
 };
 
 export type AlertProps = {
-  /** 关闭前的回调，如果返回false，则终止关闭 */
   beforeClose?: (
     scope: BeforeCloseScope,
-  ) => boolean | Promise<boolean | undefined> | undefined;
+  ) => boolean | Promise<boolean | undefined> | undefined; // 关闭前的回调，如果返回false，则终止关闭
   /** 边框 */
   bordered?: boolean;
   /**
@@ -54,21 +53,19 @@ export type AlertProps = {
 
 /** Prompt属性 */
 export type PromptProps<T = any> = {
-  /** 关闭前的回调，如果返回false，则终止关闭 */
   beforeClose?: (scope: {
     isConfirm: boolean;
     value?: T;
-  }) => boolean | Promise<boolean | undefined> | undefined;
+  }) => boolean | Promise<boolean | undefined> | undefined; // 关闭前的回调，如果返回false，则终止关闭
   /** 用于接受用户输入的组件 */
   component?: Component;
   /** 输入组件的属性 */
   componentProps?: Recordable<any>;
-  /** 输入组件的插槽 */
   componentSlots?:
     | (() => any)
     | Recordable<unknown>
     | VNode
-    | VNodeArrayChildren;
+    | VNodeArrayChildren; // 输入组件的插槽
   /** 默认值 */
   defaultValue?: T;
   /** 输入组件的值属性名 */
@@ -79,10 +76,8 @@ export type PromptProps<T = any> = {
  * Alert上下文
  */
 export type AlertContext = {
-  /** 执行取消操作 */
-  doCancel: () => void;
-  /** 执行确认操作 */
-  doConfirm: () => void;
+  doCancel: () => void; // 执行取消操作
+  doConfirm: () => void; // 执行确认操作
 };
 
 export const [injectAlertContext, provideAlertContext] =

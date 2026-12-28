@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesDvMachineryTypeApi } from '#/api/mes/dv/machinery/type';
+import type { MesDvMachineryTypeRespVO } from '#/api/mes/dv/machinery/type';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -7,7 +7,8 @@ import { handleTree } from '@vben/utils';
 
 import { Tooltip, TreeSelect } from 'ant-design-vue';
 
-import { getMachineryTypeSimpleList } from '#/api/mes/dv/machinery/type';
+import { getSimpleMachineryTypeList } from '#/api/mes/dv/machinery/type';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'DvMachineryTypeSelect', inheritAttrs: false });
 
@@ -27,18 +28,18 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesDvMachineryTypeApi.MachineryType | undefined];
+  change: [item: MesDvMachineryTypeRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-type MachineryTypeNode = MesDvMachineryTypeApi.MachineryType & {
+type MachineryTypeNode = MesDvMachineryTypeRespVO & {
   children?: MachineryTypeNode[];
   disabled?: boolean;
 };
 
-const allList = ref<MesDvMachineryTypeApi.MachineryType[]>([]); // 设备类型列表
+const allList = ref<MesDvMachineryTypeRespVO[]>([]); // 设备类型列表
 const machineryTypeTree = ref<MachineryTypeNode[]>([]); // 设备类型树
-const selectedItem = ref<MesDvMachineryTypeApi.MachineryType>(); // 选中设备类型
+const selectedItem = ref<MesDvMachineryTypeRespVO>(); // 选中设备类型
 
 const selectValue = computed({
   // 选择器绑定值
@@ -49,14 +50,16 @@ const selectValue = computed({
 });
 
 /** 递归将有子节点的分支节点标记为 disabled */
-function markParentsDisabled(
-  nodes: MesDvMachineryTypeApi.MachineryType[],
-): MachineryTypeNode[] {
+function markParentsDisabled(nodes: MachineryTypeNode[]): MachineryTypeNode[] {
   return nodes.map((node) => {
     const children = node.children?.length
       ? markParentsDisabled(node.children)
       : undefined;
-    return { ...node, children, disabled: Boolean(children?.length) };
+    return {
+      ...node,
+      children,
+      disabled: Boolean(node.disabled || children?.length),
+    };
   });
 }
 
@@ -76,9 +79,17 @@ function handleChange(value: number | undefined) {
 
 /** 查询设备类型树 */
 async function getMachineryTypeTree() {
-  allList.value = await getMachineryTypeSimpleList();
-  machineryTypeTree.value = markParentsDisabled(handleTree(allList.value));
+  allList.value = await getSimpleMachineryTypeList();
+  machineryTypeTree.value = markParentsDisabled(
+    handleTree(buildStatusOptions(allList.value)),
+  );
   syncSelectedItem(props.modelValue);
+}
+
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return allList.value.find((item) => item.id === id)?.name ?? '';
 }
 
 watch(
@@ -88,18 +99,20 @@ watch(
   },
 );
 
-onMounted(() => {
-  getMachineryTypeTree();
-});
+/** 初始化 */
+onMounted(getMachineryTypeTree);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>
   <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
     <template #title>
       <div v-if="selectedItem" class="leading-6">
-        <div>编码：{{ selectedItem.code || '-' }}</div>
-        <div>名称：{{ selectedItem.name || '-' }}</div>
-        <div>备注：{{ selectedItem.remark || '-' }}</div>
+        <div>编码：{{ selectedItem.code }}</div>
+        <div>名称：{{ selectedItem.name }}</div>
+        <div>备注：{{ selectedItem.remark }}</div>
       </div>
     </template>
     <TreeSelect

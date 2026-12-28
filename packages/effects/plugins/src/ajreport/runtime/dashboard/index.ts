@@ -96,9 +96,9 @@ export const AjDashboardDesigner = defineAsyncComponent(
 );
 
 /**
- * 设计器 JSON 配置项的编辑器（Vben CodeEditor）：宿主作为 host.jsonEditor 传入；
- * 异步组件，只在设计器打开 JSON 编辑时加载 CodeMirror
+ * 设计器 JSON 配置项的编辑器（AJ 报表专用的 AjMonacoEditor）：宿主作为 host.jsonEditor 传入；
+ * 异步组件，只在设计器打开 JSON 编辑时加载，Monaco 在编辑器渲染时才加载
  */
 export const AjDashboardJsonEditor = defineAsyncComponent(
-  () => import('./host/JsonCodeEditor.vue'),
+  () => import('./host/json-code-editor.vue'),
 );

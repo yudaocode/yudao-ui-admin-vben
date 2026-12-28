@@ -1,7 +1,8 @@
+<!-- 员工绩效档案页 -->
 <script lang="ts" setup>
-import type { HrmPerformanceAssessmentApi } from '#/api/hrm/performance/assessment';
+import type { HrmPerformanceAssessmentRespVO } from '#/api/hrm/performance/assessment';
 
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page } from '@vben/common-ui';
@@ -14,7 +15,6 @@ import { Avatar, Button, Card, message } from 'antdv-next';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deletePerformanceArchiveRecords,
-  getPerformanceArchivePlanSimpleList,
   getPerformanceAssessmentArchivePage,
 } from '#/api/hrm/performance/assessment';
 import { $t } from '#/locales';
@@ -31,21 +31,10 @@ const router = useRouter();
 const { closeCurrentTab } = useTabs();
 const employeeId = computed(() => parseId(route.params.employeeId) as number);
 
-const employeeInfo = ref<
-  Partial<HrmPerformanceAssessmentApi.PerformanceAssessment>
->({});
-const planOptions = ref<{ label: string; value: number }[]>([]);
+const employeeInfo = ref<Partial<HrmPerformanceAssessmentRespVO>>({});
 const checkedIds = ref<number[]>([]);
 
-async function loadPlanOptions() {
-  const list = await getPerformanceArchivePlanSimpleList();
-  planOptions.value = list.map((item) => ({
-    label: item.name,
-    value: item.id,
-  }));
-  gridApi.formApi.updateSchema(useEmployeeArchiveFormSchema(planOptions.value));
-}
-
+/** 查看考核详情 */
 function openDetail(id: number) {
   router.push({
     name: 'HrmPerformanceAssessmentDetail',
@@ -54,14 +43,22 @@ function openDetail(id: number) {
   });
 }
 
+/** 返回绩效档案列表 */
 function handleBack() {
   closeCurrentTab();
   router.push({ name: 'HrmPerformanceAssessment' });
 }
 
+/** 删除绩效档案 */
 async function handleDelete(ids: number[]) {
-  if (ids.length === 0) return;
-  await confirm($t('ui.actionMessage.deleteConfirm'));
+  if (ids.length === 0) {
+    return;
+  }
+  try {
+    await confirm($t('ui.actionMessage.deleteConfirm'));
+  } catch {
+    return;
+  }
   await deletePerformanceArchiveRecords(ids);
   message.success($t('ui.actionMessage.deleteSuccess'));
   const page = await getPerformanceAssessmentArchivePage({
@@ -78,7 +75,7 @@ async function handleDelete(ids: number[]) {
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
-    schema: useEmployeeArchiveFormSchema([]),
+    schema: useEmployeeArchiveFormSchema(),
   },
   gridOptions: {
     columns: useEmployeeArchiveGridColumns(),
@@ -89,6 +86,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
           { page }: { page: { currentPage: number; pageSize: number } },
           formValues: Record<string, unknown>,
         ) => {
+          if (!employeeId.value) {
+            return {
+              list: [],
+              total: 0,
+            };
+          }
           const data = await getPerformanceAssessmentArchivePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
@@ -110,21 +113,19 @@ const [Grid, gridApi] = useVbenVxeGrid({
     checkboxAll: ({
       records,
     }: {
-      records: HrmPerformanceAssessmentApi.PerformanceAssessment[];
+      records: HrmPerformanceAssessmentRespVO[];
     }) => {
       checkedIds.value = records.map((r) => r.id!).filter(Boolean);
     },
     checkboxChange: ({
       records,
     }: {
-      records: HrmPerformanceAssessmentApi.PerformanceAssessment[];
+      records: HrmPerformanceAssessmentRespVO[];
     }) => {
       checkedIds.value = records.map((r) => r.id!).filter(Boolean);
     },
   },
 });
-
-onMounted(loadPlanOptions);
 </script>
 
 <template>

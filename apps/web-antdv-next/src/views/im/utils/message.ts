@@ -1,3 +1,5 @@
+import type { ImConversationTypeValue } from '@vben/constants';
+
 import type {
   Conversation,
   GroupLite,
@@ -5,31 +7,33 @@ import type {
   QuoteMessage,
   User,
 } from '../home/types';
-import type { ImConversationTypeValue } from './constants';
 
-import { useUserStore } from '@vben/stores';
-import { parseId } from '@vben/utils';
-
-import tipAudioUrl from '#/assets/audio/im/message-tip.mp3';
-import { getCurrentUserId } from '#/views/im/utils/auth';
-
-import { useFriendStore } from '../home/store/friendStore';
-import { useGroupStore } from '../home/store/groupStore';
 import {
   ImContentType,
   ImConversationType,
   ImRtcCallEndReason,
-} from './constants';
+  ImRtcCallMediaType,
+} from '@vben/constants';
+import { useUserStore } from '@vben/stores';
+import { parseId } from '@vben/utils';
+
+import tipAudioUrl from '#/assets/audio/im/message-tip.mp3';
+
+import { useFriendStore } from '../home/store/friend-store';
+import { useGroupStore } from '../home/store/group-store';
+import { getCurrentUserId } from './auth';
 import { formatCallDuration } from './time';
 
 export type { QuoteMessage } from '../home/types';
 
 // ====================================================================
+
 // IM 消息 content 编解码 & 展示工具
 // ====================================================================
-// 约定：消息的 content 字段统一存 JSON 字符串，字段名、结构对齐后端
+
+// 约定：消息的 content 字段统一存 JSON 字符串，字段名、结构见后端
 // cn.iocoder.yudao.module.im.service.websocket.notification.message.* 下的 DTO。
-// 各类消息 payload interface 字段对齐后端；解析统一用 parseMessage<T>，
+// 解析统一用 parseMessage<T>，
 // 序列化直接 JSON.stringify(payload)。
 // ====================================================================
 
@@ -64,29 +68,34 @@ export function getPrivateMessagePeerId(
 }
 
 // ==================== 文本片段（tip 文案 + TEXT 气泡共用） ====================
+
 // 既用于灰条 tip（"XX 邀请 YY 加入群聊"），也用于 TEXT 气泡正文（@xxx 高亮 + URL 自动识别）。
 // mention 段携带 userId 用于挂点击弹 UserInfoCard；link 段携带 href 用于 <a> 跳转；
-// text 段是纯文本兜底。渲染层（TipSegments.vue）按 type 分发统一处理。
+// text 段是纯文本兜底。渲染层（tip-segments.vue）按 type 分发统一处理。
 
 export type TipSegment =
   | { href: string; text: string; type: 'link' }
   | { text: string; type: 'mention'; userId: number }
   | { text: string; type: 'text' };
 
+/** 创建文本提示片段 */
 export const tipText = (text: string): TipSegment => ({ type: 'text', text });
 
+/** 创建 @ 提及提示片段 */
 export const tipMention = (userId: number, text: string): TipSegment => ({
   type: 'mention',
   userId,
   text,
 });
 
+/** 创建链接提示片段 */
 const tipLink = (href: string, text: string): TipSegment => ({
   type: 'link',
   href,
   text,
 });
 
+/** 拼接提示片段的文本 */
 export const segmentsToText = (segments: TipSegment[]): string =>
   segments.map((s) => s.text).join('');
 
@@ -106,8 +115,7 @@ function joinMentionSegments(
 /** mention 候选；name 用于匹配文本字面量，displayName 用于覆盖渲染（不传则按 name 渲染） */
 export interface MentionCandidate {
   userId: number;
-  /** 用来在 content 中前缀匹配的字面量（不含 @） */
-  name: string;
+  name: string; // 用来在 content 中前缀匹配的字面量（不含 @）
   /**
    * 渲染时强制使用的显示名（不含 @）
    *
@@ -129,11 +137,9 @@ export interface MentionCandidate {
 const URL_STICKY_REGEX =
   /(https?:\/\/[^\s一-龥@<>"']+|www\.[^\s一-龥@<>"']+)/iy;
 
-/** URL 末尾常见标点剔除，避免吞掉句末中英文标点 */
-const URL_TRAILING_PUNCTUATION = /[.,!?;:)\]、，。！？；：）】]+$/;
+const URL_TRAILING_PUNCTUATION = /[.,!?;:)\]、，。！？；：）】]+$/; // URL 末尾常见标点剔除，避免吞掉句末中英文标点
 
-/** 最短 URL：`www.ab` / `http:/` 这种孤段不算链接 */
-const URL_MIN_LENGTH = 6;
+const URL_MIN_LENGTH = 6; // 最短 URL：`www.ab` / `http:/` 这种孤段不算链接
 
 /**
  * 文本气泡 content 拆段：mention 段按候选最长前缀匹配，URL 段走锚定正则，剩余归 text
@@ -219,73 +225,58 @@ interface Quotable {
 
 // ==================== 消息 payload ====================
 
-/** 文本消息 payload（对齐后端 TextMessage） */
+/** 文本消息 payload */
 export interface TextMessage extends Quotable {
   content: string;
 }
 
-/** 图片消息 payload（对齐后端 ImageMessage） */
+/** 图片消息 payload */
 export interface ImageMessage extends Quotable {
   url: string;
-  /** 缩略图 URL */
-  thumbnailUrl?: string;
-  /** 图片宽度 */
-  width?: number;
-  /** 图片高度 */
-  height?: number;
-  /** 文件大小（字节） */
-  size?: number;
+  thumbnailUrl?: string; // 缩略图 URL
+  width?: number; // 图片宽度
+  height?: number; // 图片高度
+  size?: number; // 文件大小（字节）
 }
 
-/** 语音消息 payload（对齐后端 AudioMessage；ImContentType 保留 VOICE 命名） */
+/** 语音消息 payload（ImContentType 保留 VOICE 命名） */
 export interface AudioMessage extends Quotable {
   url: string;
-  /** 时长（秒） */
-  duration: number;
-  /** 文件大小（字节） */
-  size?: number;
+  duration: number; // 时长（秒）
+  size?: number; // 文件大小（字节）
 }
 
-/** 文件消息 payload（对齐后端 FileMessage） */
+/** 文件消息 payload */
 export interface FileMessage extends Quotable {
   url: string;
   name: string;
   size: number;
-  /** MIME 类型 */
-  type?: string;
+  type?: string; // MIME 类型
 }
 
-/** 视频消息 payload（对齐后端 VideoMessage；暂未接入渲染） */
+/** 视频消息 payload（暂未接入渲染） */
 export interface VideoMessage extends Quotable {
   url: string;
-  /** 封面 URL */
-  coverUrl?: string;
-  /** 时长（秒） */
-  duration?: number;
+  coverUrl?: string; // 封面 URL
+  duration?: number; // 时长（秒）
   width?: number;
   height?: number;
-  /** 文件大小（字节） */
-  size?: number;
+  size?: number; // 文件大小（字节）
 }
 
 /**
- * 名片消息 payload（对齐后端 CardMessage）
+ * 名片消息 payload
  *
  * 按 targetType 区分用户名片 / 群名片：
  * - PRIVATE：targetId = 用户编号，name = 用户昵称（取真实昵称，非备注）
  * - GROUP：targetId = 群编号，name = 群名，可带 memberCount
  */
 export interface CardMessage extends Quotable {
-  /** 名片对象类型 */
-  targetType: ImConversationTypeValue;
-  /** 目标对象编号：PRIVATE 时 = userId；GROUP 时 = groupId */
-  targetId: number;
-  /** 显示名快照：PRIVATE 时 = 用户昵称；GROUP 时 = 群名 */
-  name: string;
-  /** 头像（快照） */
-  avatar?: string;
-  /** 群成员数（仅 targetType = GROUP；接收端展示「N 人群聊」） */
-  memberCount?: number;
+  targetType: ImConversationTypeValue; // 名片对象类型
+  targetId: number; // 目标对象编号：PRIVATE 时 = userId；GROUP 时 = groupId
+  name: string; // 显示名快照：PRIVATE 时 = 用户昵称；GROUP 时 = 群名
+  avatar?: string; // 头像（快照）
+  memberCount?: number; // 群成员数（仅 targetType = GROUP；接收端展示「N 人群聊」）
 }
 
 /**
@@ -336,48 +327,43 @@ export function getCardLabelInfo(
   label: string;
 } {
   if (card?.targetType === ImConversationType.GROUP) {
-    return { label: '群名片', icon: 'ant-design:usergroup-outlined' };
+    return {
+      label: '群名片',
+      icon: 'ant-design:usergroup-outlined',
+    };
   }
-  return { label: '个人名片', icon: 'ant-design:user-outlined' };
+  return {
+    label: '个人名片',
+    icon: 'ant-design:user-outlined',
+  };
 }
 
-/** 表情消息 payload（对齐后端 FaceMessage；Unicode emoji 仍走 TEXT，本类型只承载贴图 / 自定义表情包） */
+/** 表情消息 payload（Unicode emoji 仍走 TEXT，本类型只承载贴图 / 自定义表情包） */
 export interface FaceMessage extends Quotable {
-  /** 表情图 URL */
-  url: string;
-  /** 渲染宽度（像素），避免布局抖动；可选，缺失时调用方走 CSS max-w 兜底 */
-  width?: number;
-  /** 渲染高度（像素），可选 */
-  height?: number;
-  /** 表情名（系统包通常有，个人表情包通常无） */
-  name?: string;
+  url: string; // 表情图 URL
+  width?: number; // 渲染宽度（像素），避免布局抖动；可选，缺失时调用方走 CSS max-w 兜底
+  height?: number; // 渲染高度（像素），可选
+  name?: string; // 表情名（系统包通常有，个人表情包通常无）
 }
 
-/** 合并转发的单条内嵌消息快照（对齐后端 MergeMessage.Item） */
+/** 合并转发的单条内嵌消息快照 */
 interface MergeMessageItem {
-  /** 原消息编号；仅做溯源标识 */
-  messageId: number;
-  /** 发送人编号 */
-  senderId: number;
-  /** 发送人昵称快照；对端可能不在原会话里，无法实时查到 */
-  senderNickname: string;
-  /** 发送人头像快照 */
-  senderAvatar?: string;
-  /** 内容类型，对齐 ImContentType */
-  type: number;
-  /** 原消息 content（JSON）；嵌套合并消息时仍按本结构层层展开 */
-  content: string;
-  /** 发送时间戳（毫秒） */
-  sendTime: number;
+  messageId: number; // 原消息编号；仅做溯源标识
+  senderId: number; // 发送人编号
+  senderNickname: string; // 发送人昵称快照；对端可能不在原会话里，无法实时查到
+  senderAvatar?: string; // 发送人头像快照
+  type: number; // 内容类型，对齐 ImContentType
+  content: string; // 原消息 content（JSON）；嵌套合并消息时仍按本结构层层展开
+  sendTime: number; // 发送时间戳（毫秒）
 }
 
-/** 合并转发消息 payload（对齐后端 MergeMessage） */
+/** 合并转发消息 payload */
 export interface MergeMessage {
   title: string; // 合并标题；例：「张三和李四的聊天记录」「群聊的聊天记录」
   messages: MergeMessageItem[]; // 内嵌的完整消息快照
 }
 
-/** 频道素材消息 payload（对齐后端 MaterialMessage） */
+/** 频道素材消息 payload */
 export interface MaterialMessage {
   materialId?: number;
   channelId?: number; // 频道编号；转发后渲染卡片底部的频道头像 + 名称
@@ -539,8 +525,7 @@ export const parseMessage = <T>(content: string): null | T => {
 export const serializeMessage = (payload: unknown): string =>
   JSON.stringify(payload);
 
-/** `URL.createObjectURL(file)` 生成的 URL 前缀；占位 / revoke / 重传旧值识别共用 */
-export const BLOB_URL_PREFIX = 'blob:';
+export const BLOB_URL_PREFIX = 'blob:'; // `URL.createObjectURL(file)` 生成的 URL 前缀；占位 / revoke / 重传旧值识别共用
 
 /**
  * 媒体 payload 里可能包含 blob URL 的字段（图片/文件/视频/语音都对齐这套 url 字段命名）
@@ -584,14 +569,16 @@ export const withQuotePayload = <T extends Quotable>(
   if (!quote) {
     return payload;
   }
-  return { ...payload, quote };
+  return {
+    ...payload,
+    quote,
+  };
 };
 
 /**
  * 从 content JSON 字符串里清掉 quote 字段
  *
- * 客户端乐观渲染构造 quote 时调用,避免"回复一条带引用的消息"造成 quote 嵌套滚雪球;
- * 与后端 ImMessageUtils.removeQuote 对齐
+ * 客户端乐观渲染构造 quote 时调用,避免"回复一条带引用的消息"造成 quote 嵌套滚雪球
  */
 export const removeQuotePayload = (content: string): string => {
   if (!content || !content.includes('"quote"')) {
@@ -636,7 +623,7 @@ export const parseRecallMessageId = (content: string): number => {
     const parsed = JSON.parse(content);
     return parsed?.messageId === null || parsed?.messageId === undefined
       ? 0
-      : (parseId(parsed.messageId) as number);
+      : (parseId(parsed.messageId) ?? 0);
   } catch {
     return 0;
   }
@@ -651,6 +638,8 @@ export const parseRecallMessageId = (content: string): number => {
  */
 let __lastPlayAudioTipAt = 0;
 let __tipAudio: HTMLAudioElement | null = null;
+
+/** 播放新消息提示音（1 秒内只播放一次） */
 export const playAudioTip = () => {
   const now = Date.now();
   if (now - __lastPlayAudioTipAt < 1000) {
@@ -683,7 +672,7 @@ export const playAudioTip = () => {
 /**
  * 按文件扩展名挑文件图标 + 颜色，对齐微信观感
  *
- * MessageItem.vue（主气泡）和 ReplyPreview.vue（引用预览）共用同一份映射，避免视觉两处不一致
+ * message-item.vue（主气泡）和 reply-preview.vue（引用预览）共用同一份映射，避免视觉两处不一致
  */
 export function getFileIconInfo(filename: string | undefined): {
   color: string;
@@ -691,59 +680,74 @@ export function getFileIconInfo(filename: string | undefined): {
 } {
   const ext = (filename || '').split('.').pop()?.toLowerCase() || '';
   if (ext === 'pdf') {
-    return { icon: 'ant-design:file-pdf-filled', color: '#ed5757' };
+    return {
+      icon: 'ant-design:file-pdf-filled',
+      color: '#ed5757',
+    };
   }
   if (['doc', 'docx'].includes(ext)) {
-    return { icon: 'ant-design:file-word-filled', color: '#2b7cd3' };
+    return {
+      icon: 'ant-design:file-word-filled',
+      color: '#2b7cd3',
+    };
   }
   if (['xls', 'xlsx'].includes(ext)) {
-    return { icon: 'ant-design:file-excel-filled', color: '#1f7244' };
+    return {
+      icon: 'ant-design:file-excel-filled',
+      color: '#1f7244',
+    };
   }
   if (['ppt', 'pptx'].includes(ext)) {
-    return { icon: 'ant-design:file-ppt-filled', color: '#d24726' };
+    return {
+      icon: 'ant-design:file-ppt-filled',
+      color: '#d24726',
+    };
   }
   if (['7z', 'gz', 'rar', 'tar', 'zip'].includes(ext)) {
-    return { icon: 'ant-design:file-zip-filled', color: '#f0ad4e' };
+    return {
+      icon: 'ant-design:file-zip-filled',
+      color: '#f0ad4e',
+    };
   }
   if (['bmp', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp'].includes(ext)) {
-    return { icon: 'ant-design:file-image-filled', color: '#9c27b0' };
+    return {
+      icon: 'ant-design:file-image-filled',
+      color: '#9c27b0',
+    };
   }
   if (['avi', 'flv', 'mkv', 'mov', 'mp4', 'wmv'].includes(ext)) {
-    return { icon: 'ant-design:video-camera-filled', color: '#9c27b0' };
+    return {
+      icon: 'ant-design:video-camera-filled',
+      color: '#9c27b0',
+    };
   }
   if (['aac', 'flac', 'mp3', 'ogg', 'wav'].includes(ext)) {
-    return { icon: 'ant-design:audio-filled', color: '#9c27b0' };
+    return {
+      icon: 'ant-design:audio-filled',
+      color: '#9c27b0',
+    };
   }
   if (['json', 'log', 'md', 'txt', 'xml'].includes(ext)) {
-    return { icon: 'ant-design:file-text-filled', color: '#909399' };
+    return {
+      icon: 'ant-design:file-text-filled',
+      color: '#909399',
+    };
   }
-  return { icon: 'ant-design:file-filled', color: '#909399' };
+  return {
+    icon: 'ant-design:file-filled',
+    color: '#909399',
+  };
 }
-
-// ==================== 管理后台展示工具 ====================
-
-/** 详情弹窗里把 content JSON 美化成 2 缩进 */
-export const formatJson = (content?: string): string => {
-  if (!content) return '';
-  try {
-    return JSON.stringify(JSON.parse(content), null, 2);
-  } catch {
-    return content;
-  }
-};
 
 // ==================== 群广播事件 payload + 文案 ====================
 
-// 群广播事件 payload；对齐后端 GroupNotificationMessage 子类聚合字段
+/** 群广播事件 payload；聚合各子类的字段 */
 export type GroupNotificationPayload = {
   addSource?: number;
-  // 全群封禁
-  banned?: boolean;
+  banned?: boolean; // 全群封禁
   displayUserName?: string;
-  // 自由进群事件
-  entrantUserId?: number;
+  entrantUserId?: number; // 自由进群事件
   memberUserIds?: number[];
-  // PIN 事件携带的被置顶消息展示数据
   message?: {
     atUserIds?: number[];
     content: string;
@@ -753,11 +757,10 @@ export type GroupNotificationPayload = {
     senderId: number;
     sendTime: string;
     type: number;
-  };
+  }; // PIN 事件携带的被置顶消息展示数据
   messageId?: number;
-  // 禁言事件
-  mutedUserId?: number;
-  muteEndTime?: string;
+  mutedUserId?: number; // 禁言事件
+  muteEndTime?: Date;
   newAvatar?: string;
   newJoinApproval?: boolean;
   newName?: string;
@@ -963,7 +966,7 @@ export function resolveFriendNotificationText(message: {
 
 // ==================== RTC 通话事件 ====================
 
-// RTC_CALL_START payload；仅群聊；用于聊天 tip 文案「{inviter} 发起了{voice/video}通话」
+/** RTC_CALL_START payload；仅群聊；用于聊天 tip 文案「{inviter} 发起了{voice/video}通话」 */
 export type RtcCallStartPayload = {
   conversationType?: number;
   inviterAvatar?: string;
@@ -973,7 +976,7 @@ export type RtcCallStartPayload = {
   room?: string;
 };
 
-// RTC_CALL_END payload；私聊准气泡 + 群聊「通话已结束 [时长 X]」共用
+/** RTC_CALL_END payload；私聊准气泡 + 群聊「通话已结束 [时长 X]」共用 */
 export type RtcCallEndPayload = {
   conversationType?: number;
   durationSeconds?: number;
@@ -997,7 +1000,7 @@ export function parseRtcCallPayload(
 /**
  * 会话内通话事件 segments（RTC_CALL_START / RTC_CALL_END）
  * <p>
- * 群聊两段式：START「{inviter} 发起了语音通话」+ END「语音通话已经结束」
+ * 群聊两段式：START「{inviter} 发起了语音/视频通话」+ END「语音/视频通话已经结束」
  * <p>
  * 私聊气泡走 {@link resolveRtcCallPrivateBubbleText}
  */
@@ -1010,18 +1013,28 @@ export function resolveRtcCallTipSegments(message: {
   if (!payload) {
     return [];
   }
+  const callType = resolveRtcCallTypeLabel(payload);
   if (message.type === ImContentType.RTC_CALL_START) {
     return payload.inviterUserId
       ? [
           tipMention(payload.inviterUserId, resolveRtcInviterLabel(payload)),
-          tipText(' 发起了语音通话'),
+          tipText(` 发起了${callType}`),
         ]
       : [];
   }
   if (message.type === ImContentType.RTC_CALL_END) {
-    return [tipText('语音通话已经结束')];
+    return [tipText(`${callType}已经结束`)];
   }
   return [];
+}
+
+/** 取 RTC 通话类型文案；按 mediaType 区分视频与语音，缺省为语音 */
+function resolveRtcCallTypeLabel(
+  payload: null | { mediaType?: number },
+): string {
+  return payload?.mediaType === ImRtcCallMediaType.VIDEO
+    ? '视频通话'
+    : '语音通话';
 }
 
 /** 取 RTC 通话发起人展示名；昵称为空时回退「用户 {id}」 */
@@ -1034,25 +1047,24 @@ function resolveRtcInviterLabel(payload: RtcCallStartPayload): string {
 /**
  * 会话列表最后一条预览文案（RTC_CALL_START / RTC_CALL_END）
  * <p>
- * 私聊：START / END 都展示「[语音通话]」，对齐 [图片] / [语音] 风格
+ * 私聊：START / END 都展示「[语音通话]」或「[视频通话]」
  * <p>
- * 群聊：START「{inviter} 发起了语音通话」、END「语音通话已经结束」，与聊天 tip 同源
+ * 群聊：START「{inviter} 发起了语音/视频通话」、END「语音/视频通话已经结束」，与聊天 tip 同源
  */
 export function resolveRtcCallLastContent(
   message: { content?: string; type?: number },
   conversationType: number,
 ): string {
+  const payload = parseRtcCallPayload(message.content);
+  const callType = resolveRtcCallTypeLabel(payload);
   if (conversationType === ImConversationType.PRIVATE) {
-    return '[语音通话]';
+    return `[${callType}]`;
   }
   if (message.type === ImContentType.RTC_CALL_END) {
-    return '语音通话已经结束';
+    return `${callType}已经结束`;
   }
-  if (message.type === ImContentType.RTC_CALL_START) {
-    const payload = parseRtcCallPayload(message.content);
-    if (payload) {
-      return `${resolveRtcInviterLabel(payload)} 发起了语音通话`;
-    }
+  if (message.type === ImContentType.RTC_CALL_START && payload) {
+    return `${resolveRtcInviterLabel(payload)} 发起了${callType}`;
   }
   return '';
 }

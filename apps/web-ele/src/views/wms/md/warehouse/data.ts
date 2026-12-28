@@ -1,15 +1,15 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { WmsWarehouseRespVO } from '#/api/wms/md/warehouse';
 
 import { h } from 'vue';
-
-import { generateWmsCode } from '@vben/constants';
 
 import { ElButton } from 'element-plus';
 
 import { z } from '#/adapter/form';
+import { generateWmsCode } from '#/views/wms/utils';
 
-/** 新增/修改仓库的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
   return [
     {
@@ -101,7 +101,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<WmsWarehouseRespVO>['columns'] {
   return [
     {
       field: 'name',

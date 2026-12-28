@@ -67,17 +67,19 @@ function handleCopy(node: any, defaultCopy: () => void) {
   }, copyConfig.value.timeout ?? 2000);
 }
 
-// 支持显示 bigint 数据，如较长的订单号
-const jsonData = computed<Record<string, any>>(() => {
-  if (typeof props.value !== 'string') {
-    return props.value || {};
+// 字符串按 JSON 文本解析，超过 15 位的数字（如较长的订单号）按原文保留为字符串；不是 JSON 时原样展示该字符串。
+// 其它值原样展示（null、0、false 不回退成 {}），未传时展示 {}
+const jsonData = computed(() => {
+  if (props.value === undefined) {
+    return {};
   }
-
+  if (typeof props.value !== 'string') {
+    return props.value;
+  }
   try {
     return JsonBigint({ storeAsString: true }).parse(props.value);
-  } catch (error) {
-    console.error('JSON parse error:', error);
-    return {};
+  } catch {
+    return props.value;
   }
 });
 

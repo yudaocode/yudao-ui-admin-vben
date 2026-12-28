@@ -14,7 +14,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'leave/create',
         name: 'OALeaveCreate',
-        component: () => import('#/views/bpm/oa/leave/create.vue'),
+        component: () => import('#/views/bpm/oa/leave/create/index.vue'),
         meta: {
           title: '创建请假',
           activePath: '/bpm/oa/leave',
@@ -23,7 +23,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'leave/detail',
         name: 'OALeaveDetail',
-        component: () => import('#/views/bpm/oa/leave/detail.vue'),
+        component: () => import('#/views/bpm/oa/leave/detail/index.vue'),
         meta: {
           title: '请假详情',
           activePath: '/bpm/oa/leave',

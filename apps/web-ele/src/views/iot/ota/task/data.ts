@@ -1,10 +1,15 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { IotOtaTaskRespVO } from '#/api/iot/ota/task';
 import type { DescriptionItemSchema } from '#/components/description';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE, IoTOtaTaskDeviceScopeEnum } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
+
+import { DeviceSelect } from '#/views/iot/device/device/components';
 
 /** 任务详情的描述字段 */
 export function useDetailSchema(): DescriptionItemSchema[] {
@@ -24,7 +29,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'createTime',
       label: '创建时间',
-      render: (val) => (val ? formatDateTime(val) : '-'),
+      render: (val) => formatDateTime(val),
     },
     { field: 'description', label: '任务描述', span: 3 },
   ];
@@ -64,7 +69,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '升级范围',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IOT_OTA_TASK_DEVICE_SCOPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IOT_OTA_TASK_DEVICE_SCOPE),
         placeholder: '请选择升级范围',
       },
       defaultValue: IoTOtaTaskDeviceScopeEnum.ALL.value,
@@ -73,11 +78,11 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deviceIds',
       label: '选择设备',
-      component: 'Select',
+      component: markRaw(DeviceSelect),
       componentProps: {
         multiple: true,
+        clearable: false,
         placeholder: '请选择设备',
-        filterable: true,
       },
       defaultValue: [],
       dependencies: {
@@ -94,7 +99,7 @@ export function useFormSchema(): VbenFormSchema[] {
 }
 
 /** 任务列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<IotOtaTaskRespVO>['columns'] {
   return [
     {
       field: 'id',

@@ -1,4 +1,8 @@
-import type { RuleSceneApi } from '#/api/iot/rule/scene';
+import type {
+  IotSceneRuleAction,
+  IotSceneRuleTrigger,
+  IotSceneRuleTriggerCondition,
+} from '#/api/iot/rule/scene';
 
 import {
   IotRuleSceneActionTypeEnum,
@@ -7,7 +11,7 @@ import {
   IotRuleSceneTriggerTypeEnum,
   isDeviceTrigger,
 } from '@vben/constants';
-import { CronUtils, isEmptyVal, isObject } from '@vben/utils';
+import { isBlankValue, isObject, isValidQuartzCron } from '@vben/utils';
 
 /**
  * 判断普通 ID 选择值是否缺失。
@@ -31,7 +35,7 @@ function isRequiredIdMissing(value: unknown): boolean {
  * @returns 是否缺失
  */
 function isDeviceIdMissing(value: unknown): boolean {
-  return isEmptyVal(value);
+  return isBlankValue(value);
 }
 
 /**
@@ -46,8 +50,8 @@ function isDeviceIdMissing(value: unknown): boolean {
  * @param params 执行器参数
  * @returns 是否为空
  */
-export function isActionParamsEmpty(params?: unknown): boolean {
-  if (isEmptyVal(params)) {
+function isActionParamsEmpty(params?: unknown): boolean {
+  if (isBlankValue(params)) {
     return true;
   }
 
@@ -103,8 +107,8 @@ function isActionParamsJsonValid(params?: unknown): boolean {
  * @param path 错误提示前缀
  * @returns 错误信息，通过则返回 null
  */
-export function validateTriggerCondition(
-  condition: RuleSceneApi.TriggerCondition,
+function validateTriggerCondition(
+  condition: IotSceneRuleTriggerCondition,
   path: string,
 ): null | string {
   if (!condition.type) {
@@ -131,7 +135,7 @@ export function validateTriggerCondition(
     if (!condition.operator) {
       return `${path}：操作符不能为空`;
     }
-    if (isEmptyVal(condition.param)) {
+    if (isBlankValue(condition.param)) {
       return `${path}：设备状态不能为空`;
     }
     return null;
@@ -145,7 +149,7 @@ export function validateTriggerCondition(
     if (!condition.operator) {
       return `${path}：操作符不能为空`;
     }
-    if (isEmptyVal(condition.param)) {
+    if (isBlankValue(condition.param)) {
       return `${path}：比较值不能为空`;
     }
     return null;
@@ -163,7 +167,7 @@ export function validateTriggerCondition(
       return null;
     }
 
-    if (isEmptyVal(condition.param)) {
+    if (isBlankValue(condition.param)) {
       return `${path}：时间值不能为空`;
     }
 
@@ -191,8 +195,8 @@ export function validateTriggerCondition(
  * @param triggerIndex 触发器在列表中的下标，用于生成可定位的错误提示
  * @returns 错误信息，通过则返回 null
  */
-export function validateTriggerConditionGroups(
-  groups: RuleSceneApi.TriggerCondition[][] | undefined,
+function validateTriggerConditionGroups(
+  groups: IotSceneRuleTriggerCondition[][] | undefined,
   triggerIndex: number,
 ): null | string {
   if (!groups?.length) {
@@ -231,8 +235,8 @@ export function validateTriggerConditionGroups(
  * @param index 触发器在列表中的下标，用于生成可定位的错误提示
  * @returns 错误信息，通过则返回 null
  */
-export function validateTriggerItem(
-  trigger: RuleSceneApi.Trigger,
+function validateTriggerItem(
+  trigger: IotSceneRuleTrigger,
   index: number,
 ): null | string {
   const prefix = `触发器 ${index + 1}`;
@@ -255,7 +259,7 @@ export function validateTriggerItem(
       if (!trigger.operator) {
         return `${prefix}：操作符不能为空`;
       }
-      if (isEmptyVal(trigger.value)) {
+      if (isBlankValue(trigger.value)) {
         return `${prefix}：设备状态不能为空`;
       }
     } else {
@@ -271,7 +275,7 @@ export function validateTriggerItem(
         if (!trigger.operator) {
           return `${prefix}：操作符不能为空`;
         }
-        if (isEmptyVal(trigger.value)) {
+        if (isBlankValue(trigger.value)) {
           return `${prefix}：参数值不能为空`;
         }
       }
@@ -283,7 +287,7 @@ export function validateTriggerItem(
     if (!trigger.cronExpression) {
       return `${prefix}：CRON 表达式不能为空`;
     }
-    if (!CronUtils.validate(trigger.cronExpression)) {
+    if (!isValidQuartzCron(trigger.cronExpression)) {
       return `${prefix}：CRON 表达式格式不正确`;
     }
   }
@@ -300,7 +304,7 @@ export function validateTriggerItem(
  * @returns 错误信息，通过则返回 null
  */
 export function validateSceneRuleTriggers(
-  triggers?: RuleSceneApi.Trigger[],
+  triggers?: IotSceneRuleTrigger[],
 ): null | string {
   if (!triggers?.length) {
     return '至少需要一个触发器';
@@ -326,8 +330,8 @@ export function validateSceneRuleTriggers(
  * @param index 执行器在列表中的下标，用于生成可定位的错误提示
  * @returns 错误信息，通过则返回 null
  */
-export function validateActionItem(
-  action: RuleSceneApi.Action,
+function validateActionItem(
+  action: IotSceneRuleAction,
   index: number,
 ): null | string {
   const prefix = `执行器 ${index + 1}`;
@@ -384,7 +388,7 @@ export function validateActionItem(
  * @returns 错误信息，通过则返回 null
  */
 export function validateSceneRuleActions(
-  actions?: RuleSceneApi.Action[],
+  actions?: IotSceneRuleAction[],
 ): null | string {
   if (!actions?.length) {
     return '至少需要一个执行器';

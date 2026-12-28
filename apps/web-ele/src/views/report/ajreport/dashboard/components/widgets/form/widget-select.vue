@@ -3,32 +3,38 @@
   mode 为 radio 时是单选按钮组，否则是可搜索、可清空的下拉框（源 AnjiSelect）
 -->
 <script lang="ts" setup>
-import type { CSSProperties, PropType } from 'vue';
+import type { CSSProperties } from 'vue';
 
 import { ElOption, ElRadioButton, ElRadioGroup, ElSelect } from 'element-plus';
 
 defineOptions({ name: 'AjWidgetSelectView' });
 
-defineProps({
-  mode: { type: String as PropType<'radio' | 'select'>, default: 'select' },
-  modelValue: { type: null, default: undefined },
-  options: {
-    type: Array as PropType<{ label: string; value: any }[]>,
-    default: () => [],
+withDefaults(
+  defineProps<{
+    mode?: 'radio' | 'select';
+    modelValue?: any;
+    options?: { label: string; value: any }[];
+    placeholder?: string;
+    selectStyle?: CSSProperties;
+  }>(),
+  {
+    mode: 'select',
+    modelValue: undefined,
+    options: () => [],
+    placeholder: undefined,
+    selectStyle: () => ({}),
   },
-  placeholder: { type: String, default: undefined },
-  selectStyle: { type: Object as PropType<CSSProperties>, default: () => ({}) },
-});
+);
 const emit = defineEmits<{
   change: [value: any];
   'update:modelValue': [value: any];
 }>();
 
 /** 选中（含清空）：先回写值，再通知运行时联动 */
-const handleChange = (value: any) => {
+function handleChange(value: any) {
   emit('update:modelValue', value);
   emit('change', value);
-};
+}
 </script>
 
 <template>

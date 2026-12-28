@@ -25,6 +25,18 @@ const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD);
 const tenantEnable = isTenantEnable();
 const apiEncrypt = createApiEncrypt(import.meta.env);
 
+/** 是否为 CommonResult 失败响应：code 为非 0 整数，msg 为字符串，只含 code、msg、空 data */
+function isErrorResult(result: any) {
+  return (
+    Number.isInteger(result?.code) &&
+    result.code !== 0 &&
+    typeof result.msg === 'string' &&
+    (result.data === null || result.data === undefined) &&
+    Object.keys(result).every((key) => ['code', 'data', 'msg'].includes(key))
+  );
+}
+
+/** 创建请求客户端，挂载请求头、响应解密、令牌刷新和错误处理拦截器 */
 function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   const client = new RequestClient({
     ...options,
@@ -97,6 +109,13 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       config.headers['visit-tenant-id'] =
         tenantEnable && isVisitTenant ? accessStore.visitTenantId : undefined;
 
+      // GET 查询省略值为 null 的参数，避免清空的时间范围被序列化成空字符串，后端解析为空数组
+      if (config.method === 'get' && config.params) {
+        config.params = Object.fromEntries(
+          Object.entries(config.params).filter(([, value]) => value !== null),
+        );
+      }
+
       // 是否 API 加密
       if ((config.headers || {}).isEncrypt) {
         try {
@@ -156,9 +175,13 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
           response.headers?.['Content-Type'] ??
           '',
       ).toLowerCase();
+      const disposition = String(
+        response.headers?.['content-disposition'] ?? '',
+      );
       if (
-        !blobType.includes('application/json') &&
-        !headerType.includes('application/json')
+        /^\s*attachment/i.test(disposition) ||
+        (!blobType.includes('application/json') &&
+          !headerType.includes('application/json'))
       ) {
         return response;
       }
@@ -168,9 +191,9 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       } catch {
         return response;
       }
-      if (parsed && parsed.code !== undefined && parsed.code !== 0) {
+      if (isErrorResult(parsed)) {
         response.data = parsed;
-        throw Object.assign(new Error(parsed.msg ?? 'Request failed'), {
+        throw Object.assign(new Error(parsed.msg), {
           config: response.config,
           response,
           data: parsed,

@@ -65,6 +65,7 @@ const validEvents = new Set([
 
 const isValidKey = (key: string) => validEvents.has(key);
 
+/** 把监听绑定到 TinyMCE 编辑器事件 */
 export const bindHandlers = (
   initEvent: Event,
   listeners: any,

@@ -1,7 +1,10 @@
 <!-- 回款计划列表：用于【客户】【合同】详情中，展示它们关联的回款计划列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmReceivablePlanApi } from '#/api/crm/receivable/plan';
+import type {
+  CrmReceivablePlanPageReqVO,
+  CrmReceivablePlanRespVO,
+} from '#/api/crm/receivable/plan';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -13,10 +16,10 @@ import {
   getReceivablePlanPageByCustomer,
 } from '#/api/crm/receivable/plan';
 import { $t } from '#/locales';
-import ReceivableForm from '#/views/crm/receivable/modules/form.vue';
+import { ReceivableForm } from '#/views/crm/receivable/components';
 
-import Form from '../modules/form.vue';
 import { useDetailListColumns } from './data';
+import Form from './form.vue';
 
 const props = defineProps<{
   contractId?: number; // 合同编号
@@ -33,44 +36,39 @@ const [ReceivableFormModal, receivableFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-function handleCreateReceivable(row: CrmReceivablePlanApi.Plan) {
-  receivableFormModalApi.setData({ plan: row }).open();
-}
-
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建回款计划 */
-function handleCreate() {
+/** 新增或编辑回款计划 */
+function handleForm(id?: number) {
   formModalApi
-    .setData({
-      contractId: props.contractId,
-      customerId: props.customerId,
-    })
+    .setData({ id, contractId: props.contractId, customerId: props.customerId })
     .open();
 }
 
-/** 编辑回款计划 */
-function handleEdit(row: CrmReceivablePlanApi.Plan) {
-  formModalApi.setData(row).open();
-}
-
 /** 删除回款计划 */
-async function handleDelete(row: CrmReceivablePlanApi.Plan) {
+async function handleDelete(row: CrmReceivablePlanRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [`第${row.period}期`]),
   });
   try {
-    await deleteReceivablePlan(row.id!);
+    // 发起删除
+    await deleteReceivablePlan(row.id);
     ElMessage.success(
       $t('ui.actionMessage.deleteSuccess', [`第${row.period}期`]),
     );
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
+}
+
+/** 基于回款计划新增回款 */
+function handleCreateReceivable(row: CrmReceivablePlanRespVO) {
+  receivableFormModalApi.setData({ plan: row }).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -81,7 +79,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       ajax: {
         query: async ({ page }) => {
-          const queryParams: CrmReceivablePlanApi.PlanPageParam = {
+          const queryParams: CrmReceivablePlanPageReqVO = {
             pageNo: page.currentPage,
             pageSize: page.pageSize,
           };
@@ -104,7 +102,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmReceivablePlanApi.Plan>,
+  } as VxeTableGridOptions<CrmReceivablePlanRespVO>,
 });
 </script>
 
@@ -121,7 +119,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['crm:receivable-plan:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -144,7 +142,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['crm:receivable-plan:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

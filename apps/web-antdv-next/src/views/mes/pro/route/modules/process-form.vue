@@ -1,6 +1,9 @@
+<!-- 工艺路线组成工序新增和编辑表单 -->
 <script lang="ts" setup>
-import type { VbenFormSchema } from '#/adapter/form';
-import type { MesProRouteProcessApi } from '#/api/mes/pro/route/process';
+import type {
+  MesProRouteProcessRespVO,
+  MesProRouteProcessSaveReqVO,
+} from '#/api/mes/pro/route/process';
 
 import { computed, ref } from 'vue';
 
@@ -9,7 +12,6 @@ import { useVbenModal } from '@vben/common-ui';
 import { message } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
-import { getProcessSimpleList } from '#/api/mes/pro/process';
 import {
   createRouteProcess,
   getRouteProcess,
@@ -19,13 +21,12 @@ import { $t } from '#/locales';
 
 import { useRouteProcessFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<MesProRouteProcessApi.RouteProcess>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['工艺路线工序'])
-    : $t('ui.actionTitle.create', ['工艺路线工序']);
-});
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(
+  () => `${formData.value?.id ? '编辑' : '新增'}工艺路线工序`,
+);
+const formData = ref<Partial<MesProRouteProcessRespVO>>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -34,37 +35,27 @@ const [Form, formApi] = useVbenForm({
     labelWidth: 130,
   },
   layout: 'horizontal',
-  schema: [],
+  schema: useRouteProcessFormSchema(),
   showDefaultActions: false,
   wrapperClass: 'grid-cols-2',
 });
 
-/** 加载工序选项后再生成 schema（避免下拉空选项） */
-async function loadSchema(): Promise<VbenFormSchema[]> {
-  const list = await getProcessSimpleList();
-  const options = (list || []).map((item) => ({
-    label: item.name ?? '',
-    value: item.id!,
-  }));
-  return useRouteProcessFormSchema(options);
-}
-
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data =
-      (await formApi.getValues()) as MesProRouteProcessApi.RouteProcess;
     try {
+      const data = (await formApi.getValues()) as MesProRouteProcessSaveReqVO;
+      // 提交请求
       await (formData.value?.id
         ? updateRouteProcess(data)
         : createRouteProcess(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -76,15 +67,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    modalApi.lock();
-    try {
-      // 工序下拉依赖远程数据，schema 在弹窗打开时再生成
-      const schema = await loadSchema();
-      formApi.setState({ schema });
-    } finally {
-      modalApi.unlock();
-    }
-    // 加载数据
     const data = modalApi.getData() as {
       id?: number;
       maxSort?: number;
@@ -105,8 +87,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getRouteProcess(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -115,7 +98,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <Form class="mx-4" />
   </Modal>
 </template>

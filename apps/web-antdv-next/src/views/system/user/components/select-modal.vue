@@ -1,116 +1,68 @@
 <script lang="ts" setup>
-import type { TransferDirection, TransferKey } from 'antdv-next';
+import type { TransferKey } from 'antdv-next';
 
-import type { SystemDeptApi } from '#/api/system/dept';
-import type { SystemUserApi } from '#/api/system/user';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { handleTree, isIdType, parseId } from '@vben/utils';
+import { handleTree } from '@vben/utils';
 
-import {
-  Button,
-  Col,
-  Input,
-  message,
-  Pagination,
-  Row,
-  Transfer,
-  Tree,
-} from 'antdv-next';
+import { Col, Row, Transfer, Tree } from 'antdv-next';
 
 import { getSimpleDeptList } from '#/api/system/dept';
-import { getUserList, getUserPage } from '#/api/system/user';
-
-type Key = number | string;
-
-/** 部门树节点接口 */
-interface DeptTreeNode {
-  key: string;
-  title: string;
-  children?: DeptTreeNode[];
-  name: string;
-}
-
-interface Props {
-  cancelText?: string;
-  confirmText?: string;
-  multiple?: boolean;
-  title?: string;
-  value?: number[];
-}
+import { getSimpleUserList } from '#/api/system/user';
 
 defineOptions({ name: 'UserSelectModal' });
 
-withDefaults(defineProps<Props>(), {
-  title: '选择用户',
-  multiple: true,
-  value: () => [],
-  confirmText: '确定',
-  cancelText: '取消',
-});
-
 const emit = defineEmits<{
-  cancel: [];
-  closed: [];
-  confirm: [value: SystemUserApi.User[]];
-  'update:value': [value: number[]];
+  confirm: [userList: UserSimpleRespVO[]];
 }>();
 
-// 部门树数据
-const deptTree = ref<any[]>([]);
-const deptList = ref<SystemDeptApi.Dept[]>([]);
-const expandedKeys = ref<Key[]>([]);
-const selectedDeptId = ref<number>();
-const deptSearchKeys = ref('');
-
-// 用户数据管理
-const userList = ref<SystemUserApi.User[]>([]); // 存储所有已知用户
-const selectedUserIds = ref<string[]>([]);
+const deptTree = ref<DeptSimpleRespVO[]>([]);
+const deptList = ref<DeptSimpleRespVO[]>([]); // 扁平的部门列表，用于按部门过滤用户
+const userList = ref<UserSimpleRespVO[]>([]);
+const filteredUserList = ref<UserSimpleRespVO[]>([]); // 当前部门过滤后的用户列表
+const selectedUserIds = ref<TransferKey[]>([]); // Transfer 的 key 统一用字符串
+const transferUserList = computed(() =>
+  [
+    ...userList.value.filter((user) =>
+      selectedUserIds.value.includes(String(user.id)),
+    ),
+    ...filteredUserList.value.filter(
+      (user) => !selectedUserIds.value.includes(String(user.id)),
+    ),
+  ].map((user) => ({ ...user })),
+); // 已选择的用户 + 当前部门过滤后的未选用户；Transfer 会给数据项写入 key，传副本以免带进回传结果
 
 const [Modal, modalApi] = useVbenModal<{ userIds?: number[] }>({
-  onCancel: handleCancel,
-  onClosed: handleClosed,
+  async onConfirm() {
+    emit(
+      'confirm',
+      userList.value.filter((user) =>
+        selectedUserIds.value.includes(String(user.id)),
+      ),
+    );
+    await modalApi.close();
+  },
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      resetData();
-      return;
-    }
-    // 加载数据
-    const data = modalApi.getData();
-    if (!data) {
+      resetForm();
       return;
     }
     modalApi.lock();
     try {
-      // 加载部门数据
-      const deptData = await getSimpleDeptList();
-      deptList.value = deptData;
-      const treeData = handleTree(deptData);
-      deptTree.value = treeData.map((node) => processDeptNode(node));
-      expandedKeys.value = deptTree.value.map((node) => node.key);
-
-      // 加载初始用户数据
-      await loadUserData(1, leftListState.value.pagination.pageSize);
-
-      // 设置已选用户
-      if (data.userIds?.length) {
-        selectedUserIds.value = data.userIds.map(String);
-        // 加载已选用户的完整信息
-        const list = await getUserList(data.userIds);
-        // 使用 Map 来去重，以用户 ID 为 key
-        const userMap = new Map(userList.value.map((user) => [user.id, user]));
-        list.forEach((user) => {
-          if (!userMap.has(user.id)) {
-            userMap.set(user.id, user);
-          }
-        });
-        userList.value = [...userMap.values()];
-        updateRightListData();
-      }
-
-      modalApi.open();
+      const [depts, users] = await Promise.all([
+        getSimpleDeptList(),
+        getSimpleUserList(),
+      ]);
+      deptList.value = depts;
+      // handleTree 会给节点挂 children，用副本构树
+      deptTree.value = handleTree(depts.map((dept) => ({ ...dept })));
+      userList.value = users;
+      filteredUserList.value = users;
+      selectedUserIds.value = (modalApi.getData()?.userIds ?? []).map(String);
     } finally {
       modalApi.unlock();
     }
@@ -118,431 +70,88 @@ const [Modal, modalApi] = useVbenModal<{ userIds?: number[] }>({
   destroyOnClose: true,
 });
 
-const leftListState = ref({
-  searchValue: '',
-  dataSource: [] as SystemUserApi.User[],
-  pagination: {
-    current: 1,
-    pageSize: 10,
-    total: 0,
-  },
-}); // 左侧列表状态
-
-const rightListState = ref({
-  searchValue: '',
-  dataSource: [] as SystemUserApi.User[],
-  pagination: {
-    current: 1,
-    pageSize: 10,
-    total: 0,
-  },
-}); // 右侧列表状态
-
-const transferDataSource = computed(() => {
-  return [
-    ...leftListState.value.dataSource,
-    ...rightListState.value.dataSource,
-  ];
-}); // 计算属性：Transfer 数据源
-
-const filteredDeptTree = computed(() => {
-  if (!deptSearchKeys.value) return deptTree.value;
-
-  const filterNode = (node: any, depth = 0): any => {
-    // 添加深度限制，防止过深的递归导致爆栈
-    if (depth > 100) return null;
-
-    // 按部门名称搜索
-    const name = node?.name?.toLowerCase();
-    const search = deptSearchKeys.value.toLowerCase();
-
-    // 如果当前节点匹配，直接返回节点，不处理子节点
-    if (name?.includes(search)) {
-      return {
-        ...node,
-        children: node.children,
-      };
-    }
-
-    // 如果当前节点不匹配，检查子节点
-    if (node.children) {
-      const filteredChildren = node.children
-        .map((child: any) => filterNode(child, depth + 1))
-        .filter(Boolean);
-
-      if (filteredChildren.length > 0) {
-        return {
-          ...node,
-          children: filteredChildren,
-        };
-      }
-    }
-
-    return null;
-  };
-
-  return deptTree.value.map((node: any) => filterNode(node)).filter(Boolean);
-}); // 过滤部门树数据
-
-/** 加载用户数据 */
-async function loadUserData(pageNo: number, pageSize: number) {
-  try {
-    const { list, total } = await getUserPage({
-      pageNo,
-      pageSize,
-      deptId: selectedDeptId.value,
-      username: leftListState.value.searchValue || undefined,
-    });
-
-    leftListState.value.dataSource = list;
-    leftListState.value.pagination.total = total;
-    leftListState.value.pagination.current = pageNo;
-    leftListState.value.pagination.pageSize = pageSize;
-
-    // 更新用户列表缓存
-    const newUsers = list.filter(
-      (user) => !userList.value.some((u) => u.id === user.id),
-    );
-    if (newUsers.length > 0) {
-      userList.value.push(...newUsers);
-    }
-  } finally {
-    //
-  }
+/** 获取指定部门及其所有子部门的编号列表 */
+function getChildDeptIds(deptId: number, depts: DeptSimpleRespVO[]): number[] {
+  const ids = [deptId];
+  depts
+    .filter((dept) => dept.parentId === deptId)
+    .forEach((child) => ids.push(...getChildDeptIds(child.id, depts)));
+  return ids;
 }
 
-/** 更新右侧列表数据 */
-function updateRightListData() {
-  // 使用 Set 来去重选中的用户 ID
-  const uniqueSelectedIds = new Set(selectedUserIds.value);
-
-  // 获取选中的用户，确保不重复
-  const selectedUsers = userList.value.filter((user) =>
-    uniqueSelectedIds.has(String(user.id)),
-  );
-
-  // 应用搜索过滤
-  const filteredUsers = rightListState.value.searchValue
-    ? selectedUsers.filter((user) =>
-        user.nickname
-          .toLowerCase()
-          .includes(rightListState.value.searchValue.toLowerCase()),
-      )
-    : selectedUsers;
-
-  // 更新总数（使用 Set 确保唯一性）
-  rightListState.value.pagination.total = new Set(
-    filteredUsers.map((user) => user.id),
-  ).size;
-
-  // 应用分页
-  const { current, pageSize } = rightListState.value.pagination;
-  const startIndex = (current - 1) * pageSize;
-  const endIndex = startIndex + pageSize;
-
-  rightListState.value.dataSource = filteredUsers.slice(startIndex, endIndex);
-}
-
-/** 处理左侧分页变化 */
-async function handleLeftPaginationChange(page: number, pageSize: number) {
-  await loadUserData(page, pageSize);
-}
-
-/** 处理右侧分页变化 */
-function handleRightPaginationChange(page: number, pageSize: number) {
-  rightListState.value.pagination.current = page;
-  rightListState.value.pagination.pageSize = pageSize;
-  updateRightListData();
-}
-
-/** 处理用户搜索 */
-async function handleUserSearch(direction: TransferDirection, value: string) {
-  if (direction === 'left') {
-    leftListState.value.searchValue = value;
-    leftListState.value.pagination.current = 1;
-    await loadUserData(1, leftListState.value.pagination.pageSize);
-  } else {
-    rightListState.value.searchValue = value;
-    rightListState.value.pagination.current = 1;
-    updateRightListData();
-  }
-}
-
-/** 处理用户选择变化 */
-function handleUserChange(targetKeys: TransferKey[]) {
-  const ids = targetKeys.map((id) => parseId(id)).filter((id) => isIdType(id));
-  if (ids.length !== targetKeys.length) {
-    message.warning('请选择有效用户');
+/** 处理部门选择：按部门及其子部门过滤用户，取消选择时显示全部 */
+function handleDeptSelect(selectedKeys: (number | string)[]) {
+  const deptId = selectedKeys[0] as number | undefined;
+  if (deptId === undefined) {
+    filteredUserList.value = userList.value;
     return;
   }
-  // 使用 Set 来去重选中的用户ID
-  selectedUserIds.value = [...new Set(targetKeys.map(String))];
-  emit('update:value', ids);
-  updateRightListData();
+  const deptIds = getChildDeptIds(deptId, deptList.value);
+  filteredUserList.value = userList.value.filter(
+    (user) => user.deptId !== undefined && deptIds.includes(user.deptId),
+  );
 }
 
-/** 重置数据 */
-function resetData() {
+/** 按昵称搜索用户 */
+function filterUserOption(inputValue: string, user: UserSimpleRespVO) {
+  return user.nickname.toLowerCase().includes(inputValue.toLowerCase());
+}
+
+/** 重置表单 */
+function resetForm() {
+  deptTree.value = [];
+  deptList.value = [];
   userList.value = [];
+  filteredUserList.value = [];
   selectedUserIds.value = [];
-
-  // 取消部门选中
-  selectedDeptId.value = undefined;
-  // 取消选中的用户
-  selectedUserIds.value = [];
-
-  leftListState.value = {
-    searchValue: '',
-    dataSource: [],
-    pagination: {
-      current: 1,
-      pageSize: 10,
-      total: 0,
-    },
-  };
-
-  rightListState.value = {
-    searchValue: '',
-    dataSource: [],
-    pagination: {
-      current: 1,
-      pageSize: 10,
-      total: 0,
-    },
-  };
 }
 
-// TODO   后端接口目前仅支持  username 检索， 筛选条件需要跟后端请求参数保持一致。
-function filterOption(inputValue: string, option: any) {
-  return option.username.toLowerCase().includes(inputValue.toLowerCase());
-}
-
-/** 处理部门树展开/折叠 */
-function handleExpand(keys: Key[]) {
-  expandedKeys.value = keys;
-}
-
-/** 处理部门搜索 */
-function handleDeptSearch(value: string) {
-  deptSearchKeys.value = value;
-
-  // 如果有搜索结果，自动展开所有节点
-  if (value) {
-    const getAllKeys = (nodes: any[]): string[] => {
-      const keys: string[] = [];
-      for (const node of nodes) {
-        keys.push(node.key);
-        if (node.children) {
-          keys.push(...getAllKeys(node.children));
-        }
-      }
-      return keys;
-    };
-    expandedKeys.value = getAllKeys(deptTree.value);
-  } else {
-    // 清空搜索时，只展开第一级节点
-    expandedKeys.value = deptTree.value.map((node) => node.key);
-  }
-}
-
-/** 处理部门选择 */
-async function handleDeptSelect(selectedKeys: Key[], _info: any) {
-  // 更新选中的部门 ID
-  const newDeptId =
-    selectedKeys.length > 0 ? Number(selectedKeys[0]) : undefined;
-  selectedDeptId.value =
-    newDeptId === selectedDeptId.value ? undefined : newDeptId;
-
-  // 重置分页并加载数据
-  const { pageSize } = leftListState.value.pagination;
-  leftListState.value.pagination.current = 1;
-  await loadUserData(1, pageSize);
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  if (selectedUserIds.value.length === 0) {
-    message.warning('请选择用户');
-    return;
-  }
-  emit(
-    'confirm',
-    userList.value.filter((user) =>
-      selectedUserIds.value.includes(String(user.id)),
-    ),
-  );
-  modalApi.close();
-}
-
-/** 取消选择 */
-function handleCancel() {
-  emit('cancel');
-  modalApi.close();
-  // 确保在动画结束后再重置数据
-  setTimeout(() => {
-    resetData();
-  }, 300);
-}
-
-/** 关闭弹窗 */
-function handleClosed() {
-  emit('closed');
-  resetData();
-}
-
-/** 递归处理部门树节点 */
-function processDeptNode(node: any): DeptTreeNode {
-  return {
-    key: String(node.id),
-    title: `${node.name} (${node.id})`,
-    name: node.name,
-    children: node.children?.map((child: any) => processDeptNode(child)),
-  };
-}
+watch(
+  selectedUserIds,
+  (ids) => modalApi.setState({ confirmDisabled: ids.length === 0 }),
+  { immediate: true },
+);
 </script>
 
 <template>
-  <Modal class="w-3/5" key="user-select-modal" :title="title">
-    <Row :gutter="[16, 16]">
+  <Modal class="w-3/5" key="user-select-modal" title="人员选择">
+    <Row :gutter="16">
       <Col :span="6">
-        <div class="h-[500px] overflow-auto rounded border">
-          <div class="border-b p-2">
-            <Input
-              v-model:value="deptSearchKeys"
-              placeholder="搜索部门"
-              allow-clear
-              @input="
-                (e: Event) =>
-                  handleDeptSearch((e.target as HTMLInputElement)?.value ?? '')
-              "
-            />
-          </div>
+        <div class="h-[500px] overflow-auto rounded border p-2">
           <Tree
-            :tree-data="filteredDeptTree"
-            :expanded-keys="expandedKeys"
-            :selected-keys="selectedDeptId ? [String(selectedDeptId)] : []"
+            v-if="deptTree.length > 0"
+            :tree-data="deptTree"
+            :field-names="{ title: 'name', key: 'id' }"
+            default-expand-all
+            block-node
             @select="handleDeptSelect"
-            @expand="handleExpand"
           />
         </div>
       </Col>
       <Col :span="18">
         <Transfer
-          :row-key="(record) => String(record.id)"
-          :data-source="transferDataSource"
           v-model:target-keys="selectedUserIds"
+          :data-source="transferUserList"
+          :row-key="(user) => String(user.id)"
+          :render="(user) => user.nickname"
           :titles="['未选', '已选']"
-          :show-search="true"
-          :show-select-all="true"
-          :filter-option="filterOption"
-          @change="handleUserChange"
-          @search="handleUserSearch"
-        >
-          <template #render="item">
-            <span>{{ item?.nickname }} ({{ item?.username }})</span>
-          </template>
-
-          <template #footer="{ info }">
-            <div v-if="info?.direction === 'left'">
-              <Pagination
-                v-model:current="leftListState.pagination.current"
-                v-model:page-size="leftListState.pagination.pageSize"
-                :total="leftListState.pagination.total"
-                :show-size-changer="true"
-                :show-total="(total) => `共 ${total} 条`"
-                size="small"
-                @change="handleLeftPaginationChange"
-              />
-            </div>
-
-            <div v-if="info?.direction === 'right'">
-              <Pagination
-                v-model:current="rightListState.pagination.current"
-                v-model:page-size="rightListState.pagination.pageSize"
-                :total="rightListState.pagination.total"
-                :show-size-changer="true"
-                :show-total="(total) => `共 ${total} 条`"
-                size="small"
-                @change="handleRightPaginationChange"
-              />
-            </div>
-          </template>
-        </Transfer>
+          :filter-option="filterUserOption"
+          show-search
+        />
       </Col>
     </Row>
-    <template #footer>
-      <Button
-        type="primary"
-        :disabled="selectedUserIds.length === 0"
-        @click="handleConfirm"
-      >
-        {{ confirmText }}
-      </Button>
-      <Button @click="handleCancel">{{ cancelText }}</Button>
-    </template>
   </Modal>
 </template>
 
 <style lang="scss" scoped>
 :deep(.ant-transfer) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   height: 500px;
 }
 
 /* antdv-next 的列表外壳为 .ant-transfer-section（默认 180×200），需覆盖为撑满高度 */
 :deep(.ant-transfer-section) {
-  display: flex;
   flex: 1;
-  flex-direction: column;
   min-width: 0;
   height: 100% !important;
-}
-
-:deep(.ant-transfer-list-header) {
-  flex-shrink: 0;
-}
-
-:deep(.ant-transfer-list-search) {
-  flex-shrink: 0;
-  padding: 8px;
-}
-
-:deep(.ant-transfer-list-body) {
-  flex: 1;
-  overflow: auto;
-}
-
-:deep(.ant-transfer-list-content) {
-  height: auto !important;
-}
-
-:deep(.ant-transfer-list-content-item) {
-  padding: 6px 12px;
-}
-
-:deep(.ant-transfer-operation) {
-  padding: 0 8px;
-}
-
-:deep(.ant-transfer-list-footer) {
-  flex-shrink: 0;
-}
-
-:deep(.ant-pagination) {
-  flex-wrap: wrap;
-  row-gap: 4px;
-  justify-content: flex-end;
-  margin: 8px;
-  font-size: 12px;
-}
-
-:deep(.ant-pagination-options) {
-  margin-left: 8px;
-}
-
-:deep(.ant-pagination-options-size-changer) {
-  margin-right: 8px;
 }
 </style>

@@ -1,31 +1,29 @@
 <!-- 产品列表：用于【商机】【合同】详情中，展示它们关联的产品列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmProductApi } from '#/api/crm/product';
+import type { CrmBusinessProductRespVO } from '#/api/crm/business';
+import type { CrmContractProductRespVO } from '#/api/crm/contract';
 
 import { ref } from 'vue';
 
-import { erpPriceInputFormatter } from '@vben/utils';
+import { BizTypeEnum } from '@vben/constants';
+import { formatPercent, formatYuan } from '@vben/utils';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getBusiness } from '#/api/crm/business';
 import { getContract } from '#/api/crm/contract';
-import { BizTypeEnum } from '#/api/crm/permission';
 
 import { useDetailListColumns } from './data';
 
-/** 组件入参 */
 const props = defineProps<{
-  bizId: number;
-  bizType: BizTypeEnum;
+  bizId: number; // 业务编号
+  bizType: BizTypeEnum; // 业务类型
 }>();
 
-/** 整单折扣 */
 const discountPercent = ref(0);
-/** 产品总金额 */
 const totalProductPrice = ref(0);
+const totalPrice = ref<number>(); // 实际金额，取接口返回的舍入结果
 
-/** 构建产品列表表格 */
 const [Grid] = useVbenVxeGrid({
   gridOptions: {
     columns: useDetailListColumns(props.bizType === BizTypeEnum.CRM_BUSINESS),
@@ -40,8 +38,9 @@ const [Grid] = useVbenVxeGrid({
             props.bizType === BizTypeEnum.CRM_BUSINESS
               ? await getBusiness(props.bizId)
               : await getContract(props.bizId);
-          discountPercent.value = data.discountPercent;
-          totalProductPrice.value = data.totalProductPrice;
+          discountPercent.value = data.discountPercent ?? 0;
+          totalProductPrice.value = data.totalProductPrice ?? 0;
+          totalPrice.value = data.totalPrice;
           return data.products;
         },
       },
@@ -55,7 +54,7 @@ const [Grid] = useVbenVxeGrid({
       keyField: 'id',
       isHover: true,
     },
-  } as VxeTableGridOptions<CrmProductApi.Product>,
+  } as VxeTableGridOptions<CrmBusinessProductRespVO | CrmContractProductRespVO>,
 });
 </script>
 
@@ -64,14 +63,14 @@ const [Grid] = useVbenVxeGrid({
     <Grid />
     <div class="flex flex-col items-end justify-end">
       <span class="ml-4 font-bold text-red-500">
-        {{ `产品总金额：${erpPriceInputFormatter(totalProductPrice)}元` }}
+        {{ `产品总金额：${formatYuan(totalProductPrice)}元` }}
       </span>
       <span class="font-bold text-red-500">
-        {{ `整单折扣：${erpPriceInputFormatter(discountPercent)}%` }}
+        {{ `整单折扣：${formatPercent(discountPercent)}%` }}
       </span>
       <span class="font-bold text-red-500">
         {{
-          `实际金额：${erpPriceInputFormatter(totalProductPrice * (1 - discountPercent / 100))}元`
+          `实际金额：${totalPrice == null ? '' : `${formatYuan(totalPrice)}元`}`
         }}
       </span>
     </div>

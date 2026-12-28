@@ -1,12 +1,19 @@
+<!-- 员工档案详情页 -->
 <script lang="ts" setup>
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
+import type { HrmOperateLogRespVO } from '#/api/hrm/operate-log';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { confirm, Page, prompt, useVbenModal } from '@vben/common-ui';
+import {
+  HrmBizType,
+  HrmEmployeeChangeType,
+  HrmEmployeeEntryStatus,
+  HrmEmployeeStatus,
+} from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { isPositiveId, parseId } from '@vben/utils';
 
@@ -30,21 +37,14 @@ import {
 import { getOperateLogPage } from '#/api/hrm/operate-log';
 import { OperateLog } from '#/components/operate-log';
 import { ACTION_ICON, TableAction } from '#/components/table-action';
-import {
-  HrmBizType,
-  HrmEmployeeChangeType,
-  HrmEmployeeEntryStatus,
-  HrmEmployeeStatus,
-} from '#/views/hrm/utils/constants';
 
-import Form from '../modules/form.vue';
+import { EmployeeDetailHeader, EmployeeForm } from '../components';
 import FullTimeForm from '../modules/full-time-form.vue';
 import PositionChangeForm from '../modules/position-change-form.vue';
 import QuitForm from '../modules/quit-form.vue';
 import RegularForm from '../modules/regular-form.vue';
 import BasicInfo from './modules/basic-info.vue';
 import ContractList from './modules/contract-list.vue';
-import Header from './modules/header.vue';
 import MaterialFiles from './modules/material-files.vue';
 import PostInfo from './modules/post-info.vue';
 import SalarySocialSecurity from './modules/salary-social-security.vue';
@@ -60,8 +60,8 @@ const employeeId = parseId(route.params.id) as number;
 const loading = ref(true);
 const activeTab = ref('post');
 const postInfoRef = ref<InstanceType<typeof PostInfo>>();
-const employee = ref<HrmEmployeeApi.Employee>({} as HrmEmployeeApi.Employee);
-const logList = ref<SystemOperateLogApi.OperateLog[]>([]);
+const employee = ref<HrmEmployeeRespVO>();
+const logList = ref<HrmOperateLogRespVO[]>([]);
 
 const changeableEntryStatuses = [
   HrmEmployeeEntryStatus.ACTIVE,
@@ -90,7 +90,7 @@ const changeActionOptions = computed(() => {
       icon: ACTION_ICON.EDIT,
     },
   ];
-  if (employee.value.status === HrmEmployeeStatus.PROBATION) {
+  if (employee.value?.status === HrmEmployeeStatus.PROBATION) {
     actions.unshift({
       label: '办理转正',
       changeType: HrmEmployeeChangeType.REGULAR,
@@ -98,8 +98,8 @@ const changeActionOptions = computed(() => {
     });
   }
   if (
-    employee.value.status === HrmEmployeeStatus.INTERN ||
-    employee.value.status === HrmEmployeeStatus.PART_TIME
+    employee.value?.status === HrmEmployeeStatus.INTERN ||
+    employee.value?.status === HrmEmployeeStatus.PART_TIME
   ) {
     actions.push({
       label: '转为全职',
@@ -111,18 +111,17 @@ const changeActionOptions = computed(() => {
 });
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: EmployeeForm,
   destroyOnClose: true,
 });
 const [RegularModal, regularModalApi] = useVbenModal({
   connectedComponent: RegularForm,
   destroyOnClose: true,
 });
-/** 调岗 / 晋升 / 降级共用一个弹窗，通过 mode 区分 */
 const [PositionChangeModal, positionChangeModalApi] = useVbenModal({
   connectedComponent: PositionChangeForm,
   destroyOnClose: true,
-});
+}); // 调岗 / 晋升 / 降级共用一个弹窗，通过 mode 区分
 const [FullTimeModal, fullTimeModalApi] = useVbenModal({
   connectedComponent: FullTimeForm,
   destroyOnClose: true,
@@ -132,11 +131,13 @@ const [QuitModal, quitModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 关闭当前页并返回员工列表 */
 function close() {
   tabs.closeCurrentTab();
   router.push({ name: 'HrmEmployee' });
 }
 
+/** 加载操作日志 */
 async function getOperateLog() {
   const data = await getOperateLogPage({
     bizType: HrmBizType.EMPLOYEE,
@@ -145,6 +146,7 @@ async function getOperateLog() {
   logList.value = data.list;
 }
 
+/** 加载员工详情 */
 async function getEmployeeData() {
   loading.value = true;
   try {
@@ -161,18 +163,22 @@ async function getEmployeeData() {
   }
 }
 
+/** 编辑员工 */
 function openEmployeeForm() {
   formModalApi.setData({ type: 'update', id: employeeId }).open();
 }
 
+/** 重新入职 */
 function openRehire() {
   formModalApi.setData({ type: 'rehire', id: employeeId }).open();
 }
 
+/** 确认入职 */
 function handleConfirmEntry() {
   formModalApi.setData({ type: 'confirm', id: employeeId }).open();
 }
 
+/** 打开员工异动弹窗 */
 function openChangeAction(changeType: number) {
   if (changeType === HrmEmployeeChangeType.REGULAR) {
     regularModalApi.setData(employee.value).open();
@@ -201,10 +207,12 @@ function openChangeAction(changeType: number) {
   }
 }
 
+/** 办理离职 */
 function openQuit() {
   quitModalApi.setData(employee.value).open();
 }
 
+/** 异动成功后刷新 */
 async function handleEmployeeChangeSuccess() {
   await Promise.all([
     getEmployeeData(),
@@ -212,10 +220,12 @@ async function handleEmployeeChangeSuccess() {
   ]);
 }
 
+/** 离职成功后刷新 */
 async function handleEmployeeQuitSuccess() {
   await Promise.all([getEmployeeData(), postInfoRef.value?.refreshQuitInfo()]);
 }
 
+/** 取消离职 */
 async function handleCancelQuit() {
   let reason: string | undefined;
   try {
@@ -232,7 +242,9 @@ async function handleCancelQuit() {
       modelPropName: 'modelValue',
       defaultValue: '',
       beforeClose: ({ isConfirm, value }) => {
-        if (!isConfirm) return true;
+        if (!isConfirm) {
+          return true;
+        }
         const reason = value?.trim();
         if (!reason || reason.length > 500) {
           ElMessage.warning(
@@ -246,16 +258,19 @@ async function handleCancelQuit() {
   } catch {
     return;
   }
-  if (!reason?.trim()) return;
+  if (!reason?.trim()) {
+    return;
+  }
   await cancelEmployeeQuit({ employeeId, reason: reason.trim() });
   ElMessage.success('已取消离职');
   await handleEmployeeQuitSuccess();
 }
 
+/** 获取更多操作 */
 function getMoreActions() {
   const actions: Array<{ command: string; icon: string; label: string }> = [];
   if (
-    employee.value.entryStatus === HrmEmployeeEntryStatus.ACTIVE &&
+    employee.value?.entryStatus === HrmEmployeeEntryStatus.ACTIVE &&
     hasAccessByCodes(['hrm:employee:update'])
   ) {
     actions.push({
@@ -265,7 +280,7 @@ function getMoreActions() {
     });
   }
   if (
-    employee.value.entryStatus === HrmEmployeeEntryStatus.PENDING_LEAVE &&
+    employee.value?.entryStatus === HrmEmployeeEntryStatus.PENDING_LEAVE &&
     hasAccessByCodes(['hrm:employee:update'])
   ) {
     actions.push({
@@ -275,7 +290,7 @@ function getMoreActions() {
     });
   }
   if (
-    employee.value.entryStatus === HrmEmployeeEntryStatus.LEFT &&
+    employee.value?.entryStatus === HrmEmployeeEntryStatus.LEFT &&
     hasAccessByCodes(['hrm:employee:update'])
   ) {
     actions.push({
@@ -294,16 +309,23 @@ function getMoreActions() {
   return actions;
 }
 
+/** 处理更多操作 */
 function handleMoreCommand(command: string) {
-  if (command === 'quit') openQuit();
-  if (command === 'cancel-quit') handleCancelQuit();
-  if (command === 'delete') handleDelete();
+  if (command === 'quit') {
+    openQuit();
+  }
+  if (command === 'cancel-quit') {
+    handleCancelQuit();
+  }
+  if (command === 'delete') {
+    return handleDelete();
+  }
 }
 
 /** 删除员工档案后返回列表 */
 async function handleDelete() {
   try {
-    await confirm(`确认删除员工“${employee.value.name}”的档案吗？`);
+    await confirm(`确认删除员工“${employee.value?.name}”的档案吗？`);
   } catch {
     return;
   }
@@ -312,6 +334,7 @@ async function handleDelete() {
   close();
 }
 
+/** 初始化 */
 onMounted(() => {
   if (!isPositiveId(employeeId)) {
     ElMessage.warning('参数错误，员工不能为空！');
@@ -330,7 +353,7 @@ onMounted(() => {
     <FullTimeModal @success="handleEmployeeChangeSuccess" />
     <QuitModal @success="handleEmployeeQuitSuccess" />
 
-    <Header :employee="employee" :loading="loading">
+    <EmployeeDetailHeader :employee="employee || {}" :loading="loading">
       <div class="flex flex-wrap gap-2">
         <TableAction
           :actions="[
@@ -339,14 +362,14 @@ onMounted(() => {
               type: 'primary',
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:employee:update'],
-              disabled: !employee.id,
+              disabled: !employee?.id,
               onClick: openEmployeeForm,
             },
           ]"
         />
         <ElButton
           v-if="
-            employee.entryStatus === HrmEmployeeEntryStatus.PENDING_ENTRY &&
+            employee?.entryStatus === HrmEmployeeEntryStatus.PENDING_ENTRY &&
             hasAccessByCodes(['hrm:employee:update'])
           "
           type="primary"
@@ -356,7 +379,7 @@ onMounted(() => {
         </ElButton>
         <ElButton
           v-if="
-            employee.entryStatus === HrmEmployeeEntryStatus.LEFT &&
+            employee?.entryStatus === HrmEmployeeEntryStatus.LEFT &&
             hasAccessByCodes(['hrm:employee:update'])
           "
           @click="openRehire"
@@ -366,7 +389,7 @@ onMounted(() => {
         <ElDropdown
           v-if="
             (changeableEntryStatuses as readonly number[]).includes(
-              employee.entryStatus || 0,
+              employee?.entryStatus || 0,
             ) && hasAccessByCodes(['hrm:employee:update'])
           "
           trigger="click"
@@ -399,11 +422,12 @@ onMounted(() => {
           </template>
         </ElDropdown>
       </div>
-    </Header>
+    </EmployeeDetailHeader>
 
     <ElTabs v-model="activeTab">
       <ElTabPane label="岗位信息" name="post">
         <PostInfo
+          v-if="employee"
           ref="postInfoRef"
           :employee="employee"
           :employee-id="employeeId"
@@ -412,7 +436,11 @@ onMounted(() => {
         />
       </ElTabPane>
       <ElTabPane label="基本信息" lazy name="basic">
-        <BasicInfo :employee="employee" :employee-id="employeeId" />
+        <BasicInfo
+          v-if="employee"
+          :employee="employee"
+          :employee-id="employeeId"
+        />
       </ElTabPane>
       <ElTabPane label="员工合同" lazy name="contract">
         <ElCard header="合同信息" :style="{ marginBottom: '15px' }">
@@ -426,7 +454,7 @@ onMounted(() => {
         <MaterialFiles :employee-id="employeeId" @success="getOperateLog" />
       </ElTabPane>
       <ElTabPane label="操作记录" name="operateLog">
-        <OperateLog :log-list="logList" />
+        <OperateLog :loading="loading" :log-list="logList" />
       </ElTabPane>
     </ElTabs>
   </Page>

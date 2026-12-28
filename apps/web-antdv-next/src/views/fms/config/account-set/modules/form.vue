@@ -1,5 +1,9 @@
+<!-- 账套新增和编辑表单 -->
 <script lang="ts" setup>
-import type { FmsAccountSetApi } from '#/api/fms/config/account-set';
+import type {
+  FmsAccountSetRespVO,
+  FmsAccountSetSaveReqVO,
+} from '#/api/fms/config/account-set';
 
 import { computed, ref } from 'vue';
 
@@ -16,13 +20,10 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<FmsAccountSetApi.AccountSet>();
-const getTitle = computed(() =>
-  formData.value?.id
-    ? $t('ui.actionTitle.edit', ['账套'])
-    : $t('ui.actionTitle.create', ['账套']),
-);
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}账套`);
+const formData = ref<FmsAccountSetRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -44,34 +45,34 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: FmsAccountSetApi.AccountSet = {
-      id: formData.value?.id,
-      companyCode: values.companyCode,
-      companyName: values.companyName,
-      companyProfile: values.companyProfile,
-      industry: values.industry,
-      location: values.location,
-      legalRepresentative: values.legalRepresentative,
-      legalRepresentativeIdNumber: values.legalRepresentativeIdNumber,
-      businessLicenseNumber: values.businessLicenseNumber,
-      organizationCode: values.organizationCode,
-      remark: values.remark,
-      contactName: values.contactName,
-      officeTelephone: values.officeTelephone,
-      mobile: values.mobile,
-      faxNumber: values.faxNumber,
-      qqNumber: values.qqNumber,
-      email: values.email,
-      otherContact: values.otherContact,
-      address: values.address,
-    };
-    const successMessage = $t(
-      formData.value?.id
-        ? 'ui.actionMessage.updateSuccess'
-        : 'ui.actionMessage.createSuccess',
-    );
     try {
+      const values = await formApi.getValues();
+      const data: FmsAccountSetSaveReqVO = {
+        id: formData.value?.id,
+        companyCode: values.companyCode,
+        companyName: values.companyName,
+        companyProfile: values.companyProfile,
+        industry: values.industry,
+        location: values.location,
+        legalRepresentative: values.legalRepresentative,
+        legalRepresentativeIdNumber: values.legalRepresentativeIdNumber,
+        businessLicenseNumber: values.businessLicenseNumber,
+        organizationCode: values.organizationCode,
+        remark: values.remark,
+        contactName: values.contactName,
+        officeTelephone: values.officeTelephone,
+        mobile: values.mobile,
+        faxNumber: values.faxNumber,
+        qqNumber: values.qqNumber,
+        email: values.email,
+        otherContact: values.otherContact,
+        address: values.address,
+      };
+      const successMessage = $t(
+        formData.value?.id
+          ? 'ui.actionMessage.updateSuccess'
+          : 'ui.actionMessage.createSuccess',
+      );
       await (formData.value?.id
         ? updateAccountSet(data)
         : createAccountSet(data));
@@ -87,7 +88,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as FmsAccountSetApi.AccountSet;
+    const data = modalApi.getData() as FmsAccountSetRespVO;
     if (!data?.id) {
       await formApi.setValues({
         companyCode: '',
@@ -123,7 +124,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[920px]">
+  <Modal :title="title" class="w-[920px]">
     <Form class="mx-4" />
   </Modal>
 </template>

@@ -1,11 +1,12 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { SocialUserRespVO } from '#/api/system/social/user';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElImage } from 'element-plus';
 
@@ -20,7 +21,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '社交平台',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_SOCIAL_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_SOCIAL_TYPE),
         placeholder: '请选择社交平台',
         clearable: true,
       },
@@ -56,7 +57,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<SocialUserRespVO>['columns'] {
   return [
     {
       field: 'type',
@@ -112,12 +113,11 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'type',
       label: '社交平台',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.SYSTEM_SOCIAL_TYPE,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'nickname',

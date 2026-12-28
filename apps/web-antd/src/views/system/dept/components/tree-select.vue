@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 
 import { onMounted, ref } from 'vue';
 
@@ -13,15 +13,15 @@ import { getSimpleDeptList } from '#/api/system/dept';
 defineOptions({ name: 'DeptTreeSelect' });
 
 const emit = defineEmits<{
-  select: [dept?: SystemDeptApi.Dept];
+  select: [dept?: DeptSimpleRespVO];
 }>();
 
-const deptList = ref<SystemDeptApi.Dept[]>([]); // 部门列表
-const deptTree = ref<any[]>([]); // 部门树
-const expandedKeys = ref<number[]>([]); // 展开的节点
-const selectedKeys = ref<number[]>([]); // 选中的节点
-const loading = ref(false); // 加载状态
-const searchValue = ref(''); // 搜索值
+const deptList = ref<DeptSimpleRespVO[]>([]);
+const deptTree = ref<any[]>([]);
+const expandedKeys = ref<number[]>([]);
+const selectedKeys = ref<number[]>([]);
+const loading = ref(false);
+const searchValue = ref('');
 
 /** 处理搜索逻辑 */
 function handleSearch(e: any) {
@@ -52,8 +52,6 @@ function reset(emitEvent = true) {
   }
 }
 
-defineExpose({ reset });
-
 /** 初始化 */
 onMounted(async () => {
   try {
@@ -65,6 +63,8 @@ onMounted(async () => {
     loading.value = false;
   }
 });
+
+defineExpose({ reset });
 </script>
 
 <template>

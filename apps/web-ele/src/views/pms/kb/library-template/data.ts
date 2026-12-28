@@ -1,9 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeLibraryTemplateApi } from '#/api/pms/kb/library/template';
+import type { PmsKnowledgeLibraryTemplateRespVO } from '#/api/pms/kb/library/template';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -22,7 +22,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择模板状态',
         clearable: true,
       },
@@ -31,7 +31,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<PmsKnowledgeLibraryTemplateApi.KnowledgeLibraryTemplate>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<PmsKnowledgeLibraryTemplateRespVO>['columns'] {
   return [
     {
       field: 'name',

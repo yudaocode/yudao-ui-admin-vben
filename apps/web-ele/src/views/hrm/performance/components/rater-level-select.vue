@@ -1,10 +1,11 @@
 <script lang="ts" setup>
 import { computed } from 'vue';
 
+import { HRM_PERFORMANCE_RATER_MAX_LEVEL } from '@vben/constants';
+
 import { ElOption, ElSelect } from 'element-plus';
 
-import { HRM_PERFORMANCE_RATER_MAX_LEVEL } from '#/views/hrm/utils/constants';
-import { formatHrmPerformanceRaterLevel } from '#/views/hrm/utils/format-performance';
+import { formatHrmPerformanceRaterLevel } from '#/views/hrm/utils';
 
 defineOptions({ name: 'HrmPerformanceRaterLevelSelect' });
 
@@ -49,6 +50,15 @@ const selectValue = computed({
     emit('change', value);
   },
 });
+
+/** 格式化选中值 */
+function format(value?: number) {
+  const level = arguments.length > 0 ? value : props.modelValue;
+  return options.value.find((item) => item.value === level)?.label ?? '';
+}
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

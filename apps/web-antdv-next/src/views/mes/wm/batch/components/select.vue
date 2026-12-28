@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesWmBatchApi } from '#/api/mes/wm/batch';
+import type { MesWmBatchRespVO } from '#/api/mes/wm/batch';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -37,14 +37,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesWmBatchApi.Batch | undefined];
+  change: [item: MesWmBatchRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof WmBatchSelectDialog>>();
 const hovering = ref(false);
-const selectedItem = ref<MesWmBatchApi.Batch>();
+const selectedItem = ref<MesWmBatchRespVO>();
 
 const displayLabel = computed(() => selectedItem.value?.code ?? '');
 
@@ -104,7 +104,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 弹窗选中回调 */
-function handleSelected(rows: MesWmBatchApi.Batch[]) {
+function handleSelected(rows: MesWmBatchRespVO[]) {
   const item = rows[0];
   if (!item) {
     return;
@@ -127,10 +127,10 @@ function handleSelected(rows: MesWmBatchApi.Batch[]) {
     <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
       <template #title>
         <div v-if="selectedItem" class="leading-6">
-          <div>批次编号：{{ selectedItem.code || '-' }}</div>
-          <div>物料编码：{{ selectedItem.itemCode || '-' }}</div>
-          <div>物料名称：{{ selectedItem.itemName || '-' }}</div>
-          <div>生产批号：{{ selectedItem.lotNumber || '-' }}</div>
+          <div>批次编号：{{ selectedItem.code }}</div>
+          <div>物料编码：{{ selectedItem.itemCode }}</div>
+          <div>物料名称：{{ selectedItem.itemName }}</div>
+          <div>生产批号：{{ selectedItem.lotNumber }}</div>
         </div>
       </template>
       <Input

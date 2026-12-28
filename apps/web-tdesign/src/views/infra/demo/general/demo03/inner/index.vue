@@ -163,6 +163,7 @@ const { hiddenSearchBar, tableToolbarRef, tableRef } = useTableToolbar();
 function setTableToolbarRef(el: any) {
   tableToolbarRef.value = el;
 }
+
 function setTableRef(el: any) {
   tableRef.value = el;
 }

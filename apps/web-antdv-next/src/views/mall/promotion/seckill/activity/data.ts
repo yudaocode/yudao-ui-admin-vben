@@ -1,11 +1,15 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { SeckillActivityRespVO } from '#/api/mall/promotion/seckill/seckill-activity';
+
+import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
+import { formatFenToYuan } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getSimpleSeckillConfigList } from '#/api/mall/promotion/seckill/seckillConfig';
+import { SeckillConfigSelect } from '#/views/mall/promotion/seckill/config/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -26,13 +30,13 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择活动状态',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
     },
   ];
 }
 
-/** 新增/编辑的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -82,13 +86,11 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'configIds',
       label: '秒杀时段',
-      component: 'ApiSelect',
+      component: markRaw(SeckillConfigSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         placeholder: '请选择秒杀时段',
         mode: 'multiple',
-        api: getSimpleSeckillConfigList,
-        labelField: 'name',
-        valueField: 'id',
         class: 'w-full',
       },
       rules: 'required',
@@ -147,7 +149,7 @@ export function useFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<SeckillActivityRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -188,20 +190,20 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'marketPrice',
       title: '原价',
       minWidth: 100,
-      formatter: ({ row }) => `￥${(row.marketPrice / 100).toFixed(2)}`,
+      formatter: ({ row }) => `￥${formatFenToYuan(row.marketPrice)}`,
     },
     {
       field: 'seckillPrice',
       title: '秒杀价',
       minWidth: 100,
       formatter: ({ row }) => {
-        if (!(row.products || row.products.length === 0)) {
+        if (!row.products?.length) {
           return '￥0.00';
         }
         const seckillPrice = Math.min(
-          ...row.products.map((item: any) => item.seckillPrice),
+          ...row.products.map((item) => item.seckillPrice),
         );
-        return `￥${(seckillPrice / 100).toFixed(2)}`;
+        return `￥${formatFenToYuan(seckillPrice)}`;
       },
     },
     {

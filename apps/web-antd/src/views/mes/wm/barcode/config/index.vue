@@ -1,6 +1,7 @@
+<!-- 条码配置列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmBarcodeConfigApi } from '#/api/mes/wm/barcode/config';
+import type { MesWmBarcodeConfigRespVO } from '#/api/mes/wm/barcode/config';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -25,7 +26,7 @@ const [FormModal, formModalApi] = useVbenModal({
 /** 自动生成开关变更 */
 async function handleAutoGenerateChange(
   newValue: boolean,
-  row: MesWmBarcodeConfigApi.BarcodeConfig,
+  row: MesWmBarcodeConfigRespVO,
 ): Promise<boolean> {
   const text = newValue ? '启用' : '停用';
   try {
@@ -38,23 +39,18 @@ async function handleAutoGenerateChange(
   return true;
 }
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建条码配置 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑条码配置 */
-function handleEdit(row: MesWmBarcodeConfigApi.BarcodeConfig) {
-  formModalApi.setData(row).open();
+/** 新增或编辑条码配置 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除条码配置 */
-async function handleDelete(row: MesWmBarcodeConfigApi.BarcodeConfig) {
+async function handleDelete(row: MesWmBarcodeConfigRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [
       row.contentFormat || `#${row.id}`,
@@ -62,10 +58,12 @@ async function handleDelete(row: MesWmBarcodeConfigApi.BarcodeConfig) {
     duration: 0,
   });
   try {
-    await deleteBarcodeConfig(row.id!);
+    // 发起删除
+    await deleteBarcodeConfig(row.id);
     message.success(
       $t('ui.actionMessage.deleteSuccess', [row.contentFormat || `#${row.id}`]),
     );
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -82,13 +80,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getBarcodeConfigPage({
+        query: async ({ page }, formValues) =>
+          getBarcodeConfigPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -99,7 +96,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmBarcodeConfigApi.BarcodeConfig>,
+  } as VxeTableGridOptions<MesWmBarcodeConfigRespVO>,
 });
 </script>
 
@@ -112,8 +109,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
-
     <Grid table-title="条码配置列表">
       <template #toolbar-tools>
         <TableAction
@@ -123,7 +118,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-barcode-config:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -136,7 +131,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['mes:wm-barcode-config:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -155,5 +150,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

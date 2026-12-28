@@ -1,11 +1,11 @@
 // ========== COMMON 模块 ==========
-// 全局通用状态枚举
+/** 全局通用状态枚举 */
 export const CommonStatusEnum = {
   ENABLE: 0, // 开启
   DISABLE: 1, // 禁用
 };
 
-// 全局用户类型枚举
+/** 全局用户类型枚举 */
 export const UserTypeEnum = {
   MEMBER: 1, // 会员
   ADMIN: 2, // 管理员
@@ -19,14 +19,6 @@ export const SystemMenuTypeEnum = {
   DIR: 1, // 目录
   MENU: 2, // 菜单
   BUTTON: 3, // 按钮
-};
-
-/**
- * 角色的类型枚举
- */
-export const SystemRoleTypeEnum = {
-  SYSTEM: 1, // 内置角色
-  CUSTOM: 2, // 自定义角色
 };
 
 /**
@@ -49,13 +41,22 @@ export const SystemUserSocialTypeEnum = {
     type: 20,
     source: 'dingtalk',
     img: 'https://s1.ax1x.com/2022/05/22/OzMDRs.png',
-  },
+  }, // 钉钉
   WECHAT_ENTERPRISE: {
     title: '企业微信',
     type: 30,
     source: 'wechat_enterprise',
     img: 'https://s1.ax1x.com/2022/05/22/OzMrzn.png',
-  },
+  }, // 企业微信
+};
+
+/**
+ * 用户性别枚举
+ */
+export const SystemUserSexEnum = {
+  UNKNOWN: 0, // 未知
+  MALE: 1, // 男
+  FEMALE: 2, // 女
 };
 
 /**
@@ -66,3 +67,12 @@ export const AreaLevelEnum = {
   CITY: 2, // 市
   DISTRICT: 3, // 区
 } as const;
+
+// ========== 登录 ==========
+/**
+ * 扫码登录状态枚举
+ */
+export enum AuthQrcodeStatusEnum {
+  WAITING = 0, // 等待手机确认
+  CONFIRMED = 1, // 手机已确认，等待电脑领取
+}

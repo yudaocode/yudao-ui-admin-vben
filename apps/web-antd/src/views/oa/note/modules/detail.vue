@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaNoteApi } from '#/api/oa/note';
+import type { OaNoteRespVO } from '#/api/oa/note';
 
 import { ref } from 'vue';
 
@@ -10,7 +10,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<OaNoteApi.Note>(); // 笔记详情
+const detailData = ref<OaNoteRespVO>(); // 笔记详情
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -21,10 +21,9 @@ const [Descriptions] = useDescription({
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = undefined;
+      detailData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { id: number };
     if (!data?.id) {
       return;
@@ -32,7 +31,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       // 查询详情，由后端校验当前用户是否有权访问
-      formData.value = await getNote(data.id);
+      detailData.value = await getNote(data.id);
     } finally {
       modalApi.unlock();
     }
@@ -47,7 +46,7 @@ const [Modal, modalApi] = useVbenModal({
     :show-cancel-button="false"
     :show-confirm-button="false"
   >
-    <Descriptions :data="formData">
+    <Descriptions :data="detailData">
       <template #content="{ data }">
         <div
           class="min-h-[120px] break-words [&_img]:max-w-full [&_p]:my-2"
@@ -67,7 +66,6 @@ const [Modal, modalApi] = useVbenModal({
             附件 {{ (index as number) + 1 }}
           </a>
         </template>
-        <span v-else>-</span>
       </template>
     </Descriptions>
   </Modal>

@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemAreaApi } from '#/api/system/area';
+import type { AreaNodeRespVO } from '#/api/system/area';
 
 import { z } from '#/adapter/form';
 
@@ -29,7 +29,7 @@ export function useFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<SystemAreaApi.Area>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<AreaNodeRespVO>['columns'] {
   return [
     {
       field: 'id',

@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import type { SystemUserProfileApi } from '#/api/system/user/profile';
-
-import { computed } from 'vue';
+import type { UserProfileRespVO } from '#/api/system/user/profile';
+import type { CropperUploadParams } from '#/components/cropper';
 
 import { IconifyIcon } from '@vben/icons';
-import { preferences } from '@vben/preferences';
-import { formatDateTime } from '@vben/utils';
+import { buildUUID, formatDateTime } from '@vben/utils';
 
 import { Descriptions, DescriptionsItem, Tooltip } from 'antdv-next';
 
@@ -13,32 +11,24 @@ import { updateUserProfile } from '#/api/system/user/profile';
 import { CropperAvatar } from '#/components/cropper';
 import { useUpload } from '#/components/upload/use-upload';
 
-const props = defineProps<{
-  profile?: SystemUserProfileApi.UserProfileRespVO;
+defineProps<{
+  profile?: UserProfileRespVO;
 }>();
 
-const emit = defineEmits<{
-  (e: 'success'): void;
-}>();
+const emit = defineEmits<{ success: [] }>();
 
-const avatar = computed(
-  () => props.profile?.avatar || preferences.app.defaultAvatar,
-);
-
-async function handelUpload({
-  file,
-  filename,
-}: {
-  file: Blob;
-  filename: string;
-}) {
-  // 1. 上传头像，获取 URL
+/** 上传头像并保存到个人资料，返回头像 URL */
+async function uploadAvatar({ file }: CropperUploadParams) {
   const { httpRequest } = useUpload();
-  // 将 Blob 转换为 File
-  const fileObj = new File([file], filename, { type: file.type });
-  const avatar = await httpRequest(fileObj);
-  // 2. 更新用户头像
+  // 1. 裁剪结果为 PNG，换成唯一文件名，避免同日同名的头像相互覆盖
+  const avatarFile = new File([file], `avatar_${buildUUID()}.png`, {
+    type: file.type,
+  });
+  // 2. 上传文件，得到头像 URL
+  const avatar = await httpRequest(avatarFile);
+  // 3. 保存到个人资料
   await updateUserProfile({ avatar });
+  return avatar;
 }
 </script>
 
@@ -48,8 +38,8 @@ async function handelUpload({
       <Tooltip title="点击上传头像">
         <CropperAvatar
           :show-btn="false"
-          :upload-api="handelUpload"
-          :value="avatar"
+          :upload-api="uploadAvatar"
+          :value="profile.avatar"
           :width="120"
           @change="emit('success')"
         />
@@ -115,11 +105,7 @@ async function handelUpload({
               所属岗位
             </div>
           </template>
-          {{
-            profile.posts && profile.posts.length > 0
-              ? profile.posts.map((post) => post.name).join(',')
-              : '-'
-          }}
+          {{ profile.posts?.map((post) => post.name).join(',') }}
         </DescriptionsItem>
         <DescriptionsItem>
           <template #label>

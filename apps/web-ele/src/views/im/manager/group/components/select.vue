@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ImManagerGroupApi } from '#/api/im/manager/group';
+import type { ImGroupManagerRespVO } from '#/api/im/manager/group';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -30,28 +30,25 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: ImManagerGroupApi.Group | undefined];
+  change: [item: ImGroupManagerRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof GroupSelectDialog>>(); // 群选择弹窗
-const hovering = ref(false); // 鼠标是否悬停
-const selectedItem = ref<ImManagerGroupApi.Group>(); // 已选群
+const hovering = ref(false);
+const selectedItem = ref<ImGroupManagerRespVO>(); // 已选群
 
-/** 输入框显示文本 */
-const displayLabel = computed(() => selectedItem.value?.name ?? '');
+const displayLabel = computed(() => selectedItem.value?.name ?? ''); // 输入框显示文本
 
-/** 是否显示清除图标 */
-const showClear = computed(() => {
-  return (
+const showClear = computed(
+  () =>
     props.clearable &&
     !props.disabled &&
     hovering.value &&
     props.modelValue !== null &&
-    props.modelValue !== undefined
-  );
-});
+    props.modelValue !== undefined,
+);
 
 /** 根据编号查询群信息（用于编辑回显） */
 async function resolveItemById(id: number | undefined) {
@@ -91,7 +88,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 弹窗选中回调 */
-function handleSelected(rows: ImManagerGroupApi.Group[]) {
+function handleSelected(rows: ImGroupManagerRespVO[]) {
   const item = rows[0];
   if (!item) {
     return;
@@ -114,9 +111,9 @@ function handleSelected(rows: ImManagerGroupApi.Group[]) {
     <ElTooltip :disabled="!selectedItem" placement="top" :show-after="500">
       <template #content>
         <div v-if="selectedItem" class="leading-6">
-          <div>群名称：{{ selectedItem.name || '-' }}</div>
-          <div>群主：{{ selectedItem.ownerNickname || '-' }}</div>
-          <div>成员数：{{ selectedItem.memberCount ?? '-' }}</div>
+          <div>群名称：{{ selectedItem.name }}</div>
+          <div>群主：{{ selectedItem.ownerNickname }}</div>
+          <div>成员数：{{ selectedItem.memberCount }}</div>
         </div>
       </template>
       <ElInput

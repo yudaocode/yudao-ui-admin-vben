@@ -34,9 +34,8 @@ function handleDaysChange() {
   loadData();
 }
 
-onMounted(() => {
-  loadData();
-});
+/** 初始化 */
+onMounted(loadData);
 </script>
 
 <template>

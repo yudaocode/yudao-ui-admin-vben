@@ -1,25 +1,25 @@
+<!-- 知识库文档分享页 -->
 <script lang="ts" setup>
-import type { PmsKnowledgeDocumentShareApi } from '#/api/pms/kb/interaction/share';
+import type { PmsKnowledgeDocumentSharePublicRespVO } from '#/api/pms/kb/interaction/share';
 
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { Spinner } from '@vben/common-ui';
+import { PmsKnowledgeDocumentType } from '@vben/constants';
 
 import { ElCard, ElEmpty } from 'element-plus';
 
 import { getPublicKnowledgeDocument } from '#/api/pms/kb/interaction/share';
 import { FilePreview } from '#/components/file-preview';
-import { PmsKnowledgeDocumentType } from '#/views/pms/kb/utils/constants';
 
 defineOptions({ name: 'PmsKnowledgeDocumentShare' });
 
-const route = useRoute(); // 当前路由
-const loading = ref(false); // 数据加载中
-const document =
-  ref<PmsKnowledgeDocumentShareApi.KnowledgeDocumentSharePublic>(); // 共享文档详情
+const route = useRoute();
+const loading = ref(false);
+const document = ref<PmsKnowledgeDocumentSharePublicRespVO>();
 
-/** 获得共享文档详情 */
+/** 加载共享文档详情 */
 async function getDocument() {
   loading.value = true;
   try {
@@ -32,9 +32,7 @@ async function getDocument() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDocument();
-});
+onMounted(getDocument);
 </script>
 
 <template>

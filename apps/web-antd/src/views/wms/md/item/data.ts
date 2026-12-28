@@ -1,19 +1,18 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
 
 import { h, markRaw } from 'vue';
-
-import { generateWmsCode } from '@vben/constants';
 
 import { Button } from 'ant-design-vue';
 
 import { z } from '#/adapter/form';
-import { getItemBrandSimpleList } from '#/api/wms/md/item/brand';
+import { generateWmsCode } from '#/views/wms/utils';
 
 import { WmsItemBrandSelect } from './brand/components';
 import { WmsItemCategorySelect } from './category/components';
 
-/** 新增/修改商品的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
   return [
     {
@@ -114,21 +113,21 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'brandId',
       label: '商品品牌',
-      component: 'ApiSelect',
+      component: markRaw(WmsItemBrandSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getItemBrandSimpleList,
-        labelField: 'name',
         placeholder: '请选择商品品牌',
-        showSearch: true,
-        valueField: 'id',
       },
     },
   ];
 }
 
+/** 商品列表行，按 SKU 展开，没有 SKU 的商品单独占一行 */
+export type ItemSkuRow = Partial<WmsItemSkuRespVO> & { rowKey: string };
+
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<ItemSkuRow>['columns'] {
   return [
     {
       field: 'itemInfo',
@@ -225,7 +224,7 @@ export function useSkuSelectGridFormSchema(): VbenFormSchema[] {
 /** SKU 选择弹窗列表字段 */
 export function useSkuSelectGridColumns(): VxeTableGridOptions['columns'] {
   return [
-    { type: 'checkbox', width: 50 },
+    { type: 'checkbox', width: 40 },
     {
       field: 'itemInfo',
       title: '商品信息',

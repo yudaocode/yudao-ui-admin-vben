@@ -1,12 +1,14 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaSupplyItemRespVO } from '#/api/oa/supply/item';
+
+import { markRaw } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { handleTree } from '@vben/utils';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getSimpleDeptList } from '#/api/system/dept';
+import { DeptSelect } from '#/views/system/dept/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -22,15 +24,9 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '所属部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () => {
-          const data = await getSimpleDeptList();
-          return handleTree(data);
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         placeholder: '请选择所属部门',
         treeDefaultExpandAll: true,
       },
@@ -60,7 +56,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '类别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SUPPLY_CATEGORY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SUPPLY_CATEGORY),
         placeholder: '请选择类别',
       },
       rules: 'required',
@@ -70,7 +66,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '管理类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SUPPLY_MANAGE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SUPPLY_MANAGE_TYPE),
         placeholder: '请选择管理类型',
       },
       rules: 'required',
@@ -235,7 +231,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '类别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SUPPLY_CATEGORY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SUPPLY_CATEGORY),
         allowClear: true,
         placeholder: '请选择类别',
       },
@@ -245,7 +241,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '管理类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SUPPLY_MANAGE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SUPPLY_MANAGE_TYPE),
         allowClear: true,
         placeholder: '请选择管理类型',
       },
@@ -267,7 +263,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaSupplyItemRespVO>['columns'] {
   return [
     {
       field: 'name',
@@ -312,7 +308,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '参考单价',
       width: 100,
       align: 'right',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'stockQuantity',

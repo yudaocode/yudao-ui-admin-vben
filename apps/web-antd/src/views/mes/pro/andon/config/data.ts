@@ -1,16 +1,18 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProAndonConfigApi } from '#/api/mes/pro/andon/config';
+import type { MesProAndonConfigRespVO } from '#/api/mes/pro/andon/config';
+
+import { markRaw } from 'vue';
 
 import { DICT_TYPE, MesProAndonLevelEnum } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getSimpleRoleList } from '#/api/system/role';
-import { getSimpleUserList } from '#/api/system/user';
+import { RoleSelect } from '#/views/system/role/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 安灯配置列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesProAndonConfigApi.AndonConfig>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesProAndonConfigRespVO>['columns'] {
   return [
     { field: 'reason', title: '呼叫原因', minWidth: 200 },
     {
@@ -58,7 +60,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '级别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.MES_PRO_ANDON_LEVEL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_ANDON_LEVEL),
         placeholder: '请选择级别',
       },
       defaultValue: MesProAndonLevelEnum.LEVEL3,
@@ -67,25 +69,21 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'handlerRoleId',
       label: '处置角色',
-      component: 'ApiSelect',
+      component: markRaw(RoleSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleRoleList,
-        labelField: 'name',
         placeholder: '请选择角色（与处置人至少填一个）',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'handlerUserId',
       label: '处置人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
         placeholder: '请选择处置人（与角色至少填一个）',
-        valueField: 'id',
       },
     },
     {

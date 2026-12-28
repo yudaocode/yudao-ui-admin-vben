@@ -1,10 +1,11 @@
+<!-- 排班计划列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesCalPlanApi } from '#/api/mes/cal/plan';
+import type { MesCalPlanRespVO } from '#/api/mes/cal/plan';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesCalPlanStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'antdv-next';
 
@@ -20,35 +21,32 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建排班计划 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑排班计划 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
-/** 查看排班计划 */
-function handleDetail(row: MesCalPlanApi.Plan) {
+/** 查看排班计划详情 */
+function handleDetail(row: MesCalPlanRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
-/** 编辑排班计划 */
-function handleEdit(row: MesCalPlanApi.Plan) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
-}
-
 /** 删除排班计划 */
-async function handleDelete(row: MesCalPlanApi.Plan) {
+async function handleDelete(row: MesCalPlanRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
-    await deletePlan(row.id!);
+    // 发起删除
+    await deletePlan(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -57,8 +55,9 @@ async function handleDelete(row: MesCalPlanApi.Plan) {
 
 /** 导出排班计划 */
 async function handleExport() {
+  // 发起导出
   const data = await exportPlan(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '排班计划.xls', source: data });
+  download.excel(data, '排班计划.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -87,7 +86,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesCalPlanApi.Plan>,
+  } as VxeTableGridOptions<MesCalPlanRespVO>,
 });
 </script>
 
@@ -99,7 +98,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/cal/calendar/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
+
     <Grid table-title="排班计划列表">
       <template #toolbar-tools>
         <TableAction
@@ -109,7 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:cal-plan:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -133,7 +132,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['mes:cal-plan:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -150,5 +149,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

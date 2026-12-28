@@ -1,13 +1,17 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type {
+  MailAccountRespVO,
+  MailAccountSaveReqVO,
+} from '#/api/system/mail/account';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<MailAccountSaveReqVO>[] {
   return [
     {
       fieldName: 'id',
@@ -72,7 +76,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '是否开启 SSL',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
       },
       rules: z.boolean().default(true),
     },
@@ -81,9 +85,24 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '是否开启 STARTTLS',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
       },
       rules: z.boolean().default(false),
+    },
+    {
+      fieldName: 'timeout',
+      label: 'SMTP 读取超时',
+      component: 'InputNumber',
+      componentProps: {
+        placeholder: '请输入 SMTP 读取超时',
+        min: 0,
+        max: 65_535,
+        controlsPosition: 'right',
+        class: '!w-full',
+      },
+      help: '单位：毫秒，0 表示不限制',
+      defaultValue: 0,
+      rules: 'required',
     },
     {
       fieldName: 'remark',
@@ -121,7 +140,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MailAccountRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {

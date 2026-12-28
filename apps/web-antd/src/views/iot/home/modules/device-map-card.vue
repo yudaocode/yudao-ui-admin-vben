@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import type { NumberDictDataType } from '@vben/hooks';
 
-import type { IotDeviceApi } from '#/api/iot/device/device';
+import type { IotDeviceRespVO } from '#/api/iot/device/device';
 
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DeviceStateEnum, DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 
 import { Card, Empty, Spin } from 'ant-design-vue';
 
@@ -17,20 +17,15 @@ import { loadBaiduMapSdk } from '#/components/map';
 defineOptions({ name: 'DeviceMapCard' });
 
 const router = useRouter();
-const mapContainerRef = ref<HTMLElement>(); // 地图容器节点
+const mapContainerRef = ref<HTMLElement>();
 let mapInstance: any = null; // 百度地图实例
-const loading = ref(true); // 加载状态
-const deviceList = ref<IotDeviceApi.Device[]>([]); // 设备分布列表
-
-const hasData = computed(() => deviceList.value.length > 0); // 是否有数据
+const loading = ref(true);
+const deviceList = ref<IotDeviceRespVO[]>([]);
+const hasData = computed(() => deviceList.value.length > 0);
 
 const stateOptions = computed(
-  () =>
-    getDictOptions(
-      DICT_TYPE.IOT_DEVICE_STATE,
-      'number',
-    ) as NumberDictDataType[],
-); // 状态图例列表（从字典获取）
+  () => getIntDictOptions(DICT_TYPE.IOT_DEVICE_STATE) as NumberDictDataType[],
+); // 状态图例选项，取自设备状态字典
 
 const stateColorMap: Record<number, string> = {
   [DeviceStateEnum.INACTIVE]: '#EAB308', // 待激活 - 黄色
@@ -99,7 +94,7 @@ function initMap() {
       <div style="padding: 8px; min-width: 180px;">
         <div style="font-weight: bold; margin-bottom: 8px; font-size: 14px;">${device.nickname || device.deviceName}</div>
         <div style="color: #666; font-size: 12px; line-height: 1.8;">
-          <div>产品: ${device.productName || '-'}</div>
+          <div>产品: ${device.productName ?? ''}</div>
           <div>状态: <span style="color: ${config.color}; font-weight: 500;">${config.name}</span></div>
         </div>
         <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #eee;">
@@ -167,12 +162,10 @@ async function init() {
   initMap();
 }
 
-/** 组件挂载时初始化 */
-onMounted(() => {
-  init();
-});
+/** 初始化 */
+onMounted(init);
 
-/** 组件卸载时销毁地图实例 */
+/** 卸载 */
 onUnmounted(() => {
   if (mapInstance) {
     mapInstance.destroy?.();

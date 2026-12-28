@@ -1,10 +1,12 @@
+<!-- 工作汇报列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaWorkReportApi } from '#/api/oa/workreport';
+import type { OaWorkReportRespVO } from '#/api/oa/workreport';
 
 import { computed, ref, toRaw } from 'vue';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { OA_WORK_REPORT_STATUS, OA_WORK_REPORT_TYPE } from '@vben/constants';
 
 import { message, Tabs } from 'ant-design-vue';
 import dayjs from 'dayjs';
@@ -17,14 +19,7 @@ import {
   submitWorkReport,
 } from '#/api/oa/workreport';
 import { $t } from '#/locales';
-import {
-  OA_WORK_REPORT_STATUS,
-  OA_WORK_REPORT_TYPE,
-} from '#/views/oa/utils/constants';
-import {
-  formatWorkReportWeek,
-  getWorkReportWeekStart,
-} from '#/views/oa/utils/format';
+import { formatWorkReportWeek, getWorkReportWeekStart } from '#/views/oa/utils';
 
 import { useGridColumns, useGridFormSchema, workReportTypeTabs } from './data';
 import Form from './modules/form.vue';
@@ -68,40 +63,39 @@ async function handleTypeChange(key: number | string) {
   await gridApi.reload(formValues);
 }
 
-/** 新增工作汇报 */
-function handleCreate() {
+/** 新增或编辑工作汇报 */
+function handleForm(id?: number) {
   formModalApi
-    .setData({ formType: 'create', reportType: activeType.value })
-    .open();
-}
-
-/** 修改工作汇报 */
-function handleEdit(row: OaWorkReportApi.WorkReport) {
-  formModalApi
-    .setData({ formType: 'update', id: row.id, reportType: activeType.value })
+    .setData({
+      formType: id ? 'update' : 'create',
+      id,
+      reportType: activeType.value,
+    })
     .open();
 }
 
 /** 查看工作汇报详情 */
-function handleDetail(row: OaWorkReportApi.WorkReport) {
+function handleDetail(row: OaWorkReportRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 提交或取消提交工作汇报 */
-async function handleStatusChange(row: OaWorkReportApi.WorkReport) {
+async function handleStatusChange(row: OaWorkReportRespVO) {
   const isDraft = row.status === OA_WORK_REPORT_STATUS.DRAFT;
   try {
     await confirm(
       isDraft ? '确认提交该工作汇报吗？' : '确认取消提交并恢复为草稿吗？',
     );
-    await (isDraft ? submitWorkReport(row.id!) : cancelWorkReport(row.id!));
-    message.success(isDraft ? '提交成功' : '取消提交成功');
-    handleRefresh();
-  } catch {}
+  } catch {
+    return;
+  }
+  await (isDraft ? submitWorkReport(row.id!) : cancelWorkReport(row.id!));
+  message.success(isDraft ? '提交成功' : '取消提交成功');
+  handleRefresh();
 }
 
 /** 删除工作汇报 */
-async function handleDelete(row: OaWorkReportApi.WorkReport) {
+async function handleDelete(row: OaWorkReportRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.no]),
     duration: 0,
@@ -146,7 +140,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
               ) !== reportWeek
             ) {
               message.warning('周次格式为 yyyy-ww');
-              return { list: [], total: 0 };
+              return {
+                list: [],
+                total: 0,
+              };
             }
             const weekStartTime = getWorkReportWeekStart(reportWeek);
             periodTime = [
@@ -181,7 +178,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaWorkReportApi.WorkReport>,
+  } as VxeTableGridOptions<OaWorkReportRespVO>,
 });
 </script>
 
@@ -221,7 +218,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   type: 'primary',
                   icon: ACTION_ICON.ADD,
                   auth: ['oa:work-report:create'],
-                  onClick: handleCreate,
+                  onClick: () => handleForm(),
                 },
               ]"
             />
@@ -260,7 +257,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   icon: ACTION_ICON.EDIT,
                   auth: ['oa:work-report:update'],
                   ifShow: row.status === OA_WORK_REPORT_STATUS.DRAFT,
-                  onClick: handleEdit.bind(null, row),
+                  onClick: () => handleForm(row.id),
                 },
                 {
                   label: $t('common.delete'),

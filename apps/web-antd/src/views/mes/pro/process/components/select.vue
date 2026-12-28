@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesProProcessApi } from '#/api/mes/pro/process';
+import type { MesProProcessRespVO } from '#/api/mes/pro/process';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -7,7 +7,8 @@ import { parseId } from '@vben/utils';
 
 import { Select, Tag, Tooltip } from 'ant-design-vue';
 
-import { getProcessSimpleList } from '#/api/mes/pro/process';
+import { getSimpleProcessList } from '#/api/mes/pro/process';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'ProProcessSelect', inheritAttrs: false });
 
@@ -27,12 +28,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesProProcessApi.Process | undefined];
+  change: [item: MesProProcessRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-const allList = ref<MesProProcessApi.Process[]>([]);
-const selectedItem = ref<MesProProcessApi.Process>();
+type ProcessOption = MesProProcessRespVO & { disabled?: boolean };
+
+const allList = ref<ProcessOption[]>([]);
+const selectedItem = ref<MesProProcessRespVO>();
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -44,7 +47,7 @@ const selectValue = computed({
 /** 前端过滤：按工序名称或编码模糊匹配 */
 function handleFilter(input: string, option: any) {
   const keyword = input.toLowerCase();
-  const item = option?.item as MesProProcessApi.Process | undefined;
+  const item = option?.item as MesProProcessRespVO | undefined;
   return Boolean(
     item?.name?.toLowerCase().includes(keyword) ||
     item?.code?.toLowerCase().includes(keyword),
@@ -66,6 +69,12 @@ function handleChange(value: any) {
   emit('change', selectedItem.value);
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return allList.value.find((item) => item.id === id)?.name ?? '';
+}
+
 watch(
   () => props.modelValue,
   (value) => {
@@ -73,20 +82,24 @@ watch(
   },
 );
 
+/** 初始化 */
 onMounted(async () => {
-  allList.value = await getProcessSimpleList();
+  allList.value = buildStatusOptions(await getSimpleProcessList());
   syncSelectedItem(props.modelValue);
 });
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>
   <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
     <template #title>
       <div v-if="selectedItem" class="leading-6">
-        <div>编码：{{ selectedItem.code || '-' }}</div>
-        <div>名称：{{ selectedItem.name || '-' }}</div>
-        <div>工艺要求：{{ selectedItem.attention || '-' }}</div>
-        <div>备注：{{ selectedItem.remark || '-' }}</div>
+        <div>编码：{{ selectedItem.code }}</div>
+        <div>名称：{{ selectedItem.name }}</div>
+        <div>工艺要求：{{ selectedItem.attention }}</div>
+        <div>备注：{{ selectedItem.remark }}</div>
       </div>
     </template>
     <Select
@@ -103,6 +116,7 @@ onMounted(async () => {
       <Select.Option
         v-for="item in allList"
         :key="item.id"
+        :disabled="item.disabled"
         :item="item"
         :value="item.id"
       >

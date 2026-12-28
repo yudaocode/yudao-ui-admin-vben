@@ -4,8 +4,6 @@
   设计器界面固定深色，颜色直接取设计器配色（源 ElScrollbar 换成原生滚动容器）
 -->
 <script lang="ts" setup>
-import type { PropType } from 'vue';
-
 import type { HistoryItem } from '@vben/plugins/ajreport/dashboard/designer-shared';
 
 import { computed } from 'vue';
@@ -14,22 +12,28 @@ import { Revoke } from '@vben/plugins/ajreport/dashboard/designer-shared';
 
 defineOptions({ name: 'AjHistoryPanel' });
 
-const props = defineProps({
-  items: {
-    type: Array as PropType<HistoryItem[]>,
-    default: () => [],
+const props = withDefaults(
+  defineProps<{
+    items?: HistoryItem[];
+  }>(),
+  {
+    items: () => [],
   },
-});
+);
 const emit = defineEmits<{ jump: [index: number] }>();
 
 const max = Revoke.MAX;
 const reversed = computed(() => props.items.toReversed());
 
-const pad = (value: number) => String(value).padStart(2, '0');
-const formatTime = (time: number) => {
+function pad(value: number) {
+  return String(value).padStart(2, '0');
+}
+
+/** 格式化为时:分:秒 */
+function formatTime(time: number) {
   const date = new Date(time);
   return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-};
+}
 </script>
 
 <template>
@@ -63,9 +67,9 @@ const formatTime = (time: number) => {
         <span class="w-[20px] shrink-0 text-right text-[#6c7a8a]">
           {{ item.index + 1 }}
         </span>
-        <span class="min-w-0 flex-1 truncate" :title="item.label">{{
-          item.label
-        }}</span>
+        <span class="min-w-0 flex-1 truncate" :title="item.label">
+          {{ item.label }}
+        </span>
         <span class="shrink-0 text-[#6c7a8a]">{{ formatTime(item.time) }}</span>
       </button>
     </div>

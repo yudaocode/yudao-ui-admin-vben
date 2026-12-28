@@ -1,6 +1,7 @@
+<!-- 场景联动列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { RuleSceneApi } from '#/api/iot/rule/scene';
+import type { IotSceneRuleRespVO } from '#/api/iot/rule/scene';
 
 import { ref } from 'vue';
 
@@ -39,25 +40,39 @@ const statistics = ref({
   enabled: 0,
   disabled: 0,
   timerRules: 0,
-}); // 统计数据
+}); // 规则统计卡片数据
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建场景规则 */
-function handleCreate() {
-  formDrawerApi.setData(null).open();
+/** 新增或编辑场景联动 */
+function handleForm(row?: IotSceneRuleRespVO) {
+  formDrawerApi.setData(row ?? null).open();
 }
 
-/** 编辑场景规则 */
-function handleEdit(row: RuleSceneApi.SceneRule) {
-  formDrawerApi.setData(row).open();
+/** 删除场景联动 */
+async function handleDelete(row: IotSceneRuleRespVO) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.name]),
+    duration: 0,
+  });
+  try {
+    // 发起删除
+    await deleteSceneRule(row.id as number);
+    message.success({
+      content: $t('ui.actionMessage.deleteSuccess', [row.name]),
+    });
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
 }
 
-/** 启用/停用场景规则 */
-async function handleToggleStatus(row: RuleSceneApi.SceneRule) {
+/** 启用/停用场景联动 */
+async function handleToggleStatus(row: IotSceneRuleRespVO) {
   const newStatus =
     row.status === CommonStatusEnum.ENABLE
       ? CommonStatusEnum.DISABLE
@@ -78,25 +93,8 @@ async function handleToggleStatus(row: RuleSceneApi.SceneRule) {
   }
 }
 
-/** 删除场景规则 */
-async function handleDelete(row: RuleSceneApi.SceneRule) {
-  const hideLoading = message.loading({
-    content: $t('ui.actionMessage.deleting', [row.name]),
-    duration: 0,
-  });
-  try {
-    await deleteSceneRule(row.id as number);
-    message.success({
-      content: $t('ui.actionMessage.deleteSuccess', [row.name]),
-    });
-    handleRefresh();
-  } finally {
-    hideLoading();
-  }
-}
-
 /** 判断规则是否包含定时触发器 */
-function hasTimerTrigger(row: RuleSceneApi.SceneRule): boolean {
+function hasTimerTrigger(row: IotSceneRuleRespVO): boolean {
   return (
     row.triggers?.some(
       (trigger) => trigger.type === IotRuleSceneTriggerTypeEnum.TIMER,
@@ -105,8 +103,10 @@ function hasTimerTrigger(row: RuleSceneApi.SceneRule): boolean {
 }
 
 /** 触发条件摘要文本（拼接所有触发器） */
-function getTriggerSummary(row: RuleSceneApi.SceneRule): string {
-  if (!row.triggers?.length) return '无触发器';
+function getTriggerSummary(row: IotSceneRuleRespVO): string {
+  if (!row.triggers?.length) {
+    return '无触发器';
+  }
   return row.triggers
     .map((trigger) => {
       const type = trigger.type ?? 0;
@@ -132,8 +132,10 @@ function getTriggerSummary(row: RuleSceneApi.SceneRule): string {
 }
 
 /** 执行动作摘要文本（拼接所有动作） */
-function getActionSummary(row: RuleSceneApi.SceneRule): string {
-  if (!row.actions?.length) return '无执行器';
+function getActionSummary(row: IotSceneRuleRespVO): string {
+  if (!row.actions?.length) {
+    return '无执行器';
+  }
   return row.actions
     .map((action) => {
       let description = getActionTypeLabel(action.type ?? 0);
@@ -151,7 +153,7 @@ function getActionSummary(row: RuleSceneApi.SceneRule): string {
 }
 
 /** 取定时触发器的 CRON 频率描述 */
-function getCronFrequency(row: RuleSceneApi.SceneRule): string {
+function getCronFrequency(row: IotSceneRuleRespVO): string {
   const timerTrigger = row.triggers?.find(
     (trigger) => trigger.type === IotRuleSceneTriggerTypeEnum.TIMER,
   );
@@ -161,7 +163,7 @@ function getCronFrequency(row: RuleSceneApi.SceneRule): string {
 }
 
 /** 取定时触发器原始 CRON 表达式 */
-function getCronExpression(row: RuleSceneApi.SceneRule): string {
+function getCronExpression(row: IotSceneRuleRespVO): string {
   const timerTrigger = row.triggers?.find(
     (trigger) => trigger.type === IotRuleSceneTriggerTypeEnum.TIMER,
   );
@@ -169,7 +171,7 @@ function getCronExpression(row: RuleSceneApi.SceneRule): string {
 }
 
 /** 取定时触发器下次执行时间 */
-function getNextExecutionTime(row: RuleSceneApi.SceneRule): Date | null {
+function getNextExecutionTime(row: IotSceneRuleRespVO): Date | null {
   const timerTrigger = row.triggers?.find(
     (trigger) => trigger.type === IotRuleSceneTriggerTypeEnum.TIMER,
   );
@@ -179,7 +181,7 @@ function getNextExecutionTime(row: RuleSceneApi.SceneRule): Date | null {
 }
 
 /** 刷新规则统计卡片数据 */
-function updateStatistics(rows: RuleSceneApi.SceneRule[], total?: number) {
+function updateStatistics(rows: IotSceneRuleRespVO[], total?: number) {
   statistics.value = {
     total: total ?? rows.length,
     enabled: rows.filter((item) => item.status === CommonStatusEnum.ENABLE)
@@ -219,12 +221,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<RuleSceneApi.SceneRule>,
+  } as VxeTableGridOptions<IotSceneRuleRespVO>,
 });
 </script>
 
 <template>
   <Page auto-content-height>
+    <!-- 表单抽屉 -->
     <FormDrawer @success="handleRefresh" />
 
     <!-- 统计卡片 -->
@@ -307,7 +310,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('ui.actionTitle.create', ['场景规则']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: handleCreate,
+              auth: ['iot:scene-rule:create'],
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -370,6 +374,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                 row.status === CommonStatusEnum.ENABLE
                   ? 'ant-design:stop-outlined'
                   : 'ant-design:check-circle-outlined',
+              auth: ['iot:scene-rule:update'],
               popConfirm: {
                 title: `确认${row.status === CommonStatusEnum.ENABLE ? '停用' : '启用'}场景规则「${row.name}」吗？`,
                 confirm: handleToggleStatus.bind(null, row),
@@ -379,13 +384,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('common.edit'),
               type: 'link',
               icon: ACTION_ICON.EDIT,
-              onClick: handleEdit.bind(null, row),
+              auth: ['iot:scene-rule:update'],
+              onClick: () => handleForm(row),
             },
             {
               label: $t('common.delete'),
               type: 'link',
               danger: true,
               icon: ACTION_ICON.DELETE,
+              auth: ['iot:scene-rule:delete'],
               popConfirm: {
                 title: $t('ui.actionMessage.deleteConfirm', [row.name]),
                 confirm: handleDelete.bind(null, row),

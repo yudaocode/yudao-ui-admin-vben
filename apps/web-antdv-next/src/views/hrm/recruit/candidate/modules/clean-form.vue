@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 
 import { confirm, useVbenForm, useVbenModal } from '@vben/common-ui';
+import { HrmRecruitCandidateStatus } from '@vben/constants';
 
 import { message } from 'antdv-next';
 
@@ -9,13 +10,14 @@ import {
   eliminateRecruitCandidate,
   getCleanRecruitCandidateIdList,
 } from '#/api/hrm/recruit/candidate';
-import { executeBatch } from '#/views/hrm/utils/batch';
-import { HrmRecruitCandidateStatus } from '#/views/hrm/utils/constants';
+import { executeBatch } from '#/views/hrm/utils';
 
 import { useCleanFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const getTitle = computed(() => '一键清理候选人');
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => '一键清理候选人');
 const cleanStatuses = [
   HrmRecruitCandidateStatus.NEW,
   HrmRecruitCandidateStatus.PRIMARY_PASS,
@@ -43,9 +45,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const values = await formApi.getValues();
     try {
+      // 提交表单
+      const values = await formApi.getValues();
       const ids = await getCleanRecruitCandidateIdList(
         values.statuses,
         values.days,
@@ -54,7 +56,11 @@ const [Modal, modalApi] = useVbenModal({
         message.warning('暂无可清理候选人');
         return;
       }
-      await confirm(`确认将 ${ids.length} 位候选人移至已淘汰状态吗？`);
+      try {
+        await confirm(`确认将 ${ids.length} 位候选人移至已淘汰状态吗？`);
+      } catch {
+        return;
+      }
       const hasSuccess = await executeBatch(
         ids.map((id) =>
           eliminateRecruitCandidate({
@@ -70,8 +76,6 @@ const [Modal, modalApi] = useVbenModal({
       // 关闭并提示
       await modalApi.close();
       emit('success');
-    } catch {
-      // 取消确认
     } finally {
       modalApi.unlock();
     }
@@ -89,7 +93,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[560px]">
+  <Modal :title="title" class="w-[560px]">
     <Form class="mx-4" />
   </Modal>
 </template>

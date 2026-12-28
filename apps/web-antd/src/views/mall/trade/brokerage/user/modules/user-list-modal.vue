@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallBrokerageUserApi } from '#/api/mall/trade/brokerage/user';
+import type { BrokerageUserRespVO } from '#/api/mall/trade/brokerage/user';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -23,14 +23,13 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getBrokerageUserPage({
+        query: async ({ page }, formValues) =>
+          getBrokerageUserPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             bindUserId: modalApi.getData()!.id,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -41,7 +40,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallBrokerageUserApi.BrokerageUser>,
+  } as VxeTableGridOptions<BrokerageUserRespVO>,
 });
 </script>
 

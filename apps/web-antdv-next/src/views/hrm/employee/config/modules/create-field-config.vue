@@ -3,6 +3,8 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { onMounted, ref } from 'vue';
 
+import { HrmEmployeeEntryStatus } from '@vben/constants';
+
 import { message, Switch } from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -10,7 +12,6 @@ import {
   getEmployeeCreateFieldConfigList,
   saveEmployeeCreateFieldConfig,
 } from '#/api/hrm/employee/config';
-import { HrmEmployeeEntryStatus } from '#/views/hrm/utils/constants';
 
 import { useCreateFieldGridColumns } from '../data';
 
@@ -29,6 +30,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
+/** 加载新增员工的字段配置 */
 async function getList() {
   gridApi.setLoading(true);
   try {
@@ -55,10 +57,12 @@ async function getList() {
   }
 }
 
+/** 获取字段显示配置 */
 function getVisibleFields(field: 'activeVisible' | 'pendingEntryVisible') {
   return list.value.map((item) => ({ name: item.name, visible: item[field] }));
 }
 
+/** 保存新增员工的字段配置 */
 async function submitForm() {
   // 串行保存，避免并行写配置触发后端偶发「系统异常」
   await saveEmployeeCreateFieldConfig({
@@ -73,6 +77,7 @@ async function submitForm() {
   await getList();
 }
 
+/** 初始化 */
 onMounted(getList);
 
 defineExpose({ submitForm });

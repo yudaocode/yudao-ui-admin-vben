@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FmsAuxiliaryItemApi } from '#/api/fms/config/auxiliary/item';
+import type { FmsAuxiliaryItemRespVO } from '#/api/fms/config/auxiliary/item';
 
 import { computed, ref, watch } from 'vue';
 
@@ -7,7 +7,8 @@ import { isIdType, parseId } from '@vben/utils';
 
 import { ElOption, ElSelect } from 'element-plus';
 
-import { getAuxiliaryItemSimpleList } from '#/api/fms/config/auxiliary/item';
+import { getSimpleAuxiliaryItemList } from '#/api/fms/config/auxiliary/item';
+import { buildStatusOptions } from '#/utils/format';
 import { useFmsStore } from '#/views/fms/store/fms';
 
 defineOptions({ name: 'FmsAuxiliaryItemSelect' });
@@ -20,6 +21,7 @@ const props = withDefaults(
     filterable?: boolean;
     modelValue?: number | number[];
     multiple?: boolean;
+    options?: FmsAuxiliaryItemRespVO[]; // 父级已加载的项目，传入后（含空数组）不再自查
     placeholder?: string;
   }>(),
   {
@@ -29,24 +31,24 @@ const props = withDefaults(
     filterable: true,
     modelValue: undefined,
     multiple: false,
+    options: undefined,
     placeholder: '请选择',
   },
 );
 
 const emit = defineEmits<{
-  change: [
-    item:
-      | FmsAuxiliaryItemApi.AuxiliaryItemOption
-      | FmsAuxiliaryItemApi.AuxiliaryItemOption[]
-      | undefined,
-  ];
+  change: [item: FmsAuxiliaryItemRespVO | FmsAuxiliaryItemRespVO[] | undefined];
   'update:modelValue': [value: number | number[] | undefined];
 }>();
 
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const loading = ref(false); // 辅助核算项目列表的加载中
-const auxiliaryItemList = ref<FmsAuxiliaryItemApi.AuxiliaryItemOption[]>([]); // 辅助核算项目列表
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const loading = ref(false);
+const loadedList = ref<FmsAuxiliaryItemRespVO[]>([]); // 未传 options 时查询的项目
+const auxiliaryItemList = computed(() => props.options ?? loadedList.value);
+const auxiliaryItemOptions = computed(() =>
+  buildStatusOptions(auxiliaryItemList.value),
+); // 下拉选项，停用项置底并禁用
 
 /** 选中变化 */
 function handleChange(value: unknown) {
@@ -69,13 +71,16 @@ function handleChange(value: unknown) {
 
 /** 获得辅助核算项目列表 */
 async function getAuxiliaryItemList() {
+  if (props.options) {
+    return;
+  }
   if (!accountSetId.value || !props.auxiliaryTypeId) {
-    auxiliaryItemList.value = [];
+    loadedList.value = [];
     return;
   }
   loading.value = true;
   try {
-    auxiliaryItemList.value = await getAuxiliaryItemSimpleList(
+    loadedList.value = await getSimpleAuxiliaryItemList(
       accountSetId.value,
       props.auxiliaryTypeId,
     );
@@ -84,10 +89,24 @@ async function getAuxiliaryItemList() {
   }
 }
 
-/** 初始化并监听账套和类别切换 */
+/** 格式化选中值 */
+function format(value?: number | number[]) {
+  const ids = arguments.length > 0 ? value : props.modelValue;
+  return (Array.isArray(ids) ? ids : [ids])
+    .map((id) => {
+      const item = auxiliaryItemList.value.find((option) => option.id === id);
+      return item ? `${item.code} ${item.name}` : '';
+    })
+    .filter(Boolean)
+    .join('、');
+}
+
 watch([accountSetId, () => props.auxiliaryTypeId], getAuxiliaryItemList, {
   immediate: true,
 });
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>
@@ -103,10 +122,14 @@ watch([accountSetId, () => props.auxiliaryTypeId], getAuxiliaryItemList, {
     @change="handleChange"
   >
     <ElOption
-      v-for="item in auxiliaryItemList"
+      v-for="item in auxiliaryItemOptions"
       :key="item.id"
+      :disabled="item.disabled"
       :label="`${item.code} ${item.name}`"
       :value="item.id"
     />
+    <template v-if="$slots.footer" #footer>
+      <slot name="footer"></slot>
+    </template>
   </ElSelect>
 </template>

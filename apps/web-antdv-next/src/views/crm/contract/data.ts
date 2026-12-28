@@ -1,15 +1,20 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmContractRespVO } from '#/api/crm/contract';
+
+import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
 import { useUserStore } from '@vben/stores';
-import { erpPriceInputFormatter, erpPriceMultiply } from '@vben/utils';
+import { formatYuan, multiplyAmount, percentToRatio } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getSimpleBusinessList } from '#/api/crm/business';
 import { getSimpleContactList } from '#/api/crm/contact';
-import { getCustomerSimpleList } from '#/api/crm/customer';
-import { getSimpleUserList } from '#/api/system/user';
+import { BusinessSelect } from '#/views/crm/business/components';
+import { ContactSelect } from '#/views/crm/contact/components';
+import { CustomerSelect } from '#/views/crm/customer/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(
@@ -49,12 +54,8 @@ export function useFormSchema(
     {
       fieldName: 'ownerUserId',
       label: '负责人',
-      component: 'ApiSelect',
-      componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
-      },
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       dependencies: {
         triggerFields: ['id'],
         disabled: (values) => values.id,
@@ -65,20 +66,19 @@ export function useFormSchema(
     {
       fieldName: 'customerId',
       label: '客户名称',
-      component: 'ApiSelect',
+      component: markRaw(CustomerSelect),
+      modelPropName: 'modelValue',
       rules: 'required',
       componentProps: {
         onChange: handlers.onCustomerChange,
-        api: getCustomerSimpleList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择客户',
       },
     },
     {
       fieldName: 'businessId',
       label: '商机名称',
-      component: 'Select',
+      component: markRaw(BusinessSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         options: [],
         placeholder: '请选择商机',
@@ -99,10 +99,7 @@ export function useFormSchema(
             (item) => item.customerId === values.customerId,
           );
           return {
-            options: list.map((item) => ({
-              label: item.name,
-              value: item.id,
-            })),
+            options: list,
             placeholder: '请选择商机',
           };
         },
@@ -145,17 +142,14 @@ export function useFormSchema(
     {
       fieldName: 'signUserId',
       label: '公司签约人',
-      component: 'ApiSelect',
-      componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
-      },
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
     },
     {
       fieldName: 'signContactId',
       label: '客户签约人',
-      component: 'Select',
+      component: markRaw(ContactSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         options: [],
         placeholder: '请选择客户签约人',
@@ -175,10 +169,7 @@ export function useFormSchema(
             (item) => item.customerId === values.customerId,
           );
           return {
-            options: list.map((item) => ({
-              label: item.name,
-              value: item.id,
-            })),
+            options: list,
             placeholder: '请选择客户签约人',
           };
         },
@@ -238,9 +229,9 @@ export function useFormSchema(
         triggerFields: ['totalProductPrice', 'discountPercent'],
         trigger(values, form) {
           const discountPrice =
-            erpPriceMultiply(
+            multiplyAmount(
               values.totalProductPrice,
-              values.discountPercent / 100,
+              percentToRatio(values.discountPercent),
             ) ?? 0;
           void form.setFieldValue(
             'totalPrice',
@@ -276,11 +267,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: '客户',
-      component: 'ApiSelect',
+      component: markRaw(CustomerSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getCustomerSimpleList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择客户',
         allowClear: true,
       },
@@ -288,7 +277,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+/** 列表的字段 */
+export function useGridColumns(): VxeTableGridOptions<CrmContractRespVO>['columns'] {
   return [
     {
       title: '合同编号',
@@ -319,7 +309,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '合同金额（元）',
       field: 'totalPrice',
       minWidth: 140,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '下单时间',
@@ -359,17 +349,16 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '已回款金额（元）',
       field: 'totalReceivablePrice',
       minWidth: 140,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '未回款金额（元）',
       field: 'unReceivablePrice',
       minWidth: 140,
-      formatter: ({ row }) => {
-        return erpPriceInputFormatter(
-          row.totalPrice - row.totalReceivablePrice,
-        );
-      },
+      formatter: ({ row }) =>
+        row.totalPrice === undefined || row.totalReceivablePrice === undefined
+          ? ''
+          : formatYuan(row.totalPrice - row.totalReceivablePrice),
     },
     {
       title: '最后跟进时间',

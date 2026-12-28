@@ -1,9 +1,10 @@
 <!-- 回款列表：用于【客户】【合同】详情中，展示它们关联的回款列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmReceivableApi } from '#/api/crm/receivable';
+import type { CrmReceivableRespVO } from '#/api/crm/receivable';
 
 import { useVbenModal } from '@vben/common-ui';
+import { CrmAuditStatusEnum } from '@vben/constants';
 
 import { ElLoading, ElMessage } from 'element-plus';
 
@@ -14,8 +15,8 @@ import {
 } from '#/api/crm/receivable';
 import { $t } from '#/locales';
 
-import Form from '../modules/form.vue';
 import { useDetailListColumns } from './data';
+import Form from './form.vue';
 
 const props = defineProps<{
   contractId?: number; // 合同编号
@@ -27,34 +28,32 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建回款 */
-function handleCreate() {
+/** 新增或编辑回款 */
+function handleForm(row?: CrmReceivableRespVO) {
   formModalApi
-    .setData({
-      contractId: props.contractId,
-      customerId: props.customerId,
-    })
+    .setData(
+      row
+        ? { receivable: row }
+        : { contractId: props.contractId, customerId: props.customerId },
+    )
     .open();
 }
 
-/** 编辑回款 */
-function handleEdit(row: CrmReceivableApi.Receivable) {
-  formModalApi.setData({ receivable: row }).open();
-}
-
 /** 删除回款 */
-async function handleDelete(row: CrmReceivableApi.Receivable) {
+async function handleDelete(row: CrmReceivableRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.no]),
   });
   try {
-    await deleteReceivable(row.id!);
+    // 发起删除
+    await deleteReceivable(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.no]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -89,7 +88,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmReceivableApi.Receivable>,
+  } as VxeTableGridOptions<CrmReceivableRespVO>,
 });
 </script>
 
@@ -105,7 +104,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['crm:receivable:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -119,8 +118,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['crm:receivable:update'],
-              onClick: handleEdit.bind(null, row),
-              ifShow: row.auditStatus === 0,
+              onClick: handleForm.bind(null, row),
+              ifShow: row.auditStatus === CrmAuditStatusEnum.DRAFT,
             },
             {
               label: $t('common.delete'),

@@ -1,9 +1,10 @@
 <script lang="ts" setup>
-import type { OaFileNodeApi } from '#/api/oa/file/node';
+import type { OaFileNodeRespVO } from '#/api/oa/file/node';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { OA_FILE_NODE_TYPE, OA_FILE_PARENT_ID_ROOT } from '@vben/constants';
 import { handleTree } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
@@ -17,18 +18,16 @@ import {
   updateFileNodeParent,
 } from '#/api/oa/file/node';
 import { $t } from '#/locales';
-import {
-  OA_FILE_NODE_TYPE,
-  OA_FILE_PARENT_ID_ROOT,
-} from '#/views/oa/utils/constants';
 
 import { useNodeFormSchema } from '../data';
 
 defineOptions({ name: 'OaFileNodeForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
-interface DirectoryNode extends OaFileNodeApi.FileNode {
+interface DirectoryNode extends OaFileNodeRespVO {
   children?: DirectoryNode[];
 }
 
@@ -36,7 +35,7 @@ const formType = ref('create'); // 表单类型：create - 新建文件夹；ren
 const parentId = ref(OA_FILE_PARENT_ID_ROOT); // 新建文件夹的目标目录
 const directoryTree = ref<DirectoryNode[]>([]); // 可移动、复制到的目录树
 
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'move') {
     return '移动';
   }
@@ -81,8 +80,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 2. 提交请求
     modalApi.lock();
-    const values = await formApi.getValues();
     try {
+      const values = await formApi.getValues();
       if (formType.value === 'create') {
         await createFileNode({
           name: values.name,
@@ -115,7 +114,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = modalApi.getData() as {
       formType: string;
       parentId: number;
-      row?: OaFileNodeApi.FileNode;
+      row?: OaFileNodeRespVO;
     };
     formType.value = data.formType;
     parentId.value = data.parentId;
@@ -154,7 +153,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[500px]">
+  <Modal :title="title" class="w-[500px]">
     <Form class="mx-4" />
   </Modal>
 </template>

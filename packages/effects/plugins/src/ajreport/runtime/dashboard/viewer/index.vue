@@ -34,17 +34,17 @@ import {
 } from 'vue';
 
 import { useAjShareAccessContext } from '../../../share-access-context';
-import { parseDashboardContent } from '../components/core/data/dashboardContent';
-import { DASHBOARD_REPORT_CODE_KEY } from '../components/core/data/reportCodeContext';
+import { parseDashboardContent } from '../components/core/data/dashboard-content';
+import { DASHBOARD_REPORT_CODE_KEY } from '../components/core/data/report-code-context';
 import {
   createDashboardDataAccess,
   DASHBOARD_DATA_ACCESS_KEY,
-} from '../components/core/data/shareAccess';
+} from '../components/core/data/share-access';
 import {
   provideLinkageScope,
   resetLinkage,
   setComponentLinkage,
-} from '../components/core/linkage/linkageState';
+} from '../components/core/linkage/linkage-state';
 import { provideAjDashboardHost } from '../host/context';
 import { useRoute } from '../host/route';
 import {
@@ -53,7 +53,7 @@ import {
   isAjDashboardFitMode,
   parseAjDashboardFitQuery,
 } from '../utils/constants';
-import Widget from './WidgetView.vue';
+import Widget from './widget-view.vue';
 
 import '../components/styles/iconfont.scss';
 

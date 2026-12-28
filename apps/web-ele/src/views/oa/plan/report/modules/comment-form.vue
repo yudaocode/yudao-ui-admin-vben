@@ -10,7 +10,9 @@ import { addPlanComment } from '#/api/oa/plan';
 
 import { useCommentFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const planId = ref<number>(); // 工作计划编号
 
 const [Form, formApi] = useVbenForm({

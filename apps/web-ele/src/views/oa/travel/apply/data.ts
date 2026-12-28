@@ -1,18 +1,20 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaTravelApplyRespVO } from '#/api/oa/travel/apply';
+
+import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { handleTree } from '@vben/utils';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 
-import { getSimpleDeptList } from '#/api/system/dept';
 import { getRangePickerDefaultProps } from '#/utils';
+import { DeptSelect } from '#/views/system/dept/components';
 
 /** 单据状态搜索项：补充未提交 */
 export function getStatusOptions() {
   return [
     { label: '未提交', value: -1 },
-    ...getDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS, 'number').filter(
+    ...getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS).filter(
       (item) => item.value !== -1,
     ),
   ];
@@ -43,12 +45,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '申请部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         placeholder: '请选择申请部门',
         clearable: true,
         defaultExpandAll: true,
@@ -69,7 +67,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '报销状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_REIMBURSE_STATUS, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.OA_REIMBURSE_STATUS),
         clearable: true,
         placeholder: '请选择报销状态',
       },
@@ -78,7 +76,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaTravelApplyRespVO>['columns'] {
   return [
     {
       field: 'no',
@@ -288,7 +286,7 @@ export function useApplySelectGridFormSchema(): VbenFormSchema[] {
       label: '报销状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_REIMBURSE_STATUS, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.OA_REIMBURSE_STATUS),
         clearable: true,
         placeholder: '请选择报销状态',
       },

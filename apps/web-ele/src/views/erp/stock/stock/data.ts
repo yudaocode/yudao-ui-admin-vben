@@ -1,43 +1,42 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { ErpStockRespVO } from '#/api/erp/stock/stock';
 
-import { getProductSimpleList } from '#/api/erp/product/product';
-import { getWarehouseSimpleList } from '#/api/erp/stock/warehouse';
+import { markRaw } from 'vue';
 
-/** 搜索表单 */
+import { CommonStatusEnum } from '@vben/constants';
+
+import { ErpProductSelect } from '#/views/erp/product/product/components';
+import { ErpWarehouseSelect } from '#/views/erp/stock/warehouse/components';
+
+/** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
       fieldName: 'productId',
       label: '产品',
-      component: 'ApiSelect',
+      component: markRaw(ErpProductSelect),
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择产品',
         clearable: true,
-        filterable: true,
-        api: getProductSimpleList,
-        labelField: 'name',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'warehouseId',
       label: '仓库',
-      component: 'ApiSelect',
+      component: markRaw(ErpWarehouseSelect),
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择仓库',
         clearable: true,
-        filterable: true,
-        api: getWarehouseSimpleList,
-        labelField: 'name',
-        valueField: 'id',
       },
     },
   ];
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<ErpStockRespVO>['columns'] {
   return [
     {
       field: 'productName',
@@ -58,7 +57,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'count',
       title: '库存量',
       minWidth: 100,
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
     },
     {
       field: 'warehouseName',

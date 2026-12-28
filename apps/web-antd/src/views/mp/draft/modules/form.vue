@@ -1,5 +1,6 @@
+<!-- 公众号草稿新增和编辑表单 -->
 <script lang="ts" setup>
-import type { MpDraftApi } from '#/api/mp/draft';
+import type { MpDraftArticle } from '#/api/mp/draft';
 
 import { computed, ref } from 'vue';
 
@@ -11,18 +12,17 @@ import { createDraft, updateDraft } from '#/api/mp/draft';
 
 import NewsForm from './news-form.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
+const title = computed(
+  () => `${formData.value?.mediaId ? '编辑' : '新增'}图文`,
+);
 const formData = ref<{
   accountId: number;
   mediaId?: string;
-  newsList?: MpDraftApi.NewsItem[];
+  newsList?: MpDraftArticle[];
 }>();
-const newsList = ref<MpDraftApi.NewsItem[]>([]);
-
-const getTitle = computed(() => {
-  return formData.value?.mediaId ? '修改图文' : '新建图文';
-});
+const newsList = ref<MpDraftArticle[]>([]);
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
@@ -62,7 +62,7 @@ const [Modal, modalApi] = useVbenModal({
       accountId: number;
       isCreating: boolean;
       mediaId?: string;
-      newsList?: MpDraftApi.NewsItem[];
+      newsList?: MpDraftArticle[];
     };
     if (!data) {
       return;
@@ -78,7 +78,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-4/5" destroy-on-close>
+  <Modal :title="title" class="w-4/5" destroy-on-close>
     <NewsForm
       v-if="formData"
       v-model="newsList"

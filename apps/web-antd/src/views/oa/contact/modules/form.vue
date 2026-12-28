@@ -1,5 +1,6 @@
+<!-- 联系人新增和编辑表单 -->
 <script lang="ts" setup>
-import type { OaContactApi } from '#/api/oa/contact';
+import type { OaContactRespVO, OaContactSaveReqVO } from '#/api/oa/contact';
 
 import { computed, ref } from 'vue';
 
@@ -9,18 +10,17 @@ import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { createContact, getContact, updateContact } from '#/api/oa/contact';
-import { getSimpleContactCategoryList } from '#/api/oa/contact/category';
 import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<OaContactApi.Contact>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['外部联系人'])
-    : $t('ui.actionTitle.create', ['外部联系人']);
-});
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(
+  () => `${formData.value?.id ? '编辑' : '新增'}外部联系人`,
+);
+const formData = ref<OaContactRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -42,9 +42,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaContactApi.Contact;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaContactSaveReqVO;
       await (formData.value?.id ? updateContact(data) : createContact(data));
       // 关闭并提示
       await modalApi.close();
@@ -59,29 +59,19 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
+    // 修改时，加载联系人数据
+    const data = modalApi.getData() as OaContactRespVO;
+    if (!data || !data.id) {
+      return;
+    }
     modalApi.lock();
     try {
-      // 加载分类选项
-      const categories = await getSimpleContactCategoryList();
-      formApi.updateSchema([
-        {
-          fieldName: 'categoryId',
-          componentProps: {
-            options: categories.map((item) => ({
-              label: item.name,
-              value: item.id,
-            })),
-          },
-        },
-      ]);
-      // 修改时，加载联系人数据
-      const data = modalApi.getData() as OaContactApi.Contact;
-      if (!data || !data.id) {
-        return;
-      }
       formData.value = await getContact(data.id);
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch (error) {
+      await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }
@@ -90,7 +80,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/3">
+  <Modal :title="title" class="w-2/3">
     <Form class="mx-4" />
   </Modal>
 </template>

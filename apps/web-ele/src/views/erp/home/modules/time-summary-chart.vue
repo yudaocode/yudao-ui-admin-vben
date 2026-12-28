@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { EChartsOption, EchartsUIType } from '@vben/plugins/echarts';
 
-import type { ErpPurchaseStatisticsApi } from '#/api/erp/statistics/purchase';
-import type { ErpSaleStatisticsApi } from '#/api/erp/statistics/sale';
+import type { ErpPurchaseTimeSummaryRespVO } from '#/api/erp/statistics/purchase';
+import type { ErpSaleTimeSummaryRespVO } from '#/api/erp/statistics/sale';
 
 import { onMounted, ref, watch } from 'vue';
 
@@ -10,11 +10,8 @@ import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
 import { ElCard } from 'element-plus';
 
-import {
-  getPurchaseSummary,
-  getPurchaseTimeSummary,
-} from '#/api/erp/statistics/purchase';
-import { getSaleSummary, getSaleTimeSummary } from '#/api/erp/statistics/sale';
+import { getPurchaseTimeSummary } from '#/api/erp/statistics/purchase';
+import { getSaleTimeSummary } from '#/api/erp/statistics/sale';
 
 interface Props {
   title: string;
@@ -25,30 +22,25 @@ const props = withDefaults(defineProps<Props>(), {
   type: 'sale',
 });
 
-/** 销售统计数据 */
-const saleSummary = ref<ErpSaleStatisticsApi.SaleSummaryRespVO>(); // 销售概况统计
-const saleTimeSummaryList = ref<ErpSaleStatisticsApi.SaleTimeSummaryRespVO[]>(); // 销售时段统计
-const getSaleStatistics = async () => {
-  saleSummary.value = await getSaleSummary();
+const saleTimeSummaryList = ref<ErpSaleTimeSummaryRespVO[]>();
+
+/** 加载销售统计 */
+async function getSaleStatistics() {
   saleTimeSummaryList.value = await getSaleTimeSummary();
-};
+}
 
-/** 采购统计数据 */
-const purchaseSummary = ref<ErpPurchaseStatisticsApi.PurchaseSummaryRespVO>(); // 采购概况统计
-const purchaseTimeSummaryList =
-  ref<ErpPurchaseStatisticsApi.PurchaseTimeSummaryRespVO[]>(); // 采购时段统计
-const getPurchaseStatistics = async () => {
-  purchaseSummary.value = await getPurchaseSummary();
+const purchaseTimeSummaryList = ref<ErpPurchaseTimeSummaryRespVO[]>();
+
+/** 加载采购统计 */
+async function getPurchaseStatistics() {
   purchaseTimeSummaryList.value = await getPurchaseTimeSummary();
-};
+}
 
-/** 获取当前类型的时段数据 */
-const currentTimeSummaryList = ref<Array<{ price: number; time: string }>>();
+const currentTimeSummaryList = ref<Array<{ price: number; time: string }>>(); // 当前类型的时段数据
 
 const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
 
-/** 折线图配置 */
 const lineChartOptions: EChartsOption = {
   grid: {
     left: 20,
@@ -106,7 +98,7 @@ const lineChartOptions: EChartsOption = {
 };
 
 /** 初始化数据 */
-const initData = async () => {
+async function initData() {
   if (props.type === 'sale') {
     await getSaleStatistics();
     currentTimeSummaryList.value = saleTimeSummaryList.value;
@@ -114,16 +106,14 @@ const initData = async () => {
     await getPurchaseStatistics();
     currentTimeSummaryList.value = purchaseTimeSummaryList.value;
   }
-};
+}
 
-/** 监听数据变化并更新图表 */
 watch(
   () => currentTimeSummaryList.value,
   (val) => {
     if (!val || val.length === 0) {
       return;
     }
-    // 更新图表数据
     const xAxisData = val.map((item) => item.time);
     const seriesData = val.map((item) => item.price);
     const options = {
@@ -144,10 +134,8 @@ watch(
   { immediate: true },
 );
 
-/** 组件挂载时初始化数据 */
-onMounted(() => {
-  initData();
-});
+/** 初始化 */
+onMounted(initData);
 </script>
 
 <template>

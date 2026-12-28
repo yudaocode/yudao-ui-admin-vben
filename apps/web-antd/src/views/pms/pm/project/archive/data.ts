@@ -1,8 +1,8 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsProjectApi } from '#/api/pms/pm/project';
+import type { PmsProjectRespVO } from '#/api/pms/pm/project';
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<PmsProjectApi.Project>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<PmsProjectRespVO>['columns'] {
   return [
     {
       field: 'name',
@@ -20,7 +20,7 @@ export function useGridColumns(): VxeTableGridOptions<PmsProjectApi.Project>['co
       title: '操作',
       width: 120,
       fixed: 'right',
-      slots: { default: 'action' },
+      slots: { default: 'actions' },
     },
   ];
 }

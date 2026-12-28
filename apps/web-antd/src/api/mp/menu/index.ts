@@ -1,45 +1,80 @@
-import { MenuType } from '@vben/constants';
+import type { MpMessageArticle } from '#/api/mp/message';
 
 import { requestClient } from '#/api/request';
 
-export namespace MpMenuApi {
-  /** 菜单按钮信息 */
-  export interface MenuButton {
-    type: MenuType;
-    name: string;
-    key?: string;
-    url?: string;
-    mediaId?: string;
-    appId?: string;
-    pagePath?: string;
-    subButtons?: MenuButton[];
-  }
-
-  /** 菜单信息 */
-  export interface Menu {
-    accountId: number;
-    menus: MenuButton[];
-  }
+/** 公众号菜单保存 Request VO */
+export interface MpMenuSaveReqVO {
+  accountId: number; // 公众号账号的编号
+  menus: MpMenuSaveReqMenu[]; // 菜单数组
 }
 
-/** 查询菜单列表 */
+/** 公众号菜单保存时的每个菜单 */
+export interface MpMenuSaveReqMenu {
+  name?: string; // 菜单名称
+  menuKey?: string; // 菜单标识，对应公众号按钮的 key
+  parentId?: number; // 父菜单编号
+  type?: string; // 按钮类型，参见 WxConsts.MenuButtonType 枚举
+  url?: string; // 网页链接
+  miniProgramAppId?: string; // 小程序的 appId
+  miniProgramPagePath?: string; // 小程序的页面路径
+  articleId?: string; // 跳转图文的媒体编号
+  replyMessageType?: string; // 回复的消息类型，参见 WxConsts.XmlMsgType 枚举
+  replyContent?: string; // 回复的消息内容
+  replyMediaId?: string; // 回复的媒体 id
+  replyMediaUrl?: string; // 回复的媒体 URL
+  replyThumbMediaId?: string; // 缩略图的媒体 id
+  replyThumbMediaUrl?: string; // 缩略图的媒体 URL
+  replyTitle?: string; // 回复的标题
+  replyDescription?: string; // 回复的描述
+  replyArticles?: MpMessageArticle[]; // 回复的图文消息数组，消息类型为 NEWS 时使用
+  replyMusicUrl?: string; // 回复的音乐链接
+  replyHqMusicUrl?: string; // 高质量音乐链接
+  children?: MpMenuSaveReqMenu[]; // 子菜单数组
+}
+
+/** 公众号菜单 Response VO */
+export interface MpMenuRespVO {
+  name?: string; // 菜单名称
+  menuKey?: string; // 菜单标识，对应公众号按钮的 key
+  parentId?: number; // 父菜单编号
+  type?: string; // 按钮类型，参见 WxConsts.MenuButtonType 枚举
+  url?: string; // 网页链接
+  miniProgramAppId?: string; // 小程序的 appId
+  miniProgramPagePath?: string; // 小程序的页面路径
+  articleId?: string; // 跳转图文的媒体编号
+  replyMessageType?: string; // 回复的消息类型，参见 WxConsts.XmlMsgType 枚举
+  replyContent?: string; // 回复的消息内容
+  replyMediaId?: string; // 回复的媒体 id
+  replyMediaUrl?: string; // 回复的媒体 URL
+  replyThumbMediaId?: string; // 缩略图的媒体 id
+  replyThumbMediaUrl?: string; // 缩略图的媒体 URL
+  replyTitle?: string; // 回复的标题
+  replyDescription?: string; // 回复的描述
+  replyArticles?: MpMessageArticle[]; // 回复的图文消息数组，消息类型为 NEWS 时使用
+  replyMusicUrl?: string; // 回复的音乐链接
+  replyHqMusicUrl?: string; // 高质量音乐链接
+  id: number; // 主键
+  accountId: number; // 公众号账号的编号
+  appId: string; // 公众号 appId
+  createTime: Date; // 创建时间
+}
+
+/** 查询公众号菜单列表 */
 export function getMenuList(accountId: number) {
-  return requestClient.get<MpMenuApi.MenuButton[]>('/mp/menu/list', {
+  return requestClient.get<MpMenuRespVO[]>('/mp/menu/list', {
     params: { accountId },
   });
 }
 
-/** 保存菜单 */
-export function saveMenu(accountId: number, menus: MpMenuApi.MenuButton[]) {
-  return requestClient.post('/mp/menu/save', {
-    accountId,
-    menus,
-  });
+/** 保存公众号菜单 */
+export function saveMenu(accountId: number, menus: MpMenuSaveReqMenu[]) {
+  const data: MpMenuSaveReqVO = { accountId, menus };
+  return requestClient.post<boolean>('/mp/menu/save', data);
 }
 
-/** 删除菜单 */
+/** 删除公众号菜单 */
 export function deleteMenu(accountId: number) {
-  return requestClient.delete('/mp/menu/delete', {
+  return requestClient.delete<boolean>('/mp/menu/delete', {
     params: { accountId },
   });
 }

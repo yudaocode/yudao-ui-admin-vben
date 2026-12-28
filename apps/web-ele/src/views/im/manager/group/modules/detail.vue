@@ -1,9 +1,13 @@
 <script lang="ts" setup>
-import type { ImManagerGroupApi } from '#/api/im/manager/group';
+import type {
+  ImGroupManagerRespVO,
+  ImGroupMemberManagerRespVO,
+} from '#/api/im/manager/group';
 
 import { computed, ref } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
+import { formatDateTime } from '@vben/utils';
 
 import {
   ElAvatar,
@@ -18,16 +22,13 @@ import {
 
 import { getManagerGroupMemberList } from '#/api/im/manager/group';
 import { DictTag } from '#/components/dict-tag';
-import {
-  formatDateTimeText,
-  formatUserLabel,
-} from '#/views/im/manager/utils/format';
+import { formatUserLabel } from '#/views/im/utils';
 
 const visible = ref(false);
-const detail = ref<ImManagerGroupApi.Group>({} as ImManagerGroupApi.Group);
+const detailData = ref<Partial<ImGroupManagerRespVO>>({});
 const loading = ref(false);
 const activeOnly = ref(true);
-const memberList = ref<ImManagerGroupApi.GroupMember[]>([]);
+const memberList = ref<ImGroupMemberManagerRespVO[]>([]);
 
 const filteredMembers = computed(() =>
   activeOnly.value
@@ -36,8 +37,8 @@ const filteredMembers = computed(() =>
 );
 
 /** 打开详情 */
-async function open(row: ImManagerGroupApi.Group) {
-  detail.value = row;
+async function open(row: ImGroupManagerRespVO) {
+  detailData.value = row;
   visible.value = true;
   activeOnly.value = true;
   loading.value = true;
@@ -48,46 +49,51 @@ async function open(row: ImManagerGroupApi.Group) {
   }
 }
 
+/** 供父组件打开详情抽屉 */
 defineExpose({ open });
 </script>
 
 <template>
   <ElDrawer v-model="visible" destroy-on-close title="群详情" width="900">
     <ElDescriptions border :column="2">
-      <ElDescriptionsItem label="群编号">{{ detail.id }}</ElDescriptionsItem>
-      <ElDescriptionsItem label="群名称">{{ detail.name }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="群编号">
+        {{ detailData.id }}
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="群名称">
+        {{ detailData.name }}
+      </ElDescriptionsItem>
       <ElDescriptionsItem label="头像">
-        <ElAvatar :src="detail.avatar" :size="36">
-          {{ detail.name?.charAt(0) || '?' }}
+        <ElAvatar :src="detailData.avatar" :size="36">
+          {{ detailData.name?.charAt(0) || '?' }}
         </ElAvatar>
       </ElDescriptionsItem>
       <ElDescriptionsItem label="群主">
-        {{ formatUserLabel(detail.ownerNickname, detail.ownerUserId) }}
+        {{ formatUserLabel(detailData.ownerNickname, detailData.ownerUserId) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="成员数">
-        {{ detail.memberCount || 0 }}
+        {{ detailData.memberCount || 0 }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="群状态">
-        <DictTag :type="DICT_TYPE.IM_GROUP_STATUS" :value="detail.status" />
+        <DictTag :type="DICT_TYPE.IM_GROUP_STATUS" :value="detailData.status" />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="封禁状态">
         <DictTag
           :type="DICT_TYPE.INFRA_BOOLEAN_STRING"
-          :value="detail.banned"
+          :value="detailData.banned"
         />
-        <span v-if="detail.banned" class="ml-2 text-gray-400">
-          {{ detail.bannedReason }}
+        <span v-if="detailData.banned" class="ml-2 text-gray-400">
+          {{ detailData.bannedReason }}
         </span>
       </ElDescriptionsItem>
       <ElDescriptionsItem label="全群禁言">
-        <ElTag v-if="detail.mutedAll" type="danger">已禁言</ElTag>
+        <ElTag v-if="detailData.mutedAll" type="danger">已禁言</ElTag>
         <ElTag v-else>未禁言</ElTag>
       </ElDescriptionsItem>
       <ElDescriptionsItem label="群公告" :span="2">
-        {{ detail.notice || '-' }}
+        {{ detailData.notice }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="创建时间" :span="2">
-        {{ formatDateTimeText(detail.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </ElDescriptionsItem>
     </ElDescriptions>
 
@@ -116,13 +122,13 @@ defineExpose({ open });
         </template>
       </ElTableColumn>
       <ElTableColumn label="昵称" prop="nickname">
-        <template #default="{ row }">{{ row.nickname || '-' }}</template>
+        <template #default="{ row }">{{ row.nickname }}</template>
       </ElTableColumn>
       <ElTableColumn label="组内显示名" prop="displayUserName">
-        <template #default="{ row }">{{ row.displayUserName || '-' }}</template>
+        <template #default="{ row }">{{ row.displayUserName }}</template>
       </ElTableColumn>
       <ElTableColumn label="群备注" prop="groupRemark">
-        <template #default="{ row }">{{ row.groupRemark || '-' }}</template>
+        <template #default="{ row }">{{ row.groupRemark }}</template>
       </ElTableColumn>
       <ElTableColumn label="免打扰" width="90">
         <template #default="{ row }">
@@ -136,12 +142,12 @@ defineExpose({ open });
       </ElTableColumn>
       <ElTableColumn label="入群时间" width="180">
         <template #default="{ row }">
-          {{ formatDateTimeText(row.joinTime) }}
+          {{ formatDateTime(row.joinTime) }}
         </template>
       </ElTableColumn>
       <ElTableColumn label="退群时间" width="180">
         <template #default="{ row }">
-          {{ formatDateTimeText(row.quitTime) }}
+          {{ formatDateTime(row.quitTime) }}
         </template>
       </ElTableColumn>
       <ElTableColumn label="禁言状态" width="180">
@@ -151,10 +157,9 @@ defineExpose({ open });
           >
             <ElTag type="danger">禁言中</ElTag>
             <div class="mt-1 text-xs text-gray-400">
-              {{ formatDateTimeText(row.muteEndTime) }}
+              {{ formatDateTime(row.muteEndTime) }}
             </div>
           </template>
-          <span v-else>-</span>
         </template>
       </ElTableColumn>
     </ElTable>

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmRecruitPostApi } from '#/api/hrm/recruit/post';
+import type { HrmRecruitPostRespVO } from '#/api/hrm/recruit/post';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -7,7 +7,7 @@ import { ElOption, ElSelect } from 'element-plus';
 
 import {
   getRecruitPost,
-  getRecruitPostSimpleList,
+  getSimpleRecruitPostList,
 } from '#/api/hrm/recruit/post';
 
 defineOptions({ name: 'HrmRecruitPostSelect' });
@@ -30,17 +30,17 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [post: HrmRecruitPostApi.RecruitPost | undefined];
+  change: [post: HrmRecruitPostRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-const postList = ref<HrmRecruitPostApi.RecruitPost[]>([]);
-const selectedPost = ref<HrmRecruitPostApi.RecruitPost>();
+const postList = ref<HrmRecruitPostRespVO[]>([]);
+const selectedPost = ref<HrmRecruitPostRespVO>();
 const loading = ref(false);
 
 const postOptions = computed(() => {
   const options = postList.value.filter(
-    (post): post is HrmRecruitPostApi.RecruitPost & { id: number } =>
+    (post): post is HrmRecruitPostRespVO & { id: number } =>
       post.id !== undefined,
   );
   const currentPost = selectedPost.value;
@@ -50,10 +50,7 @@ const postOptions = computed(() => {
   ) {
     return options;
   }
-  return [
-    currentPost as HrmRecruitPostApi.RecruitPost & { id: number },
-    ...options,
-  ];
+  return [currentPost as HrmRecruitPostRespVO & { id: number }, ...options];
 });
 
 const selectValue = computed({
@@ -62,7 +59,7 @@ const selectValue = computed({
 });
 
 /** 格式化招聘职位选项 */
-function formatPostLabel(post: HrmRecruitPostApi.RecruitPost) {
+function formatPostLabel(post: HrmRecruitPostRespVO) {
   return post.deptName ? `${post.postName}（${post.deptName}）` : post.postName;
 }
 
@@ -94,11 +91,18 @@ function handleChange(value: number | undefined) {
 async function getPostList() {
   loading.value = true;
   try {
-    postList.value = await getRecruitPostSimpleList();
+    postList.value = await getSimpleRecruitPostList();
     await ensureSelectedPost();
   } finally {
     loading.value = false;
   }
+}
+
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  const item = postOptions.value.find((option) => option.id === id);
+  return item ? formatPostLabel(item) : '';
 }
 
 watch(
@@ -108,9 +112,11 @@ watch(
   },
 );
 
-onMounted(() => {
-  getPostList();
-});
+/** 初始化 */
+onMounted(getPostList);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

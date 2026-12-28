@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmProductSalesApi } from '#/api/mes/wm/productsales';
+import type { MesWmProductSalesRespVO } from '#/api/mes/wm/product-sales';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
@@ -8,20 +8,20 @@ import { DICT_TYPE } from '@vben/constants';
 import { ElButton } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getProductSalesPage } from '#/api/mes/wm/productsales';
-import ProductSalesForm from '#/views/mes/wm/productsales/modules/form.vue';
+import { getProductSalesPage } from '#/api/mes/wm/product-sales';
+import { WmProductSalesForm } from '#/views/mes/wm/product-sales/components';
 
 const props = defineProps<{
   clientId: number;
 }>();
 
 const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: ProductSalesForm,
+  connectedComponent: WmProductSalesForm,
   destroyOnClose: true,
 });
 
 /** 查看销售出库单详情 */
-function handleViewSales(row: MesWmProductSalesApi.ProductSales) {
+function handleViewSales(row: MesWmProductSalesRespVO) {
   if (row.id) {
     detailModalApi.setData({ formType: 'detail', id: row.id }).open();
   }
@@ -66,13 +66,12 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }) => {
-          return await getProductSalesPage({
+        query: async ({ page }) =>
+          getProductSalesPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             clientId: props.clientId,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -82,7 +81,7 @@ const [Grid] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmProductSalesApi.ProductSales>,
+  } as VxeTableGridOptions<MesWmProductSalesRespVO>,
 });
 </script>
 

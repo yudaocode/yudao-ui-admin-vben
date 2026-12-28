@@ -2,64 +2,86 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace MesWmBarcodeApi {
-  /** MES 条码清单 */
-  export interface Barcode {
-    id?: number; // 条码编号
-    configId?: number; // 条码配置编号
-    format?: number; // 条码格式
-    bizType?: number; // 业务类型
-    content?: string; // 条码内容
-    bizId?: number; // 业务对象编号
-    bizCode?: string; // 业务对象编码
-    bizName?: string; // 业务对象名称
-    status?: number; // 状态
-    remark?: string; // 备注
-    printTemplateCode?: string; // 打印模板编码：后端按条码配置的默认模板回填
-    createTime?: Date; // 创建时间
-  }
+/** MES 条码清单分页 Request VO */
+export interface MesWmBarcodePageReqVO extends PageParam {
+  configId?: number; // 条码配置编号
+  format?: number; // 条码格式
+  bizType?: number; // 业务类型
+  content?: string; // 条码内容
+  bizId?: number; // 业务编号
+  bizCode?: string; // 业务编码
+  bizName?: string; // 业务名称
+  status?: number; // 状态
+  createTime?: string[]; // 创建时间
+}
+
+/** MES 条码清单新增/修改 Request VO */
+export interface MesWmBarcodeSaveReqVO {
+  id?: number; // 编号
+  configId?: number; // 条码配置编号
+  bizType: number; // 业务类型
+  content?: string; // 条码内容
+  bizId: number; // 业务编号
+  bizCode: string; // 业务编码
+  bizName?: string; // 业务名称
+  status?: number; // 状态
+  remark?: string; // 备注
+}
+
+/** MES 条码清单 Response VO */
+export interface MesWmBarcodeRespVO {
+  id: number; // 编号
+  configId?: number; // 条码配置编号
+  format: number; // 条码格式
+  bizType: number; // 业务类型
+  content: string; // 条码内容
+  bizId: number; // 业务编号
+  bizCode?: string; // 业务编码
+  bizName?: string; // 业务名称
+  status: number; // 状态
+  remark?: string; // 备注
+  createTime: Date; // 创建时间
+  printTemplateCode?: string; // 打印模板编码（同业务类型、已启用的条码配置所绑定的默认打印模板；为空时使用原条码打印）
 }
 
 /** 查询条码分页 */
-export function getBarcodePage(params: PageParam) {
-  return requestClient.get<PageResult<MesWmBarcodeApi.Barcode>>(
+export function getBarcodePage(params: MesWmBarcodePageReqVO) {
+  return requestClient.get<PageResult<MesWmBarcodeRespVO>>(
     '/mes/wm/barcode/page',
     { params },
   );
 }
 
-/** 查询条码详情 */
+/** 查询条码 */
 export function getBarcode(id: number) {
-  return requestClient.get<MesWmBarcodeApi.Barcode>(
-    `/mes/wm/barcode/get?id=${id}`,
-  );
+  return requestClient.get<MesWmBarcodeRespVO>(`/mes/wm/barcode/get?id=${id}`);
 }
 
-/** 根据业务对象获取条码 */
+/** 按业务对象查询条码 */
 export function getBarcodeByBusiness(bizType: number, bizId: number) {
-  return requestClient.get<MesWmBarcodeApi.Barcode>(
+  return requestClient.get<MesWmBarcodeRespVO>(
     '/mes/wm/barcode/get-by-business',
     { params: { bizId, bizType } },
   );
 }
 
 /** 新增条码 */
-export function createBarcode(data: MesWmBarcodeApi.Barcode) {
-  return requestClient.post('/mes/wm/barcode/create', data);
+export function createBarcode(data: MesWmBarcodeSaveReqVO) {
+  return requestClient.post<number>('/mes/wm/barcode/create', data);
 }
 
-/** 修改条码 */
-export function updateBarcode(data: MesWmBarcodeApi.Barcode) {
-  return requestClient.put('/mes/wm/barcode/update', data);
+/** 更新条码 */
+export function updateBarcode(data: MesWmBarcodeSaveReqVO) {
+  return requestClient.put<boolean>('/mes/wm/barcode/update', data);
 }
 
 /** 删除条码 */
 export function deleteBarcode(id: number) {
-  return requestClient.delete(`/mes/wm/barcode/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/mes/wm/barcode/delete?id=${id}`);
 }
 
-/** 导出条码 */
-export function exportBarcode(params: any) {
+/** 导出条码清单 Excel */
+export function exportBarcode(params: MesWmBarcodePageReqVO) {
   return requestClient.download('/mes/wm/barcode/export-excel', { params });
 }
 

@@ -1,13 +1,14 @@
+<!-- 邮箱服务选择 -->
 <script lang="ts" setup>
-import type { OaMailProviderApi } from '#/api/oa/mail/provider';
+import type { OaMailProviderRespVO } from '#/api/oa/mail/provider';
 
 import { computed, onMounted, ref } from 'vue';
 
 import { Select } from 'ant-design-vue';
 
 import { getSimpleMailProviderList } from '#/api/oa/mail/provider';
+import { buildStatusOptions } from '#/utils/format';
 
-/** 邮箱服务选择 */
 defineOptions({ name: 'OaMailProviderSelect' });
 
 const props = withDefaults(
@@ -22,19 +23,32 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined];
 }>();
 
-const list = ref<OaMailProviderApi.MailProvider[]>([]); // 启用的邮箱服务配置
+const list = ref<OaMailProviderRespVO[]>([]); // 邮箱服务配置
 const options = computed(() =>
-  list.value.map((item) => ({ label: item.name, value: item.id! })),
+  buildStatusOptions(list.value).map((item) => ({
+    label: item.name,
+    value: item.id!,
+    disabled: item.disabled,
+  })),
 );
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value),
 });
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return list.value.find((item) => item.id === id)?.name ?? '';
+}
+
 /** 初始化 */
 onMounted(async () => {
   list.value = await getSimpleMailProviderList();
 });
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

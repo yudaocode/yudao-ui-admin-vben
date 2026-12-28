@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { FmsVoucherWordApi } from '#/api/fms/config/voucher-word';
-import type { FmsVoucherApi } from '#/api/fms/voucher';
+import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
+import type { FmsVoucherMoveReqVO } from '#/api/fms/voucher';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
 
@@ -29,11 +29,13 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   onConfirm: submitForm,
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as {
       accountSetId: number;
       defaultMonth: string;
-      voucherWords: FmsVoucherWordApi.VoucherWord[];
+      voucherWords: FmsVoucherWordRespVO[];
     };
     modalApi.setState({ loading: true });
     try {
@@ -63,9 +65,11 @@ const [Modal, modalApi] = useVbenModal({
 /** 提交凭证移动 */
 async function submitForm() {
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   const values = await formApi.getValues();
-  // 移动到的凭证号必须小于原凭证号，校验逻辑对齐源项目
+  // 移动到的凭证号必须小于原凭证号
   if (values.targetNumber >= values.sourceNumber) {
     message.warning('移动到的凭证号必须小于原凭证号');
     return;
@@ -73,7 +77,7 @@ async function submitForm() {
   const data = modalApi.getData() as { accountSetId: number };
   modalApi.lock();
   try {
-    const params: FmsVoucherApi.MoveReq = {
+    const params: FmsVoucherMoveReqVO = {
       accountSetId: data.accountSetId,
       month: values.month,
       voucherWordId: values.voucherWordId,
@@ -83,7 +87,6 @@ async function submitForm() {
     await moveVoucher(params);
     message.success('移动成功');
     modalApi.close();
-    // 发送操作成功的事件
     emit('success');
   } finally {
     modalApi.unlock();

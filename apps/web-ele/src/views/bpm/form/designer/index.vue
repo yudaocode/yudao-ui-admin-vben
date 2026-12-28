@@ -1,3 +1,4 @@
+<!-- 流程表单设计页 -->
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue';
 
@@ -70,7 +71,6 @@ const designerConfig = ref({
 
 useFormCreateDesigner(designerRef); // 表单设计器增强
 
-/** 计算属性：获取当前需要加载的表单 ID */
 const currentFormId = computed(() => {
   switch (props.type) {
     case 'copy': {
@@ -84,7 +84,7 @@ const currentFormId = computed(() => {
       return undefined;
     }
   }
-});
+}); // 当前需要加载的表单编号
 
 /** 加载表单配置 */
 async function loadFormConfig(id: number) {
@@ -103,17 +103,26 @@ async function loadFormConfig(id: number) {
 /** 初始化设计器 */
 async function initializeDesigner() {
   const id = currentFormId.value;
-  if (props.type === 'copy' && !id) {
-    ElMessage.error('复制 ID 不能为空');
+  // 新增
+  if (props.type === 'create' && id === undefined) {
     return;
   }
-  if (id) {
-    await loadFormConfig(parseId(id) as number);
+  // 编辑、复制
+  const formId = parseId(id);
+  if (!formId) {
+    ElMessage.error('表单编号无效');
+    tabs.closeCurrentTab();
+    return;
   }
+  await loadFormConfig(formId);
 }
 
 /** 保存表单 */
 function handleSave() {
+  if (props.type !== 'create' && !flowFormConfig.value?.id) {
+    ElMessage.error('表单未加载，无法保存');
+    return;
+  }
   formModalApi
     .setData({
       designer: designerRef.value,
@@ -132,15 +141,11 @@ function handleBack() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  initializeDesigner();
-});
+onMounted(initializeDesigner);
 </script>
 
 <template>
   <Page auto-content-height>
-    <FormModal @success="handleBack" />
-
     <FcDesigner
       ref="designerRef"
       height="90vh"
@@ -154,5 +159,8 @@ onMounted(() => {
         </ElButton>
       </template>
     </FcDesigner>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleBack" />
   </Page>
 </template>

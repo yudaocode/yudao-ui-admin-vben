@@ -35,6 +35,6 @@ export default {
   },
   unbind(el) {
     document.removeEventListener('touchstart', el[ctx].documentHandler); // 解绑
-    delete el.ctx;
+    Reflect.deleteProperty(el, ctx);
   },
 };

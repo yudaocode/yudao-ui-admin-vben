@@ -1,14 +1,17 @@
 <script lang="ts" setup>
 import type { Emoji } from './tools/emoji';
 
-import type { MallKefuConversationApi } from '#/api/mall/promotion/kefu/conversation';
-import type { MallKefuMessageApi } from '#/api/mall/promotion/kefu/message';
+import type { KeFuConversationRespVO } from '#/api/mall/promotion/kefu/conversation';
+import type {
+  KeFuMessageRespVO,
+  KeFuMessageSendReqVO,
+} from '#/api/mall/promotion/kefu/message';
 
 import { computed, reactive, ref, toRefs, unref, watch } from 'vue';
 
 import { KeFuMessageContentTypeEnum, UserTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { formatDate, isEmpty, jsonParse } from '@vben/utils';
+import { formatDate, isEmpty, safeJsonParse } from '@vben/utils';
 
 import { useScroll } from '@vueuse/core';
 import dayjs from 'dayjs';
@@ -39,24 +42,21 @@ dayjs.extend(relativeTime);
 
 const message = ref(''); // 消息弹窗
 const { replaceEmoji } = useEmoji();
-const messageList = ref<MallKefuMessageApi.Message[]>([]); // 消息列表
-const conversation = ref<MallKefuConversationApi.Conversation>(
-  {} as MallKefuConversationApi.Conversation,
-); // 用户会话
-const showNewMessageTip = ref(false); // 显示有新消息提示
+const messageList = ref<KeFuMessageRespVO[]>([]);
+const conversation = ref<KeFuConversationRespVO>(); // 用户会话
+const showNewMessageTip = ref(false);
 const queryParams = reactive({
   conversationId: 0,
   createTime: undefined,
 });
 const total = ref(0); // 消息总条数
 const refreshContent = ref(false); // 内容刷新,主要解决会话消息页面高度不一致导致的滚动功能精度失效
-const kefuStore = useMallKefuStore(); // 客服缓存
-const skipGetMessageList = ref(false); // 跳过消息获取
+const kefuStore = useMallKefuStore();
+const skipGetMessageList = ref(false);
 const loadHistory = ref(false); // 加载历史消息
 
-/** 获悉消息内容 */
 const getMessageContent = computed(
-  () => (item: any) => jsonParse(item.content),
+  () => (item: any) => safeJsonParse(item.content),
 );
 
 /** 获得消息列表 */
@@ -93,13 +93,12 @@ function pushMessage(message: any) {
   messageList.value.push(message);
 }
 
-/** 按照时间倒序，获取消息列表 */
 const getMessageList0 = computed(() => {
   // 使用展开运算符创建新数组，避免直接修改原数组
   return [...messageList.value].toSorted(
     (a: any, b: any) => a.createTime - b.createTime,
   );
-});
+}); // 按时间倒序
 
 /** 刷新消息列表 */
 async function refreshMessageList(message?: any) {
@@ -128,9 +127,11 @@ async function refreshMessageList(message?: any) {
 }
 
 /** 获得新会话的消息列表, 点击切换时，读取缓存；然后异步获取新消息，merge 下； */
-async function getNewMessageList(val: MallKefuConversationApi.Conversation) {
+async function getNewMessageList(val: KeFuConversationRespVO) {
   // 1. 缓存当前会话消息列表
-  kefuStore.saveMessageList(conversation.value.id, messageList.value);
+  if (conversation.value) {
+    kefuStore.saveMessageList(conversation.value.id, messageList.value);
+  }
   // 2.1 会话切换,重置相关参数
   messageList.value = kefuStore.getConversationMessageList(val.id) || [];
   total.value = messageList.value.length || 0;
@@ -144,7 +145,6 @@ async function getNewMessageList(val: MallKefuConversationApi.Conversation) {
   // 3. 获取消息
   await refreshMessageList();
 }
-defineExpose({ getNewMessageList, refreshMessageList });
 
 /** 是否显示聊天区域 */
 function showMessageList() {
@@ -158,6 +158,9 @@ function handleEmojiSelect(item: Emoji) {
 
 /** 处理图片发送 */
 async function handleSendPicture(picUrl: string) {
+  if (!conversation.value) {
+    return;
+  }
   // 组织发送消息
   const msg = {
     conversationId: conversation.value.id,
@@ -179,6 +182,9 @@ async function handleSendMessage(event: any) {
     message.value = '';
     return;
   }
+  if (!conversation.value) {
+    return;
+  }
   // 2. 组织发送消息
   const msg = {
     conversationId: conversation.value.id,
@@ -189,24 +195,26 @@ async function handleSendMessage(event: any) {
 }
 
 /** 真正发送消息 【共用】*/
-async function sendMessage(msg: MallKefuMessageApi.MessageSend) {
+async function sendMessage(msg: KeFuMessageSendReqVO) {
   // 发送消息
   await sendKeFuMessage(msg);
   message.value = '';
   // 加载消息列表
   await refreshMessageList();
   // 更新会话缓存
-  await kefuStore.updateConversation(conversation.value.id);
+  await kefuStore.updateConversation(msg.conversationId);
 }
 
-/** 滚动到底部 */
 const scrollbarRef = ref<HTMLElement | null>(null);
 const { y, arrivedState } = useScroll(scrollbarRef);
 
 const { bottom } = toRefs(arrivedState);
 
+/** 滚动到底部 */
 async function scrollToBottom() {
-  if (!scrollbarRef.value) return;
+  if (!scrollbarRef.value) {
+    return;
+  }
   // 1. 首次加载时滚动到最新消息，如果加载的是历史消息则不滚动
   if (loadHistory.value) {
     return;
@@ -216,7 +224,9 @@ async function scrollToBottom() {
   y.value = scrollbarRef.value.scrollHeight - scrollbarRef.value!.clientHeight;
   showNewMessageTip.value = false;
   // 2.2 消息已读
-  await updateKeFuMessageReadStatus(conversation.value.id);
+  if (conversation.value) {
+    await updateKeFuMessageReadStatus(conversation.value.id);
+  }
 }
 
 /** 查看新消息 */
@@ -253,7 +263,7 @@ async function handleOldMessage() {
 }
 
 /** 是否显示时间 */
-function showTime(item: MallKefuMessageApi.Message, index: number) {
+function showTime(item: KeFuMessageRespVO, index: number) {
   if (unref(messageList.value)[index + 1]) {
     const dateString = dayjs(
       unref(messageList.value)[index + 1]!.createTime,
@@ -262,6 +272,8 @@ function showTime(item: MallKefuMessageApi.Message, index: number) {
   }
   return false;
 }
+
+defineExpose({ getNewMessageList, refreshMessageList });
 </script>
 
 <template>
@@ -271,7 +283,7 @@ function showTime(item: MallKefuMessageApi.Message, index: number) {
   >
     <div class="flex h-full flex-auto flex-shrink-0 flex-col">
       <div class="flex h-12 w-full flex-row items-center justify-between">
-        <span class="text-lg font-bold">{{ conversation.userNickname }}</span>
+        <span class="text-lg font-bold">{{ conversation?.userNickname }}</span>
       </div>
       <div
         ref="scrollbarRef"
@@ -315,7 +327,7 @@ function showTime(item: MallKefuMessageApi.Message, index: number) {
             >
               <ElAvatar
                 v-if="item.senderType === UserTypeEnum.MEMBER"
-                :src="conversation.userAvatar"
+                :src="conversation?.userAvatar"
                 alt="avatar"
                 class="size-8"
               />

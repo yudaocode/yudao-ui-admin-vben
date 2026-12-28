@@ -1,12 +1,10 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallMemberStatisticsApi } from '#/api/mall/statistics/member';
+import type { MemberAreaStatisticsRespVO } from '#/api/mall/statistics/member';
 
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 /** 会员地域分布图表配置 */
-export function getAreaChartOptions(
-  data: MallMemberStatisticsApi.AreaStatisticsRespVO[],
-): any {
+export function getAreaChartOptions(data: MemberAreaStatisticsRespVO[]): any {
   if (!data || data.length === 0) {
     return {
       title: {
@@ -53,7 +51,7 @@ export function getAreaChartOptions(
 会员数量：${itemData.userCount || 0}<br/>
 订单创建数量：${itemData.orderCreateUserCount || 0}<br/>
 订单支付数量：${itemData.orderPayUserCount || 0}<br/>
-订单支付金额：￥${Number(fenToYuan(itemData.orderPayPrice || 0)).toFixed(2)}`;
+订单支付金额：￥${formatFenToYuan(itemData.orderPayPrice || 0)}`;
       },
     },
     visualMap: {
@@ -124,7 +122,7 @@ export function getAreaTableColumns(): VxeTableGridOptions['columns'] {
       title: '订单支付金额',
       minWidth: 120,
       sortable: true,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
   ];
 }

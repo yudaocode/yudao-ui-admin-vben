@@ -6,12 +6,17 @@ import { ElPagination } from 'element-plus';
 
 defineOptions({ name: 'AjTablePaginationView' });
 
-const props = defineProps({
-  color: { type: String, default: undefined },
-  currentPage: { type: Number, required: true },
-  pageSize: { type: Number, required: true },
-  total: { type: Number, required: true },
-});
+const props = withDefaults(
+  defineProps<{
+    color?: string;
+    currentPage: number;
+    pageSize: number;
+    total: number;
+  }>(),
+  {
+    color: undefined,
+  },
+);
 const emit = defineEmits<{ currentChange: [page: number] }>();
 
 // 颜色变量定义在 .el-pagination 自身上，覆盖值要写在同一元素上

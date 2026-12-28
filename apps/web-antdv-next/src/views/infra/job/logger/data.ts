@@ -1,11 +1,12 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { JobLogRespVO } from '#/api/infra/job-log';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import dayjs from 'dayjs';
@@ -57,7 +58,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '任务状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_JOB_LOG_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.INFRA_JOB_LOG_STATUS),
         allowClear: true,
         placeholder: '请选择任务状态',
       },
@@ -66,7 +67,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<JobLogRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -97,17 +98,14 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'beginTime',
       title: '执行时间',
       minWidth: 280,
-      formatter: ({ row }) => {
-        return `${formatDateTime(row.beginTime)} ~ ${formatDateTime(row.endTime)}`;
-      },
+      formatter: ({ row }) =>
+        `${formatDateTime(row.beginTime)} 至 ${formatDateTime(row.endTime)}`,
     },
     {
       field: 'duration',
       title: '执行时长',
       minWidth: 120,
-      formatter: ({ row }) => {
-        return `${row.duration} 毫秒`;
-      },
+      formatter: ({ row }) => `${row.duration} 毫秒`,
     },
     {
       field: 'status',
@@ -155,7 +153,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       label: '执行时间',
       render: (val, data) => {
         if (val && data?.endTime) {
-          return `${formatDateTime(val)} ~ ${formatDateTime(data.endTime)}`;
+          return `${formatDateTime(val)} 至 ${formatDateTime(data.endTime)}`;
         }
         return '';
       },
@@ -163,19 +161,16 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'duration',
       label: '执行时长',
-      render: (val) => {
-        return val ? `${val} 毫秒` : '';
-      },
+      render: (val) => (val ? `${val} 毫秒` : ''),
     },
     {
       field: 'status',
       label: '任务状态',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.INFRA_JOB_LOG_STATUS,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'result',

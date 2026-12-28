@@ -1,32 +1,34 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsItemSkuApi } from '#/api/wms/md/item/sku';
+import type { WmsItemSkuSaveReqVO } from '#/api/wms/md/item';
+import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
 
 import { nextTick, ref } from 'vue';
-
-import { generateWmsCode } from '@vben/constants';
 
 import { ElButton, ElInput, ElInputNumber, ElMessage } from 'element-plus';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   DIMENSION_PRECISION,
+  generateWmsCode,
   PRICE_PRECISION,
   WEIGHT_PRECISION,
-} from '#/views/wms/utils/format';
+} from '#/views/wms/utils';
 
-interface SkuRow extends WmsItemSkuApi.ItemSku {
+interface SkuRow extends Partial<WmsItemSkuRespVO> {
   seq: number;
 }
 
 let skuSeq = 0; // SKU 行可能还没有后端 id，使用本地序号作为 VXE 行操作的稳定标识
 const tableData = ref<SkuRow[]>([]);
 
+/** 生成下一个本地行序号 */
 function nextSkuSeq() {
   skuSeq += 1;
   return skuSeq;
 }
 
+/** 构建空的商品规格行 */
 function buildEmptySku(): SkuRow {
   return {
     seq: nextSkuSeq(),
@@ -44,24 +46,28 @@ function buildEmptySku(): SkuRow {
   };
 }
 
-function toSkuRow(sku: WmsItemSkuApi.ItemSku): SkuRow {
+/** 转换为本地规格行 */
+function toSkuRow(sku: WmsItemSkuRespVO): SkuRow {
   return {
     ...sku,
     seq: nextSkuSeq(),
   };
 }
 
-function toSku(row: SkuRow): WmsItemSkuApi.ItemSku {
+/** 去掉本地行序号 */
+function toSku(row: SkuRow): WmsItemSkuSaveReqVO {
   const { seq: _seq, ...sku } = row;
-  return sku;
+  return sku as WmsItemSkuSaveReqVO; // 提交前已由 validate 校验规格名称
 }
 
+/** 重新加载规格表格 */
 async function reloadGrid() {
   await nextTick();
   await gridApi.grid.reloadData(tableData.value);
 }
 
-async function setRows(skus?: WmsItemSkuApi.ItemSku[]) {
+/** 设置商品规格 */
+async function setRows(skus?: WmsItemSkuRespVO[]) {
   skuSeq = 0;
   tableData.value = skus?.length
     ? skus.map((sku) => toSkuRow(sku))
@@ -69,10 +75,12 @@ async function setRows(skus?: WmsItemSkuApi.ItemSku[]) {
   await reloadGrid();
 }
 
+/** 获取商品规格 */
 function getRows() {
   return tableData.value.map((row) => toSku(row));
 }
 
+/** 校验商品规格 */
 function validate() {
   if (tableData.value.length === 0) {
     throw new Error('至少包含一个商品规格');
@@ -85,12 +93,14 @@ function validate() {
   }
 }
 
-async function handleAddSku() {
+/** 添加商品规格 */
+async function handleAdd() {
   tableData.value.push(buildEmptySku());
   await reloadGrid();
 }
 
-async function handleDeleteSku(row: SkuRow) {
+/** 移除商品规格 */
+async function handleRemove(row: SkuRow) {
   if (tableData.value.length <= 1) {
     ElMessage.error('至少包含一个商品规格');
     return;
@@ -177,7 +187,7 @@ defineExpose({
           {
             label: '新增规格',
             type: 'primary',
-            onClick: handleAddSku,
+            onClick: handleAdd,
           },
         ]"
       />
@@ -292,7 +302,7 @@ defineExpose({
               label: '删除',
               type: 'danger',
               link: true,
-              onClick: handleDeleteSku.bind(null, row),
+              onClick: handleRemove.bind(null, row),
             },
           ]"
         />

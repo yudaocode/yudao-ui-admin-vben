@@ -71,23 +71,23 @@ export interface AjDashboardDataPageRespVO {
 }
 
 /** 分享信息：只有渲染入口需要的字段 */
-export interface AjShareAccessInfoVO {
+export interface AjShareInfoRespVO {
   passwordRequired: boolean; // 是否需要分享码
-  reportName: string;
+  reportName: string; // 报表名称
   reportType: string; // 报表类型：screen、excel、word、pdf、print
 }
 
 /** 访问令牌 */
-export interface AjShareAccessTokenVO {
-  accessToken: string;
+export interface AjShareVerifyRespVO {
+  accessToken: string; // 访问令牌
   expiresIn: number; // 有效秒数
 }
 
 /** 匿名数据报表：只含可公开的字段，不含编号、版本号、审计字段 */
-export interface AjShareDocumentVO {
+export interface AjShareDocumentRespVO {
   content?: string; // Excel 为工作簿快照；Word、PDF 只在预览时返回
   reportCode?: string; // 仅 Excel 报表
-  reportName?: string;
+  reportName?: string; // 报表名称
   reportType?: string; // 报表类型：excel、word、pdf
   setCodes?: string[]; // 数据集编码：仅 Excel 报表
   setParam?: string; // 查询参数 JSON：仅 Excel 报表，返回时才显示查询表单
@@ -100,10 +100,10 @@ export interface AjShareDocumentReqVO {
 }
 
 /** 匿名打印模板：不含模板编号、版本号 */
-export interface AjSharePrintVO {
+export interface AjSharePrintRespVO {
   content?: string; // 模板 JSON：{ paper, template }
   dataSetBound?: boolean; // 是否关联了数据集：false 时不需要取数
-  reportName?: string;
+  reportName?: string; // 模板名称
   reportType?: string; // 固定 print
 }
 

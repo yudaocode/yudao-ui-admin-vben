@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
 
 import { ref } from 'vue';
 
@@ -8,12 +8,9 @@ import { DICT_TYPE } from '@vben/constants';
 import { Collapse, Descriptions } from 'ant-design-vue';
 
 import { DictTag } from '#/components/dict-tag';
-import {
-  formatHrmDateTime,
-  formatHrmEmployeeIdType,
-} from '#/views/hrm/utils/format';
+import { formatHrmDateTime, formatHrmEmployeeIdType } from '#/views/hrm/utils';
 
-defineProps<{ employee: HrmEmployeeApi.Employee }>();
+defineProps<{ employee: HrmEmployeeRespVO }>();
 
 const activeKeys = ref(['basicInfo', 'systemInfo']);
 </script>
@@ -22,38 +19,38 @@ const activeKeys = ref(['basicInfo', 'systemInfo']);
     <Collapse.Panel key="basicInfo" header="基本信息">
       <Descriptions bordered :column="3" size="small">
         <Descriptions.Item label="员工姓名">
-          {{ employee.name || '-' }}
+          {{ employee.name }}
         </Descriptions.Item>
         <Descriptions.Item label="手机号">
-          {{ employee.mobile || '-' }}
+          {{ employee.mobile }}
         </Descriptions.Item>
         <Descriptions.Item label="性别">
           <DictTag
             v-if="employee.sex != null"
             :type="DICT_TYPE.SYSTEM_USER_SEX"
             :value="employee.sex"
-          /><span v-else>-</span>
+          />
         </Descriptions.Item>
         <Descriptions.Item label="年龄">
-          {{ employee.age ?? '-' }}
+          {{ employee.age }}
         </Descriptions.Item>
         <Descriptions.Item label="国家或地区">
-          {{ employee.country || '-' }}
+          {{ employee.country }}
         </Descriptions.Item>
         <Descriptions.Item label="民族">
-          {{ employee.nation || '-' }}
+          {{ employee.nation }}
         </Descriptions.Item>
         <Descriptions.Item label="证件类型">
           {{ formatHrmEmployeeIdType(employee.idType) }}
         </Descriptions.Item>
         <Descriptions.Item label="证件号码">
-          {{ employee.idNumber || '-' }}
+          {{ employee.idNumber }}
         </Descriptions.Item>
         <Descriptions.Item label="邮箱">
-          {{ employee.email || '-' }}
+          {{ employee.email }}
         </Descriptions.Item>
         <Descriptions.Item label="籍贯">
-          {{ employee.nativePlace || '-' }}
+          {{ employee.nativePlace }}
         </Descriptions.Item>
         <Descriptions.Item label="出生时间">
           {{ formatHrmDateTime(employee.birthday) }}
@@ -66,29 +63,29 @@ const activeKeys = ref(['basicInfo', 'systemInfo']);
             "
             :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION"
             :value="employee.highestEducation"
-          /><span v-else>-</span>
+          />
         </Descriptions.Item>
         <Descriptions.Item label="户籍地址" :span="3">
-          {{ employee.address || '-' }}
+          {{ employee.address }}
         </Descriptions.Item>
       </Descriptions>
     </Collapse.Panel>
     <Collapse.Panel key="systemInfo" header="系统信息">
       <Descriptions bordered :column="3" size="small">
         <Descriptions.Item label="后台账号">
-          {{ employee.userNickname || '-' }}
+          {{ employee.userNickname }}
         </Descriptions.Item>
         <Descriptions.Item label="账号编号">
-          {{ employee.userId || '-' }}
+          {{ employee.userId }}
         </Descriptions.Item>
         <Descriptions.Item label="候选人编号">
-          {{ employee.candidateId || '-' }}
+          {{ employee.candidateId }}
         </Descriptions.Item>
         <Descriptions.Item label="创建时间">
           {{ formatHrmDateTime(employee.createTime) }}
         </Descriptions.Item>
         <Descriptions.Item label="备注" :span="3">
-          {{ employee.remark || '-' }}
+          {{ employee.remark }}
         </Descriptions.Item>
       </Descriptions>
     </Collapse.Panel>

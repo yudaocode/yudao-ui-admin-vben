@@ -1,35 +1,42 @@
+<!-- 交易配置页 -->
 <script lang="ts" setup>
-import type { MallTradeConfigApi } from '#/api/mall/trade/config';
+import type {
+  TradeConfigRespVO,
+  TradeConfigSaveReqVO,
+} from '#/api/mall/trade/config';
 
 import { onMounted, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { DocAlert, Page } from '@vben/common-ui';
 import { fenToYuan, yuanToFen } from '@vben/utils';
 
 import { ElCard, ElMessage, ElTabPane, ElTabs } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
-import { getTradeConfig, saveTradeConfig } from '#/api/mall/trade/config';
+import { getConfig, updateConfig } from '#/api/mall/trade/config';
 import { $t } from '#/locales';
 
 import { schema } from './data';
 
-const activeKey = ref('afterSale');
-const formData = ref<MallTradeConfigApi.Config & { type?: string }>();
+const { hasAccessByCodes } = useAccess();
 
-/** 获取配置 */
+const activeKey = ref('afterSale');
+const formData = ref<TradeConfigRespVO & { type?: string }>();
+
+/** 加载交易配置 */
 async function getConfigInfo() {
-  const res = await getTradeConfig();
+  const res = await getConfig();
   if (!res) {
     return;
   }
   formData.value = res;
   // 转换金额单位
-  formData.value.deliveryExpressFreePrice = Number.parseFloat(
-    fenToYuan(formData.value.deliveryExpressFreePrice!),
+  formData.value.deliveryExpressFreePrice = fenToYuan(
+    formData.value.deliveryExpressFreePrice!,
   );
-  formData.value.brokerageWithdrawMinPrice = Number.parseFloat(
-    fenToYuan(formData.value.brokerageWithdrawMinPrice!),
+  formData.value.brokerageWithdrawMinPrice = fenToYuan(
+    formData.value.brokerageWithdrawMinPrice!,
   );
   formData.value!.type = activeKey.value;
   formApi.updateSchema(schema);
@@ -37,7 +44,7 @@ async function getConfigInfo() {
   await formApi.setValues(formData.value);
 }
 
-/** 切换 Tab */
+/** 切换页签 */
 function handleTabChange(key: any) {
   activeKey.value = key;
   formData.value!.type = activeKey.value;
@@ -52,11 +59,11 @@ async function handleSubmit() {
     return;
   }
   // 提交表单
-  const data = (await formApi.getValues()) as MallTradeConfigApi.Config;
+  const data = (await formApi.getValues()) as TradeConfigSaveReqVO;
   // 转换金额单位
   data.deliveryExpressFreePrice = yuanToFen(data.deliveryExpressFreePrice!);
   data.brokerageWithdrawMinPrice = yuanToFen(data.brokerageWithdrawMinPrice!);
-  await saveTradeConfig(data);
+  await updateConfig(data);
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
 }
 
@@ -67,12 +74,13 @@ const [Form, formApi] = useVbenForm({
   layout: 'horizontal',
   handleSubmit,
   schema,
+  submitButtonOptions: {
+    show: hasAccessByCodes(['trade:config:save']),
+  },
 });
 
 /** 初始化 */
-onMounted(() => {
-  getConfigInfo();
-});
+onMounted(getConfigInfo);
 </script>
 
 <template>

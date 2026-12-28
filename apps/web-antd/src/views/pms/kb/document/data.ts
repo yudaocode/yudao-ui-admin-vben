@@ -1,27 +1,40 @@
+import type { PmsKnowledgeContentIdentityType } from '@vben/constants';
+
 import type { KnowledgeTreeNode } from './types';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeRecycleApi } from '#/api/pms/kb/recycle';
+import type { PmsKnowledgeContentPermissionMemberRespVO } from '#/api/pms/kb/content/permission';
+import type { PmsKnowledgeRecycleRespVO } from '#/api/pms/kb/recycle';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-
-import { z } from '#/adapter/form';
 import {
+  DICT_TYPE,
   PmsKnowledgeContentLevel,
   PmsKnowledgeObjectType,
   PmsKnowledgeUploadFileSize,
   PmsKnowledgeUploadFileTypes,
-} from '#/views/pms/kb/utils/constants';
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 
-import KnowledgeDocumentLabelSelect from './components/knowledge-document-label-select.vue';
+import { z } from '#/adapter/form';
+
+import KnowledgeDocumentLabelSelect from './modules/document-label-select.vue';
 import { getKnowledgeTreeNodeTypeName } from './types';
 
-/** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+/** 协作权限弹窗中可编辑的协作者行 */
+export interface EditableMember extends Omit<
+  PmsKnowledgeContentPermissionMemberRespVO,
+  'id'
+> {
+  id?: number; // 新增且未保存的协作者没有编号
+  identityType: (typeof PmsKnowledgeContentIdentityType)[keyof typeof PmsKnowledgeContentIdentityType];
+  ownerStatus?: boolean;
+}
+
+/** 协作者列表的字段 */
+export function useGridColumns(): VxeTableGridOptions<EditableMember>['columns'] {
   return [
     {
       field: 'identityType',
@@ -45,7 +58,8 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       align: 'center',
       title: '操作',
       width: 80,
-      slots: { default: 'action' },
+      fixed: 'right',
+      slots: { default: 'actions' },
     },
   ];
 }
@@ -95,7 +109,7 @@ export function useFolderContentGridColumns(): VxeTableGridOptions<KnowledgeTree
 /** 回收站列表的字段 */
 export function useRecycleGridColumns(
   activeType: number,
-): VxeTableGridOptions<PmsKnowledgeRecycleApi.KnowledgeRecycle>['columns'] {
+): VxeTableGridOptions<PmsKnowledgeRecycleRespVO>['columns'] {
   return [
     {
       field: 'name',
@@ -221,10 +235,7 @@ export function usePermissionFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         class: '!w-[280px]',
-        options: getDictOptions(
-          DICT_TYPE.PMS_KNOWLEDGE_CONTENT_LEVEL,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.PMS_KNOWLEDGE_CONTENT_LEVEL),
       },
       defaultValue: PmsKnowledgeContentLevel.PREVIEW,
       dependencies: {
@@ -354,7 +365,6 @@ export function useUploadFormSchema(options: {
       component: 'FileUpload',
       componentProps: {
         accept: [...PmsKnowledgeUploadFileTypes],
-        maxNumber: 1,
         maxSize: PmsKnowledgeUploadFileSize,
         showDescription: true,
         onChange: options.onFileChange,

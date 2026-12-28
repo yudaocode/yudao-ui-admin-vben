@@ -205,7 +205,18 @@ const withDefaultPlaceholder = (
   });
 };
 
-// 这里需要自行根据业务组件库进行适配，需要用到的组件都需要在这里类型说明
+/**
+ * 去掉字典选项的 colorType、cssClass，避免作为未知属性透传到单选、多选控件
+ *
+ * @param option 选项
+ * @returns 可直接传给控件的选项
+ */
+function omitDictOptionMeta(option: Recordable<any>): Recordable<any> {
+  const { colorType: _colorType, cssClass: _cssClass, ...rest } = option;
+  return rest;
+}
+
+/** 业务组件库可用的组件类型，用到的组件都要在这里声明 */
 export type ComponentType =
   | 'ApiCascader'
   | 'ApiSelect'
@@ -311,7 +322,10 @@ async function initComponentAdapter() {
         if (Array.isArray(options)) {
           defaultSlot = () =>
             options.map((option) =>
-              h(isButton ? ElCheckboxButton : ElCheckbox, option),
+              h(
+                isButton ? ElCheckboxButton : ElCheckbox,
+                omitDictOptionMeta(option),
+              ),
             );
         }
       }
@@ -348,7 +362,10 @@ async function initComponentAdapter() {
         if (Array.isArray(options)) {
           defaultSlot = () =>
             options.map((option) =>
-              h(attrs.isButton ? ElRadioButton : ElRadio, option),
+              h(
+                attrs.isButton ? ElRadioButton : ElRadio,
+                omitDictOptionMeta(option),
+              ),
             );
         }
       }

@@ -1,23 +1,23 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmWarehouseApi } from '#/api/mes/wm/warehouse';
-import type { SystemUserApi } from '#/api/system/user';
+import type { MesWmWarehouseRespVO } from '#/api/mes/wm/warehouse';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import { DICT_TYPE, MesAutoCodeRuleCode } from '@vben/constants';
 
 import { Button } from 'ant-design-vue';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { getSimpleUserList } from '#/api/system/user';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
 
-/** 关联数据 */
-let userList: SystemUserApi.User[] = [];
+let userList: UserSimpleRespVO[] = []; // 关联数据
 
 /** 刷新列表关联数据 */
 export async function refreshGridRelatedData() {
@@ -77,12 +77,10 @@ export function useFormSchema(
     {
       fieldName: 'chargeUserId',
       label: '负责人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择负责人',
       },
     },
@@ -166,7 +164,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmWarehouseApi.Warehouse>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmWarehouseRespVO>['columns'] {
   return [
     {
       field: 'code',

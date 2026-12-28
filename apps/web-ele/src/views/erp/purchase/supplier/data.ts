@@ -1,13 +1,18 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type {
+  ErpSupplierRespVO,
+  ErpSupplierSaveReqVO,
+} from '#/api/erp/purchase/supplier';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
+import { EMAIL_REGEX } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<ErpSupplierSaveReqVO>[] {
   return [
     {
       component: 'Input',
@@ -41,6 +46,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请输入手机号码',
       },
+      rules: 'mobile',
     },
     {
       fieldName: 'telephone',
@@ -57,6 +63,11 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请输入电子邮箱',
       },
+      rules: z
+        .string()
+        .regex(EMAIL_REGEX, '邮箱格式不正确')
+        .or(z.literal(''))
+        .optional(),
     },
     {
       fieldName: 'fax',
@@ -71,7 +82,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '开启状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -143,7 +154,7 @@ export function useFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 搜索表单 */
+/** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -177,7 +188,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<ErpSupplierRespVO>['columns'] {
   return [
     {
       field: 'name',

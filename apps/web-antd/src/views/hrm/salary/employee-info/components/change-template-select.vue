@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmSalaryChangeTemplateApi } from '#/api/hrm/salary/config/change-template';
+import type { HrmSalaryChangeTemplateRespVO } from '#/api/hrm/salary/config/change-template';
 
 import { onMounted, ref } from 'vue';
 
@@ -26,8 +26,9 @@ const emit = defineEmits<{
 }>();
 
 const loading = ref(false);
-const templateList = ref<HrmSalaryChangeTemplateApi.SalaryChangeTemplate[]>([]);
+const templateList = ref<HrmSalaryChangeTemplateRespVO[]>([]);
 
+/** 加载调薪模板 */
 async function init() {
   loading.value = true;
   try {
@@ -38,16 +39,23 @@ async function init() {
   return templateList.value;
 }
 
+/** 更新选中的调薪模板 */
 function handleChange(value: unknown) {
   emit('update:modelValue', parseId(value));
   emit('change');
 }
 
-onMounted(() => {
-  init();
-});
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return templateList.value.find((item) => item.id === id)?.name ?? '';
+}
 
-defineExpose({ init });
+/** 初始化 */
+onMounted(init);
+
+/** format 供父组件获取选项的显示文本 */
+defineExpose({ format, init });
 </script>
 
 <template>

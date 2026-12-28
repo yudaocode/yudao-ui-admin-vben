@@ -27,14 +27,12 @@ export const installedComponent = {
   },
 };
 
+/** 获取任务配置面板标题 */
 export const getTaskCollapseItemName = (
   elementType: keyof typeof installedComponent,
-) => {
-  return installedComponent[elementType].name;
-};
+) => installedComponent[elementType].name;
 
+/** 获取任务配置面板，未注册时不显示 */
 export const isTaskCollapseItemShow = (
   elementType: keyof typeof installedComponent,
-) => {
-  return installedComponent[elementType];
-};
+) => installedComponent[elementType];

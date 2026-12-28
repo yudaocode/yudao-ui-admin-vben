@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import type { HrmInsuranceSchemeApi } from '#/api/hrm/insurance/scheme';
+import type { HrmInsuranceSchemeRespVO } from '#/api/hrm/insurance/scheme';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
 import { Select } from 'ant-design-vue';
 
-import { getInsuranceSchemeSimpleList } from '#/api/hrm/insurance/scheme';
+import { getSimpleInsuranceSchemeList } from '#/api/hrm/insurance/scheme';
 
 defineOptions({ name: 'HrmInsuranceSchemeSelect' });
 
@@ -25,12 +25,12 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [scheme: HrmInsuranceSchemeApi.InsuranceScheme | undefined];
+  change: [scheme: HrmInsuranceSchemeRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const loading = ref(false);
-const schemeList = ref<HrmInsuranceSchemeApi.InsuranceScheme[]>([]);
+const schemeList = ref<HrmInsuranceSchemeRespVO[]>([]);
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -46,6 +46,7 @@ const options = computed(() =>
     })),
 );
 
+/** 通知选中的参保方案 */
 function handleChange(value: unknown) {
   emit(
     'change',
@@ -53,13 +54,20 @@ function handleChange(value: unknown) {
   );
 }
 
+/** 加载参保方案列表 */
 async function loadSchemeList() {
   loading.value = true;
   try {
-    schemeList.value = await getInsuranceSchemeSimpleList();
+    schemeList.value = await getSimpleInsuranceSchemeList();
   } finally {
     loading.value = false;
   }
+}
+
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return schemeList.value.find((item) => item.id === id)?.name ?? '';
 }
 
 watch(
@@ -72,7 +80,11 @@ watch(
   { immediate: true },
 );
 
+/** 初始化 */
 onMounted(loadSchemeList);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

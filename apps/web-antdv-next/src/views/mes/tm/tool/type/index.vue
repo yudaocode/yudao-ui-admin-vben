@@ -1,9 +1,10 @@
+<!-- 工具类型列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesTmToolTypeApi } from '#/api/mes/tm/tool/type';
+import type { MesTmToolTypeRespVO } from '#/api/mes/tm/tool/type';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'antdv-next';
 
@@ -23,35 +24,32 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建工具类型 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑工具类型 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
-/** 查看工具类型 */
-function handleDetail(row: MesTmToolTypeApi.ToolType) {
+/** 查看工具类型详情 */
+function handleDetail(row: MesTmToolTypeRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
-/** 编辑工具类型 */
-function handleEdit(row: MesTmToolTypeApi.ToolType) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
-}
-
 /** 删除工具类型 */
-async function handleDelete(row: MesTmToolTypeApi.ToolType) {
+async function handleDelete(row: MesTmToolTypeRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
-    await deleteToolType(row.id!);
+    // 发起删除
+    await deleteToolType(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -60,8 +58,9 @@ async function handleDelete(row: MesTmToolTypeApi.ToolType) {
 
 /** 导出工具类型 */
 async function handleExport() {
+  // 发起导出
   const data = await exportToolType(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '工具类型.xls', source: data });
+  download.excel(data, '工具类型.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -90,7 +89,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesTmToolTypeApi.ToolType>,
+  } as VxeTableGridOptions<MesTmToolTypeRespVO>,
 });
 </script>
 
@@ -103,7 +102,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid table-title="工具类型列表">
       <template #toolbar-tools>
         <TableAction
@@ -113,7 +111,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:tm-tool-type:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -136,7 +134,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['mes:tm-tool-type:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -153,5 +151,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

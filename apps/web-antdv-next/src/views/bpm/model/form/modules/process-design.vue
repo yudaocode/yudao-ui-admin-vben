@@ -8,10 +8,10 @@ import { BpmModelType } from '@vben/constants';
 import BpmModelEditor from './bpm-model-editor.vue';
 import SimpleModelDesign from './simple-model-design.vue';
 
-const modelData = defineModel<any>(); // 创建本地数据副本
+const modelData = defineModel<any>();
 const processData = inject('processData') as Ref;
 
-const simpleDesign = ref();
+const simpleDesign = ref<InstanceType<typeof SimpleModelDesign>>();
 
 /** 表单校验 */
 async function validate() {
@@ -45,10 +45,9 @@ async function handleDesignSuccess(data?: any) {
   }
 }
 
-/** 是否显示设计器 */
-const showDesigner = computed(() => {
-  return Boolean(modelData.value?.key && modelData.value?.name);
-});
+const showDesigner = computed(() =>
+  Boolean(modelData.value?.key && modelData.value?.name),
+);
 
 defineExpose({ validate });
 </script>

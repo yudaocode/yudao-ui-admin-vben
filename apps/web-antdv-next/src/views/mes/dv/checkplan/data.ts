@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvCheckPlanApi } from '#/api/mes/dv/checkplan';
+import type { MesDvCheckPlanRespVO } from '#/api/mes/dv/check-plan';
 
 import { h } from 'vue';
 
@@ -10,12 +10,12 @@ import {
   MesDvCheckPlanStatusEnum,
   MesDvSubjectTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'antdv-next';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
@@ -87,7 +87,7 @@ export function useFormSchema(
       componentProps: {
         buttonStyle: 'solid',
         optionType: 'button',
-        options: getDictOptions(DICT_TYPE.MES_DV_SUBJECT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_SUBJECT_TYPE),
       },
       rules: z.number().default(MesDvSubjectTypeEnum.CHECK),
     },
@@ -117,7 +117,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_DV_CYCLE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_CYCLE_TYPE),
         placeholder: '请选择周期类型',
       },
       rules: 'selectRequired',
@@ -173,7 +173,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_DV_SUBJECT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_SUBJECT_TYPE),
         placeholder: '请选择方案类型',
       },
     },
@@ -183,7 +183,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_DV_CHECK_PLAN_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_CHECK_PLAN_STATUS),
         placeholder: '请选择状态',
       },
     },
@@ -191,7 +191,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesDvCheckPlanApi.CheckPlan>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesDvCheckPlanRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -286,7 +286,7 @@ export function useCheckPlanSelectGridFormSchema(): VbenFormSchema[] {
 /** 点检方案选择弹窗的字段 */
 export function useCheckPlanSelectGridColumns(
   multiple = false,
-): VxeTableGridOptions<MesDvCheckPlanApi.CheckPlan>['columns'] {
+): VxeTableGridOptions<MesDvCheckPlanRespVO>['columns'] {
   return [
     { type: multiple ? 'checkbox' : 'radio', width: 50 },
     { field: 'code', title: '计划编码', minWidth: 180 },

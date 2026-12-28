@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MallBrokerageUserApi } from '#/api/mall/trade/brokerage/user';
+import type { BrokerageUserRespVO } from '#/api/mall/trade/brokerage/user';
 
 import { ref } from 'vue';
 
@@ -28,10 +28,9 @@ import { DictTag } from '#/components/dict-tag';
 
 import { useUpdateFormSchema } from '../data';
 
-/** 修改分销用户 */
 defineOptions({ name: 'BrokerageUserUpdateForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const formData = ref<any>({
   id: undefined,
@@ -54,6 +53,7 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     await formApi.setValues(formData.value);
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
@@ -72,7 +72,6 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       await updateBindUser(formData.value);
-      // 关闭并提示
       await modalApi.close();
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
@@ -84,7 +83,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    const data = modalApi.getData() as MallBrokerageUserApi.BrokerageUser;
+    const data = modalApi.getData() as BrokerageUserRespVO;
     if (!data || !data.id) {
       return;
     }
@@ -105,8 +104,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 绑定用户信息 */
-const bindUser = ref<MallBrokerageUserApi.BrokerageUser | undefined>();
+const bindUser = ref<BrokerageUserRespVO | undefined>();
 
 /** 查询分销员 */
 async function handleSearchUser(id: number | string, userType: string) {
@@ -125,7 +123,7 @@ async function handleSearchUser(id: number | string, userType: string) {
     ElMessage.warning(`${userType}不存在`);
     return;
   }
-  bindUser.value = userData as MallBrokerageUserApi.BrokerageUser;
+  bindUser.value = userData as BrokerageUserRespVO;
 }
 </script>
 
@@ -136,13 +134,13 @@ async function handleSearchUser(id: number | string, userType: string) {
         <div class="flex items-center gap-2">
           <ElInput
             v-model="formData.bindUserId"
-            placeholder="请输入上级推广员编号"
+            placeholder="请输入上级分销员编号"
             class="flex-1"
           >
             <template #append>
               <ElButton
                 type="primary"
-                @click="handleSearchUser(formData.bindUserId, '上级推广员')"
+                @click="handleSearchUser(formData.bindUserId, '上级分销员')"
               >
                 <IconifyIcon icon="lucide:search" :size="15" />
               </ElButton>

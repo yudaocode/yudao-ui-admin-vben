@@ -46,7 +46,6 @@ import {
   defineAsyncComponent,
   defineComponent,
   h,
-  nextTick,
   onMounted,
   onUnmounted,
   ref,
@@ -209,7 +208,9 @@ function isImageFile(file: UploadFile): boolean {
  */
 function createDefaultUploadSlots(listType: string, placeholder: string) {
   if (listType === 'picture-card') {
-    return { default: () => placeholder };
+    return {
+      default: () => placeholder,
+    };
   }
   return {
     default: () =>
@@ -275,7 +276,9 @@ async function previewImage(
   const PreviewWrapper = {
     setup() {
       return () => {
-        if (isUnmounted) return null;
+        if (isUnmounted) {
+          return null;
+        }
         return h(
           PreviewGroup,
           {
@@ -345,7 +348,9 @@ function cropImage(file: File, aspectRatio: string | undefined) {
     const CropperWrapper = {
       setup() {
         return () => {
-          if (isUnmounted) return null;
+          if (isUnmounted) {
+            return null;
+          }
           if (!objectUrl) {
             objectUrl = URL.createObjectURL(file);
           }
@@ -486,7 +491,9 @@ const withPreviewUpload = () => {
       };
 
       const renderUploadButton = () => {
-        if (attrs.disabled) return null;
+        if (attrs.disabled) {
+          return null;
+        }
         return isEmpty(slots)
           ? createDefaultUploadSlots(listType, placeholder)
           : slots;
@@ -517,12 +524,13 @@ const withPreviewUpload = () => {
         document.querySelector(`[id="${styleId}"]`)?.remove();
       }
 
-      async function initSortable(retryCount = 0) {
-        if (!draggable.value) return;
+      let initTimer: ReturnType<typeof setTimeout> | undefined;
+      let isUnmounted = false;
 
-        injectDragStyle();
-        await nextTick();
-        await new Promise((resolve) => setTimeout(resolve, 100));
+      async function initSortable(retryCount = 0) {
+        if (!draggable.value) {
+          return;
+        }
 
         const container = document.querySelector(
           `[data-upload-id="${uploadId}"] .ant-upload-list`,
@@ -530,11 +538,12 @@ const withPreviewUpload = () => {
 
         if (!container) {
           if (retryCount < 5) {
-            setTimeout(() => initSortable(retryCount + 1), 200);
+            initTimer = setTimeout(() => initSortable(retryCount + 1), 300);
           }
           return;
         }
 
+        injectDragStyle();
         const { initializeSortable } = useSortable(container, {
           animation: 300,
           delay: 400,
@@ -563,10 +572,15 @@ const withPreviewUpload = () => {
           },
         });
 
-        sortableInstance.value = await initializeSortable();
+        const instance = await initializeSortable();
+        // 加载 sortablejs 期间组件已卸载时，直接销毁新实例
+        if (isUnmounted) {
+          instance?.destroy();
+          return;
+        }
+        sortableInstance.value = instance;
       }
 
-      // 监听表单值变化
       watch(
         () => attrs.modelValue,
         (res) => {
@@ -574,8 +588,13 @@ const withPreviewUpload = () => {
         },
       );
 
-      onMounted(initSortable);
+      onMounted(() => {
+        // 等待上传列表渲染后初始化，未渲染时每 300ms 重试，最多 5 次
+        initTimer = setTimeout(() => initSortable(), 100);
+      });
       onUnmounted(() => {
+        isUnmounted = true;
+        clearTimeout(initTimer);
         sortableInstance.value?.destroy();
         removeDragStyle();
       });
@@ -601,7 +620,7 @@ const withPreviewUpload = () => {
   });
 };
 
-// 这里需要自行根据业务组件库进行适配，需要用到的组件都需要在这里类型说明
+/** 业务组件库可用的组件类型，用到的组件都要在这里声明 */
 export type ComponentType =
   | 'ApiCascader'
   | 'ApiSelect'

@@ -1,14 +1,15 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceAssessmentTemplateApi } from '#/api/hrm/performance/config/assessment-template';
+import type { HrmPerformanceAssessmentTemplateQuota } from '#/api/hrm/performance/config/assessment-template';
 
 import { nextTick, watch } from 'vue';
+
+import { HrmPerformanceQuotaScoreType } from '@vben/constants';
 
 import { Button, Input, InputNumber, Select } from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { HrmPerformanceQuotaScoreType } from '#/views/hrm/utils/constants';
-import { isCompletionRateQuota } from '#/views/hrm/utils/performance';
+import { averageWeights, isCompletionRateQuota } from '#/views/hrm/utils';
 
 import { useQuotaGridColumns } from '../data';
 
@@ -20,9 +21,9 @@ const props = withDefaults(
     targetValueReadonly: false,
   },
 );
-const modelValue = defineModel<
-  HrmPerformanceAssessmentTemplateApi.AssessmentQuota[]
->({ default: () => [] });
+const modelValue = defineModel<HrmPerformanceAssessmentTemplateQuota[]>({
+  default: () => [],
+});
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     border: true,
@@ -31,7 +32,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmPerformanceAssessmentTemplateApi.AssessmentQuota>,
+  } as VxeTableGridOptions<HrmPerformanceAssessmentTemplateQuota>,
 });
 
 watch(
@@ -43,6 +44,7 @@ watch(
   { immediate: true },
 );
 
+/** 添加考核指标 */
 function addQuota() {
   modelValue.value = [
     ...modelValue.value,
@@ -56,14 +58,31 @@ function addQuota() {
     },
   ];
 }
-function removeQuota(row: HrmPerformanceAssessmentTemplateApi.AssessmentQuota) {
+
+/** 删除考核指标 */
+function removeQuota(row: HrmPerformanceAssessmentTemplateQuota) {
   modelValue.value = modelValue.value.filter((item) => item !== row);
+}
+
+/** 平均分配指标权重 */
+function averageQuotaWeight() {
+  const weights = averageWeights(modelValue.value.length);
+  modelValue.value = modelValue.value.map((quota, index) => ({
+    ...quota,
+    weight: weights[index],
+  }));
 }
 </script>
 
 <template>
   <div class="w-full">
-    <div class="mb-3 flex justify-end">
+    <div class="mb-3 flex justify-end gap-2">
+      <Button
+        :disabled="props.disabled || modelValue.length === 0"
+        @click="averageQuotaWeight"
+      >
+        平均分配
+      </Button>
       <Button :disabled="props.disabled" @click="addQuota">新增指标项</Button>
     </div>
     <Grid class="w-full">
@@ -124,9 +143,7 @@ function removeQuota(row: HrmPerformanceAssessmentTemplateApi.AssessmentQuota) {
         />
       </template>
       <template #targetValue="{ row }">
-        <span v-if="props.targetValueReadonly">{{
-          row.targetValue || '-'
-        }}</span>
+        <span v-if="props.targetValueReadonly">{{ row.targetValue }}</span>
         <Input
           v-else
           v-model:value="row.targetValue"

@@ -1,9 +1,13 @@
 <script lang="ts" setup>
-import type { HrmRecruitInterviewApi } from '#/api/hrm/recruit/interview';
+import type {
+  HrmRecruitInterviewRespVO,
+  HrmRecruitInterviewSaveReqVO,
+} from '#/api/hrm/recruit/interview';
 
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { HrmRecruitInterviewType } from '@vben/constants';
 
 import { message } from 'antdv-next';
 
@@ -12,21 +16,20 @@ import {
   updateRecruitInterview,
 } from '#/api/hrm/recruit/interview';
 import { $t } from '#/locales';
-import { executeBatch } from '#/views/hrm/utils/batch';
-import { HrmRecruitInterviewType } from '#/views/hrm/utils/constants';
+import { executeBatch } from '#/views/hrm/utils';
 
 import { useInterviewFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 type FormType = 'batch' | 'create' | 'update';
 
 const formType = ref<FormType>('create');
 const candidateIds = ref<number[]>([]);
-const dialogTitle = ref('安排面试');
+const title = ref('安排面试');
 const interviewId = ref<number>();
-
-const getTitle = computed(() => dialogTitle.value);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -48,21 +51,21 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const values = await formApi.getValues();
-    const payload: HrmRecruitInterviewApi.RecruitInterview = {
-      id: interviewId.value,
-      candidateId: candidateIds.value[0],
-      type: values.type,
-      interviewTime: values.interviewTime
-        ? Number(values.interviewTime)
-        : undefined,
-      interviewEmployeeId: values.interviewEmployeeId,
-      otherInterviewEmployeeIds: values.otherInterviewEmployeeIds ?? [],
-      address: values.address,
-      remark: values.remark,
-    };
     try {
+      // 提交表单
+      const values = await formApi.getValues();
+      const payload: HrmRecruitInterviewSaveReqVO = {
+        id: interviewId.value,
+        candidateId: candidateIds.value[0],
+        type: values.type,
+        interviewTime: values.interviewTime
+          ? Number(values.interviewTime)
+          : undefined,
+        interviewEmployeeId: values.interviewEmployeeId,
+        otherInterviewEmployeeIds: values.otherInterviewEmployeeIds ?? [],
+        address: values.address,
+        remark: values.remark,
+      };
       if (formType.value === 'update') {
         await updateRecruitInterview(payload);
         message.success($t('ui.actionMessage.operationSuccess'));
@@ -96,11 +99,10 @@ const [Modal, modalApi] = useVbenModal({
       interviewId.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as {
       candidateIdOrIds: number | number[];
       createTitle?: string;
-      interview?: HrmRecruitInterviewApi.RecruitInterview;
+      interview?: HrmRecruitInterviewRespVO;
       type: FormType;
     };
     if (!data) {
@@ -111,11 +113,11 @@ const [Modal, modalApi] = useVbenModal({
       ? [...data.candidateIdOrIds]
       : [data.candidateIdOrIds];
     if (data.type === 'update') {
-      dialogTitle.value = '更改面试安排';
+      title.value = '更改面试安排';
     } else if (data.type === 'batch') {
-      dialogTitle.value = '批量安排面试';
+      title.value = '批量安排面试';
     } else {
-      dialogTitle.value = data.createTitle ?? '安排面试';
+      title.value = data.createTitle ?? '安排面试';
     }
     interviewId.value = data.interview?.id;
     await formApi.setValues({
@@ -136,7 +138,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[760px]">
+  <Modal :title="title" class="w-[760px]">
     <Form class="mx-4" />
   </Modal>
 </template>

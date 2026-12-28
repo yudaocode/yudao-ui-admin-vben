@@ -1,8 +1,13 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryChangeRecordApi } from '#/api/hrm/salary/change-record';
+import type { HrmSalaryChangeRecordRespVO } from '#/api/hrm/salary/change-record';
 
 import { onMounted, ref } from 'vue';
+
+import {
+  HrmSalaryChangeRecordStatus,
+  HrmSalaryRecordType,
+} from '@vben/constants';
 
 import { Card, message } from 'ant-design-vue';
 
@@ -13,10 +18,6 @@ import {
   getSalaryChangeRecordList,
 } from '#/api/hrm/salary/change-record';
 import { $t } from '#/locales';
-import {
-  HrmSalaryChangeRecordStatus,
-  HrmSalaryRecordType,
-} from '#/views/hrm/utils/constants';
 
 import { useChangeRecordGridColumns } from '../../data';
 
@@ -25,9 +26,9 @@ defineOptions({ name: 'HrmSalaryChangeRecordList' });
 const props = defineProps<{ employeeId: number }>();
 const emit = defineEmits<{
   change: [];
-  edit: [record: HrmSalaryChangeRecordApi.SalaryChangeRecord];
+  edit: [record: HrmSalaryChangeRecordRespVO];
 }>();
-const recordList = ref<HrmSalaryChangeRecordApi.SalaryChangeRecord[]>([]);
+const recordList = ref<HrmSalaryChangeRecordRespVO[]>([]);
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -37,9 +38,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmSalaryChangeRecordApi.SalaryChangeRecord>,
+  } as VxeTableGridOptions<HrmSalaryChangeRecordRespVO>,
 });
 
+/** 加载调薪记录 */
 async function getList() {
   gridApi.setLoading(true);
   try {
@@ -50,7 +52,8 @@ async function getList() {
   }
 }
 
-function canEditRecord(record: HrmSalaryChangeRecordApi.SalaryChangeRecord) {
+/** 是否可编辑该调薪记录 */
+function canEditRecord(record: HrmSalaryChangeRecordRespVO) {
   if (record.recordType !== HrmSalaryRecordType.FIXED) {
     return record.status !== HrmSalaryChangeRecordStatus.EFFECTIVE;
   }
@@ -61,22 +64,29 @@ function canEditRecord(record: HrmSalaryChangeRecordApi.SalaryChangeRecord) {
   );
 }
 
+/** 取消调薪记录 */
 async function handleCancel(recordId?: number) {
-  if (!recordId) return;
+  if (!recordId) {
+    return;
+  }
   await cancelSalaryChangeRecord(recordId);
   message.success($t('ui.actionMessage.updateSuccess'));
   await getList();
   emit('change');
 }
 
+/** 删除调薪记录 */
 async function handleDelete(recordId?: number) {
-  if (!recordId) return;
+  if (!recordId) {
+    return;
+  }
   await deleteSalaryChangeRecord(recordId);
   message.success($t('ui.actionMessage.deleteSuccess'));
   await getList();
   emit('change');
 }
 
+/** 初始化 */
 onMounted(getList);
 
 defineExpose({ getList });

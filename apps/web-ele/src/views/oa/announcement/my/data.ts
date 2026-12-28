@@ -1,8 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaAnnouncementRespVO } from '#/api/oa/announcement';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -23,7 +24,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '公告类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_ANNOUNCEMENT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_ANNOUNCEMENT_TYPE),
         clearable: true,
         placeholder: '请选择公告类型',
       },
@@ -33,7 +34,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '优先级',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_PRIORITY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_PRIORITY),
         clearable: true,
         placeholder: '请选择优先级',
       },
@@ -64,7 +65,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaAnnouncementRespVO>['columns'] {
   return [
     {
       field: 'top',

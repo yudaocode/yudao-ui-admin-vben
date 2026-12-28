@@ -1,16 +1,17 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { MailLogRespVO } from '#/api/system/mail/log';
 import type { DescriptionItemSchema } from '#/components/description';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
-import { getSimpleMailAccountList } from '#/api/system/mail/account';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
+import { MailAccountSelect } from '#/views/system/mail/account/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -38,7 +39,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '用户类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.USER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.USER_TYPE),
         clearable: true,
         placeholder: '请选择用户类型',
       },
@@ -48,7 +49,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '发送状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_MAIL_SEND_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_MAIL_SEND_STATUS),
         clearable: true,
         placeholder: '请选择发送状态',
       },
@@ -56,11 +57,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'accountId',
       label: '邮箱账号',
-      component: 'ApiSelect',
+      component: markRaw(MailAccountSelect),
       componentProps: {
-        api: getSimpleMailAccountList,
-        labelField: 'mail',
-        valueField: 'id',
         clearable: true,
         placeholder: '请选择邮箱账号',
       },
@@ -87,7 +85,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MailLogRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -149,6 +147,11 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       },
     },
     {
+      field: 'templateId',
+      title: '模板编号',
+      minWidth: 100,
+    },
+    {
       field: 'templateCode',
       title: '模板编码',
       minWidth: 120,
@@ -172,9 +175,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'createTime',
       label: '创建时间',
-      render: (val) => {
-        return formatDateTime(val);
-      },
+      render: (val) => formatDateTime(val),
     },
     {
       field: 'fromMail',
@@ -228,28 +229,34 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       label: '模板编码',
     },
     {
+      field: 'templateNickname',
+      label: '模版发送人名称',
+    },
+    {
       field: 'templateTitle',
       label: '邮件标题',
+      span: 2,
     },
     {
       field: 'templateContent',
       label: '邮件内容',
       span: 2,
-      render: (val) => {
-        return h('div', {
-          innerHTML: val || '',
-        });
-      },
+      slot: 'templateContent',
+    },
+    {
+      field: 'templateParams',
+      label: '邮件参数',
+      span: 2,
+      render: (val) => (val ? JSON.stringify(val, null, 2) : ''),
     },
     {
       field: 'sendStatus',
       label: '发送状态',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.SYSTEM_MAIL_SEND_STATUS,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'sendTime',

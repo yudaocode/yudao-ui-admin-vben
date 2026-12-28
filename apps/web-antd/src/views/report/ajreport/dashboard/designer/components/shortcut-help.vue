@@ -14,9 +14,9 @@ import { dashboardDesignerTheme } from '../theme';
 
 defineOptions({ name: 'AjShortcutHelp' });
 
-defineProps({
-  modelValue: Boolean,
-});
+defineProps<{
+  modelValue?: boolean;
+}>();
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
 
 const mac = isMacPlatform();
@@ -51,9 +51,9 @@ const columns = [
         bordered
       >
         <template #bodyCell="{ column, record }">
-          <span v-if="column.key === 'keys'" class="font-mono">{{
-            record.keys
-          }}</span>
+          <span v-if="column.key === 'keys'" class="font-mono">
+            {{ record.keys }}
+          </span>
         </template>
       </Table>
     </Modal>

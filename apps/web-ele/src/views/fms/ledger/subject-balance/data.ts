@@ -1,11 +1,11 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsLedgerApi } from '#/api/fms/ledger';
+import type { FmsLedgerSubjectBalanceRespVO } from '#/api/fms/ledger';
 
-import { formatMoney } from '#/views/fms/utils/format';
+import { fmsEntryAmountColumnFormatter } from '#/views/fms/utils';
 
 /** 科目余额表行（平铺树节点，携带父节点键供 VXE transform 树表使用） */
 export type SubjectBalanceRow = Omit<
-  FmsLedgerApi.SubjectBalance,
+  FmsLedgerSubjectBalanceRespVO,
   'children'
 > & {
   parentNodeKey?: string;
@@ -13,7 +13,7 @@ export type SubjectBalanceRow = Omit<
 
 /** 平铺科目余额树，为每个节点补充父节点键 */
 export function flattenSubjectBalanceTree(
-  items: FmsLedgerApi.SubjectBalance[],
+  items: FmsLedgerSubjectBalanceRespVO[],
   parentNodeKey?: string,
 ): SubjectBalanceRow[] {
   return items.flatMap((item) => {
@@ -32,8 +32,7 @@ function buildMoneyColumn(field: string, title: string) {
     title,
     width: 125,
     align: 'right' as const,
-    formatter: ({ cellValue }: { cellValue?: number }) =>
-      formatMoney(cellValue),
+    formatter: fmsEntryAmountColumnFormatter,
   };
 }
 

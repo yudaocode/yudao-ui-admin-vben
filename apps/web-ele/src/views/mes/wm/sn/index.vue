@@ -1,9 +1,10 @@
+<!-- SN 码列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmSnApi } from '#/api/mes/wm/sn';
+import type { MesWmSnGroupRespVO } from '#/api/mes/wm/sn';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElLoading, ElMessage } from 'element-plus';
 
@@ -30,9 +31,9 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 生成 SN 码 */
@@ -40,37 +41,41 @@ function handleCreate() {
   formModalApi.setData(null).open();
 }
 
-/** 导出分组表格 */
-async function handleExport() {
-  const data = await exportSnGroupExcel(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: 'SN码分组.xls', source: data });
-}
-
-/** 导出批次明细 */
-async function handleExportDetail(row: MesWmSnApi.SnGroup) {
-  const data = await exportSnDetailExcel(row.uuid!);
-  downloadFileFromBlobPart({ fileName: 'SN码明细.xls', source: data });
-}
-
 /** 查看 SN 码明细 */
-function handleDetail(row: MesWmSnApi.SnGroup) {
+function handleDetail(row: MesWmSnGroupRespVO) {
   detailModalApi.setData(row).open();
 }
 
 /** 删除 SN 码批次 */
-async function handleDelete(row: MesWmSnApi.SnGroup) {
+async function handleDelete(row: MesWmSnGroupRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.batchCode || row.itemName]),
   });
   try {
+    // 发起删除
     await deleteSnBatch(row.uuid!);
     ElMessage.success(
       $t('ui.actionMessage.deleteSuccess', [row.batchCode || '']),
     );
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
+}
+
+/** 导出 SN 码分组 */
+async function handleExport() {
+  // 发起导出
+  const data = await exportSnGroupExcel(await gridApi.formApi.getValues());
+  download.excel(data, 'SN码分组.xls');
+}
+
+/** 导出 SN 码批次明细 */
+async function handleExportDetail(row: MesWmSnGroupRespVO) {
+  // 发起导出
+  const data = await exportSnDetailExcel(row.uuid!);
+  download.excel(data, 'SN码明细.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -83,13 +88,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSnGroupPage({
+        query: async ({ page }, formValues) =>
+          getSnGroupPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -100,7 +104,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmSnApi.SnGroup>,
+  } as VxeTableGridOptions<MesWmSnGroupRespVO>,
 });
 </script>
 
@@ -113,7 +117,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <DetailModal />
 
     <Grid table-title="SN 码列表">
@@ -183,5 +186,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

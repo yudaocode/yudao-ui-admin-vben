@@ -4,13 +4,15 @@ import { computed, ref } from 'vue';
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
 
 import { updateRecruitCandidatePost } from '#/api/hrm/recruit/candidate';
-import { executeBatch } from '#/views/hrm/utils/batch';
+import { executeBatch } from '#/views/hrm/utils';
 
 import { usePostBatchFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const candidateIds = ref<number[]>([]);
-const getTitle = computed(() => '批量修改应聘职位');
+const title = computed(() => '批量修改应聘职位');
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -31,9 +33,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const values = await formApi.getValues();
     try {
+      // 提交表单
+      const values = await formApi.getValues();
       const hasSuccess = await executeBatch(
         candidateIds.value.map((id) =>
           updateRecruitCandidatePost({ id, postId: values.postId }),
@@ -54,7 +56,6 @@ const [Modal, modalApi] = useVbenModal({
       candidateIds.value = [];
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { ids: number[] };
     if (!data) {
       return;
@@ -69,7 +70,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[520px]">
+  <Modal :title="title" class="w-[520px]">
     <Form class="mx-4" />
   </Modal>
 </template>

@@ -1,54 +1,54 @@
 import { requestClient } from '#/api/request';
 
-export namespace MesHomeApi {
-  /** MES 首页汇总统计 */
-  export interface Summary {
-    workOrderActiveCount: number; // 进行中工单数
-    workOrderPrepareCount: number; // 待排产工单数
-    workOrderFinishedCount: number; // 已完成工单数
-    todayOutput: number; // 今日产量
-    yesterdayOutput: number; // 昨日产量
-    todayQualifiedQuantity: number; // 今日合格品数
-    todayUnqualifiedQuantity: number; // 今日不良品数
-    machineryTotal: number; // 设备总数
-    machineryProducing: number; // 生产中设备数
-    machineryStop: number; // 停机设备数
-    machineryMaintenance: number; // 维护中设备数
-    andonActiveCount: number; // 未处置安灯呼叫数
-    repairActiveCount: number; // 待处理维修工单数
-  }
-
-  /** MES 工单状态分布 */
-  export interface WorkOrderStatus {
-    status: number; // 工单状态
-    statusName: string; // 工单状态名称
-    count: number; // 数量
-  }
-
-  /** MES 生产趋势 */
-  export interface ProductionTrend {
-    date: string; // 日期
-    quantity: number; // 产量
-    qualifiedQuantity: number; // 合格品数
-    unqualifiedQuantity: number; // 不良品数
-  }
+/** MES 首页生产趋势 Response VO */
+export interface MesHomeProductionTrendRespVO {
+  date: string; // 日期
+  quantity: number; // 产量
+  qualifiedQuantity: number; // 合格品数量
+  unqualifiedQuantity: number; // 不良品数量
 }
 
-/** 获得首页汇总统计 */
+/** MES 首页汇总统计 Response VO */
+export interface MesHomeSummaryRespVO {
+  workOrderActiveCount: number; // 进行中工单数
+  workOrderPrepareCount: number; // 待排产工单数（草稿）
+  workOrderFinishedCount: number; // 已完成工单数
+  todayOutput: number; // 今日报工总产量
+  yesterdayOutput: number; // 昨日报工总产量
+  todayQualifiedQuantity: number; // 今日合格品数量
+  todayUnqualifiedQuantity: number; // 今日不良品数量
+  machineryTotal: number; // 设备总数
+  machineryProducing: number; // 运行中设备数
+  machineryStop: number; // 停机设备数
+  machineryMaintenance: number; // 维护中设备数
+  andonActiveCount: number; // 未处置安灯报警数
+  repairActiveCount: number; // 未完成维修工单数
+}
+
+/** MES 首页工单状态分布 Response VO */
+export interface MesHomeWorkOrderStatusRespVO {
+  status: number; // 状态值
+  statusName: string; // 状态名
+  count: number; // 工单数量
+}
+
+/** 查询首页汇总统计 */
 export function getHomeSummary() {
-  return requestClient.get<MesHomeApi.Summary>('/mes/home-statistics/summary');
+  return requestClient.get<MesHomeSummaryRespVO>(
+    '/mes/home-statistics/summary',
+  );
 }
 
-/** 获得工单状态分布 */
+/** 查询工单状态分布 */
 export function getWorkOrderStatusDistribution() {
-  return requestClient.get<MesHomeApi.WorkOrderStatus[]>(
+  return requestClient.get<MesHomeWorkOrderStatusRespVO[]>(
     '/mes/home-statistics/work-order-status',
   );
 }
 
-/** 获得生产趋势 */
+/** 查询生产趋势 */
 export function getProductionTrend(days?: number) {
-  return requestClient.get<MesHomeApi.ProductionTrend[]>(
+  return requestClient.get<MesHomeProductionTrendRespVO[]>(
     '/mes/home-statistics/production-trend',
     { params: { days } },
   );

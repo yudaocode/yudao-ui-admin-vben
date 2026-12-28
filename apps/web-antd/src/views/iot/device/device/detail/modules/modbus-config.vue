@@ -2,37 +2,41 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IotDeviceApi } from '#/api/iot/device/device';
-import type { IotDeviceModbusConfigApi } from '#/api/iot/device/modbus/config';
-import type { IotDeviceModbusPointApi } from '#/api/iot/device/modbus/point';
-import type { IotProductApi } from '#/api/iot/product/product';
-import type { ThingModelApi } from '#/api/iot/thingmodel';
+import type { IotDeviceRespVO } from '#/api/iot/device/device';
+import type { IotDeviceModbusConfigRespVO } from '#/api/iot/device/modbus/config';
+import type { IotDeviceModbusPointRespVO } from '#/api/iot/device/modbus/point';
+import type { IotProductRespVO } from '#/api/iot/product/product';
+import type { IotThingModelRespVO } from '#/api/iot/thing-model';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { computed, h, onMounted, ref } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE, ModbusFunctionCodeOptions } from '@vben/constants';
+import {
+  DICT_TYPE,
+  ModbusFunctionCodeOptions,
+  ProtocolTypeEnum,
+} from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getModbusConfig } from '#/api/iot/device/modbus/config';
+import { getDeviceModbusConfig } from '#/api/iot/device/modbus/config';
 import {
-  deleteModbusPoint,
-  getModbusPointPage,
+  deleteDeviceModbusPoint,
+  getDeviceModbusPointPage,
 } from '#/api/iot/device/modbus/point';
-import { ProtocolTypeEnum } from '#/api/iot/product/product';
 import { useDescription } from '#/components/description';
 import { DictTag } from '#/components/dict-tag';
+import { $t } from '#/locales';
 
 import DeviceModbusConfigForm from './modbus-config-form.vue';
 import DeviceModbusPointForm from './modbus-point-form.vue';
 
 const props = defineProps<{
-  device: IotDeviceApi.Device;
-  product: IotProductApi.Product;
-  thingModelList: ThingModelApi.ThingModel[];
+  device: IotDeviceRespVO;
+  product: IotProductRespVO;
+  thingModelList: IotThingModelRespVO[];
 }>();
 
 // ======================= 连接配置 =======================
@@ -43,9 +47,7 @@ const isClient = computed(
 const isServer = computed(
   () => props.product.protocolType === ProtocolTypeEnum.MODBUS_TCP_SERVER,
 ); // 是否为 Server 模式
-const modbusConfig = ref<IotDeviceModbusConfigApi.ModbusConfig>(
-  {} as IotDeviceModbusConfigApi.ModbusConfig,
-); // 连接配置
+const modbusConfig = ref<Partial<IotDeviceModbusConfigRespVO>>({}); // 连接配置
 
 /** 连接配置 Description Schema */
 function useConfigDescriptionSchema(): DescriptionItemSchema[] {
@@ -111,12 +113,11 @@ const [ConfigDescriptions] = useDescription({
   schema: useConfigDescriptionSchema(),
 });
 
-/** 获取连接配置 */
+/** 加载 Modbus 连接配置 */
 async function loadModbusConfig() {
-  modbusConfig.value = await getModbusConfig(props.device.id!);
+  modbusConfig.value = await getDeviceModbusConfig(props.device.id!);
 }
 
-/** 编辑连接配置 - 使用 useVbenModal */
 const [ConfigFormModal, configFormModalApi] = useVbenModal({
   connectedComponent: DeviceModbusConfigForm,
   destroyOnClose: true,
@@ -174,7 +175,7 @@ function usePointFormSchema(): VbenFormSchema[] {
 }
 
 /** 点位列表列配置 */
-function usePointColumns(): VxeTableGridOptions<IotDeviceModbusPointApi.ModbusPoint>['columns'] {
+function usePointColumns(): VxeTableGridOptions<IotDeviceModbusPointRespVO>['columns'] {
   return [
     { field: 'name', title: '属性名称', minWidth: 100 },
     {
@@ -239,14 +240,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     height: 'auto',
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getModbusPointPage({
+        query: async ({ page }, formValues) =>
+          getDeviceModbusPointPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             deviceId: props.device.id,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -257,30 +257,19 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<IotDeviceModbusPointApi.ModbusPoint>,
+  } as VxeTableGridOptions<IotDeviceModbusPointRespVO>,
 });
 
-/** 新增点位 - 使用 useVbenModal */
 const [PointFormModal, pointFormModalApi] = useVbenModal({
   connectedComponent: DeviceModbusPointForm,
   destroyOnClose: true,
 });
 
-/** 打开新增点位弹窗 */
-function handleAddPoint() {
+/** 新增或编辑点位 */
+function handlePointForm(id?: number) {
   pointFormModalApi
     .setData({
-      deviceId: props.device.id!,
-      thingModelList: props.thingModelList,
-    })
-    .open();
-}
-
-/** 编辑点位 */
-function handleEditPoint(row: IotDeviceModbusPointApi.ModbusPoint) {
-  pointFormModalApi
-    .setData({
-      id: row.id,
+      id,
       deviceId: props.device.id!,
       thingModelList: props.thingModelList,
     })
@@ -288,10 +277,14 @@ function handleEditPoint(row: IotDeviceModbusPointApi.ModbusPoint) {
 }
 
 /** 删除点位 */
-async function handleDeletePoint(row: IotDeviceModbusPointApi.ModbusPoint) {
-  await confirm(`确定要删除点位【${row.name}】吗？`);
-  await deleteModbusPoint(row.id!);
-  message.success('删除成功');
+async function handleDeletePoint(row: IotDeviceModbusPointRespVO) {
+  try {
+    await confirm(`确定要删除点位【${row.name}】吗？`);
+  } catch {
+    return;
+  }
+  await deleteDeviceModbusPoint(row.id!);
+  message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
   await gridApi.query();
 }
 
@@ -301,9 +294,7 @@ function handlePointSuccess() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await loadModbusConfig();
-});
+onMounted(loadModbusConfig);
 </script>
 
 <template>
@@ -316,7 +307,7 @@ onMounted(async () => {
             {
               label: '编辑',
               type: 'primary',
-              auth: ['iot:device:create'],
+              auth: ['iot:device:update'],
               onClick: handleEditConfig,
             },
           ]"
@@ -333,8 +324,8 @@ onMounted(async () => {
               label: '新增点位',
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              auth: ['iot:device:create'],
-              onClick: handleAddPoint,
+              auth: ['iot:device:update'],
+              onClick: () => handlePointForm(),
             },
           ]"
         />
@@ -346,13 +337,13 @@ onMounted(async () => {
               label: '编辑',
               type: 'link',
               auth: ['iot:device:update'],
-              onClick: () => handleEditPoint(row),
+              onClick: () => handlePointForm(row.id),
             },
             {
               label: '删除',
               type: 'link',
               danger: true,
-              auth: ['iot:device:delete'],
+              auth: ['iot:device:update'],
               popConfirm: {
                 title: `确定要删除点位【${row.name}】吗？`,
                 confirm: () => handleDeletePoint(row),

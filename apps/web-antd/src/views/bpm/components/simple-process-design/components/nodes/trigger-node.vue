@@ -17,12 +17,9 @@ defineOptions({
   name: 'TriggerNode',
 });
 
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true,
-  },
-});
+const props = defineProps<{
+  flowNode: SimpleFlowNode;
+}>();
 
 // 定义事件，更新父组件
 const emits = defineEmits<{
@@ -42,16 +39,16 @@ function setInputRef(el: unknown) {
   inputRef.value = el as HTMLInputElement | null;
 }
 
-const nodeSetting = ref();
-// 打开节点配置
+const nodeSetting = ref<InstanceType<typeof TriggerNodeConfig>>();
+/** 打开节点配置 */
 function openNodeConfig() {
   if (readonly) {
     return;
   }
-  nodeSetting.value.showTriggerNodeConfig(currentNode.value);
+  nodeSetting.value?.showTriggerNodeConfig(currentNode.value);
 }
 
-// 删除节点。更新当前节点为孩子节点
+/** 删除节点。更新当前节点为孩子节点 */
 function deleteNode() {
   emits('update:flowNode', currentNode.value.childNode);
 }

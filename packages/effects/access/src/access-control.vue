@@ -13,7 +13,7 @@ import { useAccess } from './use-access';
 interface Props {
   /**
    * Specified codes is visible
-   * @default []
+   * 未传时不做权限判断；显式传入时按有效项判断，[]、null、空串等无效值不显示
    */
   codes?: string[];
 
@@ -29,19 +29,19 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<Props>(), {
-  codes: () => [],
+  codes: undefined,
   type: 'role',
 });
 
 const { hasAccessByCodes, hasAccessByRoles } = useAccess();
 
 const hasAuth = computed(() => {
-  const { codes, type } = props;
+  const { codes = [], type } = props;
   return type === 'role' ? hasAccessByRoles(codes) : hasAccessByCodes(codes);
 });
 </script>
 
 <template>
-  <slot v-if="!codes"></slot>
+  <slot v-if="codes === undefined"></slot>
   <slot v-else-if="hasAuth"></slot>
 </template>

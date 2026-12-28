@@ -1,46 +1,46 @@
 /** 回复类型枚举 */
 export enum ReplyType {
-  Image = 'image',
-  Music = 'music',
-  News = 'news',
-  Text = 'text',
-  Video = 'video',
-  Voice = 'voice',
+  Image = 'image', // 图片消息
+  Music = 'music', // 音乐消息
+  News = 'news', // 图文消息
+  Text = 'text', // 文本消息
+  Video = 'video', // 视频消息
+  Voice = 'voice', // 语音消息
 }
 
 /** 图文类型枚举 */
 export enum NewsType {
-  Draft = '2',
-  Published = '1',
+  Draft = '2', // 草稿箱图文
+  Published = '1', // 已发布图文
 }
 
 /** 回复素材类型枚举 */
 export enum ReplyMaterialType {
-  Image = 'image',
-  News = 'news',
-  Video = 'video',
-  Voice = 'voice',
+  Image = 'image', // 图片
+  News = 'news', // 图文
+  Video = 'video', // 视频
+  Voice = 'voice', // 语音
 }
 
 /** 微信消息类型枚举 */
 export enum MpMsgType {
-  Event = 'event',
-  Image = 'image',
-  Link = 'link',
-  Location = 'location',
-  Music = 'music',
-  News = 'news',
-  ShortVideo = 'shortvideo',
-  Text = 'text',
-  Video = 'video',
-  Voice = 'voice',
+  Event = 'event', // 事件推送
+  Image = 'image', // 图片消息
+  Link = 'link', // 链接消息
+  Location = 'location', // 地理位置消息
+  Music = 'music', // 音乐消息
+  News = 'news', // 图文消息
+  ShortVideo = 'shortvideo', // 短视频消息
+  Text = 'text', // 文本消息
+  Video = 'video', // 视频消息
+  Voice = 'voice', // 语音消息
 }
 
-/** 自动回复消息类型枚举（Follow: 关注时回复；Message: 消息回复；Keyword: 关键词回复） */
+/** 自动回复消息类型枚举 */
 export enum AutoReplyMsgType {
-  Follow = 1,
-  Message = 2,
-  Keyword = 3,
+  Follow = 1, // 关注时回复
+  Message = 2, // 消息回复
+  Keyword = 3, // 关键词回复
 }
 
 /** 消息类型枚举 */
@@ -55,16 +55,17 @@ export enum MessageType {
   WXCARD = 'wxcard', // 卡券消息
 }
 
-/** 素材类型枚举 */
+/** 素材类型枚举（取值为字符串） */
 export enum MaterialType {
-  IMAGE = 1, // 图片
-  VOICE = 2, // 语音
-  VIDEO = 3, // 视频
-  THUMB = 4, // 缩略图
+  IMAGE = 'image', // 图片
+  VOICE = 'voice', // 语音
+  VIDEO = 'video', // 视频
+  THUMB = 'thumb', // 缩略图
 }
 
-/** 菜单类型枚举 */
+/** 菜单类型枚举（取值来自 WxConsts.MenuButtonType） */
 export enum MenuType {
+  ARTICLE_VIEW_LIMITED = 'article_view_limited', // 跳转图文消息
   CLICK = 'click', // 点击推事件
   LOCATION_SELECT = 'location_select', // 发送位置
   MEDIA_ID = 'media_id', // 下发消息
@@ -78,7 +79,6 @@ export enum MenuType {
   VIEW_LIMITED = 'view_limited', // 跳转图文消息URL
 }
 
-/** 允许选择的请求消息类型 */
 export const RequestMessageTypes = new Set([
   'image',
   'link',
@@ -87,4 +87,4 @@ export const RequestMessageTypes = new Set([
   'text',
   'video',
   'voice',
-]);
+]); // 允许选择的请求消息类型

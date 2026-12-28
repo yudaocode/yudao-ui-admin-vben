@@ -1,11 +1,12 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryMonthRecordApi } from '#/api/hrm/salary/month-record';
-import type { HrmSalaryMonthEmployeeRecordApi } from '#/api/hrm/salary/month-record/employee';
+import type { HrmSalaryMonthRecordRespVO } from '#/api/hrm/salary/month-record';
+import type { HrmSalaryMonthEmployeeRecordRespVO } from '#/api/hrm/salary/month-record/employee';
 
 import { nextTick, ref } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
+import { HRM_SALARY_COMPUTED_OPTION_CODES } from '@vben/constants';
 
 import { ElInputNumber, ElMessage } from 'element-plus';
 
@@ -18,22 +19,21 @@ import {
   getSalaryLeafOptions,
   getSalaryOptionNumberValue,
   updateSalaryOptionValue,
-} from '#/views/hrm/salary/utils/option';
-import { HRM_SALARY_COMPUTED_OPTION_CODES } from '#/views/hrm/utils/constants';
+} from '#/views/hrm/utils';
 
 import { buildEditableGridColumns } from '../data';
 
 defineOptions({ name: 'HrmSalaryBatchEmployeeRecordForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const edited = ref(false);
 const editedEmployeeIdSet = ref<Set<number>>(new Set());
-const list = ref<HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord[]>(
-  [],
-);
+const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([]);
 const editableOptions = ref<
-  NonNullable<HrmSalaryMonthRecordApi.SalaryMonthRecord['optionHeaders']>
+  NonNullable<HrmSalaryMonthRecordRespVO['optionHeaders']>
 >([]);
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -45,7 +45,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord>,
+  } as VxeTableGridOptions<HrmSalaryMonthEmployeeRecordRespVO>,
 });
 
 const [Modal, modalApi] = useVbenModal({
@@ -104,9 +104,11 @@ const [Modal, modalApi] = useVbenModal({
         employeeName?: string;
         jobNumber?: string;
       };
-      record: HrmSalaryMonthRecordApi.SalaryMonthRecord;
+      record: HrmSalaryMonthRecordRespVO;
     };
-    if (!record?.id) return;
+    if (!record?.id) {
+      return;
+    }
     modalApi.lock();
     try {
       list.value = await getSalaryMonthEmployeeRecordList({
@@ -128,6 +130,7 @@ const [Modal, modalApi] = useVbenModal({
   title: '在线编辑工资',
 });
 
+/** 标记员工薪资已修改 */
 function handleOptionChange(employeeRecordId?: number) {
   if (!employeeRecordId) {
     return;
@@ -137,8 +140,9 @@ function handleOptionChange(employeeRecordId?: number) {
   edited.value = true;
 }
 
+/** 更新员工薪资项 */
 function handleOptionUpdate(
-  record: HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord,
+  record: HrmSalaryMonthEmployeeRecordRespVO,
   optionCode: number,
   value: null | number | undefined,
 ) {

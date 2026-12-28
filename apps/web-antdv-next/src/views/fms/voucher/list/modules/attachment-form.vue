@@ -1,36 +1,36 @@
 <script lang="ts" setup>
-import type { FmsVoucherApi } from '#/api/fms/voucher';
+import type { FmsVoucherRespVO } from '#/api/fms/voucher';
 
 import { ref } from 'vue';
 
 import { useAccess } from '@vben/access';
+import {
+  FMS_VOUCHER_ATTACHMENT_FILE_TYPES,
+  FMS_VOUCHER_STATUS,
+} from '@vben/constants';
 
 import { Button, Empty, message, Modal } from 'antdv-next';
 
 import { updateVoucherAttachments } from '#/api/fms/voucher';
 import { FileUpload } from '#/components/upload';
 import { useFmsStore } from '#/views/fms/store/fms';
-import {
-  FMS_VOUCHER_ATTACHMENT_FILE_TYPES,
-  FMS_VOUCHER_STATUS,
-} from '#/views/fms/utils/constants';
 
 defineOptions({ name: 'FmsVoucherAttachmentForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
 const { hasAccessByCodes } = useAccess();
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 
-const dialogVisible = ref(false); // 弹窗的是否展示
-const formLoading = ref(false); // 表单的提交中
-const accountSetId = ref(0); // 账套编号
-const voucherId = ref(0); // 凭证编号
-const attachmentUrls = ref<string[]>([]); // 附件地址列表
-const editable = ref(false); // 附件的是否可编辑
+const dialogVisible = ref(false);
+const formLoading = ref(false);
+const accountSetId = ref(0);
+const voucherId = ref(0);
+const attachmentUrls = ref<string[]>([]);
+const editable = ref(false);
 
 /** 打开凭证附件弹窗 */
-function open(currentAccountSetId: number, voucher: FmsVoucherApi.Voucher) {
+function open(currentAccountSetId: number, voucher: FmsVoucherRespVO) {
   // 回显凭证附件，并按凭证状态和权限判断是否可编辑
   accountSetId.value = currentAccountSetId;
   voucherId.value = voucher.id;
@@ -42,11 +42,9 @@ function open(currentAccountSetId: number, voucher: FmsVoucherApi.Voucher) {
     hasAccessByCodes(['fms:voucher:update']);
   dialogVisible.value = true;
 }
-defineExpose({ open });
 
 /** 提交凭证附件 */
 async function submitForm() {
-  // 提交附件保存
   formLoading.value = true;
   try {
     await updateVoucherAttachments({
@@ -56,12 +54,14 @@ async function submitForm() {
     });
     message.success('附件保存成功');
     dialogVisible.value = false;
-    // 发送操作成功的事件
     emit('success');
   } finally {
     formLoading.value = false;
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open });
 </script>
 
 <template>
@@ -78,7 +78,6 @@ async function submitForm() {
       :disabled="!editable"
       :max-number="100"
       :max-size="5"
-      multiple
     />
     <Empty v-else description="暂无附件" />
     <template #footer>

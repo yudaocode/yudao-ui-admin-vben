@@ -1,3 +1,3 @@
 export { default as MarkdownView } from './markdown-view.vue';
 
-export * from './typing';
+export type { MarkdownViewProps } from './typing';

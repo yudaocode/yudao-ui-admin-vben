@@ -1,6 +1,7 @@
+<!-- 社保方案列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmInsuranceSchemeApi } from '#/api/hrm/insurance/scheme';
+import type { HrmInsuranceSchemeRespVO } from '#/api/hrm/insurance/scheme';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -23,20 +24,23 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-function handleCreate() {
-  formModalApi.setData({ type: 'create' }).open();
+/** 新增或编辑参保方案 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-function handleEdit(row: HrmInsuranceSchemeApi.InsuranceScheme) {
-  formModalApi.setData({ type: 'update', id: row.id }).open();
-}
-
-async function handleDelete(row: HrmInsuranceSchemeApi.InsuranceScheme) {
-  await confirm(`确认删除参保方案"${row.name}"吗？`);
+/** 删除参保方案 */
+async function handleDelete(row: HrmInsuranceSchemeRespVO) {
+  try {
+    await confirm(`确认删除参保方案"${row.name}"吗？`);
+  } catch {
+    return;
+  }
   await deleteInsuranceScheme(row.id!);
   message.success($t('ui.actionMessage.operationSuccess'));
   handleRefresh();
@@ -51,13 +55,16 @@ const [Grid, gridApi] = useVbenVxeGrid({
       ajax: {
         query: async () => {
           const list = await getInsuranceSchemeList();
-          return { list, total: list.length };
+          return {
+            list,
+            total: list.length,
+          };
         },
       },
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmInsuranceSchemeApi.InsuranceScheme>,
+  } as VxeTableGridOptions<HrmInsuranceSchemeRespVO>,
 });
 </script>
 
@@ -79,7 +86,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:insurance:scheme:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -91,7 +98,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('common.edit'),
               type: 'link',
               auth: ['hrm:insurance:scheme:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

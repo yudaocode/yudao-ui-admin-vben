@@ -1,7 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { MpUserRespVO } from '#/api/mp/user';
 
-import { getSimpleTagList } from '#/api/mp/tag';
+import { markRaw } from 'vue';
+
+import { MpTagSelect } from '#/views/mp/components';
 
 /** 修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -25,13 +28,9 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'tagIds',
       label: '标签',
-      component: 'ApiSelect',
+      component: markRaw(MpTagSelect),
       componentProps: {
-        api: getSimpleTagList,
-        labelField: 'name',
-        valueField: 'tagId',
         multiple: true,
-        placeholder: '请选择标签',
       },
       defaultValue: [],
     },
@@ -76,7 +75,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MpUserRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -117,9 +116,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '订阅状态',
       minWidth: 100,
       align: 'center',
-      formatter: ({ cellValue }) => {
-        return cellValue === 0 ? '已订阅' : '未订阅';
-      },
+      formatter: ({ cellValue }) => (cellValue === 0 ? '已订阅' : '未订阅'),
     },
     {
       field: 'subscribeTime',

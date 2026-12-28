@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaContactApi } from '#/api/oa/contact';
+import type { OaContactRespVO } from '#/api/oa/contact';
 
 import { computed, ref } from 'vue';
 
@@ -9,16 +9,17 @@ import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { handleContactShare } from '#/api/oa/contact';
-import { getSimpleContactCategoryList } from '#/api/oa/contact/category';
 import { $t } from '#/locales';
 
 import { useHandleFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<OaContactApi.Contact>(); // 处理的共享联系人
-const getTitle = computed(() =>
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() =>
   formData.value?.handleStatus ? '移动联系人分类' : '处理共享联系人',
 );
+const formData = ref<OaContactRespVO>(); // 处理的共享联系人
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -39,9 +40,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交共享处理请求
-    const { categoryId } = await formApi.getValues();
     try {
+      // 提交共享处理请求
+      const { categoryId } = await formApi.getValues();
       await handleContactShare(formData.value.id, categoryId);
       // 关闭并提示
       await modalApi.close();
@@ -56,37 +57,19 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as OaContactApi.Contact;
+    const data = modalApi.getData() as OaContactRespVO;
     if (!data?.id) {
       return;
     }
     formData.value = data;
-    modalApi.lock();
-    try {
-      // 加载分类选项并回显当前归入的分类
-      const categories = await getSimpleContactCategoryList();
-      formApi.updateSchema([
-        {
-          fieldName: 'categoryId',
-          componentProps: {
-            options: categories.map((item) => ({
-              label: item.name,
-              value: item.id,
-            })),
-          },
-        },
-      ]);
-      await formApi.setValues({ categoryId: data.sharedCategoryId });
-    } finally {
-      modalApi.unlock();
-    }
+    // 回显当前归入的分类
+    await formApi.setValues({ categoryId: data.sharedCategoryId });
   },
 });
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[480px]">
+  <Modal :title="title" class="w-[480px]">
     <Form class="mx-4" />
   </Modal>
 </template>

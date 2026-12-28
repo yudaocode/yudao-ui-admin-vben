@@ -1,11 +1,14 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CombinationActivityPageItemRespVO } from '#/api/mall/promotion/combination/combination-activity';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { formatDate } from '@vben/utils';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
+import { formatFenToYuan } from '@vben/utils';
 
-/** 表单配置 */
+import { formatTimeRange } from '#/views/mall/utils';
+
+/** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -57,6 +60,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '达到该人数即成团',
         min: 2,
+        controlsPosition: 'right',
       },
       rules: 'required',
       defaultValue: 2,
@@ -68,6 +72,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '限制时长(小时)',
         min: 0,
+        controlsPosition: 'right',
       },
       rules: 'required',
       defaultValue: 24,
@@ -79,6 +84,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请输入总限购数量',
         min: 0,
+        controlsPosition: 'right',
       },
       rules: 'required',
       defaultValue: 0,
@@ -90,6 +96,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请输入单次限购数量',
         min: 0,
+        controlsPosition: 'right',
       },
       rules: 'required',
       defaultValue: 0,
@@ -99,7 +106,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '虚拟成团',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
       },
       rules: 'required',
       defaultValue: false,
@@ -133,14 +140,14 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择活动状态',
         clearable: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
     },
   ];
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<CombinationActivityPageItemRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -156,10 +163,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'activityTime',
       title: '活动时间',
       minWidth: 210,
-      formatter: ({ row }) => {
-        if (!row.startTime || !row.endTime) return '';
-        return `${formatDate(row.startTime, 'YYYY-MM-DD')} ~ ${formatDate(row.endTime, 'YYYY-MM-DD')}`;
-      },
+      formatter: ({ row }) => formatTimeRange(row.startTime, row.endTime),
     },
     {
       field: 'picUrl',
@@ -182,20 +186,20 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'marketPrice',
       title: '原价',
       minWidth: 100,
-      formatter: ({ cellValue }) => {
-        return `¥${(cellValue / 100).toFixed(2)}`;
-      },
+      formatter: ({ cellValue }) => `¥${formatFenToYuan(cellValue)}`,
     },
     {
       field: 'combinationPrice',
       title: '拼团价',
       minWidth: 100,
       formatter: ({ row }) => {
-        if (!row.products || row.products.length === 0) return '';
+        if (!row.products || row.products.length === 0) {
+          return '';
+        }
         const combinationPrice = Math.min(
           ...row.products.map((item: any) => item.combinationPrice),
         );
-        return `¥${(combinationPrice / 100).toFixed(2)}`;
+        return `¥${formatFenToYuan(combinationPrice)}`;
       },
     },
     {

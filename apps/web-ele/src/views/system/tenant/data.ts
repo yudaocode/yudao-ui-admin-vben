@@ -1,22 +1,27 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemTenantPackageApi } from '#/api/system/tenant-package';
+import type { TenantRespVO, TenantSaveReqVO } from '#/api/system/tenant';
+import type { TenantPackageSimpleRespVO } from '#/api/system/tenant/package';
+
+import { markRaw } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getTenantPackageList } from '#/api/system/tenant-package';
+import { getSimpleTenantPackageList } from '#/api/system/tenant/package';
 import { getRangePickerDefaultProps } from '#/utils';
+import { TenantPackageSelect } from '#/views/system/tenant/package/components';
 
-/** 关联数据 */
-let tenantPackageList: SystemTenantPackageApi.TenantPackage[] = [];
+let tenantPackageList: TenantPackageSimpleRespVO[] = []; // 关联数据
+
+/** 加载租户套餐精简列表 */
 export async function loadTenantPackageList() {
-  tenantPackageList = await getTenantPackageList();
+  tenantPackageList = await getSimpleTenantPackageList();
 }
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<TenantSaveReqVO>[] {
   return [
     {
       fieldName: 'id',
@@ -38,11 +43,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'packageId',
       label: '租户套餐',
-      component: 'ApiSelect',
+      component: markRaw(TenantPackageSelect),
       componentProps: {
-        api: getTenantPackageList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择租户套餐',
       },
       rules: 'required',
@@ -76,6 +78,14 @@ export function useFormSchema(): VbenFormSchema[] {
       dependencies: {
         triggerFields: ['id'],
         show: (values) => !values.id,
+        // 动态返回规则，避免推导出空串初始值并在编辑时提交
+        rules: () =>
+          z
+            .string({ message: '请输入用户名称' })
+            .min(1, '请输入用户名称')
+            .min(4, '用户名称长度为 4-30 个字符')
+            .max(30, '用户名称长度为 4-30 个字符')
+            .regex(/^[a-zA-Z0-9]+$/, '用户名称由数字、字母组成'),
       },
     },
     {
@@ -89,6 +99,13 @@ export function useFormSchema(): VbenFormSchema[] {
       dependencies: {
         triggerFields: ['id'],
         show: (values) => !values.id,
+        // 动态返回规则，避免推导出空串初始值并在编辑时提交
+        rules: () =>
+          z
+            .string({ message: '请输入用户密码' })
+            .min(1, '请输入用户密码')
+            .min(4, '密码长度不能少于 4 个字符')
+            .max(16, '密码长度不能超过 16 个字符'),
       },
     },
     {
@@ -127,7 +144,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '租户状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -171,7 +188,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择状态',
         clearable: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
     },
     {
@@ -187,7 +204,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<TenantRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {
@@ -204,11 +221,10 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'packageId',
       title: '租户套餐',
       minWidth: 180,
-      formatter: ({ cellValue }) => {
-        return cellValue === 0
+      formatter: ({ cellValue }) =>
+        cellValue === 0
           ? '系统租户'
-          : tenantPackageList.find((pkg) => pkg.id === cellValue)?.name || '-';
-      },
+          : (tenantPackageList.find((pkg) => pkg.id === cellValue)?.name ?? ''),
     },
     {
       field: 'contactName',

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeWorkExperienceApi } from '#/api/hrm/employee/work-experience';
+import type { HrmEmployeeWorkExperienceRespVO } from '#/api/hrm/employee/work-experience';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -25,14 +25,16 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-function openForm(row?: HrmEmployeeWorkExperienceApi.EmployeeWorkExperience) {
+/** 新增或编辑工作经历 */
+function handleForm(row?: HrmEmployeeWorkExperienceRespVO) {
   formModalApi.setData({ employeeId: props.employeeId, row }).open();
 }
 
-async function handleDelete(
-  row: HrmEmployeeWorkExperienceApi.EmployeeWorkExperience,
-) {
-  if (!row.id) return;
+/** 删除工作经历 */
+async function handleDelete(row: HrmEmployeeWorkExperienceRespVO) {
+  if (!row.id) {
+    return;
+  }
   await deleteEmployeeWorkExperience(row.id);
   message.success($t('ui.actionMessage.deleteSuccess'));
   await gridApi.query();
@@ -50,7 +52,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmEmployeeWorkExperienceApi.EmployeeWorkExperience>,
+  } as VxeTableGridOptions<HrmEmployeeWorkExperienceRespVO>,
 });
 </script>
 
@@ -65,7 +67,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:employee:update'],
-              onClick: () => openForm(),
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -78,7 +80,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:employee:update'],
-              onClick: () => openForm(row),
+              onClick: () => handleForm(row),
             },
             {
               label: '删除',

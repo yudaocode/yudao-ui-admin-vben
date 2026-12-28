@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeContractApi } from '#/api/hrm/employee/contract';
+import type { HrmEmployeeContractRespVO } from '#/api/hrm/employee/contract';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
@@ -26,12 +26,16 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-function openForm(row?: HrmEmployeeContractApi.EmployeeContract) {
+/** 新增或编辑合同 */
+function handleForm(row?: HrmEmployeeContractRespVO) {
   formModalApi.setData({ employeeId: props.employeeId, row }).open();
 }
 
-async function handleDelete(row: HrmEmployeeContractApi.EmployeeContract) {
-  if (!row.id) return;
+/** 删除合同 */
+async function handleDelete(row: HrmEmployeeContractRespVO) {
+  if (!row.id) {
+    return;
+  }
   await deleteEmployeeContract(row.id);
   ElMessage.success($t('ui.actionMessage.deleteSuccess'));
   await gridApi.query();
@@ -49,7 +53,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmEmployeeContractApi.EmployeeContract>,
+  } as VxeTableGridOptions<HrmEmployeeContractRespVO>,
 });
 </script>
 
@@ -64,7 +68,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:employee:update'],
-              onClick: () => openForm(),
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -75,7 +79,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
           :type="DICT_TYPE.INFRA_BOOLEAN_STRING"
           :value="row.expireRemind"
         />
-        <span v-else>-</span>
       </template>
       <template #files="{ row }">
         <div v-if="row.fileUrls?.length" class="flex flex-col items-start">
@@ -90,7 +93,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
             {{ getFileNameFromUrl(url) }}
           </ElButton>
         </div>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction
@@ -101,7 +103,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:employee:update'],
-              onClick: () => openForm(row),
+              onClick: () => handleForm(row),
             },
             {
               label: '删除',

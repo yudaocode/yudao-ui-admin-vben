@@ -40,17 +40,17 @@ const emits = defineEmits<{
 
 const currentNode = useWatchNode(props);
 
-// 用于删除节点
-
-const handleModelValueUpdate = (updateValue: any) => {
+/** 用于删除节点 */
+function handleModelValueUpdate(updateValue: any) {
   emits('update:flowNode', updateValue);
-};
+}
 
-const findParentNode = (nodeList: SimpleFlowNode[], nodeType: number) => {
+/** 向上查找指定类型的父节点 */
+function findParentNode(nodeList: SimpleFlowNode[], nodeType: number) {
   emits('recursiveFindParentNode', nodeList, props.parentNode, nodeType);
-};
+}
 
-// 递归从父节点中查询匹配的节点
+/** 递归从父节点中查询匹配的节点 */
 function recursiveFindParentNode(
   nodeList: SimpleFlowNode[],
   findNode: SimpleFlowNode,
@@ -99,7 +99,7 @@ function recursiveFindParentNode(
       currentNode && currentNode.type === BpmNodeTypeEnum.CONDITION_BRANCH_NODE
     "
     :flow-node="currentNode"
-    @update:model-value="handleModelValueUpdate"
+    @update:flow-node="handleModelValueUpdate"
     @find-parent-node="findParentNode"
   />
   <!-- 并行节点 -->
@@ -108,7 +108,7 @@ function recursiveFindParentNode(
       currentNode && currentNode.type === BpmNodeTypeEnum.PARALLEL_BRANCH_NODE
     "
     :flow-node="currentNode"
-    @update:model-value="handleModelValueUpdate"
+    @update:flow-node="handleModelValueUpdate"
     @find-parent-node="findParentNode"
   />
   <!-- 包容分支节点 -->
@@ -117,7 +117,7 @@ function recursiveFindParentNode(
       currentNode && currentNode.type === BpmNodeTypeEnum.INCLUSIVE_BRANCH_NODE
     "
     :flow-node="currentNode"
-    @update:model-value="handleModelValueUpdate"
+    @update:flow-node="handleModelValueUpdate"
     @find-parent-node="findParentNode"
   />
   <!-- 延迟器节点 -->

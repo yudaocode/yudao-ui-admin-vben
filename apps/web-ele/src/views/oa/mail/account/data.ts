@@ -1,14 +1,16 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaMailAccountRespVO } from '#/api/oa/mail/account';
 
 import { markRaw } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
+import { EMAIL_REGEX } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 
-import MailProviderSelect from '../provider/components/select.vue';
+import { MailProviderSelect } from '../provider/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -27,7 +29,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         clearable: true,
         placeholder: '请选择状态',
       },
@@ -36,7 +38,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaMailAccountRespVO>['columns'] {
   return [
     {
       field: 'mail',
@@ -92,7 +94,10 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请输入邮箱地址',
       },
-      rules: z.string().min(1, '请输入邮箱地址').email('请输入正确邮箱地址'),
+      rules: z
+        .string()
+        .min(1, '请输入邮箱地址')
+        .regex(EMAIL_REGEX, '请输入正确邮箱地址'),
       dependencies: {
         // 邮箱地址仅创建时可编辑
         triggerFields: ['id'],
@@ -152,11 +157,7 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'defaultStatus',
       label: '设为默认',
       component: 'Checkbox',
-      renderComponentContent: () => {
-        return {
-          default: () => ['默认账号'],
-        };
-      },
+      renderComponentContent: () => ({ default: () => ['默认账号'] }),
       rules: z.boolean().default(false),
     },
     {
@@ -164,7 +165,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },

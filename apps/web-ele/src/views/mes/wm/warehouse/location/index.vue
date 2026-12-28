@@ -1,6 +1,7 @@
+<!-- 库区列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmWarehouseLocationApi } from '#/api/mes/wm/warehouse/location';
+import type { MesWmWarehouseLocationRespVO } from '#/api/mes/wm/warehouse/location';
 
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -33,13 +34,12 @@ const [FormModal, formModalApi] = useVbenModal({
 
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 
-/** 当前仓库上下文（同步从 URL 解析，确保首次查询带得上 warehouseId） */
 const currentWarehouse = ref<{ id: number; name: string }>(
   (() => {
     const id = parseId(route.query.warehouseId);
     return isPositiveId(id) ? { id, name: '' } : { id: 0, name: '' };
   })(),
-);
+); // 当前仓库：同步从 URL 解析，确保首次查询带上 warehouseId
 
 /** 异步加载仓库名称（不阻塞列表查询） */
 async function loadWarehouseName() {
@@ -55,39 +55,37 @@ async function loadWarehouseName() {
 }
 loadWarehouseName();
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建库区 */
-function handleCreate() {
+/** 新增或编辑库区 */
+function handleForm(id?: number) {
   formModalApi
     .setData({
-      formType: 'create',
+      formType: id ? 'update' : 'create',
+      id,
       warehouseId: currentWarehouse.value.id || undefined,
     })
     .open();
 }
 
 /** 查看库区详情 */
-function handleDetail(row: MesWmWarehouseLocationApi.WarehouseLocation) {
+function handleDetail(row: MesWmWarehouseLocationRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
-/** 编辑库区 */
-function handleEdit(row: MesWmWarehouseLocationApi.WarehouseLocation) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
-}
-
 /** 删除库区 */
-async function handleDelete(row: MesWmWarehouseLocationApi.WarehouseLocation) {
+async function handleDelete(row: MesWmWarehouseLocationRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteWarehouseLocation(row.id!);
+    // 发起删除
+    await deleteWarehouseLocation(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -95,7 +93,7 @@ async function handleDelete(row: MesWmWarehouseLocationApi.WarehouseLocation) {
 }
 
 /** 跳转库位列表 */
-function handleOpenArea(row: MesWmWarehouseLocationApi.WarehouseLocation) {
+function handleOpenArea(row: MesWmWarehouseLocationRespVO) {
   router.push({
     name: 'MesWmArea',
     query: { locationId: String(row.id) },
@@ -103,9 +101,9 @@ function handleOpenArea(row: MesWmWarehouseLocationApi.WarehouseLocation) {
 }
 
 /** 查看库区条码 */
-function handleBarcode(row: MesWmWarehouseLocationApi.WarehouseLocation) {
+function handleBarcode(row: MesWmWarehouseLocationRespVO) {
   barcodeDetailRef.value?.openByBusiness(
-    row.id!,
+    row.id,
     BarcodeBizTypeEnum.LOCATION,
     row.code,
     row.name,
@@ -122,14 +120,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getWarehouseLocationPage({
+        query: async ({ page }, formValues) =>
+          getWarehouseLocationPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             warehouseId: currentWarehouse.value.id || undefined,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -140,7 +137,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmWarehouseLocationApi.WarehouseLocation>,
+  } as VxeTableGridOptions<MesWmWarehouseLocationRespVO>,
 });
 </script>
 
@@ -153,7 +150,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <BarcodeDetail ref="barcodeDetailRef" />
 
     <ElAlert
@@ -174,7 +170,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-warehouse:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -200,7 +196,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['mes:wm-warehouse:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -224,5 +220,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

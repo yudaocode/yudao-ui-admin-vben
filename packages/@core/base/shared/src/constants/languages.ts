@@ -6,9 +6,6 @@ export interface LanguageOption<TValue extends string = string> {
   value: TValue;
 }
 
-/**
- * 支持的语言（默认值，可在运行时通过 setSupportLanguages 覆盖）。
- */
 export const SUPPORT_LANGUAGES = [
   {
     label: '简体中文',
@@ -18,7 +15,7 @@ export const SUPPORT_LANGUAGES = [
     label: 'English',
     value: 'en-US' as const,
   },
-];
+]; // 支持的语言（默认值，可在运行时通过 setSupportLanguages 覆盖）。
 
 // --- 动态语言列表管理 ---
 type LanguageListListener = (languages: LanguageOption[]) => void;

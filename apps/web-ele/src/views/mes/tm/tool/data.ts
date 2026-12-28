@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesTmToolApi } from '#/api/mes/tm/tool';
+import type { MesTmToolRespVO } from '#/api/mes/tm/tool';
 
 import { h, markRaw } from 'vue';
 
@@ -10,20 +10,20 @@ import {
   MesMaintenTypeEnum,
   MesToolStatusEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { ElButton } from 'element-plus';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 
 import { TmToolTypeSelect } from './type/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
 
-/** 新增/修改工具的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(
   formType: FormType,
   formApi?: VbenFormApi,
@@ -128,7 +128,7 @@ export function useFormSchema(
         min: 1,
         onChange: async (value?: number) => {
           const values = (await formApi?.getValues()) as
-            | MesTmToolApi.Tool
+            | MesTmToolRespVO
             | undefined;
           if (!values?.id) {
             await formApi?.setFieldValue('availableQuantity', value);
@@ -164,7 +164,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         disabled: true,
-        options: getDictOptions(DICT_TYPE.MES_TM_TOOL_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_TM_TOOL_STATUS),
       },
       rules: z.number().default(MesToolStatusEnum.STORE),
     },
@@ -174,7 +174,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_TM_MAINTEN_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_TM_MAINTEN_TYPE),
         placeholder: '请选择保养维护类型',
       },
     },
@@ -266,7 +266,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_TM_TOOL_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_TM_TOOL_STATUS),
         placeholder: '请选择状态',
       },
     },
@@ -274,7 +274,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesTmToolApi.Tool>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesTmToolRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -305,9 +305,7 @@ export function useGridColumns(): VxeTableGridOptions<MesTmToolApi.Tool>['column
       width: 180,
       formatter: ({ row }) => {
         if (row.maintenType === MesMaintenTypeEnum.REGULAR) {
-          return row.nextMaintenDate
-            ? formatDateTime(row.nextMaintenDate)
-            : '-';
+          return formatDateTime(row.nextMaintenDate);
         }
         if (row.maintenType === MesMaintenTypeEnum.USAGE) {
           return row.nextMaintenPeriod === null ||
@@ -388,7 +386,7 @@ export function useToolSelectGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_TM_TOOL_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_TM_TOOL_STATUS),
         placeholder: '请选择状态',
       },
     },
@@ -398,7 +396,7 @@ export function useToolSelectGridFormSchema(): VbenFormSchema[] {
 /** 工具选择弹窗的字段 */
 export function useToolSelectGridColumns(
   multiple = false,
-): VxeTableGridOptions<MesTmToolApi.Tool>['columns'] {
+): VxeTableGridOptions<MesTmToolRespVO>['columns'] {
   return [
     { type: multiple ? 'checkbox' : 'radio', width: 50 },
     { field: 'code', title: '工具编码', width: 120 },

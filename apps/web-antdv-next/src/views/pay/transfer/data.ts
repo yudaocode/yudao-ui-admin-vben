@@ -1,12 +1,13 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { PayTransferRespVO } from '#/api/pay/transfer';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { fenToYuan, formatDateTime } from '@vben/utils';
+import { getStringDictOptions } from '@vben/hooks';
+import { formatDateTime, formatFenToYuan } from '@vben/utils';
 
 import { Tag } from 'antdv-next';
 
@@ -30,7 +31,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '转账渠道',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.PAY_CHANNEL_CODE),
+        options: getStringDictOptions(DICT_TYPE.PAY_CHANNEL_CODE),
         allowClear: true,
         placeholder: '请选择支付渠道',
       },
@@ -49,7 +50,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '转账状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.PAY_TRANSFER_STATUS),
+        options: getStringDictOptions(DICT_TYPE.PAY_TRANSFER_STATUS),
         allowClear: true,
         placeholder: '请选择转账状态',
       },
@@ -94,7 +95,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<PayTransferRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -105,7 +106,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'price',
       title: '转账金额',
       minWidth: 120,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'merchantTransferId',
@@ -204,7 +205,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       field: 'price',
       label: '转账金额',
       render: (val) =>
-        h(Tag, { color: 'success' }, () => `￥${fenToYuan(val || 0)}`),
+        h(Tag, { color: 'success' }, () => `￥${formatFenToYuan(val || 0)}`),
     },
     {
       field: 'successTime',

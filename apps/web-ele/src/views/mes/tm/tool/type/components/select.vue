@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesTmToolTypeApi } from '#/api/mes/tm/tool/type';
+import type { MesTmToolTypeRespVO } from '#/api/mes/tm/tool/type';
 
 import { onMounted, ref } from 'vue';
 
@@ -7,9 +7,9 @@ import { parseId } from '@vben/utils';
 
 import { ElOption, ElSelect } from 'element-plus';
 
-import { getToolTypeSimpleList } from '#/api/mes/tm/tool/type';
+import { getSimpleToolTypeList } from '#/api/mes/tm/tool/type';
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     clearable?: boolean;
     disabled?: boolean;
@@ -24,14 +24,14 @@ withDefaults(
   },
 );
 const emit = defineEmits<{
-  change: [row?: MesTmToolTypeApi.ToolType];
+  change: [row?: MesTmToolTypeRespVO];
   'update:modelValue': [value?: number];
 }>();
-const list = ref<MesTmToolTypeApi.ToolType[]>([]); // 工具类型列表
+const list = ref<MesTmToolTypeRespVO[]>([]); // 工具类型列表
 
 /** 加载工具类型列表 */
 async function getList() {
-  list.value = await getToolTypeSimpleList();
+  list.value = await getSimpleToolTypeList();
 }
 
 /** 处理工具类型选择变化 */
@@ -44,7 +44,17 @@ function handleChange(value: number | string | undefined) {
   );
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return list.value.find((item) => item.id === id)?.name ?? '';
+}
+
+/** 初始化 */
 onMounted(getList);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

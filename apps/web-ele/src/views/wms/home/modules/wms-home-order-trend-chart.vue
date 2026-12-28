@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
-import type { WmsHomeStatisticsApi } from '#/api/wms/home';
+import type { WmsHomeOrderTrendRespVO } from '#/api/wms/home';
 
 import { nextTick, ref } from 'vue';
 
@@ -18,7 +18,7 @@ defineOptions({ name: 'WmsHomeOrderTrendChart' });
 const loading = ref(false);
 const warehouseId = ref<number>();
 const trendDays = ref(7);
-const trendList = ref<WmsHomeStatisticsApi.OrderTrend[]>([]);
+const trendList = ref<WmsHomeOrderTrendRespVO[]>([]);
 const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
 const trendDayOptions = [

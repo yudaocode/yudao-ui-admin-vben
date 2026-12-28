@@ -18,6 +18,7 @@ withDefaults(
   },
 );
 
+/** 打印标签 */
 function handlePrint() {
   message.warning('标签打印功能暂未实现，敬请期待');
 }

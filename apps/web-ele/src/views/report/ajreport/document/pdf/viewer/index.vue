@@ -1,7 +1,8 @@
+<!-- PDF 报表查看器，也供匿名分享页复用 -->
 <script lang="ts" setup>
 import type { PropType } from 'vue';
 
-import type { AjShareDocumentVO } from '@vben/plugins/ajreport';
+import type { AjShareDocumentRespVO } from '@vben/plugins/ajreport';
 import type {
   AjPdfRenderWarning,
   AjPdfViewHandle,
@@ -37,7 +38,7 @@ import {
   resolveAjPdfFonts,
   toPdfBlob,
 } from '@vben/plugins/ajreport/runtime';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import {
   ElAlert,
@@ -85,8 +86,7 @@ const props = defineProps({
   },
 });
 
-/** 导出的处理方式 */
-const IO_MODE = { BROWSER: 'browser', SERVER: 'server' } as const;
+const IO_MODE = { BROWSER: 'browser', SERVER: 'server' } as const; // 导出的处理方式
 
 /** 查询表单的一组：数据集编码及其参数 */
 interface ParamGroup {
@@ -104,8 +104,7 @@ const paramGroups = ref<ParamGroup[]>([]); // 查询表单
 const collapsed = ref(true); // 默认收起查询栏
 const loading = ref(false);
 const exporting = ref(false);
-// 中文字体来源（标题栏悬停提示）
-const fontLabel = ref('');
+const fontLabel = ref(''); // 中文字体来源（标题栏悬停提示）
 /**
  * 屏幕上这一版预览：浏览器生成成功才记下。blob 是这份 PDF，打印、浏览器处理导出都用它；
  * url 是它的对象地址（打印、回退显示用，换版、离开页面时释放）；
@@ -119,8 +118,7 @@ const rendered = shallowRef<null | {
   setParam: SetParam;
   url: string;
 }>(null);
-// 预览失败的原因：屏幕上还没有预览时显示在空白处
-const previewError = ref('');
+const previewError = ref(''); // 预览失败的原因：屏幕上还没有预览时显示在空白处
 // 当前的只读查看及其挂载节点：每次预览各用一个子节点，换版、离开页面时连同节点一起销毁
 let viewHandle: AjPdfViewHandle | null = null;
 let viewElement: HTMLElement | null = null;
@@ -130,8 +128,7 @@ let printFrame: HTMLIFrameElement | null = null;
 let setParamObject: SetParam = {};
 // 点击“查询”时提交的查询参数（JSON 字符串），首次预览为空，由后端按保存的默认值取数
 let setParamText = '';
-// 页面已离开：预览请求返回后不再更新页面（不再创建 PDF 对象地址）
-let unmounted = false;
+let unmounted = false; // 页面已离开：预览请求返回后不再更新页面（不再创建 PDF 对象地址）
 
 const currentReportCode = computed(
   () =>
@@ -148,8 +145,7 @@ const hasViewPermission = computed(
       AJ_PERMISSION.DOCUMENT.design,
     ]),
 );
-// 打印：查询中、或屏幕上没有成功的预览时不可用
-const outputReady = computed(() => !loading.value && !!rendered.value);
+const outputReady = computed(() => !loading.value && !!rendered.value); // 打印：查询中、或屏幕上没有成功的预览时不可用
 
 /**
  * 管理端接口的错误已由全局拦截器提示；匿名接口与本地错误需要页面自己提示。
@@ -361,8 +357,7 @@ function failPreview(text: string, notify: boolean) {
   return false;
 }
 
-// 生成 PDF 用的 pdf 入口：只记成功的加载，失败时下次预览重试
-let browserRuntime: null | UniverPdfRuntime = null;
+let browserRuntime: null | UniverPdfRuntime = null; // 生成 PDF 用的 pdf 入口：只记成功的加载，失败时下次预览重试
 
 /**
  * 预览：
@@ -375,7 +370,7 @@ let browserRuntime: null | UniverPdfRuntime = null;
  */
 async function render() {
   // 1. 已填快照
-  let data: AjShareDocumentVO | null;
+  let data: AjShareDocumentRespVO | null;
   try {
     data = props.shareToken
       ? await withShareToken((token) =>
@@ -386,7 +381,7 @@ async function render() {
       : ((await previewDocument({
           reportCode: currentReportCode.value,
           setParam: setParamText,
-        })) as AjShareDocumentVO | null);
+        })) as AjShareDocumentRespVO | null);
   } catch (error: any) {
     // 已离开页面、分享会话已中断：不再更新页面
     if (unmounted || isAjShareSessionStale(error)) {
@@ -585,10 +580,7 @@ async function handleExport(mode: string) {
     if (unmounted) {
       return;
     }
-    downloadFileFromBlobPart({
-      fileName: exportFileName(),
-      source: new Blob([blob], { type: PDF_MIME_TYPE }),
-    });
+    download.file(blob, exportFileName(), PDF_MIME_TYPE);
   } catch (error: any) {
     // 管理端接口错误宿主已提示；匿名接口与本地错误在这里提示
     if (shouldNotify(error)) {
@@ -600,6 +592,7 @@ async function handleExport(mode: string) {
   }
 }
 
+/** 按选中的格式导出 */
 function handleExportMenu(command: number | string) {
   void handleExport(String(command));
 }
@@ -629,7 +622,10 @@ function handlePrint() {
       frame.contentWindow!.focus();
       frame.contentWindow!.print();
     } catch {
-      window.open(current.url, '_blank');
+      // 未传 noopener，返回 null 即新窗口被浏览器拦截
+      if (!window.open(current.url, '_blank')) {
+        ElMessage.warning('浏览器阻止了新窗口，请允许弹出窗口后重试');
+      }
     }
   });
   frame.src = current.url;
@@ -637,6 +633,7 @@ function handlePrint() {
   printFrame = frame;
 }
 
+/** 初始化 */
 onMounted(() => {
   if (!hasViewPermission.value) {
     return;
@@ -644,7 +641,7 @@ onMounted(() => {
   void loadInitial();
 });
 
-// 离开页面：销毁只读查看、移除打印 iframe，释放这一版 PDF 的对象地址
+/** 离开页面：销毁只读查看、移除打印 iframe，释放这一版 PDF 的对象地址 */
 onBeforeUnmount(() => {
   unmounted = true;
   destroyView();

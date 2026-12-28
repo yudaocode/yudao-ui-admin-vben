@@ -1,17 +1,18 @@
+<!-- SkyWalking 链路追踪页 -->
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 
 import { DocAlert, IFrame, Page } from '@vben/common-ui';
 
-import { getConfigKey } from '#/api/infra/config';
+import { getConfigValueByKey } from '#/api/infra/config';
 
-const loading = ref(true); // 是否加载中
+const loading = ref(true);
 const src = ref('http://skywalking.shop.iocoder.cn');
 
 /** 初始化 */
 onMounted(async () => {
   try {
-    const data = await getConfigKey('url.skywalking');
+    const data = await getConfigValueByKey('url.skywalking');
     if (data && data.length > 0) {
       src.value = data;
     }

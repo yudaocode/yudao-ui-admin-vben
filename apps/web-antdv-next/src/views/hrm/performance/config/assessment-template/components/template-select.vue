@@ -5,7 +5,7 @@ import { Select } from 'antdv-next';
 
 import {
   getPerformanceAssessmentTemplate,
-  getPerformanceAssessmentTemplateSimpleList,
+  getSimplePerformanceAssessmentTemplateList,
 } from '#/api/hrm/performance/config/assessment-template';
 
 defineOptions({ name: 'HrmPerformanceAssessmentTemplateSelect' });
@@ -27,8 +27,9 @@ const modelValue = defineModel<number>();
 
 const options = ref<{ label: string; value: number }[]>([]);
 
+/** 加载考核模板选项 */
 async function loadOptions() {
-  const list = await getPerformanceAssessmentTemplateSimpleList();
+  const list = await getSimplePerformanceAssessmentTemplateList();
   options.value = list.map((item) => ({
     label: item.name,
     value: item.id!,
@@ -38,17 +39,32 @@ async function loadOptions() {
   }
 }
 
+/** 补充已选模板选项 */
 async function ensureSelectedOption(id: number) {
-  if (options.value.some((item) => item.value === id)) return;
+  if (options.value.some((item) => item.value === id)) {
+    return;
+  }
   const detail = await getPerformanceAssessmentTemplate(id);
   options.value.push({ label: detail.name, value: detail.id! });
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : modelValue.value;
+  return options.value.find((item) => item.value === id)?.label ?? '';
+}
+
 watch(modelValue, async (id) => {
-  if (id) await ensureSelectedOption(id);
+  if (id) {
+    await ensureSelectedOption(id);
+  }
 });
 
+/** 初始化 */
 onMounted(loadOptions);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

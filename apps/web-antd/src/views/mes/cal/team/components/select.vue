@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { SelectValue } from 'ant-design-vue/es/select';
 
-import type { MesCalTeamApi } from '#/api/mes/cal/team';
+import type { MesCalTeamRespVO } from '#/api/mes/cal/team';
 
 import { onMounted, ref } from 'vue';
 
@@ -28,10 +28,10 @@ const props = withDefaults(
   },
 );
 const emit = defineEmits<{
-  change: [row?: MesCalTeamApi.Team];
+  change: [row?: MesCalTeamRespVO];
   'update:modelValue': [value?: number];
 }>();
-const teamList = ref<MesCalTeamApi.Team[]>([]); // 班组选项
+const teamList = ref<MesCalTeamRespVO[]>([]); // 班组选项
 const dialogRef = ref<InstanceType<typeof CalTeamSelectDialog>>(); // 班组选择弹窗
 
 /** 加载班组选项 */
@@ -60,13 +60,23 @@ function openDialog() {
 }
 
 /** 处理弹窗选择 */
-function handleSelected(rows: MesCalTeamApi.Team[]) {
+function handleSelected(rows: MesCalTeamRespVO[]) {
   const row = rows[0];
   emit('update:modelValue', row?.id);
   emit('change', row);
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return teamList.value.find((item) => item.id === id)?.name ?? '';
+}
+
+/** 初始化 */
 onMounted(loadTeamList);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

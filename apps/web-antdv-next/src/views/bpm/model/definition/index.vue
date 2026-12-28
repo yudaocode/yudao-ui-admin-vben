@@ -1,6 +1,7 @@
+<!-- 流程定义列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BpmProcessDefinitionApi } from '#/api/bpm/definition';
+import type { BpmProcessDefinitionRespVO } from '#/api/bpm/definition';
 
 import { onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -8,12 +9,12 @@ import { useRoute, useRouter } from 'vue-router';
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { BpmModelFormType } from '@vben/constants';
 
-import { Button, Tooltip } from 'antdv-next';
+import { Button } from 'antdv-next';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getProcessDefinitionPage } from '#/api/bpm/definition';
 
-import FormCreateDetail from '../../form/modules/detail.vue';
+import { FormCreateDetail } from '../../form/components';
 import { useGridColumns } from './data';
 
 defineOptions({ name: 'BpmProcessDefinition' });
@@ -26,15 +27,13 @@ const [FormCreateDetailModal, formCreateDetailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 查看表单详情 */
-async function handleFormDetail(
-  row: BpmProcessDefinitionApi.ProcessDefinition,
-) {
+async function handleFormDetail(row: BpmProcessDefinitionRespVO) {
   if (row.formType === BpmModelFormType.NORMAL) {
     const data = {
       id: row.formId,
@@ -48,7 +47,7 @@ async function handleFormDetail(
 }
 
 /** 恢复流程模型 */
-async function handleRecover(row: BpmProcessDefinitionApi.ProcessDefinition) {
+async function handleRecover(row: BpmProcessDefinitionRespVO) {
   await router.push({
     name: 'BpmModelUpdate',
     params: { id: row.id, type: 'definition' },
@@ -62,13 +61,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }) => {
-          return await getProcessDefinitionPage({
+        query: async ({ page }) =>
+          getProcessDefinitionPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             key: route.query.key as string,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -78,13 +76,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<BpmProcessDefinitionApi.ProcessDefinition>,
+  } as VxeTableGridOptions<BpmProcessDefinitionRespVO>,
 });
 
 /** 初始化 */
-onMounted(() => {
-  handleRefresh();
-});
+onMounted(handleRefresh);
 </script>
 
 <template>
@@ -94,22 +90,14 @@ onMounted(() => {
       <DocAlert title="工作流手册" url="https://doc.iocoder.cn/bpm/" />
     </template>
     <Grid table-title="流程定义列表">
-      <template #startUsers="{ row }">
-        <template v-if="!row.startUsers || row.startUsers.length === 0">
-          全部可见
+      <template #startUserIds="{ row }">
+        <template v-if="row.startUserIds?.length">
+          {{ row.startUserIds.length }} 人可见
         </template>
-        <template v-else-if="row.startUsers.length === 1">
-          {{ row.startUsers[0]!.nickname }}
+        <template v-else-if="row.startDeptIds?.length">
+          {{ row.startDeptIds.length }} 个部门可见
         </template>
-        <template v-else>
-          <Tooltip
-            placement="top"
-            :title="row.startUsers.map((user: any) => user.nickname).join(',')"
-          >
-            {{ row.startUsers[0]!.nickname }}等
-            {{ row.startUsers.length }} 人可见
-          </Tooltip>
-        </template>
+        <template v-else>全部可见</template>
       </template>
       <template #formInfo="{ row }">
         <Button

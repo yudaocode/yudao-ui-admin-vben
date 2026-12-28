@@ -1,6 +1,7 @@
+<!-- 套红模板列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaOfficialDocTemplateApi } from '#/api/oa/officialdoc/template';
+import type { OaOfficialDocTemplateRespVO } from '#/api/oa/officialdoc/template';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -28,18 +29,13 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建套红模板 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑套红模板 */
-function handleEdit(row: OaOfficialDocTemplateApi.OfficialDocTemplate) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑套红模板 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除套红模板 */
-async function handleDelete(row: OaOfficialDocTemplateApi.OfficialDocTemplate) {
+async function handleDelete(row: OaOfficialDocTemplateRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,
@@ -63,13 +59,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getOfficialDocTemplatePage({
+        query: async ({ page }, formValues) =>
+          getOfficialDocTemplatePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -80,7 +75,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaOfficialDocTemplateApi.OfficialDocTemplate>,
+  } as VxeTableGridOptions<OaOfficialDocTemplateRespVO>,
 });
 </script>
 
@@ -104,7 +99,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:officialdoc-template:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -117,7 +112,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['oa:officialdoc-template:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

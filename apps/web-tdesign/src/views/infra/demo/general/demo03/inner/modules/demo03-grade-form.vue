@@ -27,11 +27,6 @@ const rules: Record<string, Rule[]> = {
   name: [{ required: true, message: '名字不能为空', trigger: 'blur' }],
   teacher: [{ required: true, message: '班主任不能为空', trigger: 'blur' }],
 };
-/** 暴露出表单校验方法和表单值获取方法 */
-defineExpose({
-  validate: async () => await formRef.value?.validate(),
-  getValues: () => formData.value,
-});
 
 /** 监听主表的关联字段的变化，加载对应的子表数据 */
 watch(
@@ -45,6 +40,11 @@ watch(
   },
   { immediate: true },
 );
+
+defineExpose({
+  validate: async () => await formRef.value?.validate(),
+  getValues: () => formData.value,
+});
 </script>
 
 <template>

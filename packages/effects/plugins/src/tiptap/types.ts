@@ -16,13 +16,11 @@ export interface ImageUploadOptions {
   accept?: string;
   /** 最大文件大小(字节)，默认 5MB */
   maxSize?: number;
-  /** 上传失败回调，未提供时使用 alert 弹窗提示 */
-  onUploadError?: (error: unknown) => void;
-  /** 上传函数，返回图片 URL，可选 onProgress 回调报告上传进度 */
+  onUploadError?: (error: unknown) => void; // 上传失败回调，未提供时使用 alert 弹窗提示
   upload: (
     file: File,
     onProgress?: (percent: number) => void,
-  ) => Promise<string>;
+  ) => Promise<string>; // 上传函数，返回图片 URL，可选 onProgress 回调报告上传进度
 }
 
 export interface TipTapProps {

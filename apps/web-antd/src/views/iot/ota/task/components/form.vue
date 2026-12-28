@@ -1,0 +1,81 @@
+<script lang="ts" setup>
+import type { IotOtaTaskCreateReqVO } from '#/api/iot/ota/task';
+
+import { useVbenModal } from '@vben/common-ui';
+
+import { message } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { createOtaTask } from '#/api/iot/ota/task';
+import { $t } from '#/locales';
+
+import { useFormSchema } from '../data';
+
+const emit = defineEmits<{ success: [] }>();
+
+const [Form, formApi] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      class: 'w-full',
+    },
+    formItemClass: 'col-span-2',
+    labelWidth: 80,
+  },
+  layout: 'horizontal',
+  schema: useFormSchema(),
+  showDefaultActions: false,
+});
+
+const [Modal, modalApi] = useVbenModal({
+  async onConfirm() {
+    // 校验表单
+    const { valid } = await formApi.validate();
+    if (!valid) {
+      return;
+    }
+    modalApi.lock();
+    try {
+      // 提交请求
+      const data = (await formApi.getValues()) as IotOtaTaskCreateReqVO;
+      await createOtaTask(data);
+      // 关闭并提示
+      await modalApi.close();
+      emit('success');
+      message.success($t('ui.actionMessage.operationSuccess'));
+    } finally {
+      modalApi.unlock();
+    }
+  },
+  async onOpenChange(isOpen: boolean) {
+    if (!isOpen) {
+      return;
+    }
+    const data = modalApi.getData() as {
+      firmwareId: number;
+      productId: number;
+    };
+    if (!data?.firmwareId || !data?.productId) {
+      return;
+    }
+    modalApi.lock();
+    try {
+      await formApi.setValues({ firmwareId: data.firmwareId });
+      // 设备选择器按所属产品查询
+      formApi.updateSchema([
+        {
+          fieldName: 'deviceIds',
+          componentProps: { productId: data.productId },
+        },
+      ]);
+    } finally {
+      modalApi.unlock();
+    }
+  },
+});
+</script>
+
+<template>
+  <Modal class="w-3/5" title="新增升级任务">
+    <Form class="mx-4" />
+  </Modal>
+</template>

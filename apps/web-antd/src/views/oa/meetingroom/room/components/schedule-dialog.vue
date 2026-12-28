@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaMeetingRoomBookingApi } from '#/api/oa/meetingroom/booking';
+import type { OaMeetingRoomBookingRespVO } from '#/api/oa/meetingroom/booking';
 
 import { computed, ref } from 'vue';
 
@@ -10,7 +10,7 @@ import { Empty, Modal, Spin, Tooltip } from 'ant-design-vue';
 
 import { getMeetingRoomBookingSchedule } from '#/api/oa/meetingroom/booking';
 import { DictTag } from '#/components/dict-tag';
-import { OA_WEEKDAY_NAMES } from '#/views/oa/utils/constants';
+import { OA_WEEKDAY_NAMES } from '#/views/oa/utils';
 
 defineOptions({ name: 'OaMeetingRoomScheduleDialog' });
 
@@ -19,13 +19,12 @@ withDefaults(defineProps<{ showBookings?: boolean }>(), {
 });
 
 const open = ref(false); // 弹窗是否打开
-const dialogTitle = ref(''); // 弹窗标题
+const title = ref(''); // 弹窗标题
 const loading = ref(false); // 日程加载中
-const list = ref<OaMeetingRoomBookingApi.MeetingRoomBooking[]>([]); // 五天内的有效预定
+const list = ref<OaMeetingRoomBookingRespVO[]>([]); // 五天内的有效预定
 const dates = ref<number[]>([]); // 日期选项
 const selectedDate = ref(0); // 当前日期零点
 
-/** 当前日期的预定，包含跨日会议 */
 const dayBookings = computed(() => {
   const endTime = selectedDate.value + 24 * 60 * 60 * 1000;
   return list.value.filter(
@@ -33,11 +32,10 @@ const dayBookings = computed(() => {
       Number(booking.startTime) < endTime &&
       Number(booking.endTime) > selectedDate.value,
   );
-});
+}); // 当前日期的预定，包含跨日会议
 
-/** 生成半小时占用格，审批中的预定也占用时段 */
-const slots = computed(() => {
-  return Array.from({ length: 48 }, (_, index) => {
+const slots = computed(() =>
+  Array.from({ length: 48 }, (_, index) => {
     const startTime = selectedDate.value + index * 30 * 60 * 1000;
     const endTime = startTime + 30 * 60 * 1000;
     const booking = dayBookings.value.find(
@@ -52,15 +50,20 @@ const slots = computed(() => {
       status = `${booking.title}（${booking.moderatorName}）`;
     }
     const title = `${formatDate(startTime, 'HH:mm')}-${formatDate(endTime, 'HH:mm')} - ${status}`;
-    return { startTime, booking, expired, title };
-  });
-});
+    return {
+      startTime,
+      booking,
+      expired,
+      title,
+    };
+  }),
+); // 生成半小时占用格，审批中的预定也占用时段
 
 /** 打开预定信息 */
 async function openModal(roomId: number, roomName: string) {
   // 1. 打开弹窗，初始化最近五天及当前选中日期
   open.value = true;
-  dialogTitle.value = `${roomName} - 预约信息`;
+  title.value = `${roomName} - 预约信息`;
   const startTime = new Date();
   startTime.setHours(0, 0, 0, 0);
   dates.value = Array.from(
@@ -85,11 +88,12 @@ async function openModal(roomId: number, roomName: string) {
   }
 }
 
-defineExpose({ open: openModal }); // 提供 open 方法，用于打开弹窗
+/** 供父组件打开弹窗 */
+defineExpose({ open: openModal });
 </script>
 
 <template>
-  <Modal v-model:open="open" :title="dialogTitle" width="1150px" :footer="null">
+  <Modal v-model:open="open" :title="title" width="1150px" :footer="null">
     <Spin :spinning="loading">
       <!-- 最近五天 -->
       <div

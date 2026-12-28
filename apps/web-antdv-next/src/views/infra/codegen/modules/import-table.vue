@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { InfraCodegenApi } from '#/api/infra/codegen';
+import type {
+  CodegenCreateListReqVO,
+  DatabaseTableRespVO,
+} from '#/api/infra/codegen';
 
 import { reactive } from 'vue';
 
@@ -9,33 +12,25 @@ import { useVbenModal } from '@vben/common-ui';
 import { message } from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { createCodegenList, getSchemaTableList } from '#/api/infra/codegen';
+import { createCodegenList, getDatabaseTableList } from '#/api/infra/codegen';
 import { $t } from '#/locales';
 import {
   useImportTableColumns,
   useImportTableFormSchema,
 } from '#/views/infra/codegen/data';
 
-/** 定义组件事件 */
-const emit = defineEmits<{
-  (e: 'success'): void;
-}>();
+const emit = defineEmits<{ success: [] }>();
 
-const formData = reactive<InfraCodegenApi.CodegenCreateListReqVO>({
+const formData = reactive<CodegenCreateListReqVO>({
   dataSourceConfigId: 0,
   tableNames: [], // 已选择的表列表
 });
 
-/** 处理选择变化 */
-function handleCheckboxChange({
-  records,
-}: {
-  records: InfraCodegenApi.DatabaseTable[];
-}) {
+/** 记录勾选的表名 */
+function handleCheckboxChange({ records }: { records: DatabaseTableRespVO[] }) {
   formData.tableNames = records.map((item) => item.name);
 }
 
-/** 表格实例 */
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: useImportTableFormSchema(),
@@ -55,7 +50,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             return [];
           }
           formData.dataSourceConfigId = formValues.dataSourceConfigId;
-          return await getSchemaTableList({
+          return await getDatabaseTableList({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
@@ -77,14 +72,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<InfraCodegenApi.DatabaseTable>,
+  } as VxeTableGridOptions<DatabaseTableRespVO>,
   gridEvents: {
     checkboxChange: handleCheckboxChange,
     checkboxAll: handleCheckboxChange,
   },
 });
 
-/** 模态框实例 */
 const [Modal, modalApi] = useVbenModal({
   title: '导入表',
   class: 'w-1/2',
@@ -96,8 +90,8 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onConfirm() {
+    // 1.1 校验是否选择了数据源
     const { dataSourceConfigId } = await gridApi.formApi.getValues();
-    // 1.1 获取表单值
     if (dataSourceConfigId === undefined || dataSourceConfigId === null) {
       message.error('请选择数据源');
       return;
@@ -109,16 +103,16 @@ const [Modal, modalApi] = useVbenModal({
     }
 
     formData.dataSourceConfigId = dataSourceConfigId;
-    modalApi.lock();
-    // 2. 提交请求
     const hideLoading = message.loading({
       content: '导入中...',
       duration: 0,
     });
+    modalApi.lock();
     try {
+      // 2. 提交请求
       await createCodegenList(formData);
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {

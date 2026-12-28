@@ -1,9 +1,14 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { BpmTaskRespVO } from '#/api/bpm/task';
 
-import { getCategorySimpleList } from '#/api/bpm/category';
-import { getSimpleProcessDefinitionList } from '#/api/bpm/definition';
+import { markRaw } from 'vue';
+
+import { CommonStatusEnum } from '@vben/constants';
+
 import { getRangePickerDefaultProps } from '#/utils';
+import { CategorySelect } from '#/views/bpm/category/components';
+import { ProcessDefinitionSelect } from '#/views/bpm/model/definition/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -20,25 +25,22 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'processDefinitionKey',
       label: '所属流程',
-      component: 'ApiSelect',
+      component: markRaw(ProcessDefinitionSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         placeholder: '请选择流程定义',
         allowClear: true,
-        api: getSimpleProcessDefinitionList,
-        labelField: 'name',
-        valueField: 'key',
       },
     },
     {
       fieldName: 'category',
       label: '流程分类',
-      component: 'ApiSelect',
+      component: markRaw(CategorySelect),
+      modelPropName: 'modelValue',
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请输入流程分类',
         allowClear: true,
-        api: getCategorySimpleList,
-        labelField: 'name',
-        valueField: 'code',
       },
     },
     {
@@ -54,7 +56,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<BpmTaskRespVO>['columns'] {
   return [
     {
       field: 'processInstance.name',
@@ -65,13 +67,12 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'processInstance.summary',
       title: '摘要',
       minWidth: 200,
-      formatter: ({ cellValue }) => {
-        return cellValue && cellValue.length > 0
+      formatter: ({ cellValue }) =>
+        cellValue && cellValue.length > 0
           ? cellValue
               .map((item: any) => `${item.key} : ${item.value}`)
               .join('\n')
-          : '-';
-      },
+          : '-',
     },
     {
       field: 'processInstance.startUser.nickname',

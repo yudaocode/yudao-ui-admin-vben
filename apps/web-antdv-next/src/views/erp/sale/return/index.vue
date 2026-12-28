@@ -1,11 +1,13 @@
+<!-- 销售退货列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpSaleReturnApi } from '#/api/erp/sale/return';
+import type { ErpSaleReturnRespVO } from '#/api/erp/sale/return';
 
 import { ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { ErpAuditStatusEnum } from '@vben/constants';
+import { download, isEmpty } from '@vben/utils';
 
 import { message } from 'antdv-next';
 
@@ -21,33 +23,27 @@ import { $t } from '#/locales';
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
-/** ERP 销售退货列表 */
 defineOptions({ name: 'ErpSaleReturn' });
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
+const checkedIds = ref<number[]>([]);
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportSaleReturn(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '销售退货.xls', source: data });
+/** 新增或编辑销售退货 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'edit' : 'create', id }).open();
 }
 
-/** 新增销售退货 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
-}
-
-/** 编辑销售退货 */
-function handleEdit(row: ErpSaleReturnApi.SaleReturn) {
-  formModalApi.setData({ formType: 'edit', id: row.id }).open();
+/** 查看销售退货详情 */
+function handleDetail(id: number) {
+  formModalApi.setData({ formType: 'detail', id }).open();
 }
 
 /** 删除销售退货 */
@@ -57,44 +53,46 @@ async function handleDelete(ids: number[]) {
     duration: 0,
   });
   try {
+    // 发起删除
     await deleteSaleReturn(ids);
     message.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 审批/反审批操作 */
-async function handleUpdateStatus(
-  row: ErpSaleReturnApi.SaleReturn,
-  status: number,
-) {
-  const hideLoading = message.loading({
-    content: `${status === 20 ? '审批' : '反审批'}中...`,
-    duration: 0,
-  });
-  try {
-    await updateSaleReturnStatus(row.id!, status);
-    message.success(`${status === 20 ? '审批' : '反审批'}成功`);
-    handleRefresh();
-  } finally {
-    hideLoading();
-  }
-}
-
-const checkedIds = ref<number[]>([]);
+/** 记录勾选的销售退货编号 */
 function handleRowCheckboxChange({
   records,
 }: {
-  records: ErpSaleReturnApi.SaleReturn[];
+  records: ErpSaleReturnRespVO[];
 }) {
-  checkedIds.value = records.map((item) => item.id!);
+  checkedIds.value = records.map((item) => item.id);
 }
 
-/** 查看详情 */
-function handleDetail(row: ErpSaleReturnApi.SaleReturn) {
-  formModalApi.setData({ formType: 'detail', id: row.id }).open();
+/** 导出销售退货 */
+async function handleExport() {
+  const data = await exportSaleReturn(await gridApi.formApi.getValues());
+  download.excel(data, '销售退货.xls');
+}
+
+/** 审批或反审批销售退货 */
+async function handleUpdateStatus(row: ErpSaleReturnRespVO, status: number) {
+  const hideLoading = message.loading({
+    content: `${status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'}中...`,
+    duration: 0,
+  });
+  try {
+    await updateSaleReturnStatus(row.id, status);
+    message.success(
+      `${status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'}成功`,
+    );
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -107,13 +105,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSaleReturnPage({
+        query: async ({ page }, formValues) =>
+          getSaleReturnPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -124,7 +121,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpSaleReturnApi.SaleReturn>,
+  } as VxeTableGridOptions<ErpSaleReturnRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,
@@ -141,7 +138,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid table-title="销售退货列表">
       <template #toolbar-tools>
         <TableAction
@@ -151,7 +147,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['erp:sale-return:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -183,27 +179,30 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.VIEW,
               auth: ['erp:sale-return:query'],
-              onClick: handleDetail.bind(null, row),
+              onClick: () => handleDetail(row.id),
             },
             {
               label: $t('common.edit'),
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['erp:sale-return:update'],
-              ifShow: () => row.status !== 20,
-              onClick: handleEdit.bind(null, row),
+              disabled: row.status === ErpAuditStatusEnum.AUDITED,
+              onClick: () => handleForm(row.id),
             },
             {
-              label: row.status === 10 ? '审批' : '反审批',
+              label:
+                row.status === ErpAuditStatusEnum.UNAUDITED ? '审批' : '反审批',
               type: 'link',
               icon: ACTION_ICON.AUDIT,
               auth: ['erp:sale-return:update-status'],
               popConfirm: {
-                title: `确认${row.status === 10 ? '审批' : '反审批'}${row.no}吗？`,
+                title: `确认${row.status === ErpAuditStatusEnum.UNAUDITED ? '审批' : '反审批'}${row.no}吗？`,
                 confirm: handleUpdateStatus.bind(
                   null,
                   row,
-                  row.status === 10 ? 20 : 10,
+                  row.status === ErpAuditStatusEnum.UNAUDITED
+                    ? ErpAuditStatusEnum.AUDITED
+                    : ErpAuditStatusEnum.UNAUDITED,
                 ),
               },
             },
@@ -215,12 +214,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
               auth: ['erp:sale-return:delete'],
               popConfirm: {
                 title: $t('ui.actionMessage.deleteConfirm', [row.no]),
-                confirm: handleDelete.bind(null, [row.id!]),
+                confirm: handleDelete.bind(null, [row.id]),
               },
             },
           ]"
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

@@ -1,11 +1,17 @@
 <script lang="ts" setup>
-import type { HrmPerformanceAssessmentApi } from '#/api/hrm/performance/assessment';
-import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/performance/assessment';
+import type {
+  HrmPerformanceAssessmentQuotaRespVO,
+  HrmPerformanceAssessmentRespVO,
+} from '#/api/hrm/performance/assessment';
 
 import { computed, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HrmPerformanceQuotaScoreType,
+  HrmPerformanceStageType,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { Alert, Button, Empty, message, Spin } from 'ant-design-vue';
@@ -16,13 +22,10 @@ import {
 } from '#/api/hrm/portal/performance/assessment';
 import { DictTag } from '#/components/dict-tag';
 import {
-  HrmPerformanceQuotaScoreType,
-  HrmPerformanceStageType,
-} from '#/views/hrm/utils/constants';
-import {
+  averageWeights,
   isCompletionRateQuota,
   isValidTargetValue,
-} from '#/views/hrm/utils/performance';
+} from '#/views/hrm/utils';
 
 import PerformanceQuotaGrid from './performance-quota-grid.vue';
 
@@ -37,14 +40,13 @@ interface DimensionGroup {
   dimensionId?: number;
   key: string;
   name: string;
-  quotas: HrmPerformanceAssessmentApi.AssessmentQuota[];
+  quotas: HrmPerformanceAssessmentQuotaRespVO[];
   weight: number;
 }
 
 const loading = ref(false);
 const submitting = ref(false);
-const detail =
-  ref<HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment>({});
+const detail = ref<Partial<HrmPerformanceAssessmentRespVO>>({});
 
 const dimensionGroups = computed<DimensionGroup[]>(() => {
   const groups = new Map<string, DimensionGroup>();
@@ -83,7 +85,9 @@ const dimensionGroups = computed<DimensionGroup[]>(() => {
 
 const [Drawer, drawerApi] = useVbenDrawer({
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const assessmentId = (drawerApi.getData() as { assessmentId?: number })
       ?.assessmentId;
     if (!assessmentId) {
@@ -128,11 +132,33 @@ function addQuota(group: DimensionGroup) {
 }
 
 /** 删除指标 */
-function removeQuota(quota: HrmPerformanceAssessmentApi.AssessmentQuota) {
+function removeQuota(quota: HrmPerformanceAssessmentQuotaRespVO) {
   const index = detail.value.quotas?.indexOf(quota) ?? -1;
   if (index >= 0) {
     detail.value.quotas?.splice(index, 1);
   }
+}
+
+/** 平均分配新增指标权重：预置指标权重固定，新增指标均分剩余权重 */
+function averageQuotaWeight(group: DimensionGroup) {
+  const customQuotas = group.quotas.filter((quota) => !quota.preset);
+  const presetWeight = group.quotas
+    .filter((quota) => quota.preset)
+    .reduce((total, quota) => total + Number(quota.weight || 0), 0);
+  const remainingWeight = Number((100 - presetWeight).toFixed(2));
+  // 每项至少 0.01%
+  if (Math.round(remainingWeight * 100) < customQuotas.length) {
+    message.warning(`${group.name}扣除预置指标后的剩余权重不足，无法平均分配`);
+    return;
+  }
+  const weights = averageWeights(customQuotas.length, remainingWeight);
+  const weightMap = new Map(
+    customQuotas.map((quota, index) => [quota, weights[index]]),
+  );
+  // 替换指标对象，让表格重新加载
+  detail.value.quotas = (detail.value.quotas || []).map((quota) =>
+    weightMap.has(quota) ? { ...quota, weight: weightMap.get(quota) } : quota,
+  );
 }
 
 /** 校验绩效指标 */
@@ -235,10 +261,10 @@ async function submitQuota() {
       <div class="mb-4 flex items-center justify-between gap-4">
         <div>
           <div class="text-xl font-semibold">
-            {{ detail.employeeName || '-' }}
+            {{ detail.employeeName }}
           </div>
           <div class="text-muted-foreground mt-1 text-sm">
-            {{ detail.name || '-' }}
+            {{ detail.name }}
           </div>
         </div>
         <DictTag
@@ -279,6 +305,16 @@ async function submitQuota() {
             >
               指标权重 {{ weightTotal(group) }}%
             </span>
+            <Button
+              v-if="group.allowEdit"
+              :disabled="
+                detail.stageType !== HrmPerformanceStageType.FILL_QUOTA ||
+                group.quotas.every((quota) => quota.preset)
+              "
+              @click="averageQuotaWeight(group)"
+            >
+              平均分配
+            </Button>
             <Button
               v-if="group.allowEdit"
               :disabled="

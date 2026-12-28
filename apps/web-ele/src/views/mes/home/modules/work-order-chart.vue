@@ -28,9 +28,8 @@ async function loadData() {
   await renderEcharts(getWorkOrderStatusChartOptions(chartData));
 }
 
-onMounted(() => {
-  loadData();
-});
+/** 初始化 */
+onMounted(loadData);
 </script>
 
 <template>

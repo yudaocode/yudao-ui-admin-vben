@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmStockTakingResultApi } from '#/api/mes/wm/stocktaking/task/result';
+import type { MesWmStockTakingTaskResultRespVO } from '#/api/mes/wm/stocktaking/task/result';
 
 import { computed } from 'vue';
 
@@ -30,30 +30,33 @@ const [ResultFormModal, resultFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 新增盘点结果 */
-function handleCreate() {
-  resultFormModalApi.setData({ execute: true, taskId: props.taskId }).open();
-}
-
-/** 编辑盘点结果 */
-function handleEdit(row: MesWmStockTakingResultApi.StockTakingResult) {
-  resultFormModalApi.setData({ id: row.id, taskId: props.taskId }).open();
+/** 新增或编辑盘点结果 */
+function handleForm(row?: MesWmStockTakingTaskResultRespVO) {
+  resultFormModalApi
+    .setData(
+      row
+        ? { id: row.id, taskId: props.taskId }
+        : { execute: true, taskId: props.taskId },
+    )
+    .open();
 }
 
 /** 删除盘点结果 */
-async function handleDelete(row: MesWmStockTakingResultApi.StockTakingResult) {
+async function handleDelete(row: MesWmStockTakingTaskResultRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.itemName]),
     duration: 0,
   });
   try {
-    await deleteStockTakingResult(row.id!);
+    // 发起删除
+    await deleteStockTakingResult(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.itemName]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -69,7 +72,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       ajax: {
         query: async ({ page }) => {
           if (!props.taskId) {
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           return await getStockTakingResultPage({
             pageNo: page.currentPage,
@@ -86,7 +92,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmStockTakingResultApi.StockTakingResult>,
+  } as VxeTableGridOptions<MesWmStockTakingTaskResultRespVO>,
 });
 
 defineExpose({ refresh: handleRefresh });
@@ -104,7 +110,7 @@ defineExpose({ refresh: handleRefresh });
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-stock-taking-task:update'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -116,7 +122,7 @@ defineExpose({ refresh: handleRefresh });
               label: $t('common.edit'),
               type: 'link',
               icon: ACTION_ICON.EDIT,
-              onClick: handleEdit.bind(null, row),
+              onClick: handleForm.bind(null, row),
             },
             {
               label: $t('common.delete'),

@@ -1,6 +1,7 @@
+<!-- 考核结果设置列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceResultTemplateApi } from '#/api/hrm/performance/config/result-template';
+import type { HrmPerformanceResultTemplateRespVO } from '#/api/hrm/performance/config/result-template';
 
 import { ref } from 'vue';
 
@@ -28,30 +29,38 @@ const [FormModal, formModalApi] = useVbenModal({
 
 const checkedIds = ref<number[]>([]);
 
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-function handleCreate() {
-  formModalApi.setData({ type: 'create' }).open();
+/** 新增或编辑考核结果模板 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-function handleEdit(
-  row: HrmPerformanceResultTemplateApi.PerformanceResultTemplate,
-) {
-  formModalApi.setData({ type: 'update', id: row.id }).open();
-}
-
+/** 删除考核结果模板 */
 async function handleDelete(id: number) {
-  await confirm($t('ui.actionMessage.deleteConfirm'));
+  try {
+    await confirm($t('ui.actionMessage.deleteConfirm'));
+  } catch {
+    return;
+  }
   await deletePerformanceResultTemplate(id);
   message.success($t('ui.actionMessage.deleteSuccess'));
   handleRefresh();
 }
 
+/** 批量删除考核结果模板 */
 async function handleDeleteBatch() {
-  if (checkedIds.value.length === 0) return;
-  await confirm($t('ui.actionMessage.deleteConfirm'));
+  if (checkedIds.value.length === 0) {
+    return;
+  }
+  try {
+    await confirm($t('ui.actionMessage.deleteConfirm'));
+  } catch {
+    return;
+  }
   await deletePerformanceResultTemplateList(checkedIds.value);
   checkedIds.value = [];
   message.success($t('ui.actionMessage.deleteSuccess'));
@@ -76,19 +85,19 @@ const [Grid, gridApi] = useVbenVxeGrid({
     rowConfig: { keyField: 'id', isHover: true },
     checkboxConfig: { highlight: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmPerformanceResultTemplateApi.PerformanceResultTemplate>,
+  } as VxeTableGridOptions<HrmPerformanceResultTemplateRespVO>,
   gridEvents: {
     checkboxAll: ({
       records,
     }: {
-      records: HrmPerformanceResultTemplateApi.PerformanceResultTemplate[];
+      records: HrmPerformanceResultTemplateRespVO[];
     }) => {
       checkedIds.value = records.map((r) => r.id!).filter(Boolean);
     },
     checkboxChange: ({
       records,
     }: {
-      records: HrmPerformanceResultTemplateApi.PerformanceResultTemplate[];
+      records: HrmPerformanceResultTemplateRespVO[];
     }) => {
       checkedIds.value = records.map((r) => r.id!).filter(Boolean);
     },
@@ -114,7 +123,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:performance:result-template:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: '批量删除',
@@ -136,7 +145,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:performance:result-template:update'],
-              onClick: () => handleEdit(row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

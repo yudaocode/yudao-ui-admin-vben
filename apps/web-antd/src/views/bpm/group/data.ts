@@ -1,20 +1,24 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemUserApi } from '#/api/system/user';
+import type {
+  BpmUserGroupRespVO,
+  BpmUserGroupSaveReqVO,
+} from '#/api/bpm/user-group';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Tag } from 'ant-design-vue';
 
 import { z } from '#/adapter/form';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
+import { UserSelect } from '#/views/system/user/components';
 
-/** 关联数据 */
-let userList: SystemUserApi.User[] = [];
+let userList: UserSimpleRespVO[] = []; // 关联数据
 
 /** 刷新列表关联数据 */
 export async function refreshGridRelatedData() {
@@ -22,7 +26,7 @@ export async function refreshGridRelatedData() {
 }
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<BpmUserGroupSaveReqVO>[] {
   return [
     {
       fieldName: 'id',
@@ -52,12 +56,10 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userIds',
       label: '成员',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         placeholder: '请选择成员',
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         mode: 'multiple',
       },
       rules: z
@@ -75,7 +77,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -102,7 +104,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         placeholder: '请选择状态',
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         allowClear: true,
       },
     },
@@ -119,7 +121,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<BpmUserGroupRespVO>['columns'] {
   return [
     {
       field: 'id',

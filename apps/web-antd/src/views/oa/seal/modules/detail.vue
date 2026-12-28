@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaSealApi } from '#/api/oa/seal';
+import type { OaSealRespVO } from '#/api/oa/seal';
 
 import { ref } from 'vue';
 
@@ -12,7 +12,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<OaSealApi.Seal>(); // 印章详情
+const detailData = ref<OaSealRespVO>(); // 印章详情
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -23,17 +23,16 @@ const [Descriptions] = useDescription({
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = undefined;
+      detailData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { id: number };
     if (!data?.id) {
       return;
     }
     modalApi.lock();
     try {
-      formData.value = await getSeal(data.id);
+      detailData.value = await getSeal(data.id);
     } finally {
       modalApi.unlock();
     }
@@ -48,10 +47,9 @@ const [Modal, modalApi] = useVbenModal({
     :show-cancel-button="false"
     :show-confirm-button="false"
   >
-    <Descriptions :data="formData">
+    <Descriptions :data="detailData">
       <template #picUrl="{ data }">
         <Image v-if="data?.picUrl" :src="data.picUrl" class="h-25 w-25" />
-        <span v-else>-</span>
       </template>
     </Descriptions>
   </Modal>

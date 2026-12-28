@@ -17,8 +17,7 @@ export interface ApiComponentProps {
   component: Component;
   /** 是否将value从数字转为string */
   numberToString?: boolean;
-  /** 获取options数据的函数 */
-  api?: (arg?: any) => Promise<ApiComponentOptionsItem[] | Record<string, any>>;
+  api?: (arg?: any) => Promise<ApiComponentOptionsItem[] | Record<string, any>>; // 获取options数据的函数
   /** 传递给api的参数 */
   params?: Record<string, any>;
   /** 从api返回的结果中提取options数组的字段名 */

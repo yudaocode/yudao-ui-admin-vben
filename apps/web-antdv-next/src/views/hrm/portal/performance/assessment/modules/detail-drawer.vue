@@ -1,11 +1,15 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/performance/assessment';
+import type {
+  HrmPerformanceAssessmentRespVO,
+  HrmPerformanceProcessRecordRespVO,
+} from '#/api/hrm/performance/assessment';
+import type { HrmPortalPerformanceAssessmentRespVO } from '#/api/hrm/portal/performance/assessment';
 
 import { nextTick, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, HrmPerformanceStageType } from '@vben/constants';
 import { getFileNameFromUrl, openWindow } from '@vben/utils';
 
 import {
@@ -24,24 +28,21 @@ import {
   getPerformanceAssessmentProcessRecordList,
 } from '#/api/hrm/portal/performance/assessment';
 import { DictTag } from '#/components/dict-tag';
-import ProcessRecordTimeline from '#/views/hrm/performance/assessment/components/process-record-timeline.vue';
-import { HrmPerformanceStageType } from '#/views/hrm/utils/constants';
+import { ProcessRecordTimeline } from '#/views/hrm/performance/assessment/components';
 import {
   formatHrmDate,
   formatHrmDateTime,
   formatHrmScore,
-} from '#/views/hrm/utils/format';
+} from '#/views/hrm/utils';
 
 import { useQuotaGridColumns, useReviewGridColumns } from '../data';
 
 defineOptions({ name: 'HrmPortalPerformanceAssessmentDetail' });
 
 const activeTab = ref('detail');
-const assessment =
-  ref<HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment>();
-const recordList = ref<HrmPortalPerformanceAssessmentApi.ProcessRecord[]>([]);
-type PerformanceAssessment =
-  HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment;
+const assessment = ref<HrmPerformanceAssessmentRespVO>();
+const recordList = ref<HrmPerformanceProcessRecordRespVO[]>([]);
+type PerformanceAssessment = HrmPerformanceAssessmentRespVO;
 type PerformanceQuota = NonNullable<PerformanceAssessment['quotas']>[number];
 type PerformanceReviewStage = NonNullable<
   PerformanceAssessment['reviewStages']
@@ -79,8 +80,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
     }
     const { row, taskType } = drawerApi.getData() as {
       row:
-        | HrmPortalPerformanceAssessmentApi.AssessmentSummary
-        | HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment;
+        | HrmPerformanceAssessmentRespVO
+        | HrmPortalPerformanceAssessmentRespVO;
       taskType?: number;
     };
     if (!row?.id) {
@@ -89,8 +90,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
     }
     let stageId: number | undefined;
     if (taskType !== undefined) {
-      const task =
-        row as HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment;
+      const task = row as HrmPerformanceAssessmentRespVO;
       stageId =
         taskType === HrmPerformanceStageType.OTHER_SCORE
           ? task.currentReviewStage?.id
@@ -128,7 +128,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
       <TabPane key="detail" tab="绩效详情">
         <Descriptions v-if="assessment" bordered :column="2" size="small">
           <DescriptionsItem label="考核名称" :span="2">
-            {{ assessment.name || '-' }}
+            {{ assessment.name }}
           </DescriptionsItem>
           <DescriptionsItem label="开始日期">
             {{ formatHrmDate(assessment.startTime) }}
@@ -146,16 +146,16 @@ const [Drawer, drawerApi] = useVbenDrawer({
             {{ formatHrmScore(assessment.score) }}
           </DescriptionsItem>
           <DescriptionsItem label="绩效等级">
-            {{ assessment.resultLevel || '-' }}
+            {{ assessment.resultLevel }}
           </DescriptionsItem>
           <DescriptionsItem label="绩效系数">
-            {{ assessment.coefficient ?? '-' }}
+            {{ assessment.coefficient }}
           </DescriptionsItem>
           <DescriptionsItem label="归档时间" :span="2">
             {{ formatHrmDateTime(assessment.archiveTime) }}
           </DescriptionsItem>
           <DescriptionsItem label="指标确认人">
-            {{ assessment.targetConfirmationEmployeeName || '-' }}
+            {{ assessment.targetConfirmationEmployeeName }}
           </DescriptionsItem>
           <DescriptionsItem label="指标确认结果">
             <Tag
@@ -170,22 +170,21 @@ const [Drawer, drawerApi] = useVbenDrawer({
             >
               已退回
             </Tag>
-            <span v-else>-</span>
           </DescriptionsItem>
           <DescriptionsItem label="自评说明" :span="2">
-            {{ assessment.selfComment || '-' }}
+            {{ assessment.selfComment }}
           </DescriptionsItem>
           <DescriptionsItem label="评分说明" :span="2">
-            {{ assessment.reviewerComment || '-' }}
+            {{ assessment.reviewerComment }}
           </DescriptionsItem>
           <DescriptionsItem label="结果说明" :span="2">
-            {{ assessment.resultComment || '-' }}
+            {{ assessment.resultComment }}
           </DescriptionsItem>
           <DescriptionsItem label="结果确认时间" :span="2">
             {{ formatHrmDateTime(assessment.resultConfirmationTime) }}
           </DescriptionsItem>
           <DescriptionsItem label="指标确认意见" :span="2">
-            {{ assessment.targetConfirmationComment || '-' }}
+            {{ assessment.targetConfirmationComment }}
           </DescriptionsItem>
           <DescriptionsItem label="申诉状态">
             <DictTag
@@ -200,7 +199,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
             {{ formatHrmDateTime(assessment.appealTime) }}
           </DescriptionsItem>
           <DescriptionsItem label="申诉原因" :span="2">
-            {{ assessment.appealReason || '-' }}
+            {{ assessment.appealReason }}
           </DescriptionsItem>
           <DescriptionsItem label="申诉附件" :span="2">
             <div
@@ -216,10 +215,9 @@ const [Drawer, drawerApi] = useVbenDrawer({
                 {{ getFileNameFromUrl(url) }}
               </Button>
             </div>
-            <span v-else>-</span>
           </DescriptionsItem>
           <DescriptionsItem label="申诉审批意见" :span="2">
-            {{ assessment.appealComment || '-' }}
+            {{ assessment.appealComment }}
           </DescriptionsItem>
         </Descriptions>
 

@@ -65,6 +65,7 @@ function handleUploadSuccess({ data, source }: any) {
 }
 
 const closeModal = () => modalApi.close();
+
 const openModal = () => modalApi.open();
 
 defineExpose({

@@ -1,6 +1,7 @@
+<!-- SN 码明细详情页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmSnApi } from '#/api/mes/wm/sn';
+import type { MesWmSnGroupRespVO, MesWmSnRespVO } from '#/api/mes/wm/sn';
 
 import { nextTick, ref } from 'vue';
 
@@ -20,7 +21,7 @@ defineOptions({ name: 'MesWmSnDetail' });
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 
 /** 查看 SN 码条码 */
-function handleBarcode(row: MesWmSnApi.Sn) {
+function handleBarcode(row: MesWmSnRespVO) {
   if (!row.id) {
     message.warning('缺少 SN 码编号，无法查看条码');
     return;
@@ -34,7 +35,7 @@ function handleBarcode(row: MesWmSnApi.Sn) {
 }
 
 /** 加载 SN 码明细 */
-async function loadDetail(row?: MesWmSnApi.SnGroup) {
+async function loadDetail(row?: MesWmSnGroupRespVO) {
   if (!row?.uuid) {
     await gridApi.grid?.loadData([]);
     return;
@@ -62,7 +63,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesWmSnApi.Sn>,
+  } as VxeTableGridOptions<MesWmSnRespVO>,
 });
 
 const [Modal, modalApi] = useVbenModal({
@@ -74,7 +75,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     await nextTick();
-    await loadDetail(modalApi.getData() as MesWmSnApi.SnGroup);
+    await loadDetail(modalApi.getData() as MesWmSnGroupRespVO);
   },
 });
 </script>

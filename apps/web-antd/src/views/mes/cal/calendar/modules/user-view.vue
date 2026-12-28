@@ -1,15 +1,14 @@
 <script lang="ts" setup>
-import type { SystemUserApi } from '#/api/system/user';
-
 import { onMounted, ref } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
 
-import { Button, Form, FormItem, Select } from 'ant-design-vue';
+import { Button, Form, FormItem } from 'ant-design-vue';
 
-import { getSimpleUserList } from '#/api/system/user';
+import { UserSelect } from '#/views/system/user/components';
 
-import { CalendarPanel, useCalendar } from '../components';
+import CalendarPanel from './panel.vue';
+import { useCalendar } from './use-calendar';
 
 const {
   calendarDayMap,
@@ -22,7 +21,6 @@ const {
 } = useCalendar();
 
 const userId = ref<number>();
-const userOptions = ref<SystemUserApi.User[]>([]);
 
 /** 查询当前月份的排班日历，按选中人员过滤 */
 function doFetch() {
@@ -44,10 +42,10 @@ watchMonth(() => {
   }
 });
 
-onMounted(async () => {
-  // 假期列表与人员列表并行加载，避免假期接口无权限或异常时阻断人员排班查询
+/** 初始化 */
+onMounted(() => {
+  // 人员列表由 UserSelect 独立加载，假期接口无权限或异常时不阻断人员排班查询
   void loadHolidays();
-  userOptions.value = await getSimpleUserList();
 });
 </script>
 
@@ -56,18 +54,11 @@ onMounted(async () => {
     <!-- 顶部：人员选择 -->
     <Form layout="inline" class="mb-2.5">
       <FormItem label="人员">
-        <Select
-          v-model:value="userId"
+        <UserSelect
+          v-model="userId"
           allow-clear
-          show-search
           placeholder="请输入人员姓名搜索"
           class="!w-[200px]"
-          :options="userOptions"
-          :field-names="{ label: 'nickname', value: 'id' }"
-          :filter-option="
-            (input: string, option: any) =>
-              (option?.nickname ?? '').includes(input)
-          "
           @change="onUserQuery"
         />
       </FormItem>

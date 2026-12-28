@@ -10,7 +10,7 @@ import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import {
   ElButton,
@@ -27,15 +27,15 @@ import {
 
 defineOptions({ name: 'FmsInitialBalanceImportForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
-const formLoading = ref(false); // 导入的加载中
-const templateLoading = ref(false); // 模板下载的加载中
-const accountSetId = ref(0); // 账套编号
-const file = ref<File>(); // 待导入的文件
-const uploadRef = ref<UploadInstance>(); // 上传组件
-const fileList = ref<UploadUserFile[]>([]); // 上传组件的文件列表
-const result = ref<number>(); // 导入数量
+const formLoading = ref(false);
+const templateLoading = ref(false);
+const accountSetId = ref(0);
+const file = ref<File>();
+const uploadRef = ref<UploadInstance>();
+const fileList = ref<UploadUserFile[]>([]);
+const result = ref<number>(); // 导入的末级科目数量
 
 const [Modal, modalApi] = useVbenModal({
   showCancelButton: false,
@@ -63,7 +63,9 @@ function handleRemove() {
 /** 文件数超出提示 */
 function handleExceed(files: File[]) {
   const file = files[0] as undefined | UploadRawFile;
-  if (!file) return;
+  if (!file) {
+    return;
+  }
   uploadRef.value?.clearFiles();
   file.uid = genFileId();
   uploadRef.value?.handleStart(file);
@@ -77,10 +79,7 @@ async function downloadTemplate() {
   templateLoading.value = true;
   try {
     const data = await getInitialBalanceImportTemplate(accountSetId.value);
-    downloadFileFromBlobPart({
-      fileName: '财务初始余额导入模板.xlsx',
-      source: data,
-    });
+    download.excel(data, '财务初始余额导入模板.xlsx');
   } finally {
     templateLoading.value = false;
   }

@@ -1,13 +1,15 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaTravelReimbursementRespVO } from '#/api/oa/travel/reimbursement';
+
+import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { handleTree } from '@vben/utils';
+import { getBoolDictOptions } from '@vben/hooks';
 
-import { getSimpleDeptList } from '#/api/system/dept';
 import { getRangePickerDefaultProps } from '#/utils';
 import { getStatusOptions } from '#/views/oa/travel/apply/data';
+import { DeptSelect } from '#/views/system/dept/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -34,12 +36,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '申请部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         placeholder: '请选择申请部门',
         allowClear: true,
         treeDefaultExpandAll: true,
@@ -59,7 +58,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '支付状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_PAY_STATUS, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.OA_PAY_STATUS),
         allowClear: true,
         placeholder: '请选择支付状态',
       },
@@ -68,7 +67,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaTravelReimbursementRespVO>['columns'] {
   return [
     {
       field: 'no',

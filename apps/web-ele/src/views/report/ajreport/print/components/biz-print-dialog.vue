@@ -26,11 +26,10 @@ import { getPrintByCode } from '#/api/report/ajreport/print';
 defineOptions({ name: 'BizPrintDialog' });
 
 defineProps<{
-  /** 业务名称，用于弹窗标题 */
-  title: string;
+  title: string; // 业务名称，用于弹窗标题
 }>();
 
-const dialogVisible = ref(false); // 弹窗的是否展示
+const dialogVisible = ref(false);
 const rows = ref<Record<string, any>[]>([]); // 打印行：业务页已映射好的数据
 const templateCode = ref(''); // 业务绑定的模板编码
 const loadedCode = ref(''); // 已读取到的模板编码，用作 PDF 文件名
@@ -44,8 +43,7 @@ const renderKey = ref(0); // 每次预览重建预览组件
 const previewRef = ref<InstanceType<typeof PrintPreview>>(); // 预览组件 Ref
 let previewController: AbortController | undefined; // 当前模板请求：再次预览、重开、关闭时中止
 
-/** 读取模板或生成 PDF 进行中：期间不再预览、打印 */
-const busy = computed(() => layoutLoading.value || pdfLoading.value);
+const busy = computed(() => layoutLoading.value || pdfLoading.value); // 读取模板或生成 PDF 进行中：期间不再预览、打印
 
 /** 清除当前预览：内容、页数、打印与下载状态 */
 function clearPreview() {
@@ -59,10 +57,9 @@ function clearPreview() {
   loadedCode.value = '';
 }
 
-/** 单条传对象，多条传数组（每条一份，页码续排） */
 const previewData = computed(() =>
   rows.value.length === 1 ? rows.value[0]! : rows.value,
-);
+); // 单条传对象，多条传数组（每条一份，页码续排）
 const emptyText = computed(() =>
   layoutLoading.value ? '正在读取打印模板…' : '打印模板未能预览',
 );
@@ -89,8 +86,6 @@ function open(data: Record<string, any> | Record<string, any>[], code: string) {
   dialogVisible.value = true;
   void handlePreview();
 }
-
-defineExpose({ open });
 
 /** 预览模板 */
 async function handlePreview() {
@@ -191,6 +186,9 @@ function reset() {
   templateCode.value = '';
   clearPreview();
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open });
 </script>
 
 <template>

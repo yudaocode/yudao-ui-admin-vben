@@ -3,21 +3,18 @@ import type { SimpleFlowNode } from '../../consts';
 
 import { getCurrentInstance, inject, nextTick, ref, watch } from 'vue';
 
-import { BpmNodeTypeEnum } from '@vben/constants';
+import {
+  BpmNodeTypeEnum,
+  BpmSimpleModeConditionTypeEnum,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { cloneDeep, buildShortUUID as generateUUID } from '@vben/utils';
+import { cloneDeep, buildShortId as generateUUID } from '@vben/utils';
 
 import { Button, Input } from 'ant-design-vue';
 
-import {
-  ConditionType,
-  DEFAULT_CONDITION_GROUP_VALUE,
-  NODE_DEFAULT_TEXT,
-} from '../../consts';
-import {
-  getDefaultInclusiveConditionNodeName,
-  useTaskStatusClass,
-} from '../../helpers';
+import { DEFAULT_CONDITION_GROUP_VALUE, NODE_DEFAULT_TEXT } from '../../consts';
+import { useTaskStatusClass } from '../../helpers';
+import { getDefaultInclusiveConditionNodeName } from '../../utils';
 import ConditionNodeConfig from '../nodes-config/condition-node-config.vue';
 import ProcessNodeTree from '../process-node-tree.vue';
 import NodeHandler from './node-handler.vue';
@@ -26,12 +23,9 @@ defineOptions({
   name: 'InclusiveNode',
 });
 
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true,
-  },
-});
+const props = defineProps<{
+  flowNode: SimpleFlowNode;
+}>();
 
 // 定义事件，更新父组件
 const emits = defineEmits<{
@@ -41,7 +35,7 @@ const emits = defineEmits<{
     currentNode: SimpleFlowNode,
     nodeType: number,
   ];
-  'update:modelValue': [node: SimpleFlowNode | undefined];
+  'update:flowNode': [node: SimpleFlowNode | undefined];
 }>();
 
 const { proxy } = getCurrentInstance() as any;
@@ -62,7 +56,6 @@ const inputRefs = ref<HTMLInputElement[]>([]);
 // 节点名称输入框显示状态
 const showInputs = ref<boolean[]>([]);
 
-// 监听显示状态变化
 watch(
   showInputs,
   (newValues) => {
@@ -79,7 +72,7 @@ watch(
   { deep: true },
 );
 
-// 修改节点名称
+/** 修改节点名称 */
 function changeNodeName(index: number) {
   showInputs.value[index] = false;
   const conditionNode = currentNode.value.conditionNodes?.at(
@@ -93,11 +86,12 @@ function changeNodeName(index: number) {
     );
 }
 
-// 点击条件名称
+/** 点击条件名称 */
 function clickEvent(index: number) {
   showInputs.value[index] = true;
 }
 
+/** 打开条件节点配置 */
 function conditionNodeConfig(nodeId: string) {
   if (readonly) {
     return;
@@ -106,7 +100,7 @@ function conditionNodeConfig(nodeId: string) {
   conditionNode.open();
 }
 
-// 新增条件
+/** 新增条件 */
 function addCondition() {
   const conditionNodes = currentNode.value.conditionNodes;
   if (conditionNodes) {
@@ -121,7 +115,7 @@ function addCondition() {
       conditionNodes: [],
       conditionSetting: {
         defaultFlow: false,
-        conditionType: ConditionType.RULE,
+        conditionType: BpmSimpleModeConditionTypeEnum.RULE,
         conditionGroups: cloneDeep(DEFAULT_CONDITION_GROUP_VALUE),
       },
     };
@@ -129,7 +123,7 @@ function addCondition() {
   }
 }
 
-// 删除条件
+/** 删除条件 */
 function deleteCondition(index: number) {
   const conditionNodes = currentNode.value.conditionNodes;
   if (conditionNodes) {
@@ -137,12 +131,12 @@ function deleteCondition(index: number) {
     if (conditionNodes.length === 1) {
       const childNode = currentNode.value.childNode;
       // 更新此节点为后续孩子节点
-      emits('update:modelValue', childNode);
+      emits('update:flowNode', childNode);
     }
   }
 }
 
-// 移动节点
+/** 移动节点 */
 function moveNode(index: number, to: number) {
   // -1 ：向左  1： 向右
   if (
@@ -158,7 +152,7 @@ function moveNode(index: number, to: number) {
   }
 }
 
-// 递归从父节点中查询匹配的节点
+/** 递归从父节点中查询匹配的节点 */
 function recursiveFindParentNode(
   nodeList: SimpleFlowNode[],
   node: SimpleFlowNode,

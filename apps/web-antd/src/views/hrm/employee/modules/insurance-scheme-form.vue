@@ -6,13 +6,15 @@ import { useVbenForm, useVbenModal } from '@vben/common-ui';
 import { message } from 'ant-design-vue';
 
 import { updateEmployeeScheme } from '#/api/hrm/insurance/employee-info';
-import { executeBatch } from '#/views/hrm/utils/batch';
+import { executeBatch } from '#/views/hrm/utils';
 
 import { useInsuranceSchemeFormSchema } from '../data';
 
 defineOptions({ name: 'HrmEmployeeInsuranceSchemeForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const employeeIds = ref<number[]>([]);
 
 const [Form, formApi] = useVbenForm({
@@ -25,7 +27,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const { schemeId } = await formApi.getValues();
@@ -34,7 +38,9 @@ const [Modal, modalApi] = useVbenModal({
           updateEmployeeScheme(employeeId, schemeId as number),
         ),
       );
-      if (!success) return;
+      if (!success) {
+        return;
+      }
       message.success('参保方案设置成功');
       await modalApi.close();
       emit('success');
@@ -43,7 +49,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const ids = (modalApi.getData() as number[]) || [];
     employeeIds.value = ids;
     await formApi.reset();

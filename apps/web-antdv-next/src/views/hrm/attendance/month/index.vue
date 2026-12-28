@@ -1,12 +1,13 @@
+<!-- 月度考勤管理 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceStatisticsApi } from '#/api/hrm/attendance/statistics';
+import type { HrmAttendanceMonthRecordRespVO } from '#/api/hrm/attendance/statistics';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button } from 'antdv-next';
 
@@ -27,11 +28,13 @@ defineOptions({ name: 'HrmAttendanceMonth' });
 const router = useRouter();
 const exportLoading = ref(false);
 
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-function openDetail(row: HrmAttendanceStatisticsApi.MonthRecord) {
+/** 查看月度考勤详情 */
+function openDetail(row: HrmAttendanceMonthRecordRespVO) {
   router.push({
     name: 'HrmAttendanceMonthDetail',
     params: {
@@ -44,23 +47,23 @@ function openDetail(row: HrmAttendanceStatisticsApi.MonthRecord) {
   });
 }
 
+/** 导出月度考勤汇总 */
 async function handleExport() {
-  exportLoading.value = true;
   try {
     await confirm({
       content: '确认导出当前筛选条件下的月度考勤汇总吗？',
       title: '导出确认',
     });
+  } catch {
+    return;
+  }
+  exportLoading.value = true;
+  try {
     const formValues = await gridApi.formApi.getValues();
     const data = await exportAttendanceMonthRecord(
       buildMonthQueryParams(formValues),
     );
-    downloadFileFromBlobPart({
-      fileName: '员工月度考勤汇总.xls',
-      source: data,
-    });
-  } catch {
-    //
+    download.excel(data, '员工月度考勤汇总.xls');
   } finally {
     exportLoading.value = false;
   }
@@ -81,13 +84,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getAttendanceMonthRecordPage({
+        query: async ({ page }, formValues) =>
+          getAttendanceMonthRecordPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...buildMonthQueryParams(formValues),
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -98,7 +100,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<HrmAttendanceStatisticsApi.MonthRecord>,
+  } as VxeTableGridOptions<HrmAttendanceMonthRecordRespVO>,
 });
 </script>
 

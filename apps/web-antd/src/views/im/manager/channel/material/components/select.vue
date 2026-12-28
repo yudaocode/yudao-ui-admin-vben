@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ImManagerChannelMaterialApi } from '#/api/im/manager/channel/material';
+import type { ImChannelMaterialRespVO } from '#/api/im/manager/channel/material';
 
 import { computed, ref, watch } from 'vue';
 
@@ -29,7 +29,7 @@ const emit = defineEmits<{
 }>();
 
 const loading = ref(false);
-const materialList = ref<ImManagerChannelMaterialApi.Material[]>([]);
+const materialList = ref<ImChannelMaterialRespVO[]>([]);
 
 const value = computed({
   get: () => props.modelValue,
@@ -55,7 +55,16 @@ async function loadMaterialList(channelId?: number) {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return materialList.value.find((item) => item.id === id)?.title ?? '';
+}
+
 watch(() => props.channelId, loadMaterialList, { immediate: true });
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

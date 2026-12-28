@@ -1,9 +1,10 @@
+<!-- 客户列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpCustomerApi } from '#/api/erp/sale/customer';
+import type { ErpCustomerRespVO } from '#/api/erp/sale/customer';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElLoading, ElMessage } from 'element-plus';
 
@@ -17,45 +18,53 @@ import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
+import ImportForm from './modules/import-form.vue';
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+const [ImportModal, importModalApi] = useVbenModal({
+  connectedComponent: ImportForm,
+  destroyOnClose: true,
+});
+
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportCustomer(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '客户信息.xls', source: data });
-}
-
-/** 创建客户 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑客户 */
-function handleEdit(row: ErpCustomerApi.Customer) {
-  formModalApi.setData(row).open();
+/** 新增或编辑客户 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除客户 */
-async function handleDelete(row: ErpCustomerApi.Customer) {
+async function handleDelete(row: ErpCustomerRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteCustomer(row.id as number);
+    // 发起删除
+    await deleteCustomer(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
+}
+
+/** 导入客户 */
+function handleImport() {
+  importModalApi.open();
+}
+
+/** 导出客户 */
+async function handleExport() {
+  const data = await exportCustomer(await gridApi.formApi.getValues());
+  download.excel(data, '客户信息.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -68,13 +77,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getCustomerPage({
+        query: async ({ page }, formValues) =>
+          getCustomerPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -85,7 +93,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpCustomerApi.Customer>,
+  } as VxeTableGridOptions<ErpCustomerRespVO>,
 });
 </script>
 
@@ -97,7 +105,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/erp/sale/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
     <Grid table-title="客户列表">
       <template #toolbar-tools>
         <TableAction
@@ -107,7 +114,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['erp:customer:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
+            },
+            {
+              label: $t('ui.actionTitle.import'),
+              type: 'primary',
+              icon: ACTION_ICON.UPLOAD,
+              auth: ['erp:customer:create'],
+              onClick: handleImport,
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -128,7 +142,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['erp:customer:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -145,5 +159,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <ImportModal @success="handleRefresh" />
   </Page>
 </template>

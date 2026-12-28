@@ -1,12 +1,14 @@
+<!-- 我的工资条列表页 -->
 <script lang="ts" setup>
 import type { SalarySlipFilterValues } from './data';
 
-import type { HrmPortalSalarySlipApi } from '#/api/hrm/portal/salary/slip';
+import type { HrmPortalSalarySlipRespVO } from '#/api/hrm/portal/salary/slip';
 
 import { nextTick, onActivated, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import { HrmSalarySlipSort } from '@vben/constants';
 
 import { ElCard, ElEmpty, ElTag } from 'element-plus';
 
@@ -15,8 +17,7 @@ import {
   getSalarySlipList,
   markSalarySlipRead,
 } from '#/api/hrm/portal/salary/slip';
-import { HrmSalarySlipSort } from '#/views/hrm/utils/constants';
-import { checkHrmPortalAccess } from '#/views/hrm/utils/employee';
+import { checkHrmPortalAccess } from '#/views/hrm/utils';
 
 import { buildSalarySlipListParams, useFilterFormSchema } from './data';
 import SalarySlipGrid from './modules/slip-grid.vue';
@@ -27,7 +28,7 @@ const router = useRouter();
 const accessible = ref(false);
 const initialized = ref(false);
 const loading = ref(false);
-const slips = ref<HrmPortalSalarySlipApi.PortalSalarySlip[]>([]);
+const slips = ref<HrmPortalSalarySlipRespVO[]>([]);
 
 /** 加载工资条 */
 async function loadSlips(values?: SalarySlipFilterValues) {

@@ -1,14 +1,19 @@
+<!-- 多栏账页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
-import type { FmsLedgerApi } from '#/api/fms/ledger';
+import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
+import type {
+  FmsLedgerDetailRespVO,
+  FmsLedgerListReqVO,
+  FmsLedgerMultiColumnRespVO,
+} from '#/api/fms/ledger';
 
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
 import {
-  downloadFileFromBlobPart,
+  download,
   formatDate,
   handleTree,
   traverseTreeValues,
@@ -17,14 +22,14 @@ import {
 import { ElButton, ElCard } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getSubjectSimpleList } from '#/api/fms/config/subject';
+import { getSimpleSubjectList } from '#/api/fms/config/subject';
 import {
   exportLedgerMultiColumn,
   getLedgerMultiColumn,
 } from '#/api/fms/ledger';
-import FmsLedgerSearchBar from '#/views/fms/ledger/components/ledger-search-bar.vue';
+import { FmsLedgerSearchBar } from '#/views/fms/ledger/components';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { buildPeriodFilename } from '#/views/fms/utils/format';
+import { buildPeriodFilename } from '#/views/fms/utils';
 
 import {
   buildMultiColumnColumns,
@@ -36,20 +41,20 @@ import {
 defineOptions({ name: 'FmsMultiColumnLedger' });
 
 const router = useRouter();
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const subjects = ref<FmsSubjectApi.Subject[]>([]); // 会计科目树
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const subjects = ref<FmsSubjectRespVO[]>([]);
 const multiColumnSubjects = computed(() =>
   filterParentSubjects(subjects.value),
-); // 含下级科目的科目树
-const result = reactive<FmsLedgerApi.MultiColumn>({ columns: [], rows: [] }); // 多栏账查询结果
-const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
-const queryParams = reactive<FmsLedgerApi.ListReq>({
+);
+const result = reactive<FmsLedgerMultiColumnRespVO>({ columns: [], rows: [] });
+const currentMonth = formatDate(new Date(), 'YYYY-MM');
+const queryParams = reactive<FmsLedgerListReqVO>({
   accountSetId: 0,
   startMonth: currentMonth,
   endMonth: currentMonth,
 });
-const exportLoading = ref(false); // 导出的加载中
+const exportLoading = ref(false);
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -62,19 +67,25 @@ const [Grid, gridApi] = useVbenVxeGrid({
           if (!accountSetId.value || !queryParams.subjectId) {
             result.columns = [];
             result.rows = [];
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           Object.assign(result, await getLedgerMultiColumn(queryParams));
           gridApi.setGridOptions({
             columns: buildMultiColumnColumns(result.columns),
           });
-          return { list: result.rows, total: result.rows.length };
+          return {
+            list: result.rows,
+            total: result.rows.length,
+          };
         },
       },
     },
     rowClassName: getLedgerRowClassName,
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<FmsLedgerApi.Detail>,
+  } as VxeTableGridOptions<FmsLedgerDetailRespVO>,
 });
 
 watch(accountSetId, () => init());
@@ -90,7 +101,7 @@ async function init() {
   }
   queryParams.accountSetId = accountSetId.value;
   const [subjectList, accountingMonth] = await Promise.all([
-    getSubjectSimpleList(accountSetId.value),
+    getSimpleSubjectList({ accountSetId: accountSetId.value }),
     fmsStore.loadCurrentMonth(),
   ]);
   subjects.value = handleTree(subjectList);
@@ -106,14 +117,14 @@ async function init() {
 }
 
 /** 处理查询条件变化 */
-function handleQuery(value: Omit<FmsLedgerApi.ListReq, 'accountSetId'>) {
+function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
   Object.assign(queryParams, value, { accountSetId: accountSetId.value || 0 });
   gridApi.reload();
 }
 
 /** 打开凭证详情 */
-function openVoucher(row: FmsLedgerApi.Detail) {
-  router.push({ path: '/fms/voucher/create', query: { id: row.voucherId } });
+function openVoucher(row: FmsLedgerDetailRespVO) {
+  router.push({ name: 'FmsVoucherCreate', query: { id: row.voucherId } });
 }
 
 /** 导出多栏账 */
@@ -121,23 +132,21 @@ async function handleExport() {
   exportLoading.value = true;
   try {
     const data = await exportLedgerMultiColumn(queryParams);
-    downloadFileFromBlobPart({
-      fileName: buildPeriodFilename(
+    download.excel(
+      data,
+      buildPeriodFilename(
         '多栏账',
         queryParams.startMonth,
         queryParams.endMonth,
       ),
-      source: data,
-    });
+    );
   } finally {
     exportLoading.value = false;
   }
 }
 
 /** 初始化 */
-onMounted(() => {
-  init();
-});
+onMounted(init);
 </script>
 
 <template>

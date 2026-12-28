@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { HrmEmployeeDeptStatisticsRespVO } from '#/api/hrm/employee';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 
 import { handleTree } from '@vben/utils';
 
@@ -16,7 +16,8 @@ export interface EmployeeStatistics {
 }
 
 /** 组织树行 */
-export interface HrmDeptRow extends SystemDeptApi.Dept {
+export interface HrmDeptRow extends DeptSimpleRespVO {
+  children?: HrmDeptRow[];
   directStatistics: EmployeeStatistics;
   totalStatistics: EmployeeStatistics;
 }
@@ -115,8 +116,8 @@ export async function getHrmDeptList(formValues?: {
 
 /** 构建含直属与下级统计的扁平部门列表 */
 function buildDeptList(
-  deptList: SystemDeptApi.Dept[],
-  statisticsList: HrmEmployeeApi.DeptStatistics[],
+  deptList: DeptSimpleRespVO[],
+  statisticsList: HrmEmployeeDeptStatisticsRespVO[],
 ): HrmDeptRow[] {
   const withDirect = deptList.map((dept) => {
     const found = statisticsList.find((item) => item.deptId === dept.id);
@@ -138,7 +139,7 @@ function buildDeptList(
   const totalMap = new Map<number, EmployeeStatistics>();
 
   function computeTotal(node: HrmDeptRow): EmployeeStatistics {
-    const children = (node.children || []) as HrmDeptRow[];
+    const children = node.children || [];
     const total: EmployeeStatistics = { ...node.directStatistics };
     for (const child of children) {
       const childTotal = computeTotal(child);
@@ -146,7 +147,7 @@ function buildDeptList(
       total.fullTimeCount += childTotal.fullTimeCount;
       total.nonFullTimeCount += childTotal.nonFullTimeCount;
     }
-    totalMap.set(node.id!, total);
+    totalMap.set(node.id, total);
     return total;
   }
 
@@ -155,7 +156,7 @@ function buildDeptList(
   return withDirect.map((dept) => ({
     ...dept,
     children: undefined,
-    totalStatistics: totalMap.get(dept.id!) || dept.directStatistics,
+    totalStatistics: totalMap.get(dept.id) || dept.directStatistics,
   }));
 }
 
@@ -166,7 +167,7 @@ function filterDeptList(deptList: HrmDeptRow[], name?: string): HrmDeptRow[] {
     return deptList;
   }
 
-  const byId = new Map(deptList.map((dept) => [dept.id!, dept]));
+  const byId = new Map(deptList.map((dept) => [dept.id, dept]));
   const matchedIds = new Set<number>();
 
   deptList.forEach((dept) => {
@@ -175,12 +176,12 @@ function filterDeptList(deptList: HrmDeptRow[], name?: string): HrmDeptRow[] {
     }
     let current: HrmDeptRow | undefined = dept;
     while (current) {
-      matchedIds.add(current.id!);
+      matchedIds.add(current.id);
       current = current.parentId ? byId.get(current.parentId) : undefined;
     }
   });
 
-  return deptList.filter((dept) => matchedIds.has(dept.id!));
+  return deptList.filter((dept) => matchedIds.has(dept.id));
 }
 
 /** 格式化直属人数和包含下级的人数 */

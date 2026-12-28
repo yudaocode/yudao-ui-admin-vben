@@ -15,6 +15,19 @@ const { isDark } = usePreferences();
 const { tokens } = useAntdDesignTokens();
 const direction = computed(() => localeDirection(i18n.global.locale.value));
 
+/** 获取暗色下的链接 token */
+function getDarkLinkTokens() {
+  const rootStyles = getComputedStyle(document.documentElement);
+  const getColor = (variable: string) =>
+    `hsl(${rootStyles.getPropertyValue(variable)})`;
+  const colorLink = getColor('--primary-300');
+  return {
+    colorLink,
+    colorLinkActive: colorLink,
+    colorLinkHover: getColor('--primary-200'),
+  };
+}
+
 const tokenTheme = computed(() => {
   const algorithm = isDark.value
     ? [theme.darkAlgorithm]
@@ -27,7 +40,7 @@ const tokenTheme = computed(() => {
 
   return {
     algorithm,
-    token: tokens,
+    token: isDark.value ? { ...tokens, ...getDarkLinkTokens() } : tokens,
   };
 });
 </script>

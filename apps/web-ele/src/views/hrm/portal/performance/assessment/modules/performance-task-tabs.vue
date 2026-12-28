@@ -1,19 +1,18 @@
 <script lang="ts" setup>
-import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/performance/assessment';
+import type { HrmPortalPerformanceTaskCountRespVO } from '#/api/hrm/portal/performance/assessment';
 
 import { computed } from 'vue';
 
+import { HrmPerformanceStageType } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { ElInput, ElTabPane, ElTabs } from 'element-plus';
-
-import { HrmPerformanceStageType } from '#/views/hrm/utils/constants';
 
 defineOptions({ name: 'HrmPortalPerformanceTaskTabs' });
 
 const props = defineProps<{
   statusTabs: Array<{ count: number; label: string; name: number }>;
-  taskCount: HrmPortalPerformanceAssessmentApi.TaskCount;
+  taskCount: HrmPortalPerformanceTaskCountRespVO;
 }>();
 
 const emit = defineEmits<{

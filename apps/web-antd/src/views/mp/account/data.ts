@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
-import type { VxeGridPropTypes } from '#/adapter/vxe-table';
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { MpAccountRespVO } from '#/api/mp/account';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -79,7 +80,7 @@ export function useFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 搜索表单配置 */
+/** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -94,8 +95,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 表格列配置 */
-export function useGridColumns(): VxeGridPropTypes.Columns {
+/** 列表的字段 */
+export function useGridColumns(): VxeTableGridOptions<MpAccountRespVO>['columns'] {
   return [
     {
       title: '名称',
@@ -117,9 +118,8 @@ export function useGridColumns(): VxeGridPropTypes.Columns {
       field: 'utl',
       minWidth: 360,
       slots: {
-        default: ({ row }) => {
-          return `http://服务端地址/admin-api/mp/open/${row.appId}`;
-        },
+        default: ({ row }) =>
+          `http://服务端地址/admin-api/mp/open/${row.appId}`,
       },
     },
     {

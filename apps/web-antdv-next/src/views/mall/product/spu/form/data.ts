@@ -1,12 +1,13 @@
 import type { VbenFormSchema } from '#/adapter/form';
 
-import { DeliveryTypeEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { handleTree } from '@vben/utils';
+import { markRaw } from 'vue';
 
-import { getSimpleBrandList } from '#/api/mall/product/brand';
-import { getCategoryList } from '#/api/mall/product/category';
-import { getSimpleTemplateList } from '#/api/mall/trade/delivery/expressTemplate';
+import { DeliveryTypeEnum, DICT_TYPE } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
+
+import { BrandSelect } from '#/views/mall/product/brand/components';
+import { ProductCategorySelect } from '#/views/mall/product/category/components';
+import { ExpressTemplateSelect } from '#/views/mall/trade/delivery/express-template/components';
 
 /** 基础设置的表单 */
 export function useInfoFormSchema(): VbenFormSchema[] {
@@ -32,13 +33,10 @@ export function useInfoFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'categoryId',
       label: '分类名称',
-      component: 'ApiTreeSelect',
+      component: markRaw(ProductCategorySelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () => {
-          const data = await getCategoryList({});
-          return handleTree(data);
-        },
-        fieldNames: { label: 'name', value: 'id', children: 'children' },
+        allowClear: false,
         placeholder: '请选择商品分类',
       },
       rules: 'required',
@@ -46,11 +44,9 @@ export function useInfoFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'brandId',
       label: '商品品牌',
-      component: 'ApiSelect',
+      component: markRaw(BrandSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleBrandList,
-        labelField: 'name',
-        valueField: 'id',
         allowClear: true,
         placeholder: '请选择商品品牌',
       },
@@ -219,19 +215,16 @@ export function useDeliveryFormSchema(): VbenFormSchema[] {
       label: '配送方式',
       component: 'CheckboxGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.TRADE_DELIVERY_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.TRADE_DELIVERY_TYPE),
       },
       rules: 'required',
     },
     {
       fieldName: 'deliveryTemplateId',
       label: '运费模板',
-      component: 'ApiSelect',
-      componentProps: {
-        api: getSimpleTemplateList,
-        labelField: 'name',
-        valueField: 'id',
-      },
+      component: markRaw(ExpressTemplateSelect),
+      modelPropName: 'modelValue',
+      componentProps: {},
       dependencies: {
         triggerFields: ['deliveryTypes'],
         show: (values) =>

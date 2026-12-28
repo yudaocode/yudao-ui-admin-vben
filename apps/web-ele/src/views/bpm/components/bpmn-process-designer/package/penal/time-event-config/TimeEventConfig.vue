@@ -24,7 +24,11 @@ const props = defineProps({
   },
 });
 
-const bpmnInstances = () => (window as any).bpmnInstances;
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any).bpmnInstances;
+}
+
 const type: Ref<string> = ref('time');
 const condition: Ref<string> = ref('');
 const valid: Ref<boolean> = ref(false);
@@ -32,15 +36,27 @@ const valid: Ref<boolean> = ref(false);
 const dateValue = ref();
 
 const placeholder = computed<string>(() => {
-  if (type.value === 'time') return '请输入时间';
-  if (type.value === 'duration') return '请输入持续时长';
-  if (type.value === 'cycle') return '请输入循环表达式';
+  if (type.value === 'time') {
+    return '请输入时间';
+  }
+  if (type.value === 'duration') {
+    return '请输入持续时长';
+  }
+  if (type.value === 'cycle') {
+    return '请输入循环表达式';
+  }
   return '';
 });
 const helpText = computed<string>(() => {
-  if (type.value === 'time') return '选择具体时间';
-  if (type.value === 'duration') return 'ISO 8601格式，如PT1H';
-  if (type.value === 'cycle') return 'CRON表达式或ISO 8601周期';
+  if (type.value === 'time') {
+    return '选择具体时间';
+  }
+  if (type.value === 'duration') {
+    return 'ISO 8601格式，如PT1H';
+  }
+  if (type.value === 'cycle') {
+    return 'CRON表达式或ISO 8601周期';
+  }
   return '';
 });
 const helpHtml = computed<string>(() => {
@@ -58,7 +74,7 @@ const helpHtml = computed<string>(() => {
   return '';
 });
 
-// 初始化和监听
+/** 初始化和监听 */
 function syncFromBusinessObject(): void {
   if (props.businessObject) {
     const timerDef = (props.businessObject.eventDefinitions || [])[0];
@@ -77,20 +93,18 @@ function syncFromBusinessObject(): void {
   }
 }
 
-onMounted(syncFromBusinessObject);
-
-// 切换类型
+/** 切换类型 */
 function setType(t: string) {
   type.value = t;
   condition.value = '';
   updateNode();
 }
 
-// 输入校验
 watch([type, condition], () => {
   valid.value = validate();
 });
 
+/** 校验时间条件格式 */
 function validate(): boolean {
   if (type.value === 'time') {
     return !!condition.value && !Number.isNaN(Date.parse(condition.value));
@@ -112,9 +126,12 @@ const [DateModal, dateModalApi] = useVbenModal({
   onConfirm: onDateConfirm,
 });
 
+/** 更新选择的日期 */
 function onDateChange(val: any) {
   dateValue.value = val || undefined;
 }
+
+/** 确认指定时间 */
 function onDateConfirm(): void {
   if (dateValue.value) {
     condition.value = dateValue.value.toISOString();
@@ -130,9 +147,12 @@ const [DurationModal, durationModalApi] = useVbenModal({
   onConfirm: onDurationConfirm,
 });
 
+/** 更新持续时长 */
 function onDurationChange(val: string) {
   condition.value = val;
 }
+
+/** 确认持续时长 */
 function onDurationConfirm(): void {
   durationModalApi.close();
   updateNode();
@@ -145,9 +165,12 @@ const [CycleModal, cycleModalApi] = useVbenModal({
   onConfirm: onCycleConfirm,
 });
 
+/** 更新循环时间 */
 function onCycleChange(val: string) {
   condition.value = val;
 }
+
+/** 确认循环时间 */
 function onCycleConfirm(): void {
   cycleModalApi.close();
   updateNode();
@@ -164,24 +187,36 @@ const [HelpModal, helpModalApi] = useVbenModal({
   },
 });
 
-// 点击输入框时弹窗
+/** 点击输入框时弹窗 */
 function handleInputClick(): void {
-  if (type.value === 'time') dateModalApi.open();
-  if (type.value === 'duration') durationModalApi.open();
-  if (type.value === 'cycle') cycleModalApi.open();
+  if (type.value === 'time') {
+    dateModalApi.open();
+  }
+  if (type.value === 'duration') {
+    durationModalApi.open();
+  }
+  if (type.value === 'cycle') {
+    cycleModalApi.open();
+  }
 }
 
-// 同步到节点
+/** 同步到节点 */
 function updateNode(): void {
   const moddle = (window.bpmnInstances as any)?.moddle;
   const modeling = (window.bpmnInstances as any)?.modeling;
   const elementRegistry = (window.bpmnInstances as any)?.elementRegistry;
-  if (!moddle || !modeling || !elementRegistry) return;
+  if (!moddle || !modeling || !elementRegistry) {
+    return;
+  }
 
   // 获取元素
-  if (!props.businessObject || !props.businessObject.id) return;
+  if (!props.businessObject || !props.businessObject.id) {
+    return;
+  }
   const element = elementRegistry.get(props.businessObject.id);
-  if (!element) return;
+  if (!element) {
+    return;
+  }
 
   // 1. 复用原有 timerDef，或新建
   let timerDef =
@@ -242,6 +277,9 @@ watch(
   },
   { immediate: true },
 );
+
+/** 初始化 */
+onMounted(syncFromBusinessObject);
 </script>
 
 <template>

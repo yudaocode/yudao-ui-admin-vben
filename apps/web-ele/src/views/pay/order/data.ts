@@ -1,17 +1,19 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { PayOrderPageItemRespVO } from '#/api/pay/order';
 import type { DescriptionItemSchema } from '#/components/description';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { erpPriceInputFormatter, fenToYuan, formatDateTime } from '@vben/utils';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
+import { formatDateTime, formatFenToYuan, formatPercent } from '@vben/utils';
 
 import { ElTag } from 'element-plus';
 
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
+import { PayAppSelect } from '#/views/pay/app/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -19,10 +21,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'appId',
       label: '应用编号',
-      component: 'Input',
+      component: markRaw(PayAppSelect),
       componentProps: {
         clearable: true,
-        placeholder: '请输入应用编号',
+        placeholder: '请选择应用编号',
       },
     },
     {
@@ -32,7 +34,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         clearable: true,
         placeholder: '请选择支付渠道',
-        options: getDictOptions(DICT_TYPE.PAY_CHANNEL_CODE, 'string'),
+        options: getStringDictOptions(DICT_TYPE.PAY_CHANNEL_CODE),
       },
     },
     {
@@ -69,7 +71,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         clearable: true,
         placeholder: '请选择支付状态',
-        options: getDictOptions(DICT_TYPE.PAY_ORDER_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PAY_ORDER_STATUS),
       },
     },
     {
@@ -85,7 +87,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<PayOrderPageItemRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -93,22 +95,28 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       minWidth: 100,
     },
     {
+      field: 'createTime',
+      title: '创建时间',
+      minWidth: 180,
+      formatter: 'formatDateTime',
+    },
+    {
       field: 'price',
       title: '支付金额',
       minWidth: 120,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'refundPrice',
       title: '退款金额',
       minWidth: 120,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'channelFeePrice',
       title: '手续金额',
       minWidth: 120,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'no',
@@ -192,17 +200,26 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'price',
       label: '支付金额',
-      render: (val) => `￥${fenToYuan(val)}`,
+      render: (val) => {
+        const yuan = formatFenToYuan(val);
+        return yuan ? `￥${yuan}` : '';
+      },
     },
     {
       field: 'channelFeePrice',
       label: '手续费',
-      render: (val) => `￥${fenToYuan(val)}`,
+      render: (val) => {
+        const yuan = formatFenToYuan(val);
+        return yuan ? `￥${yuan}` : '';
+      },
     },
     {
       field: 'channelFeeRate',
       label: '手续费比例',
-      render: (val) => `${erpPriceInputFormatter(val)}%`,
+      render: (val) => {
+        const percent = formatPercent(val);
+        return percent ? `${percent}%` : '';
+      },
     },
     {
       field: 'successTime',
@@ -257,7 +274,10 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'refundPrice',
       label: '退款金额',
-      render: (val) => `￥${fenToYuan(val)}`,
+      render: (val) => {
+        const yuan = formatFenToYuan(val);
+        return yuan ? `￥${yuan}` : '';
+      },
     },
     {
       field: 'notifyUrl',

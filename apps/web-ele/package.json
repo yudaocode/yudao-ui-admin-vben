@@ -63,6 +63,7 @@
     "livekit-client": "catalog:",
     "mediabunny": "catalog:",
     "pinia": "catalog:",
+    "qrcode": "catalog:",
     "sortablejs": "catalog:",
     "steady-xml": "catalog:",
     "three": "catalog:",
@@ -77,6 +78,7 @@
     "vuedraggable": "catalog:"
   },
   "devDependencies": {
+    "@types/qrcode": "catalog:",
     "@types/sortablejs": "catalog:",
     "@types/three": "catalog:",
     "unplugin-element-plus": "catalog:"

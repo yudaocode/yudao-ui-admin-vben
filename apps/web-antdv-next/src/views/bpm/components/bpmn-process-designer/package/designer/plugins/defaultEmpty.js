@@ -1,5 +1,7 @@
 function defaultEmpty(key, name, type) {
-  if (!type) type = 'camunda';
+  if (!type) {
+    type = 'camunda';
+  }
   const TYPE_TARGET = {
     activiti: 'http://activiti.org/bpmn',
     camunda: 'http://bpmn.io/schema/bpmn',

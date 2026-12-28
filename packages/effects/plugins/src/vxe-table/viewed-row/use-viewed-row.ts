@@ -20,12 +20,13 @@ import {
 import { useDebounceFn } from '@vueuse/core';
 
 const DEFAULT_VIEWED_CLASS = 'vxe-row--viewed';
+const WEB_STORAGE_PREFIX = 'viewed-row'; // Web 存储的命名空间，实际键为 viewed-row-{key}
 
 // ========== 持久化策略 ==========
 
 /**
  * localStorage / sessionStorage 适配器
- * 整体存储：key → [1, 2, 3]
+ * 整体存储：viewed-row-{key} → [1, 2, 3]
  */
 function createWebStorageAdapter(
   storageType: 'localStorage' | 'sessionStorage',
@@ -34,6 +35,7 @@ function createWebStorageAdapter(
 ): ViewedRowStorageAdapter {
   const manager = new StorageManager({
     driver: new LocalStorageDriver({ storageType }),
+    prefix: WEB_STORAGE_PREFIX,
   });
 
   return {

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { InfraJobApi } from '#/api/infra/job';
+import type { JobRespVO } from '#/api/infra/job';
 
 import { ref } from 'vue';
 
@@ -10,8 +10,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<InfraJobApi.Job>(); // 任务详情
-const nextTimes = ref<Date[]>([]); // 下一次执行时间
+const detailData = ref<JobRespVO & { nextTimes?: Date[] }>();
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -19,24 +18,24 @@ const [Descriptions] = useDescription({
   schema: useDetailSchema(),
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id: number }>({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = undefined;
+      detailData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as { id: number };
+    const data = modalApi.getData();
     if (!data?.id) {
       return;
     }
     modalApi.lock();
     try {
-      formData.value = await getJob(data.id);
-      // 获取下一次执行时间
-      nextTimes.value = await getJobNextTimes(data.id);
-      // 将 nextTimes 赋值给 formData，以便在 schema 中使用
-      formData.value.nextTimes = nextTimes.value;
+      detailData.value = await getJob(data.id);
+      // 下 n 次执行时间合并进详情，供详情 schema 展示
+      detailData.value.nextTimes = await getJobNextTimes(data.id);
+    } catch (error) {
+      await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }
@@ -51,6 +50,6 @@ const [Modal, modalApi] = useVbenModal({
     :show-cancel-button="false"
     :show-confirm-button="false"
   >
-    <Descriptions :data="formData" />
+    <Descriptions :data="detailData" />
   </Modal>
 </template>

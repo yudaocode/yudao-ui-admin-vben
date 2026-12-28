@@ -218,6 +218,59 @@ export interface StringDictDataType extends DictDataType {
   value: string;
 }
 
+export interface BooleanDictDataType extends DictDataType {
+  value: boolean;
+}
+
+/**
+ * 将字典项转换成选项，保留 colorType、cssClass
+ *
+ * @param dictType 字典类型
+ * @param convert 字典值的转换方法
+ * @returns 字典选项
+ */
+function toDictOptions<T extends boolean | number | string>(
+  dictType: string,
+  convert: (value: number | string) => T,
+): Array<DictDataType & { value: T }> {
+  return getDictItems(dictType).map((item) => ({
+    colorType: item.colorType,
+    cssClass: item.cssClass,
+    label: item.label,
+    value: convert(item.value),
+  }));
+}
+
+/**
+ * 获取 number 类型的字典选项，用于 select、radio 等
+ *
+ * @param dictType 字典类型
+ * @returns 字典选项
+ */
+export function getIntDictOptions(dictType: string): NumberDictDataType[] {
+  return toDictOptions(dictType, (value) => Number.parseInt(`${value}`));
+}
+
+/**
+ * 获取 string 类型的字典选项，用于 select、radio 等
+ *
+ * @param dictType 字典类型
+ * @returns 字典选项
+ */
+export function getStringDictOptions(dictType: string): StringDictDataType[] {
+  return toDictOptions(dictType, (value) => `${value}`);
+}
+
+/**
+ * 获取 boolean 类型的字典选项，用于 select、radio 等
+ *
+ * @param dictType 字典类型
+ * @returns 字典选项
+ */
+export function getBoolDictOptions(dictType: string): BooleanDictDataType[] {
+  return toDictOptions(dictType, (value) => `${value}` === 'true');
+}
+
 /**
  * 获取字典标签
  *
@@ -241,16 +294,17 @@ export function getDictObj(dictType: string, value: any): DictItem | null {
 }
 
 /**
- * 获取字典数组 用于select radio 等
+ * 获取字典选项，用于值类型由参数决定的场景，保留 colorType、cssClass
+ * 值类型固定时使用 getIntDictOptions、getStringDictOptions、getBoolDictOptions
  *
  * @param dictType 字典类型
  * @param valueType 字典值类型，默认 string 类型
- * @returns 字典数组
+ * @returns 字典选项
  */
 export function getDictOptions(
   dictType: string,
   valueType: 'boolean',
-): Array<DictDataType & { value: boolean }>;
+): BooleanDictDataType[];
 export function getDictOptions(
   dictType: string,
   valueType: 'number',
@@ -267,31 +321,15 @@ export function getDictOptions(
   dictType: string,
   valueType: 'boolean' | 'number' | 'string' = 'string',
 ): DictDataType[] {
-  const dictOpts = getDictItems(dictType);
-  const dictOptions: DictDataType[] = [];
-  if (dictOpts.length > 0) {
-    let dictValue: boolean | number | string = '';
-    dictOpts.forEach((d) => {
-      switch (valueType) {
-        case 'boolean': {
-          dictValue = `${d.value}` === 'true';
-          break;
-        }
-        case 'number': {
-          dictValue = Number.parseInt(`${d.value}`);
-          break;
-        }
-        case 'string': {
-          dictValue = `${d.value}`;
-          break;
-        }
-        // No default
-      }
-      dictOptions.push({
-        value: dictValue,
-        label: d.label,
-      });
-    });
+  switch (valueType) {
+    case 'boolean': {
+      return getBoolDictOptions(dictType);
+    }
+    case 'number': {
+      return getIntDictOptions(dictType);
+    }
+    default: {
+      return getStringDictOptions(dictType);
+    }
   }
-  return dictOptions.length > 0 ? dictOptions : [];
 }

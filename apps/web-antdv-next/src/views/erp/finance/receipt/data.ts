@@ -1,19 +1,25 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type {
+  ErpFinanceReceiptItemRespVO,
+  ErpFinanceReceiptRespVO,
+} from '#/api/erp/finance/receipt';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { erpPriceInputFormatter } from '@vben/utils';
+import { markRaw } from 'vue';
 
-import { getAccountSimpleList } from '#/api/erp/finance/account';
-import { getCustomerSimpleList } from '#/api/erp/sale/customer';
-import { getSimpleUserList } from '#/api/system/user';
+import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
+import { formatYuan } from '@vben/utils';
+
 import { getRangePickerDefaultProps } from '#/utils';
+import { ErpAccountSelect } from '#/views/erp/finance/account/components';
+import { ErpCustomerSelect } from '#/views/erp/sale/customer/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'edit';
 
-/** 表单的配置项 */
+/** 新增/修改的表单 */
 export function useFormSchema(formType: FormType): VbenFormSchema[] {
   return [
     {
@@ -40,8 +46,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
       componentProps: {
         disabled: formType === 'detail',
         placeholder: '选择收款时间',
-        showTime: true,
-        format: 'YYYY-MM-DD HH:mm:ss',
+        format: 'YYYY-MM-DD',
         valueFormat: 'x',
       },
       rules: 'required',
@@ -49,29 +54,24 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: '客户',
-      component: 'ApiSelect',
+      component: markRaw(ErpCustomerSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         disabled: formType === 'detail',
         placeholder: '请选择客户',
         allowClear: true,
         showSearch: true,
-        api: getCustomerSimpleList,
-        labelField: 'name',
-        valueField: 'id',
       },
       rules: 'required',
     },
     {
       fieldName: 'financeUserId',
       label: '财务人员',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         placeholder: '请选择财务人员',
         allowClear: true,
-        showSearch: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
       },
     },
     {
@@ -90,7 +90,6 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
       label: '附件',
       component: 'FileUpload',
       componentProps: {
-        maxNumber: 1,
         maxSize: 10,
         accept: [
           'pdf',
@@ -117,15 +116,14 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
     {
       fieldName: 'accountId',
       label: '收款账户',
-      component: 'ApiSelect',
+      component: markRaw(ErpAccountSelect),
       componentProps: {
         placeholder: '请选择收款账户',
         allowClear: true,
         showSearch: true,
-        api: getAccountSimpleList,
-        labelField: 'name',
-        valueField: 'id',
+        autoSelect: formType === 'create',
       },
+      rules: 'required',
     },
     {
       fieldName: 'totalPrice',
@@ -135,7 +133,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         class: '!w-full',
         placeholder: '合计收款',
         precision: 2,
-        formatter: erpPriceInputFormatter,
+        formatter: (value) => formatYuan(value),
         disabled: true,
       },
     },
@@ -148,8 +146,10 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         disabled: formType === 'detail',
         placeholder: '请输入优惠金额',
         precision: 2,
-        formatter: erpPriceInputFormatter,
+        formatter: (value) => formatYuan(value),
       },
+      rules: 'required',
+      defaultValue: 0,
     },
     {
       fieldName: 'receiptPrice',
@@ -159,7 +159,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         class: '!w-full',
         placeholder: '实际收款',
         precision: 2,
-        formatter: erpPriceInputFormatter,
+        formatter: (value) => formatYuan(value),
         disabled: true,
       },
       dependencies: {
@@ -194,13 +194,13 @@ export function useFormItemColumns(
       field: 'totalPrice',
       title: '应收金额',
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'receiptedPrice',
       title: '已收金额',
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'receiptPrice',
@@ -249,53 +249,45 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: '客户',
-      component: 'ApiSelect',
+      component: markRaw(ErpCustomerSelect),
+      modelPropName: 'modelValue',
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择客户',
         allowClear: true,
         showSearch: true,
-        api: getCustomerSimpleList,
-        labelField: 'name',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'creator',
       label: '创建人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         placeholder: '请选择创建人',
         allowClear: true,
-        showSearch: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'financeUserId',
       label: '财务人员',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         placeholder: '请选择财务人员',
         allowClear: true,
-        showSearch: true,
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'accountId',
       label: '收款账户',
-      component: 'ApiSelect',
+      component: markRaw(ErpAccountSelect),
+      modelPropName: 'modelValue',
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择收款账户',
         allowClear: true,
         showSearch: true,
-        api: getAccountSimpleList,
-        labelField: 'name',
-        valueField: 'id',
       },
     },
     {
@@ -303,7 +295,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.ERP_AUDIT_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.ERP_AUDIT_STATUS),
         placeholder: '请选择状态',
         allowClear: true,
       },
@@ -330,11 +322,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<ErpFinanceReceiptRespVO>['columns'] {
   return [
     {
       type: 'checkbox',
-      width: 50,
+      width: 40,
       fixed: 'left',
     },
     {
@@ -372,19 +364,19 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalPrice',
       title: '合计收款',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'discountPrice',
       title: '优惠金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'receiptPrice',
       title: '实际收款',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
@@ -405,7 +397,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-/** 销售出库单选择表单的配置项 */
+/** 选择销售出库单的搜索表单 */
 export function useSaleOutGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -443,12 +435,12 @@ export function useSaleOutGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 销售出库单选择列表的字段 */
+/** 选择销售出库单的列表字段 */
 export function useSaleOutGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
       type: 'checkbox',
-      width: 50,
+      width: 40,
       fixed: 'left',
     },
     {
@@ -471,21 +463,20 @@ export function useSaleOutGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalPrice',
       title: '应收金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'receiptPrice',
       title: '已收金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'unReceiptPrice',
       title: '未收金额',
-      formatter: ({ row }) => {
-        return erpPriceInputFormatter(row.totalPrice - row.receiptPrice || 0);
-      },
+      formatter: ({ row }) =>
+        formatYuan(row.totalPrice - row.receiptPrice || 0),
       minWidth: 120,
     },
     {
@@ -500,7 +491,7 @@ export function useSaleOutGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-/** 销售退货单选择表单的配置项 */
+/** 选择销售退货单的搜索表单 */
 export function useSaleReturnGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -538,12 +529,12 @@ export function useSaleReturnGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 销售退货单选择列表的字段 */
+/** 选择销售退货单的列表字段 */
 export function useSaleReturnGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
       type: 'checkbox',
-      width: 50,
+      width: 40,
       fixed: 'left',
     },
     {
@@ -566,21 +557,19 @@ export function useSaleReturnGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalPrice',
       title: '应退金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'refundPrice',
       title: '已退金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'unRefundPrice',
       title: '未退金额',
-      formatter: ({ row }) => {
-        return erpPriceInputFormatter(row.totalPrice - row.refundPrice || 0);
-      },
+      formatter: ({ row }) => formatYuan(row.totalPrice - row.refundPrice || 0),
       minWidth: 120,
     },
     {
@@ -594,3 +583,8 @@ export function useSaleReturnGridColumns(): VxeTableGridOptions['columns'] {
     },
   ];
 }
+
+/** 收款单明细表单行（后端明细字段 + 前端计算字段） */
+export type FinanceReceiptItemRow = {
+  row_id?: number; // 前端行号
+} & Partial<ErpFinanceReceiptItemRespVO>;

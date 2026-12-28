@@ -1,19 +1,18 @@
+import type { InventoryDimension } from '@vben/constants';
+
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { WmsInventoryRespVO } from '#/api/wms/inventory';
 
-import { getWarehouseSimpleList } from '#/api/wms/md/warehouse';
+import { markRaw } from 'vue';
 
-export const INVENTORY_DIMENSION = {
-  ITEM: 'item',
-  WAREHOUSE: 'warehouse',
-} as const;
+import { InventoryDimensionEnum } from '@vben/constants';
 
-export type InventoryDimension =
-  (typeof INVENTORY_DIMENSION)[keyof typeof INVENTORY_DIMENSION];
+import { WmsWarehouseSelect } from '#/views/wms/md/warehouse/components';
 
 const dimensionOptions = [
-  { label: '仓库', value: INVENTORY_DIMENSION.WAREHOUSE },
-  { label: '商品', value: INVENTORY_DIMENSION.ITEM },
+  { label: '仓库', value: InventoryDimensionEnum.WAREHOUSE },
+  { label: '商品', value: InventoryDimensionEnum.ITEM },
 ];
 
 interface DimensionChangeEvent {
@@ -31,15 +30,15 @@ function getDimensionChangeValue(
   value?: DimensionChangeEvent | InventoryDimension,
 ): InventoryDimension {
   if (
-    value === INVENTORY_DIMENSION.ITEM ||
-    value === INVENTORY_DIMENSION.WAREHOUSE
+    value === InventoryDimensionEnum.ITEM ||
+    value === InventoryDimensionEnum.WAREHOUSE
   ) {
     return value;
   }
-  return value?.target?.value ?? INVENTORY_DIMENSION.WAREHOUSE;
+  return value?.target?.value ?? InventoryDimensionEnum.WAREHOUSE;
 }
 
-/** 搜索表单 */
+/** 列表的搜索表单 */
 export function useGridFormSchema(
   onDimensionChange: DimensionChangeHandler,
 ): VbenFormSchema[] {
@@ -48,7 +47,7 @@ export function useGridFormSchema(
       fieldName: 'type',
       label: '统计维度',
       component: 'RadioGroup',
-      defaultValue: INVENTORY_DIMENSION.WAREHOUSE,
+      defaultValue: InventoryDimensionEnum.WAREHOUSE,
       componentProps: {
         buttonStyle: 'solid',
         optionType: 'button',
@@ -61,14 +60,11 @@ export function useGridFormSchema(
     {
       fieldName: 'warehouseId',
       label: '仓库',
-      component: 'ApiSelect',
+      component: markRaw(WmsWarehouseSelect),
+      modelPropName: 'modelValue',
       componentProps: {
         allowClear: true,
-        api: getWarehouseSimpleList,
-        labelField: 'name',
         placeholder: '请选择仓库',
-        showSearch: true,
-        valueField: 'id',
       },
     },
     {
@@ -110,35 +106,42 @@ export function useGridFormSchema(
   ];
 }
 
-const warehouseDimensionColumns: VxeTableGridOptions['columns'] = [
-  {
-    field: 'warehouseId',
-    title: '仓库',
-    minWidth: 160,
-    slots: { default: 'warehouseName' },
-  },
-  {
-    field: 'warehouseItemId',
-    title: '商品信息',
-    minWidth: 240,
-    slots: { default: 'itemInfo' },
-  },
-  {
-    field: 'skuId',
-    title: '规格信息',
-    minWidth: 220,
-    slots: { default: 'skuInfo' },
-  },
-  {
-    field: 'quantity',
-    title: '库存',
-    align: 'right',
-    minWidth: 130,
-    slots: { default: 'quantity' },
-  },
-];
+/** 库存统计列表行，补充合并单元格需要的复合 key */
+export interface InventoryRow extends WmsInventoryRespVO {
+  skuWarehouseId?: string;
+  warehouseItemId?: string;
+}
 
-const itemDimensionColumns: VxeTableGridOptions['columns'] = [
+const warehouseDimensionColumns: VxeTableGridOptions<InventoryRow>['columns'] =
+  [
+    {
+      field: 'warehouseId',
+      title: '仓库',
+      minWidth: 160,
+      slots: { default: 'warehouseName' },
+    },
+    {
+      field: 'warehouseItemId',
+      title: '商品信息',
+      minWidth: 240,
+      slots: { default: 'itemInfo' },
+    },
+    {
+      field: 'skuId',
+      title: '规格信息',
+      minWidth: 220,
+      slots: { default: 'skuInfo' },
+    },
+    {
+      field: 'quantity',
+      title: '库存',
+      align: 'right',
+      minWidth: 130,
+      slots: { default: 'quantity' },
+    },
+  ];
+
+const itemDimensionColumns: VxeTableGridOptions<InventoryRow>['columns'] = [
   {
     field: 'itemId',
     title: '商品信息',
@@ -166,11 +169,11 @@ const itemDimensionColumns: VxeTableGridOptions['columns'] = [
   },
 ];
 
-/** 库存统计列表字段 */
+/** 列表的字段 */
 export function useGridColumns(
-  dimension: InventoryDimension = INVENTORY_DIMENSION.WAREHOUSE,
-): VxeTableGridOptions['columns'] {
-  return dimension === INVENTORY_DIMENSION.ITEM
+  dimension: InventoryDimension = InventoryDimensionEnum.WAREHOUSE,
+): VxeTableGridOptions<InventoryRow>['columns'] {
+  return dimension === InventoryDimensionEnum.ITEM
     ? itemDimensionColumns
     : warehouseDimensionColumns;
 }
@@ -220,7 +223,7 @@ export function useInventorySelectGridFormSchema(): VbenFormSchema[] {
 /** 库存选择弹窗列表字段 */
 export function useInventorySelectGridColumns(): VxeTableGridOptions['columns'] {
   return [
-    { type: 'checkbox', width: 50 },
+    { type: 'checkbox', width: 40 },
     {
       field: 'itemInfo',
       title: '商品信息',

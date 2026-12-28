@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceLeaveApi } from '#/api/hrm/attendance/leave';
+import type { HrmAttendanceLeaveRespVO } from '#/api/hrm/attendance/leave';
 
 import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
@@ -39,7 +39,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmAttendanceLeaveApi.AttendanceLeave>,
+  } as VxeTableGridOptions<HrmAttendanceLeaveRespVO>,
 });
 
 /** 获得我的请假申请列表 */
@@ -59,7 +59,9 @@ function openCreate() {
 
 /** 取消请假申请 */
 async function handleCancel(id?: number) {
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   let result;
   try {
     result = await prompt({
@@ -82,19 +84,19 @@ async function handleCancel(id?: number) {
 
 /** 打开流程详情 */
 function openProcessDetail(processInstanceId?: string) {
-  if (!processInstanceId) return;
+  if (!processInstanceId) {
+    return;
+  }
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: processInstanceId },
   });
 }
 
-defineExpose({ refresh: getList, openCreate });
-
 /** 初始化（等待表格挂载后再加载） */
-onMounted(() => {
-  getList();
-});
+onMounted(getList);
+
+defineExpose({ refresh: getList, openCreate });
 </script>
 
 <template>

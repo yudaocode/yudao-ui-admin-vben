@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcRqcApi } from '#/api/mes/qc/rqc';
-import type { MesQcRqcLineApi } from '#/api/mes/qc/rqc/line';
+import type { MesQcRqcRespVO } from '#/api/mes/qc/rqc';
+import type { MesQcRqcLineRespVO } from '#/api/mes/qc/rqc/line';
 
 import { h, markRaw } from 'vue';
 
@@ -10,13 +10,13 @@ import {
   MesAutoCodeRuleCode,
   MesQcSourceDocTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
-import { getSimpleUserList } from '#/api/system/user';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { MdItemSelect } from '#/views/mes/md/item/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
@@ -27,8 +27,8 @@ function getRqcSourceDocTypeOptions() {
     MesQcSourceDocTypeEnum.RETURN_ISSUE,
     MesQcSourceDocTypeEnum.RETURN_SALES,
   ]);
-  return getDictOptions(DICT_TYPE.MES_QC_SOURCE_DOC_TYPE, 'number').filter(
-    (item) => allowed.has(item.value),
+  return getIntDictOptions(DICT_TYPE.MES_QC_SOURCE_DOC_TYPE).filter((item) =>
+    allowed.has(item.value),
   );
 }
 
@@ -109,7 +109,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         disabled: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_SOURCE_DOC_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_SOURCE_DOC_TYPE),
         placeholder: '来源单据类型',
       },
       dependencies: {
@@ -136,7 +136,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_RQC_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_RQC_TYPE),
         placeholder: '请选择检验类型',
       },
       rules: 'selectRequired',
@@ -230,13 +230,10 @@ export function useFormSchema(
     {
       fieldName: 'inspectorUserId',
       label: '检测人员',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
         clearable: true,
-        labelField: 'nickname',
         placeholder: '请选择检测人员',
-        valueField: 'id',
       },
       rules: 'selectRequired',
     },
@@ -246,7 +243,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT),
         placeholder: '请选择检测结果',
       },
     },
@@ -317,27 +314,24 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_CHECK_RESULT),
         placeholder: '请选择检测结果',
       },
     },
     {
       fieldName: 'inspectorUserId',
       label: '检测人员',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       componentProps: {
-        api: getSimpleUserList,
         clearable: true,
-        labelField: 'nickname',
         placeholder: '请选择检测人员',
-        valueField: 'id',
       },
     },
   ];
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesQcRqcApi.Rqc>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesQcRqcRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -428,7 +422,7 @@ export function useGridColumns(): VxeTableGridOptions<MesQcRqcApi.Rqc>['columns'
 }
 
 /** 退货检验单行子表的字段 */
-export function useLineGridColumns(): VxeTableGridOptions<MesQcRqcLineApi.RqcLine>['columns'] {
+export function useLineGridColumns(): VxeTableGridOptions<MesQcRqcLineRespVO>['columns'] {
   return [
     {
       field: 'indicatorName',

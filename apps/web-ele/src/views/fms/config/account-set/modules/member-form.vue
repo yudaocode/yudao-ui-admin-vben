@@ -1,12 +1,12 @@
 <script lang="ts" setup>
-import type { FmsAccountSetApi } from '#/api/fms/config/account-set';
-import type { FmsAccountUserApi } from '#/api/fms/config/account-user';
+import type { FmsAccountSetRespVO } from '#/api/fms/config/account-set';
+import type { FmsAccountUserRespVO } from '#/api/fms/config/account-user';
 
 import { ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import {
   ElAlert,
@@ -32,15 +32,14 @@ defineOptions({ name: 'FmsAccountSetMemberForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-const accountSet = ref<FmsAccountSetApi.AccountSet>(); // 当前账套
-const memberList = ref<FmsAccountUserApi.AccountUser[]>([]); // 账套成员列表
-const levelOptions = getDictOptions(
-  DICT_TYPE.FMS_ACCOUNT_USER_LEVEL,
-  'number',
-).map(({ label, value }) => ({ label, value: Number(value) })); // 权限级别选项
+const accountSet = ref<FmsAccountSetRespVO>(); // 当前账套
+const memberList = ref<FmsAccountUserRespVO[]>([]); // 账套成员列表
+const levelOptions = getIntDictOptions(DICT_TYPE.FMS_ACCOUNT_USER_LEVEL).map(
+  ({ label, value }) => ({ label, value: Number(value) }),
+); // 权限级别选项
 
-/** 移出账套成员 */
-function removeMember(index: number) {
+/** 移除账套成员 */
+function handleRemove(index: number) {
   memberList.value.splice(index, 1);
 }
 
@@ -89,7 +88,7 @@ const [Modal, modalApi] = useVbenModal({
       memberList.value = [];
       return;
     }
-    accountSet.value = modalApi.getData() as FmsAccountSetApi.AccountSet;
+    accountSet.value = modalApi.getData() as FmsAccountSetRespVO;
     if (!accountSet.value?.id) {
       return;
     }
@@ -189,10 +188,10 @@ const [AddModal, addModalApi] = useVbenModal({
         </template>
       </ElTableColumn>
       <ElTableColumn label="部门" min-width="140" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.deptName || '-' }}</template>
+        <template #default="{ row }">{{ row.deptName }}</template>
       </ElTableColumn>
       <ElTableColumn label="手机号码" width="140">
-        <template #default="{ row }">{{ row.mobile || '-' }}</template>
+        <template #default="{ row }">{{ row.mobile }}</template>
       </ElTableColumn>
       <ElTableColumn label="状态" width="90" align="center">
         <template #default="{ row }">
@@ -222,7 +221,7 @@ const [AddModal, addModalApi] = useVbenModal({
             link
             type="danger"
             :disabled="row.founder"
-            @click="removeMember($index)"
+            @click="handleRemove($index)"
           >
             移出
           </ElButton>

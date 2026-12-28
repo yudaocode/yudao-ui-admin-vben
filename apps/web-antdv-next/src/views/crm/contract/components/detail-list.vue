@@ -1,12 +1,13 @@
 <!-- 合同列表：用于【客户】【商机】【联系人】详情中，展示它们关联的合同列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmContractApi } from '#/api/crm/contract';
+import type { CrmContractRespVO } from '#/api/crm/contract';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useVbenModal } from '@vben/common-ui';
+import { BizTypeEnum } from '@vben/constants';
 
 import { Button } from 'antdv-next';
 
@@ -15,11 +16,10 @@ import {
   getContractPageByBusiness,
   getContractPageByCustomer,
 } from '#/api/crm/contract';
-import { BizTypeEnum } from '#/api/crm/permission';
 import { $t } from '#/locales';
 
-import Form from '../modules/form.vue';
 import { useDetailListColumns } from './data';
+import Form from './form.vue';
 
 const props = defineProps<{
   bizId: number; // 业务编号
@@ -33,19 +33,15 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 已选择的合同 */
-const checkedRows = ref<CrmContractApi.Contract[]>();
-function setCheckedRows({ records }: { records: CrmContractApi.Contract[] }) {
-  checkedRows.value = records;
-}
+const checkedRows = ref<CrmContractRespVO[]>();
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建合同 */
-function handleCreate() {
+/** 新增合同 */
+function handleForm() {
   formModalApi
     .setData(
       props.bizType === BizTypeEnum.CRM_CUSTOMER
@@ -58,8 +54,17 @@ function handleCreate() {
 }
 
 /** 查看合同详情 */
-function handleDetail(row: CrmContractApi.Contract) {
+function handleDetail(row: CrmContractRespVO) {
   push({ name: 'CrmContractDetail', params: { id: row.id } });
+}
+
+/** 记录勾选的合同 */
+function handleRowCheckboxChange({
+  records,
+}: {
+  records: CrmContractRespVO[];
+}) {
+  checkedRows.value = records;
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -98,10 +103,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmContractApi.Contract>,
+  } as VxeTableGridOptions<CrmContractRespVO>,
   gridEvents: {
-    checkboxAll: setCheckedRows,
-    checkboxChange: setCheckedRows,
+    checkboxAll: handleRowCheckboxChange,
+    checkboxChange: handleRowCheckboxChange,
   },
 });
 </script>
@@ -118,7 +123,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['crm:contract:create'],
-              onClick: handleCreate,
+              onClick: handleForm,
             },
           ]"
         />

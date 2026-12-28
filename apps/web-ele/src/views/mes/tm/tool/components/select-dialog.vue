@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesTmToolApi } from '#/api/mes/tm/tool';
+import type { MesTmToolRespVO } from '#/api/mes/tm/tool';
 
 import { nextTick, ref } from 'vue';
 
@@ -14,26 +14,26 @@ import { useToolSelectGridColumns, useToolSelectGridFormSchema } from '../data';
 defineOptions({ name: 'TmToolSelectDialog' });
 
 const emit = defineEmits<{
-  selected: [rows: MesTmToolApi.Tool[]];
+  selected: [rows: MesTmToolRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
-const multiple = ref(false); // 是否多选
-const selectedRows = ref<MesTmToolApi.Tool[]>([]); // 已选工具列表
+const open = ref(false);
+const multiple = ref(false);
+const selectedRows = ref<MesTmToolRespVO[]>([]); // 已选工具列表
 const preSelectedIds = ref<number[]>([]); // 预选工具编号列表
 
 /** 获取当前表格数据 */
 function getTableRows() {
-  return gridApi.grid.getTableData().fullData as MesTmToolApi.Tool[];
+  return gridApi.grid.getTableData().fullData as MesTmToolRespVO[];
 }
 
 /** 获取多选记录，包含 VXE reserve 跨页记录 */
 function getMultipleSelectedRows() {
-  const selectedMap = new Map<number, MesTmToolApi.Tool>();
+  const selectedMap = new Map<number, MesTmToolRespVO>();
   const records = [
     ...(gridApi.grid.getCheckboxReserveRecords?.() ?? []),
     ...(gridApi.grid.getCheckboxRecords?.() ?? []),
-  ] as MesTmToolApi.Tool[];
+  ] as MesTmToolRespVO[];
   records.forEach((row) => {
     const rowId = row.id;
     if (rowId !== undefined && rowId !== null) {
@@ -49,19 +49,19 @@ function handleCheckboxSelectChange() {
 }
 
 /** 处理单选变化 */
-function handleRadioChange(row: MesTmToolApi.Tool) {
+function handleRadioChange(row: MesTmToolRespVO) {
   selectedRows.value = [row];
 }
 
 /** 多选模式下切换行勾选 */
-async function toggleMultipleRow(row: MesTmToolApi.Tool) {
+async function toggleMultipleRow(row: MesTmToolRespVO) {
   const selected = gridApi.grid.isCheckedByCheckboxRow(row);
   await gridApi.grid.setCheckboxRow(row, !selected);
   selectedRows.value = getMultipleSelectedRows();
 }
 
 /** 处理行双击 */
-async function handleCellDblclick({ row }: { row: MesTmToolApi.Tool }) {
+async function handleCellDblclick({ row }: { row: MesTmToolRespVO }) {
   if (multiple.value) {
     await toggleMultipleRow(row);
     return;
@@ -118,13 +118,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       autoLoad: false,
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getToolPage({
+        query: async ({ page }, formValues) =>
+          getToolPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -135,12 +134,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesTmToolApi.Tool>,
+  } as VxeTableGridOptions<MesTmToolRespVO>,
   gridEvents: {
     cellDblclick: handleCellDblclick,
     checkboxAll: handleCheckboxSelectChange,
     checkboxChange: handleCheckboxSelectChange,
-    radioChange: ({ row }: { row: MesTmToolApi.Tool }) => {
+    radioChange: ({ row }: { row: MesTmToolRespVO }) => {
       handleRadioChange(row);
     },
   },
@@ -193,6 +192,7 @@ function handleConfirm() {
   open.value = false;
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open: openModal });
 </script>
 

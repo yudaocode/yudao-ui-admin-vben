@@ -1,6 +1,7 @@
+<!-- UReport2 报表列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ReportUReportFileApi } from '#/api/report/ureport';
+import type { UReport2FileRespVO } from '#/api/report/ureport';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -20,7 +21,7 @@ const [FrameModal, frameModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
@@ -31,17 +32,17 @@ function handleCreate() {
 }
 
 /** 设计报表 */
-function handleDesign(row: ReportUReportFileApi.UReportFile) {
+function handleDesign(row: UReport2FileRespVO) {
   frameModalApi.setData({ type: 'design', name: row.name }).open();
 }
 
 /** 预览报表 */
-function handlePreview(row: ReportUReportFileApi.UReportFile) {
+function handlePreview(row: UReport2FileRespVO) {
   frameModalApi.setData({ type: 'preview', name: row.name }).open();
 }
 
 /** 删除报表 */
-async function handleDelete(row: ReportUReportFileApi.UReportFile) {
+async function handleDelete(row: UReport2FileRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -64,13 +65,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getUReportFilePage({
+        query: async ({ page }, formValues) =>
+          getUReportFilePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -81,7 +81,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ReportUReportFileApi.UReportFile>,
+  } as VxeTableGridOptions<UReport2FileRespVO>,
 });
 </script>
 

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPortalSalarySlipApi } from '#/api/hrm/portal/salary/slip';
+import type { HrmPortalSalarySlipRespVO } from '#/api/hrm/portal/salary/slip';
 
 import { Tooltip } from 'ant-design-vue';
 
@@ -9,7 +9,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { buildSalarySlipRow, useSalarySlipGridColumns } from '../data';
 
 const props = defineProps<{
-  slip: HrmPortalSalarySlipApi.PortalSalarySlip;
+  slip: HrmPortalSalarySlipRespVO;
 }>();
 
 const [Grid] = useVbenVxeGrid({

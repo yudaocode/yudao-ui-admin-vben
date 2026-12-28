@@ -1,8 +1,8 @@
 <!-- Modbus 点位表单弹窗 -->
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
-import type { IotDeviceModbusPointApi } from '#/api/iot/device/modbus/point';
-import type { ThingModelApi } from '#/api/iot/thingmodel';
+import type { IotDeviceModbusPointRespVO } from '#/api/iot/device/modbus/point';
+import type { IotThingModelRespVO } from '#/api/iot/thing-model';
 
 import { computed, h, ref } from 'vue';
 
@@ -17,38 +17,33 @@ import {
   ModbusRawDataTypeEnum,
   ModbusRawDataTypeOptions,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { message } from 'ant-design-vue';
 
 import { useVbenForm, z } from '#/adapter/form';
 import {
-  createModbusPoint,
-  getModbusPoint,
-  updateModbusPoint,
+  createDeviceModbusPoint,
+  getDeviceModbusPoint,
+  updateDeviceModbusPoint,
 } from '#/api/iot/device/modbus/point';
 import { $t } from '#/locales';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
-const formData = ref<IotDeviceModbusPointApi.ModbusPoint>();
-const getTitle = computed(() => {
-  return formData.value?.id ? '编辑点位' : '新增点位';
-});
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}点位`);
+const formData = ref<IotDeviceModbusPointRespVO>();
 const deviceId = ref<number>(0);
-const thingModelList = ref<ThingModelApi.ThingModel[]>([]);
+const thingModelList = ref<IotThingModelRespVO[]>([]);
 
-/** 筛选属性类型的物模型 */
-const propertyList = computed(() => {
-  return thingModelList.value.filter(
+const propertyList = computed(() =>
+  thingModelList.value.filter(
     (item) => Number(item.type) === IoTThingModelTypeEnum.PROPERTY,
-  );
-});
+  ),
+); // 筛选属性类型的物模型
 
 /** 是否显示位索引：仅 FC03/FC04、BOOLEAN、1 个寄存器的点位，可以取寄存器中的某一位（需求来源：https://t.zsxq.com/Qg5LP） */
-function isBitIndexVisible(
-  values: Partial<IotDeviceModbusPointApi.ModbusPoint>,
-) {
+function isBitIndexVisible(values: Partial<IotDeviceModbusPointRespVO>) {
   return (
     (values.functionCode === ModbusFunctionCodeEnum.READ_HOLDING_REGISTERS ||
       values.functionCode === ModbusFunctionCodeEnum.READ_INPUT_REGISTERS) &&
@@ -234,7 +229,7 @@ function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -299,23 +294,23 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data =
-      (await formApi.getValues()) as IotDeviceModbusPointApi.ModbusPoint;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as IotDeviceModbusPointRespVO;
       data.deviceId = deviceId.value;
       // 位索引隐藏时（例如改了功能码、数据类型）不提交，后端会清空
       if (!isBitIndexVisible(data)) {
         data.bitIndex = undefined;
       }
       await (formData.value?.id
-        ? updateModbusPoint(data)
-        : createModbusPoint(data));
+        ? updateDeviceModbusPoint(data)
+        : createDeviceModbusPoint(data));
       // 关闭并提示
       await modalApi.close();
       emit('success');
@@ -329,11 +324,10 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as {
       deviceId: number;
       id?: number;
-      thingModelList: ThingModelApi.ThingModel[];
+      thingModelList: IotThingModelRespVO[];
     };
     if (!data) {
       return;
@@ -345,9 +339,11 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      formData.value = await getModbusPoint(data.id);
+      formData.value = await getDeviceModbusPoint(data.id);
       // 设置到 values
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -356,7 +352,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[600px]">
+  <Modal :title="title" class="w-[600px]">
     <Form class="mx-4" />
   </Modal>
 </template>

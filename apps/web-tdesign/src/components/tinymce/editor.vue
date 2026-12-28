@@ -16,7 +16,7 @@ import {
 } from 'vue';
 
 import { preferences, usePreferences } from '@vben/preferences';
-import { buildShortUUID, isNumber } from '@vben/utils';
+import { buildShortId, isNumber } from '@vben/utils';
 
 import Editor from '@tinymce/tinymce-vue';
 
@@ -62,7 +62,7 @@ const tinymceScriptSrc = `${import.meta.env.VITE_BASE}tinymce/tinymce.min.js`;
 const attrs = useAttrs();
 const editorRef = ref<EditorType>();
 const fullscreen = ref(false); // 图片上传，是否放到全屏的位置
-const tinymceId = ref<string>(buildShortUUID('tiny-vue'));
+const tinymceId = ref<string>(buildShortId('tiny-vue'));
 const elRef = ref<HTMLElement | null>(null);
 
 const containerWidth = computed(() => {
@@ -174,30 +174,6 @@ watch(
   },
 );
 
-onMounted(() => {
-  if (!initOptions.value.inline) {
-    tinymceId.value = buildShortUUID('tiny-vue');
-  }
-  nextTick(() => {
-    setTimeout(() => {
-      initEditor();
-      setEditorMode();
-    }, 30);
-  });
-});
-
-onBeforeUnmount(() => {
-  destroy();
-});
-
-onDeactivated(() => {
-  destroy();
-});
-
-onActivated(() => {
-  setEditorMode();
-});
-
 function setEditorMode() {
   const editor = unref(editorRef);
   if (editor) {
@@ -298,6 +274,30 @@ function handleError(name: string) {
   const val = content?.replace(getUploadingImgName(name), '') ?? '';
   setValue(editor, val);
 }
+
+onMounted(() => {
+  if (!initOptions.value.inline) {
+    tinymceId.value = buildShortId('tiny-vue');
+  }
+  nextTick(() => {
+    setTimeout(() => {
+      initEditor();
+      setEditorMode();
+    }, 30);
+  });
+});
+
+onBeforeUnmount(() => {
+  destroy();
+});
+
+onDeactivated(() => {
+  destroy();
+});
+
+onActivated(() => {
+  setEditorMode();
+});
 </script>
 
 <template>

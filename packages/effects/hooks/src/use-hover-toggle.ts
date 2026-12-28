@@ -9,10 +9,8 @@ import { isFunction } from '@vben/utils';
 import { tryOnScopeDispose, useElementHover } from '@vueuse/core';
 
 interface HoverDelayOptions {
-  /** 鼠标进入延迟时间 */
-  enterDelay?: (() => number) | number;
-  /** 鼠标离开延迟时间 */
-  leaveDelay?: (() => number) | number;
+  enterDelay?: (() => number) | number; // 鼠标进入延迟时间
+  leaveDelay?: (() => number) | number; // 鼠标离开延迟时间
 }
 
 const DEFAULT_LEAVE_DELAY = 500; // 鼠标离开延迟时间，默认为 500ms

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BpmModelApi, ModelCategoryInfo } from '#/api/bpm/model';
+import type { BpmModelRespVO, ModelCategoryInfo } from '#/api/bpm/model';
 
 import { computed, ref, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
@@ -10,12 +10,7 @@ import { confirm, EllipsisText, useVbenModal } from '@vben/common-ui';
 import { BpmModelFormType } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { useUserStore } from '@vben/stores';
-import {
-  cloneDeep,
-  downloadFileFromBlobPart,
-  formatDateTime,
-  isEqual,
-} from '@vben/utils';
+import { cloneDeep, download, formatDateTime, isEqual } from '@vben/utils';
 
 import { useDebounceFn } from '@vueuse/core';
 import { useSortable } from '@vueuse/integrations/useSortable';
@@ -45,8 +40,8 @@ import {
 } from '#/api/bpm/model';
 import { $t } from '#/locales';
 
-import CategoryRenameForm from '../../category/modules/rename-form.vue';
-import FormCreateDetail from '../../form/modules/detail.vue';
+import { CategoryRenameForm } from '../../category/components';
+import { FormCreateDetail } from '../../form/components';
 import { useGridColumns } from '../data';
 
 const props = defineProps<{
@@ -55,7 +50,7 @@ const props = defineProps<{
   isFirst?: boolean; // 是否为第一个分类
 }>();
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const [CategoryRenameModal, categoryRenameModalApi] = useVbenModal({
   connectedComponent: CategoryRenameForm,
@@ -71,29 +66,19 @@ const router = useRouter();
 const userId = useUserStore().userInfo?.id;
 
 const isModelSorting = ref(false);
-const originalData = ref<BpmModelApi.Model[]>([]);
-const modelList = ref<BpmModelApi.Model[]>([]);
+const originalData = ref<BpmModelRespVO[]>([]);
+const modelList = ref<BpmModelRespVO[]>([]);
 // TODO @jason：可以全部展开么？ @芋艿 上次讨论。好像是因为性能问题才只展开第一个分类
-const isExpand = ref(props.isFirst); // 根据是否为第一个分类, 来设置初始展开状态
+const isExpand = ref(props.isFirst); // 第一个分类默认展开
 
-const sortableInstance = ref<any>(null); // 排序引用，以便后续启用或禁用排序
-/** 解决 v-model 问题，使用计算属性 */
-const expandKeys = computed(() => (isExpand.value ? ['1'] : []));
+const sortableInstance = ref<any>(null); // 排序实例，用于启用或禁用排序
+const expandKeys = computed(() => (isExpand.value ? ['1'] : [])); // 解决 v-model 问题，使用计算属性
 
 const { hasAccessByCodes } = useAccess();
-/** 权限校验：通过 computed 解决列表的卡顿问题 */
-const hasPermiUpdate = computed(() => {
-  return hasAccessByCodes(['bpm:model:update']);
-});
-const hasPermiDelete = computed(() => {
-  return hasAccessByCodes(['bpm:model:delete']);
-});
-const hasPermiDeploy = computed(() => {
-  return hasAccessByCodes(['bpm:model:deploy']);
-});
-const hasPermiExport = computed(() => {
-  return hasAccessByCodes(['bpm:model:export']);
-});
+const hasPermiUpdate = computed(() => hasAccessByCodes(['bpm:model:update'])); // 权限校验：通过 computed 解决列表的卡顿问题
+const hasPermiDelete = computed(() => hasAccessByCodes(['bpm:model:delete']));
+const hasPermiDeploy = computed(() => hasAccessByCodes(['bpm:model:deploy']));
+const hasPermiExport = computed(() => hasAccessByCodes(['bpm:model:export']));
 
 const hasPermiCreate = computed(() => hasAccessByCodes(['bpm:model:create']));
 const hasPermiPdQuery = computed(() =>
@@ -231,7 +216,7 @@ function handleCommand(command: string) {
     // 打开重命名分类对话框
     categoryRenameModalApi.setData(props.categoryInfo).open();
   } else if (command === 'deleteCategory') {
-    handleDeleteCategory();
+    return handleDeleteCategory();
   }
 }
 
@@ -242,23 +227,29 @@ async function handleDeleteCategory() {
     return;
   }
 
-  await confirm({
-    beforeClose: async ({ isConfirm }) => {
-      if (!isConfirm) return;
-      // 发起删除
-      const loadingInstance = ElLoading.service({
-        text: `正在删除分类: "${props.categoryInfo.name}"...`,
-      });
-      try {
-        await deleteCategory(props.categoryInfo.id);
-      } finally {
-        loadingInstance.close();
-      }
-      return true;
-    },
-    content: `确定要删除[${props.categoryInfo.name}]吗？`,
-    icon: 'question',
-  });
+  try {
+    await confirm({
+      beforeClose: async ({ isConfirm }) => {
+        if (!isConfirm) {
+          return;
+        }
+        // 发起删除
+        const loadingInstance = ElLoading.service({
+          text: `正在删除分类: "${props.categoryInfo.name}"...`,
+        });
+        try {
+          await deleteCategory(props.categoryInfo.id);
+        } finally {
+          loadingInstance.close();
+        }
+        return true;
+      },
+      content: `确定要删除[${props.categoryInfo.name}]吗？`,
+      icon: 'question',
+    });
+  } catch {
+    return;
+  }
   ElMessage.success(
     $t('ui.actionMessage.deleteSuccess', [props.categoryInfo.name]),
   );
@@ -290,7 +281,8 @@ function createModel() {
   router.push({ name: 'BpmModelCreate' });
 }
 
-async function modelOperation(type: string, id: number) {
+/** 跳转到流程模型的修改或复制页 */
+async function modelOperation(type: string, id: string) {
   await router.push({
     name: 'BpmModelUpdate',
     params: { id, type },
@@ -299,23 +291,29 @@ async function modelOperation(type: string, id: number) {
 
 /** 发布流程 */
 async function handleDeploy(row: any) {
-  await confirm({
-    beforeClose: async ({ isConfirm }) => {
-      if (!isConfirm) return;
-      // 发起部署
-      const loadingInstance = ElLoading.service({
-        text: `正在发布流程: "${row.name}"...`,
-      });
-      try {
-        await deployModel(row.id);
-      } finally {
-        loadingInstance.close();
-      }
-      return true;
-    },
-    content: `确认要发布[${row.name}]流程吗？`,
-    icon: 'question',
-  });
+  try {
+    await confirm({
+      beforeClose: async ({ isConfirm }) => {
+        if (!isConfirm) {
+          return;
+        }
+        // 发起部署
+        const loadingInstance = ElLoading.service({
+          text: `正在发布流程: "${row.name}"...`,
+        });
+        try {
+          await deployModel(row.id);
+        } finally {
+          loadingInstance.close();
+        }
+        return true;
+      },
+      content: `确认要发布[${row.name}]流程吗？`,
+      icon: 'question',
+    });
+  } catch {
+    return;
+  }
   ElMessage.success(`发布[${row.name}]流程成功`);
   // 刷新列表
   emit('success');
@@ -325,12 +323,10 @@ async function handleDeploy(row: any) {
 function handleModelCommand(command: string, row: any) {
   switch (command) {
     case 'handleChangeState': {
-      handleChangeState(row);
-      break;
+      return handleChangeState(row);
     }
     case 'handleClean': {
-      handleClean(row);
-      break;
+      return handleClean(row);
     }
     case 'handleCopy': {
       modelOperation('copy', row.id);
@@ -341,8 +337,7 @@ function handleModelCommand(command: string, row: any) {
       break;
     }
     case 'handleDelete': {
-      handleDelete(row);
-      break;
+      return handleDelete(row);
     }
     case 'handleExport': {
       handleExportModel(row);
@@ -358,14 +353,15 @@ function handleModelCommand(command: string, row: any) {
   }
 }
 
+/** 导出流程模型 JSON */
 async function handleExportModel(row: any) {
   const loadingInstance = ElLoading.service({ text: '正在导出...' });
   try {
     const data = await exportModel(row.id);
-    downloadFileFromBlobPart({
-      fileName: `${row.key || row.name || 'model'}.json`,
-      source: JSON.stringify(data, null, 2),
-    });
+    download.json(
+      new Blob([JSON.stringify(data, null, 2)]),
+      `${row.key || row.name || 'model'}.json`,
+    );
     ElMessage.success('导出成功');
   } finally {
     loadingInstance.close();
@@ -377,23 +373,29 @@ async function handleChangeState(row: any) {
   const state = row.processDefinition.suspensionState;
   const newState = state === 1 ? 2 : 1;
   const statusState = state === 1 ? '停用' : '启用';
-  await confirm({
-    beforeClose: async ({ isConfirm }) => {
-      if (!isConfirm) return;
-      // 发起更新状态
-      const loadingInstance = ElLoading.service({
-        text: `正在${statusState}流程: "${row.name}"...`,
-      });
-      try {
-        await updateModelState(row.id, newState);
-      } finally {
-        loadingInstance.close();
-      }
-      return true;
-    },
-    content: `确认要${statusState}流程: "${row.name}" 吗？`,
-    icon: 'question',
-  });
+  try {
+    await confirm({
+      beforeClose: async ({ isConfirm }) => {
+        if (!isConfirm) {
+          return;
+        }
+        // 发起更新状态
+        const loadingInstance = ElLoading.service({
+          text: `正在${statusState}流程: "${row.name}"...`,
+        });
+        try {
+          await updateModelState(row.id, newState);
+        } finally {
+          loadingInstance.close();
+        }
+        return true;
+      },
+      content: `确认要${statusState}流程: "${row.name}" 吗？`,
+      icon: 'question',
+    });
+  } catch {
+    return;
+  }
   ElMessage.success(`${statusState} 流程: "${row.name}" 成功`);
   // 刷新列表
   emit('success');
@@ -401,23 +403,29 @@ async function handleChangeState(row: any) {
 
 /** 清理流程操作 */
 async function handleClean(row: any) {
-  await confirm({
-    beforeClose: async ({ isConfirm }) => {
-      if (!isConfirm) return;
-      // 发起清理操作
-      const loadingInstance = ElLoading.service({
-        text: `正在清理流程: "${row.name}"...`,
-      });
-      try {
-        await cleanModel(row.id);
-      } finally {
-        loadingInstance.close();
-      }
-      return true;
-    },
-    content: `确认要清理流程: "${row.name}" 吗？`,
-    icon: 'question',
-  });
+  try {
+    await confirm({
+      beforeClose: async ({ isConfirm }) => {
+        if (!isConfirm) {
+          return;
+        }
+        // 发起清理操作
+        const loadingInstance = ElLoading.service({
+          text: `正在清理流程: "${row.name}"...`,
+        });
+        try {
+          await cleanModel(row.id);
+        } finally {
+          loadingInstance.close();
+        }
+        return true;
+      },
+      content: `确认要清理流程: "${row.name}" 吗？`,
+      icon: 'question',
+    });
+  } catch {
+    return;
+  }
   ElMessage.success(`清理流程: "${row.name}" 成功`);
   // 刷新列表
   emit('success');
@@ -425,23 +433,29 @@ async function handleClean(row: any) {
 
 /** 删除流程操作 */
 async function handleDelete(row: any) {
-  await confirm({
-    beforeClose: async ({ isConfirm }) => {
-      if (!isConfirm) return;
-      // 发起删除操作
-      const loadingInstance = ElLoading.service({
-        text: $t('ui.actionMessage.deleting', [row.name]),
-      });
-      try {
-        await deleteModel(row.id);
-      } finally {
-        loadingInstance.close();
-      }
-      return true;
-    },
-    content: `确认要删除流程: "${row.name}" 吗？`,
-    icon: 'question',
-  });
+  try {
+    await confirm({
+      beforeClose: async ({ isConfirm }) => {
+        if (!isConfirm) {
+          return;
+        }
+        // 发起删除操作
+        const loadingInstance = ElLoading.service({
+          text: $t('ui.actionMessage.deleting', [row.name]),
+        });
+        try {
+          await deleteModel(row.id);
+        } finally {
+          loadingInstance.close();
+        }
+        return true;
+      },
+      content: `确认要删除流程: "${row.name}" 吗？`,
+      icon: 'question',
+    });
+  } catch {
+    return;
+  }
 
   ElMessage.success(`删除流程: "${row.name}" 成功`);
   // 刷新列表
@@ -460,7 +474,9 @@ function handleDefinitionList(row: any) {
 
 /** 跳转到流程报表页面 */
 function handleReport(row: any) {
-  if (!row.processDefinition) return;
+  if (!row.processDefinition) {
+    return;
+  }
   router.push({
     name: 'BpmProcessInstanceReport',
     query: {
@@ -487,7 +503,6 @@ const updateModelList = useDebounceFn(() => {
   }
 }, 100);
 
-/** 监听分类信息和排序状态变化 */
 watchEffect(() => {
   if (props.categoryInfo?.modelList) {
     updateModelList();

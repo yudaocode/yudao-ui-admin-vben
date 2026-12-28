@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { ImManagerFacePackItemApi } from '#/api/im/manager/face/item';
+import type {
+  ImFacePackItemRespVO,
+  ImFacePackItemSaveReqVO,
+} from '#/api/im/manager/face/item';
 
 import { computed, ref } from 'vue';
 
@@ -14,17 +17,16 @@ import {
   updateManagerFacePackItem,
 } from '#/api/im/manager/face/item';
 import { $t } from '#/locales';
-import { probeImageSize } from '#/views/im/manager/utils/format';
+import { probeManagerImageSize } from '#/views/im/utils';
 
 import { useItemFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<ImManagerFacePackItemApi.FacePackItem>();
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}表情`);
+const formData = ref<ImFacePackItemRespVO>();
 const packId = ref(0);
 const lastUrl = ref('');
-const getTitle = computed(() => {
-  return formData.value?.id ? '修改表情' : '新增表情';
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -57,7 +59,7 @@ async function applyImageSize(url?: string) {
   }
   lastUrl.value = url;
   try {
-    const size = await probeImageSize(url);
+    const size = await probeManagerImageSize(url);
     await formApi.setFieldValue('width', size.width);
     await formApi.setFieldValue('height', size.height);
   } catch {
@@ -65,16 +67,16 @@ async function applyImageSize(url?: string) {
   }
 }
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number; packId?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    const data =
-      (await formApi.getValues()) as ImManagerFacePackItemApi.FacePackItem;
     try {
+      const data = (await formApi.getValues()) as ImFacePackItemSaveReqVO;
       data.packId = data.packId || packId.value;
       await (formData.value?.id
         ? updateManagerFacePackItem(data)
@@ -93,7 +95,7 @@ const [Modal, modalApi] = useVbenModal({
       await formApi.reset();
       return;
     }
-    const data = modalApi.getData() as { id?: number; packId: number };
+    const data = modalApi.getData();
     packId.value = data?.packId || 0;
     await formApi.setValues({ packId: packId.value, sort: 0 });
     if (!data?.id) {
@@ -104,6 +106,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = await getManagerFacePackItem(data.id);
       lastUrl.value = formData.value.url;
       await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
     } finally {
       modalApi.unlock();
     }
@@ -112,7 +116,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/3">
+  <Modal :title="title" class="w-1/3">
     <Form class="mx-4" />
   </Modal>
 </template>

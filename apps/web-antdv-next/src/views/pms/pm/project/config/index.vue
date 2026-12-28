@@ -1,37 +1,39 @@
+<!-- 项目设置页 -->
 <script lang="ts" setup>
-import type { PmsProjectApi } from '#/api/pms/pm/project';
+import type { PmsProjectRespVO } from '#/api/pms/pm/project';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
+import { PmsProjectStatus } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { parseId } from '@vben/utils';
 
-import { message, Spin, Tabs } from 'antdv-next';
+import { message, Spin, TabPane, Tabs } from 'antdv-next';
 
 import { getProject } from '#/api/pms/pm/project';
-import { PmsProjectStatus } from '#/views/pms/pm/utils/constants';
 
-import ProjectAnnouncementList from './project-announcement-list.vue';
-import ProjectBasicInfo from './project-basic-info.vue';
-import ProjectCollaborationConfig from './project-collaboration-config.vue';
-import ProjectMemberList from './project-member-list.vue';
+import ProjectAnnouncementList from './modules/announcement-list.vue';
+import ProjectBasicInfo from './modules/basic-info.vue';
+import ProjectCollaborationConfig from './modules/collaboration-config.vue';
+import ProjectMemberList from './modules/member-list.vue';
 
 defineOptions({ name: 'PmsProjectConfig' });
 
 type ProjectConfigTab = 'announcement' | 'basic' | 'configuration' | 'member';
 
-const route = useRoute(); // 当前路由
-const { push, replace } = useRouter(); // 路由操作
-const loading = ref(false); // 项目设置加载中
-const project = ref<PmsProjectApi.Project>({} as PmsProjectApi.Project); // 项目详情
-const activeTab = ref<ProjectConfigTab>('basic'); // 当前配置页签
-const projectId = computed(() => parseId(route.params.id) as number); // 当前项目编号
-const editable = computed(
-  () =>
-    project.value.writeStatus &&
+const route = useRoute();
+const { push, replace } = useRouter();
+const loading = ref(false);
+const project = ref<PmsProjectRespVO>();
+const activeTab = ref<ProjectConfigTab>('basic');
+const projectId = computed(() => parseId(route.params.id) as number);
+const editable = computed(() =>
+  Boolean(
+    project.value?.writeStatus &&
     project.value.status === PmsProjectStatus.ACTIVE,
+  ),
 ); // 当前项目是否允许编辑
 
 /** 查询项目详情 */
@@ -64,6 +66,12 @@ function close() {
   push({ name: 'PmsProjectDetail', params: { id: projectId.value } });
 }
 
+/** 同步浏览器前进、后退触发的页签变化 */
+watch(
+  () => route.query.tabs,
+  () => initActiveTab(),
+);
+
 /** 初始化 */
 onMounted(() => {
   if (!projectId.value || parseId(projectId.value) === undefined) {
@@ -71,17 +79,9 @@ onMounted(() => {
     close();
     return;
   }
-  // 初始化路由指定页签
   initActiveTab();
-  // 查询项目设置基础数据
   getProjectDetail();
 });
-
-/** 同步浏览器前进、后退触发的页签变化 */
-watch(
-  () => route.query.tabs,
-  () => initActiveTab(),
-);
 </script>
 
 <template>
@@ -92,47 +92,47 @@ watch(
         <div
           class="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-solid border-border bg-accent text-primary"
         >
-          <IconifyIcon :icon="project.icon || 'lucide:folder'" :size="30" />
+          <IconifyIcon :icon="project?.icon || 'lucide:folder'" :size="30" />
         </div>
         <div class="min-w-0">
           <h2 class="m-0 truncate text-xl font-semibold">项目设置</h2>
           <div class="mt-1 text-[13px] text-muted-foreground">
-            {{ project.name || '项目' }}
+            {{ project?.name || '项目' }}
           </div>
         </div>
       </div>
 
       <!-- 项目设置页签 -->
       <Tabs v-model:active-key="activeTab" @change="handleTabChange">
-        <Tabs.TabPane key="basic" tab="基本信息">
+        <TabPane key="basic" tab="基本信息">
           <ProjectBasicInfo
-            v-if="project.id"
+            v-if="project?.id"
             :editable="editable"
             :project="project"
             @success="getProjectDetail"
           />
-        </Tabs.TabPane>
-        <Tabs.TabPane key="member" tab="成员" lazy>
+        </TabPane>
+        <TabPane key="member" tab="成员" lazy>
           <ProjectMemberList
-            v-if="project.id"
+            v-if="project?.id"
             :editable="editable"
             :project="project"
           />
-        </Tabs.TabPane>
-        <Tabs.TabPane key="announcement" tab="项目公告" lazy>
+        </TabPane>
+        <TabPane key="announcement" tab="项目公告" lazy>
           <ProjectAnnouncementList
-            v-if="project.id"
+            v-if="project?.id"
             :editable="editable"
             :project-id="project.id"
           />
-        </Tabs.TabPane>
-        <Tabs.TabPane key="configuration" tab="协作配置">
+        </TabPane>
+        <TabPane key="configuration" tab="协作配置">
           <ProjectCollaborationConfig
-            v-if="project.id"
+            v-if="project?.id"
             :project-id="project.id"
             :project-type="project.type"
           />
-        </Tabs.TabPane>
+        </TabPane>
       </Tabs>
     </Spin>
   </Page>

@@ -1,40 +1,39 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { ErpStockRecordRespVO } from '#/api/erp/stock/record';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { markRaw } from 'vue';
 
-import { getProductSimpleList } from '#/api/erp/product/product';
-import { getWarehouseSimpleList } from '#/api/erp/stock/warehouse';
+import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
+
 import { getRangePickerDefaultProps } from '#/utils';
+import { ErpProductSelect } from '#/views/erp/product/product/components';
+import { ErpWarehouseSelect } from '#/views/erp/stock/warehouse/components';
 
-/** 搜索表单 */
+/** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
       fieldName: 'productId',
       label: '产品',
-      component: 'ApiSelect',
+      component: markRaw(ErpProductSelect),
+      modelPropName: 'modelValue',
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择产品',
         allowClear: true,
-        showSearch: true,
-        api: getProductSimpleList,
-        labelField: 'name',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'warehouseId',
       label: '仓库',
-      component: 'ApiSelect',
+      component: markRaw(ErpWarehouseSelect),
+      modelPropName: 'modelValue',
       componentProps: {
+        status: CommonStatusEnum.ENABLE,
         placeholder: '请选择仓库',
         allowClear: true,
-        showSearch: true,
-        api: getWarehouseSimpleList,
-        labelField: 'name',
-        valueField: 'id',
       },
     },
     {
@@ -44,7 +43,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择类型',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.ERP_STOCK_RECORD_BIZ_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.ERP_STOCK_RECORD_BIZ_TYPE),
       },
     },
     {
@@ -69,7 +68,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<ErpStockRecordRespVO>['columns'] {
   return [
     {
       field: 'productName',
@@ -116,13 +115,13 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'count',
       title: '出入库数量',
       width: 120,
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
     },
     {
       field: 'totalCount',
       title: '库存量',
       width: 100,
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
     },
     {
       field: 'creatorName',

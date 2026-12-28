@@ -1,13 +1,14 @@
 <script lang="ts" setup>
 import type { SelectValue } from 'antdv-next';
 
-import type { SystemSmsTemplateApi } from '#/api/system/sms/template';
+import type { SmsTemplateSimpleRespVO } from '#/api/system/sms/template';
 
 import { computed, onMounted, ref } from 'vue';
 
 import { Select } from 'antdv-next';
 
 import { getSimpleSmsTemplateList } from '#/api/system/sms/template';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'SmsTemplateSelect', inheritAttrs: false });
 
@@ -27,16 +28,17 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [template: SystemSmsTemplateApi.SmsTemplateSimple | undefined];
+  change: [template: SmsTemplateSimpleRespVO | undefined];
   'update:modelValue': [value: string | undefined];
 }>();
 
 const loading = ref(false);
-const templateList = ref<SystemSmsTemplateApi.SmsTemplateSimple[]>([]);
+const templateList = ref<SmsTemplateSimpleRespVO[]>([]);
 const options = computed(() =>
-  templateList.value.map((template) => ({
+  buildStatusOptions(templateList.value).map((template) => ({
     label: `${template.name}（${template.code}）`,
     value: template.code,
+    disabled: template.disabled,
   })),
 );
 
@@ -50,19 +52,28 @@ function handleChange(value: SelectValue) {
   );
 }
 
-/** 查询短信模板精简列表 */
+/** 加载短信模板精简列表 */
 async function getList() {
+  loading.value = true;
   try {
-    loading.value = true;
     templateList.value = await getSimpleSmsTemplateList();
   } finally {
     loading.value = false;
   }
 }
 
-onMounted(() => {
-  getList();
-});
+/** 格式化选中值 */
+function format(value?: string) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  const item = templateList.value.find((option) => option.code === id);
+  return item ? `${item.name}（${item.code}）` : '';
+}
+
+/** 初始化 */
+onMounted(getList);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

@@ -1,6 +1,7 @@
+<!-- 公众号草稿列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MpDraftApi } from '#/api/mp/draft';
+import type { MpDraftItem } from '#/api/mp/draft';
 
 import { ref } from 'vue';
 
@@ -12,15 +13,15 @@ import { ElImage, ElLink, ElLoading, ElMessage } from 'element-plus';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { createEmptyNewsItem, deleteDraft, getDraftPage } from '#/api/mp/draft';
-import { submitFreePublish } from '#/api/mp/freePublish';
-import { WxAccountSelect } from '#/views/mp/components';
+import { submitFreePublish } from '#/api/mp/free-publish';
+import { MpAccountSelect } from '#/views/mp/components';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
 defineOptions({ name: 'MpDraft' });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
@@ -51,8 +52,8 @@ async function handleCreate() {
     .open();
 }
 
-/** 修改草稿 */
-async function handleEdit(row: MpDraftApi.DraftArticle) {
+/** 编辑草稿 */
+async function handleEdit(row: MpDraftItem) {
   const formValues = await gridApi.formApi.getValues();
   const accountId = formValues.accountId;
   if (!accountId) {
@@ -70,7 +71,7 @@ async function handleEdit(row: MpDraftApi.DraftArticle) {
 }
 
 /** 删除草稿 */
-async function handleDelete(row: MpDraftApi.DraftArticle) {
+async function handleDelete(row: MpDraftItem) {
   const formValues = await gridApi.formApi.getValues();
   const accountId = formValues.accountId;
   if (!accountId) {
@@ -90,18 +91,22 @@ async function handleDelete(row: MpDraftApi.DraftArticle) {
 }
 
 /** 发布草稿 */
-async function handlePublish(row: MpDraftApi.DraftArticle) {
+async function handlePublish(row: MpDraftItem) {
   const formValues = await gridApi.formApi.getValues();
   const accountId = formValues.accountId;
   if (!accountId) {
     ElMessage.warning('请先选择公众号');
     return;
   }
-  await confirm(
-    '你正在通过发布的方式发表内容。 发布不占用群发次数，一天可多次发布。' +
-      '已发布内容不会推送给用户，也不会展示在公众号主页中。 ' +
-      '发布后，你可以前往发表记录获取链接，也可以将发布内容添加到自定义菜单、自动回复、话题和页面模板中。',
-  );
+  try {
+    await confirm(
+      '你正在通过发布的方式发表内容。 发布不占用群发次数，一天可多次发布。' +
+        '已发布内容不会推送给用户，也不会展示在公众号主页中。 ' +
+        '发布后，你可以前往发表记录获取链接，也可以将发布内容添加到自定义菜单、自动回复、话题和页面模板中。',
+    );
+  } catch {
+    return;
+  }
   const hideLoading = ElLoading.service({
     text: '发布中...',
   });
@@ -139,6 +144,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
+            accountId: formValues.accountId,
           });
           // 将 thumbUrl 转成 picUrl，保证 wx-news 组件可以预览封面
           drafts.list.forEach((draft: any) => {
@@ -165,7 +171,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MpDraftApi.DraftArticle>,
+  } as VxeTableGridOptions<MpDraftItem>,
 });
 </script>
 
@@ -179,7 +185,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
     <Grid table-title="草稿列表">
       <template #form-accountId>
-        <WxAccountSelect @change="handleAccountChange" />
+        <MpAccountSelect auto-select @change="handleAccountChange" />
       </template>
       <template #toolbar-tools>
         <TableAction
@@ -208,7 +214,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
             :alt="`文章 ${index + 1} 封面图`"
           />
         </div>
-        <span v-else class="text-gray-400">-</span>
       </template>
       <template #title="{ row }">
         <div
@@ -225,7 +230,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
             </ElLink>
           </div>
         </div>
-        <span v-else class="text-gray-400">-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

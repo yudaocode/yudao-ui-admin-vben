@@ -8,6 +8,7 @@ export { default as NumberRangeInput } from './number-range-input.vue';
 
 export type NumberRangeValue = [number | undefined, number | undefined];
 
+/** 把区间值拆分写入最小、最大字段 */
 function splitNumberRange(minFieldName: string, maxFieldName: string) {
   return (
     value: NumberRangeValue | undefined,
@@ -19,6 +20,7 @@ function splitNumberRange(minFieldName: string, maxFieldName: string) {
   };
 }
 
+/** 生成数值区间的表单项 */
 export function buildNumberRangeSchema(
   label: string,
   fieldName: string,

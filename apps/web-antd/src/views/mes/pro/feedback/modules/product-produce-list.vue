@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmProductProduceLineApi } from '#/api/mes/wm/productproduce/line';
+import type { MesWmProductProduceLineRespVO } from '#/api/mes/wm/product-produce/line';
 
 import { watch } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getProductProduceLinePage } from '#/api/mes/wm/productproduce/line';
+import { getProductProduceLinePage } from '#/api/mes/wm/product-produce/line';
 
 const props = defineProps<{
   feedbackId: number;
@@ -38,7 +38,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       ajax: {
         query: async ({ page }) => {
           if (!props.feedbackId) {
-            return { list: [], total: 0 };
+            return {
+              list: [],
+              total: 0,
+            };
           }
           return await getProductProduceLinePage({
             feedbackId: props.feedbackId,
@@ -56,7 +59,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: false,
       search: false,
     },
-  } as VxeTableGridOptions<MesWmProductProduceLineApi.ProductProduceLine>,
+  } as VxeTableGridOptions<MesWmProductProduceLineRespVO>,
 });
 
 watch(

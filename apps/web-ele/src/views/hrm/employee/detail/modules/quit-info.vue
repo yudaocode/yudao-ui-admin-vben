@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmEmployeeQuitInfoApi } from '#/api/hrm/employee/quit-info';
+import type { HrmEmployeeQuitInfoRespVO } from '#/api/hrm/employee/quit-info';
 
 import { onMounted, ref } from 'vue';
 
@@ -19,14 +19,15 @@ import {
   formatHrmDateTime,
   formatHrmEmployeeQuitReason,
   formatHrmEmployeeQuitType,
-} from '#/views/hrm/utils/format';
+} from '#/views/hrm/utils';
 
 const props = defineProps<{ employeeId: number }>();
 const emit = defineEmits(['edit']);
 const { hasAccessByCodes } = useAccess();
 const loading = ref(false);
-const quitInfo = ref<HrmEmployeeQuitInfoApi.EmployeeQuitInfo>();
+const quitInfo = ref<HrmEmployeeQuitInfoRespVO>();
 
+/** 加载离职信息 */
 async function getQuitInfo() {
   loading.value = true;
   try {
@@ -36,6 +37,7 @@ async function getQuitInfo() {
   }
 }
 
+/** 初始化 */
 onMounted(getQuitInfo);
 
 defineExpose({ getQuitInfo });
@@ -80,10 +82,9 @@ defineExpose({ getQuitInfo });
           :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
           :value="quitInfo.oldEmployeeStatus"
         />
-        <span v-else>-</span>
       </ElDescriptionsItem>
       <ElDescriptionsItem :span="3" label="备注">
-        {{ quitInfo.remark || '-' }}
+        {{ quitInfo.remark }}
       </ElDescriptionsItem>
     </ElDescriptions>
   </ElCard>

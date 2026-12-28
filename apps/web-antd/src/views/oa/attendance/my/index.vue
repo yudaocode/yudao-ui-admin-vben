@@ -1,11 +1,12 @@
+<!-- 我的考勤页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaAttendanceApi } from '#/api/oa/attendance';
+import type { OaAttendanceRespVO } from '#/api/oa/attendance';
 
 import { computed, onMounted, ref } from 'vue';
 
 import { DocAlert, Page } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OA_ATTENDANCE_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { formatDate } from '@vben/utils';
 
@@ -17,16 +18,14 @@ import {
   getMyAttendancePage,
   getMyTodayAttendanceList,
 } from '#/api/oa/attendance';
-import { OA_ATTENDANCE_TYPE } from '#/views/oa/utils/constants';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'OaAttendanceMy' });
 
 const clockLoading = ref(false); // 打卡的加载中
-const todayAttendanceList = ref<OaAttendanceApi.Attendance[]>([]); // 今日考勤记录
+const todayAttendanceList = ref<OaAttendanceRespVO[]>([]); // 今日考勤记录
 
-/** 获得打卡按钮文案 */
 const clockButtonText = computed(() => {
   if (
     !todayAttendanceList.value.some(
@@ -40,7 +39,7 @@ const clockButtonText = computed(() => {
   )
     ? '更新下班打卡'
     : '下班打卡';
-});
+}); // 获得打卡按钮文案
 
 /** 查询今日考勤 */
 async function getTodayList() {
@@ -82,13 +81,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getMyAttendancePage({
+        query: async ({ page }, formValues) =>
+          getMyAttendancePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -99,13 +97,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaAttendanceApi.Attendance>,
+  } as VxeTableGridOptions<OaAttendanceRespVO>,
 });
 
 /** 初始化 */
-onMounted(() => {
-  getTodayList();
-});
+onMounted(getTodayList);
 </script>
 
 <template>

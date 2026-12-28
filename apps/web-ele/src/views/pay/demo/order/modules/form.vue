@@ -1,5 +1,6 @@
+<!-- 示例订单新增表单 -->
 <script lang="ts" setup>
-import type { DemoOrderApi } from '#/api/pay/demo/order';
+import type { PayDemoOrderCreateReqVO } from '#/api/pay/demo/order';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -11,7 +12,7 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -28,17 +29,18 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as DemoOrderApi.Order;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as PayDemoOrderCreateReqVO;
       await createDemoOrder(data);
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {

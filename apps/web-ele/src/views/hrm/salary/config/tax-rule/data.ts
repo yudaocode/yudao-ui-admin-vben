@@ -1,16 +1,17 @@
 import type { VbenFormSchema } from '#/adapter/form';
-import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { HrmSalaryTaxRuleRespVO } from '#/api/hrm/salary/config/tax-rule';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-
-import { z } from '#/adapter/form';
 import {
+  DICT_TYPE,
   HrmSalaryTaxCycleType,
   HrmSalaryTaxCycleTypeOptions,
   HrmSalaryTaxType,
-} from '#/views/hrm/utils/constants';
-import { formatHrmYesNo } from '#/views/hrm/utils/format';
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
+
+import { z } from '#/adapter/form';
+import { formatHrmYesNo } from '#/views/hrm/utils';
 
 /** 新增/修改计税规则表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -33,7 +34,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Select',
       rules: z.number().default(HrmSalaryTaxType.SALARY),
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_SALARY_TAX_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_SALARY_TAX_TYPE),
         placeholder: '请选择个税类型',
       },
     },
@@ -52,7 +53,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '起征点',
       component: 'InputNumber',
       help: '工资薪金默认 5000 元，劳务报酬默认 800 元',
-      componentProps: { min: 0, precision: 2 },
+      componentProps: { controlsPosition: 'right', min: 0, precision: 2 },
       dependencies: {
         triggerFields: ['type'],
         show: (values) => values.type !== HrmSalaryTaxType.NONE,
@@ -67,7 +68,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '小数位',
       component: 'InputNumber',
       help: '个税计算结果保留 0～4 位小数',
-      componentProps: { max: 4, min: 0 },
+      componentProps: { controlsPosition: 'right', max: 4, min: 0 },
       dependencies: {
         triggerFields: ['type'],
         show: (values) => values.type !== HrmSalaryTaxType.NONE,
@@ -94,7 +95,8 @@ export function useFormSchema(): VbenFormSchema[] {
   ];
 }
 
-export function useGridColumns(): VxeGridProps['columns'] {
+/** 列表的字段 */
+export function useGridColumns(): VxeTableGridOptions<HrmSalaryTaxRuleRespVO>['columns'] {
   return [
     { field: 'name', title: '方案名称', minWidth: 180 },
     {
@@ -112,7 +114,7 @@ export function useGridColumns(): VxeGridProps['columns'] {
       minWidth: 360,
       formatter: ({ cellValue }) =>
         HrmSalaryTaxCycleTypeOptions.find((item) => item.value === cellValue)
-          ?.label || '-',
+          ?.label ?? '',
     },
     {
       field: 'taxEnabled',

@@ -1,6 +1,7 @@
+<!-- 工作计划列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaPlanApi } from '#/api/oa/plan';
+import type { OaPlanRespVO } from '#/api/oa/plan';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -25,18 +26,13 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建工作计划 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑工作计划 */
-function handleEdit(row: OaPlanApi.Plan) {
-  formModalApi.setData(row).open();
+/** 新增或编辑工作计划 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除工作计划 */
-async function handleDelete(row: OaPlanApi.Plan) {
+async function handleDelete(row: OaPlanRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -59,13 +55,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getPlanPage({
+        query: async ({ page }, formValues) =>
+          getPlanPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -76,7 +71,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaPlanApi.Plan>,
+  } as VxeTableGridOptions<OaPlanRespVO>,
 });
 </script>
 
@@ -100,17 +95,16 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:plan:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
       </template>
       <template #comment="{ row }">
-        <div class="whitespace-pre-line">{{ row.comment || '-' }}</div>
+        <div class="whitespace-pre-line">{{ row.comment }}</div>
       </template>
       <template #fileUrls="{ row }">
         <span v-if="row.fileUrls?.length">{{ row.fileUrls.length }}</span>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction
@@ -121,7 +115,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['oa:plan:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

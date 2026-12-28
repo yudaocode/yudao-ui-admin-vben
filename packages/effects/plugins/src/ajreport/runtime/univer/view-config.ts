@@ -14,7 +14,7 @@ export interface AjExcelParamConfig {
 
 /**
  * Excel 专属的查看设置：设计器保存在工作簿快照 custom 的 ajViewConfig 键，随 content 往返，
- * 管理端预览、匿名分享、导出都读同一份（同后端 AjUniverSnapshotUtil#KEY_CUSTOM_VIEW_CONFIG）；没有该键时与旧报表行为一致
+ * 管理端预览、匿名分享、导出都读同一份；没有该键时与旧报表行为一致
  */
 export interface AjExcelViewConfig {
   params?: Record<string, Record<string, AjExcelParamConfig>>; // { 数据集编码: { 参数名: 设置 } }
@@ -34,11 +34,9 @@ export interface AjExcelPaginationConfig {
   pageSize?: number; // 每页行数（不含表头），默认见 AJ_EXCEL_PAGE_SIZES[0]
 }
 
-/** 查看设置在快照 custom 里的键，同后端 AjUniverSnapshotUtil#KEY_CUSTOM_VIEW_CONFIG */
-export const VIEW_CONFIG_KEY = 'ajViewConfig';
+export const VIEW_CONFIG_KEY = 'ajViewConfig'; // 查看设置在快照 custom 里的键
 
-/** 绘图资源的名称，同后端 AjUniverSnapshotUtil#RESOURCE_DRAWING */
-export const RESOURCE_DRAWING = 'SHEET_DRAWING_PLUGIN';
+export const RESOURCE_DRAWING = 'SHEET_DRAWING_PLUGIN'; // 绘图资源的名称
 
 /** 解析报表内容（Univer 工作簿快照的 JSON 字符串）；为空、不是对象时返回 null */
 export const parseSnapshot = (
@@ -73,9 +71,8 @@ export const setViewConfig = (
   }
 };
 
-/** 条件格式插件在快照 resources 里的名称：{ 工作表编号: 规则[] }，规则的 ranges 是行列号 */
 export const RESOURCE_CONDITIONAL_FORMATTING =
-  'SHEET_CONDITIONAL_FORMATTING_PLUGIN';
+  'SHEET_CONDITIONAL_FORMATTING_PLUGIN'; // 条件格式插件在快照 resources 里的名称：{ 工作表编号: 规则[] }，规则的 ranges 是行列号
 
 /**
  * 快照里的工作表（按 sheetOrder），查看设置的展示分页选择用（上游跟进 AF.23）。

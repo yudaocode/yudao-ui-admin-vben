@@ -1,6 +1,7 @@
+<!-- 佣金提现列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallBrokerageWithdrawApi } from '#/api/mall/trade/brokerage/withdraw';
+import type { BrokerageWithdrawRespVO } from '#/api/mall/trade/brokerage/withdraw';
 
 import { confirm, Page, prompt } from '@vben/common-ui';
 import {
@@ -10,7 +11,7 @@ import {
 } from '@vben/constants';
 import { formatDateTime } from '@vben/utils';
 
-import { Input, message } from 'antdv-next';
+import { Image, Input, message } from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -23,17 +24,20 @@ import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
-/** 分销佣金提现 */
 defineOptions({ name: 'BrokerageWithdraw' });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
 /** 审核通过 */
-async function handleApprove(row: MallBrokerageWithdrawApi.BrokerageWithdraw) {
-  await confirm('确定要审核通过吗？');
+async function handleApprove(row: BrokerageWithdrawRespVO) {
+  try {
+    await confirm('确定要审核通过吗？');
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: '审核通过中 ...',
     duration: 0,
@@ -48,7 +52,7 @@ async function handleApprove(row: MallBrokerageWithdrawApi.BrokerageWithdraw) {
 }
 
 /** 审核驳回 */
-async function handleReject(row: MallBrokerageWithdrawApi.BrokerageWithdraw) {
+async function handleReject(row: BrokerageWithdrawRespVO) {
   let val: string | undefined;
   try {
     val = await prompt<string>({
@@ -57,20 +61,40 @@ async function handleReject(row: MallBrokerageWithdrawApi.BrokerageWithdraw) {
       modelPropName: 'value',
       content: '请输入驳回原因',
       title: '驳回',
+      beforeClose: ({ isConfirm, value }) => {
+        if (isConfirm && !value) {
+          message.warning('驳回原因不能为空');
+          return false;
+        }
+        return true;
+      },
     });
   } catch {
     return;
   }
-  if (!val) return;
-  await rejectBrokerageWithdraw({ id: row.id!, auditReason: val });
-  handleRefresh();
+  if (!val) {
+    return;
+  }
+  const hideLoading = message.loading({
+    content: '审核驳回中 ...',
+    duration: 0,
+  });
+  try {
+    await rejectBrokerageWithdraw({ id: row.id!, auditReason: val });
+    message.success($t('ui.actionMessage.operationSuccess'));
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
 }
 
 /** 重新转账 */
-async function handleRetryTransfer(
-  row: MallBrokerageWithdrawApi.BrokerageWithdraw,
-) {
-  await confirm('确定要重新转账吗？');
+async function handleRetryTransfer(row: BrokerageWithdrawRespVO) {
+  try {
+    await confirm('确定要重新转账吗？');
+  } catch {
+    return;
+  }
   const hideLoading = message.loading({
     content: '审核通过中 ...',
     duration: 0,
@@ -97,13 +121,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getBrokerageWithdrawPage({
+        query: async ({ page }, formValues) =>
+          getBrokerageWithdrawPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -114,7 +137,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallBrokerageWithdrawApi.BrokerageWithdraw>,
+  } as VxeTableGridOptions<BrokerageWithdrawRespVO>,
 });
 </script>
 
@@ -137,7 +160,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
           </div>
           <template v-if="row.type === BrokerageWithdrawTypeEnum.BANK.type">
             <div v-if="row.bankName" class="text-left">
-              银行名称：{{ row.bankName }}
+              银行名称：
+              <DictTag
+                :value="row.bankName"
+                :type="DICT_TYPE.BROKERAGE_BANK_NAME"
+              />
             </div>
             <div v-if="row.bankAddress" class="text-left">
               开户地址：{{ row.bankAddress }}
@@ -146,7 +173,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           <div v-if="row.qrCodeUrl" class="mt-2 text-left">
             <div class="flex items-start gap-2">
               <span class="flex-shrink-0">收款码：</span>
-              <img :src="row.qrCodeUrl" class="h-10 w-10 flex-shrink-0" />
+              <Image :src="row.qrCodeUrl" :width="40" :height="40" />
             </div>
           </div>
         </div>

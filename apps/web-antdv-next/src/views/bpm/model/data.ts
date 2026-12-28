@@ -1,10 +1,10 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BpmModelApi } from '#/api/bpm/model';
+import type { BpmModelRespVO } from '#/api/bpm/model';
 
 import { DICT_TYPE } from '@vben/constants';
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<BpmModelApi.Model>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<BpmModelRespVO>['columns'] {
   return [
     {
       field: 'name',

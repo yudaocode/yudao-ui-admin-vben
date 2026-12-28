@@ -1,12 +1,10 @@
 import type { CSSProperties } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OA_TASK_STATUS } from '@vben/constants';
 import { getDictObj } from '@vben/hooks';
 import { isValidColor } from '@vben/utils';
 
 import dayjs from 'dayjs';
-
-import { OA_TASK_STATUS } from './constants';
 
 /** 获得讨论投票方式 */
 export function getDiscussionVoteModeName(multiple?: boolean) {
@@ -62,13 +60,22 @@ export function getWorkReportWeekOptions(year: number) {
   });
 }
 
-/** OA 日程条默认颜色 */
+/** 获得工作汇报保存的起止时间：开始取当日零点，结束取当日末秒并舍去毫秒，避免后端保存进位到次日 */
+export function getWorkReportSaveTime(
+  startTime: Date | number,
+  endTime: Date | number,
+) {
+  return {
+    startTime: dayjs(Number(startTime)).startOf('day').valueOf(),
+    endTime: dayjs(Number(endTime)).endOf('day').millisecond(0).valueOf(),
+  };
+}
+
 const OA_SCHEDULE_DEFAULT_STYLE: CSSProperties = {
   backgroundColor: 'hsl(var(--primary) / 0.1)',
   color: 'hsl(var(--primary))',
-};
+}; // OA 日程条默认颜色
 
-/** OA 日程条优先级颜色映射，对齐字典回显色 */
 const OA_PRIORITY_COLOR_STYLES = new Map<string, CSSProperties>([
   [
     'danger',
@@ -106,7 +113,7 @@ const OA_PRIORITY_COLOR_STYLES = new Map<string, CSSProperties>([
       color: 'hsl(var(--warning))',
     },
   ],
-]);
+]); // OA 日程条优先级颜色映射，对齐字典回显色
 
 /** 获得日程条优先级颜色，与字典标签颜色保持一致 */
 export function getOaPriorityStyle(priority?: number): CSSProperties {

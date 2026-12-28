@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import type { MesWmWarehouseLocationApi } from '#/api/mes/wm/warehouse/location';
+import type { MesWmWarehouseLocationRespVO } from '#/api/mes/wm/warehouse/location';
 
 import { computed, ref, useAttrs, watch, watchEffect } from 'vue';
 
 import { ElOption, ElSelect, ElTag, ElTooltip } from 'element-plus';
 
-import { getWarehouseLocationSimpleList } from '#/api/mes/wm/warehouse/location';
+import { getSimpleWarehouseLocationList } from '#/api/mes/wm/warehouse/location';
 
 defineOptions({ name: 'WmWarehouseLocationSelect', inheritAttrs: false });
 
@@ -27,14 +27,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesWmWarehouseLocationApi.WarehouseLocation | undefined];
+  change: [item: MesWmWarehouseLocationRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs();
-const allList = ref<MesWmWarehouseLocationApi.WarehouseLocation[]>([]);
-const filteredList = ref<MesWmWarehouseLocationApi.WarehouseLocation[]>([]);
-const selectedItem = ref<MesWmWarehouseLocationApi.WarehouseLocation>(); // 当前选中的库区对象
+const allList = ref<MesWmWarehouseLocationRespVO[]>([]);
+const filteredList = ref<MesWmWarehouseLocationRespVO[]>([]);
+const selectedItem = ref<MesWmWarehouseLocationRespVO>(); // 当前选中的库区对象
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -60,6 +60,12 @@ function filterMethod(query: string) {
     : allList.value;
 }
 
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return allList.value.find((item) => item.id === id)?.name ?? '';
+}
+
 watch(
   () => props.modelValue,
   (val) => {
@@ -74,21 +80,24 @@ watch(
 );
 
 watchEffect(async () => {
-  allList.value = await getWarehouseLocationSimpleList(props.warehouseId);
+  allList.value = await getSimpleWarehouseLocationList(props.warehouseId);
   filteredList.value = allList.value;
   if (props.modelValue !== null && props.modelValue !== undefined) {
     selectedItem.value = allList.value.find((o) => o.id === props.modelValue);
   }
 });
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>
   <ElTooltip :disabled="!selectedItem" placement="top" :show-after="500">
     <template #content>
       <div v-if="selectedItem" class="leading-6">
-        <div>编码：{{ selectedItem.code || '-' }}</div>
-        <div>名称：{{ selectedItem.name || '-' }}</div>
-        <div>所属仓库：{{ selectedItem.warehouseName || '-' }}</div>
+        <div>编码：{{ selectedItem.code }}</div>
+        <div>名称：{{ selectedItem.name }}</div>
+        <div>所属仓库：{{ selectedItem.warehouseName }}</div>
       </div>
     </template>
     <ElSelect

@@ -1,6 +1,7 @@
+<!-- 我的绩效档案列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/performance/assessment';
+import type { HrmPortalPerformanceAssessmentRespVO } from '#/api/hrm/portal/performance/assessment';
 
 import { nextTick, onActivated, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -11,7 +12,7 @@ import { Tag } from 'ant-design-vue';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getPerformanceAssessmentPage } from '#/api/hrm/portal/performance/assessment';
-import { checkHrmPortalAccess } from '#/views/hrm/utils/employee';
+import { checkHrmPortalAccess } from '#/views/hrm/utils';
 
 import { useHistoryGridColumns, useHistoryGridFormSchema } from '../data';
 import PerformanceAssessmentDetail from '../modules/detail-drawer.vue';
@@ -48,10 +49,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmPortalPerformanceAssessmentApi.AssessmentSummary>,
+  } as VxeTableGridOptions<HrmPortalPerformanceAssessmentRespVO>,
 });
 
-function openDetail(row: HrmPortalPerformanceAssessmentApi.AssessmentSummary) {
+/** 查看考核详情 */
+function openDetail(row: HrmPortalPerformanceAssessmentRespVO) {
   detailDrawerApi.setData({ row }).open();
 }
 
@@ -94,7 +96,6 @@ onActivated(async () => {
         <Tag v-if="row.resultLevel" color="success">
           {{ row.resultLevel }}
         </Tag>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

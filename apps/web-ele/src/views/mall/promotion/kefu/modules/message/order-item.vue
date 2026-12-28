@@ -1,15 +1,15 @@
 <script lang="ts" setup>
-import type { MallKefuMessageApi } from '#/api/mall/promotion/kefu/message';
+import type { KeFuMessageRespVO } from '#/api/mall/promotion/kefu/message';
 
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { fenToYuan, isObject, jsonParse } from '@vben/utils';
+import { formatFenToYuan, isObject, safeJsonParse } from '@vben/utils';
 
 import ProductItem from './product-item.vue';
 
 const props = defineProps<{
-  message?: MallKefuMessageApi.Message;
+  message?: KeFuMessageRespVO;
   order?: any;
 }>();
 
@@ -18,7 +18,7 @@ const { push } = useRouter();
 const getMessageContent = computed(() =>
   props.message === undefined
     ? props.order
-    : jsonParse(props!.message!.content),
+    : safeJsonParse(props!.message!.content),
 );
 
 /** 查看订单详情 */
@@ -113,7 +113,7 @@ function formatOrderStatus(order: any) {
           共 {{ getMessageContent?.productCount }} 件商品,总金额:
         </div>
         <div class="text-sm font-medium leading-normal">
-          ￥{{ fenToYuan(getMessageContent?.payPrice) }}
+          ￥{{ formatFenToYuan(getMessageContent?.payPrice) }}
         </div>
       </div>
     </div>

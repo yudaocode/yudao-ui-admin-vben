@@ -1,4 +1,4 @@
-import type { MesWmBarcodeApi } from '#/api/mes/wm/barcode';
+import type { MesWmBarcodeRespVO } from '#/api/mes/wm/barcode';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
@@ -11,7 +11,7 @@ import { formatDateTime } from '@vben/utils';
  * 打印模板按这些字段绑定：bizCode、bizName、bizTypeName、content、formatName、printTime
  */
 export function buildBarcodePrintData(
-  row: Partial<MesWmBarcodeApi.Barcode>,
+  row: Partial<MesWmBarcodeRespVO>,
   printTime: Date = new Date(),
 ) {
   return {

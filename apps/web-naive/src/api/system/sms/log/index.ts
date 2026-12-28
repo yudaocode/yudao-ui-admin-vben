@@ -18,16 +18,16 @@ export namespace SystemSmsLogApi {
     userId?: number;
     userType?: number;
     sendStatus?: number;
-    sendTime?: string;
+    sendTime?: Date;
     apiSendCode: string;
     apiSendMsg: string;
     apiRequestId: string;
     apiSerialNo: string;
     receiveStatus?: number;
-    receiveTime?: string;
+    receiveTime?: Date;
     apiReceiveCode: string;
     apiReceiveMsg: string;
-    createTime: string;
+    createTime: Date;
   }
 }
 

@@ -1,13 +1,13 @@
+<!-- 商品分类选择组件 -->
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue';
 
-import { handleTree } from '@vben/utils';
+import { handleTree, traverseTreeValues } from '@vben/utils';
 
 import { ElTreeSelect } from 'element-plus';
 
 import { getCategoryList } from '#/api/mall/product/category';
 
-/** 商品分类选择组件 */
 defineOptions({ name: 'ProductCategorySelect' });
 
 const props = defineProps({
@@ -25,20 +25,28 @@ const props = defineProps({
   }, // 上级品类的编号
 });
 
-/** 分类选择 */
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits<{
+  'update:modelValue': [val: number | number[]];
+}>();
 
 const categoryList = ref<any[]>([]); // 分类树
 
-/** 选中的分类 ID */
 const selectCategoryId = computed({
-  get: () => {
-    return props.modelValue;
-  },
+  get: () => props.modelValue,
   set: (val: number | number[]) => {
     emit('update:modelValue', val);
   },
 });
+
+/** 格式化选中值 */
+function format(value?: number | number[]) {
+  const ids = arguments.length > 0 ? value : props.modelValue;
+  const categories = traverseTreeValues(categoryList.value, (node) => node);
+  return (Array.isArray(ids) ? ids : [ids])
+    .map((id) => categories.find((item) => item.id === id)?.name)
+    .filter(Boolean)
+    .join('、');
+}
 
 /** 初始化 */
 onMounted(async () => {
@@ -47,6 +55,9 @@ onMounted(async () => {
   });
   categoryList.value = handleTree(data, 'id', 'parentId');
 });
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 <template>
   <ElTreeSelect

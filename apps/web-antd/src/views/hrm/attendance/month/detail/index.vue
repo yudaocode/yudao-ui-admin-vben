@@ -1,13 +1,14 @@
+<!-- 月度考勤详情 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceStatisticsApi } from '#/api/hrm/attendance/statistics';
+import type { HrmAttendanceMonthDetailRespVO } from '#/api/hrm/attendance/statistics';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { DICT_TYPE, HRM_WEEK_OPTIONS } from '@vben/constants';
+import { getStringDictOptions } from '@vben/hooks';
 import { formatDate, parseId } from '@vben/utils';
 
 import { Card, Descriptions, Radio, Select, Spin, Tag } from 'ant-design-vue';
@@ -16,12 +17,11 @@ import dayjs from 'dayjs';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getAttendanceMonthDetail } from '#/api/hrm/attendance/statistics';
 import { DictTag } from '#/components/dict-tag';
-import { HRM_WEEK_OPTIONS } from '#/views/hrm/utils/constants';
 import {
   formatHrmDateTime,
   formatHrmDays,
   formatHrmMoney,
-} from '#/views/hrm/utils/format';
+} from '#/views/hrm/utils';
 
 import {
   buildCalendarDays,
@@ -35,14 +35,13 @@ defineOptions({ name: 'HrmAttendanceMonthDetail' });
 
 const route = useRoute();
 const loading = ref(false);
-const detail = ref<HrmAttendanceStatisticsApi.MonthDetail>();
+const detail = ref<HrmAttendanceMonthDetailRespVO>();
 const dailyStatusFilter =
   ref<(typeof dailyStatusOptions)[number]['value']>('all');
 const leaveTypeFilter = ref<string>();
 
-const leaveTypeOptions = getDictOptions(
+const leaveTypeOptions = getStringDictOptions(
   DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE,
-  'string',
 );
 
 const employeeId = computed(() => parseId(route.params.employeeId) as number);
@@ -71,6 +70,7 @@ const [LeaveGrid, leaveGridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
+/** 加载月度考勤详情 */
 async function getDetail() {
   if (!employeeId.value || !dayjs(`${yearMonth.value}-01`).isValid()) {
     return;
@@ -87,8 +87,6 @@ async function getDetail() {
   }
 }
 
-onMounted(getDetail);
-
 watch([employeeId, year, month], getDetail);
 
 watch(
@@ -99,6 +97,9 @@ watch(
   },
   { immediate: true },
 );
+
+/** 初始化 */
+onMounted(getDetail);
 </script>
 
 <template>
@@ -107,19 +108,19 @@ watch(
       <Card class="mb-4">
         <Descriptions v-if="detail" :column="4" bordered size="small">
           <Descriptions.Item label="员工">
-            {{ detail.summary.employeeName || '-' }}
+            {{ detail.summary.employeeName }}
           </Descriptions.Item>
           <Descriptions.Item label="工号">
-            {{ detail.summary.jobNumber || '-' }}
+            {{ detail.summary.jobNumber }}
           </Descriptions.Item>
           <Descriptions.Item label="部门">
-            {{ detail.summary.deptName || '-' }}
+            {{ detail.summary.deptName }}
           </Descriptions.Item>
           <Descriptions.Item label="岗位">
-            {{ detail.summary.postName || '-' }}
+            {{ detail.summary.postName }}
           </Descriptions.Item>
           <Descriptions.Item label="考勤组">
-            {{ detail.summary.attendanceGroupName || '-' }}
+            {{ detail.summary.attendanceGroupName }}
           </Descriptions.Item>
           <Descriptions.Item label="入职时间">
             {{ formatHrmDateTime(detail.summary.entryTime) }}
@@ -130,10 +131,9 @@ watch(
               :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
               :value="detail.summary.employeeStatus"
             />
-            <span v-else>-</span>
           </Descriptions.Item>
           <Descriptions.Item label="工作城市">
-            {{ detail.summary.workCity || '-' }}
+            {{ detail.summary.workCity }}
           </Descriptions.Item>
           <Descriptions.Item label="月份">{{ yearMonth }}</Descriptions.Item>
           <Descriptions.Item label="应出勤">
@@ -242,7 +242,7 @@ watch(
                       :value="clock.type"
                     />
                     <span class="flex-1 text-right">
-                      {{ formatDate(clock.clockTime, 'HH:mm') || '-' }}
+                      {{ formatDate(clock.clockTime, 'HH:mm') }}
                     </span>
                     <DictTag
                       :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS"

@@ -1,26 +1,26 @@
 <script lang="ts" setup>
-import type { ErpProductApi } from '#/api/erp/product/product';
-import type { ErpStockCheckApi } from '#/api/erp/stock/check';
+import type { StockCheckItemRow } from '../data';
+
+import type { ErpProductRespVO } from '#/api/erp/product/product';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
-import {
-  erpCountInputFormatter,
-  erpPriceInputFormatter,
-  erpPriceMultiply,
-} from '@vben/utils';
+import { formatCount, formatYuan, multiplyAmount } from '@vben/utils';
 
-import { Input, InputNumber, Select } from 'antdv-next';
+import { Input, InputNumber } from 'antdv-next';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getProductSimpleList } from '#/api/erp/product/product';
+import { getSimpleProductList } from '#/api/erp/product/product';
 import { getStockCount } from '#/api/erp/stock/stock';
-import { getWarehouseSimpleList } from '#/api/erp/stock/warehouse';
+import { getSimpleWarehouseList } from '#/api/erp/stock/warehouse';
+import { buildStatusOptions } from '#/utils/format';
+import { ErpProductSelect } from '#/views/erp/product/product/components';
+import { ErpWarehouseSelect } from '#/views/erp/stock/warehouse/components';
 
 import { useFormItemColumns } from '../data';
 
 interface Props {
-  items?: ErpStockCheckApi.StockCheckItem[];
+  items?: StockCheckItemRow[];
   disabled?: boolean;
 }
 
@@ -29,24 +29,23 @@ const props = withDefaults(defineProps<Props>(), {
   disabled: false,
 });
 
-const emit = defineEmits(['update:items']);
+const emit = defineEmits<{
+  import: [];
+  'update:items': [items: StockCheckItemRow[]];
+}>();
 
-const tableData = ref<ErpStockCheckApi.StockCheckItem[]>([]); // 表格数据
-const productOptions = ref<ErpProductApi.Product[]>([]); // 产品下拉选项
-const warehouseOptions = ref<any[]>([]); // 仓库下拉选项
+const tableData = ref<StockCheckItemRow[]>([]);
+const productOptions = ref<(ErpProductRespVO & { disabled: boolean })[]>([]);
+const warehouseOptions = ref<any[]>([]);
 
-/** 获取表格合计数据 */
-const summaries = computed(() => {
-  return {
-    count: tableData.value.reduce((sum, item) => sum + (item.count || 0), 0),
-    totalPrice: tableData.value.reduce(
-      (sum, item) => sum + (item.totalPrice || 0),
-      0,
-    ),
-  };
-});
+const summaries = computed(() => ({
+  count: tableData.value.reduce((sum, item) => sum + (item.count || 0), 0),
+  totalPrice: tableData.value.reduce(
+    (sum, item) => sum + (item.totalPrice || 0),
+    0,
+  ),
+}));
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useFormItemColumns(props.disabled),
@@ -67,7 +66,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 监听外部传入的列数据 */
+/** 明细行变化时计算各行金额并刷新表格 */
 watch(
   () => props.items,
   async (items) => {
@@ -84,14 +83,16 @@ watch(
   },
 );
 
-/** 处理新增 */
+/** 添加库存盘点项 */
 function handleAdd() {
   const newRow = {
     id: undefined,
-    warehouseId: warehouseOptions.value.find((item) => item.defaultStatus)?.id,
+    warehouseId: warehouseOptions.value.find(
+      (item) => item.defaultStatus && !item.disabled,
+    )?.id,
     productId: undefined,
-    productUnitName: undefined, // 产品单位
-    productBarCode: undefined, // 产品条码
+    productUnitName: undefined,
+    productBarCode: undefined,
     productPrice: undefined,
     stockCount: undefined,
     actualCount: undefined,
@@ -104,8 +105,8 @@ function handleAdd() {
   emit('update:items', [...tableData.value]);
 }
 
-/** 处理删除 */
-function handleDelete(row: ErpStockCheckApi.StockCheckItem) {
+/** 移除库存盘点项 */
+function handleRemove(row: StockCheckItemRow) {
   // TODO 芋艿
   const index = tableData.value.findIndex((item) => item.seq === row.seq);
   if (index !== -1) {
@@ -167,7 +168,7 @@ function handleRowChange(row: any) {
     row.actualCount !== null
       ? row.actualCount - row.stockCount
       : undefined;
-  row.totalPrice = erpPriceMultiply(row.productPrice, row.count);
+  row.totalPrice = multiplyAmount(row.productPrice, row.count);
   const index = tableData.value.findIndex((item) => item.seq === row.seq);
   if (index === -1) {
     tableData.value.push(row);
@@ -178,18 +179,21 @@ function handleRowChange(row: any) {
 }
 
 /** 初始化行数据 */
-function initRow(row: ErpStockCheckApi.StockCheckItem) {
+function initRow(row: StockCheckItemRow) {
   row.totalPrice =
     row.productPrice !== null &&
     row.productPrice !== undefined &&
     row.count !== null &&
     row.count !== undefined
-      ? (erpPriceMultiply(row.productPrice, row.count) ?? 0)
+      ? (multiplyAmount(row.productPrice, row.count) ?? 0)
       : undefined;
 }
 
-/** 表单校验 */
+/** 校验库存盘点项 */
 function validate() {
+  if (tableData.value.length === 0) {
+    throw new Error('盘点项列表不能为空');
+  }
   for (let i = 0; i < tableData.value.length; i++) {
     const item = tableData.value[i];
     if (item) {
@@ -202,47 +206,44 @@ function validate() {
       if (item.actualCount === null || item.actualCount === undefined) {
         throw new Error(`第 ${i + 1} 行：实际库存不能为空`);
       }
+      if (item.actualCount < 0) {
+        throw new Error(`第 ${i + 1} 行：实际库存不能小于 0`);
+      }
     }
   }
 }
 
-defineExpose({
-  validate,
-});
-
 /** 初始化 */
 onMounted(async () => {
-  productOptions.value = await getProductSimpleList();
-  warehouseOptions.value = await getWarehouseSimpleList();
+  productOptions.value = buildStatusOptions(await getSimpleProductList());
+  warehouseOptions.value = buildStatusOptions(await getSimpleWarehouseList());
   // 目的：新增时，默认添加一行
   if (tableData.value.length === 0) {
     handleAdd();
   }
+});
+
+defineExpose({
+  validate,
 });
 </script>
 
 <template>
   <Grid class="w-full">
     <template #warehouseId="{ row }">
-      <Select
-        v-model:value="row.warehouseId"
+      <ErpWarehouseSelect
+        v-model="row.warehouseId"
         :options="warehouseOptions"
-        :field-names="{ label: 'name', value: 'id' }"
         class="w-full"
-        placeholder="请选择仓库"
-        show-search
         :disabled="disabled"
         @change="handleWarehouseChange($event, row)"
       />
     </template>
     <template #productId="{ row }">
-      <Select
-        v-model:value="row.productId"
+      <ErpProductSelect
+        v-model="row.productId"
         :options="productOptions"
-        :field-names="{ label: 'name', value: 'id' }"
         class="w-full"
-        placeholder="请选择产品"
-        show-search
         :disabled="disabled"
         @change="handleProductChange($event, row)"
       />
@@ -251,11 +252,10 @@ onMounted(async () => {
       <InputNumber
         v-if="!disabled"
         v-model:value="row.actualCount"
-        :min="0"
         :precision="3"
         @change="handleActualCountChange($event, row)"
       />
-      <span v-else>{{ erpCountInputFormatter(row.actualCount) || '-' }}</span>
+      <span v-else>{{ formatCount(row.actualCount) }}</span>
     </template>
     <template #productPrice="{ row }">
       <InputNumber
@@ -265,11 +265,16 @@ onMounted(async () => {
         :precision="2"
         @change="handleRowChange(row)"
       />
-      <span v-else>{{ erpPriceInputFormatter(row.productPrice) || '-' }}</span>
+      <span v-else>{{ formatYuan(row.productPrice) }}</span>
     </template>
     <template #remark="{ row }">
-      <Input v-if="!disabled" v-model:value="row.remark" class="w-full" />
-      <span v-else>{{ row.remark || '-' }}</span>
+      <Input
+        v-if="!disabled"
+        v-model:value="row.remark"
+        class="w-full"
+        @blur="handleRowChange(row)"
+      />
+      <span v-else>{{ row.remark }}</span>
     </template>
     <template #actions="{ row }">
       <TableAction
@@ -280,7 +285,7 @@ onMounted(async () => {
             danger: true,
             popConfirm: {
               title: '确认删除该产品吗？',
-              confirm: handleDelete.bind(null, row),
+              confirm: handleRemove.bind(null, row),
             },
           },
         ]"
@@ -292,10 +297,8 @@ onMounted(async () => {
         <div class="flex justify-between text-sm text-muted-foreground">
           <span class="font-medium text-foreground">合计：</span>
           <div class="flex space-x-4">
-            <span>数量：{{ erpCountInputFormatter(summaries.count) }}</span>
-            <span>
-              金额：{{ erpPriceInputFormatter(summaries.totalPrice) }}
-            </span>
+            <span>数量：{{ formatCount(summaries.count) }}</span>
+            <span> 金额：{{ formatYuan(summaries.totalPrice) }} </span>
           </div>
         </div>
       </div>
@@ -307,6 +310,12 @@ onMounted(async () => {
             label: '添加盘点产品',
             type: 'default',
             onClick: handleAdd,
+          },
+          {
+            label: '导入明细',
+            type: 'default',
+            auth: ['erp:stock-check:create'],
+            onClick: () => emit('import'),
           },
         ]"
       />

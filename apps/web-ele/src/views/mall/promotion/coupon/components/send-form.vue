@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { MallCouponTemplateApi } from '#/api/mall/promotion/coupon/couponTemplate';
+import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/coupon-template';
 
 import { useVbenModal } from '@vben/common-ui';
 import { CouponTemplateTakeTypeEnum } from '@vben/constants';
@@ -9,12 +9,12 @@ import { ElMessage } from 'element-plus';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { sendCoupon } from '#/api/mall/promotion/coupon/coupon';
-import { getCouponTemplatePage } from '#/api/mall/promotion/coupon/couponTemplate';
+import { getCouponTemplatePage } from '#/api/mall/promotion/coupon/coupon-template';
 
 import { useFormSchema, useGridColumns } from './send-form-data';
 
 /** 发送优惠券 */
-async function handleSendCoupon(row: MallCouponTemplateApi.CouponTemplate) {
+async function handleSendCoupon(row: CouponTemplateRespVO) {
   modalApi.lock();
   try {
     await sendCoupon({
@@ -38,14 +38,13 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getCouponTemplatePage({
+        query: async ({ page }, formValues) =>
+          getCouponTemplatePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
             canTakeTypes: [CouponTemplateTakeTypeEnum.ADMIN.type],
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -56,7 +55,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeGridProps<MallCouponTemplateApi.CouponTemplate>,
+  } as VxeGridProps<CouponTemplateRespVO>,
 });
 
 const [Modal, modalApi] = useVbenModal<{ userIds: number[] }>({

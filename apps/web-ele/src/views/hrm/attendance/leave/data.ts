@@ -1,22 +1,23 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceLeaveApi } from '#/api/hrm/attendance/leave';
+import type {
+  HrmAttendanceLeavePageReqVO,
+  HrmAttendanceLeaveRespVO,
+} from '#/api/hrm/attendance/leave';
+
+import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { formatDate, handleTree } from '@vben/utils';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
+import { formatDate } from '@vben/utils';
 
-import { getSimpleDeptList } from '#/api/system/dept';
-import { getHrmMonthRange } from '#/views/hrm/utils/format';
+import { getHrmMonthRange } from '#/views/hrm/utils';
+import { DeptSelect } from '#/views/system/dept/components';
 
-/** 部门多选 ApiTreeSelect 配置 */
+/** 部门多选 选择配置 */
 export function useDeptTreeSelectProps() {
   return {
     checkStrictly: true,
-    api: async () => handleTree(await getSimpleDeptList()),
-    labelField: 'name',
-    valueField: 'id',
-    childrenField: 'children',
     multiple: true,
     placeholder: '请选择部门',
     defaultExpandAll: true,
@@ -50,7 +51,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptIds',
       label: '部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: useDeptTreeSelectProps(),
     },
     {
@@ -60,7 +61,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         clearable: true,
         multiple: true,
-        options: getDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE, 'string'),
+        options: getStringDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE),
         placeholder: '请选择请假类型',
       },
     },
@@ -70,10 +71,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(
-          DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS),
         placeholder: '请选择审批状态',
       },
     },
@@ -81,7 +79,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<HrmAttendanceLeaveApi.AttendanceLeave>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmAttendanceLeaveRespVO>['columns'] {
   return [
     { field: 'employeeName', title: '姓名', minWidth: 110, showOverflow: true },
     { field: 'jobNumber', title: '工号', minWidth: 110, showOverflow: true },
@@ -138,7 +136,9 @@ export function useGridColumns(): VxeTableGridOptions<HrmAttendanceLeaveApi.Atte
 }
 
 /** 构建列表查询参数 */
-export function buildLeaveQueryParams(formValues: Record<string, unknown>) {
+export function buildLeaveQueryParams(
+  formValues: HrmAttendanceLeavePageReqVO & { month?: string },
+): HrmAttendanceLeavePageReqVO {
   // 月份选择器 valueFormat 为 YYYY-MM；未选择时默认当前月
   const month =
     typeof formValues.month === 'string' && formValues.month

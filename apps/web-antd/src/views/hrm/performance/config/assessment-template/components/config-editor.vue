@@ -1,11 +1,18 @@
 <script lang="ts" setup>
-import type { HrmPerformanceAssessmentTemplateApi } from '#/api/hrm/performance/config/assessment-template';
+import type {
+  HrmPerformanceAssessmentTemplateConfig,
+  HrmPerformanceAssessmentTemplateDimension,
+} from '#/api/hrm/performance/config/assessment-template';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import {
+  DICT_TYPE,
+  HrmPerformanceQuotaType,
+  HrmPerformanceUpperLimitType,
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 
 import {
   Alert,
@@ -20,14 +27,11 @@ import {
 } from 'ant-design-vue';
 
 import {
-  HrmPerformanceQuotaType,
-  HrmPerformanceUpperLimitType,
-} from '#/views/hrm/utils/constants';
-import {
+  averageWeights,
   getQuotaWeightTotal,
   isHundred,
   validateAssessmentConfig,
-} from '#/views/hrm/utils/performance';
+} from '#/views/hrm/utils';
 
 import DimensionForm from '../modules/dimension-form.vue';
 import QuotaGrid from './quota-grid.vue';
@@ -49,11 +53,9 @@ const props = withDefaults(
   },
 );
 
-const model = defineModel<HrmPerformanceAssessmentTemplateApi.AssessmentConfig>(
-  {
-    required: true,
-  },
-);
+const model = defineModel<HrmPerformanceAssessmentTemplateConfig>({
+  required: true,
+});
 
 const currentDimensionIndex = ref<number>();
 const [DimensionModal, dimensionModalApi] = useVbenModal({
@@ -62,17 +64,18 @@ const [DimensionModal, dimensionModalApi] = useVbenModal({
 });
 
 const dimensionWeightTotal = computed(() =>
-  (model.value.dimensions || []).reduce(
-    (total, dimension) => total + Number(dimension.weight || 0),
-    0,
+  Number(
+    (model.value.dimensions || [])
+      .reduce((total, dimension) => total + Number(dimension.weight || 0), 0)
+      .toFixed(2),
   ),
 );
 
-const scoreCalculationOptions = getDictOptions(
+const scoreCalculationOptions = getIntDictOptions(
   DICT_TYPE.HRM_PERFORMANCE_SCORE_CALCULATION,
-  'number',
 );
 
+/** 校验考核配置 */
 function validate() {
   const errorMessage = validateAssessmentConfig(model.value);
   if (errorMessage) {
@@ -82,12 +85,14 @@ function validate() {
   return true;
 }
 
+/** 格式化指标类型 */
 function formatQuotaType(quotaType?: number) {
   return quotaType === HrmPerformanceQuotaType.BEHAVIOR
     ? '行为态度指标'
     : '业绩指标';
 }
 
+/** 打开考核维度表单弹窗 */
 function openDimensionForm(index?: number) {
   currentDimensionIndex.value = index;
   dimensionModalApi
@@ -95,8 +100,9 @@ function openDimensionForm(index?: number) {
     .open();
 }
 
+/** 保存考核维度 */
 function handleDimensionConfirm(
-  dimension: HrmPerformanceAssessmentTemplateApi.AssessmentDimension,
+  dimension: HrmPerformanceAssessmentTemplateDimension,
 ) {
   model.value.dimensions ||= [];
   if (currentDimensionIndex.value === undefined) {
@@ -106,8 +112,18 @@ function handleDimensionConfirm(
   model.value.dimensions.splice(currentDimensionIndex.value, 1, dimension);
 }
 
+/** 删除考核维度 */
 function removeDimension(index: number) {
   model.value.dimensions?.splice(index, 1);
+}
+
+/** 平均分配维度权重 */
+function averageDimensionWeight() {
+  const dimensions = model.value.dimensions || [];
+  const weights = averageWeights(dimensions.length);
+  dimensions.forEach((dimension, index) => {
+    dimension.weight = weights[index];
+  });
 }
 
 defineExpose({ validate });
@@ -185,17 +201,25 @@ defineExpose({ validate });
                   : 'text-red-500'
             "
           >
-            {{ model.dimensions?.length ? `${dimensionWeightTotal}%` : '--' }}
+            {{ model.dimensions?.length ? `${dimensionWeightTotal}%` : '' }}
           </span>
         </span>
       </div>
-      <Button
-        :disabled="props.disabled"
-        type="primary"
-        @click="openDimensionForm()"
-      >
-        新增考核维度
-      </Button>
+      <div class="flex gap-2">
+        <Button
+          :disabled="props.disabled || !model.dimensions?.length"
+          @click="averageDimensionWeight"
+        >
+          平均分配
+        </Button>
+        <Button
+          :disabled="props.disabled"
+          type="primary"
+          @click="openDimensionForm()"
+        >
+          新增考核维度
+        </Button>
+      </div>
     </div>
 
     <Empty v-if="!model.dimensions?.length" description="暂无考核维度" />

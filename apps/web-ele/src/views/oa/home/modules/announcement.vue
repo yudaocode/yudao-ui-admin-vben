@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaAnnouncementApi } from '#/api/oa/announcement';
+import type { OaAnnouncementRespVO } from '#/api/oa/announcement';
 
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -12,7 +12,7 @@ import { ElButton, ElTable, ElTableColumn, ElTag } from 'element-plus';
 
 import { getReceivedAnnouncementPage } from '#/api/oa/announcement';
 import { DictTag } from '#/components/dict-tag';
-import OaAnnouncementDetail from '#/views/oa/announcement/list/modules/detail.vue';
+import { OaAnnouncementDetail } from '#/views/oa/announcement/components';
 
 import OaHomePanel from './panel.vue';
 
@@ -21,7 +21,7 @@ defineOptions({ name: 'OaHomeAnnouncement' });
 const { push } = useRouter();
 const loading = ref(false); // 区块加载中
 const loadError = ref(false); // 区块加载失败
-const list = ref<OaAnnouncementApi.Announcement[]>([]); // 公告列表
+const list = ref<OaAnnouncementRespVO[]>([]); // 公告列表
 
 const [DetailModal, detailModalApi] = useVbenModal({
   connectedComponent: OaAnnouncementDetail,
@@ -43,7 +43,9 @@ function handleRead(id: number) {
 
 /** 查询当前区块数据 */
 async function getList() {
-  if (loading.value) return;
+  if (loading.value) {
+    return;
+  }
   loading.value = true;
   loadError.value = false;
   try {
@@ -60,9 +62,7 @@ async function getList() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList();
-});
+onMounted(getList);
 </script>
 
 <template>

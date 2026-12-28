@@ -8,29 +8,23 @@ import { IconifyIcon as Icon } from '@vben/icons';
 
 import { ElInput, ElMessage } from 'element-plus';
 
-import { PagedScroller } from '..';
-import { useSelectedItems } from '../../composables/useSelectedItems';
-import { GroupMemberGrid, GroupMemberItem } from '../group';
-import { UserAvatar } from '../user';
+import { useSelectedItems } from '../../composables/use-selected-items';
+import GroupMemberGrid from '../group/group-member-grid.vue';
+import GroupMemberItem from '../group/group-member-item.vue';
+import PagedScroller from '../paged-scroller.vue';
+import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImGroupMemberPickerPanel' });
 
 const props = withDefaults(
   defineProps<{
-    /** 禁用 userId：列表里展示置灰、不可勾选、不计入已选数 */
-    disabledIds?: number[];
-    /** 隐藏 userId：不展示（hide > locked > disabled） */
-    hideIds?: number[];
-    /** 锁定 userId：默认勾选、不可取消、计入已选数 */
-    lockedIds?: number[];
-    /** 已选数上限；不传或 <=0 时不限 */
-    maxSize?: number;
-    /** 群成员列表 */
-    members: GroupMemberLite[];
-    /** 已选区展示形态：默认 list 对齐微信新视觉 */
-    selectedDisplay?: 'grid' | 'list';
-    /** 已选 userId（v-model）；按数组顺序即为点击顺序 */
-    selectedIds: number[];
+    disabledIds?: number[]; // 禁用 userId：列表里展示置灰、不可勾选、不计入已选数
+    hideIds?: number[]; // 隐藏 userId：不展示（hide > locked > disabled）
+    lockedIds?: number[]; // 锁定 userId：默认勾选、不可取消、计入已选数
+    maxSize?: number; // 已选数上限；不传或 <=0 时不限
+    members: GroupMemberLite[]; // 群成员列表
+    selectedDisplay?: 'grid' | 'list'; // 已选区展示形态：默认 list 对齐微信新视觉
+    selectedIds: number[]; // 已选 userId（v-model）；按数组顺序即为点击顺序
   }>(),
   {
     lockedIds: () => [],
@@ -47,21 +41,19 @@ const emit = defineEmits<{
 
 const keyword = ref('');
 
-/** userId → member 映射，已选反查 / 三态判定共用 */
 const byId = computed(() => {
   const map = new Map<number, GroupMemberLite>();
   for (const member of props.members) {
     map.set(member.userId, member);
   }
   return map;
-});
+}); // userId → member 映射，已选反查 / 三态判定共用
 
 const hideSet = computed(() => new Set(props.hideIds));
 const lockedSet = computed(() => new Set(props.lockedIds));
 const disabledSet = computed(() => new Set(props.disabledIds));
 const selectedSet = computed(() => new Set(props.selectedIds));
 
-/** 当前展示的成员：剔除 hideIds、剔除已退群（DISABLE）、按关键字大小写无关过滤 */
 const shownMembers = computed(() => {
   const keywordLower = keyword.value.trim().toLowerCase();
   return props.members.filter(
@@ -70,7 +62,7 @@ const shownMembers = computed(() => {
       member.status !== CommonStatusEnum.DISABLE &&
       (!keywordLower || member.showName.toLowerCase().includes(keywordLower)),
   );
-});
+}); // 当前展示的成员：剔除 hideIds、剔除已退群（DISABLE）、按关键字大小写无关过滤
 
 /** 已选数 + 已选成员列表：三态优先级 + 顺序拼接由 useSelectedItems 统一承担 */
 const { selectedCount, selectedItems: selectedMembers } =

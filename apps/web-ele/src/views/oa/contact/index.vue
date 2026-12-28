@@ -1,12 +1,14 @@
+<!-- 联系人列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaContactApi } from '#/api/oa/contact';
-import type { OaContactCategoryApi } from '#/api/oa/contact/category';
+import type { OaContactRespVO } from '#/api/oa/contact';
+import type { OaContactCategoryRespVO } from '#/api/oa/contact/category';
 import type { ActionItem } from '#/components/table-action';
 
 import { onMounted, ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { OA_CONTACT_SCENE_TYPE } from '@vben/constants';
 import { useUserStore } from '@vben/stores';
 
 import {
@@ -31,7 +33,6 @@ import {
 } from '#/api/oa/contact';
 import { getContactCategoryList } from '#/api/oa/contact/category';
 import { $t } from '#/locales';
-import { OA_CONTACT_SCENE_TYPE } from '#/views/oa/utils/constants';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import CategoryList from './modules/category-list.vue';
@@ -71,7 +72,7 @@ const currentUserId = useUserStore().userInfo?.id; // 当前用户编号
 const activeScene = ref<number>(OA_CONTACT_SCENE_TYPE.MINE); // 当前列表场景，不作为查询参数传递
 const activeCategory = ref('all'); // 左侧当前选中的分类
 const queryCategoryId = ref<number>(); // 查询的分类编号
-const categoryList = ref<OaContactCategoryApi.ContactCategory[]>([]); // 联系人分类列表
+const categoryList = ref<OaContactCategoryRespVO[]>([]); // 联系人分类列表
 
 /** 刷新表格 */
 function handleRefresh() {
@@ -124,43 +125,22 @@ async function handleSceneSelect(index: string) {
 }
 
 /** 判断是否为联系人创建人 */
-function isContactOwner(contact: OaContactApi.Contact) {
+function isContactOwner(contact: OaContactRespVO) {
   return contact.ownerUserId === currentUserId;
 }
 
-/** 新增联系人 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 修改联系人 */
-function handleEdit(row: OaContactApi.Contact) {
-  formModalApi.setData(row).open();
+/** 新增或编辑联系人 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看联系人详情 */
-function handleDetail(row: OaContactApi.Contact) {
+function handleDetail(row: OaContactRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
-/** 共享联系人 */
-function handleShare(row: OaContactApi.Contact) {
-  shareFormModalApi.setData({ id: row.id }).open();
-}
-
-/** 移动/处理共享联系人 */
-function handleMove(row: OaContactApi.Contact) {
-  handleFormModalApi.setData(row).open();
-}
-
-/** 共享处理成功 */
-async function handleShareHandled() {
-  await getCategoryList();
-  handleRefresh();
-}
-
 /** 删除联系人 */
-async function handleDelete(row: OaContactApi.Contact) {
+async function handleDelete(row: OaContactRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -177,8 +157,24 @@ async function handleDelete(row: OaContactApi.Contact) {
   }
 }
 
+/** 共享联系人 */
+function handleShare(row: OaContactRespVO) {
+  shareFormModalApi.setData({ id: row.id }).open();
+}
+
+/** 移动/处理共享联系人 */
+function handleMove(row: OaContactRespVO) {
+  handleFormModalApi.setData(row).open();
+}
+
+/** 共享处理成功 */
+async function handleShareHandled() {
+  await getCategoryList();
+  handleRefresh();
+}
+
 /** 行操作 */
-function getRowActions(row: OaContactApi.Contact): ActionItem[] {
+function getRowActions(row: OaContactRespVO): ActionItem[] {
   const actions: ActionItem[] = [
     {
       label: '共享',
@@ -196,7 +192,7 @@ function getRowActions(row: OaContactApi.Contact): ActionItem[] {
           link: true,
           icon: ACTION_ICON.EDIT,
           auth: ['oa:contact:update'],
-          onClick: handleEdit.bind(null, row),
+          onClick: () => handleForm(row.id),
         },
         {
           label: $t('common.delete'),
@@ -292,13 +288,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaContactApi.Contact>,
+  } as VxeTableGridOptions<OaContactRespVO>,
 });
 
 /** 初始化 */
-onMounted(() => {
-  getCategoryList();
-});
+onMounted(getCategoryList);
 </script>
 
 <template>
@@ -379,7 +373,7 @@ onMounted(() => {
                   icon: ACTION_ICON.ADD,
                   auth: ['oa:contact:create'],
                   ifShow: activeScene === OA_CONTACT_SCENE_TYPE.MINE,
-                  onClick: handleCreate,
+                  onClick: () => handleForm(),
                 },
               ]"
             />

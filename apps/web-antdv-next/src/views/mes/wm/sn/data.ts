@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmSnApi } from '#/api/mes/wm/sn';
+import type { MesWmSnGroupRespVO, MesWmSnRespVO } from '#/api/mes/wm/sn';
 
 import { markRaw } from 'vue';
 
@@ -86,7 +86,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmSnApi.SnGroup>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmSnGroupRespVO>['columns'] {
   return [
     {
       field: 'itemCode',
@@ -135,7 +135,7 @@ export function useGridColumns(): VxeTableGridOptions<MesWmSnApi.SnGroup>['colum
 }
 
 /** SN 码明细弹窗的字段 */
-export function useDetailGridColumns(): VxeTableGridOptions<MesWmSnApi.Sn>['columns'] {
+export function useDetailGridColumns(): VxeTableGridOptions<MesWmSnRespVO>['columns'] {
   return [
     {
       field: 'code',

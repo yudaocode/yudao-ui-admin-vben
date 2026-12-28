@@ -1,7 +1,7 @@
 <!-- 分配给我的线索 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmClueApi } from '#/api/crm/clue';
+import type { CrmClueRespVO } from '#/api/crm/clue';
 
 import { useRouter } from 'vue-router';
 
@@ -15,8 +15,8 @@ import { FOLLOWUP_STATUS } from '../data';
 
 const { push } = useRouter();
 
-/** 打开线索详情 */
-function handleDetail(row: CrmClueApi.Clue) {
+/** 查看线索详情 */
+function handleDetail(row: CrmClueRespVO) {
   push({ name: 'CrmClueDetail', params: { id: row.id } });
 }
 
@@ -40,15 +40,14 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getCluePage({
+        query: async ({ page }, formValues) =>
+          getCluePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             sceneType: 1,
             transformStatus: false,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -59,7 +58,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmClueApi.Clue>,
+  } as VxeTableGridOptions<CrmClueRespVO>,
 });
 </script>
 

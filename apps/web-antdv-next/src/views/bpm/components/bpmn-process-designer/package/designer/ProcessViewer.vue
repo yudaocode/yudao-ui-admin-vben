@@ -13,7 +13,7 @@ import {
 
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
 import { UndoOutlined, ZoomInOutlined, ZoomOutOutlined } from '@vben/icons';
-import { formatDate, formatPast2 } from '@vben/utils';
+import { formatDate, formatDuration } from '@vben/utils';
 
 import { Button, Modal, Row, SpaceCompact, Table } from 'antdv-next';
 import BpmnViewer from 'bpmn-js/lib/Viewer';
@@ -62,10 +62,17 @@ type ElementRegistry = {
   get: (id: string) => any;
 };
 
-const getCanvas = () =>
-  bpmnViewer.value?.get('canvas') as BpmnCanvas | undefined;
-const getElementRegistry = () =>
-  bpmnViewer.value?.get('elementRegistry') as ElementRegistry | undefined;
+/** 获取画布 */
+function getCanvas() {
+  return bpmnViewer.value?.get('canvas') as BpmnCanvas | undefined;
+}
+
+/** 获取元素注册表 */
+function getElementRegistry() {
+  return bpmnViewer.value?.get('elementRegistry') as
+    | ElementRegistry
+    | undefined;
+}
 
 const approvalColumns = computed<TableColumnType[]>(() => {
   const userColumn: TableColumnType =
@@ -143,23 +150,23 @@ const approvalColumns = computed<TableColumnType[]>(() => {
 });
 
 /** Zoom：恢复 */
-const processReZoom = () => {
+function processReZoom() {
   defaultZoom.value = 1;
   getCanvas()?.zoom('fit-viewport', 'auto');
-};
+}
 
 let resizeObserver: null | ResizeObserver = null;
 
 /** 停止 ResizeObserver */
-const stopResizeObserver = () => {
+function stopResizeObserver() {
   if (resizeObserver) {
     resizeObserver.disconnect();
     resizeObserver = null;
   }
-};
+}
 
 /** 启动 ResizeObserver 监听容器尺寸变化 */
-const startResizeObserver = () => {
+function startResizeObserver() {
   stopResizeObserver();
   if (!processCanvas.value || !bpmnViewer.value) {
     return;
@@ -181,10 +188,10 @@ const startResizeObserver = () => {
     }
   });
   resizeObserver.observe(processCanvas.value);
-};
+}
 
 /** Zoom：放大 */
-const processZoomIn = (zoomStep = 0.1) => {
+function processZoomIn(zoomStep = 0.1) {
   const newZoom = Math.floor(defaultZoom.value * 100 + zoomStep * 100) / 100;
   if (newZoom > 4) {
     throw new Error(
@@ -193,10 +200,10 @@ const processZoomIn = (zoomStep = 0.1) => {
   }
   defaultZoom.value = newZoom;
   getCanvas()?.zoom(defaultZoom.value);
-};
+}
 
 /** Zoom：缩小 */
-const processZoomOut = (zoomStep = 0.1) => {
+function processZoomOut(zoomStep = 0.1) {
   const newZoom = Math.floor(defaultZoom.value * 100 - zoomStep * 100) / 100;
   if (newZoom < 0.2) {
     throw new Error(
@@ -205,10 +212,10 @@ const processZoomOut = (zoomStep = 0.1) => {
   }
   defaultZoom.value = newZoom;
   getCanvas()?.zoom(defaultZoom.value);
-};
+}
 
 /** 流程图预览清空 */
-const clearViewer = () => {
+function clearViewer() {
   stopResizeObserver();
   if (processCanvas.value) {
     processCanvas.value.innerHTML = '';
@@ -217,21 +224,21 @@ const clearViewer = () => {
     bpmnViewer.value.destroy();
   }
   bpmnViewer.value = null;
-};
+}
 
 /** 添加自定义箭头 */
 // TODO 芋艿：自定义箭头不生效，有点奇怪！！！！相关的 marker-end、marker-start 暂时也注释了！！！
-const addCustomDefs = () => {
+function addCustomDefs() {
   if (!bpmnViewer.value) {
     return;
   }
   const canvas = getCanvas();
   const svg = canvas?._svg;
   svg?.append(customDefs.value);
-};
+}
 
 /** 节点选中 */
-const onSelectElement = (element: any) => {
+function onSelectElement(element: any) {
   // 清空原选中
   selectActivityType.value = undefined;
   dialogTitle.value = undefined;
@@ -266,10 +273,10 @@ const onSelectElement = (element: any) => {
     ];
     dialogVisible.value = true;
   }
-};
+}
 
 /** 初始化 BPMN 视图 */
-const importXML = async (xml: string) => {
+async function importXML(xml: string) {
   // 清空流程图
   clearViewer();
 
@@ -304,10 +311,10 @@ const importXML = async (xml: string) => {
       }
     }
   }
-};
+}
 
 /** 高亮流程 */
-const setProcessStatus = (view: any) => {
+function setProcessStatus(view: any) {
   // 设置相关变量
   if (!view || !view.processInstance) {
     return;
@@ -382,7 +389,7 @@ const setProcessStatus = (view: any) => {
       }
     });
   }
-};
+}
 
 watch(
   () => props.xml,
@@ -408,9 +415,7 @@ onMounted(() => {
 });
 
 /** unmount：销毁 */
-onBeforeUnmount(() => {
-  clearViewer();
-});
+onBeforeUnmount(clearViewer);
 </script>
 
 <template>
@@ -488,7 +493,11 @@ onBeforeUnmount(() => {
               />
             </template>
             <template v-else-if="column.key === 'durationInMillis'">
-              {{ formatPast2(record.durationInMillis) }}
+              {{
+                record.durationInMillis == null
+                  ? ''
+                  : formatDuration(record.durationInMillis)
+              }}
             </template>
           </template>
         </Table>

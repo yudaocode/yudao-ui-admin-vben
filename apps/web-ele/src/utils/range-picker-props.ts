@@ -1,0 +1,62 @@
+import { getLastWeekRange } from '@vben/utils';
+
+import dayjs from 'dayjs';
+
+import { $t } from '#/locales';
+
+/** 时间段选择器拓展 */
+export function getRangePickerDefaultProps() {
+  return {
+    // 显示在输入框中的格式
+    format: 'YYYY-MM-DD HH:mm:ss',
+    // 绑定值的格式。 不指定则绑定值为 Date 对象
+    valueFormat: 'YYYY-MM-DD HH:mm:ss',
+    defaultTime: [
+      new Date(2000, 0, 1, 0, 0, 0),
+      new Date(2000, 0, 1, 23, 59, 59),
+    ],
+    // 输入框提示文字
+    startPlaceholder: $t('utils.rangePicker.beginTime'),
+    endPlaceholder: $t('utils.rangePicker.endTime'),
+    // 快捷时间范围
+    shortcuts: [
+      {
+        text: $t('utils.rangePicker.today'),
+        value: () => [dayjs().startOf('day'), dayjs().endOf('day')],
+      },
+      {
+        text: $t('utils.rangePicker.yesterday'),
+        value: () => [
+          dayjs().subtract(1, 'day').startOf('day'),
+          dayjs().subtract(1, 'day').endOf('day'),
+        ],
+      },
+      {
+        text: $t('utils.rangePicker.last7Days'),
+        value: () => [
+          dayjs().subtract(7, 'day').startOf('day'),
+          dayjs().endOf('day'),
+        ],
+      },
+      {
+        text: $t('utils.rangePicker.last30Days'),
+        value: () => [
+          dayjs().subtract(30, 'day').startOf('day'),
+          dayjs().endOf('day'),
+        ],
+      },
+      {
+        text: $t('utils.rangePicker.thisWeek'),
+        value: () => [dayjs().startOf('week'), dayjs().endOf('day')],
+      },
+      {
+        text: $t('utils.rangePicker.lastWeek'),
+        value: () => getLastWeekRange(),
+      },
+      {
+        text: $t('utils.rangePicker.thisMonth'),
+        value: () => [dayjs().startOf('month'), dayjs().endOf('day')],
+      },
+    ],
+  };
+}

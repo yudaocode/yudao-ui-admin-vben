@@ -1,11 +1,11 @@
 import type { VbenFormSchema } from '#/adapter/form';
-import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { HrmAttendanceHolidayRespVO } from '#/api/hrm/attendance/holiday';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { DICT_TYPE, HrmAttendanceHolidayType } from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { HrmAttendanceHolidayType } from '#/views/hrm/utils/constants';
 
 /** 新增/修改节假日表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -35,16 +35,14 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Select',
       rules: z.number().default(HrmAttendanceHolidayType.REST),
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE),
         placeholder: '请选择日期类型',
       },
     },
   ];
 }
 
+/** 列表的搜索表单 */
 export function useGridFormSchema() {
   return [
     {
@@ -69,7 +67,8 @@ export function useGridFormSchema() {
   ];
 }
 
-export function useGridColumns(): VxeGridProps['columns'] {
+/** 列表的字段 */
+export function useGridColumns(): VxeTableGridOptions<HrmAttendanceHolidayRespVO>['columns'] {
   return [
     { field: 'id', title: '编号', width: 100, align: 'center' },
     {

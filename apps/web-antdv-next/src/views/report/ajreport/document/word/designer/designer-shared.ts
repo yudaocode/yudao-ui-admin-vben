@@ -1,6 +1,6 @@
 import type { AjBoundDataSet } from '@vben/plugins/ajreport/runtime';
 
-import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
+import type { AjDataSetCodeRespVO } from '#/api/report/ajreport/data-set';
 
 import { h } from 'vue';
 
@@ -24,7 +24,7 @@ export {
 export type { AjWordRowForm as RowForm } from '@vben/plugins/ajreport/runtime';
 
 /** 已加入的数据集；unavailable 表示已登记但不在可选列表（已停用或不可选），只保留绑定，不加载字段与参数 */
-export type BoundDataSet = AjBoundDataSet<ReportAjDataSetApi.DataSetByCode>;
+export type BoundDataSet = AjBoundDataSet<AjDataSetCodeRespVO>;
 
 /** 导入后列出不保留的元素（逐条文字节点，不按 HTML 解析） */
 export function showImportWarnings(

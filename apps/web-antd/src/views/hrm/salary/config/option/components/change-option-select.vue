@@ -1,18 +1,18 @@
 <script lang="ts" setup>
-import type { HrmSalaryChangeTemplateApi } from '#/api/hrm/salary/config/change-template';
+import type { HrmSalaryChangeOptionVO } from '#/api/hrm/salary/config/change-template';
 
 import { computed, ref, watch } from 'vue';
 
 import { Select } from 'ant-design-vue';
 
-import { getSalaryOptionSimpleList } from '#/api/hrm/salary/config/option';
+import { getSimpleSalaryOptionList } from '#/api/hrm/salary/config/option';
 
 defineOptions({ name: 'HrmSalaryChangeOptionSelect' });
 
 const props = withDefaults(
   defineProps<{
     disabled?: boolean;
-    modelValue?: HrmSalaryChangeTemplateApi.ChangeOption[];
+    modelValue?: HrmSalaryChangeOptionVO[];
     placeholder?: string;
   }>(),
   {
@@ -23,7 +23,7 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  'update:modelValue': [value: HrmSalaryChangeTemplateApi.ChangeOption[]];
+  'update:modelValue': [value: HrmSalaryChangeOptionVO[]];
 }>();
 
 const loading = ref(false);
@@ -37,17 +37,21 @@ const selectedCodes = computed({
       codes.map((code) => {
         const selected = props.modelValue.find((item) => item.code === code);
         const option = optionList.value.find((item) => item.code === code);
-        return { code, name: option?.name || selected?.name || '' };
+        return {
+          code,
+          name: option?.name || selected?.name || '',
+        };
       }),
     );
   },
 });
 
+/** 加载调薪项选项 */
 async function init(selectAll = false) {
   if (optionList.value.length === 0) {
     loading.value = true;
     try {
-      optionList.value = await getSalaryOptionSimpleList(true);
+      optionList.value = await getSimpleSalaryOptionList(true);
     } finally {
       loading.value = false;
     }
@@ -60,7 +64,9 @@ async function init(selectAll = false) {
 watch(
   () => props.modelValue,
   () => {
-    if (optionList.value.length === 0) init();
+    if (optionList.value.length === 0) {
+      init();
+    }
   },
   { immediate: true },
 );

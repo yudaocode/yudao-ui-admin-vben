@@ -1,15 +1,20 @@
+<!-- 工作台页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsProjectMemberApi } from '#/api/pms/pm/project/member';
-import type { PmsWorkbenchApi } from '#/api/pms/pm/workbench';
-import type { PmsWorkItemStatusApi } from '#/api/pms/pm/workitem/status';
+import type { PmsProjectMemberRespVO } from '#/api/pms/pm/project/member';
+import type {
+  PmsWorkbenchCountRespVO,
+  PmsWorkbenchIterationRespVO,
+  PmsWorkbenchWorkItemRespVO,
+} from '#/api/pms/pm/workbench';
+import type { PmsWorkItemStatusRespVO } from '#/api/pms/pm/workitem/status';
 
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenDrawer } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
+import { DICT_TYPE, PmsWorkItemType } from '@vben/constants';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import {
@@ -34,12 +39,8 @@ import {
   updateWorkItemStatus,
 } from '#/api/pms/pm/workitem';
 import { getWorkItemStatusList } from '#/api/pms/pm/workitem/status';
-import {
-  PmsWorkbenchTab,
-  PmsWorkbenchTabOptions,
-  PmsWorkItemType,
-} from '#/views/pms/pm/utils/constants';
-import WorkItemDetail from '#/views/pms/pm/workitem/detail/work-item-detail.vue';
+import { PmsWorkbenchTab, PmsWorkbenchTabOptions } from '#/views/pms/pm/utils';
+import { WorkItemDetail } from '#/views/pms/pm/workitem/detail/components';
 
 import {
   useGridFormSchema,
@@ -51,19 +52,19 @@ defineOptions({ name: 'PmsWorkbench' });
 
 type WorkbenchTab = (typeof PmsWorkbenchTab)[keyof typeof PmsWorkbenchTab];
 type WorkbenchGridRow =
-  | PmsWorkbenchApi.WorkbenchIteration
-  | PmsWorkbenchApi.WorkbenchWorkItem;
+  | PmsWorkbenchIterationRespVO
+  | PmsWorkbenchWorkItemRespVO;
 type QuickUpdateField = 'assigneeUserId' | 'endTime' | 'priority';
 type QuickEditField = 'statusId' | QuickUpdateField;
 
-const { push } = useRouter(); // 路由操作
+const { push } = useRouter();
+const [WorkItemDetailDrawer, workItemDetailDrawerApi] = useVbenDrawer({
+  connectedComponent: WorkItemDetail,
+});
 const activeTab = ref<WorkbenchTab>(PmsWorkbenchTab.ALL); // 当前事项类型
-const tabs = PmsWorkbenchTabOptions; // 工作台事项页签
-const priorityOptions = getDictOptions(
-  DICT_TYPE.PMS_WORK_ITEM_PRIORITY,
-  'number',
-); // 工作项优先级选项
-const countData = ref<PmsWorkbenchApi.WorkbenchCount>({
+const tabs = PmsWorkbenchTabOptions;
+const priorityOptions = getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_PRIORITY);
+const countData = ref<PmsWorkbenchCountRespVO>({
   requirementCount: 0,
   taskCount: 0,
   defectCount: 0,
@@ -76,17 +77,18 @@ const displayCountData = computed(() => ({
     countData.value.taskCount +
     countData.value.defectCount,
 })); // “全部”页签只展示工作项，不包含独立的迭代页签
-const statusOptionMap = ref<
-  Record<string, PmsWorkItemStatusApi.WorkItemStatus[]>
->({}); // 状态选项
-const memberOptionMap = ref<
-  Record<number, PmsProjectMemberApi.ProjectMember[]>
->({}); // 成员选项
+const statusOptionMap = ref<Record<string, PmsWorkItemStatusRespVO[]>>({});
+const memberOptionMap = ref<Record<number, PmsProjectMemberRespVO[]>>({});
 const quickEditingKey = ref<string>(); // 当前行内编辑字段
+
+/** 刷新列表 */
+function handleRefresh() {
+  return gridApi.query();
+}
 
 /** 获得行内编辑字段键 */
 function getQuickEditKey(
-  item: PmsWorkbenchApi.WorkbenchWorkItem,
+  item: PmsWorkbenchWorkItemRespVO,
   field: QuickEditField,
 ) {
   return `${item.id}-${field}`;
@@ -94,7 +96,7 @@ function getQuickEditKey(
 
 /** 判断字段是否处于行内编辑状态 */
 function isQuickEditing(
-  item: PmsWorkbenchApi.WorkbenchWorkItem,
+  item: PmsWorkbenchWorkItemRespVO,
   field: QuickEditField,
 ) {
   return quickEditingKey.value === getQuickEditKey(item, field);
@@ -102,7 +104,7 @@ function isQuickEditing(
 
 /** 开始行内编辑 */
 async function startQuickEdit(
-  item: PmsWorkbenchApi.WorkbenchWorkItem,
+  item: PmsWorkbenchWorkItemRespVO,
   field: QuickEditField,
 ) {
   quickEditingKey.value = getQuickEditKey(item, field);
@@ -118,7 +120,7 @@ function cancelQuickEdit() {
   quickEditingKey.value = undefined;
 }
 
-/** 查询工作台列表 */
+/** 加载工作台列表 */
 async function getWorkbenchItemList(
   formValues: Record<string, any>,
   pageNo: number,
@@ -131,7 +133,7 @@ async function getWorkbenchItemList(
   return await getWorkbenchWorkItemPage(params);
 }
 
-/** 查询各页签数量 */
+/** 加载各页签数量 */
 async function getCount(formValues: Record<string, any>) {
   countData.value = await getWorkbenchCount(formValues);
 }
@@ -146,8 +148,8 @@ function getWorkItemType(): number | undefined {
   return typeMap[activeTab.value];
 }
 
-const workItemColumns = useWorkItemColumns(); // 工作项表格列
-const iterationColumns = useIterationColumns(); // 迭代表格列
+const workItemColumns = useWorkItemColumns();
+const iterationColumns = useIterationColumns();
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
@@ -181,12 +183,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
 });
 
 /** 获得工作项选项缓存键 */
-function getWorkItemOptionKey(item: PmsWorkbenchApi.WorkbenchWorkItem) {
+function getWorkItemOptionKey(item: PmsWorkbenchWorkItemRespVO) {
   return `${item.projectId}-${item.type}`;
 }
 
 /** 获得工作项状态选项 */
-function getStatusOptionList(item: PmsWorkbenchApi.WorkbenchWorkItem) {
+function getStatusOptionList(item: PmsWorkbenchWorkItemRespVO) {
   return (
     statusOptionMap.value[getWorkItemOptionKey(item)] || [
       {
@@ -204,7 +206,7 @@ function getStatusOptionList(item: PmsWorkbenchApi.WorkbenchWorkItem) {
 }
 
 /** 获得项目成员选项 */
-function getMemberOptionList(item: PmsWorkbenchApi.WorkbenchWorkItem) {
+function getMemberOptionList(item: PmsWorkbenchWorkItemRespVO) {
   const cachedOptions = memberOptionMap.value[item.projectId];
   if (cachedOptions) {
     return cachedOptions;
@@ -221,9 +223,9 @@ function getMemberOptionList(item: PmsWorkbenchApi.WorkbenchWorkItem) {
     : [];
 }
 
-/** 查询工作项状态选项 */
+/** 加载工作项状态选项 */
 async function getStatusOptions(
-  item: PmsWorkbenchApi.WorkbenchWorkItem,
+  item: PmsWorkbenchWorkItemRespVO,
   visible: boolean,
 ) {
   const key = getWorkItemOptionKey(item);
@@ -236,7 +238,7 @@ async function getStatusOptions(
   );
 }
 
-/** 查询项目成员选项 */
+/** 加载项目成员选项 */
 async function getMemberOptions(projectId: number, visible: boolean) {
   if (!visible || memberOptionMap.value[projectId]) {
     return;
@@ -245,44 +247,40 @@ async function getMemberOptions(projectId: number, visible: boolean) {
 }
 
 /** 修改工作项状态 */
-async function handleStatusChange(item: PmsWorkbenchApi.WorkbenchWorkItem) {
+async function handleStatusChange(item: PmsWorkbenchWorkItemRespVO) {
   cancelQuickEdit();
   try {
     await updateWorkItemStatus(item.id, item.statusId);
     message.success('状态已更新');
   } finally {
-    await refreshWorkbench();
+    handleRefresh();
   }
 }
 
 /** 快速修改工作项字段 */
 async function handleQuickUpdate(
-  item: PmsWorkbenchApi.WorkbenchWorkItem,
+  item: PmsWorkbenchWorkItemRespVO,
   field: QuickUpdateField,
 ) {
   cancelQuickEdit();
   try {
-    // 1. 查询完整工作项，避免快速修改覆盖未展示字段
+    // 查询完整工作项，避免快速修改覆盖未展示字段
     const workItem = await getWorkItem(item.id);
-    // 2. 合并并提交当前字段
+    // 合并并提交当前字段
     await updateWorkItem({ ...workItem, [field]: item[field] });
     message.success('工作项已更新');
   } finally {
-    await refreshWorkbench();
+    handleRefresh();
   }
 }
 
-const [WorkItemDetailDrawer, workItemDetailDrawerApi] = useVbenDrawer({
-  connectedComponent: WorkItemDetail,
-});
-
-/** 打开工作项详情 */
-function openWorkItem(item: PmsWorkbenchApi.WorkbenchWorkItem) {
+/** 查看工作项详情 */
+function handleDetail(item: PmsWorkbenchWorkItemRespVO) {
   workItemDetailDrawerApi.setData({ id: item.id }).open();
 }
 
-/** 打开迭代详情 */
-async function openIteration(item: PmsWorkbenchApi.WorkbenchIteration) {
+/** 查看迭代详情 */
+async function handleIterationDetail(item: PmsWorkbenchIterationRespVO) {
   await push({
     name: 'PmsIterationDetail',
     params: {
@@ -306,12 +304,7 @@ function handleTabChange() {
         ? iterationColumns
         : workItemColumns,
   });
-  gridApi.query();
-}
-
-/** 刷新工作台 */
-function refreshWorkbench() {
-  gridApi.query();
+  handleRefresh();
 }
 </script>
 
@@ -355,7 +348,7 @@ function refreshWorkbench() {
       </template>
       <template #serialNumber="{ row }"> #{{ row.serialNumber }} </template>
       <template #name="{ row }">
-        <Button type="link" @click="openWorkItem(row)">
+        <Button type="link" @click="handleDetail(row)">
           {{ row.name }}
         </Button>
       </template>
@@ -378,14 +371,10 @@ function refreshWorkbench() {
           type="link"
           @click="startQuickEdit(row, 'priority')"
         >
-          {{
-            getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, row.priority) || '-'
-          }}
+          {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, row.priority) }}
         </Button>
         <span v-else>
-          {{
-            getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, row.priority) || '-'
-          }}
+          {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, row.priority) }}
         </span>
       </template>
       <template #statusId="{ row }">
@@ -437,7 +426,7 @@ function refreshWorkbench() {
         >
           {{ row.assigneeUserName || '未分配' }}
         </Button>
-        <span v-else>{{ row.assigneeUserName || '-' }}</span>
+        <span v-else>{{ row.assigneeUserName }}</span>
       </template>
       <template #endTime="{ row }">
         <DatePicker
@@ -460,13 +449,13 @@ function refreshWorkbench() {
         >
           {{ formatDateTime(row.endTime) || '未设置' }}
         </Button>
-        <span v-else>{{ formatDateTime(row.endTime) || '-' }}</span>
+        <span v-else>{{ formatDateTime(row.endTime) }}</span>
       </template>
       <template #iterationName="{ row }">
         <Button
           type="link"
           @click="
-            openIteration(row as unknown as PmsWorkbenchApi.WorkbenchIteration)
+            handleIterationDetail(row as unknown as PmsWorkbenchIterationRespVO)
           "
         >
           {{ row.name }}
@@ -475,7 +464,7 @@ function refreshWorkbench() {
     </Grid>
 
     <!-- 工作项详情 -->
-    <WorkItemDetailDrawer @success="refreshWorkbench" />
+    <WorkItemDetailDrawer @success="handleRefresh" />
   </Page>
 </template>
 

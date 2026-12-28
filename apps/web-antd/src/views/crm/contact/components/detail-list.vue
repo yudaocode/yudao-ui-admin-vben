@@ -1,28 +1,31 @@
 <!-- 联系人列表：用于【联系人】【商机】详情中，展示它们关联的联系人列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmContactApi } from '#/api/crm/contact';
+import type {
+  CrmContactBusiness2ReqVO,
+  CrmContactRespVO,
+} from '#/api/crm/contact';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
+import { BizTypeEnum } from '@vben/constants';
 
 import { Button, message } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
-  createBusinessContactList,
-  deleteBusinessContactList,
+  createContactBusinessList2,
+  deleteContactBusinessList2,
   getContactPageByBusiness,
   getContactPageByCustomer,
 } from '#/api/crm/contact';
-import { BizTypeEnum } from '#/api/crm/permission';
 import { $t } from '#/locales';
 
-import Form from '../modules/form.vue';
 import { useDetailListColumns } from './data';
 import ListModal from './detail-list-modal.vue';
+import Form from './form.vue';
 
 const props = defineProps<{
   bizId: number; // 业务编号
@@ -43,18 +46,20 @@ const [DetailListModal, detailListModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const checkedRows = ref<CrmContactApi.Contact[]>([]);
-function setCheckedRows({ records }: { records: CrmContactApi.Contact[] }) {
+const checkedRows = ref<CrmContactRespVO[]>([]);
+
+/** 记录勾选的联系人 */
+function handleRowCheckboxChange({ records }: { records: CrmContactRespVO[] }) {
   checkedRows.value = records;
 }
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建联系人 */
-function handleCreate() {
+/** 新增联系人 */
+function handleForm() {
   formModalApi
     .setData({ customerId: props.customerId, businessId: props.businessId })
     .open();
@@ -78,7 +83,7 @@ async function handleDeleteContactBusinessList() {
   } catch {
     return false;
   }
-  const res = await deleteBusinessContactList({
+  const res = await deleteContactBusinessList2({
     businessId: props.bizId,
     contactIds: checkedRows.value.map((item) => item.id),
   });
@@ -91,23 +96,23 @@ async function handleDeleteContactBusinessList() {
   return true;
 }
 
-/** 创建商机联系人关联 */
+/** 新增联系人与商机的关联 */
 async function handleCreateBusinessContactList(contactIds: number[]) {
   const data = {
     businessId: props.bizId,
     contactIds,
-  } as CrmContactApi.BusinessContactReqVO;
-  await createBusinessContactList(data);
+  } as CrmContactBusiness2ReqVO;
+  await createContactBusinessList2(data);
   handleRefresh();
 }
 
 /** 查看联系人详情 */
-function handleDetail(row: CrmContactApi.Contact) {
+function handleDetail(row: CrmContactRespVO) {
   push({ name: 'CrmContactDetail', params: { id: row.id } });
 }
 
 /** 查看客户详情 */
-function handleCustomerDetail(row: CrmContactApi.Contact) {
+function handleCustomerDetail(row: CrmContactRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
@@ -147,10 +152,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmContactApi.Contact>,
+  } as VxeTableGridOptions<CrmContactRespVO>,
   gridEvents: {
-    checkboxAll: setCheckedRows,
-    checkboxChange: setCheckedRows,
+    checkboxAll: handleRowCheckboxChange,
+    checkboxChange: handleRowCheckboxChange,
   },
 });
 </script>
@@ -170,7 +175,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('ui.actionTitle.create', ['联系人']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: handleCreate,
+              onClick: handleForm,
             },
             {
               label: '关联',

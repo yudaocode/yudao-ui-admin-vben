@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PmsKnowledgeLibraryApi } from '#/api/pms/kb/library';
+import type { PmsKnowledgeLibraryRespVO } from '#/api/pms/kb/library';
 
 import { onMounted, ref } from 'vue';
 
@@ -11,7 +11,7 @@ import { getKnowledgeLibraryPage } from '#/api/pms/kb/library';
 
 defineOptions({ name: 'PmsKnowledgeLibrarySelect' });
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     clearable?: boolean;
     disabled?: boolean;
@@ -33,10 +33,10 @@ withDefaults(
 const emit = defineEmits<{
   change: [value: number | number[] | undefined];
   'update:modelValue': [value: number | number[] | undefined];
-}>(); // 定义 modelValue 更新和 change 事件
+}>();
 
-const loading = ref(false); // 知识库列表加载中
-const libraryList = ref<PmsKnowledgeLibraryApi.KnowledgeLibrary[]>([]); // 可访问的知识库列表
+const loading = ref(false);
+const libraryList = ref<PmsKnowledgeLibraryRespVO[]>([]); // 可访问的知识库列表
 
 /** 处理选中值变化 */
 function handleChange(value: number | number[] | undefined) {
@@ -44,23 +44,32 @@ function handleChange(value: number | number[] | undefined) {
   emit('change', value);
 }
 
-/** 查询可访问的知识库列表 */
+/** 加载可访问的知识库列表 */
 async function getLibraryList() {
   loading.value = true;
   try {
-    libraryList.value =
-      await getAllPageItems<PmsKnowledgeLibraryApi.KnowledgeLibrary>(
-        (pageNo, pageSize) => getKnowledgeLibraryPage({ pageNo, pageSize }),
-      );
+    libraryList.value = await getAllPageItems<PmsKnowledgeLibraryRespVO>(
+      (pageNo, pageSize) => getKnowledgeLibraryPage({ pageNo, pageSize }),
+    );
   } finally {
     loading.value = false;
   }
 }
 
+/** 格式化选中值 */
+function format(value?: number | number[]) {
+  const ids = arguments.length > 0 ? value : props.modelValue;
+  return (Array.isArray(ids) ? ids : [ids])
+    .map((id) => libraryList.value.find((item) => item.id === id)?.name)
+    .filter(Boolean)
+    .join('、');
+}
+
 /** 初始化 */
-onMounted(() => {
-  getLibraryList();
-});
+onMounted(getLibraryList);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

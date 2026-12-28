@@ -24,6 +24,7 @@ async function initSetupVbenForm() {
         IconPicker: 'modelValue',
         Checkbox: 'checked',
         Radio: 'checked',
+        RichTextarea: 'modelValue', // Tinymce 使用 v-model（modelValue）
         Switch: 'checked',
         Upload: 'fileList',
       },

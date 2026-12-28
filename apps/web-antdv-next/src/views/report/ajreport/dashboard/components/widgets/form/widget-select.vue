@@ -3,7 +3,7 @@
   mode 为 radio 时是单选按钮组，否则是可搜索、可清空的下拉框（源 AnjiSelect）
 -->
 <script lang="ts" setup>
-import type { CSSProperties, PropType } from 'vue';
+import type { CSSProperties } from 'vue';
 
 import { computed } from 'vue';
 
@@ -11,36 +11,43 @@ import { RadioButton, RadioGroup, Select } from 'antdv-next';
 
 defineOptions({ name: 'AjWidgetSelectView' });
 
-const props = defineProps({
-  mode: { type: String as PropType<'radio' | 'select'>, default: 'select' },
-  modelValue: { type: null, default: undefined },
-  options: {
-    type: Array as PropType<{ label: string; value: any }[]>,
-    default: () => [],
+const props = withDefaults(
+  defineProps<{
+    mode?: 'radio' | 'select';
+    modelValue?: any;
+    options?: { label: string; value: any }[];
+    placeholder?: string;
+    selectStyle?: CSSProperties;
+  }>(),
+  {
+    mode: 'select',
+    modelValue: undefined,
+    options: () => [],
+    placeholder: undefined,
+    selectStyle: () => ({}),
   },
-  placeholder: { type: String, default: undefined },
-  selectStyle: { type: Object as PropType<CSSProperties>, default: () => ({}) },
-});
+);
 const emit = defineEmits<{
   change: [value: any];
   'update:modelValue': [value: any];
 }>();
 
-/** 运行时用 '' 表示未选；antd 的下拉框只有 undefined 才显示占位文字 */
 const selectValue = computed(() =>
   props.modelValue === '' || props.modelValue === null
     ? undefined
     : props.modelValue,
-);
+); // 运行时用 '' 表示未选；antd 的下拉框只有 undefined 才显示占位文字
 
 /** 选中（含清空）：先回写值，再通知运行时联动 */
-const handleChange = (value: any) => {
+function handleChange(value: any) {
   emit('update:modelValue', value);
   emit('change', value);
-};
+}
 
 /** 单选按钮组的 change 参数是事件，取其中的值 */
-const handleRadioChange = (event: any) => handleChange(event?.target?.value);
+function handleRadioChange(event: any) {
+  return handleChange(event?.target?.value);
+}
 </script>
 
 <template>

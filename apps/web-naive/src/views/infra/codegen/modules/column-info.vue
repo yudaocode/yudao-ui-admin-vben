@@ -52,12 +52,6 @@ watch(
   },
 );
 
-/** 提供获取表格数据的方法供父组件调用 */
-defineExpose({
-  getData: (): InfraCodegenApi.CodegenColumn[] =>
-    gridApi.grid.getData() as InfraCodegenApi.CodegenColumn[],
-});
-
 /** 初始化 */
 const dictTypeOptions = ref<SelectOption[]>([]); // 字典类型选项
 
@@ -73,6 +67,11 @@ async function initDictTypeOptions() {
 
 onMounted(async () => {
   await initDictTypeOptions();
+});
+
+defineExpose({
+  getData: (): InfraCodegenApi.CodegenColumn[] =>
+    gridApi.grid.getData() as InfraCodegenApi.CodegenColumn[],
 });
 </script>
 

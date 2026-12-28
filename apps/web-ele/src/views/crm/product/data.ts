@@ -1,13 +1,15 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmProductRespVO } from '#/api/crm/product';
+
+import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
-import { handleTree } from '@vben/utils';
 
-import { getProductCategoryList } from '#/api/crm/product/category';
-import { getSimpleUserList } from '#/api/system/user';
+import { ProductCategorySelect } from '#/views/crm/product/category/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -32,7 +34,7 @@ export function useFormSchema(): VbenFormSchema[] {
       },
     },
     {
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
       fieldName: 'ownerUserId',
       label: '负责人',
       rules: 'required',
@@ -41,9 +43,6 @@ export function useFormSchema(): VbenFormSchema[] {
         disabled: (values) => values.id,
       },
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择负责人',
         clearable: true,
       },
@@ -60,18 +59,11 @@ export function useFormSchema(): VbenFormSchema[] {
       },
     },
     {
-      component: 'ApiTreeSelect',
+      component: markRaw(ProductCategorySelect),
       fieldName: 'categoryId',
       label: '产品类型',
       rules: 'required',
       componentProps: {
-        api: async () => {
-          const data = await getProductCategoryList();
-          return handleTree(data);
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         placeholder: '请选择产品类型',
         clearable: true,
       },
@@ -81,7 +73,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '产品单位',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.CRM_PRODUCT_UNIT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_PRODUCT_UNIT),
         placeholder: '请选择产品单位',
         clearable: true,
       },
@@ -114,7 +106,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '上架状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.CRM_PRODUCT_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_PRODUCT_STATUS),
       },
       rules: 'required',
     },
@@ -140,14 +132,14 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         clearable: true,
         placeholder: '请选择上架状态',
-        options: getDictOptions(DICT_TYPE.CRM_PRODUCT_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_PRODUCT_STATUS),
       },
     },
   ];
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<CrmProductRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -182,7 +174,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'price',
       title: '价格（元）',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {

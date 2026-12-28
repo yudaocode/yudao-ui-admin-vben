@@ -1,16 +1,18 @@
 <script lang="ts" setup>
-import type { PayOrderApi } from '#/api/pay/order';
+import type { PayOrderDetailsRespVO } from '#/api/pay/order';
 
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+
+import { message } from 'ant-design-vue';
 
 import { getOrderDetail } from '#/api/pay/order';
 import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<PayOrderApi.Order>();
+const detailData = ref<PayOrderDetailsRespVO>();
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -21,17 +23,22 @@ const [Descriptions] = useDescription({
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = undefined;
+      detailData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as PayOrderApi.Order;
-    if (!data || !data.id) {
+    const data = modalApi.getData() as { id?: number };
+    if (!data?.id) {
       return;
     }
     modalApi.lock();
     try {
-      formData.value = await getOrderDetail(data.id);
+      const res = await getOrderDetail(data.id);
+      if (!res) {
+        message.warning('记录不存在或已删除');
+        await modalApi.close();
+        return;
+      }
+      detailData.value = res;
     } finally {
       modalApi.unlock();
     }
@@ -45,6 +52,6 @@ const [Modal, modalApi] = useVbenModal({
     :show-cancel-button="false"
     :show-confirm-button="false"
   >
-    <Descriptions :data="formData" />
+    <Descriptions :data="detailData" />
   </Modal>
 </template>

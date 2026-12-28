@@ -5,7 +5,8 @@ import { cloneDeep, parseId } from '@vben/utils';
 
 import { ElForm, ElFormItem, ElOption, ElSelect } from 'element-plus';
 
-import { getFormSimpleList } from '#/api/bpm/form';
+import { getSimpleFormList } from '#/api/bpm/form';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'ElementForm' });
 
@@ -27,10 +28,14 @@ const fieldList = ref<any[]>([]);
 const bpmnELement = ref();
 const elExtensionElements = ref();
 const formData = ref();
-const otherExtensions = ref();
 
-const bpmnInstances = () => (window as any)?.bpmnInstances;
-const resetFormList = () => {
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
+
+/** 加载元素的表单配置 */
+function resetFormList() {
   bpmnELement.value = bpmnInstances().bpmnElement;
   formKey.value = bpmnELement.value.businessObject.formKey;
   // if (formKey.value?.length > 0) {
@@ -49,23 +54,22 @@ const resetFormList = () => {
   // 业务标识 businessKey， 绑定在 formData 中
   businessKey.value = formData.value.businessKey;
 
-  // 保留剩余扩展元素，便于后面更新该元素对应属性
-  otherExtensions.value = elExtensionElements.value.values.filter(
-    (ex: any) => ex.$type !== `${prefix}:FormData`,
-  );
-
   // 复制原始值，填充表格
   fieldList.value = cloneDeep(formData.value.fields || []);
 
   // 更新元素扩展属性，避免后续报错
   updateElementExtensions();
-};
-const updateElementFormKey = () => {
+}
+
+/** 更新表单标识 */
+function updateElementFormKey() {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnELement.value), {
     formKey: formKey.value,
   });
-};
-const _updateElementBusinessKey = () => {
+}
+
+/** 更新业务标识 */
+function _updateElementBusinessKey() {
   bpmnInstances().modeling.updateModdleProperties(
     toRaw(bpmnELement.value),
     formData.value,
@@ -73,33 +77,35 @@ const _updateElementBusinessKey = () => {
       businessKey: businessKey.value,
     },
   );
-};
+}
 
-const updateElementExtensions = () => {
+/** 更新元素扩展属性 */
+function updateElementExtensions() {
+  // 重新读取其它扩展配置，避免覆盖其它面板的修改
+  const otherExtensions =
+    bpmnELement.value.businessObject.extensionElements?.values?.filter(
+      (ex: any) => ex.$type !== `${prefix}:FormData`,
+    ) ?? [];
   // 更新回扩展元素
   const newElExtensionElements = bpmnInstances().moddle.create(
     `bpmn:ExtensionElements`,
     {
-      values: [...otherExtensions.value, formData.value],
+      values: [...otherExtensions, formData.value],
     },
   );
   // 更新到元素上
   bpmnInstances().modeling.updateProperties(toRaw(bpmnELement.value), {
     extensionElements: newElExtensionElements,
   });
-};
+}
 
 const formList = ref<any[]>([]); // 流程表单的下拉框的数据
 const formOptions = computed(() => {
-  return formList.value.map((form: any) => ({
+  return buildStatusOptions(formList.value).map((form: any) => ({
     value: form.id,
     label: form.name,
+    disabled: form.disabled,
   }));
-});
-
-onMounted(async () => {
-  formList.value = await getFormSimpleList();
-  formKey.value = formKey.value ? parseId(formKey.value as string) : undefined;
 });
 
 watch(
@@ -113,6 +119,12 @@ watch(
   },
   { immediate: true },
 );
+
+/** 初始化 */
+onMounted(async () => {
+  formList.value = await getSimpleFormList();
+  formKey.value = formKey.value ? parseId(formKey.value as string) : undefined;
+});
 </script>
 
 <template>
@@ -125,6 +137,7 @@ watch(
             :key="item.value"
             :value="item.value"
             :label="item.label"
+            :disabled="item.disabled"
           />
         </ElSelect>
       </ElFormItem>

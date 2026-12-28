@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IotDeviceApi } from '#/api/iot/device/device';
+import type { IotDeviceRespVO } from '#/api/iot/device/device';
 
-import { ref, watch } from 'vue';
+import { markRaw, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
@@ -19,7 +19,7 @@ import {
   getUnboundSubDevicePage,
   unbindDeviceGateway,
 } from '#/api/iot/device/device';
-import { getSimpleProductList } from '#/api/iot/product/product';
+import { ProductSelect } from '#/views/iot/product/product/components';
 
 interface Props {
   deviceId: number;
@@ -29,7 +29,7 @@ const props = defineProps<Props>();
 const router = useRouter();
 
 /** 子设备列表表格列配置 */
-function useGridColumns(): VxeTableGridOptions<IotDeviceApi.Device>['columns'] {
+function useGridColumns(): VxeTableGridOptions<IotDeviceRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {
@@ -97,59 +97,67 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<IotDeviceApi.Device>,
+  } as VxeTableGridOptions<IotDeviceRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,
   },
 });
 
-/** 获取子设备列表 */
-function getList() {
+/** 刷新子设备列表 */
+function handleRefresh() {
   gridApi.query();
 }
 
-/** 打开设备详情 */
-function openDeviceDetail(id: number) {
+/** 查看设备详情 */
+function handleDetail(id: number) {
   router.push({ name: 'IoTDeviceDetail', params: { id } });
 }
 
-/** 多选框选中数据 */
-const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: IotDeviceApi.Device[];
-}) {
+const checkedIds = ref<number[]>([]); // 勾选的子设备编号
+
+/** 记录勾选的子设备编号 */
+function handleRowCheckboxChange({ records }: { records: IotDeviceRespVO[] }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
-/** 解绑单个设备 */
-async function handleUnbind(row: IotDeviceApi.Device) {
-  await confirm(`确定要解绑子设备【${row.deviceName}】吗？`);
+/** 解绑子设备 */
+async function handleUnbind(row: IotDeviceRespVO) {
+  try {
+    await confirm(`确定要解绑子设备【${row.deviceName}】吗？`);
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: `正在解绑【${row.deviceName}】...`,
   });
   try {
-    await unbindDeviceGateway(props.deviceId, [row.id!]);
+    await unbindDeviceGateway({ gatewayId: props.deviceId, subIds: [row.id!] });
     ElMessage.success('解绑成功');
-    getList();
+    handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 批量解绑 */
+/** 批量解绑子设备 */
 async function handleUnbindBatch() {
-  await confirm(`确定要解绑选中的 ${checkedIds.value.length} 个子设备吗？`);
+  try {
+    await confirm(`确定要解绑选中的 ${checkedIds.value.length} 个子设备吗？`);
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: '正在批量解绑...',
   });
   try {
-    await unbindDeviceGateway(props.deviceId, checkedIds.value);
+    await unbindDeviceGateway({
+      gatewayId: props.deviceId,
+      subIds: checkedIds.value,
+    });
     checkedIds.value = [];
     ElMessage.success('批量解绑成功');
-    getList();
+    handleRefresh();
   } finally {
     loadingInstance.close();
   }
@@ -165,11 +173,9 @@ function useAddGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'productId',
       label: '产品',
-      component: 'ApiSelect',
+      component: markRaw(ProductSelect),
       componentProps: {
-        api: () => getSimpleProductList(DeviceTypeEnum.GATEWAY_SUB),
-        labelField: 'name',
-        valueField: 'id',
+        deviceType: DeviceTypeEnum.GATEWAY_SUB,
         placeholder: '请选择产品',
         clearable: true,
       },
@@ -186,7 +192,8 @@ function useAddGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-function useAddGridColumns(): VxeTableGridOptions<IotDeviceApi.Device>['columns'] {
+/** 添加子设备弹窗的列表字段 */
+function useAddGridColumns(): VxeTableGridOptions<IotDeviceRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {
@@ -227,13 +234,12 @@ const [AddGrid, addGridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getUnboundSubDevicePage({
+        query: async ({ page }, formValues) =>
+          getUnboundSubDevicePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -244,7 +250,7 @@ const [AddGrid, addGridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<IotDeviceApi.Device>,
+  } as VxeTableGridOptions<IotDeviceRespVO>,
   gridEvents: {
     checkboxAll: handleAddSelectionChange,
     checkboxChange: handleAddSelectionChange,
@@ -255,7 +261,7 @@ const [AddGrid, addGridApi] = useVbenVxeGrid({
 function handleAddSelectionChange() {
   const records = addGridApi.grid?.getCheckboxRecords() || [];
   addSelectedRowKeys.value = records.map(
-    (record: IotDeviceApi.Device) => record.id!,
+    (record: IotDeviceRespVO) => record.id!,
   );
 }
 
@@ -267,11 +273,14 @@ const [AddModal, addModalApi] = useVbenModal({
     }
     addModalApi.lock();
     try {
-      await bindDeviceGateway(props.deviceId, addSelectedRowKeys.value);
+      await bindDeviceGateway({
+        gatewayId: props.deviceId,
+        subIds: addSelectedRowKeys.value,
+      });
       ElMessage.success('绑定成功');
       await addModalApi.close();
       addSelectedRowKeys.value = [];
-      getList();
+      handleRefresh();
     } finally {
       addModalApi.unlock();
     }
@@ -290,12 +299,11 @@ function openAddModal() {
   addModalApi.open();
 }
 
-/** 监听 deviceId 变化 */
 watch(
   () => props.deviceId,
   (newVal) => {
     if (newVal) {
-      getList();
+      handleRefresh();
     }
   },
   { immediate: true },
@@ -334,7 +342,7 @@ watch(
               label: '查看',
               type: 'primary',
               link: true,
-              onClick: () => openDeviceDetail(row.id!),
+              onClick: () => handleDetail(row.id!),
             },
             {
               label: '解绑',

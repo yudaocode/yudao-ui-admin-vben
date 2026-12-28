@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PmsIterationApi } from '#/api/pms/pm/iteration';
+import type { PmsIterationRespVO } from '#/api/pms/pm/iteration';
 
 import { ref, watch } from 'vue';
 
@@ -30,21 +30,32 @@ const props = withDefaults(
   },
 );
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits<{
+  'update:modelValue': [value: number | number[] | undefined];
+}>();
 
-const loading = ref(false); // 选项加载中
-const iterationList = ref<PmsIterationApi.Iteration[]>([]); // 迭代选项
+const loading = ref(false);
+const iterationList = ref<PmsIterationRespVO[]>([]);
 
-/** 查询项目迭代选项 */
+/** 加载项目迭代选项 */
 async function getIterationList(projectId: number) {
   loading.value = true;
   try {
-    iterationList.value = await getAllPageItems<PmsIterationApi.Iteration>(
+    iterationList.value = await getAllPageItems<PmsIterationRespVO>(
       (pageNo, pageSize) => getIterationPage({ pageNo, pageSize, projectId }),
     );
   } finally {
     loading.value = false;
   }
+}
+
+/** 格式化选中值 */
+function format(value?: number | number[]) {
+  const ids = arguments.length > 0 ? value : props.modelValue;
+  return (Array.isArray(ids) ? ids : [ids])
+    .map((id) => iterationList.value.find((item) => item.id === id)?.name)
+    .filter(Boolean)
+    .join('、');
 }
 
 watch(
@@ -59,6 +70,9 @@ watch(
   },
   { immediate: true },
 );
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>
@@ -73,7 +87,9 @@ watch(
     class="w-full"
     collapse-tags-tooltip
     filterable
-    @update:model-value="emit('update:modelValue', $event)"
+    @update:model-value="
+      emit('update:modelValue', $event as number | number[] | undefined)
+    "
   >
     <ElOption
       v-for="iteration in iterationList"

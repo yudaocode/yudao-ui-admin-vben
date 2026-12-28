@@ -2,14 +2,17 @@ import type { Ref } from 'vue';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmBusinessRespVO } from '#/api/crm/business';
+
+import { markRaw } from 'vue';
 
 import { useUserStore } from '@vben/stores';
-import { erpPriceMultiply } from '@vben/utils';
+import { multiplyAmount, percentToRatio } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getBusinessStatusTypeSimpleList } from '#/api/crm/business/status';
-import { getCustomerSimpleList } from '#/api/crm/customer';
-import { getSimpleUserList } from '#/api/system/user';
+import { BusinessStatusTypeSelect } from '#/views/crm/business/status/components';
+import { CustomerSelect } from '#/views/crm/customer/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
@@ -36,15 +39,13 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
     {
       fieldName: 'ownerUserId',
       label: '负责人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       dependencies: {
         triggerFields: ['id'],
         disabled: (values) => values.id,
       },
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择负责人',
         allowClear: true,
       },
@@ -54,12 +55,10 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: '客户名称',
-      component: 'ApiSelect',
+      component: markRaw(CustomerSelect),
+      modelPropName: 'modelValue',
       componentProps: () => ({
         disabled: customerLocked.value,
-        api: getCustomerSimpleList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择客户',
         allowClear: true,
       }),
@@ -77,11 +76,9 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
     {
       fieldName: 'statusTypeId',
       label: '商机状态组',
-      component: 'ApiSelect',
+      component: markRaw(BusinessStatusTypeSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getBusinessStatusTypeSimpleList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择商机状态组',
         allowClear: true,
       },
@@ -152,9 +149,9 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
         triggerFields: ['totalProductPrice', 'discountPercent'],
         trigger(values, form) {
           const discountPrice =
-            erpPriceMultiply(
+            multiplyAmount(
               values.totalProductPrice,
-              values.discountPercent / 100,
+              percentToRatio(values.discountPercent),
             ) ?? 0;
           void form.setFieldValue(
             'totalPrice',
@@ -190,7 +187,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<CrmBusinessRespVO>['columns'] {
   return [
     {
       field: 'name',
@@ -210,7 +207,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'totalPrice',
       title: '商机金额（元）',
       width: 140,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'dealTime',

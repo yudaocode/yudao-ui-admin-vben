@@ -1,11 +1,13 @@
+<!-- 招聘职位详情页 -->
 <script lang="ts" setup>
-import type { HrmRecruitPostApi } from '#/api/hrm/recruit/post';
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
+import type { HrmOperateLogRespVO } from '#/api/hrm/operate-log';
+import type { HrmRecruitPostRespVO } from '#/api/hrm/recruit/post';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
+import { HrmBizType } from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { isPositiveId, parseId } from '@vben/utils';
 
@@ -15,7 +17,6 @@ import { getOperateLogPage } from '#/api/hrm/operate-log';
 import { getRecruitPost } from '#/api/hrm/recruit/post';
 import { OperateLog } from '#/components/operate-log';
 import { ACTION_ICON, TableAction } from '#/components/table-action';
-import { HrmBizType } from '#/views/hrm/utils/constants';
 
 import Form from '../modules/form.vue';
 import Header from './modules/header.vue';
@@ -30,10 +31,8 @@ const tabs = useTabs();
 const postId = parseId(route.params.id) as number;
 const loading = ref(true);
 const activeTab = ref('detail');
-const post = ref<HrmRecruitPostApi.RecruitPost>(
-  {} as HrmRecruitPostApi.RecruitPost,
-);
-const logList = ref<SystemOperateLogApi.OperateLog[]>([]);
+const post = ref<Partial<HrmRecruitPostRespVO>>({});
+const logList = ref<HrmOperateLogRespVO[]>([]);
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -73,10 +72,11 @@ async function getPost() {
 }
 
 /** 编辑 */
-function openForm() {
+function handleForm() {
   formModalApi.setData({ id: postId }).open();
 }
 
+/** 初始化 */
 onMounted(() => {
   if (!isPositiveId(postId)) {
     message.warning('参数错误，招聘职位不能为空！');
@@ -99,7 +99,7 @@ onMounted(() => {
             icon: ACTION_ICON.EDIT,
             auth: ['hrm:recruit:post:update'],
             disabled: !post.id,
-            onClick: openForm,
+            onClick: handleForm,
           },
         ]"
       />
@@ -110,7 +110,7 @@ onMounted(() => {
           <Info :post="post" />
         </Tabs.TabPane>
         <Tabs.TabPane key="log" tab="操作日志">
-          <OperateLog :log-list="logList" />
+          <OperateLog :loading="loading" :log-list="logList" />
         </Tabs.TabPane>
       </Tabs>
     </Card>

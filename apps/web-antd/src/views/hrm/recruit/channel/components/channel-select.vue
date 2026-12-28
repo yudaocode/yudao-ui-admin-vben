@@ -1,14 +1,12 @@
 <script lang="ts" setup>
-import type { HrmRecruitChannelApi } from '#/api/hrm/recruit/channel';
+import type { HrmRecruitChannelRespVO } from '#/api/hrm/recruit/channel';
 
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 import { Select } from 'ant-design-vue';
 
-import {
-  getRecruitChannel,
-  getRecruitChannelSimpleList,
-} from '#/api/hrm/recruit/channel';
+import { getSimpleRecruitChannelList } from '#/api/hrm/recruit/channel';
+import { buildStatusOptions } from '#/utils/format';
 
 defineOptions({ name: 'HrmRecruitChannelSelect' });
 
@@ -17,6 +15,7 @@ const props = withDefaults(
     clearable?: boolean;
     disabled?: boolean;
     excludeIds?: number[];
+    hideDisabled?: boolean; // 是否隐藏停用渠道，默认置底且不可选
     modelValue?: number;
     placeholder?: string;
     showSearch?: boolean;
@@ -25,6 +24,7 @@ const props = withDefaults(
     clearable: true,
     disabled: false,
     excludeIds: () => [],
+    hideDisabled: false,
     modelValue: undefined,
     placeholder: '请选择招聘渠道',
     showSearch: true,
@@ -32,56 +32,25 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [channel: HrmRecruitChannelApi.RecruitChannel | undefined];
+  change: [channel: HrmRecruitChannelRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-const channelList = ref<HrmRecruitChannelApi.RecruitChannel[]>([]);
-const selectedChannel = ref<HrmRecruitChannelApi.RecruitChannel>();
+const channelList = ref<HrmRecruitChannelRespVO[]>([]);
 const loading = ref(false);
 
-const channelOptions = computed(() => {
-  const options = channelList.value.filter(
-    (
-      channel,
-    ): channel is HrmRecruitChannelApi.RecruitChannel & { id: number } =>
-      channel.id !== undefined && !props.excludeIds.includes(channel.id),
-  );
-  const currentChannel = selectedChannel.value;
-  if (
-    currentChannel?.id === undefined ||
-    props.excludeIds.includes(currentChannel.id) ||
-    options.some((channel) => channel.id === currentChannel.id)
-  ) {
-    return options;
-  }
-  return [
-    currentChannel as HrmRecruitChannelApi.RecruitChannel & { id: number },
-    ...options,
-  ];
-});
+const channelOptions = computed(() =>
+  buildStatusOptions(
+    channelList.value.filter(
+      (channel) => !props.excludeIds.includes(channel.id),
+    ),
+  ).filter((channel) => !props.hideDisabled || !channel.disabled),
+);
 
 const selectValue = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value),
 });
-
-/** 补充当前选中的招聘渠道，支持已停用渠道回显 */
-async function ensureSelectedChannel() {
-  const channelId = props.modelValue;
-  selectedChannel.value = undefined;
-  if (
-    channelId === undefined ||
-    channelId === null ||
-    channelList.value.some((channel) => channel.id === channelId)
-  ) {
-    return;
-  }
-  const channel = await getRecruitChannel(channelId);
-  if (props.modelValue === channelId && channel?.id === channelId) {
-    selectedChannel.value = channel;
-  }
-}
 
 /** 选中变化 */
 function handleChange(value: unknown) {
@@ -95,23 +64,23 @@ function handleChange(value: unknown) {
 async function getChannelList() {
   loading.value = true;
   try {
-    channelList.value = await getRecruitChannelSimpleList();
-    await ensureSelectedChannel();
+    channelList.value = await getSimpleRecruitChannelList();
   } finally {
     loading.value = false;
   }
 }
 
-watch(
-  () => props.modelValue,
-  () => {
-    ensureSelectedChannel();
-  },
-);
+/** 格式化选中值 */
+function format(value?: number) {
+  const id = arguments.length > 0 ? value : props.modelValue;
+  return channelOptions.value.find((item) => item.id === id)?.name ?? '';
+}
 
-onMounted(() => {
-  getChannelList();
-});
+/** 初始化 */
+onMounted(getChannelList);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>
@@ -122,6 +91,7 @@ onMounted(() => {
     :loading="loading"
     :options="
       channelOptions.map((channel) => ({
+        disabled: channel.disabled,
         label: channel.name,
         value: channel.id,
       }))

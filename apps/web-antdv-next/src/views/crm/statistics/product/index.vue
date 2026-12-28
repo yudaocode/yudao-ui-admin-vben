@@ -1,46 +1,45 @@
+<!-- 产品销售统计页 -->
 <script lang="ts" setup>
 import type { EChartsOption, EchartsUIType } from '@vben/plugins/echarts';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmStatisticsProductApi } from '#/api/crm/statistics/product';
+import type {
+  CrmStatisticsProductCategoryRespVO,
+  CrmStatisticsProductSalesRespVO,
+} from '#/api/crm/statistics/product';
 
-import { onMounted, ref } from 'vue';
+import { markRaw, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { ContentWrap, Page } from '@vben/common-ui';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 import { useUserStore } from '@vben/stores';
-import { beginOfDay, endOfDay, formatDateTime, handleTree } from '@vben/utils';
+import { beginOfDay, endOfDay, formatDateTime } from '@vben/utils';
 
 import { Button, TabPane, Tabs } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getProductSimpleList } from '#/api/crm/product';
-import { getProductCategoryList } from '#/api/crm/product/category';
 import {
   getProductCategorySummary,
   getProductSalesList,
 } from '#/api/crm/statistics/product';
-import { getSimpleDeptList } from '#/api/system/dept';
-import { getSimpleUserList } from '#/api/system/user';
 import { $t } from '#/locales';
 import { getRangePickerDefaultProps } from '#/utils';
+import { ProductCategorySelect } from '#/views/crm/product/category/components';
+import { ProductSelect } from '#/views/crm/product/components';
+import { DeptUserSelect } from '#/views/crm/statistics/components';
+import { DeptSelect } from '#/views/system/dept/components';
 
-const userStore = useUserStore();
-const { push } = useRouter();
-const activeTabName = ref('productSalesList');
-const chartRef = ref<EchartsUIType>();
-const { renderEcharts } = useEcharts(chartRef);
-
+/** 产品销售统计行类型枚举 */
 enum ProductSalesRowTypeEnum {
-  CATEGORY_SUMMARY = 'categorySummary',
-  DETAIL = 'detail',
-  PRODUCT_SUMMARY = 'productSummary',
+  CATEGORY_SUMMARY = 'categorySummary', // 产品分类汇总行
+  DETAIL = 'detail', // 明细行
+  PRODUCT_SUMMARY = 'productSummary', // 产品汇总行
 }
 
-type ProductSalesRow = Partial<CrmStatisticsProductApi.ProductSalesRespVO> & {
+type ProductSalesRow = Partial<CrmStatisticsProductSalesRespVO> & {
   categoryRowspan?: number;
   index?: number;
   productRowspan?: number;
@@ -61,7 +60,13 @@ const LINK_COLUMN_INDEXES = new Set([
   PRODUCT_COLUMN_INDEX,
 ]);
 
-/** 搜索表单 */
+const userStore = useUserStore();
+const { push } = useRouter();
+const activeTabName = ref('productSalesList');
+const chartRef = ref<EchartsUIType>();
+const { renderEcharts } = useEcharts(chartRef);
+
+/** 列表的搜索表单 */
 function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -82,12 +87,9 @@ function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '归属部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         treeDefaultExpandAll: true,
         placeholder: '请选择归属部门',
       },
@@ -96,24 +98,26 @@ function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'userId',
       label: '员工',
-      component: 'ApiSelect',
+      component: markRaw(DeptUserSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getSimpleUserList,
         allowClear: true,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择员工',
+      },
+      dependencies: {
+        triggerFields: ['deptId'],
+        componentProps: (values) => ({ deptId: values.deptId }),
+        trigger(_values, form) {
+          void form.setFieldValue('userId', undefined);
+        },
       },
     },
     {
       fieldName: 'categoryId',
       label: '产品分类',
-      component: 'ApiTreeSelect',
+      component: markRaw(ProductCategorySelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: async () => handleTree(await getProductCategoryList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         treeDefaultExpandAll: true,
         placeholder: '请选择产品分类',
         allowClear: true,
@@ -122,13 +126,11 @@ function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'productId',
       label: '产品',
-      component: 'ApiSelect',
+      component: markRaw(ProductSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getProductSimpleList,
         allowClear: true,
         showSearch: true,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择产品',
       },
     },
@@ -180,14 +182,14 @@ const [ProductSalesGrid, productSalesGridApi] = useVbenVxeGrid({
       {
         field: 'productPrice',
         title: '销售单价（元）',
-        formatter: 'formatAmount2',
+        formatter: 'formatYuan',
         minWidth: 140,
       },
       { field: 'productCount', title: '数量', minWidth: 120 },
       {
         field: 'productTotalPrice',
         title: '订单产品小计（元）',
-        formatter: 'formatAmount2',
+        formatter: 'formatYuan',
         minWidth: 160,
       },
     ],
@@ -234,7 +236,7 @@ const [ProductCategoryGrid, productCategoryGridApi] = useVbenVxeGrid({
       {
         field: 'productTotalPrice',
         title: '销售金额（元）',
-        formatter: 'formatAmount2',
+        formatter: 'formatYuan',
         minWidth: 160,
       },
     ],
@@ -253,7 +255,7 @@ const [ProductCategoryGrid, productCategoryGridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<CrmStatisticsProductApi.ProductCategoryRespVO>,
+  } as VxeTableGridOptions<CrmStatisticsProductCategoryRespVO>,
 });
 
 /** 转换为数值 */
@@ -262,18 +264,18 @@ function getNumber(value?: number) {
 }
 
 /** 获得分类分组 Key */
-function getCategoryKey(item: CrmStatisticsProductApi.ProductSalesRespVO) {
+function getCategoryKey(item: CrmStatisticsProductSalesRespVO) {
   return item.categoryId || `category-${item.categoryName}`;
 }
 
 /** 获得产品分组 Key */
-function getProductKey(item: CrmStatisticsProductApi.ProductSalesRespVO) {
+function getProductKey(item: CrmStatisticsProductSalesRespVO) {
   return item.productId;
 }
 
 /** 构建产品小计行 */
 function buildProductSummaryRow(
-  rows: CrmStatisticsProductApi.ProductSalesRespVO[],
+  rows: CrmStatisticsProductSalesRespVO[],
 ): ProductSalesRow {
   return {
     rowType: ProductSalesRowTypeEnum.PRODUCT_SUMMARY,
@@ -292,7 +294,7 @@ function buildProductSummaryRow(
 
 /** 构建分类小计行 */
 function buildCategorySummaryRow(
-  rows: CrmStatisticsProductApi.ProductSalesRespVO[],
+  rows: CrmStatisticsProductSalesRespVO[],
 ): ProductSalesRow {
   return {
     rowType: ProductSalesRowTypeEnum.CATEGORY_SUMMARY,
@@ -310,14 +312,12 @@ function buildCategorySummaryRow(
 }
 
 /** 按产品分组 */
-function buildProductGroups(
-  rows: CrmStatisticsProductApi.ProductSalesRespVO[],
-) {
-  const result: CrmStatisticsProductApi.ProductSalesRespVO[][] = [];
+function buildProductGroups(rows: CrmStatisticsProductSalesRespVO[]) {
+  const result: CrmStatisticsProductSalesRespVO[][] = [];
   let index = 0;
   while (index < rows.length) {
     const productKey = getProductKey(rows[index]!);
-    const productRows: CrmStatisticsProductApi.ProductSalesRespVO[] = [];
+    const productRows: CrmStatisticsProductSalesRespVO[] = [];
     while (index < rows.length && getProductKey(rows[index]!) === productKey) {
       productRows.push(rows[index]!);
       index++;
@@ -328,16 +328,14 @@ function buildProductGroups(
 }
 
 /** 构建列表展示数据 */
-function buildList(
-  data: CrmStatisticsProductApi.ProductSalesRespVO[],
-): ProductSalesRow[] {
+function buildList(data: CrmStatisticsProductSalesRespVO[]): ProductSalesRow[] {
   const result: ProductSalesRow[] = [];
   let index = 0;
   let rowIndex = 1;
   while (index < data.length) {
     const categoryStartIndex = result.length;
     const categoryKey = getCategoryKey(data[index]!);
-    const categoryRows: CrmStatisticsProductApi.ProductSalesRespVO[] = [];
+    const categoryRows: CrmStatisticsProductSalesRespVO[] = [];
 
     while (
       index < data.length &&
@@ -381,18 +379,27 @@ function spanMethod({ columnIndex, row }: any) {
     row.rowType === ProductSalesRowTypeEnum.CATEGORY_SUMMARY
   ) {
     if (columnIndex === SUMMARY_LABEL_COLUMN_INDEX) {
-      return { rowspan: 1, colspan: SUMMARY_VALUE_COLUMN_INDEX };
+      return {
+        rowspan: 1,
+        colspan: SUMMARY_VALUE_COLUMN_INDEX,
+      };
     }
     if (
       columnIndex > SUMMARY_LABEL_COLUMN_INDEX &&
       columnIndex < SUMMARY_VALUE_COLUMN_INDEX
     ) {
-      return { rowspan: 0, colspan: 0 };
+      return {
+        rowspan: 0,
+        colspan: 0,
+      };
     }
   }
   if (columnIndex === CATEGORY_COLUMN_INDEX) {
     if (row.rowType !== ProductSalesRowTypeEnum.DETAIL) {
-      return { rowspan: 0, colspan: 0 };
+      return {
+        rowspan: 0,
+        colspan: 0,
+      };
     }
     return row.categoryRowspan
       ? { rowspan: row.categoryRowspan, colspan: 1 }
@@ -410,7 +417,7 @@ function spanMethod({ columnIndex, row }: any) {
 
 /** 获得产品分类销售分析图表 */
 function getProductCategoryChartOptions(
-  data: CrmStatisticsProductApi.ProductCategoryRespVO[],
+  data: CrmStatisticsProductCategoryRespVO[],
 ): EChartsOption {
   return {
     title: {
@@ -465,7 +472,7 @@ async function loadProductCategorySummary() {
   await productCategoryGridApi.grid.reloadData(data);
 }
 
-/** 查询按钮操作 */
+/** 加载当前页签的统计数据 */
 async function loadData() {
   if (activeTabName.value === 'productSalesList') {
     await loadProductSalesList();
@@ -474,30 +481,30 @@ async function loadData() {
   await loadProductCategorySummary();
 }
 
-/** tab 切换 */
+/** 切换页签并加载统计数据 */
 async function handleTabChange(key: any) {
   activeTabName.value = key;
   await loadData();
 }
 
-/** 打开合同详情 */
-function openContract(id?: number) {
+/** 查看合同详情 */
+function handleContractDetail(id?: number) {
   if (!id) {
     return;
   }
   push({ name: 'CrmContractDetail', params: { id } });
 }
 
-/** 打开客户详情 */
-function openCustomer(id?: number) {
+/** 查看客户详情 */
+function handleCustomerDetail(id?: number) {
   if (!id) {
     return;
   }
   push({ name: 'CrmCustomerDetail', params: { id } });
 }
 
-/** 打开产品详情 */
-function openProduct(id?: number) {
+/** 查看产品详情 */
+function handleProductDetail(id?: number) {
   if (!id) {
     return;
   }
@@ -505,9 +512,7 @@ function openProduct(id?: number) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadData();
-});
+onMounted(loadData);
 </script>
 
 <template>
@@ -534,7 +539,7 @@ onMounted(() => {
           <Button
             v-if="row.rowType === ProductSalesRowTypeEnum.DETAIL"
             type="link"
-            @click="openProduct(row.productId)"
+            @click="handleProductDetail(row.productId)"
           >
             {{ row.productName }}
           </Button>
@@ -544,7 +549,7 @@ onMounted(() => {
           <Button
             v-if="row.rowType === ProductSalesRowTypeEnum.DETAIL"
             type="link"
-            @click="openContract(row.contractId)"
+            @click="handleContractDetail(row.contractId)"
           >
             {{ row.contractNo }}
           </Button>
@@ -555,7 +560,7 @@ onMounted(() => {
               row.rowType === ProductSalesRowTypeEnum.DETAIL && row.customerId
             "
             type="link"
-            @click="openCustomer(row.customerId)"
+            @click="handleCustomerDetail(row.customerId)"
           >
             {{ row.customerName }}
           </Button>

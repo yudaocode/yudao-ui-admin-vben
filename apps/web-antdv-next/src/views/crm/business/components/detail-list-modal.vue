@@ -1,9 +1,9 @@
-<!-- 商机选择对话框：用于联系人详情中关联已有商机 -->
+<!-- 商机选择对话框：用于联系人详情、跟进记录中关联已有商机 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmBusinessApi } from '#/api/crm/business';
+import type { CrmBusinessRespVO } from '#/api/crm/business';
 
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useVbenModal } from '@vben/common-ui';
@@ -14,14 +14,16 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getBusinessPageByCustomer } from '#/api/crm/business';
 import { $t } from '#/locales';
 
-import Form from '../modules/form.vue';
 import { useBusinessDetailListColumns } from './data';
+import Form from './form.vue';
 
 const props = defineProps<{
   customerId?: number; // 关联联系人与商机时，需要传入 customerId 进行筛选
 }>();
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [businessIds: number[], rows: CrmBusinessRespVO[]];
+}>();
 
 const { push } = useRouter();
 
@@ -30,32 +32,63 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const checkedRows = ref<CrmBusinessApi.Business[]>([]);
-function setCheckedRows({ records }: { records: CrmBusinessApi.Business[] }) {
-  checkedRows.value = records;
-}
+const checkedRows = ref<CrmBusinessRespVO[]>([]); // 跨页、跨搜索勾选的商机
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建商机 */
-function handleCreate() {
+/** 新增商机 */
+function handleForm() {
   formModalApi.setData({ customerId: props.customerId }).open();
 }
 
 /** 查看商机详情 */
-function handleDetail(row: CrmBusinessApi.Business) {
+function handleDetail(row: CrmBusinessRespVO) {
   push({ name: 'CrmBusinessDetail', params: { id: row.id } });
 }
 
 /** 查看客户详情 */
-function handleCustomerDetail(row: CrmBusinessApi.Business) {
+function handleCustomerDetail(row: CrmBusinessRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
-/** 商机关联弹窗 */
+/** 更新勾选的商机 */
+function updateCheckedRows(rows: CrmBusinessRespVO[], checked: boolean) {
+  const ids = new Set(rows.map((row) => row.id));
+  checkedRows.value = checkedRows.value.filter((item) => !ids.has(item.id));
+  if (checked) {
+    checkedRows.value.push(...rows);
+  }
+}
+
+/** 勾选或取消单个商机 */
+function handleCheckboxChange({
+  checked,
+  row,
+}: {
+  checked: boolean;
+  row: CrmBusinessRespVO;
+}) {
+  updateCheckedRows([row], checked);
+}
+
+/** 全选或取消全选当前页商机 */
+function handleCheckboxAll({ checked }: { checked: boolean }) {
+  updateCheckedRows(gridApi.grid.getData() as CrmBusinessRespVO[], checked);
+}
+
+/** 加载列表后，回显当前页已勾选的商机 */
+async function handleQuerySuccess() {
+  await nextTick();
+  const ids = new Set(checkedRows.value.map((item) => item.id));
+  const rows = (gridApi.grid.getData() as CrmBusinessRespVO[]).filter((row) =>
+    ids.has(row.id),
+  );
+  await gridApi.grid.setCheckboxRow(rows, true);
+}
+
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     if (checkedRows.value.length === 0) {
@@ -63,11 +96,10 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
     try {
       const businessIds = checkedRows.value.map((item) => item.id);
-      // 关闭并提示
       await modalApi.close();
+      // 返回选中的商机
       emit('success', businessIds, checkedRows.value);
     } finally {
       modalApi.unlock();
@@ -75,7 +107,6 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 商机选择表格 */
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: [
@@ -92,14 +123,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getBusinessPageByCustomer({
+        query: async ({ page }, formValues) =>
+          getBusinessPageByCustomer({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             customerId: props.customerId,
             ...formValues,
-          });
-        },
+          }),
+        querySuccess: handleQuerySuccess,
       },
     },
     rowConfig: {
@@ -109,10 +140,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmBusinessApi.Business>,
+  } as VxeTableGridOptions<CrmBusinessRespVO>,
   gridEvents: {
-    checkboxAll: setCheckedRows,
-    checkboxChange: setCheckedRows,
+    checkboxAll: handleCheckboxAll,
+    checkboxChange: handleCheckboxChange,
   },
 });
 </script>
@@ -129,7 +160,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['crm:business:create'],
-              onClick: handleCreate,
+              onClick: handleForm,
             },
           ]"
         />

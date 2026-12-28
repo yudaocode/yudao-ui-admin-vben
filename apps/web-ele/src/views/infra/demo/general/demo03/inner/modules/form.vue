@@ -1,13 +1,17 @@
+<!-- 学生新增和编辑表单 -->
 <script lang="ts" setup>
-import type { FormRules } from 'element-plus';
+import type { FormInstance, FormRules } from 'element-plus';
 
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/inner';
+import type {
+  Demo03StudentInnerRespVO,
+  Demo03StudentInnerSaveReqVO,
+} from '#/api/infra/demo/demo03/inner';
 
-import { computed, reactive, ref } from 'vue';
+import { computed, nextTick, reactive, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import {
   ElDatePicker,
@@ -32,10 +36,13 @@ import { $t } from '#/locales';
 import Demo03CourseForm from './demo03-course-form.vue';
 import Demo03GradeForm from './demo03-grade-form.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
-const formRef = ref();
-const formData = ref<Partial<Demo03StudentApi.Demo03Student>>({
+const formRef = ref<FormInstance>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}学生`);
+const formData = ref<Partial<Demo03StudentInnerSaveReqVO>>({
   id: undefined,
   name: undefined,
   sex: undefined,
@@ -48,19 +55,13 @@ const rules = reactive<FormRules>({
   birthday: [{ required: true, message: '出生日期不能为空', trigger: 'blur' }],
   description: [{ required: true, message: '简介不能为空', trigger: 'blur' }],
 });
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['学生'])
-    : $t('ui.actionTitle.create', ['学生']);
-});
 
-/** 子表的表单 */
-const subTabsName = ref('demo03Course');
+const subTabsName = ref('demo03Course'); // 子表的表单
 const demo03CourseFormRef = ref<InstanceType<typeof Demo03CourseForm>>();
 const demo03GradeFormRef = ref<InstanceType<typeof Demo03GradeForm>>();
 
 /** 重置表单 */
-const resetForm = () => {
+function resetForm() {
   formData.value = {
     id: undefined,
     name: undefined,
@@ -69,30 +70,35 @@ const resetForm = () => {
     description: undefined,
   };
   formRef.value?.resetFields();
-};
+}
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    await formRef.value?.validate();
-    // 校验子表单
-    if (!demo03CourseFormRef.value?.validate()) {
+    if (
+      !formRef.value ||
+      !demo03CourseFormRef.value ||
+      !demo03GradeFormRef.value
+    ) {
+      return;
+    }
+    // 校验表单
+    if (!(await formRef.value.validate(() => undefined))) {
+      return;
+    }
+    if (!demo03CourseFormRef.value.validate()) {
       subTabsName.value = 'demo03Course';
       return;
     }
-    try {
-      await demo03GradeFormRef.value?.validate();
-    } catch {
+    if (!(await demo03GradeFormRef.value.validate())) {
       subTabsName.value = 'demo03Grade';
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = formData.value as Demo03StudentApi.Demo03Student;
-    // 拼接子表的数据
-    data.demo03courses = demo03CourseFormRef.value?.getData();
-    data.demo03grade =
-      demo03GradeFormRef.value?.getValues() as Demo03StudentApi.Demo03Grade;
     try {
+      // 提交表单
+      const data = formData.value as Demo03StudentInnerSaveReqVO;
+      data.demo03Courses = demo03CourseFormRef.value.getData();
+      data.demo03Grade = demo03GradeFormRef.value.getValues();
       await (formData.value?.id
         ? updateDemo03Student(data)
         : createDemo03Student(data));
@@ -109,26 +115,33 @@ const [Modal, modalApi] = useVbenModal({
       resetForm();
       return;
     }
-    // 加载数据
-    let data = modalApi.getData() as Demo03StudentApi.Demo03Student;
-    if (!data) {
+    // 加载数据：主表与子表在同一次锁定内加载完成，才允许保存
+    const data = modalApi.getData() as Demo03StudentInnerRespVO | null;
+    if (!data?.id) {
       return;
     }
-    if (data.id) {
-      modalApi.lock();
-      try {
-        data = await getDemo03Student(data.id);
-      } finally {
-        modalApi.unlock();
-      }
+    formData.value = { id: data.id };
+    modalApi.lock();
+    try {
+      await nextTick();
+      const [student] = await Promise.all([
+        getDemo03Student(data.id),
+        demo03CourseFormRef.value!.load(data.id),
+        demo03GradeFormRef.value!.load(data.id),
+      ]);
+      formData.value = student;
+    } catch (error) {
+      await modalApi.close();
+      throw error;
+    } finally {
+      modalApi.unlock();
     }
-    formData.value = data;
   },
 });
 </script>
 
 <template>
-  <Modal :title="getTitle">
+  <Modal :title="title">
     <ElForm
       ref="formRef"
       :model="formData"
@@ -142,9 +155,8 @@ const [Modal, modalApi] = useVbenModal({
       <ElFormItem label="性别" prop="sex">
         <ElRadioGroup v-model="formData.sex">
           <ElRadio
-            v-for="(dict, index) in getDictOptions(
+            v-for="(dict, index) in getIntDictOptions(
               DICT_TYPE.SYSTEM_USER_SEX,
-              'number',
             )"
             :key="index"
             :label="dict.value"
@@ -167,13 +179,10 @@ const [Modal, modalApi] = useVbenModal({
     <!-- 子表的表单 -->
     <ElTabs v-model="subTabsName">
       <ElTabPane name="demo03Course" label="学生课程">
-        <Demo03CourseForm
-          ref="demo03CourseFormRef"
-          :student-id="formData?.id"
-        />
+        <Demo03CourseForm ref="demo03CourseFormRef" />
       </ElTabPane>
       <ElTabPane name="demo03Grade" label="学生班级">
-        <Demo03GradeForm ref="demo03GradeFormRef" :student-id="formData?.id" />
+        <Demo03GradeForm ref="demo03GradeFormRef" />
       </ElTabPane>
     </ElTabs>
   </Modal>

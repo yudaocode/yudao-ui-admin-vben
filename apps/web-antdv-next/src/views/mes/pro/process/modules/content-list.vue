@@ -2,7 +2,7 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProProcessContentApi } from '#/api/mes/pro/process/content';
+import type { MesProProcessContentRespVO } from '#/api/mes/pro/process/content';
 
 import { ref, watch } from 'vue';
 
@@ -25,8 +25,8 @@ const props = defineProps<{
   processId: number;
 }>();
 
-const isEditable = ref(props.formType !== 'detail'); // 是否可编辑
-const list = ref<MesProProcessContentApi.ProcessContent[]>([]);
+const isEditable = ref(props.formType !== 'detail');
+const list = ref<MesProProcessContentRespVO[]>([]);
 
 const [ContentFormModal, contentFormModalApi] = useVbenModal({
   connectedComponent: ContentForm,
@@ -47,11 +47,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     showOverflow: true,
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<MesProProcessContentApi.ProcessContent>,
+  } as VxeTableGridOptions<MesProProcessContentRespVO>,
 });
 
-/** 加载工序内容列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   gridApi.setLoading(true);
   try {
     list.value = await getProcessContentListByProcessId(props.processId);
@@ -61,31 +61,28 @@ async function getList() {
   }
 }
 
-/** 新增工序步骤 */
-function handleCreate() {
+/** 新增或编辑工序步骤 */
+function handleForm(id?: number) {
   const maxSort = Math.max(0, ...list.value.map((item) => item.sort || 0));
-  contentFormModalApi.setData({ maxSort, processId: props.processId }).open();
-}
-
-/** 编辑工序步骤 */
-function handleEdit(row: MesProProcessContentApi.ProcessContent) {
   contentFormModalApi
-    .setData({ id: row.id, processId: props.processId })
+    .setData({ id, maxSort, processId: props.processId })
     .open();
 }
 
 /** 删除工序步骤 */
-async function handleDelete(row: MesProProcessContentApi.ProcessContent) {
-  await deleteProcessContent(row.id!);
+async function handleDelete(row: MesProProcessContentRespVO) {
+  // 发起删除
+  await deleteProcessContent(row.id);
   message.success($t('ui.actionMessage.deleteSuccess', ['工序步骤']));
-  await getList();
+  // 刷新列表
+  await handleRefresh();
 }
 
 watch(
   () => props.processId,
   (value) => {
     if (value) {
-      getList();
+      handleRefresh();
     }
   },
   { immediate: true },
@@ -93,14 +90,14 @@ watch(
 </script>
 
 <template>
-  <ContentFormModal @success="getList" />
+  <ContentFormModal @success="handleRefresh" />
   <div v-if="isEditable" class="mb-3 flex items-center justify-start">
     <TableAction
       :actions="[
         {
           label: $t('ui.actionTitle.create', ['步骤']),
           type: 'primary',
-          onClick: handleCreate,
+          onClick: () => handleForm(),
         },
       ]"
     />
@@ -113,7 +110,7 @@ watch(
             label: $t('common.edit'),
             type: 'link',
             ifShow: () => isEditable,
-            onClick: handleEdit.bind(null, row),
+            onClick: () => handleForm(row.id),
           },
           {
             label: $t('common.delete'),

@@ -126,6 +126,24 @@ const withDefaultPlaceholder = (
   });
 };
 
+/**
+ * 去掉字典选项的 colorType、cssClass，避免作为未知属性透传到多选控件
+ *
+ * @param option 选项，字符串、数字选项原样返回
+ * @returns 可直接传给控件的选项
+ */
+function omitDictOptionMeta(option: unknown): unknown {
+  if (typeof option !== 'object' || option === null) {
+    return option;
+  }
+  const {
+    colorType: _colorType,
+    cssClass: _cssClass,
+    ...rest
+  } = option as Recordable<any>;
+  return rest;
+}
+
 // 这里需要自行根据业务组件库进行适配，需要用到的组件都需要在这里类型说明
 export type ComponentType =
   | 'ApiSelect'
@@ -223,7 +241,21 @@ async function initComponentAdapter() {
     ),
     AutoComplete,
     Checkbox,
-    CheckboxGroup,
+    // CheckboxGroup 会把 options 的每一项整体合并到 Checkbox 上，未知字段会落到 DOM；RadioGroup 只取已知字段，直接注册
+    CheckboxGroup: (props, { attrs, slots }) => {
+      const { options } = attrs;
+      return h(
+        CheckboxGroup,
+        Array.isArray(options)
+          ? {
+              ...props,
+              ...attrs,
+              options: options.map((option) => omitDictOptionMeta(option)),
+            }
+          : { ...props, ...attrs },
+        slots,
+      );
+    },
     DatePicker,
     // 自定义默认按钮
     DefaultButton: (props, { attrs, slots }) => {

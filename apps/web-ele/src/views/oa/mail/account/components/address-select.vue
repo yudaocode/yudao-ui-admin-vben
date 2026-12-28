@@ -1,5 +1,6 @@
+<!-- 邮箱地址多选，支持输入外部地址 -->
 <script lang="ts" setup>
-import type { OaMailAccountApi } from '#/api/oa/mail/account';
+import type { OaMailAccountRespVO } from '#/api/oa/mail/account';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -7,12 +8,11 @@ import { ElOption, ElSelect } from 'element-plus';
 
 import { getSimpleMailAccountList } from '#/api/oa/mail/account';
 
-/** 邮箱地址多选，支持输入外部地址 */
 defineOptions({ name: 'OaMailAddressSelect' });
 
 const modelValue = defineModel<string[]>(); // 选中的邮箱地址
 const loading = ref(false); // 列表加载中
-const accounts = ref<OaMailAccountApi.MailAccount[]>([]); // 当前租户邮箱及归属人
+const accounts = ref<OaMailAccountRespVO[]>([]); // 当前租户邮箱及归属人
 
 // 回复、草稿中的外部地址也需要正常回显
 const options = computed(() => {
@@ -29,7 +29,9 @@ const options = computed(() => {
     );
   });
   modelValue.value?.forEach((address) => {
-    if (!addresses.has(address)) addresses.set(address, address);
+    if (!addresses.has(address)) {
+      addresses.set(address, address);
+    }
   });
   return Array.from(addresses, ([value, label]) => ({ value, label }));
 });
@@ -44,10 +46,20 @@ async function getList() {
   }
 }
 
+/** 格式化选中值 */
+function format(value?: string[]) {
+  const ids = (arguments.length > 0 ? value : modelValue.value) ?? [];
+  return ids
+    .map((id) => options.value.find((item) => item.value === id)?.label)
+    .filter(Boolean)
+    .join('、');
+}
+
 /** 初始化 */
-onMounted(() => {
-  getList();
-});
+onMounted(getList);
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format });
 </script>
 
 <template>

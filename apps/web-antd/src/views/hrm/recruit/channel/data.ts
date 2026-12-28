@@ -1,16 +1,16 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmRecruitChannelApi } from '#/api/hrm/recruit/channel';
+import type { HrmRecruitChannelRespVO } from '#/api/hrm/recruit/channel';
 
 import { markRaw } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 
-import ChannelSelect from './components/channel-select.vue';
+import { ChannelSelect } from './components';
 
 /** 列表搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -29,7 +29,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
         allowClear: true,
       },
@@ -41,9 +41,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onStatusChange?: (
     newStatus: number,
-    row: HrmRecruitChannelApi.RecruitChannel,
+    row: HrmRecruitChannelRespVO,
   ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions<HrmRecruitChannelApi.RecruitChannel>['columns'] {
+): VxeTableGridOptions<HrmRecruitChannelRespVO>['columns'] {
   const { hasAccessByCodes } = useAccess();
   return [
     { field: 'id', title: '渠道编号', width: 120 },

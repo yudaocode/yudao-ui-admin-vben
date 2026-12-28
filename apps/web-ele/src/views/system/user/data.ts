@@ -1,21 +1,23 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserRespVO, UserSaveReqVO } from '#/api/system/user';
+
+import { markRaw } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { $t } from '@vben/locales';
-import { handleTree } from '@vben/utils';
+import { EMAIL_REGEX } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getDeptList } from '#/api/system/dept';
-import { getSimplePostList } from '#/api/system/post';
-import { getSimpleRoleList } from '#/api/system/role';
 import { getRangePickerDefaultProps } from '#/utils';
+import { DeptSelect } from '#/views/system/dept/components';
+import { PostSelect } from '#/views/system/post/components';
+import { RoleSelect } from '#/views/system/role/components';
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<UserSaveReqVO>[] {
   return [
     {
       component: 'Input',
@@ -36,6 +38,15 @@ export function useFormSchema(): VbenFormSchema[] {
       dependencies: {
         triggerFields: ['id'],
         disabled: (values) => !!values.id,
+        rules: (values) =>
+          values.id
+            ? 'required'
+            : z
+                .string({ message: '请输入用户名称' })
+                .min(1, '请输入用户名称')
+                .min(4, '用户名称长度为 4-30 个字符')
+                .max(30, '用户名称长度为 4-30 个字符')
+                .regex(/^[a-zA-Z0-9]+$/, '用户名称由数字、字母组成'),
       },
     },
     {
@@ -49,6 +60,13 @@ export function useFormSchema(): VbenFormSchema[] {
       dependencies: {
         triggerFields: ['id'],
         show: (values) => !values.id,
+        // 动态返回规则，避免推导出空串初始值并在编辑时提交
+        rules: () =>
+          z
+            .string({ message: '请输入用户密码' })
+            .min(1, '请输入用户密码')
+            .min(4, '密码长度不能少于 4 个字符')
+            .max(16, '密码长度不能超过 16 个字符'),
       },
     },
     {
@@ -63,15 +81,9 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '归属部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
-        api: async () => {
-          const data = await getDeptList();
-          return handleTree(data);
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
+        includeDisabled: true,
         placeholder: '请选择归属部门',
         defaultExpandAll: true,
         checkStrictly: true,
@@ -80,11 +92,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'postIds',
       label: '岗位',
-      component: 'ApiSelect',
+      component: markRaw(PostSelect),
       componentProps: {
-        api: getSimplePostList,
-        labelField: 'name',
-        valueField: 'id',
         multiple: true,
         placeholder: '请选择岗位',
       },
@@ -93,7 +102,11 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'email',
       label: '邮箱',
       component: 'Input',
-      rules: z.string().email('邮箱格式不正确').or(z.literal('')).optional(),
+      rules: z
+        .string()
+        .regex(EMAIL_REGEX, '邮箱格式不正确')
+        .or(z.literal(''))
+        .optional(),
       componentProps: {
         placeholder: '请输入邮箱',
       },
@@ -112,7 +125,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '用户性别',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX),
       },
       rules: z.number().default(1),
     },
@@ -217,38 +230,11 @@ export function useAssignRoleFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'roleIds',
       label: '角色',
-      component: 'ApiSelect',
+      component: markRaw(RoleSelect),
       componentProps: {
-        api: getSimpleRoleList,
-        labelField: 'name',
-        valueField: 'id',
         multiple: true,
         placeholder: '请选择角色',
       },
-    },
-  ];
-}
-
-/** 用户导入的表单 */
-export function useImportFormSchema(): VbenFormSchema[] {
-  return [
-    {
-      fieldName: 'file',
-      label: '用户数据',
-      component: 'Upload',
-      rules: 'required',
-      help: '仅允许导入 xls、xlsx 格式文件',
-    },
-    {
-      fieldName: 'updateSupport',
-      label: '是否覆盖',
-      component: 'Switch',
-      componentProps: {
-        activeText: '是',
-        inactiveText: '否',
-      },
-      rules: z.boolean().default(false),
-      help: '是否更新已经存在的用户数据',
     },
   ];
 }
@@ -288,7 +274,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         clearable: true,
         placeholder: '请选择状态',
       },
@@ -300,9 +286,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onStatusChange?: (
     newStatus: number,
-    row: SystemUserApi.User,
+    row: UserRespVO,
   ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions['columns'] {
+): VxeTableGridOptions<UserRespVO>['columns'] {
   const { hasAccessByCodes } = useAccess();
   return [
     { type: 'checkbox', width: 40 },

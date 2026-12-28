@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceResultTemplateApi } from '#/api/hrm/performance/config/result-template';
+import type { HrmPerformanceResultTemplateLevel } from '#/api/hrm/performance/config/result-template';
 
 import { nextTick, watch } from 'vue';
 
@@ -11,7 +11,7 @@ import {
   isSameNumber,
   isValidPerformanceCoefficient,
   isValidPerformanceScore,
-} from '#/views/hrm/utils/performance';
+} from '#/views/hrm/utils';
 
 import { useLevelGridColumns } from '../data';
 
@@ -21,7 +21,7 @@ const props = withDefaults(defineProps<{ disabled?: boolean }>(), {
   disabled: false,
 });
 
-const modelValue = defineModel<HrmPerformanceResultTemplateApi.ResultLevel[]>({
+const modelValue = defineModel<HrmPerformanceResultTemplateLevel[]>({
   required: true,
 });
 
@@ -33,7 +33,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmPerformanceResultTemplateApi.ResultLevel>,
+  } as VxeTableGridOptions<HrmPerformanceResultTemplateLevel>,
 });
 
 watch(
@@ -45,6 +45,7 @@ watch(
   { immediate: true },
 );
 
+/** 校验结果等级 */
 function validate() {
   if (modelValue.value.length === 0) {
     message.warning('至少需要一个结果等级');
@@ -107,6 +108,7 @@ function validate() {
   return true;
 }
 
+/** 添加结果等级 */
 function addLevel() {
   modelValue.value = [
     ...modelValue.value,
@@ -114,7 +116,8 @@ function addLevel() {
   ];
 }
 
-function removeLevel(row: HrmPerformanceResultTemplateApi.ResultLevel) {
+/** 删除结果等级 */
+function removeLevel(row: HrmPerformanceResultTemplateLevel) {
   modelValue.value = modelValue.value.filter((item) => item !== row);
 }
 

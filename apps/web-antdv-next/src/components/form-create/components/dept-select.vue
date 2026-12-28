@@ -108,7 +108,9 @@ function handleChange(value: number | number[] | undefined): void {
 
 /** 树节点过滤方法（支持搜索过滤） */
 function filterTreeNode(inputValue: string, treeNode: any): boolean {
-  if (!inputValue) return true;
+  if (!inputValue) {
+    return true;
+  }
   return treeNode.name?.toLowerCase().includes(inputValue.toLowerCase());
 }
 
@@ -138,10 +140,9 @@ function syncSelectedValue(): void {
   }
 }
 
-/** 监听 modelValue 变化，同步到内部选中值 */
 watch(() => props.modelValue, syncSelectedValue, { immediate: true });
 
-/** 监听 deptList 变化，重新同步选中值（解决数据加载完成后的回显问题） */
+/** 部门列表加载后重新同步选中值，解决回显问题 */
 watch(() => deptList.value, syncSelectedValue);
 
 /** 检查是否有有效的预设值 */
@@ -183,6 +184,16 @@ function setDefaultValue(): void {
   const deptId = userStore.userInfo?.deptId;
   // 处理 deptId 为空或 0 的边界情况
   if (!deptId || deptId === 0) {
+    return;
+  }
+
+  // 名称模式从已加载的部门列表取名称，取不到（如部门已停用）时不预填
+  if (props.returnType === 'name') {
+    const name = getDeptNameById(deptId);
+    if (!name) {
+      return;
+    }
+    emit('update:modelValue', props.multiple ? [name] : name);
     return;
   }
 

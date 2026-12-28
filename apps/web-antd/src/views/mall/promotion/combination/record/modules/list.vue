@@ -6,7 +6,7 @@ import { computed, ref } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getCombinationRecordPage } from '#/api/mall/promotion/combination/combinationRecord';
+import { getCombinationRecordPage } from '#/api/mall/promotion/combination/combination-record';
 
 import { useUserGridColumns } from '../data';
 
@@ -34,14 +34,12 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }) => {
-          // 暂时返回空数据，待API实现后替换
-          return await getCombinationRecordPage({
+        query: async ({ page }) =>
+          getCombinationRecordPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             headId: headId.value,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -51,13 +49,11 @@ const [Grid] = useVbenVxeGrid({
   } as VxeTableGridOptions,
 });
 
-const getTitle = computed(() => {
-  return `拼团成员列表 (拼团ID: ${headId.value || ''})`;
-});
+const title = computed(() => `拼团成员列表 (拼团ID: ${headId.value || ''})`);
 </script>
 
 <template>
-  <Modal class="w-2/5" :title="getTitle">
+  <Modal class="w-2/5" :title="title">
     <Grid class="mx-4" />
   </Modal>
 </template>

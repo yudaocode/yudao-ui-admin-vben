@@ -1,12 +1,14 @@
+<!-- 候选人详情页 -->
 <script lang="ts" setup>
-import type { HrmRecruitCandidateApi } from '#/api/hrm/recruit/candidate';
-import type { HrmRecruitInterviewApi } from '#/api/hrm/recruit/interview';
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
+import type { HrmOperateLogRespVO } from '#/api/hrm/operate-log';
+import type { HrmRecruitCandidateRespVO } from '#/api/hrm/recruit/candidate';
+import type { HrmRecruitInterviewRespVO } from '#/api/hrm/recruit/interview';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
+import { HrmBizType } from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { isPositiveId, parseId } from '@vben/utils';
 
@@ -17,7 +19,6 @@ import { getRecruitCandidate } from '#/api/hrm/recruit/candidate';
 import { getRecruitInterviewListByCandidate } from '#/api/hrm/recruit/interview';
 import { OperateLog } from '#/components/operate-log';
 import { ACTION_ICON, TableAction } from '#/components/table-action';
-import { HrmBizType } from '#/views/hrm/utils/constants';
 
 import Form from '../modules/form.vue';
 import Header from './modules/header.vue';
@@ -34,11 +35,9 @@ const tabs = useTabs();
 const candidateId = parseId(route.params.id) as number;
 const loading = ref(true);
 const activeTab = ref('detail');
-const candidate = ref<HrmRecruitCandidateApi.RecruitCandidate>(
-  {} as HrmRecruitCandidateApi.RecruitCandidate,
-);
-const interviewList = ref<HrmRecruitInterviewApi.RecruitInterview[]>([]);
-const logList = ref<SystemOperateLogApi.OperateLog[]>([]);
+const candidate = ref<Partial<HrmRecruitCandidateRespVO>>({});
+const interviewList = ref<HrmRecruitInterviewRespVO[]>([]);
+const logList = ref<HrmOperateLogRespVO[]>([]);
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -83,7 +82,7 @@ async function getCandidate() {
 }
 
 /** 编辑 */
-function openForm() {
+function handleForm() {
   formModalApi.setData({ id: candidateId }).open();
 }
 
@@ -110,7 +109,7 @@ onMounted(() => {
             icon: ACTION_ICON.EDIT,
             auth: ['hrm:recruit:candidate:update'],
             disabled: !candidate.id,
-            onClick: openForm,
+            onClick: handleForm,
           },
         ]"
       />
@@ -127,7 +126,7 @@ onMounted(() => {
           <InterviewList :interview-list="interviewList" />
         </TabPane>
         <TabPane key="operateLog" tab="操作日志">
-          <OperateLog :log-list="logList" />
+          <OperateLog :loading="loading" :log-list="logList" />
         </TabPane>
       </Tabs>
     </Card>

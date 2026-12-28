@@ -11,17 +11,24 @@ import { Modal } from 'antdv-next';
 
 defineOptions({ name: 'AjClickActionDialogView' });
 
-const props = defineProps({
-  url: { type: String, default: '' },
-});
+const props = withDefaults(
+  defineProps<{
+    url?: string;
+  }>(),
+  {
+    url: '',
+  },
+);
 const emit = defineEmits<{ 'update:url': [value: string] }>();
 
 const isFullscreen = ref(false);
-// 每次打开都从非全屏开始（同源 defaultFullscreen）
+/** 每次打开都从非全屏开始（同源 defaultFullscreen） */
 watch(
   () => props.url,
   (url) => {
-    if (url) isFullscreen.value = false;
+    if (url) {
+      isFullscreen.value = false;
+    }
   },
 );
 </script>

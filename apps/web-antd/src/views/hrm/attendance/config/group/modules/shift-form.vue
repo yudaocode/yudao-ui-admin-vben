@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmAttendanceGroupApi } from '#/api/hrm/attendance/group';
+import type { HrmAttendanceGroupShift } from '#/api/hrm/attendance/group';
 
 import { computed, ref } from 'vue';
 
@@ -8,14 +8,14 @@ import { useVbenModal } from '@vben/common-ui';
 import { Alert } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import { formatHrmAttendanceShiftDuration } from '#/views/hrm/utils/format';
+import { formatHrmAttendanceShiftDuration } from '#/views/hrm/utils';
 
 import { useShiftFormSchema } from '../data';
 
 defineOptions({ name: 'HrmAttendanceGroupShiftForm' });
 
 const emit = defineEmits<{
-  confirm: [shift: HrmAttendanceGroupApi.Shift, index?: number];
+  confirm: [shift: HrmAttendanceGroupShift, index?: number];
 }>();
 const editIndex = ref<number>();
 const currentValues = ref<any>({});
@@ -43,7 +43,9 @@ const durationText = computed(() => {
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     const values = await formApi.getValues();
     emit(
       'confirm',
@@ -64,7 +66,9 @@ const [Modal, modalApi] = useVbenModal({
     await modalApi.close();
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const { index, shift } = modalApi.getData() as any;
     editIndex.value = index;
     modalApi.setState({

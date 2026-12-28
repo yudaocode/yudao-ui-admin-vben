@@ -1,16 +1,17 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { PayNotifyTaskRespVO } from '#/api/pay/notify';
 import type { DescriptionItemSchema } from '#/components/description';
 
-import { h } from 'vue';
+import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
-import { getAppList } from '#/api/pay/app';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
+import { PayAppSelect } from '#/views/pay/app/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -18,11 +19,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'appId',
       label: '应用编号',
-      component: 'ApiSelect',
+      component: markRaw(PayAppSelect),
       componentProps: {
-        api: getAppList,
-        labelField: 'name',
-        valueField: 'id',
         clearable: true,
         placeholder: '请选择应用编号',
       },
@@ -33,7 +31,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.PAY_NOTIFY_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PAY_NOTIFY_TYPE),
         placeholder: '请选择通知类型',
       },
     },
@@ -52,7 +50,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.PAY_NOTIFY_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PAY_NOTIFY_STATUS),
         placeholder: '请选择通知状态',
       },
     },
@@ -96,7 +94,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<PayNotifyTaskRespVO>['columns'] {
   return [
     {
       field: 'id',

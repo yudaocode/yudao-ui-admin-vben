@@ -1,0 +1,42 @@
+<!-- 图片展示属性面板 -->
+<script setup lang="ts">
+import type { ImageBarProperty } from './config';
+
+import { useVModel } from '@vueuse/core';
+import { ElForm, ElFormItem } from 'element-plus';
+
+import { ImageUpload } from '#/components/upload/';
+import AppLinkInput from '#/views/mall/promotion/diy/components/app-link-input/index.vue';
+
+import ComponentContainerProperty from '../../component-container-property.vue';
+
+defineOptions({ name: 'ImageBarProperty' });
+
+const props = defineProps<{ modelValue: ImageBarProperty }>();
+
+const emit = defineEmits<{ 'update:modelValue': [value: ImageBarProperty] }>();
+
+const formData = useVModel(props, 'modelValue', emit);
+</script>
+
+<template>
+  <ComponentContainerProperty v-model="formData.style">
+    <ElForm label-width="80px" :model="formData">
+      <ElFormItem label="上传图片" prop="imgUrl">
+        <ImageUpload
+          v-model="formData.imgUrl"
+          draggable="false"
+          height="80px"
+          width="100%"
+          class="min-w-[80px]"
+          :show-description="false"
+        >
+          <template #tip> 建议宽度750 </template>
+        </ImageUpload>
+      </ElFormItem>
+      <ElFormItem label="链接" prop="url">
+        <AppLinkInput v-model="formData.url" />
+      </ElFormItem>
+    </ElForm>
+  </ComponentContainerProperty>
+</template>

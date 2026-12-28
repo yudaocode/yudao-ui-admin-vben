@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { OaSupplyIssueApi } from '#/api/oa/supply/issue';
+import type {
+  OaSupplyIssueRespVO,
+  OaSupplyReturnReqVO,
+} from '#/api/oa/supply/issue';
 
 import { computed, ref } from 'vue';
 
@@ -12,9 +15,11 @@ import { returnSupplyApplyItem } from '#/api/oa/supply/issue';
 
 import { useReturnFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<OaSupplyIssueApi.SupplyApplyItem>();
-const getTitle = computed(() => `归还确认 - ${formData.value?.itemName || ''}`);
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `归还确认 - ${formData.value?.itemName || ''}`);
+const formData = ref<OaSupplyIssueRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -34,17 +39,16 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
+    const id = formData.value?.id;
+    const { quantity, returnRemark } =
+      await formApi.getValues<Partial<OaSupplyReturnReqVO>>();
+    if (id === undefined || quantity === undefined) {
+      return;
+    }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as { quantity: number } & {
-      returnRemark?: string;
-    };
     try {
-      await returnSupplyApplyItem(
-        formData.value!.id!,
-        data.quantity,
-        data.returnRemark,
-      );
+      await returnSupplyApplyItem({ id, quantity, returnRemark });
       // 关闭并提示
       await modalApi.close();
       emit('success');
@@ -59,7 +63,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 设置当前归还明细，默认归还剩余数量
-    const data = modalApi.getData() as OaSupplyIssueApi.SupplyApplyItem;
+    const data = modalApi.getData() as OaSupplyIssueRespVO;
     formData.value = data;
     const remainQuantity =
       (data.issuedQuantity || 0) - (data.returnedQuantity || 0);
@@ -85,7 +89,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[550px]">
+  <Modal :title="title" class="w-[550px]">
     <Form class="mx-4" />
   </Modal>
 </template>

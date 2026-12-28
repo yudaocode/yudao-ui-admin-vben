@@ -186,37 +186,60 @@ function requireHandle() {
 }
 
 const getSnapshot = () => requireHandle().save();
+
 async function endEditing() {
   await handle?.endEditing();
 }
+
 const setDatasets = (datasets: UniverWorkbenchDataset[]) =>
   handle?.setDatasets(datasets);
+
 /** 快照的合同摘要（宿主侧计算）；不传快照时取当前工作簿 */
 const summarize = (
   snapshot?: Record<string, any>,
 ): UniverWorkbenchContractSummary =>
   summarizeContract(snapshot ?? requireHandle().save());
+
 const getBlocked = () => handle?.getBlocked() ?? [];
+
 const getActiveCell = () => handle?.getActiveCell() ?? null;
+
 const setCellValue = (row: number, column: number, value: any) =>
   requireHandle().setCellValue(row, column, value);
+
 const getSelectionRange = () => handle?.getSelectionRange() ?? null;
+
 const getRangeValues = (
   sheetId: string,
   range: { column: [number, number]; row: [number, number] },
 ) => requireHandle().getRangeValues(sheetId, range);
+
 const listCharts = () => handle?.listCharts() ?? [];
+
 const addChart = (
   chart: AjExcelChart,
   box: { height: number; left: number; top: number; width: number },
 ) => requireHandle().addChart(chart, box);
+
 const updateChart = (id: string, chart: AjExcelChart) =>
   requireHandle().updateChart(id, chart);
+
 const removeChart = (id: string) => requireHandle().removeChart(id);
+
 const getHandle = () => handle;
+
 /** 右侧属性面板（Univer 侧栏）是否显示；未挂载时为 false */
 const isInspectorOpen = () => handle?.isInspectorOpen() ?? false;
+
 const setInspectorOpen = (open: boolean) => handle?.setInspectorOpen(open);
+
+// 离开页面：销毁实例、释放工作台样式；还在进行的挂载完成后直接销毁、释放
+onBeforeUnmount(() => {
+  unmounted = true;
+  destroy();
+  releaseStyle?.();
+  releaseStyle = null;
+});
 
 defineExpose({
   addChart,
@@ -237,14 +260,6 @@ defineExpose({
   setInspectorOpen,
   summarize,
   updateChart,
-});
-
-// 离开页面：销毁实例、释放工作台样式；还在进行的挂载完成后直接销毁、释放
-onBeforeUnmount(() => {
-  unmounted = true;
-  destroy();
-  releaseStyle?.();
-  releaseStyle = null;
 });
 </script>
 

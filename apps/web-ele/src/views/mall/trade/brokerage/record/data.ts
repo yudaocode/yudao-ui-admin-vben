@@ -1,9 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { BrokerageRecordRespVO } from '#/api/mall/trade/brokerage/record';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { fenToYuan } from '@vben/utils';
+import { getIntDictOptions } from '@vben/hooks';
+import { formatFenToYuan } from '@vben/utils';
 
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -26,7 +27,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择业务类型',
         clearable: true,
-        options: getDictOptions(DICT_TYPE.BROKERAGE_RECORD_BIZ_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.BROKERAGE_RECORD_BIZ_TYPE),
       },
     },
     {
@@ -36,7 +37,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择状态',
         clearable: true,
-        options: getDictOptions(DICT_TYPE.BROKERAGE_RECORD_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.BROKERAGE_RECORD_STATUS),
       },
     },
     {
@@ -52,7 +53,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<BrokerageRecordRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -105,7 +106,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'price',
       title: '金额',
       minWidth: 60,
-      formatter: ({ row }) => `￥${fenToYuan(row.price)}`,
+      formatter: ({ row }) => `￥${formatFenToYuan(row.price)}`,
     },
     {
       field: 'description',

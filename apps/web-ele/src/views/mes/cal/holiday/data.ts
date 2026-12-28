@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 
 import { DICT_TYPE, HolidayType } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 
@@ -29,7 +29,7 @@ export function useHolidayFormSchema(): VbenFormSchema[] {
       label: '类型',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.MES_CAL_HOLIDAY_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_CAL_HOLIDAY_TYPE),
       },
       rules: z.number().default(HolidayType.WORKDAY),
     },

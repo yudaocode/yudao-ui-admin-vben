@@ -294,9 +294,9 @@ function handleTree(
 
   // 2. 构建树结：递归构建子节点
   const adaptToChildrenList = (node: TreeNode): void => {
-    const nodeId = node[config.id];
-    if (childrenListMap[nodeId]) {
-      node[config.childrenList] = childrenListMap[nodeId];
+    // 叶子节点写入 undefined，清掉上次构树留下的 children
+    node[config.childrenList] = childrenListMap[node[config.id]];
+    if (node[config.childrenList]) {
       // 递归处理子节点
       for (const child of node[config.childrenList]) {
         adaptToChildrenList(child);

@@ -2,17 +2,20 @@ import type { Ref } from 'vue';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { CrmContactRespVO } from '#/api/crm/contact';
 
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
+import { EMAIL_REGEX } from '@vben/utils';
 
+import { z } from '#/adapter/form';
 import { getContactListByCustomer } from '#/api/crm/contact';
-import { getCustomerSimpleList } from '#/api/crm/customer';
-import { getSimpleUserList } from '#/api/system/user';
-import { AreaCascader } from '#/components/area';
+import { CustomerSelect } from '#/views/crm/customer/components';
+import { AreaCascader } from '#/views/system/area/components';
+import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
@@ -46,16 +49,14 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
     {
       fieldName: 'ownerUserId',
       label: '负责人',
-      component: 'ApiSelect',
+      component: markRaw(UserSelect),
+      modelPropName: 'modelValue',
       rules: 'required',
       dependencies: {
         triggerFields: ['id'],
         disabled: (values) => values.id,
       },
       componentProps: {
-        api: getSimpleUserList,
-        labelField: 'nickname',
-        valueField: 'id',
         placeholder: '请选择负责人',
       },
       defaultValue: userStore.userInfo?.id,
@@ -63,13 +64,11 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: '客户名称',
-      component: 'ApiSelect',
+      component: markRaw(CustomerSelect),
+      modelPropName: 'modelValue',
       rules: 'required',
       componentProps: () => ({
         disabled: customerLocked.value,
-        api: getCustomerSimpleList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择客户',
       }),
       dependencies: {
@@ -83,6 +82,7 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
       fieldName: 'mobile',
       label: '手机',
       component: 'Input',
+      rules: 'mobile',
       componentProps: {
         placeholder: '请输入手机号',
       },
@@ -99,6 +99,11 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
       fieldName: 'email',
       label: '邮箱',
       component: 'Input',
+      rules: z
+        .string()
+        .regex(EMAIL_REGEX, '邮箱格式不正确')
+        .or(z.literal(''))
+        .nullish(),
       componentProps: {
         placeholder: '请输入邮箱',
       },
@@ -132,7 +137,7 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
       label: '关键决策人',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
         placeholder: '请选择是否关键决策人',
         buttonStyle: 'solid',
         optionType: 'button',
@@ -144,7 +149,7 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
       label: '性别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX),
         placeholder: '请选择性别',
       },
     },
@@ -161,7 +166,10 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
         disabled: (values) => !values.customerId,
         async componentProps(values) {
           if (!values.customerId) {
-            return { options: [], placeholder: '请先选择客户' };
+            return {
+              options: [],
+              placeholder: '请先选择客户',
+            };
           }
           const contacts = await getContactListByCustomer(values.customerId);
           return {
@@ -222,12 +230,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'customerId',
       label: '客户',
-      component: 'ApiSelect',
+      component: markRaw(CustomerSelect),
+      modelPropName: 'modelValue',
       componentProps: {
-        api: getCustomerSimpleList,
-        labelField: 'name',
-        valueField: 'id',
         placeholder: '请选择客户',
+        allowClear: true,
       },
     },
     {
@@ -279,7 +286,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<CrmContactRespVO>['columns'] {
   return [
     {
       field: 'name',

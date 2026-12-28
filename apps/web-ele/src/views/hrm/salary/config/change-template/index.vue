@@ -1,6 +1,7 @@
+<!-- 调薪模板列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryChangeTemplateApi } from '#/api/hrm/salary/config/change-template';
+import type { HrmSalaryChangeTemplateRespVO } from '#/api/hrm/salary/config/change-template';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -12,7 +13,7 @@ import {
   getSalaryChangeTemplateList,
 } from '#/api/hrm/salary/config/change-template';
 import { $t } from '#/locales';
-import { formatHrmYesNo } from '#/views/hrm/utils/format';
+import { formatHrmYesNo } from '#/views/hrm/utils';
 
 import { useGridColumns } from './data';
 import Form from './modules/form.vue';
@@ -24,22 +25,23 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-function handleCreate() {
-  formModalApi.setData({ type: 'create' }).open();
+/** 新增或编辑调薪模板 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-function handleEdit(row: HrmSalaryChangeTemplateApi.SalaryChangeTemplate) {
-  formModalApi.setData({ type: 'update', id: row.id }).open();
-}
-
-async function handleDelete(
-  row: HrmSalaryChangeTemplateApi.SalaryChangeTemplate,
-) {
-  await confirm(`确认删除调薪模板"${row.name}"吗？`);
+/** 删除调薪模板 */
+async function handleDelete(row: HrmSalaryChangeTemplateRespVO) {
+  try {
+    await confirm(`确认删除调薪模板"${row.name}"吗？`);
+  } catch {
+    return;
+  }
   await deleteSalaryChangeTemplate(row.id!);
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
   handleRefresh();
@@ -54,13 +56,16 @@ const [Grid, gridApi] = useVbenVxeGrid({
       ajax: {
         query: async () => {
           const list = await getSalaryChangeTemplateList();
-          return { list, total: list.length };
+          return {
+            list,
+            total: list.length,
+          };
         },
       },
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmSalaryChangeTemplateApi.SalaryChangeTemplate>,
+  } as VxeTableGridOptions<HrmSalaryChangeTemplateRespVO>,
 });
 </script>
 
@@ -82,7 +87,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:salary:change-template:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -110,7 +115,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('common.edit'),
               link: true,
               auth: ['hrm:salary:change-template:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

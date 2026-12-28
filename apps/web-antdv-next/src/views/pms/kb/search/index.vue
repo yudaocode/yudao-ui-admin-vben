@@ -1,28 +1,28 @@
+<!-- 知识库文档搜索页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeDocumentApi } from '#/api/pms/kb/content/document';
+import type { PmsKnowledgeDocumentRespVO } from '#/api/pms/kb/content/document';
 
 import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
-import { parseId } from '@vben/utils';
+import { formatFileSize, parseId } from '@vben/utils';
 
 import { Button } from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getKnowledgeDocumentSearchPage } from '#/api/pms/kb/content/document';
-import { formatKnowledgeFileSize } from '#/views/pms/kb/utils/format';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'PmsKnowledgeSearch' });
 
-const route = useRoute(); // 当前路由
-const router = useRouter(); // 路由对象
-const keyword = ref(String(route.query.keyword || '')); // 当前搜索关键字
+const route = useRoute();
+const router = useRouter();
+const keyword = ref(String(route.query.keyword || ''));
 
-/** 获得路由携带的查询条件 */
+/** 解析路由携带的查询条件 */
 function getRouteQueryValues() {
   return {
     keyword: String(route.query.keyword || ''),
@@ -66,15 +66,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PmsKnowledgeDocumentApi.KnowledgeDocument>,
+  } as VxeTableGridOptions<PmsKnowledgeDocumentRespVO>,
 });
 
-/** 打开文档详情 */
-function openDocumentDetail(
-  document: PmsKnowledgeDocumentApi.KnowledgeDocument,
-) {
+/** 查看文档详情 */
+function handleDetail(document: PmsKnowledgeDocumentRespVO) {
   router.push({
-    path: `/pms/kb/library/${document.libraryId}`,
+    name: 'PmsKnowledgeLibraryDetail',
+    params: { libraryId: document.libraryId },
     query: { documentId: String(document.id) },
   });
 }
@@ -95,7 +94,6 @@ function highlightSummary(summary: string) {
   );
 }
 
-/** 监听路由查询条件变化 */
 watch(
   () => route.query,
   async () => {
@@ -116,14 +114,14 @@ watch(
     <!-- 文档列表 -->
     <Grid table-title="文档列表">
       <template #title="{ row }">
-        <Button class="!p-0" type="link" @click="openDocumentDetail(row)">
+        <Button class="!p-0" type="link" @click="handleDetail(row)">
           {{ row.title }}
         </Button>
         <span
           v-if="row.fileSize !== undefined && row.fileSize !== null"
           class="ml-1 text-xs text-muted-foreground"
         >
-          （{{ formatKnowledgeFileSize(row.fileSize) }}）
+          （{{ formatFileSize(row.fileSize) }}）
         </span>
         <div
           v-if="row.contentSummary"

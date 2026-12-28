@@ -1,5 +1,6 @@
+<!-- Redis 监控页 -->
 <script lang="ts" setup>
-import type { InfraRedisApi } from '#/api/infra/redis';
+import type { RedisMonitorRespVO } from '#/api/infra/redis';
 
 import { onMounted, ref } from 'vue';
 
@@ -13,20 +14,15 @@ import Commands from './modules/commands.vue';
 import Info from './modules/info.vue';
 import Memory from './modules/memory.vue';
 
-const redisData = ref<InfraRedisApi.RedisMonitorInfo>();
+const redisData = ref<RedisMonitorRespVO>();
 
-/** 统一加载 Redis 数据 */
+/** 加载 Redis 监控信息 */
 async function loadRedisData() {
-  try {
-    redisData.value = await getRedisMonitorInfo();
-  } catch (error) {
-    console.error('加载 Redis 数据失败', error);
-  }
+  redisData.value = await getRedisMonitorInfo();
 }
 
-onMounted(() => {
-  loadRedisData();
-});
+/** 初始化 */
+onMounted(loadRedisData);
 </script>
 
 <template>

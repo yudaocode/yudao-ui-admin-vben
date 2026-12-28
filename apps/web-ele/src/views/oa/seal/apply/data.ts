@@ -1,19 +1,19 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { OaSealApplyRespVO } from '#/api/oa/seal/apply';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-import { formatDate, handleTree } from '@vben/utils';
+import { DICT_TYPE, OaSealApplyType, OaSealUseMode } from '@vben/constants';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
+import { formatDate } from '@vben/utils';
 
-import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
-import { OaSealApplyType, OaSealUseMode } from '#/views/oa/utils/constants';
+import { DeptSelect } from '#/views/system/dept/components';
 
-import SealSelect from '../components/select.vue';
+import { SealSelect } from '../components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -51,7 +51,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '用印类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_APPLY_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_APPLY_TYPE),
         placeholder: '请选择用印类型',
       },
       defaultValue: OaSealApplyType.CONTRACT,
@@ -62,7 +62,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '用印方式',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_USE_MODE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_USE_MODE),
         placeholder: '请选择用印方式',
       },
       defaultValue: OaSealUseMode.ONSITE,
@@ -193,7 +193,6 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'FileUpload',
       componentProps: {
         maxNumber: 5,
-        multiple: true,
         showDescription: false,
       },
       formItemClass: 'col-span-2',
@@ -223,10 +222,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '单据状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS),
         clearable: true,
         placeholder: '请选择单据状态',
       },
@@ -236,7 +232,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '用印类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_APPLY_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_APPLY_TYPE),
         clearable: true,
         placeholder: '请选择用印类型',
       },
@@ -246,7 +242,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '用印方式',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_USE_MODE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_USE_MODE),
         clearable: true,
         placeholder: '请选择用印方式',
       },
@@ -256,7 +252,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '用印状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_USE_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_USE_STATUS),
         clearable: true,
         placeholder: '请选择用印状态',
       },
@@ -266,7 +262,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '紧急',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
         clearable: true,
         placeholder: '请选择',
       },
@@ -283,13 +279,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'deptId',
       label: '申请部门',
-      component: 'ApiTreeSelect',
+      component: markRaw(DeptSelect),
       componentProps: {
         checkStrictly: true,
-        api: async () => handleTree(await getSimpleDeptList()),
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
         clearable: true,
         placeholder: '请选择申请部门',
         defaultExpandAll: true,
@@ -308,7 +300,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaSealApplyRespVO>['columns'] {
   return [
     {
       field: 'no',
@@ -457,24 +449,24 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'expectedUseTime',
       label: '预计用印时间',
-      render: (value) => (value ? formatDate(value) : '-'),
+      render: (value) => formatDate(value),
     },
     {
       field: 'actualUseTime',
       label: '实际用印时间',
-      render: (value) => (value ? formatDate(value) : '-'),
+      render: (value) => formatDate(value),
     },
     {
       field: 'expectedReturnTime',
       label: '预计归还时间',
       show: (data) => data?.mode === OaSealUseMode.BORROW,
-      render: (value) => (value ? formatDate(value) : '-'),
+      render: (value) => formatDate(value),
     },
     {
       field: 'actualReturnTime',
       label: '实际归还时间',
       show: (data) => data?.mode === OaSealUseMode.BORROW,
-      render: (value) => (value ? formatDate(value) : '-'),
+      render: (value) => formatDate(value),
     },
     {
       field: 'remark',

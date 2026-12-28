@@ -1,6 +1,7 @@
+<!-- 会员钱包列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PayWalletApi } from '#/api/pay/wallet/balance';
+import type { PayWalletRespVO } from '#/api/pay/wallet/balance';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -16,14 +17,14 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 查看钱包 */
-function handleDetail(row: Required<PayWalletApi.Wallet>) {
-  detailModalApi.setData(row).open();
+/** 查看钱包流水 */
+function handleDetail(row: PayWalletRespVO) {
+  detailModalApi.setData({ id: row.id }).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -36,13 +37,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getWalletPage({
+        query: async ({ page }, formValues) =>
+          getWalletPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -53,7 +53,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PayWalletApi.Wallet>,
+  } as VxeTableGridOptions<PayWalletRespVO>,
 });
 </script>
 

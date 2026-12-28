@@ -1,9 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { PayDemoWithdrawRespVO } from '#/api/pay/demo/withdraw';
 
 import { DICT_TYPE } from '@vben/constants';
 
-/** 新增/修改的表单 */
+/** 新增的表单 */
 export function useFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -93,7 +94,7 @@ export function useFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<PayDemoWithdrawRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -115,7 +116,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'price',
       title: '提现金额',
       minWidth: 100,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'userName',

@@ -1,17 +1,19 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { DictDataSaveReqVO } from '#/api/system/dict/data';
+import type { DictTypeSaveReqVO } from '#/api/system/dict/type';
+
+import { markRaw } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getSimpleDictTypeList } from '#/api/system/dict/type';
 import { getRangePickerDefaultProps } from '#/utils';
-
-// ============================== 字典类型 ==============================
+import { DictTypeSelect } from '#/views/system/dict/components';
 
 /** 类型新增/修改的表单 */
-export function useTypeFormSchema(): VbenFormSchema[] {
+export function useTypeFormSchema(): VbenFormSchema<DictTypeSaveReqVO>[] {
   return [
     {
       fieldName: 'id',
@@ -48,7 +50,7 @@ export function useTypeFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -89,7 +91,7 @@ export function useTypeGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
         clearable: true,
       },
@@ -154,9 +156,6 @@ export function useTypeGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-// ============================== 字典数据 ==============================
-
-/** 颜色选项 */
 const colorOptions = [
   { value: '', label: '无' },
   { value: 'default', label: '默认' },
@@ -168,7 +167,7 @@ const colorOptions = [
 ];
 
 /** 数据新增/修改的表单 */
-export function useDataFormSchema(): VbenFormSchema[] {
+export function useDataFormSchema(): VbenFormSchema<DictDataSaveReqVO>[] {
   return [
     {
       fieldName: 'id',
@@ -181,12 +180,9 @@ export function useDataFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'dictType',
       label: '字典类型',
-      component: 'ApiSelect',
+      component: markRaw(DictTypeSelect),
       componentProps: {
-        api: getSimpleDictTypeList,
         placeholder: '请输入字典类型',
-        labelField: 'name',
-        valueField: 'type',
       },
       rules: 'required',
       dependencies: {
@@ -228,7 +224,7 @@ export function useDataFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
@@ -279,7 +275,7 @@ export function useDataGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
         clearable: true,
       },

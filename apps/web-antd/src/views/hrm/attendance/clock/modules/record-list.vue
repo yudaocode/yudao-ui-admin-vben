@@ -1,13 +1,12 @@
 <script lang="ts" setup>
-import type { PageParam } from '@vben/request';
-
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceClockApi } from '#/api/hrm/attendance/clock';
+import type { HrmAttendanceClockRespVO } from '#/api/hrm/attendance/clock';
 
 import { ref } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { HrmAttendanceClockSource } from '@vben/constants';
+import { download } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -19,7 +18,6 @@ import {
   getAttendanceClockPage,
 } from '#/api/hrm/attendance/clock';
 import { $t } from '#/locales';
-import { HrmAttendanceClockSource } from '#/views/hrm/utils/constants';
 
 import {
   buildRecordQueryParams,
@@ -39,10 +37,12 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-function isManualClock(row: HrmAttendanceClockApi.AttendanceClock) {
+/** 是否为手动补卡记录 */
+function isManualClock(row: HrmAttendanceClockRespVO) {
   return row.sourceType === HrmAttendanceClockSource.MANUAL;
 }
 
+/** 刷新列表 */
 function handleRefresh() {
   checkedIds.value = [];
   gridApi.grid.clearCheckboxRow();
@@ -50,14 +50,12 @@ function handleRefresh() {
   gridApi.query();
 }
 
-function handleCreate() {
-  formModalApi.setData({ type: 'create' }).open();
+/** 新增或编辑打卡记录 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-function handleEdit(row: HrmAttendanceClockApi.AttendanceClock) {
-  formModalApi.setData({ id: row.id, type: 'update' }).open();
-}
-
+/** 删除打卡记录 */
 async function handleDelete(id?: number) {
   if (!id) {
     return;
@@ -67,7 +65,8 @@ async function handleDelete(id?: number) {
   handleRefresh();
 }
 
-async function handleBatchDelete() {
+/** 批量删除打卡记录 */
+async function handleDeleteBatch() {
   if (checkedIds.value.length === 0) {
     return;
   }
@@ -81,22 +80,23 @@ async function handleBatchDelete() {
   }
 }
 
+/** 导出打卡记录 */
 async function handleExport() {
-  exportLoading.value = true;
   try {
     await confirm({
       content: '确认导出当前筛选条件下的打卡记录吗？',
       title: '导出确认',
     });
-    const formValues = await gridApi.formApi.getValues();
-    const data = await exportAttendanceClock({
-      pageNo: 1,
-      pageSize: 100,
-      ...buildRecordQueryParams(formValues),
-    } as PageParam);
-    downloadFileFromBlobPart({ fileName: '打卡记录.xls', source: data });
   } catch {
-    //
+    return;
+  }
+  exportLoading.value = true;
+  try {
+    const formValues = await gridApi.formApi.getValues();
+    const data = await exportAttendanceClock(
+      buildRecordQueryParams(formValues),
+    );
+    download.excel(data, '打卡记录.xls');
   } finally {
     exportLoading.value = false;
   }
@@ -107,40 +107,28 @@ const [Grid, gridApi] = useVbenVxeGrid({
     schema: useRecordGridFormSchema(),
   },
   gridEvents: {
-    checkboxAll: ({
-      records,
-    }: {
-      records: HrmAttendanceClockApi.AttendanceClock[];
-    }) => {
+    checkboxAll: ({ records }: { records: HrmAttendanceClockRespVO[] }) => {
       checkedIds.value = [
         ...gridApi.grid.getCheckboxReserveRecords(),
         ...records,
       ]
-        .filter((row: HrmAttendanceClockApi.AttendanceClock) =>
-          isManualClock(row),
-        )
-        .map((row: HrmAttendanceClockApi.AttendanceClock) => row.id!)
+        .filter((row: HrmAttendanceClockRespVO) => isManualClock(row))
+        .map((row: HrmAttendanceClockRespVO) => row.id!)
         .filter(Boolean);
     },
-    checkboxChange: ({
-      records,
-    }: {
-      records: HrmAttendanceClockApi.AttendanceClock[];
-    }) => {
+    checkboxChange: ({ records }: { records: HrmAttendanceClockRespVO[] }) => {
       checkedIds.value = [
         ...gridApi.grid.getCheckboxReserveRecords(),
         ...records,
       ]
-        .filter((row: HrmAttendanceClockApi.AttendanceClock) =>
-          isManualClock(row),
-        )
-        .map((row: HrmAttendanceClockApi.AttendanceClock) => row.id!)
+        .filter((row: HrmAttendanceClockRespVO) => isManualClock(row))
+        .map((row: HrmAttendanceClockRespVO) => row.id!)
         .filter(Boolean);
     },
   },
   gridOptions: {
     checkboxConfig: {
-      checkMethod: ({ row }: { row: HrmAttendanceClockApi.AttendanceClock }) =>
+      checkMethod: ({ row }: { row: HrmAttendanceClockRespVO }) =>
         isManualClock(row),
       highlight: true,
       reserve: true,
@@ -150,13 +138,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getAttendanceClockPage({
+        query: async ({ page }, formValues) =>
+          getAttendanceClockPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...buildRecordQueryParams(formValues),
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -167,7 +154,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<HrmAttendanceClockApi.AttendanceClock>,
+  } as VxeTableGridOptions<HrmAttendanceClockRespVO>,
 });
 </script>
 
@@ -184,7 +171,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:attendance:clock:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: '批量删除',
@@ -196,7 +183,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               loading: batchDeleteLoading,
               popConfirm: {
                 title: `确定删除选中的 ${checkedIds.length} 条打卡记录吗？删除后会立即影响日/月考勤统计。`,
-                confirm: handleBatchDelete,
+                confirm: handleDeleteBatch,
               },
             },
             {
@@ -219,7 +206,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:attendance:clock:update'],
               disabled: !isManualClock(row),
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

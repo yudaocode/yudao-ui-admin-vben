@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { Ref } from 'vue';
 
-import type { BpmModelApi } from '#/api/bpm/model';
+import type { BpmModelRespVO } from '#/api/bpm/model';
 
 import { inject, onBeforeUnmount, provide, ref, shallowRef, watch } from 'vue';
 
@@ -29,20 +29,20 @@ defineProps<{
   value?: string;
 }>();
 
-const emit = defineEmits(['success', 'init-finished']);
+const emit = defineEmits<{
+  'init-finished': [];
+  success: [bpmnXml: string];
+}>();
 
-const formFields = ref<string[]>([]); // 表单信息
+const formFields = ref<string[]>([]);
 const formType = ref(BpmModelFormType.NORMAL); // 表单类型，暂仅限流程表单 TODO @jason：是不是已经支持 业务表单 了？
 provide('formFields', formFields);
 provide('formType', formType);
 
-const xmlString = inject('processData') as Ref; // 注入流程数据
-const modelData = inject('modelData') as Ref; // 注入模型数据
+const xmlString = inject('processData') as Ref;
+const modelData = inject('modelData') as Ref;
 
-const modeler = shallowRef(); // BPMN Modeler
-// TODO @AI：和对应的 antd 文件，略微有点不一样；
-// @ts-expect-error unused
-const processDesigner = ref();
+const modeler = shallowRef();
 const controlForm = ref({
   simulation: true,
   labelEditing: false,
@@ -51,16 +51,16 @@ const controlForm = ref({
   headerButtonSize: 'mini',
   additionalModel: [CustomContentPadProvider, CustomPaletteProvider],
 });
-const model = ref<BpmModelApi.Model>(); // 流程模型的信息
+const model = ref<BpmModelRespVO>();
 
 /** 初始化 modeler */
-const initModeler = async (item: any) => {
+async function initModeler(item: any) {
   model.value = modelData.value;
   modeler.value = item;
-};
+}
 
-/** 添加/修改模型 */
-const save = async (bpmnXml: string) => {
+/** 保存设计器生成的 BPMN XML */
+async function save(bpmnXml: string) {
   try {
     xmlString.value = bpmnXml;
     emit('success', bpmnXml);
@@ -68,9 +68,8 @@ const save = async (bpmnXml: string) => {
     console.error('保存失败:', error);
     ElMessage.error('保存失败');
   }
-};
+}
 
-/** 监听表单 ID 变化，加载表单数据 */
 watch(
   () => modelData.value.formId,
   async (newFormId) => {
@@ -84,7 +83,7 @@ watch(
   { immediate: true },
 );
 
-/** 在组件卸载时清理 */
+/** 卸载 */
 onBeforeUnmount(() => {
   modeler.value = null;
   // 清理全局实例
@@ -104,7 +103,6 @@ onBeforeUnmount(() => {
       :value="xmlString"
       v-bind="controlForm"
       keyboard
-      ref="processDesigner"
       @init-finished="initModeler"
       :additional-model="controlForm.additionalModel"
       :model="model"

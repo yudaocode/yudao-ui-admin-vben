@@ -1,22 +1,18 @@
 <script lang="ts" setup>
-import type { HrmHomeApi } from '#/api/hrm/home';
+import type { HrmHrHomeStatisticsTodoSurvey } from '#/api/hrm/home';
 
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
+import { HrmEmployeeStatusTab, HrmEmployeeTodoType } from '@vben/constants';
 
 import { Card } from 'ant-design-vue';
-
-import {
-  HrmEmployeeStatusTab,
-  HrmEmployeeTodoType,
-} from '#/views/hrm/utils/constants';
 
 defineOptions({ name: 'HrmHomeTodoSurvey' });
 
 const props = defineProps<{
-  survey?: HrmHomeApi.HrHomeTodoSurvey;
+  survey?: HrmHrHomeStatisticsTodoSurvey;
 }>();
 
 type TodoAction =

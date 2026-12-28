@@ -1,18 +1,18 @@
-import type { MallTradeStatisticsApi } from '#/api/mall/statistics/trade';
+import type { TradeTrendSummaryRespVO } from '#/api/mall/statistics/trade';
 
 import { fenToYuan } from '@vben/utils';
 
 /** 交易趋势折线图配置 */
 export function getTradeTrendChartOptions(
-  data: MallTradeStatisticsApi.TradeTrendSummaryRespVO[],
+  data: TradeTrendSummaryRespVO[],
 ): any {
   // 处理数据：将分转换为元
   const processedData = data.map((item) => ({
     ...item,
-    turnoverPrice: Number(fenToYuan(item.turnoverPrice)),
-    orderPayPrice: Number(fenToYuan(item.orderPayPrice)),
-    rechargePrice: Number(fenToYuan(item.rechargePrice)),
-    expensePrice: Number(fenToYuan(item.expensePrice)),
+    turnoverPrice: fenToYuan(item.turnoverPrice),
+    orderPayPrice: fenToYuan(item.orderPayPrice),
+    rechargePrice: fenToYuan(item.rechargePrice),
+    expensePrice: fenToYuan(item.expensePrice),
   }));
 
   return {

@@ -1,27 +1,27 @@
 import { requestClient } from '#/api/request';
 
-export namespace FmsClosingVoucherApi {
-  /** 结转凭证生成参数 */
-  export interface GenerateReq {
-    accountSetId: number; // 账套编号
-    month: string; // 会计期间
-  }
+/** FMS 生成结转损益凭证 Request VO */
+export interface FmsProfitLossGenerateReqVO {
+  accountSetId: number; // 账套编号
+  month: string; // 会计期间
+}
 
-  /** 结账方案凭证生成参数 */
-  export interface SchemeGenerateReq extends GenerateReq {
-    id: number; // 方案编号
-  }
+/** FMS 结账方案生成凭证 Request VO */
+export interface FmsClosingSchemeGenerateReqVO {
+  accountSetId: number; // 账套编号
+  id: number; // 方案编号
+  month: string; // 会计期间
+}
 
-  /** 结转凭证批量生成参数 */
-  export interface BatchGenerateReq extends GenerateReq {
-    ids: number[]; // 方案编号数组
-  }
+/** FMS 批量生成结转凭证 Request VO */
+export interface FmsClosingVoucherGenerateReqVO {
+  accountSetId: number; // 账套编号
+  ids: number[]; // 方案编号数组
+  month: string; // 会计期间
 }
 
 /** 生成结转损益凭证 */
-export function generateProfitLossVoucher(
-  data: FmsClosingVoucherApi.GenerateReq,
-) {
+export function generateProfitLossVoucher(data: FmsProfitLossGenerateReqVO) {
   return requestClient.post<number>(
     '/fms/closing/voucher/generate-profit-loss',
     data,
@@ -30,7 +30,7 @@ export function generateProfitLossVoucher(
 
 /** 生成结账方案凭证 */
 export function generateClosingSchemeVoucher(
-  data: FmsClosingVoucherApi.SchemeGenerateReq,
+  data: FmsClosingSchemeGenerateReqVO,
 ) {
   return requestClient.post<number>(
     '/fms/closing/voucher/generate-scheme',
@@ -40,7 +40,7 @@ export function generateClosingSchemeVoucher(
 
 /** 批量生成结转凭证 */
 export function generateClosingVoucherList(
-  data: FmsClosingVoucherApi.BatchGenerateReq,
+  data: FmsClosingVoucherGenerateReqVO,
 ) {
   return requestClient.post<number[]>(
     '/fms/closing/voucher/generate-list',

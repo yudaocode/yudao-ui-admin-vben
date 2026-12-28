@@ -1,23 +1,14 @@
 <script lang="ts" setup>
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/erp';
+import type { Demo03Grade } from '#/api/infra/demo/demo03/erp';
 
 import { h, nextTick, onMounted, reactive, ref, watch } from 'vue';
 
-import { ContentWrap, useVbenModal } from '@vben/common-ui';
+import { confirm, ContentWrap, useVbenModal } from '@vben/common-ui';
 import { Plus, Trash2 } from '@vben/icons';
 import { useTableToolbar, VbenVxeTableToolbar } from '@vben/plugins/vxe-table';
-import { cloneDeep, formatDateTime, isEmpty } from '@vben/utils';
+import { formatDateTime, isEmpty } from '@vben/utils';
 
-import {
-  ElButton,
-  ElDatePicker,
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElLoading,
-  ElMessage,
-  ElPagination,
-} from 'element-plus';
+import { ElButton, ElLoading, ElMessage, ElPagination } from 'element-plus';
 
 import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
 import {
@@ -38,22 +29,22 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 创建学生班级 */
-function handleCreate() {
-  if (!props.studentId) {
+/** 新增或编辑学生班级 */
+function handleForm(row?: Demo03Grade) {
+  if (!row && !props.studentId) {
     ElMessage.warning('请先选择一个学生!');
     return;
   }
-  formModalApi.setData({ studentId: props.studentId }).open();
-}
-
-/** 编辑学生班级 */
-function handleEdit(row: Demo03StudentApi.Demo03Grade) {
-  formModalApi.setData(row).open();
+  formModalApi.setData(row ?? { studentId: props.studentId }).open();
 }
 
 /** 删除学生班级 */
-async function handleDelete(row: Demo03StudentApi.Demo03Grade) {
+async function handleDelete(row: Demo03Grade) {
+  try {
+    await confirm($t('ui.actionMessage.deleteConfirm', [row.id]));
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -68,6 +59,11 @@ async function handleDelete(row: Demo03StudentApi.Demo03Grade) {
 
 /** 批量删除学生班级 */
 async function handleDeleteBatch() {
+  try {
+    await confirm($t('ui.actionMessage.deleteBatchConfirm'));
+  } catch {
+    return;
+  }
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting'),
   });
@@ -82,51 +78,34 @@ async function handleDeleteBatch() {
 }
 
 const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: Demo03StudentApi.Demo03Grade[];
-}) {
+
+/** 记录勾选的班级编号 */
+function handleRowCheckboxChange({ records }: { records: Demo03Grade[] }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
-const loading = ref(true); // 列表的加载中
-const list = ref<Demo03StudentApi.Demo03Grade[]>([]); // 列表的数据
-const total = ref(0); // 列表的总页数
-const queryFormRef = ref(); // 搜索的表单
+const loading = ref(true);
+const list = ref<Demo03Grade[]>([]);
+const total = ref(0);
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  studentId: undefined,
-  name: undefined,
-  teacher: undefined,
-  createTime: undefined,
 });
 
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1;
-  getList();
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value.resetFields();
-  handleQuery();
-}
 /** 查询列表 */
 async function getList() {
   loading.value = true;
   try {
     if (!props.studentId) {
-      return [];
+      // 未选中学生时，清空旧数据
+      list.value = [];
+      total.value = 0;
+      return;
     }
-    const params = cloneDeep(queryParams) as any;
-    if (params.createTime && Array.isArray(params.createTime)) {
-      params.createTime = (params.createTime as string[]).join(',');
-    }
-    params.studentId = props.studentId;
-    const data = await getDemo03GradePage(params);
+    const data = await getDemo03GradePage({
+      ...queryParams,
+      studentId: props.studentId,
+    });
     list.value = data.list;
     total.value = data.total;
   } finally {
@@ -134,99 +113,41 @@ async function getList() {
   }
 }
 
-/** 监听主表的关联字段的变化，加载对应的子表数据 */
 watch(
   () => props.studentId,
-  async (val) => {
-    if (!val) {
-      return;
-    }
+  async () => {
+    checkedIds.value = [];
+    queryParams.pageNo = 1;
     await nextTick();
     await getList();
   },
-  { immediate: true },
 );
 
-/** 初始化 */
-const { hiddenSearchBar, tableToolbarRef, tableRef } = useTableToolbar();
+const { tableToolbarRef, tableRef } = useTableToolbar();
 function setTableToolbarRef(el: any) {
   tableToolbarRef.value = el;
 }
+
 function setTableRef(el: any) {
   tableRef.value = el;
 }
 
-onMounted(() => {
-  getList();
-});
+/** 初始化 */
+onMounted(getList);
 </script>
 
 <template>
   <FormModal @success="getList" />
   <div class="h-[600px]">
-    <ContentWrap v-if="!hiddenSearchBar">
-      <!-- 搜索工作栏 -->
-      <ElForm :model="queryParams" ref="queryFormRef" inline>
-        <ElFormItem label="学生编号">
-          <ElInput
-            v-model="queryParams.studentId"
-            placeholder="请输入学生编号"
-            clearable
-            @keyup.enter="handleQuery"
-            class="!w-[240px]"
-          />
-        </ElFormItem>
-        <ElFormItem label="名字">
-          <ElInput
-            v-model="queryParams.name"
-            placeholder="请输入名字"
-            clearable
-            @keyup.enter="handleQuery"
-            class="!w-[240px]"
-          />
-        </ElFormItem>
-        <ElFormItem label="班主任">
-          <ElInput
-            v-model="queryParams.teacher"
-            placeholder="请输入班主任"
-            clearable
-            @keyup.enter="handleQuery"
-            class="!w-[240px]"
-          />
-        </ElFormItem>
-        <ElFormItem label="创建时间">
-          <ElDatePicker
-            v-model="queryParams.createTime"
-            type="daterange"
-            value-format="YYYY-MM-DD HH:mm:ss"
-            :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            class="!w-[240px]"
-          />
-        </ElFormItem>
-        <ElFormItem>
-          <ElButton class="ml-2" @click="resetQuery"> 重置 </ElButton>
-          <ElButton class="ml-2" @click="handleQuery" type="primary">
-            搜索
-          </ElButton>
-        </ElFormItem>
-      </ElForm>
-    </ContentWrap>
-
     <!-- 列表 -->
     <ContentWrap title="学生">
       <template #extra>
-        <VbenVxeTableToolbar
-          :ref="setTableToolbarRef"
-          v-model:hidden-search="hiddenSearchBar"
-        >
+        <VbenVxeTableToolbar :ref="setTableToolbarRef" :search="false">
           <ElButton
             class="ml-2"
             :icon="h(Plus)"
             type="primary"
-            @click="handleCreate"
+            @click="handleForm()"
             v-access:code="['infra:demo03-student:create']"
           >
             {{ $t('ui.actionTitle.create', ['学生']) }}
@@ -267,7 +188,7 @@ onMounted(() => {
               size="small"
               type="primary"
               link
-              @click="handleEdit(row)"
+              @click="handleForm(row)"
               v-access:code="['infra:demo03-student:update']"
             >
               {{ $t('ui.actionTitle.edit') }}

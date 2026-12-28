@@ -1,24 +1,26 @@
 <script lang="ts" setup>
+import type { EditableMember } from '../data';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeContentPermissionApi } from '#/api/pms/kb/content/permission';
-import type { PmsKnowledgeLibraryMemberApi } from '#/api/pms/kb/library/member';
-import type { SystemDeptApi } from '#/api/system/dept';
+import type {
+  PmsKnowledgeContentPermissionMemberRespVO,
+  PmsKnowledgeContentPermissionRespVO,
+} from '#/api/pms/kb/content/permission';
+import type { PmsKnowledgeLibraryMemberRespVO } from '#/api/pms/kb/library/member';
+import type { DeptRespVO } from '#/api/system/dept';
 
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import {
+  DICT_TYPE,
+  PmsKnowledgeContentIdentityType,
+  PmsKnowledgeContentLevel,
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
-import {
-  Alert,
-  Button,
-  message,
-  Select,
-  Tag,
-  TreeSelect,
-} from 'ant-design-vue';
+import { Alert, Button, message, Select, Tag } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -29,65 +31,50 @@ import {
 import { getKnowledgeLibrary } from '#/api/pms/kb/library';
 import { getKnowledgeLibraryMemberList } from '#/api/pms/kb/library/member';
 import { getDeptList } from '#/api/system/dept';
-import {
-  PmsKnowledgeContentIdentityType,
-  PmsKnowledgeContentLevel,
-} from '#/views/pms/kb/utils/constants';
-import { UserSelect } from '#/views/system/user/components';
+import { DeptSelect } from '#/views/system/dept/components';
+import { UserDialogSelect } from '#/views/system/user/components';
 
 import { useGridColumns, usePermissionFormSchema } from '../data';
 
 defineOptions({ name: 'PmsKnowledgeContentPermissionForm' });
 
-const emit = defineEmits(['success']);
-
-interface EditableMember
-  extends PmsKnowledgeContentPermissionApi.KnowledgeContentPermissionMember {
-  identityType: (typeof PmsKnowledgeContentIdentityType)[keyof typeof PmsKnowledgeContentIdentityType];
-  ownerStatus?: boolean;
-}
+const emit = defineEmits<{ success: [] }>();
 
 const creatorUserId = ref(0); // 权限拥有者用户编号
-const libraryOpenStatus = ref(true); // 知识库是否公开
-const libraryMembers = ref<
-  PmsKnowledgeLibraryMemberApi.KnowledgeLibraryMember[]
->([]); // 私有知识库可选成员
-const deptTreeData = ref<SystemDeptApi.Dept[]>([]); // 部门树
-const formData =
-  reactive<PmsKnowledgeContentPermissionApi.KnowledgeContentPermission>({
-    id: 0,
-    libraryId: 0,
-    openStatus: true,
-    openLevel: PmsKnowledgeContentLevel.PREVIEW as number,
-    creatorUserId: 0,
-    currentUserLevel: 0,
-    members:
-      [] as PmsKnowledgeContentPermissionApi.KnowledgeContentPermissionMember[],
-  }); // 表单数据
-const memberList = ref<EditableMember[]>([]); // 协作者列表
-// 可选用户成员
+const libraryOpenStatus = ref(true);
+const libraryMembers = ref<PmsKnowledgeLibraryMemberRespVO[]>([]); // 私有知识库可选成员
+const deptTreeData = ref<DeptRespVO[]>([]);
+const formData = reactive<PmsKnowledgeContentPermissionRespVO>({
+  id: 0,
+  libraryId: 0,
+  openStatus: true,
+  openLevel: PmsKnowledgeContentLevel.PREVIEW as number,
+  creatorUserId: 0,
+  currentUserLevel: 0,
+  members: [] as PmsKnowledgeContentPermissionMemberRespVO[],
+});
+const memberList = ref<EditableMember[]>([]);
 const availableUserMembers = computed(() =>
   libraryMembers.value.filter(
     (
       member,
-    ): member is PmsKnowledgeLibraryMemberApi.KnowledgeLibraryMember & {
+    ): member is PmsKnowledgeLibraryMemberRespVO & {
       userId: number;
     } => member.userId !== undefined && member.userId !== creatorUserId.value,
   ),
 );
-// 可选部门成员
 const availableDeptMembers = computed(() =>
   libraryMembers.value.filter(
     (
       member,
-    ): member is PmsKnowledgeLibraryMemberApi.KnowledgeLibraryMember & {
+    ): member is PmsKnowledgeLibraryMemberRespVO & {
       deptId: number;
     } => member.deptId !== undefined,
   ),
 );
 
 /** 添加成员 */
-function addMember() {
+function handleMemberAdd() {
   memberList.value.push({
     identityType: PmsKnowledgeContentIdentityType.USER,
     level: PmsKnowledgeContentLevel.PREVIEW,
@@ -96,7 +83,7 @@ function addMember() {
 }
 
 /** 移除成员 */
-function removeMember(index: number) {
+function handleMemberRemove(index: number) {
   memberList.value.splice(index, 1);
   gridApi.query();
 }
@@ -139,12 +126,12 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   class: 'w-[820px]',
   async onConfirm() {
-    // 1. 校验表单
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
-    // 2.1 校验协作者已选择用户或部门
+    // 校验协作者已选择用户或部门
     const editableMembers = memberList.value.filter(
       (member) => !member.ownerStatus,
     );
@@ -160,7 +147,7 @@ const [Modal, modalApi] = useVbenModal({
       message.warning('请选择协作成员或部门');
       return;
     }
-    // 2.2 校验用户和部门不能重复
+    // 校验用户和部门不能重复
     const userIds = editableMembers
       .filter(
         (member) =>
@@ -180,7 +167,7 @@ const [Modal, modalApi] = useVbenModal({
       message.warning('协作成员或部门不能重复');
       return;
     }
-    // 3. 提交权限更新请求
+    // 提交请求
     modalApi.lock();
     try {
       const values = await formApi.getValues();
@@ -202,8 +189,8 @@ const [Modal, modalApi] = useVbenModal({
         })),
       });
       message.success('协作权限更新成功');
-      // 4. 关闭弹窗并通知父组件刷新
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
     } finally {
       modalApi.unlock();
@@ -216,14 +203,12 @@ const [Modal, modalApi] = useVbenModal({
     const data = modalApi.getData() as { id: number };
     modalApi.lock();
     try {
-      // 1. 查询内容权限
       const permission = await getKnowledgeContentPermission(data.id);
-      // 2. 并行加载知识库和成员上下文
       const [library, fetchedLibraryMembers] = await Promise.all([
         getKnowledgeLibrary(permission.libraryId),
         getKnowledgeLibraryMemberList(permission.libraryId),
       ]);
-      // 3. 初始化权限表单和协作者列表
+      // 初始化权限表单和协作者列表
       Object.assign(formData, permission);
       formApi.setValues({
         openStatus: permission.openStatus,
@@ -239,7 +224,6 @@ const [Modal, modalApi] = useVbenModal({
           : PmsKnowledgeContentIdentityType.DEPT,
         ownerStatus: member.userId === permission.creatorUserId,
       }));
-      // 4. 刷新协作者表格
       await nextTick();
       gridApi.query();
     } finally {
@@ -248,6 +232,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
+/** 初始化 */
 onMounted(async () => {
   deptTreeData.value = handleTree(await getDeptList());
 });
@@ -267,7 +252,7 @@ onMounted(async () => {
 
       <div class="mb-2 flex items-center justify-between">
         <span class="font-semibold">协作者</span>
-        <Button @click="addMember">添加协作者</Button>
+        <Button @click="handleMemberAdd">添加协作者</Button>
       </div>
       <Grid>
         <template #identityType="{ row }">
@@ -284,7 +269,7 @@ onMounted(async () => {
         </template>
         <template #member="{ row }">
           <span v-if="row.ownerStatus">{{ row.userName }}</span>
-          <UserSelect
+          <UserDialogSelect
             v-else-if="
               row.identityType === PmsKnowledgeContentIdentityType.USER &&
               libraryOpenStatus
@@ -315,14 +300,13 @@ onMounted(async () => {
             placeholder="请选择知识库成员"
             show-search
           />
-          <TreeSelect
+          <DeptSelect
             v-else-if="libraryOpenStatus"
-            v-model:value="row.deptId"
-            :field-names="{ label: 'name', value: 'id', children: 'children' }"
-            :tree-data="deptTreeData"
+            v-model="row.deptId"
             class="!w-full"
             placeholder="请选择部门"
             tree-default-expand-all
+            :options="deptTreeData"
           />
           <Select
             v-else
@@ -345,17 +329,16 @@ onMounted(async () => {
             v-else
             v-model:value="row.level"
             :options="
-              getDictOptions(
-                DICT_TYPE.PMS_KNOWLEDGE_CONTENT_LEVEL,
-                'number',
-              ).map((item) => ({
-                label: item.label,
-                value: item.value,
-              }))
+              getIntDictOptions(DICT_TYPE.PMS_KNOWLEDGE_CONTENT_LEVEL).map(
+                (item) => ({
+                  label: item.label,
+                  value: item.value,
+                }),
+              )
             "
           />
         </template>
-        <template #action="{ row, rowIndex }">
+        <template #actions="{ row, rowIndex }">
           <TableAction
             :actions="[
               {
@@ -364,7 +347,7 @@ onMounted(async () => {
                 danger: true,
                 icon: ACTION_ICON.DELETE,
                 ifShow: !row.ownerStatus,
-                onClick: () => removeMember(rowIndex),
+                onClick: () => handleMemberRemove(rowIndex),
               },
             ]"
           />

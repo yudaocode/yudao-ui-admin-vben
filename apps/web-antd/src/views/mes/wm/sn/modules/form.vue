@@ -1,5 +1,6 @@
+<!-- SN 码生成表单 -->
 <script lang="ts" setup>
-import type { MesWmSnApi } from '#/api/mes/wm/sn';
+import type { MesWmSnGenerateReqVO } from '#/api/mes/wm/sn';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -7,11 +8,10 @@ import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { generateSnCodes } from '#/api/mes/wm/sn';
-import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -28,17 +28,18 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as MesWmSnApi.SnGenerate;
     try {
+      const data = (await formApi.getValues()) as MesWmSnGenerateReqVO;
+      // 提交请求
       await generateSnCodes(data);
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success('生成成功');
     } finally {
@@ -56,7 +57,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="$t('ui.actionTitle.create', ['SN 码'])" class="w-1/2">
+  <Modal title="新增SN 码" class="w-1/2">
     <Form class="mx-4" />
   </Modal>
 </template>

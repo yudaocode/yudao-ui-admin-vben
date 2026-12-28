@@ -1,8 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/normal';
-
-import { nextTick, watch } from 'vue';
+import type { Demo03Course } from '#/api/infra/demo/demo03/normal';
 
 import { IconifyIcon } from '@vben/icons';
 
@@ -13,10 +11,6 @@ import { getDemo03CourseListByStudentId } from '#/api/infra/demo/demo03/normal';
 import { $t } from '#/locales';
 
 import { useDemo03CourseGridEditColumns } from '../data';
-
-const props = defineProps<{
-  studentId?: number; // 学生编号（主表的关联字段）
-}>();
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -34,21 +28,26 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<Demo03StudentApi.Demo03Course>,
+  } as VxeTableGridOptions<Demo03Course>,
 });
+
+/** 加载学生课程 */
+async function load(studentId: number) {
+  await gridApi.grid.loadData(await getDemo03CourseListByStudentId(studentId));
+}
 
 /** 添加学生课程 */
 async function handleAdd() {
-  await gridApi.grid.insertAt({} as Demo03StudentApi.Demo03Course, -1);
+  await gridApi.grid.insertAt({}, -1);
 }
 
-/** 删除学生课程 */
-async function handleDelete(row: Demo03StudentApi.Demo03Course) {
+/** 移除学生课程 */
+async function handleRemove(row: Demo03Course) {
   await gridApi.grid.remove(row);
 }
 
-/** 获取当前课程，新增课程不提交表格生成的临时编号 */
-function getData(): Demo03StudentApi.Demo03Course[] {
+/** 获取学生课程，新增行不提交表格生成的临时编号 */
+function getData(): Demo03Course[] {
   const { fullData } = gridApi.grid.getTableData();
   const inserted = new Set(gridApi.grid.getInsertRecords());
   return fullData.map((row) =>
@@ -56,7 +55,7 @@ function getData(): Demo03StudentApi.Demo03Course[] {
   );
 }
 
-/** 校验课程子表 */
+/** 校验学生课程 */
 function validate(): boolean {
   for (const [index, row] of getData().entries()) {
     if (
@@ -72,23 +71,7 @@ function validate(): boolean {
   return true;
 }
 
-defineExpose({ getData, validate });
-
-/** 监听主表的关联字段的变化，加载对应的子表数据 */
-watch(
-  () => props.studentId,
-  async (val) => {
-    await nextTick();
-    if (!val) {
-      await gridApi.grid.loadData([]);
-      return;
-    }
-    await gridApi.grid.loadData(
-      await getDemo03CourseListByStudentId(props.studentId!),
-    );
-  },
-  { immediate: true },
-);
+defineExpose({ getData, load, validate });
 </script>
 
 <template>
@@ -110,7 +93,7 @@ watch(
             auth: ['infra:demo03-student:delete'],
             popConfirm: {
               title: $t('ui.actionMessage.deleteConfirm', [row.id]),
-              confirm: handleDelete.bind(null, row),
+              confirm: handleRemove.bind(null, row),
             },
           },
         ]"

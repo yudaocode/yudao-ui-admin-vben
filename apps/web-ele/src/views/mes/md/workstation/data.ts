@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdWorkstationApi } from '#/api/mes/md/workstation';
+import type { MesMdWorkstationRespVO } from '#/api/mes/md/workstation';
 
 import { h, markRaw } from 'vue';
 
@@ -9,23 +9,25 @@ import {
   DICT_TYPE,
   MesAutoCodeRuleCode,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
-import { getWarehouseSimpleList } from '#/api/mes/wm/warehouse';
-import { getWarehouseAreaSimpleList } from '#/api/mes/wm/warehouse/area';
-import { getWarehouseLocationSimpleList } from '#/api/mes/wm/warehouse/location';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { ProProcessSelect } from '#/views/mes/pro/process/components';
+import {
+  WmWarehouseAreaSelect,
+  WmWarehouseLocationSelect,
+  WmWarehouseSelect,
+} from '#/views/mes/wm/warehouse/components';
 
-import { MdWorkshopSelect } from './components';
+import { MdWorkshopSelect } from './workshop/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
 
-/** 新增/修改工作站的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(
   formType: FormType,
   formApi?: VbenFormApi,
@@ -103,60 +105,45 @@ export function useFormSchema(
     {
       fieldName: 'warehouseId',
       label: '仓库',
-      component: 'ApiSelect',
+      component: markRaw(WmWarehouseSelect),
       componentProps: {
-        api: getWarehouseSimpleList,
         clearable: true,
-        labelField: 'name',
         onChange: async () => {
           await formApi?.setFieldValue('locationId', undefined);
           await formApi?.setFieldValue('areaId', undefined);
         },
         placeholder: '请选择仓库',
-        valueField: 'id',
       },
     },
     {
       fieldName: 'locationId',
       label: '库区',
-      component: 'Select',
+      component: markRaw(WmWarehouseLocationSelect),
       dependencies: {
         triggerFields: ['warehouseId'],
         disabled: (values) => !values.warehouseId,
-        async componentProps(values) {
-          const list = values.warehouseId
-            ? await getWarehouseLocationSimpleList(values.warehouseId)
-            : [];
-          return {
-            clearable: true,
-            onChange: async () => {
-              await formApi?.setFieldValue('areaId', undefined);
-            },
-            options: list,
-            placeholder: '请选择库区',
-            props: { label: 'name', value: 'id' },
-          };
-        },
+        componentProps: (values) => ({
+          clearable: true,
+          onChange: async () => {
+            await formApi?.setFieldValue('areaId', undefined);
+          },
+          placeholder: '请选择库区',
+          warehouseId: values.warehouseId,
+        }),
       },
     },
     {
       fieldName: 'areaId',
       label: '库位',
-      component: 'Select',
+      component: markRaw(WmWarehouseAreaSelect),
       dependencies: {
         triggerFields: ['locationId'],
         disabled: (values) => !values.locationId,
-        async componentProps(values) {
-          const list = values.locationId
-            ? await getWarehouseAreaSimpleList(values.locationId)
-            : [];
-          return {
-            clearable: true,
-            options: list,
-            placeholder: '请选择库位',
-            props: { label: 'name', value: 'id' },
-          };
-        },
+        componentProps: (values) => ({
+          clearable: true,
+          locationId: values.locationId,
+          placeholder: '请选择库位',
+        }),
       },
     },
     {
@@ -164,7 +151,7 @@ export function useFormSchema(
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -226,7 +213,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
       },
     },
@@ -234,7 +221,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesMdWorkstationApi.Workstation>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesMdWorkstationRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -320,7 +307,7 @@ export function useWorkstationSelectGridFormSchema(): VbenFormSchema[] {
 /** 工作站选择弹窗的字段 */
 export function useWorkstationSelectGridColumns(
   multiple = true,
-): VxeTableGridOptions<MesMdWorkstationApi.Workstation>['columns'] {
+): VxeTableGridOptions<MesMdWorkstationRespVO>['columns'] {
   return [
     { type: multiple ? 'checkbox' : 'radio', width: 50 },
     {
