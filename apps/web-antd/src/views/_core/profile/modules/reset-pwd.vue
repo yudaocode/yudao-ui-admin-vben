@@ -79,9 +79,8 @@ async function handleSubmit(values: Recordable<any>) {
       oldPassword: values.oldPassword,
       newPassword: values.newPassword,
     });
+    await formApi.reset();
     message.success($t('ui.actionMessage.operationSuccess'));
-  } catch (error) {
-    console.error(error);
   } finally {
     formApi.setLoading(false);
   }
