@@ -40,13 +40,17 @@ export const SystemUserSocialTypeEnum = {
     title: '钉钉',
     type: 20,
     source: 'dingtalk',
-    img: 'https://s1.ax1x.com/2022/05/22/OzMDRs.png',
+    img: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#1677ff"/><path fill="#fff" d="M7 8.5 30 13c1.6.3 2 1.4 1.2 2.8l-5.5 9.1h3L17 35l2.5-8H16l2-4.1-5.2-1.1c-1.8-.4-2.7-1.7-3-3.6l10.8 1.3-11-4.3C8 14.5 7 12.6 7 8.5Z"/></svg>',
+    )}`,
   }, // 钉钉
   WECHAT_ENTERPRISE: {
     title: '企业微信',
     type: 30,
     source: 'wechat_enterprise',
-    img: 'https://s1.ax1x.com/2022/05/22/OzMrzn.png',
+    img: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#146ee8"/><path fill="#fff" d="M17 8C10.9 8 6 12 6 17c0 2.8 1.5 5.2 4 6.9L9 28l4.6-2.5L17 26c6.1 0 11-4 11-9S23.1 8 17 8Z"/><path fill="#23d59a" d="M25 16c5 0 9 3.3 9 7.5 0 2.3-1.2 4.3-3.3 5.7l.8 3.4-3.9-2a11 11 0 0 1-2.6.4c-5 0-9-3.4-9-7.5s4-7.5 9-7.5Z"/><path fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 23.5 2.7 2.6 5.4-5.4"/></svg>',
+    )}`,
   }, // 企业微信
 };
 
