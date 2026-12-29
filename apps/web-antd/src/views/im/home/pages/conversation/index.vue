@@ -108,13 +108,28 @@ function isActiveConversation(conversation: Conversation): boolean {
 }
 
 /**
- * 是否进入"分组模式"（独立浅底 + 可能有折叠头）：搜索时不分组（用户在找人，别再让折叠挡住）；
- * 置顶数 < 阈值也不分组，避免单条置顶就出折叠头视觉太重
+ * 是否进入"折叠分组模式"（出现折叠头）：搜索时不折叠（用户在找人，别再让折叠挡住）；
+ * 置顶数 < 阈值也不折叠，避免单条置顶就出折叠头视觉太重。
+ * 注意：无论置顶数量多少，外层始终保留独立的浅底色与微信式底部分割线以区分普通会话。
  */
 const showPinnedSection = computed(
   () =>
     !keyword.value.trim() &&
     pinnedConversations.value.length >= PINNED_FOLD_THRESHOLD,
+);
+
+/** 当前置顶区是否展示折叠头 */
+const showPinnedFoldBar = computed(
+  () =>
+    showPinnedSection.value &&
+    (pinnedGroups.value.foldable.length > 0 || pinnedExpanded.value),
+);
+
+/** 当前实际渲染的置顶会话列表 */
+const displayedPinnedConversations = computed(() =>
+  showPinnedSection.value
+    ? renderedPinnedConversations.value
+    : pinnedConversations.value,
 );
 
 // ==================== 添加朋友 ====================
@@ -252,25 +267,30 @@ watch(() => uiStore.nextUnreadJumpNonce, jumpToNextUnread);
 
       <!-- 会话列表主体 -->
       <div class="flex-1 overflow-y-auto">
-        <!-- 置顶会话：数量 < 阈值或搜索中直接铺开；否则进入分组模式（独立浅底 + 可选折叠头） -->
-        <template v-if="!showPinnedSection">
+        <!-- 置顶会话：任意置顶数量均用独立浅底与底部分割线区分普通会话；达阈值且非搜索态时支持折叠 -->
+        <div
+          v-if="pinnedConversations.length > 0"
+          class="bg-[var(--ant-color-fill-tertiary)]"
+          :class="{
+            'border-b border-b-solid border-b-[var(--im-resize-line-color)]':
+              normalConversations.length > 0 && !showPinnedFoldBar,
+          }"
+        >
           <ConversationItem
-            v-for="conversation in pinnedConversations"
-            :key="getConversationKey(conversation)"
-            :conversation="conversation"
-          />
-        </template>
-        <div v-else class="bg-[var(--ant-color-fill-secondary)]">
-          <ConversationItem
-            v-for="conversation in renderedPinnedConversations"
+            v-for="conversation in displayedPinnedConversations"
             :key="getConversationKey(conversation)"
             :conversation="conversation"
           />
 
           <!-- 折叠头：放在置顶区底部对齐 WeChat mac；展开 / 折叠态共用，仅在还有"可折叠"内容、或当前已展开时出现 -->
           <div
-            v-if="pinnedGroups.foldable.length > 0 || pinnedExpanded"
-            class="flex items-center justify-between px-4 py-2.5 cursor-pointer transition-colors text-13px text-[var(--ant-color-text)] border-y border-y-solid border-[var(--im-border-color-lighter)] hover:bg-[var(--ant-color-fill)]"
+            v-if="showPinnedFoldBar"
+            class="flex items-center justify-between px-4 py-2.5 cursor-pointer transition-colors text-13px text-[var(--ant-color-text)] border-t border-t-solid border-t-[var(--im-border-color-lighter)] hover:bg-[var(--ant-color-fill)]"
+            :class="
+              normalConversations.length > 0
+                ? 'border-b border-b-solid border-b-[var(--im-resize-line-color)]'
+                : 'border-b border-b-solid border-b-[var(--im-border-color-lighter)]'
+            "
             @click="togglePinnedExpanded"
           >
             <span class="flex items-center gap-1.5">
