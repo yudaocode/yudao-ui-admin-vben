@@ -31,6 +31,11 @@ const props = defineProps<{
 const emit = defineEmits(['success']);
 
 const tenants = computed(() => props.tenantList ?? []);
+const tenantName = computed(
+  () =>
+    tenants.value.find((item) => item.id === props.visitTenantId)?.name ||
+    $t('page.tenant.placeholder'),
+);
 
 async function handleChange(id: number | undefined) {
   if (!id) {
@@ -46,13 +51,11 @@ async function handleChange(id: number | undefined) {
     <DropdownMenuTrigger>
       <Button
         variant="outline"
-        class="hover:bg-accent ml-1 mr-2 h-8 w-32 cursor-pointer rounded-full p-1.5"
+        :title="tenantName"
+        class="hover:bg-accent ml-1 mr-2 h-8 max-w-52 cursor-pointer justify-start overflow-hidden rounded-full px-3 py-1.5"
       >
-        <IconifyIcon icon="lucide:align-justify" class="mr-4" />
-        {{
-          tenants.find((item) => item.id === visitTenantId)?.name ||
-          $t('page.tenant.placeholder')
-        }}
+        <IconifyIcon icon="lucide:align-justify" class="mr-2 shrink-0" />
+        <span class="min-w-0 truncate">{{ tenantName }}</span>
       </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent class="w-40 p-0 pb-1">
