@@ -177,11 +177,9 @@ onMounted(bindSocial);
     <Grid />
 
     <div class="pb-3">
-      <div
-        class="grid grid-cols-1 gap-2 px-2 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-3"
-      >
+      <div class="grid grid-cols-1 gap-2 px-2 xl:grid-cols-2">
         <Card v-for="item in allBindList" :key="item.type" class="!mb-2">
-          <div class="flex w-full items-center gap-4">
+          <div class="flex w-full items-center gap-3">
             <Image
               :src="item.img"
               :width="40"
@@ -189,8 +187,8 @@ onMounted(bindSocial);
               :alt="item.title"
               :preview="false"
             />
-            <div class="flex flex-1 items-center justify-between">
-              <div class="flex flex-col">
+            <div class="flex min-w-0 flex-1 items-center justify-between">
+              <div class="flex min-w-0 flex-col break-all">
                 <h4 class="mb-1 text-sm text-black/85 dark:text-white/85">
                   {{ getDictLabel(DICT_TYPE.SYSTEM_SOCIAL_TYPE, item.type) }}
                 </h4>
