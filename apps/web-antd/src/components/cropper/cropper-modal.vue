@@ -151,6 +151,7 @@ async function handleOk() {
   const uploadFilename = `${baseName || 'image'}.png`;
   const source = previewSource.value;
   modalLoading(true);
+  modalApi.lock();
   try {
     const url = await props.uploadApi({
       file: dataUrlToBlob(source),
@@ -160,6 +161,7 @@ async function handleOk() {
     emit('uploadSuccess', { data: url, filename: uploadFilename, source });
     await modalApi.close();
   } finally {
+    modalApi.unlock();
     modalLoading(false);
   }
 }
