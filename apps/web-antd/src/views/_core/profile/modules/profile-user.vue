@@ -46,7 +46,11 @@ async function uploadAvatar({ file }: CropperUploadParams) {
       </Tooltip>
     </div>
     <div class="mt-8">
-      <Descriptions :column="2">
+      <Descriptions
+        :column="1"
+        :label-style="{ flexShrink: 0, marginRight: '4px' }"
+        :content-style="{ minWidth: 0, overflowWrap: 'anywhere' }"
+      >
         <DescriptionsItem>
           <template #label>
             <div class="flex items-center">
